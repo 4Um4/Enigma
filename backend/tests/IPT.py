@@ -493,7 +493,7 @@ def inv_dialogue_stm(world: TestWorld) -> InvariantResult:
             "local_position": {"x": 10.5 + 0.5 * _k, "y": 4.5, "z": 0.0},
             "visible": True,
         }
-    _sq_test = _SQS(npc_positions=_both, scene_state={})
+    _sq_test = _SQS(npc_positions=_both, scene_state={}, tick_id=world.tick)
     _to_stm = getattr(world.game_loop, "_tick_orch", None)
     _shared_ctx_stm = getattr(_to_stm, "_shared_context", None)
     if _shared_ctx_stm is not None and hasattr(_shared_ctx_stm, "spatial_query"):
