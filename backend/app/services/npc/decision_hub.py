@@ -2078,7 +2078,10 @@ class DecisionHub:
                     _dist = spatial_query.distance(state.npc_id, _cid)
                     if _dist > HEARING_RADIUS:
                         continue
-                except Exception:
+                except Exception as _sq_err:
+                    logger.warning(
+                        f"[EPISTEMIC_TARGET] spatial_query failed npc={state.npc_id} candidate={_cid}: {_sq_err}"
+                    )
                     continue
 
                 # 2. Социальный фильтр: trust > 0
