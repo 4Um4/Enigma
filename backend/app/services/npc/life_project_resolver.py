@@ -39,7 +39,7 @@ class LifeProjectResolver:
                 _high_ticks = state.state_modifiers.get("high_pressure_ticks", 0.0) + 1.0
                 state.state_modifiers["high_pressure_ticks"] = _high_ticks
                 if _high_ticks >= 3.0:
-                    object.__setattr__(state, "life_project_state", "COLLAPSING")
+                    state.set_life_project_state("COLLAPSING")
                     state.state_modifiers["high_pressure_ticks"] = 0.0
             else:
                 state.state_modifiers["high_pressure_ticks"] = 0.0
@@ -50,33 +50,31 @@ class LifeProjectResolver:
                     and state.identity_integrity > 0.9
                     and state.life_project != "survival"
                 ):
-                    object.__setattr__(state, "life_project_state", "COMPLETED")
+                    state.set_life_project_state("COMPLETED")
 
         elif current_state == "COMPLETED":
             # P1: Vitality decay. Stress grows as the agent lacks a successor project.
-            object.__setattr__(state, "stress", min(100.0, state.stress + 5.0))
+            state.apply_stress_delta(5.0)
             if state.stress >= 90.0:
-                object.__setattr__(state, "life_project_state", "LOST")
+                state.set_life_project_state("LOST")
 
         elif current_state == "COLLAPSING":
             # Переход в экзистенциальную пустоту
-            object.__setattr__(state, "life_project_state", "LOST")
+            state.set_life_project_state("LOST")
 
         elif current_state == "LOST":
             # Рост стресса от отсутствия смысла
-            object.__setattr__(state, "stress", min(100.0, state.stress + 10.0))
+            state.apply_stress_delta(10.0)
             # Боль заставляет искать новый смысл
             if state.stress >= 90.0:
-                object.__setattr__(state, "life_project_state", "SEARCHING")
+                state.set_life_project_state("SEARCHING")
 
         elif current_state == "SEARCHING":
             # Вычисление нового вектора
             current_proj = getattr(state, "life_project", "survival")
-            object.__setattr__(
-                state, "life_project", LifeProjectResolver._CRISIS_TRANSITIONS.get(current_proj, "isolation")
-            )
-            object.__setattr__(state, "life_project_state", "COMMITTED")
+            state.set_life_project(LifeProjectResolver._CRISIS_TRANSITIONS.get(current_proj, "isolation"))
+            state.set_life_project_state("COMMITTED")
 
         elif current_state == "COMMITTED":
             # Обретя новый смысл, NPC возвращается к активной жизни
-            object.__setattr__(state, "life_project_state", "ACTIVE")
+            state.set_life_project_state("ACTIVE")

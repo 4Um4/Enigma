@@ -887,6 +887,26 @@ class NPCState:
             ):
                 raise ValueError(f"NPC {self.npc_id} has intent {self.intent.name} without target")
 
+
+    def set_life_project_state(self, value: str) -> None:
+        """Владелец поля: FSM-переход life_project_state (значения —
+        ровно то, что пишет LifeProjectResolver.resolve: :42/53/59/63/70/78/82).
+        COMMITTED — записываемое значение (SEARCHING→COMMITTED :78), не только
+        источник перехода. Вне множества — ValueError, не тихий сдвиг."""
+        _states = frozenset({"ACTIVE", "COMPLETED", "COLLAPSING", "LOST", "SEARCHING", "COMMITTED"})
+        if value not in _states:
+            raise ValueError(f"NPC {self.npc_id}: life_project_state={value!r} вне FSM {_states}")
+        self.life_project_state = value
+
+    def apply_stress_delta(self, delta: float) -> None:
+        """Владелец поля: стресс 0..100 (паттерн __post_init__:858, avatar_state_applicator:62)."""
+        self.stress = max(0.0, min(100.0, self.stress + delta))
+
+    def set_life_project(self, value: str) -> None:
+        """Владелец поля: тег life_project (не FSM; значение из _CRISIS_TRANSITIONS.get — домен из кода не извлекается)."""
+        self.life_project = value
+
+
     # ── Stage 1 Task 1.4: Causal Ledger API ────────────────────────────────
     def query_ledger(
         self, field: Optional[str] = None, tick_range: Optional[Tuple[int, int]] = None
