@@ -67,3 +67,14 @@ Files: backend/app/domain/epistemology.py, backend/app/services/npc/epistemic_st
 ## Rollback
 - Удалить `AttributedBelief`, поле `attribution_chain`, `is_attributed`, `attributed_beliefs`; вернуть ключ Store `(agent_id, proposition)`; снять фильтр в Resolver и guard в DecisionHub.
 - Схема персистенции не менялась (ключ `proposition` сохранён, новый ключ опционален) — записи без `attribution_chain` читаются прежним кодом. Откат бесследен для сохранений.
+
+## Верификация на текущем HEAD (повторная)
+- Аудит составлен при HEAD bcf55957; повторная сверка при HEAD f933f4b3 (ветка main).
+- Повторный прогон: test_recursive_attribution.py + test_epistemic_attribution_integration.py -> 20 passed, EXIT=0.
+- Маркеры реализации на месте: epistemology.py (35 совпадений), epistemic_store.py (6), epistemic_context_resolver.py (6), decision_hub.py L841 (`if getattr(belief, 'is_attributed', False):`).
+- Параллельные коммиты после bcf55957 затронули все 4 файла (61 insertion / 54 deletion); соблюдение контракта подтверждено тестами выше, а не только наличием маркеров.
+- Штатные ADR-проверки: test_adr_files_forms.py + test_adr_parser_dotted_id.py -> 8 passed; run_parser() -> 265 узлов, ADR-O-446 присутствует, files=4.
+
+## Provenance файла и остаток
+- Файл вошёл в репозиторий коммитом 1dde8b97 («chore: релиз V.0.5.4.7.1 Говори!_3 — полное сохранение локального проекта»), НЕ отдельным ADR-коммитом. Содержание не редактировалось третьими лицами: расхождение 10979 -> 11048 B объясняется нормализацией LF -> CRLF (69 переносов = 69 байт).
+- Закон в атласе `docs/ADR (Architecture Decision Records).md` НЕ зарегистрирован: у узла графа domain='' и laws=[]. Регистрация блока ADR-O-446 рядом с родительским L14.1 требует отдельной санкции владельца атласа (вне границ данного задания).
