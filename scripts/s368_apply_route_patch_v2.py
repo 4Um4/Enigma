@@ -4,8 +4,8 @@
 ищет ТОЧНЫЙ блок 'from app.domain.chronicle import (ChronicleDocument, ...)'
 и заменяет его на расширенный с EntryKind.
 """
-from pathlib import Path
 import re
+from pathlib import Path
 
 p = Path("backend/app/api/routes_chronicle.py")
 src = p.read_text(encoding="utf-8", newline="")

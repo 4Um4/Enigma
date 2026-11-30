@@ -19,11 +19,11 @@ from __future__ import annotations
 
 import json
 import math
-import sys
 import subprocess
+import sys
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
-from contextlib import contextmanager
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))

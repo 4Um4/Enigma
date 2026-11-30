@@ -2,7 +2,6 @@
 Применяет 3 точечных изменения через детерминированные маркеры.
 Не трогает существующий код — только добавляет.
 """
-import sys
 from pathlib import Path
 
 CHRONICLE_PY = Path("backend/app/domain/chronicle.py")

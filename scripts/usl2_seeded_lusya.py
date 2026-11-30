@@ -5,15 +5,15 @@
 
 Диагностический скрипт — не запускает игру, использует прямые вызовы seeder.
 """
-import sys, json
+import json
+import sys
 from pathlib import Path
-from collections import Counter
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'backend'))
 
-from app.services.chronicle.chronicle_store import document_from_dict
 from app.services.chronicle import chronicle_seeder
+from app.services.chronicle.chronicle_store import document_from_dict
 
 canon_path = ROOT / 'config/npc/chronicles/maid_lusya.json'
 canon_raw = json.loads(canon_path.read_text(encoding='utf-8-sig'))

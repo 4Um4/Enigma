@@ -11,15 +11,17 @@ Runs through TavernGameplayHarness:
 
 NO test fixtures: no router=None, no _SyncPool, no override_disposition.
 """
-import os, sys
+import os
+
 os.environ["WORK_ENABLED"] = "1"
 # sys.path not needed — run from backend/
 
-from tests.gameplay.harness import TavernGameplayHarness
+from uuid import uuid4
+
 from app.domain.events import EventDTO
 from app.services.events.event_bus import get_event_bus
 from app.services.events.event_types import EventType
-from uuid import uuid4
+from tests.gameplay.harness import TavernGameplayHarness
 
 SPY_SPOKE = []
 SPY_CLAIM = []

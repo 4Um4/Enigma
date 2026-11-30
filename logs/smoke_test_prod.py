@@ -1,4 +1,6 @@
-﻿import json, urllib.request
+﻿import json
+import urllib.request
+
 
 def smoke_test():
     body = json.dumps({

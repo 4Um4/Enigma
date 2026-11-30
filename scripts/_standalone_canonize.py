@@ -9,16 +9,13 @@
 
 Все 17 low_confidence entries имеют _author_review (Master-approved).
 """
-import json
 import sys
-import shutil
-from pathlib import Path
 from dataclasses import replace as _replace
 
 sys.path.insert(0, ".")
+import requests
 from app.api.routes_chronicle import _get_store
 from app.domain.chronicle import EntryProvenance
-import requests
 
 NPCS = ["blacksmith_orm", "guard_borko", "merchant_goran",
         "tavern_keeper_tornin", "thief_shadow"]
@@ -33,7 +30,7 @@ for npc in NPCS:
     print(f"\n[{npc}]")
     doc = store.load_draft("Open_road", npc)
     if doc is None:
-        print(f"  Draft not found — skip")
+        print("  Draft not found — skip")
         fail += 1
         continue
 
@@ -57,7 +54,7 @@ for npc in NPCS:
     # Save draft (validate_document runs)
     try:
         store.save_draft(new_doc, "Open_road")
-        print(f"  Draft saved (validated)")
+        print("  Draft saved (validated)")
     except Exception as e:
         print(f"  save_draft FAILED: {e}")
         fail += 1

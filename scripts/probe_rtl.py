@@ -1,7 +1,10 @@
-﻿import logging, os, sys
+﻿import logging
+import sys
+
 logging.disable(logging.CRITICAL)
 sys.path.insert(0, ".")
 from tests.gameplay.harness import TavernGameplayHarness
+
 h = TavernGameplayHarness(seed=42, location="tavern")
 h.new_game()
 
@@ -20,6 +23,7 @@ for n in _all:
 
 # Проверить npc_positions во ВСЕХ сценах (не только tavern)
 from app.services.spatial.spatial_registry import SpatialRegistry
+
 _reg = SpatialRegistry.get_or_load(h.campaign_id)
 _all_locs = _reg.get_all_location_ids() if _reg else []
 print(f"all locations: {_all_locs}")

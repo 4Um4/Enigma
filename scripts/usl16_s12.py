@@ -1,4 +1,5 @@
 import pathlib
+
 p = pathlib.Path("docs/audits/ADR-O-437_IMPACT.md")
 c = p.read_text(encoding="utf-8-sig")
 if "## 12. CanonicalRegistry Bridge" in c:

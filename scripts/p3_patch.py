@@ -1,5 +1,4 @@
-﻿import sys
-from pathlib import Path
+﻿from pathlib import Path
 
 file = Path("backend/app/services/npc/npc_loader.py")
 content = file.read_text(encoding="utf-8")

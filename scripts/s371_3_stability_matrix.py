@@ -22,14 +22,13 @@ S371.3-GBNF-STABILITY: матрица экспериментов A-E для ус
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 import time
 import urllib.request
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
 
 _ROOT = Path(__file__).resolve().parents[1]
 URL_CHAT = "http://localhost:8181/v1/chat/completions"
@@ -205,7 +204,7 @@ def run_test(test_id: str, description: str, endpoint: str, grammar_used: bool,
     result.pre_resources = _probe_gpu_ram()
     print(f"  PRE: GPU used={result.pre_resources.gpu_used_mb}MB free={result.pre_resources.gpu_free_mb}MB util={result.pre_resources.gpu_util_pct}% | RAM free={result.pre_resources.ram_free_mb}MB")
     if not _probe_health():
-        print(f"  PRE: SERVER DEAD — пропуск теста")
+        print("  PRE: SERVER DEAD — пропуск теста")
         result.error_type = "PRE: server dead"
         result.server_alive_post = False
         return result
@@ -241,7 +240,7 @@ def run_test(test_id: str, description: str, endpoint: str, grammar_used: bool,
         try:
             json.loads(result.content.strip())
             result.json_parsed = True
-            print(f"  JSON: parsed OK")
+            print("  JSON: parsed OK")
         except json.JSONDecodeError as e:
             result.json_error = str(e)
             print(f"  JSON: FAIL ({e})")

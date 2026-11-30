@@ -18,13 +18,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "backend"))
 
+import dataclasses
+
+from app.domain.chronicle import EntityRef, EntityRefKind
 from app.services.chronicle.chronicle_seeder import (
+    _resolved_npc_id,
     build_seed_memories,
     canonical_chronicle,
-    _resolved_npc_id,
 )
-from app.domain.chronicle import EntityRef, EntityRefKind
-import dataclasses
 
 print("[PROBE] === MEM-1 target_id атрибуция ===")
 
@@ -32,7 +33,7 @@ print("[PROBE] === MEM-1 target_id атрибуция ===")
 print("\n[PROBE] Шаг 1: _resolved_npc_id для EntityRef RESOLVED(tavern_keeper_tornin)")
 _ref = EntityRef(ref_kind=EntityRefKind.RESOLVED, npc_id="tavern_keeper_tornin")
 _resolved = _resolved_npc_id(_ref)
-print(f"  EntityRef(ref_kind=RESOLVED, npc_id='tavern_keeper_tornin')")
+print("  EntityRef(ref_kind=RESOLVED, npc_id='tavern_keeper_tornin')")
 print(f"  _resolved_npc_id -> {_resolved!r}")
 print(f"  is None? {_resolved is None}")
 

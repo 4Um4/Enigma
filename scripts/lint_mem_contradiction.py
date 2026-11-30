@@ -34,7 +34,6 @@ import ast
 import sys
 from pathlib import Path
 
-
 FORBIDDEN_IDENTIFIERS: frozenset[str] = frozenset({"latest_wins", "highest_confidence_wins"})
 FORBIDDEN_STRINGS: frozenset[str] = frozenset({"latest_wins", "highest_confidence_wins"})
 FORBIDDEN_CLASS_PREFIXES: tuple[str, ...] = (

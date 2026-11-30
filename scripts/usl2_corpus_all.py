@@ -8,15 +8,16 @@
 
 Диагностический скрипт — read-only над канонами, не персистит.
 """
-import sys, json
+import json
+import sys
+from collections import Counter
 from pathlib import Path
-from collections import Counter, defaultdict
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'backend'))
 
-from app.services.chronicle.chronicle_store import document_from_dict
 from app.services.chronicle.biography_adapter import biography_to_usl
+from app.services.chronicle.chronicle_store import document_from_dict
 
 CANON_DIR = ROOT / 'config/npc/chronicles'
 AGE_MARKERS = ['лет', 'год', 'возраст', 'назад', 'неделю', 'месяц', 'день']

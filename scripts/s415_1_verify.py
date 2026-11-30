@@ -21,11 +21,11 @@ try:
         print(f"[VERIFY] PRE-TICK: narrative_cache = {len(ncache_pre) if ncache_pre else 0}")
 
     # Force cache population via idle_tick (no player action, no stimulus)
-    print(f"[VERIFY] Running 1 idle_tick to populate cache...")
+    print("[VERIFY] Running 1 idle_tick to populate cache...")
     try:
         harness.game_loop.idle_tick(harness.campaign_id)
         harness.counters.ticks += 1
-        print(f"[VERIFY] idle_tick OK")
+        print("[VERIFY] idle_tick OK")
     except Exception as e:
         print(f"[VERIFY] idle_tick ERROR: {type(e).__name__}: {e}")
 
@@ -42,36 +42,36 @@ try:
     beliefs = psyche.get("beliefs", {})
     imprints = npc.get("affective_imprints", [])
 
-    print(f"\n[VERIFY] maid_lusya state AFTER idle_tick:")
+    print("\n[VERIFY] maid_lusya state AFTER idle_tick:")
     print(f"  narrative_cache count: {len(ncache) if ncache else 0}")
     print(f"  relationship_cache targets: {list((rcache or {}).keys())}")
     print(f"  psyche.beliefs count: {len(beliefs) if isinstance(beliefs, (dict, list)) else 0}")
     print(f"  affective_imprints count: {len(imprints) if imprints else 0}")
 
     if ncache:
-        print(f"\n[VERIFY] narrative_cache samples:")
+        print("\n[VERIFY] narrative_cache samples:")
         for i, m in enumerate(ncache[:5]):
             print(f"  [{i}] target_id={m.get('target_id')}, summary={str(m.get('summary',''))[:80]}")
 
     if rcache:
-        print(f"\n[VERIFY] relationship_cache details:")
+        print("\n[VERIFY] relationship_cache details:")
         for tgt, vals in list((rcache or {}).items())[:5]:
             print(f"  {tgt}: trust={vals.get('trust')}, chronicle_origin={vals.get('chronicle_origin')}")
 
     # Verdict
-    print(f"\n[VERIFY] VERDICT:")
+    print("\n[VERIFY] VERDICT:")
     if len(ncache if ncache else []) > 0:
         print(f"  ✅ narrative_cache populated ({len(ncache)} entries)")
     else:
-        print(f"  ❌ narrative_cache STILL empty — fix did not work")
+        print("  ❌ narrative_cache STILL empty — fix did not work")
 
     if len(rcache if rcache else {}) > 0:
         print(f"  ✅ relationship_cache populated ({len(rcache)} targets)")
     else:
-        print(f"  ❌ relationship_cache STILL empty")
+        print("  ❌ relationship_cache STILL empty")
 
     # Also check other NPCs to ensure fix works for all
-    print(f"\n[VERIFY] All NPCs narrative_cache:")
+    print("\n[VERIFY] All NPCs narrative_cache:")
     for _n in harness.game_loop._resolve_npcs_snapshot(harness.campaign_id) or []:
         _id = _n.get("id") or _n.get("npc_id", "?")
         _nc = _n.get("narrative_cache", [])

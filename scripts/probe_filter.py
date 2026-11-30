@@ -1,8 +1,11 @@
-﻿import logging, os, sys
+﻿import logging
+import sys
+
 logging.disable(logging.CRITICAL)
 sys.path.insert(0, ".")
+from app.domain.control_source import resolve_control_source
 from tests.gameplay.harness import TavernGameplayHarness
-from app.domain.control_source import ControlSource, resolve_control_source
+
 h = TavernGameplayHarness(seed=42, location="tavern")
 h.new_game()
 h.advance_ticks(2)

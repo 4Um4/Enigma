@@ -1032,6 +1032,7 @@ async def game_action(request: dict, game_loop: Any = Depends(get_game_loop)) ->
             model=model_selection,
             actions=[PlayerAction(player_name=player, action=action_text)],
             player_position=_player_pos,
+            dialogue_partner=(request.get("dialogue_partner") or None),
         )
 
         result = await game_loop.run_turn(turn_request)

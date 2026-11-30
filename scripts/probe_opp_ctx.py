@@ -1,7 +1,11 @@
-﻿import logging, os, sys
+﻿import logging
+import os
+import sys
+
 logging.disable(logging.CRITICAL)
 sys.path.insert(0, ".")
 from tests.gameplay.harness import TavernGameplayHarness
+
 h = TavernGameplayHarness(seed=42, location="tavern")
 h.new_game()
 h.advance_ticks(2)
@@ -23,7 +27,6 @@ except Exception as e:
 
 # Читаем config — где хранятся env defaults
 try:
-    from app.core.config import settings
     print(f"settings.env W3_G2: {os.environ.get('W3_G2_ENABLED', '<not set>')}")
 except Exception as e:
     print(f"settings import error: {e}")
@@ -38,8 +41,8 @@ try:
         if "opp" in line.lower() or "afford" in line.lower() or "weapon" in line.lower() or "steal" in line.lower():
             _src_lines.append(f"  L{i}: {line.strip()}")
     print(f"npc_tick_pipeline opportunity/affordance lines ({len(_src_lines)}):")
-    for l in _src_lines[:10]:
-        print(l)
+    for line_entry in _src_lines[:10]:
+        print(line_entry)
 except Exception as e:
     print(f"npc_tick_pipeline inspect error: {e}")
 

@@ -1,7 +1,7 @@
 ﻿# -*- coding: utf-8 -*-
 """S368: закрытие — заменить строку S368 в MUTATIONS.md (TODO → DONE)."""
-from pathlib import Path
 import re
+from pathlib import Path
 
 p = Path("docs/MUTATIONS.md")
 src = p.read_text(encoding="utf-8", newline="")

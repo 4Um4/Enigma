@@ -1,4 +1,4 @@
-# ENIGMA Session State — 2026-11-23 22:09
+# ENIGMA Session State — 2026-11-30 21:53
 
 Кампания: `?` | Игрок: `?`
 
@@ -16,7 +16,7 @@
 
 ## DNA — МЕТРИКИ ЗДОРОВЬЯ СИСТЕМЫ
 
-_Сессия: 0.9 мин | Тиков: 46 | LLM-вызовов: 4_
+_Сессия: 3.4 мин | Тиков: 80 | LLM-вызовов: 6_
 
 | Метрика | Значение | Δ от прошлой | Интерпретация для LLM |
 |---------|----------|--------------|----------------------|
@@ -25,16 +25,16 @@ _Сессия: 0.9 мин | Тиков: 46 | LLM-вызовов: 4_
 | **OBI** (Obedience) | 0% | → +0.0% | нет директив в сессии — OBI не применим |
 | **SCF** (Spatial Coherence) | 1.0 | → +0.0 | ✅ пространство целостно: граф загружен корректно |
 | **ADR** (Debt Ratio) | 0.00 | → +0.0 | нет ADR-записей — невозможно оценить |
-| **CVS** (Causal Velocity) | 4.27/мин | ↑ +0.9 | ✅ 4.27/мин: активная сессия |
+| **CVS** (Causal Velocity) | 1.75/мин | ↓ -1.8 | ✅ 1.75/мин: активная сессия |
 | **PFI** (Pre-Bus Failure) | 0% | → +0.0% | ✅ норма: пред-шинных отказов нет — CDS видит всё |
 | **Tracebacks** | 0 (AttrErr=0, TypeErr=0) | → | ✅ норма |
-| **BCI** (Belief Crystallization) | 336 (idx=7.30) | → | ✅ Убеждения формируются |
-| **BPI** (Break Progress) | 321 (broken=0) | → | ✅ Давление доходит |
+| **BCI** (Belief Crystallization) | 616 (idx=7.70) | → | ✅ Убеждения формируются |
+| **BPI** (Break Progress) | 559 (broken=0) | → | ✅ Давление доходит |
 | **NEI** (Need Urgency) | 0 (critical=0) | → | ⚠️ NPC слишком комфортны (NEI=0) |
 | **DRI** (Response Integrity) | 100% | → +0.0% | ✅ LLM отвечает на все запросы |
 | **DPI** (Dialogue Pipeline) | 100% | → +0.0% | ✅ Конвейер диалогов стабилен |
 
-_История: `reports/dna_history.jsonl` — 1410 записей_
+_История: `reports/dna_history.jsonl` — 1423 записей_
 
 ## 🟢 КРАСНЫЕ ИНВАРИАНТЫ — ТИХИЕ ДЕГРАДАЦИИ
 
@@ -54,11 +54,11 @@ _Не обнаружено — игра жива._
 _(баги не обнаружены в этой сессии)_
 
 ### Последние изменения (git log -5):
-  - 70080db9 Волна B финал: продюсер npc_reactions нормализован к строкам (F-1, B-FIN1); release/idle-guards реестра SQ (B5-FIN); unit-тесты Spatial Context Unification (12)
-  - f5e4d339 chore: релиз V.0.5.4.7.1 Говори!_3 — полное сохранение локального проекта
-  - bcf55957 feat(epistemic): integrate recursive attribution with DecisionHub (EPISTEMIC-005-07)
-  - 4e45cc95 feat(epistemic): implement recursive attribution model (EPISTEMIC-005-06)
-  - 369eb1bd fix: mypy type annotations and ruff W293/I001/W292 in epistemology.py and epistemic_store.py
+  - d55e9a2f docs(adr): ADR-O-446 re-verification at HEAD f933f4b3 + provenance note
+  - f933f4b3 fix(SILENT-FAILURE): decision_hub spread_rumor — глотание ошибки spatial_query заменено наблюдаемой деградацией (logger.warning + идентификаторы, стиль DEBT-R4). Поведение выбора кандидата не изменено. IPT 57/2
+  - 454dcadd fix(MEM-TRIPLE): LifeProjectResolver переведён на writer-guard мутаторы NPCState (10 CRIT -> 0); мутаторы-владельцы из diff предыдущей серии (§4: БЫЛО/СТАЛО + lint_mem_triple OK + IPT 56/3)
+  - 51224f81 fix(IPT): SQ-снимок harness получает tick_id (INV-DIALOGUE-STM, сайт 1 базлайна ветви А)
+  - 1dde8b97 chore: релиз V.0.5.4.7.1 Говори!_3 — полное сохранение локального проекта
 
 ### Последние записи MUTATIONS.md:
   - (MUTATIONS.md не найден)
@@ -84,11 +84,11 @@ _(баги не обнаружены в этой сессии)_
 
 ### Состояние рендеринга (из последней сессии игры):
 - NPC с известными координатами (6):
-  - `guard_borko`: x=28.4 y=7.3
-  - `merchant_goran`: x=38.3 y=16.5
-  - `maid_lusya`: x=33.4 y=7.4
-  - `blacksmith_orm`: x=42.2 y=15.7
-  - `thief_shadow`: x=63.1 y=11.6
+  - `guard_borko`: x=33.4 y=7.4
+  - `merchant_goran`: x=70.8 y=10.1
+  - `maid_lusya`: x=35.1 y=9.2
+  - `blacksmith_orm`: x=70.8 y=10.1
+  - `thief_shadow`: x=78.8 y=9.5
   - `tavern_keeper_tornin`: x=41.3 y=6.9
 - NPC без координат (lerp не работает, 1):
   - `player` (intent=?)
@@ -111,7 +111,7 @@ _(см. секции #1 и #3 — файлы backend/app/services/)_
 ### Состояние симуляции (последняя сессия игры):
 
 **Tick Pipeline:**
-Тиков: 46 | Decisions > 0: 3/46 | LLM: 4 вызовов / 8 ответов | Симуляция: ✅ живёт
+Тиков: 80 | Decisions > 0: 5/80 | LLM: 6 вызовов / 12 ответов | Симуляция: ✅ живёт
 - LLM "Ничего не произошло": 0 раз
 - LLM CJK-галлюцинации: 0 строк
 - Стартап backend: ✅
@@ -123,13 +123,13 @@ _(см. секции #1 и #3 — файлы backend/app/services/)_
 **Movement Pipeline (по NPC):**
 | NPC | Intent | Score | Traversal | Координаты | Виден игроку |
 |-----|--------|-------|-----------|------------|--------------|
-| blacksmith_orm | help | 0.568 | ✅ | x=42.2 y=15.7 | ❌ |
-| guard_borko | flee | 0.835 | ✅ | x=28.4 y=7.3 | ❌ |
-| maid_lusya | flee | 1.095 | ✅ | x=33.4 y=7.4 | ❌ |
-| merchant_goran | flee | 0.611 | ✅ | x=38.3 y=16.5 | ❌ |
+| blacksmith_orm | change_role | 0.696 | ✅ | x=70.8 y=10.1 | ❌ |
+| guard_borko | flee | 0.803 | ✅ | x=33.4 y=7.4 | ❌ |
+| maid_lusya | flee | 0.902 | ✅ | x=35.1 y=9.2 | ❌ |
+| merchant_goran | change_role | 0.593 | ✅ | x=70.8 y=10.1 | ❌ |
 | player | ? | 0.000 | ✅ | None | ❌ |
-| tavern_keeper_tornin | talk | 0.749 | ✅ | x=41.3 y=6.9 | ❌ |
-| thief_shadow | observe | 0.629 | ✅ | x=63.1 y=11.6 | ❌ |
+| tavern_keeper_tornin | observe | 0.940 | ✅ | x=41.3 y=6.9 | ❌ |
+| thief_shadow | observe | 0.518 | ✅ | x=78.8 y=9.5 | ❌ |
 
 **NPC с разрывом в pipeline (intent есть, traversal нет):**
   - _(нет разрывов в movement pipeline)_

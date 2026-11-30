@@ -81,7 +81,7 @@ def snapshot_npc_state(harness, npc_id: str) -> dict:
 
 def main() -> int:
     print(f"[F5] USL-2 maid_lusya Headless Laboratory — {timestamp()}")
-    print(f"[F5] Campaign: Open_road (TavernGameplayHarness)")
+    print("[F5] Campaign: Open_road (TavernGameplayHarness)")
     print(f"[F5] NPC: {NPC_ID}")
     print(f"[F5] Ticks: {TICKS}")
     print()
@@ -152,7 +152,7 @@ def main() -> int:
         write_artifact("cognitive_trace.jsonl", "\n".join(json.dumps(c, ensure_ascii=False) for c in cognitive_trace))
 
         # runtime_after.json
-        print(f"\n[F5] Снимок runtime_after...")
+        print("\n[F5] Снимок runtime_after...")
         after = snapshot_npc_state(harness, NPC_ID)
         write_artifact("runtime_after.json", after)
         print(f"  narrative_cache: {after.get('narrative_cache_count', 0)}")
@@ -161,7 +161,7 @@ def main() -> int:
         print(f"  affective_imprints: {after.get('affective_imprints_count', 0)}")
 
         # Counters
-        print(f"\n[F5] Counters:")
+        print("\n[F5] Counters:")
         print(f"  ticks: {harness.counters.ticks}")
         print(f"  events_by_type: {harness.counters.events_by_type}")
         print(f"  npc_spoke: {harness.counters.npc_spoke}")
@@ -228,7 +228,7 @@ def main() -> int:
         }
         write_artifact("f5_status.json", report)
 
-        print(f"\n[F5] ИТОГ:")
+        print("\n[F5] ИТОГ:")
         for k, v in report.items():
             print(f"  {k}: {v['status']} ({v['note']})")
 

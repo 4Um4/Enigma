@@ -1,9 +1,12 @@
-﻿import logging, os, sys
+﻿import logging
+import sys
+
 logging.disable(logging.CRITICAL)
 sys.path.insert(0, ".")
 
 # Monkey-patch TickOrchestrator._phase_1_input_merge для перехвата ctx
 from app.services.tick_orchestrator import TickOrchestrator
+
 _orig = TickOrchestrator._phase_1_input_merge
 
 def _patched(self, ctx):
@@ -15,6 +18,7 @@ def _patched(self, ctx):
 TickOrchestrator._phase_1_input_merge = _patched
 
 from tests.gameplay.harness import TavernGameplayHarness
+
 h = TavernGameplayHarness(seed=42, location="tavern")
 h.new_game()
 h.advance_ticks(1)

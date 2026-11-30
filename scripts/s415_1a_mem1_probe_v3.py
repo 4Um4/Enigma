@@ -25,7 +25,7 @@ try:
 
     cache = npc.get("narrative_cache", [])
     print(f"\n[PROBE3] narrative_cache count: {len(cache)}")
-    print(f"[PROBE3] Все entries (index, target_id, memory_type, summary[:80]):")
+    print("[PROBE3] Все entries (index, target_id, memory_type, summary[:80]):")
     for i, m in enumerate(cache):
         _tid = m.get("target_id", "<MISSING>")
         _mt = m.get("_memory_type", "<NO_TYPE>")
@@ -42,14 +42,14 @@ try:
     _with_target = [m for m in cache if m.get("target_id")]
     _secrets = [m for m in cache if m.get("is_secret") or m.get("secret_id")]
     _events = [m for m in cache if m.get("_memory_type") == "EventMemory" and not m.get("is_secret")]
-    print(f"\n[PROBE3] Статистика:")
+    print("\n[PROBE3] Статистика:")
     print(f"  Всего: {len(cache)}")
     print(f"  С target_id: {len(_with_target)}")
     print(f"  Secrets (is_secret или secret_id): {len(_secrets)}")
     print(f"  Pure EVENT (EventMemory, не secret): {len(_events)}")
 
     if _with_target:
-        print(f"\n[PROBE3] Entries с target_id:")
+        print("\n[PROBE3] Entries с target_id:")
         for m in _with_target:
             print(f"  target_id={m.get('target_id')!r}, summary={str(m.get('summary',''))[:60]!r}")
 

@@ -1,5 +1,6 @@
 ﻿"""S366 smoke v2: link() на maid_lusya — через _get_store singleton."""
 import sys
+
 sys.path.insert(0, "backend")
 from app.api.routes_chronicle import _get_store
 from app.services.chronicle.causal_linker import CausalLinker

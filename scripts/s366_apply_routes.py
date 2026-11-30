@@ -11,7 +11,6 @@
 - Idempotency: повторный вызов не создаёт дублей.
 """
 from pathlib import Path
-from dataclasses import replace
 
 ROUTES_PY = Path("backend/app/api/routes_chronicle.py")
 text = ROUTES_PY.read_text(encoding="utf-8")

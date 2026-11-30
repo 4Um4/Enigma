@@ -1,8 +1,10 @@
 ﻿import sys
+
 sys.path.insert(0, 'backend')
 
 # 1. Проверка canonical_chronicle
 from app.services.chronicle import chronicle_seeder as _cseed
+
 doc = _cseed.canonical_chronicle('maid_lusya')
 print('1. doc found:', doc is not None)
 if doc:
@@ -12,6 +14,7 @@ if doc:
 
 # 2. Проверка load_npcs_merged + Фикс C
 from app.services.npc.npc_loader import load_npcs_merged
+
 npcs = load_npcs_merged()
 for n in npcs:
     npc_id = n.get('id') or n.get('npc_id')

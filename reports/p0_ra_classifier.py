@@ -19,9 +19,7 @@
     ENIGMA_DET_KEEP_SERVER=1 — оставить тёплый сервер для повторов).
 """
 
-import atexit
 import json
-import os
 import re
 import sys
 import time

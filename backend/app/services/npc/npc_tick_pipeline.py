@@ -169,6 +169,25 @@ def _ensure_direct_player_reply(
             communication_intents.pop(index)
         return
 
+    from app.domain.communication import CommunicationIntent, ExposureLevel
+
+    _emotion_raw = getattr(state_l2, "emotion", "neutral")
+    _fallback_emotion = getattr(_emotion_raw, "value", _emotion_raw)
+    logger.warning(
+        f"[NPC_REPLY_FALLBACK] npc={npc_id} tick={state.tick_id} comm_intents=0 — естественного интента нет, принудительный reply (содержание и отказ словами решает LLM)"
+    )
+    communication_intents.append(
+        CommunicationIntent(
+            speaker=npc_id,
+            audience="player",
+            topic=topic,
+            intent_type="player_reply",
+            emotional_state=_fallback_emotion,
+            exposure_level=ExposureLevel.from_semantic("normal"),
+            semantic_action="DIALOGUE",
+            target_id="player",
+        )
+    )
     return
 
 

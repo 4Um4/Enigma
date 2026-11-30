@@ -51,7 +51,7 @@ def main() -> int:
     fixed = 0
 
     # Q-D2: SEMANTIC_INVERSION entry #19
-    print(f"\n[Q-D2] Правка SEMANTIC_INVERSION (entry #19):")
+    print("\n[Q-D2] Правка SEMANTIC_INVERSION (entry #19):")
     for e in entries:
         if e.get("entry_id") == Q_D2_ENTRY_ID:
             old_trait = e.get("payload", {}).get("trait", "")
@@ -66,7 +66,7 @@ def main() -> int:
             break
 
     # Q-D3: DESIRE_SEED #24 about_hint
-    print(f"\n[Q-D3] Добавление about_hint (entry #24 DESIRE_SEED):")
+    print("\n[Q-D3] Добавление about_hint (entry #24 DESIRE_SEED):")
     for e in entries:
         if e.get("entry_id") == Q_D3_ENTRY_ID:
             old_about = e.get("payload", {}).get("about_hint", "")
@@ -77,7 +77,7 @@ def main() -> int:
             break
 
     # Q-D1: добавить BELIEF_SEED про иллюзию власти (фрагмент 22)
-    print(f"\n[Q-D1] Добавление BELIEF_SEED (иллюзия власти, фрагмент 22):")
+    print("\n[Q-D1] Добавление BELIEF_SEED (иллюзия власти, фрагмент 22):")
     q_d1_belief = {
         "entry_id": _make_entry_id("guard_borko", "BELIEF_SEED", "illusion_of_power"),
         "kind": "BELIEF_SEED",
@@ -134,7 +134,7 @@ def main() -> int:
             if about:
                 print(f"  ✅ Q-D3: about_hint добавлен: «{about}»")
             else:
-                print(f"  ⚠ Q-D3: about_hint НЕ добавлен")
+                print("  ⚠ Q-D3: about_hint НЕ добавлен")
             break
 
     # Проверка Q-D1
@@ -145,7 +145,7 @@ def main() -> int:
             print(f"  ✅ Q-D1: BELIEF_SEED добавлен, kind={e.get('kind')}, provenance={e.get('provenance')}")
             break
     if not found_qd1:
-        print(f"  ⚠ Q-D1: BELIEF_SEED НЕ найден")
+        print("  ⚠ Q-D1: BELIEF_SEED НЕ найден")
 
     # Распределение по kind
     kinds = {}

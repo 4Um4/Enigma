@@ -5,8 +5,8 @@
 Устойчив к line endings: использует newline='' для сохранения оригинальных
 переводов строк. Idempotent: если патч уже применён — выводит 'ALREADY APPLIED'.
 """
-from pathlib import Path
 import re
+from pathlib import Path
 
 p = Path("backend/app/api/routes_chronicle.py")
 src = p.read_text(encoding="utf-8", newline="")

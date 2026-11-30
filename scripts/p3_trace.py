@@ -1,6 +1,8 @@
 ﻿import sys
+
 sys.path.insert(0, 'backend')
 from tests.gameplay.harness import TavernGameplayHarness
+
 h = TavernGameplayHarness()
 h.new_game()
 

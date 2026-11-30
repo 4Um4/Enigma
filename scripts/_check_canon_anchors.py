@@ -1,6 +1,8 @@
-﻿import sys, json
-sys.path.insert(0, ".")
+﻿import sys
+
 from app.services.chronicle.chronicle_seeder import canonical_chronicle
+
+sys.path.insert(0, ".")
 
 doc = canonical_chronicle("guard_borko")
 if doc is None:

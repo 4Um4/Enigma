@@ -1,8 +1,11 @@
-﻿import logging, os, sys
+﻿import logging
+import os
+
 logging.disable(logging.CRITICAL)
 os.environ.pop("W3_G3_ENABLED", None)
 
 from tests.gameplay.harness import TavernGameplayHarness
+
 h = TavernGameplayHarness(seed=42, location="tavern")
 h.new_game()
 

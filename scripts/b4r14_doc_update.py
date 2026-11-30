@@ -1,19 +1,29 @@
-import pathlib, sys
+import pathlib
+import sys
+
 BASE = pathlib.Path(r"C:\DDD\Codex\VSC_Enigma\Enigma\docs\Тесты причинности ТЗ")
 def edit(fn, old, new):
     p = BASE / fn
-    if not p.exists(): print(f"FAIL: {fn} not found"); sys.exit(1)
+    if not p.exists():
+        print(f"FAIL: {fn} not found")
+        sys.exit(1)
     t = p.read_text(encoding="utf-8")
-    if old not in t: print(f"FAIL: old not found in {fn}\n  {old[:120]}"); sys.exit(1)
+    if old not in t:
+        print(f"FAIL: old not found in {fn}\n  {old[:120]}")
+        sys.exit(1)
     p.write_text(t.replace(old, new, 1), encoding="utf-8")
     print(f"OK: {fn}")
 def remove_dup(fn, hdr):
     p = BASE / fn
     t = p.read_text(encoding="utf-8")
     f1 = t.find(hdr)
-    if f1 == -1: print(f"INFO: {fn} — header not found"); return
+    if f1 == -1:
+        print(f"INFO: {fn} — header not found")
+        return
     f2 = t.find(hdr, f1 + 1)
-    if f2 == -1: print(f"INFO: {fn} — no duplicate"); return
+    if f2 == -1:
+        print(f"INFO: {fn} — no duplicate")
+        return
     p.write_text(t[:f2].rstrip() + "\n", encoding="utf-8")
     print(f"OK: {fn} — duplicate removed")
 

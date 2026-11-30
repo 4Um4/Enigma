@@ -207,7 +207,7 @@ async def main() -> int:
     ends_brace = sum(1 for r in results if r.ends_with_brace)
     server_alive_end = results[-1].server_alive_post if results else False
 
-    print(f"\n[S371.3-GBNF-PROD] СВОДКА:")
+    print("\n[S371.3-GBNF-PROD] СВОДКА:")
     print(f"  Total: {len(results)}")
     print(f"  JSON parsed OK: {json_ok}/{len(results)}")
     print(f"  Ends with '}}': {ends_brace}/{len(results)}")
@@ -215,12 +215,12 @@ async def main() -> int:
     print(f"  Full success (json+items): {ok_count}/{len(results)}")
     print(f"  Server alive at end: {server_alive_end}")
 
-    print(f"\n[S371.3-GBNF-PROD] СРАВНЕНИЕ С BASELINE:")
-    print(f"  Baseline (без GBNF):  3/7 OK @ 2048 (4/7 OK @ 4096) — 7/7 TRUNCATION")
+    print("\n[S371.3-GBNF-PROD] СРАВНЕНИЕ С BASELINE:")
+    print("  Baseline (без GBNF):  3/7 OK @ 2048 (4/7 OK @ 4096) — 7/7 TRUNCATION")
     print(f"  GBNF production:       {ok_count}/{len(results)} OK")
 
     # Latency table
-    print(f"\n[S371.3-GBNF-PROD] LATENCY:")
+    print("\n[S371.3-GBNF-PROD] LATENCY:")
     for r in results:
         print(f"  {r.npc_id} [{r.fragment_ord}]: {r.latency_ms:.0f}ms, items={r.items_count}, ok={r.ok}")
 

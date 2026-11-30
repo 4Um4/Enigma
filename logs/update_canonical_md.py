@@ -1,6 +1,5 @@
-﻿import json
+﻿from datetime import datetime
 from pathlib import Path
-from datetime import datetime
 
 ROOT = Path(r"C:\DDD\Codex\VSC_Enigma\Enigma")
 MD = ROOT / "docs" / "Почти Актуальные TZ" / "MIGRATION-LLM-SELECTION_v2.md"
@@ -42,7 +41,10 @@ section += "## 6.3. Verification (Шаг 26-28)\n\n"
 section += "- ✅ Cache cleared (__pycache__ + .pyc)\n"
 section += "- ✅ config.py syntax OK (py_compile passed)\n"
 section += "- ✅ Hermes-3 file exists in Models LLM\\ (4.58 GB)\n"
-section += "- ✅ **IPT: 54 passed / 0 CRITICAL** (раньше 2 🔴 от routes_chronicle.py — параллельная ветвь А пофиксила)\n"
+section += (
+    "- ✅ **IPT: 54 passed / 0 CRITICAL** (раньше 2 🔴 от routes_chronicle.py — "
+    "параллельная ветвь А пофиксила)\n"
+)
 section += "- ✅ Production llama-server spawned on port 8181 with Hermes-3 (Step 28.3)\n"
 section += "- ✅ Health check passed (Step 28.4)\n"
 section += "- ✅ Hermes-3 verified loaded (Step 28.5)\n"
@@ -56,7 +58,10 @@ section += "- **probe_v2 script** (с фиксом #1/#2/#3): scripts\\probe_v2_
 section += "- **probe_v3 script** (v3 corpus, harder tests): scripts\\probe_v3_cch_canonize.py\n"
 section += "- **Production llama-server log**: logs\\llama-server-prod.log\n\n"
 section += "## 6.6. Что дальше (опционально)\n\n"
-section += "1. **Идентифицировать mystery model** (`model-q4_K.gguf`, SCORE 87.40 v2 / 81.27 v3) — likely Saiga-Llama3-8B\n"
+section += (
+    "1. **Идентифицировать mystery model** (`model-q4_K.gguf`, SCORE 87.40 v2 / "
+    "81.27 v3) — likely Saiga-Llama3-8B\n"
+)
 section += "2. **Fix naming bug** в `config.py` line 180 (`model_yandexgpt_8b_path` pointing to Qwen2.5-7B Q6_K)\n"
 section += "3. **Few-shot prompting** на Hermes-3 (если захочешь поднять SCORE > 90)\n"
 section += "4. **M11-M14 новые метрики** — требует golden_reference.json с разметкой для D1-D6 и S7-S15\n"
@@ -71,5 +76,5 @@ with open(MD, "a", encoding="utf-8") as f:
     f.write(section)
 
 new_size = MD.stat().st_size / 1024
-print(f"Appended ЧАСТЬ 6 to canonical MD")
+print("Appended ЧАСТЬ 6 to canonical MD")
 print(f"New size: {new_size:.1f} KB")

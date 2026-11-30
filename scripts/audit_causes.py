@@ -1,4 +1,5 @@
-﻿import json, glob, sys
+﻿import glob
+import json
 from collections import Counter
 from pathlib import Path
 

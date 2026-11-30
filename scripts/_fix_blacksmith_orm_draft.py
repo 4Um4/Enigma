@@ -150,9 +150,9 @@ def main() -> int:
     if deleted_found:
         print(f"    УДАЛЕННЫЕ entries всё ещё в draft: {len(deleted_found)}")
         return 2
-    print(f"    Удаленные entries отсутствуют - подтверждено")
+    print("    Удаленные entries отсутствуют - подтверждено")
 
-    print(f"\n=== ПРАВКА blacksmith_orm draft ЗАВЕРШЕНА ===")
+    print("\n=== ПРАВКА blacksmith_orm draft ЗАВЕРШЕНА ===")
     print(f"  Было: {entries_before} -> Удалено: 2 -> Добавлено: 3 -> Стало: {entries_final}")
     return 0
 

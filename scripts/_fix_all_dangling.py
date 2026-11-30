@@ -96,7 +96,7 @@ def main():
         capture_output=True, text=True, cwd=str(Path(__file__).parent.parent / "backend"),
         timeout=10
     )
-    print(f"\n[3] Верификация:")
+    print("\n[3] Верификация:")
     print(f"  stdout: {result.stdout.strip()}")
     if result.returncode != 0:
         print(f"  stderr: {result.stderr.strip()[:500]}")

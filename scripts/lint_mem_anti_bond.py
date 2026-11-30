@@ -26,7 +26,6 @@ import ast
 import sys
 from pathlib import Path
 
-
 # ---------- Tokens / roles / statuses ----------
 MEMORY_TOKENS: tuple[str, ...] = (
     "memory", "belief", "narrative", "biography", "chronicle",

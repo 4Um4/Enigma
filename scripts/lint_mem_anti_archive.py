@@ -15,7 +15,6 @@ path: scripts/lint_mem_anti_archive.py
 from __future__ import annotations
 
 import ast
-import re
 import sys
 from pathlib import Path
 

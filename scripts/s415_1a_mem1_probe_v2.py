@@ -4,7 +4,6 @@
 проверяет narrative_cache до/после.
 """
 import sys
-import copy
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -34,7 +33,7 @@ print(f"\n[PROBE2] ПОСЛЕ: narrative_cache={len(_cache)} entries")
 print(f"[PROBE2] ПОСЛЕ: psyche.beliefs keys={list(_beliefs.keys()) if isinstance(_beliefs, dict) else _beliefs}")
 
 if _cache:
-    print(f"\n[PROBE2] narrative_cache samples (первые 5):")
+    print("\n[PROBE2] narrative_cache samples (первые 5):")
     for i, m in enumerate(_cache[:5]):
         _tid = m.get("target_id", "<MISSING>")
         _sum = str(m.get("summary", ""))[:70]

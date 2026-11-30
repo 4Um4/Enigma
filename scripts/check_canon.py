@@ -1,6 +1,6 @@
 ﻿import json
-from pathlib import Path
 from collections import Counter
+from pathlib import Path
 
 canon_path = Path("config/npc/chronicles/maid_lusya.json")
 with open(canon_path, "r", encoding="utf-8-sig") as f:

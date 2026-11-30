@@ -1,11 +1,13 @@
-import logging, os, sys, copy, math
+import copy
+import logging
+import sys
+
 logging.disable(logging.CRITICAL)
 sys.path.insert(0, ".")
 
-from tests.gameplay.harness import TavernGameplayHarness
-from app.services.npc.npc_tick_pipeline import NpcTickPipeline
 from app.services.npc.npc_loader import load_profile_from_legacy_json
-from app.services.npc.npc_loader import load_l2_state_from_runtime_dict
+from app.services.npc.npc_tick_pipeline import NpcTickPipeline
+from tests.gameplay.harness import TavernGameplayHarness
 
 _orig_run = NpcTickPipeline.run
 
@@ -20,8 +22,6 @@ def _patched_run(self, state):
 
     for npc in (_npcs_to_process or []):
         npc_id = npc.get("npc_id") or npc.get("id")
-        state_l2 = load_l2_state_from_runtime_dict(dict(npc)) if npc_id else None
-
         if npc_id and _is_player_turn and not (state.line_of_sight.get(npc_id, False) if state.line_of_sight else False):
             excluded_ids.append((npc_id, "player_turn_no_los"))
             continue
@@ -58,7 +58,7 @@ def _patched_run(self, state):
 
     _thief = next((n for n in (_npcs_to_process or []) if (n.get("npc_id") or n.get("id")) == "thief_shadow"), None)
     if _thief:
-        print(f"[THIEF_SHADOW] Detailed diagnosis:")
+        print("[THIEF_SHADOW] Detailed diagnosis:")
         _td = copy.deepcopy(dict(_thief))
         try:
             _pl0 = load_profile_from_legacy_json(_td)

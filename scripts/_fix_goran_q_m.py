@@ -52,7 +52,7 @@ def main() -> int:
         if q_m4_e1_id is None and "Люся терпит его" in text:
             q_m4_e1_id = e.get("entry_id")
 
-    print(f"\n[2] Найдены target entry_ids:")
+    print("\n[2] Найдены target entry_ids:")
     print(f"  Q-M1 e38: {q_m1_e38_id}")
     print(f"  Q-M1 e39: {q_m1_e39_id}")
     print(f"  Q-M2 e22: {q_m2_e22_id}")
@@ -60,7 +60,7 @@ def main() -> int:
     print(f"  Q-M4 e1 (to delete): {q_m4_e1_id}")
 
     # Q-M1: править entries #38, #39
-    print(f"\n[Q-M1] SUBJECT_ATTRIBUTION_ERROR (entries #38, #39):")
+    print("\n[Q-M1] SUBJECT_ATTRIBUTION_ERROR (entries #38, #39):")
     for e in entries:
         if e.get("entry_id") == q_m1_e38_id:
             old_stmt = e.get("payload", {}).get("statement", "")
@@ -78,7 +78,7 @@ def main() -> int:
             fixed += 1
 
     # Q-M2: править entry #22 (DIRECTION_INVERSION)
-    print(f"\n[Q-M2] DIRECTION_INVERSION (entry #22):")
+    print("\n[Q-M2] DIRECTION_INVERSION (entry #22):")
     for e in entries:
         if e.get("entry_id") == q_m2_e22_id:
             old_sum = e.get("payload", {}).get("summary", "")
@@ -93,7 +93,7 @@ def main() -> int:
             fixed += 1
 
     # Q-M3: править entry #12 (ENTITY_CONFUSION)
-    print(f"\n[Q-M3] ENTITY_CONFUSION (entry #12):")
+    print("\n[Q-M3] ENTITY_CONFUSION (entry #12):")
     for e in entries:
         if e.get("entry_id") == q_m3_e12_id:
             old_sum = e.get("payload", {}).get("summary", "")
@@ -105,7 +105,7 @@ def main() -> int:
             fixed += 1
 
     # Q-M4: удалить entry #1 (SPURIOUS_REFERENCE)
-    print(f"\n[Q-M4] SPURIOUS_REFERENCE (entry #1 — удалить):")
+    print("\n[Q-M4] SPURIOUS_REFERENCE (entry #1 — удалить):")
     new_entries = []
     for e in entries:
         if e.get("entry_id") == q_m4_e1_id:
@@ -134,7 +134,7 @@ def main() -> int:
         if e.get("entry_id") == q_m1_e38_id:
             stmt = e.get("payload", {}).get("statement", "")
             if "Горан говорит" in stmt:
-                print(f"  ✅ Q-M1 e38: «Горан говорит о пристраивании»")
+                print("  ✅ Q-M1 e38: «Горан говорит о пристраивании»")
             else:
                 print(f"  ⚠ Q-M1 e38: {stmt[:80]}")
             break
@@ -142,7 +142,7 @@ def main() -> int:
         if e.get("entry_id") == q_m1_e39_id:
             s = e.get("payload", {}).get("summary", "")
             if "Горан пристроил" in s:
-                print(f"  ✅ Q-M1 e39: «Горан пристроил детей и жену»")
+                print("  ✅ Q-M1 e39: «Горан пристроил детей и жену»")
             else:
                 print(f"  ⚠ Q-M1 e39: {s}")
             break
@@ -152,7 +152,7 @@ def main() -> int:
         if e.get("entry_id") == q_m2_e22_id:
             s = e.get("payload", {}).get("summary", "")
             if "Горан подошёл" in s:
-                print(f"  ✅ Q-M2 e22: «Горан подошёл к Орму»")
+                print("  ✅ Q-M2 e22: «Горан подошёл к Орму»")
             else:
                 print(f"  ⚠ Q-M2 e22: {s}")
             break
@@ -162,7 +162,7 @@ def main() -> int:
         if e.get("entry_id") == q_m3_e12_id:
             s = e.get("payload", {}).get("summary", "")
             if "гильдии купцов" in s:
-                print(f"  ✅ Q-M3 e12: «гильдии купцов»")
+                print("  ✅ Q-M3 e12: «гильдии купцов»")
             else:
                 print(f"  ⚠ Q-M3 e12: {s}")
             break
@@ -174,9 +174,9 @@ def main() -> int:
             found_qm4 = True
             break
     if not found_qm4:
-        print(f"  ✅ Q-M4: entry #1 удалена (SPURIOUS_REFERENCE)")
+        print("  ✅ Q-M4: entry #1 удалена (SPURIOUS_REFERENCE)")
     else:
-        print(f"  ⚠ Q-M4: entry #1 всё ещё в draft")
+        print("  ⚠ Q-M4: entry #1 всё ещё в draft")
 
     return 0
 

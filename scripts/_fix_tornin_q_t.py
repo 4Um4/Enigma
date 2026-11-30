@@ -38,7 +38,7 @@ def main() -> int:
     deleted = 0
 
     # Q-T3: найти entry с «избивает себя» (EFFECT) — изменить на PORTRET с психологическим смыслом
-    print(f"\n[Q-T3] Фикс EFFECT «избивает себя» → PORTRET (психологический смысл):")
+    print("\n[Q-T3] Фикс EFFECT «избивает себя» → PORTRET (психологический смысл):")
     for e in entries:
         text = json.dumps(e.get("payload", {}), ensure_ascii=False)
         if "избивает себя" in text and e.get("kind") == "EFFECT":
@@ -59,7 +59,7 @@ def main() -> int:
             break
 
     # Q-T4: найти entry [1] «Торнин — человек, знакомый персонажа» — удалить
-    print(f"\n[Q-T4] Удаление SPURIOUS_REFERENCE entry «знакомый персонажа»:")
+    print("\n[Q-T4] Удаление SPURIOUS_REFERENCE entry «знакомый персонажа»:")
     new_entries = []
     for e in entries:
         text = json.dumps(e.get("payload", {}), ensure_ascii=False)
@@ -91,13 +91,13 @@ def main() -> int:
         text = json.dumps(e.get("payload", {}), ensure_ascii=False)
         if "избивает себя" in text or "избивал себя" in text:
             if e.get("kind") == "EFFECT":
-                print(f"  ⚠ Q-T3: EFFECT «избивает себя» всё ещё в draft")
+                print("  ⚠ Q-T3: EFFECT «избивает себя» всё ещё в draft")
                 found_qt3 = True
             elif e.get("kind") == "PORTRET":
-                print(f"  ✅ Q-T3: изменено на PORTRET (психологический смысл)")
+                print("  ✅ Q-T3: изменено на PORTRET (психологический смысл)")
                 found_qt3 = True
     if not found_qt3:
-        print(f"  ✅ Q-T3: нет EFFECT «избивает себя» — решено")
+        print("  ✅ Q-T3: нет EFFECT «избивает себя» — решено")
 
     # Проверка Q-T4
     found_qt4 = False
@@ -107,9 +107,9 @@ def main() -> int:
             found_qt4 = True
             break
     if not found_qt4:
-        print(f"  ✅ Q-T4: SPURIOUS_REFERENCE удалена")
+        print("  ✅ Q-T4: SPURIOUS_REFERENCE удалена")
     else:
-        print(f"  ⚠ Q-T4: SPURIOUS_REFERENCE всё ещё в draft")
+        print("  ⚠ Q-T4: SPURIOUS_REFERENCE всё ещё в draft")
 
     # Распределение по kind
     kinds = {}

@@ -1,5 +1,7 @@
 """L4: Real LLM butterfly narrative — NPC speaks to NPC via LLM."""
-import os, sys, time, atexit, types
+import os
+import sys
+import time
 from pathlib import Path
 
 _BACKEND = Path(__file__).parent.parent / "backend"
@@ -12,6 +14,7 @@ os.environ["WORK_ENABLED"] = "1"
 # === START LLM (Host broker SDK, Этап 4.1.11) ===
 print("=== STARTING LLM (Host broker SDK) ===")
 from app.services.llm.runtime.client import ensure_llm
+
 _llm_ok = True
 try:
     ensure_llm(label="butterfly_l4")
@@ -22,6 +25,7 @@ except Exception as e:
 # Wait for health (diagnostic)
 print("[LLM] Waiting for health (max 60s)...")
 import urllib.request
+
 _llm_alive = False
 for _i in range(12):
     time.sleep(5)
@@ -39,11 +43,12 @@ if not _llm_alive:
     sys.exit(1)
 
 # === BUTTERFLY SCENARIO ===
-from tests.gameplay.harness import TavernGameplayHarness
+from uuid import uuid4
+
 from app.domain.events import EventDTO
 from app.services.events.event_bus import get_event_bus
 from app.services.events.event_types import EventType
-from uuid import uuid4
+from tests.gameplay.harness import TavernGameplayHarness
 
 SPY_SPOKE = []
 SPY_CLAIM = []
@@ -142,7 +147,7 @@ for i, s in enumerate(SPY_SPOKE):
     if s['text']:
         print(f'  SPEECH: "{s["text"]}"')
     else:
-        print(f"  SPEECH: (empty)")
+        print("  SPEECH: (empty)")
 
 print(f"\n{'=' * 70}")
 print(f"COMMUNICATION_CLAIM events: {len(SPY_CLAIM)}")
@@ -168,6 +173,7 @@ else:
 print(f"\n{'=' * 70}")
 print("TORNIK COGNITION BLOCK (what LLM received):")
 from app.services.npc.cognition_context import CognitionContextResolver
+
 _mm = h.game_loop.memory_manager
 if _store and _mm:
     try:
@@ -180,6 +186,7 @@ if _store and _mm:
 print(f"\n{'=' * 70}")
 print("TORNIK CONTRADICTIONS:")
 from app.services.execution.dialogue_executor import DialogueExecutor
+
 de = DialogueExecutor(epistemic_store=_store)
 contr = de._format_contradictions("tavern_keeper_tornin", h.campaign_id)
 print(contr if contr else "(no contradictions)")

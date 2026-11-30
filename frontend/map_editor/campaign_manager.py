@@ -8,7 +8,6 @@ path: /frontend/map_editor/campaign_manager.py
 
 import copy
 import json
-import shutil
 from datetime import datetime
 from pathlib import Path
 from typing import List, Optional, Tuple
@@ -203,77 +202,13 @@ class CampaignManager:
             return result
 
         # 1. Абсолютный корень репозитория (не зависит от CWD)
-        repo_root = Path(__file__).resolve().parents[2]
-        abs_repo_root = repo_root.resolve()
 
-        # 2. Белый список целей (строго относительно корня)
-        target_paths = [
-            repo_root / "saves" / campaign_name / "locations",
-            repo_root / "build" / "staging" / "saves" / campaign_name / "locations",
-            repo_root / "build" / "staging" / "frontend" / "map_editor" / "campaigns" / campaign_name / "locations",
-        ]
-
-        # Список файлов, которые ДОЛЖНЫ быть в зеркалах (только .json)
-        source_files = {f.name for f in source_dir.glob("*.json")}
-
-        for target_dir in target_paths:
-            try:
-                # 3. Проверка принадлежности и защита от выхода за корень / symlink
-                abs_target = target_dir.resolve()
-                if not abs_target.is_relative_to(abs_repo_root):
-                    result["errors"].append(f"Target escapes repo root: {target_dir}")
-                    continue
-                if campaign_name not in abs_target.parts:
-                    result["errors"].append(f"Target missing campaign name: {target_dir}")
-                    continue
-
-                abs_target.mkdir(parents=True, exist_ok=True)
-
-                # 4. Mirror-delete: удаляем только .json, которых нет в source
-                target_files = {f.name for f in abs_target.glob("*.json")}
-                files_to_delete = target_files - source_files
-                for fname in files_to_delete:
-                    try:
-                        (abs_target / fname).unlink()
-                        result["deleted"] += 1
-                    except Exception as e:
-                        result["failed"] += 1
-                        result["errors"].append(f"Delete failed {fname} in {target_dir}: {e}")
-
-                # Предупреждение о посторонних файлах (не удаляем их, как требует D.3)
-                for f in abs_target.iterdir():
-                    if f.is_file() and f.suffix.lower() != ".json":
-                        logger.warning(f"[EDITOR_SYNC] Non-JSON file ignored in mirror: {f.name}")
-
-                # 5. Копирование/обновление
-                # P4-02 (T26): copy2 открывает приёмник на запись и пишет СКВОЗЬ
-                # symlink/hardlink, перезаписывая файл вне корня. Пишем во
-                # временный файл и атомарно заменяем запись каталога — связь
-                # с внешним inode рвётся, внешний файл не затрагивается.
-                for fname in source_files:
-                    src_file = source_dir / fname
-                    tgt_file = abs_target / fname
-                    tmp_file = abs_target / (fname + ".p402tmp")
-                    try:
-                        shutil.copy2(src_file, tmp_file)
-                        tmp_file.replace(tgt_file)
-                        result["copied"] += 1
-                    except Exception as e:
-                        result["failed"] += 1
-                        result["errors"].append(f"Copy failed {fname} to {target_dir}: {e}")
-                    finally:
-                        if tmp_file.exists():
-                            try:
-                                tmp_file.unlink()
-                            except OSError:
-                                pass
-
-            except Exception as e:
-                result["errors"].append(f"Target processing failed {target_dir}: {e}")
-
-        # 6. Пересборка реестра
-        # P4-02 (T27): артефакт удаляется для форсирования пересборки, но при
-        # отказе рабочий реестр ОБЯЗАН быть восстановлен — иначе потеря данных.
+        # P4-03: зеркала удалены. Инвентаризация показала отсутствие читателей
+        # saves/<camp>/locations и build-зеркала в production-коде, CI
+        # (ci/superbox/test.yml) и portable-сборке. Владелец подтвердил (H-06):
+        # работа только через редактор/launcher, ручных потребителей нет.
+        # Синхронизация сведена к пересборке пространственного реестра.
+        # Форма результата сохранена (copied/deleted = 0) для потребителей P3-03.
         artifact_path = self._campaign_dir / "compiled" / "spatial_registry.json"
         artifact_backup = None
         try:

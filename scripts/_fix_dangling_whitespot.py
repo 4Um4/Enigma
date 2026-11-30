@@ -6,7 +6,9 @@
 
 Фикс: заменить WHITE_SPOT ref на RESOLVED maid_lusya (maid_lusya — известный NPC в roster).
 """
-import json, shutil, sys
+import json
+import shutil
+import sys
 from pathlib import Path
 
 DRAFT_PATH = Path("saves/Open_road/chronicle_drafts/blacksmith_orm.json")
@@ -33,7 +35,7 @@ def main():
     with tmp.open("w", encoding="utf-8") as f:
         json.dump(draft, f, ensure_ascii=False, indent=2)
     tmp.replace(DRAFT_PATH)
-    print(f"[2] Draft сохранён")
+    print("[2] Draft сохранён")
     return 0
 
 if __name__ == "__main__":

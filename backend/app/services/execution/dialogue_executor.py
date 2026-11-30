@@ -75,11 +75,15 @@ class DialogueExecutor:
         class NpcContract:
             system_prompt: str = ""
             user_prompt: str = ""
-            max_sentences: int = 2
+            max_sentences: int = 4
             contract_id: str = field(default_factory=lambda: uuid4().hex[:8])
             _forbidden_tuple: tuple[str, ...] = (
                 "описывать действия за других",
-                "задавать вопросы игроку напрямую",
+                # NPC_SPEECH_SILENCE FIX: удалено "задавать вопросы игроку напрямую" —
+                # NPC может задавать вопросы игроку в естественном диалоге
+                # («Чего изволите?», «Как тебя зовут?»). _check_forbidden проверяет
+                # подстроку в тексте NPC — если NPC говорит «хочешь спросить?»,
+                # подстрока «задавать вопросы» может матчится.
                 "упоминать игру, симуляцию, интерфейс",
             )
 
@@ -255,6 +259,14 @@ class DialogueExecutor:
         # измерить → один ретрай с усиленной директивой → при повторе лог+паблиш
         # как есть (не маскируем, не режем слова).
         import re as _re
+        _lead_name_re = _re.compile(r"^[A-ZА-ЯЁ][\wа-яА-ЯёЁ\-' ]{0,48}:\s+")
+        if _lead_name_re.match(text):
+            text = _lead_name_re.sub("", text, count=1).strip()
+        _raw_before_clean = text
+        text = _re.sub(r"\*[^*\n]{0,200}\*", " ", text)
+        text = _re.sub(r"\s{2,}", " ", text).strip()
+        if not text:
+            text = _raw_before_clean
 
         def _latin_share(s: str) -> float:
             _words = [w for w in _re.split(r"\s+", s.strip()) if w]
@@ -506,7 +518,7 @@ class DialogueExecutor:
         system_prompt = (
             "Ты — NPC в мире ENIGMA (тёмное фэнтези). Твоя задача — сказать одну короткую реплику (1-2 предложения). "
             "Говори ТОЛЬКО на русском языке. Не используй китайские иероглифы, английский текст или системные теги. "
-            "Не описывай свои действия (например, 'идёт к двери'). Только прямая речь. "
+            "Не описывай свои действия (например, 'идёт к двери'). Никогда не начинай реплику с имени персонажа. Не используй *звёздочки* и ремарки — только слова реплики. "
             "Не упоминай игрока, симуляцию, интерфейс или механики игры. "
             "Оставайся в образе своего персонажа. "
             f"Тема разговора: {req.topic}. Намерение: {req.intent_type}."

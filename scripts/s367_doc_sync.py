@@ -2,7 +2,6 @@
 # S367 doc-sync: roadmap v4.11 (CCH-S367 -> [x] + status) + MUTATIONS.md (TODO -> DONE + итог).
 # Line-anchored, fail-loud, idempotent. CRLF normalization.
 import io
-import sys
 
 DATE = "2026-10-25"
 

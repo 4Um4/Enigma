@@ -58,6 +58,8 @@ class ChatTurnRequest(BaseModel):
     player_position: Optional[tuple[float, float]] = None
     # S82: Мировые координаты — spatial oracle input. Backend вычисляет actual_chunk независимо.
     world_position: Optional[tuple[float, float]] = None
+    # F-D1: режим диалога — npc_id выделенного кликом собеседника (SSOT выделения — фронт).
+    dialogue_partner: Optional[str] = None
 
 
 class AgentTrace(BaseModel):

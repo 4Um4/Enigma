@@ -46,7 +46,7 @@ def main() -> int:
         print(f"  Entry с entry_id={TARGET_ENTRY_ID} НЕ НАЙДЕНА")
         return 2
 
-    print(f"  Найдена:")
+    print("  Найдена:")
     print(f"    kind: {target.get('kind')}")
     print(f"    entry_id: {target.get('entry_id')}")
     print(f"    current statement: {target.get('payload', {}).get('statement', '?')}")
@@ -54,22 +54,22 @@ def main() -> int:
 
     if target.get("kind") != EXPECTED_KIND:
         print(f"  ⚠ kind != {EXPECTED_KIND} (фактически {target.get('kind')})")
-        print(f"     Это НЕ DESIRE_SEED — возможно, past script уже что-то сделал")
+        print("     Это НЕ DESIRE_SEED — возможно, past script уже что-то сделал")
         return 3
 
     current_stmt = target.get("payload", {}).get("statement", "")
     if OLD_STATEMENT not in current_stmt:
         print(f"  ⚠ Старая строка '{OLD_STATEMENT}' не найдена в statement")
-        print(f"     Возможно уже исправлено или statement другой")
+        print("     Возможно уже исправлено или statement другой")
         print(f"     Current: {current_stmt}")
         return 4
 
-    print(f"\n[3] Применение правки:")
+    print("\n[3] Применение правки:")
     print(f"  OLD: {OLD_STATEMENT}")
     print(f"  NEW: {NEW_STATEMENT}")
 
     target["payload"]["statement"] = NEW_STATEMENT
-    print(f"  ✅ statement обновлён")
+    print("  ✅ statement обновлён")
 
     # Сохранение (atomic)
     tmp_path = DRAFT_PATH.with_suffix(".json.tmp")
@@ -83,16 +83,16 @@ def main() -> int:
         verify = json.load(f)
     for e in verify["entries"]:
         if e.get("entry_id") == TARGET_ENTRY_ID:
-            print(f"\n[5] Верификация:")
+            print("\n[5] Верификация:")
             print(f"  kind: {e.get('kind')}")
             print(f"  statement: {e.get('payload', {}).get('statement')}")
             if "мастурбировать" in e.get("payload", {}).get("statement", ""):
-                print(f"  ✅ «мастурбировать» присутствует")
+                print("  ✅ «мастурбировать» присутствует")
             else:
-                print(f"  ⚠ «мастурбировать» ОТСУТСТВУЕТ")
+                print("  ⚠ «мастурбировать» ОТСУТСТВУЕТ")
             break
 
-    print(f"\n[6] Дополнительно: ВСЕ entries со словом «мастурбир» (для аудита ТЗ):")
+    print("\n[6] Дополнительно: ВСЕ entries со словом «мастурбир» (для аудита ТЗ):")
     found = 0
     for e in verify["entries"]:
         payload_str = json.dumps(e.get("payload", {}), ensure_ascii=False)

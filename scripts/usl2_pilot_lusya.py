@@ -5,9 +5,10 @@ USL:     biography_to_usl (biography_adapter.py:318) — свободная фу
 
 Диагностический скрипт — read-only над каноном, не персистит.
 """
-import sys, json
-from pathlib import Path
+import json
+import sys
 from collections import Counter
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'backend'))
@@ -21,6 +22,7 @@ print(f'[CANON] white_spots: {len(canon_raw.get("white_spots", []))}')
 
 # Production factory: document_from_dict (WARA-пара, §12.2)
 from app.services.chronicle.chronicle_store import document_from_dict
+
 doc = document_from_dict(canon_raw)
 print(f'[DOC] ChronicleDocument loaded: {doc.chronicle_id}')
 print(f'[DOC] entries: {len(doc.entries)}')
@@ -29,6 +31,7 @@ print(f'[DOC] canonical: {doc.canonical}')
 
 # USL projection — свободная функция biography_to_usl (НЕ BiographyAdapter.to_usl)
 from app.services.chronicle.biography_adapter import biography_to_usl
+
 units = biography_to_usl(doc)
 print(f'[USL] USLUnit count: {len(units)}')
 
@@ -100,6 +103,7 @@ print('=== USL Invariants check ===')
 # USLSourceKind.AUTHOR_CANON.value = "author_canon" (lowercase, domain/usl.py).
 # Сравнение с uppercase 'AUTHOR_CANON' всегда ложно → баг USL-2 check (работа 6.2).
 from app.domain.usl import USLSourceKind
+
 _author_canon_val = USLSourceKind.AUTHOR_CANON.value
 non_author = [u for u in units if u.epistemics.source_kind.value != _author_canon_val]
 print(f'  USL-2 (source kind): {len(non_author)} non-{_author_canon_val} (expected 0)')

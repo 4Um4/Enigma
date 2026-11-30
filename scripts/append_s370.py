@@ -3,8 +3,8 @@
 Rule §11.1.1: S-number = max(on disk)+1.
 Anti-race: assert S370 not already present.
 """
-from pathlib import Path
 import re
+from pathlib import Path
 
 p = Path("docs/MUTATIONS.md")
 src = p.read_text(encoding="utf-8")

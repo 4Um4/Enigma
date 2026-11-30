@@ -94,7 +94,7 @@ def main() -> int:
     ]
 
     print(f"[S371.3-PROBE] Provocation prompt:\n  {PROVOCATION}\n")
-    print(f"[S371.3-PROBE] If JSON-constraint works, response will be JSON despite asking for plain text.\n")
+    print("[S371.3-PROBE] If JSON-constraint works, response will be JSON despite asking for plain text.\n")
 
     results = []
     for label, kind, extra in probes:

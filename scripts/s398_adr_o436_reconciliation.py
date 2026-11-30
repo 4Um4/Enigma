@@ -24,9 +24,11 @@ def ww(path, c, bom, has_crlf):
 def ed(content, old, new, desc):
     n = content.count(old)
     if n == 0:
-        print(f"FAIL: {desc} — not found"); sys.exit(1)
+        print(f"FAIL: {desc} — not found")
+        sys.exit(1)
     if n > 1:
-        print(f"FAIL: {desc} — {n} matches (not unique)"); sys.exit(1)
+        print(f"FAIL: {desc} — {n} matches (not unique)")
+        sys.exit(1)
     print(f"OK: {desc}")
     return content.replace(old, new, 1)
 
@@ -99,9 +101,11 @@ B3_ANCHOR = "game_screen.py addressing parsing block 1260-1329, rendering 2238-2
 B3_ROW = "\n| S398 | ADR-O-436 RECONCILIATION — статус PROPOSED → IMPLEMENTED; раздел «Фактическая реализация» (producer: commit_phase.py; identity: next_event_identity; delivery: npc_addressing_delivery_subscriber; frontend: C3-A2-UI-2); тест producer re-entry найден (test_C1_same_intent_next_tick_no_republish) | (doc-only) | GREEN | ADR атлас + roadmap §15.2/§15.5/§10.3 + MUTATIONS S398; код НЕ тронут | — |"
 
 if B3_ANCHOR not in rm:
-    print(f"FAIL: B3 — anchor not found"); sys.exit(1)
+    print("FAIL: B3 — anchor not found")
+    sys.exit(1)
 if rm.count(B3_ANCHOR) > 1:
-    print(f"FAIL: B3 — anchor not unique ({rm.count(B3_ANCHOR)} matches)"); sys.exit(1)
+    print(f"FAIL: B3 — anchor not unique ({rm.count(B3_ANCHOR)} matches)")
+    sys.exit(1)
 rm = rm.replace(B3_ANCHOR, B3_ANCHOR + B3_ROW, 1)
 print("OK: B3: §10.3 add S398 row")
 
@@ -115,9 +119,11 @@ C1_ANCHOR = "· ✅ · без runtime-тестов (pending C2-C5) · комми
 C1_ROW = "\n- **S398** ADR-O-436 RECONCILIATION (ветвь Б; doc-only): ADR-O-436 status PROPOSED → IMPLEMENTED. PRE-FLIGHT C2 (S397) установил, что контур NPC_ADDRESSES_PLAYER уже полностью реализован: producer в commit_phase.py:82-132 (НЕ npc_tick_pipeline как в предложении — pure reducer не публикует); identity через canonical next_event_identity (НЕ MD5-формула — DOUBLE TRUTH риск); delivery через npc_addressing_delivery_subscriber (двухфазный staging→commit, НЕ PROJECTION_EVENT_TYPES — разделение контуров); frontend C3-A2-UI-2 (game_screen.py:1260-1329, commit d252d6d1). Тест producer re-entry НАЙДЕН: test_npc_addresses_player.py:270 test_C1_same_intent_next_tick_no_republish. Расхождения с предложением — все в лучшую сторону (канонические механизмы вместо новых сущностей). Коммиты C2/C3-A1/C3-A2-UI-2: afb20bf2 / 7723e3ac / d252d6d1 (b0415813 full-save). Правки: ADR атлас (status + раздел «Фактическая реализация» + registry), roadmap §15.2/§15.5/§10.3, MUTATIONS S398. Первоначальное предложение ADR сохранено как историческая часть. Код НЕ тронут. · ✅ · без ADR (reconciliation существующего) · коммит <SHA> (DOC-ONLY)"
 
 if C1_ANCHOR not in mut:
-    print(f"FAIL: C1 — anchor not found"); sys.exit(1)
+    print("FAIL: C1 — anchor not found")
+    sys.exit(1)
 if mut.count(C1_ANCHOR) > 1:
-    print(f"FAIL: C1 — anchor not unique"); sys.exit(1)
+    print("FAIL: C1 — anchor not unique")
+    sys.exit(1)
 mut = mut.replace(C1_ANCHOR, C1_ANCHOR + C1_ROW, 1)
 print("OK: C1: MUTATIONS add S398 row")
 

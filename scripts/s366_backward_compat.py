@@ -1,6 +1,6 @@
 ﻿"""S366 — backward compat: старые канон-документы (без npc_beliefs/cause_candidates) загружаются."""
 import sys
-from pathlib import Path
+
 sys.path.insert(0, "backend")
 
 from app.services.chronicle.chronicle_store import ChronicleStore

@@ -120,7 +120,7 @@ class TurnPipeline:
         shared_context.spatial_query = SpatialQueryService(
             npc_positions=scene_state.get("npc_positions", {}),
             scene_state=scene_state,
-            tick_id=int(scene_state.get("tick", 0)),
+            tick_id=int(scene_state.get("tick", 0)) + 1,  # FIX: синхронизация с event_tick публикуемых событий
         )
         if self._publish_spatial_context is not None:
             self._publish_spatial_context(shared_context)  # SPATIAL-UNIFICATION (B4)
@@ -494,6 +494,8 @@ class TurnPipeline:
             if _arb_result is not None:
                 _arb_authorized = _arb_result.player_decision == AuthorizationDecision.AUTHORIZED
             _wv_rejected = getattr(shared_context, "action_rejected", False)
+            _dp = (getattr(shared_context, "dialogue_partner", "") or "").strip()
+            _dp_valid = bool(_dp) and _dp in (scene_state.get("npc_positions") or {})
 
             # Step 3.2 Stage C2b: SOCIOAL_ACTION публикуется только при
             # BodyArbiter AUTHORIZED и WV не отклонил. Fail-closed.
@@ -546,7 +548,7 @@ class TurnPipeline:
             # DEFERRED or WV rejected → movement blocked.
             # _arb_authorized and _wv_rejected computed above (unified gate).
             _sem_action_val = _semantic_field.action_type.value if _semantic_field else ""
-            if _sem_action_val == "MOVE" and _resolved_target_id and _arb_authorized and not _wv_rejected:
+            if _sem_action_val == "MOVE" and _resolved_target_id and _arb_authorized and not _wv_rejected and not _dp_valid:
                 _target_id = _resolved_target_id
                 _target_pos = scene_state.get("npc_positions", {}).get(_target_id, {}).get("position", "")
                 if _target_pos:
@@ -592,6 +594,9 @@ class TurnPipeline:
                         _sem_payload["target_id"] = _tid
                     if _tref:
                         _sem_payload["target_reference"] = _tref.lower()
+                if _dp_valid:
+                    _sem_payload = {"semantic_action": "DIALOGUE", "target_id": _dp}
+                    logger.warning(f"[DIALOGUE_MODE] partner={_dp} — адресат из выделения, LLM-резолв адресата обходится")
                     if _sem_payload:
                         import dataclasses
 
@@ -805,6 +810,7 @@ class TurnPipeline:
         campaign_state: Any = None,
         is_session_start: bool = False,
         player_position: tuple[float, float] | None = None,
+        dialogue_partner: str | None = None,
     ) -> _PipelineState | ChatTurnResponse:
         """Фазовый пайплайн: DM → NPC → Perception → Social → Rules → Finalize → Commit.
 
@@ -819,6 +825,11 @@ class TurnPipeline:
         )
 
         shared_context, world_tick_meta = self._init_pipeline_context(actions, campaign_id, world_id, location)
+        if dialogue_partner:
+            try:
+                shared_context.dialogue_partner = dialogue_partner
+            except Exception as _e:
+                logger.error(f"[DIALOGUE_MODE] partner не записан в shared_context: {_e}")
 
         # 2. Загрузка аватара игрока
         _death_response = await self._load_player_avatar(actions, campaign_id, location, shared_context)

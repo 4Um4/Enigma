@@ -39,7 +39,7 @@ def main() -> int:
     deleted = 0
 
     # Q-S1: найти entry с «Гросбух» + «таверны» — переформулировать
-    print(f"\n[Q-S1] ENTITY_CONFUSION (entry #14 — книга vs таверна):")
+    print("\n[Q-S1] ENTITY_CONFUSION (entry #14 — книга vs таверна):")
     for e in entries:
         text = json.dumps(e.get("payload", {}), ensure_ascii=False)
         if "Гросбух" in text and "таверн" in text:
@@ -52,7 +52,7 @@ def main() -> int:
             break
 
     # Q-S2: найти entry с «вуайеризм» (author meta note) — удалить
-    print(f"\n[Q-S2] PROVENANCE_NOTE (entry #39 — авторская мета «Для автора:»):")
+    print("\n[Q-S2] PROVENANCE_NOTE (entry #39 — авторская мета «Для автора:»):")
     new_entries = []
     for e in entries:
         text = json.dumps(e.get("payload", {}), ensure_ascii=False)
@@ -60,14 +60,14 @@ def main() -> int:
             print(f"  УДАЛЁН entry_id={e.get('entry_id', '?')[:12]}...")
             stmt = e.get("payload", {}).get("statement", "")
             print(f"  statement: {stmt[:120]}...")
-            print(f"  Причина: AUTHOR_META_NOTE — excluded from NPC semantic chronicle")
+            print("  Причина: AUTHOR_META_NOTE — excluded from NPC semantic chronicle")
             deleted += 1
             continue
         new_entries.append(e)
     draft["entries"] = new_entries
 
     # Доп. проверка: другие entries с маркерами «Для автора»/«заметка автору»
-    print(f"\n[ДОП] Проверка других author meta notes:")
+    print("\n[ДОП] Проверка других author meta notes:")
     meta_markers = ["Для автора", "заметка автору", "для мастера", "для дизайнера", "для разработчика"]
     found_meta = 0
     for e in new_entries:
@@ -81,7 +81,7 @@ def main() -> int:
                 print(f"    marker: {marker}")
                 break
     if found_meta == 0:
-        print(f"  ✅ Других author meta notes не найдено")
+        print("  ✅ Других author meta notes не найдено")
 
     # Сохранение
     tmp_path = DRAFT_PATH.with_suffix(".json.tmp")
@@ -100,7 +100,7 @@ def main() -> int:
     for e in verify["entries"]:
         text = json.dumps(e.get("payload", {}), ensure_ascii=False)
         if "Гросбух" in text and "Серебряный" in text:
-            print(f"  ✅ Q-S1: «книга «Красный Гросбух» через подвал таверны «Серебряный волк»»")
+            print("  ✅ Q-S1: «книга «Красный Гросбух» через подвал таверны «Серебряный волк»»")
             break
 
     # Проверка Q-S2
@@ -111,9 +111,9 @@ def main() -> int:
             found_voyeur = True
             break
     if not found_voyeur:
-        print(f"  ✅ Q-S2: AUTHOR_META_NOTE удалена")
+        print("  ✅ Q-S2: AUTHOR_META_NOTE удалена")
     else:
-        print(f"  ⚠ Q-S2: AUTHOR_META_NOTE всё ещё в draft")
+        print("  ⚠ Q-S2: AUTHOR_META_NOTE всё ещё в draft")
 
     return 0
 

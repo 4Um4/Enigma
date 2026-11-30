@@ -2,12 +2,8 @@
 from __future__ import annotations
 
 import argparse
-import atexit
 import json
-import os
 import re
-import signal
-import subprocess
 import sys
 import time
 from pathlib import Path
@@ -112,7 +108,7 @@ def main() -> int:
         return 2
 
     if roster is None:
-        print(f"  fallback: чтение config/npc/chronicles/")
+        print("  fallback: чтение config/npc/chronicles/")
         roster = list_npc_from_canon()
         print(f"  найдено canon-файлов: {len(roster)}")
 
@@ -132,7 +128,7 @@ def main() -> int:
         print(f"\n[NPC] {npc_id} (статус: {status})")
 
         if args.skip_decompose:
-            print(f"  --skip-decompose: использую существующий draft")
+            print("  --skip-decompose: использую существующий draft")
         else:
             cp = canon_path(npc_id)
             if not cp.exists():
@@ -142,7 +138,7 @@ def main() -> int:
                 canon = json.load(f)
             author_text = canon.get("author_text", "")
             if not author_text.strip():
-                print(f"  ПРОПУСК: author_text пуст")
+                print("  ПРОПУСК: author_text пуст")
                 continue
             print(f"  author_text: {len(author_text)} знаков")
 
@@ -170,7 +166,7 @@ def main() -> int:
                 print(f"  PUT draft: HTTP {r.status_code} {r.text[:200]}")
                 fail_count += 1
                 continue
-            print(f"  чистый draft сохранён")
+            print("  чистый draft сохранён")
 
             frags = split_fragments(author_text)
             print(f"  фрагментов: {len(frags)}")
@@ -238,11 +234,11 @@ def main() -> int:
                     print(f"    {qid}: HTTP {r.status_code} {r.text[:60]}")
 
         if args.no_canonize:
-            print(f"  --no-canonize: без канонизации")
+            print("  --no-canonize: без канонизации")
             ok_count += 1
             continue
 
-        print(f"  POST confirm-author-entries...")
+        print("  POST confirm-author-entries...")
         r = requests.post(
             f"{base}/chronicle/{camp}/{npc_id}/confirm-author-entries",
             json={"campaign_id": camp},
@@ -256,7 +252,7 @@ def main() -> int:
             fail_count += 1
             continue
 
-        print(f"  POST canonize...")
+        print("  POST canonize...")
         r = requests.post(
             f"{base}/chronicle/{camp}/{npc_id}/canonize",
             json={"campaign_id": camp},
@@ -278,7 +274,7 @@ def main() -> int:
     print(f"      items: {total_items}")
     print(f"      авто-резолвов: {total_questions}")
     if args.dry_run:
-        print(f"  (DRY-RUN: изменения не записаны)")
+        print("  (DRY-RUN: изменения не записаны)")
     return 0 if fail_count == 0 else 1
 
 

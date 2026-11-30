@@ -254,7 +254,7 @@ def main() -> int:
     json_ok = sum(1 for r in results if r.json_parsed)
     ends_brace = sum(1 for r in results if r.ends_with_brace)
 
-    print(f"\n[S371.3-GBNF] СВОДКА:")
+    print("\n[S371.3-GBNF] СВОДКА:")
     print(f"  Total: {len(results)}")
     print(f"  JSON parsed OK: {json_ok}/{len(results)}")
     print(f"  Ends with '}}': {ends_brace}/{len(results)}")
@@ -263,8 +263,8 @@ def main() -> int:
     print(f"  FAIL: {fail_count}/{len(results)}")
 
     # Сравнение с baseline
-    print(f"\n[S371.3-GBNF] СРАВНЕНИЕ С BASELINE:")
-    print(f"  Baseline (без grammar):  3/7 OK @ 2048 (4/7 OK @ 4096)")
+    print("\n[S371.3-GBNF] СРАВНЕНИЕ С BASELINE:")
+    print("  Baseline (без grammar):  3/7 OK @ 2048 (4/7 OK @ 4096)")
     print(f"  GBNF (этот прогон):      {ok_count}/{len(results)} OK")
 
     # Сохранить артефакт

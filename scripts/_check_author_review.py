@@ -1,6 +1,8 @@
-﻿import sys, json
-sys.path.insert(0, '.')
+﻿import sys
+
 from app.api.routes_chronicle import _get_store
+
+sys.path.insert(0, '.')
 
 store = _get_store()
 doc = store.load_draft("Open_road", "guard_borko")

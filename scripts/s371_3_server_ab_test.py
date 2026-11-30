@@ -13,7 +13,6 @@ from __future__ import annotations
 import json
 import sys
 import urllib.request
-from pathlib import Path
 
 URL = "http://localhost:8181/v1/chat/completions"
 
@@ -39,7 +38,7 @@ def main() -> int:
     try:
         r1 = _call(None, {"messages": msg, "max_tokens": 100, "temperature": 0})
         c1 = r1["choices"][0]["message"]["content"]
-        print(f"\nWITHOUT response_format:")
+        print("\nWITHOUT response_format:")
         print(f"  len={len(c1)}")
         print(f"  content={c1!r}")
     except Exception as e:
@@ -58,7 +57,7 @@ def main() -> int:
             },
         )
         c2 = r2["choices"][0]["message"]["content"]
-        print(f"\nWITH response_format=json_object:")
+        print("\nWITH response_format=json_object:")
         print(f"  len={len(c2)}")
         print(f"  content={c2!r}")
     except Exception as e:

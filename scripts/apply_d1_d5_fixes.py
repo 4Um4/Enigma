@@ -3,7 +3,6 @@
 Each fix is independent and idempotent (string replacement with assertions).
 Prints OK / WARN / FAIL for each step.
 """
-import re
 import sys
 from pathlib import Path
 

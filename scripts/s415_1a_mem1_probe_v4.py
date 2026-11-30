@@ -22,11 +22,11 @@ for n in npcs:
         psyche = n.get("psyche", {})
         beliefs = psyche.get("beliefs", {})
         imprints = n.get("affective_imprints", [])
-        print(f"\n[PROBE4] maid_lusya:")
+        print("\n[PROBE4] maid_lusya:")
         print(f"  narrative_cache: {len(cache)} entries")
         print(f"  psyche.beliefs: {list(beliefs.keys()) if isinstance(beliefs, dict) else beliefs}")
         print(f"  affective_imprints: {len(imprints) if imprints else 0}")
-        print(f"\n[PROBE4] Все entries narrative_cache:")
+        print("\n[PROBE4] Все entries narrative_cache:")
         for i, m in enumerate(cache):
             _tid = m.get("target_id", "<MISSING>") if isinstance(m, dict) else getattr(m, "target_id", "<OBJ>")
             _mt = m.get("_memory_type", "<NO_TYPE>") if isinstance(m, dict) else type(m).__name__
@@ -40,7 +40,7 @@ for n in npcs:
         _with_target = [m for m in cache if (m.get("target_id") if isinstance(m, dict) else getattr(m, "target_id", ""))]
         _secrets = [m for m in cache if (m.get("is_secret") if isinstance(m, dict) else getattr(m, "is_secret", False))]
         _events = [m for m in cache if (m.get("_memory_type") == "EventMemory" if isinstance(m, dict) else type(m).__name__ == "EventMemory") and not (m.get("is_secret") if isinstance(m, dict) else getattr(m, "is_secret", False))]
-        print(f"\n[PROBE4] Статистика:")
+        print("\n[PROBE4] Статистика:")
         print(f"  Всего: {len(cache)}")
         print(f"  С target_id: {len(_with_target)}")
         print(f"  Secrets: {len(_secrets)}")

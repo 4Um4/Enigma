@@ -1,4 +1,7 @@
-﻿import urllib.request, json, time, sys
+﻿import json
+import time
+import urllib.request
+
 body = json.dumps({
   "messages": [{"role": "user", "content": "Привет! Кто ты?"}],
   "max_tokens": 50,

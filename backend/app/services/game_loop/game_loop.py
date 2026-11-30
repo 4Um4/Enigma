@@ -95,12 +95,13 @@ def _append_direct_reply_reactions(
     # DIAG-APPEND: видим реальные значения target_id vs speaker_id
     for _di, _de in enumerate(entries[:3]):
         logger.warning(
-            "[DIAG-APPEND] entry[%d] speaker_id=%r target_id=%r match=%s text_len=%d",
+            "[DIAG-APPEND] entry[%d] speaker_id=%r target_id=%r match=%s text_len=%d preview=%r",
             _di,
             str(_de.get("speaker_id") or ""),
             target_id,
             str(_de.get("speaker_id") or "") == str(target_id or ""),
             len(str(_de.get("text") or "")),
+            str(_de.get("text") or "")[:60],
         )
     if not isinstance(dm_result, dict):
         logger.error("[PLAYER_REPLY] direct line was materialized but game response is not a dictionary")
@@ -1778,6 +1779,7 @@ class GameLoop:
                 req.location,
                 is_session_start=_is_session_start_rest,
                 player_position=req.player_position,
+                dialogue_partner=req.dialogue_partner,
             )
 
             # Death Guard: если pipeline вернул ранний ChatTurnResponse (игрок мёртв)
@@ -2144,7 +2146,8 @@ class GameLoop:
                             campaign_id=req.campaign_id,
                             speaker=_npc_name,
                             text=_txt,
-                            channel="dialogue",
+                            channel="direct",
+                            tick=int(_auth_scene.get("tick", 0) or 0),
                         )
                 # S203.4 (ADR-O-365, D-2): безусловный дренаж outbox до unlock (F24),
                 # терминалы прошлого цикла применяются даже при пустой очереди.
@@ -2224,6 +2227,7 @@ class GameLoop:
                     speaker=_a.player_name,
                     text=_a.action,
                     channel="self",
+                    tick=int((state.shared_context.current_tick if state.shared_context else 0) or 0),
                 )
 
         _dm_text = dm_result.get("dm_response", "")

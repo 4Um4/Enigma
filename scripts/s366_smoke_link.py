@@ -1,8 +1,9 @@
 ﻿"""S366 smoke: link() на maid_lusya канон — должны получить кандидатов."""
 import sys
+
 sys.path.insert(0, "backend")
-from app.services.chronicle.chronicle_store import ChronicleStore
 from app.services.chronicle.causal_linker import CausalLinker
+from app.services.chronicle.chronicle_store import ChronicleStore
 
 store = ChronicleStore()
 doc = store.load_canonical("maid_lusya")

@@ -7,8 +7,8 @@ Typo fixes vs Block 70:
   - "prematuregate" → "premature gate"
   - "кроме тоготолько" → "кроме того только"
 """
-from pathlib import Path
 import re
+from pathlib import Path
 
 p = Path("docs/MUTATIONS.md")
 src = p.read_text(encoding="utf-8")

@@ -1,14 +1,17 @@
 """Butterfly narrative — prompt capture (LLM down, showing cognition block)."""
-import os, sys
+import os
+import sys
+
 sys.path.insert(0, os.getcwd())
 os.environ["WORK_ENABLED"] = "1"
 
 import types
 from uuid import uuid4
-from tests.gameplay.harness import TavernGameplayHarness
+
 from app.domain.events import EventDTO
 from app.services.events.event_bus import get_event_bus
 from app.services.events.event_types import EventType
+from tests.gameplay.harness import TavernGameplayHarness
 
 SPY_SPOKE = []
 
@@ -32,6 +35,7 @@ h.new_game()
 
 # router=None + sync pool (LLM-free, stub text — but cognition block IS built)
 from app.domain.execution import TaskKind
+
 _sched = getattr(h.game_loop, "_task_scheduler", None) or h.game_loop._get_task_scheduler()
 _executors = getattr(_sched, "_executors", None) or {}
 _dlg = _executors.get(TaskKind.DIALOGUE)
@@ -87,6 +91,7 @@ print("\n" + "=" * 70)
 print("TORNIK COGNITION BLOCK (what LLM would receive):")
 print("=" * 70)
 from app.services.npc.cognition_context import CognitionContextResolver
+
 _mm = h.game_loop.memory_manager
 if _store and _mm:
     try:
@@ -107,6 +112,7 @@ if _store and _mm:
 print("\n" + "=" * 70)
 print("TORNIK CONTRADICTIONS:")
 from app.services.execution.dialogue_executor import DialogueExecutor
+
 de = DialogueExecutor(epistemic_store=_store)
 contr = de._format_contradictions("tavern_keeper_tornin", h.campaign_id)
 print(contr if contr else "(no contradictions)")

@@ -1,8 +1,12 @@
-﻿import logging, os, sys, copy
+﻿import copy
+import logging
+import sys
+
 logging.disable(logging.WARNING)
 sys.path.insert(0, ".")
 
 from app.services.tick_orchestrator import TickOrchestrator
+
 _orig_phase5 = TickOrchestrator._phase_5_decision
 
 def _patched_phase5(self, ctx):
@@ -34,6 +38,7 @@ def _patched_phase5(self, ctx):
 TickOrchestrator._phase_5_decision = _patched_phase5
 
 from tests.gameplay.harness import TavernGameplayHarness
+
 h = TavernGameplayHarness(seed=42, location="tavern")
 h.new_game()
 h.advance_ticks(1)

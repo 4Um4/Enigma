@@ -1,8 +1,9 @@
-﻿import sys, json, dataclasses
+﻿import sys
+
 sys.path.insert(0, ".")
+
 from app.api.routes_chronicle import _get_store
 from app.domain.chronicle import EntryProvenance
-from dataclasses import replace as _replace
 
 store = _get_store()
 doc = store.load_draft("Open_road", "guard_borko")

@@ -108,7 +108,7 @@ def main():
     fixed_count = 0
     flagged_count = 0
 
-    print(f"\n[2] SUBJECT_ATTRIBUTION_ERROR fixes (8 expected):")
+    print("\n[2] SUBJECT_ATTRIBUTION_ERROR fixes (8 expected):")
     for search_str, field, old, new, desc in SUBJECT_FIXES:
         found = False
         for e in entries:
@@ -129,7 +129,7 @@ def main():
         if not found:
             print(f"  WARN {desc}: entry not found by '{search_str}'")
 
-    print(f"\n[3] SEMANTIC_OMISSION fixes (1 expected):")
+    print("\n[3] SEMANTIC_OMISSION fixes (1 expected):")
     for search_str, field, old, new, desc in OMISSION_FIX:
         found = False
         for e in entries:
@@ -146,7 +146,7 @@ def main():
         if not found:
             print(f"  WARN {desc}: entry not found")
 
-    print(f"\n[4] SEMANTIC_INVERSION (flagged for Master, NOT auto-fixed):")
+    print("\n[4] SEMANTIC_INVERSION (flagged for Master, NOT auto-fixed):")
     for search_str, field, evidence, desc in INVERSION_FLAG:
         for e in entries:
             payload = e.get("payload", {})
@@ -155,8 +155,8 @@ def main():
                 print(f"  FLAGGED {desc}")
                 print(f"    Current: trait='{val}'")
                 print(f"    Evidence: {evidence}")
-                print(f"    Suggested trait: 'впервые испытал возбуждение от насилия (ранее секс был только добровольным)'")
-                print(f"    Action needed: Master decision (trait inverts author's meaning)")
+                print("    Suggested trait: 'впервые испытал возбуждение от насилия (ранее секс был только добровольным)'")
+                print("    Action needed: Master decision (trait inverts author's meaning)")
                 flagged_count += 1
                 break
 

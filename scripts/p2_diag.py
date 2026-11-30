@@ -1,6 +1,8 @@
 ﻿import sys
+
 sys.path.insert(0, 'backend')
 from app.services.npc.npc_loader import load_npcs_merged
+
 npcs = load_npcs_merged()
 for n in npcs:
     npc_id = n.get('id') or n.get('npc_id')
