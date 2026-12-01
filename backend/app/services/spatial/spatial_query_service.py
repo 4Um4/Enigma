@@ -41,6 +41,7 @@ class SpatialQueryService:
         # SPATIAL-UNIFICATION (B2): происхождение снимка (тик рождения); проверяется провайдером (B4).
         self.tick_id = tick_id
         print(f"[DIAG_SQ_CREATE] tick_id={tick_id} scene_tick={self._scene_state.get('tick')} n={len(self._npc_positions)} keys={list(self._npc_positions.keys())[:12]} has_player={'player' in self._npc_positions} player={self._npc_positions.get('player')}")
+        print(f"[DIAG_SQ_CTX] scene_keys={list(self._scene_state.keys())[:25]} loc={self._scene_state.get('location_id')} active={self._scene_state.get('active_location_id')} tick={tick_id}")
 
     def get_entity_position(self, entity_id: str) -> Optional[Dict[str, Any]]:
         """Возвращает словарь с 'local_position', 'position', 'node_id' или None."""

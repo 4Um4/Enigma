@@ -134,13 +134,12 @@ class NpcDialogueSubscriber:
         _gate = scene_state.setdefault("name_gate", {})
         for _nid, _rent in _recog.items():
             _pdata = _positions.get(_nid)
-            _tname = (_pdata.get("name") if isinstance(_pdata, dict) else getattr(_pdata, "name", None)) or _nid
+            _tname = ((_pdata.get("name") if isinstance(_pdata, dict) else getattr(_pdata, "name", None)) or self._avatar_service.get_known_name(_campaign_id, _nid) or _nid)
             _gate[_nid] = self._avatar_service.get_name_display(
                 _campaign_id, _nid, _tname, _rent.get("status") == "confirmed"
             )
 
 
-        logger.warning(f"[NAME-DBG] name_gate={_gate}")
     def drain_pending_recognition(self, scene_state: dict) -> None:
         """M17 этап 2: применение pending tentative-записей в drain-границе
         (прецедент drain_commitment_outbox, те же точки вызова).
@@ -156,7 +155,6 @@ class NpcDialogueSubscriber:
             return
         _recog = scene_state.setdefault("player_recognition", {})
         _batch, self._pending_recognition = self._pending_recognition, []
-        logger.warning(f"[NAME-DBG] drain batch={len(_batch)} items={_batch}")
         for _item in _batch:
             # Элемент: str (tentative, подслышанное обращение) или
             # tuple(npc_id, status) — confirmed из факта прямого диалога.
@@ -170,16 +168,6 @@ class NpcDialogueSubscriber:
             _entry["status"] = _status
             if _status == "confirmed":
                 _entry["confidence"] = 1.0
-                _cid = self._get_campaign_id()
-                _tname = ""
-                if self._get_spatial_query:
-                    _sq = self._get_spatial_query()
-                    _pos = getattr(_sq, "_npc_positions", None) or {} if _sq else {}
-                    _pd = _pos.get(_addr_id)
-                    _tname = (_pd.get("name") if isinstance(_pd, dict) else getattr(_pd, "name", None)) or ""
-                logger.warning(f"[NAME-DBG] drain-resolve cid={_cid!r} addr={_addr_id} tname={_tname!r} sq={bool(self._get_spatial_query)}")
-                if _cid and _tname and _tname != _addr_id:
-                    self._avatar_service.note_name_linked(_cid, _addr_id, _tname)
             else:
                 _entry["confidence"] = max(_entry.get("confidence", 0.0), 0.6)
 
@@ -233,7 +221,6 @@ class NpcDialogueSubscriber:
         # подтверждается здесь; NAME-ось линкуется в drain из SSOT мира.
         if listener == "player" and speaker != "player" and is_canonical:
             self._pending_recognition.append((speaker, "confirmed"))
-            logger.warning(f"[NAME-DBG] direct-fact: speaker={speaker!r} listener={listener!r}")
 
         # S128: Eavesdrop — если игрок рядом, он подслушивает реплику
         if self._avatar_service and self._get_spatial_query:

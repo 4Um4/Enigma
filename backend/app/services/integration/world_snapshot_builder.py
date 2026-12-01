@@ -304,7 +304,6 @@ class WorldSnapshotBuilder:
             elif _recog_status == "tentative" or _confidence >= 0.6:
                 _display_name = f"{_real_name} (?)"
 
-            logger.warning(f"[NAME-DBG] proj {npc_id}: status={_recog_status} conf={_confidence} gate={scene_state.get('name_gate', {}).get(npc_id)!r} display={_display_name!r}")
             result[npc_id] = NPCPositionDTO(
                 npc_id=npc_id,
                 # S132.1: Передаем local_position с x, y, z

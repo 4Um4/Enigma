@@ -646,6 +646,12 @@ class PlayerAvatarService:
         # tentative (heard): имя известно как СЛОВО, не идентичность
         return f"{_rec.get('name', true_name)} (?)"
 
+    def get_known_name(self, campaign_id: str, npc_id: str) -> str:
+        """ADR-O-409: имя из NAME-знания игрока (кэш world-SSOT,
+        записанный через note_*). Пусто — знания нет."""
+        _rec = self._name_knowledge.get(campaign_id, {}).get(npc_id)
+        return str(_rec.get("name") or "") if _rec else ""
+
     def note_name_heard(self, campaign_id: str, npc_id: str, name: str) -> None:
         """NPC_MENTION: услышанное имя → tentative ТОЛЬКО (STOP-вердикт
         Мастера: identity-link отсутствует физически — метод не принимает

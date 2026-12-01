@@ -2093,6 +2093,19 @@ class GameLoop:
             # shared_context ниже был NameError, а при непустом — передача None.
             _auth_scene: dict | None = None
             _player_reply_entries: list[dict] = []
+            # [J-ORDER FIX] ADR-JOURNAL: реплика игрока пишется ДО выполнения
+            # тика — слова игрока существуют до ответа мира. Прежняя точка
+            # (после unlock_tick) давала в SSOT порядок direct→self: ответ NPC
+            # оказывался в журнале раньше вопроса в том же тике.
+            for _a in req.actions:
+                if _a.action:
+                    self.avatar_service.append_journal(
+                        campaign_id=req.campaign_id,
+                        speaker=_a.player_name,
+                        text=_a.action,
+                        channel="self",
+                        tick=int((state.shared_context.current_tick if state.shared_context else 0) or 0),
+                    )
             if state.shared_context and state.shared_context.scene_state:
                 _turn_scene = state.shared_context.scene_state
                 if self.scene_manager:
@@ -2155,6 +2168,8 @@ class GameLoop:
                     _txt = str(_entry.get("text") or "").strip()
                     if _spk_id and _txt:
                         _npc_name = _direct_reply_target_name or _reply_roster_names.get(_spk_id) or _spk_id
+                        if _spk_id != "player" and _npc_name and _npc_name != _spk_id:
+                            self.avatar_service.note_name_linked(req.campaign_id, _spk_id, _npc_name)
                         self.avatar_service.append_journal(
                             campaign_id=req.campaign_id,
                             speaker=_npc_name,
@@ -2230,18 +2245,6 @@ class GameLoop:
             self.scene_manager.unlock_tick(req.campaign_id)
         self.scene_manager.unlock_tick(req.campaign_id)
 
-        # ADR-JOURNAL: Логирование реплик в буфер аватара (SSOT)
-        # 1. Сначала логируем действие самого игрока
-        for _a in req.actions:
-            if _a.action:
-                # B1.3-FIX: Передача campaign_id для привязки журнала к кампании
-                self.avatar_service.append_journal(
-                    campaign_id=req.campaign_id,
-                    speaker=_a.player_name,
-                    text=_a.action,
-                    channel="self",
-                    tick=int((state.shared_context.current_tick if state.shared_context else 0) or 0),
-                )
 
         _dm_text = dm_result.get("dm_response", "")
         if _dm_text:

@@ -3037,7 +3037,7 @@ class WorkbenchScreen:
         # тот же контракт, что у рамки через _ct. Локальный алиас подменён
         # адаптером: все theme.token(...) ниже читают оверрайды окна.
         theme = _WindowThemeAdapter(self, wid)
-        entries = list(reversed(self._journal_entries(tab, wid)))  # хронологический порядок
+        entries = list(self._journal_entries(tab, wid))  # [J-ORDER FIX-FE] SSOT уже oldest-first: хронология сверху-вниз
 
         # Диалог-А: чипы собеседников (строка под вкладками). «Все» +
         # спикеры direct-записей (то, что игрок ЗНАЕТ как собеседника).
