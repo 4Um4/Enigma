@@ -2137,11 +2137,24 @@ class GameLoop:
                 # Журнал строится из avatar_service.get_journal() → dialog_journal
                 # в world_snapshot → frontend journal window. Без этой правки
                 # NPC speech появлялся в bubbles, но не в журнале.
+                _reply_roster_names = {}
+                if isinstance(_npc_roster_for_reply, list):
+                    _reply_roster_names = {
+                        str(_n.get("npc_id", _n.get("id", ""))): str(_n.get("name") or "")
+                        for _n in _npc_roster_for_reply
+                        if isinstance(_n, dict)
+                    }
+                elif isinstance(_npc_roster_for_reply, dict):
+                    _reply_roster_names = {
+                        str(_k): str(_v.get("name") or "")
+                        for _k, _v in _npc_roster_for_reply.items()
+                        if isinstance(_v, dict)
+                    }
                 for _entry in _player_reply_entries:
                     _spk_id = str(_entry.get("speaker_id") or "")
                     _txt = str(_entry.get("text") or "").strip()
                     if _spk_id and _txt:
-                        _npc_name = _direct_reply_target_name or _spk_id
+                        _npc_name = _direct_reply_target_name or _reply_roster_names.get(_spk_id) or _spk_id
                         self.avatar_service.append_journal(
                             campaign_id=req.campaign_id,
                             speaker=_npc_name,

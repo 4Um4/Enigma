@@ -627,10 +627,13 @@ class PerceptualKernel:
         Проверяет, может ли NPC воспринять событие.
         """
         if event.visibility == "private":
+            print(f"[DIAG_OBSERVE] vis=private obs={observer_id} src={event.source} tgt={target_id} dist={distance} -> {bool(observer_id == event.source)}")
             return bool(observer_id == event.source)
         if event.visibility == "whisper":
+            print(f"[DIAG_OBSERVE] vis=whisper obs={observer_id} src={event.source} tgt={target_id} dist={distance} -> {bool(observer_id == event.source or observer_id == target_id)}")
             return bool(observer_id == event.source or observer_id == target_id)
         # public
+        print(f"[DIAG_OBSERVE] vis=public obs={observer_id} src={event.source} tgt={target_id} dist={distance} radius={event.radius} -> {bool(distance <= event.radius)}")
         return bool(distance <= event.radius)
 
 

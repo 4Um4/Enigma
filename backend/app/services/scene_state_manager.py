@@ -981,6 +981,21 @@ class SceneStateManager:
                                                 )
                                             else:
                                                 _active_travs[change.target] = _traversal_dict
+                                                # ACTIVITY-TRUTH (гейт G1): тело отправилось в путь —
+                                                # ярлык деятельности гаснет. Ярлык = проекция ФАКТА
+                                                # (вердикт SLEEP-SLICE, обобщённый на все каналы
+                                                # движения: schedule/need/random/exploration/reactive).
+                                                # Идущий NPC не «ест» и не «разговаривает» — он идёт.
+                                                # Пробел до прибытия закрывается heal-проекцией
+                                                # LifeEngine (update_routine, at-position) или
+                                                # sleep_onset_projection (Phase 0.6).
+                                                _label_entry = pos.setdefault(change.target, {})
+                                                if _label_entry.get("activity"):
+                                                    _label_entry["activity"] = ""
+                                                    logger.info(
+                                                        f"[ACTIVITY_TRUTH] npc={change.target}: label cleared — "
+                                                        f"body departed (target={_traversal_dict.get('target_node')})"
+                                                    )
                                                 # S203.1 (Stage 2A, ADR-O-363): FALLBACK-зеркало.
                                                 # В dual-rail compiled-изменения пишет ProjectionEngine
                                                 # РАНЬШЕ (ADR-O-204) — тогда traversal уже MOVING,

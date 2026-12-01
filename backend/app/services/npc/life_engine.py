@@ -1176,19 +1176,15 @@ class LifeEngine:
         )
 
         events = [
-            # NPC переходит к стойке поговорить с кем-то
+            # NPC переходит к стойке поговорить с кем-то.
+            # ACTIVITY-TRUTH (гейт G4): ярлык "talking_at_bar" НЕ пишем в
+            # момент события — тело ещё не у стойки (план мог быть отвергнут
+            # движком: PLAN_REJECTED), а ярлык жил бы вечно. Движение есть —
+            # окно Ё покажет «идёт к …»; сам разговор — observable-канал
+            # (player_perception / speech bubbles), не этот ярлык.
             (
                 "wanders_to_bar",
-                [
-                    SceneChange(
-                        type=ChangeType.NPC_POSITION,
-                        target=npc_id,
-                        field="activity",
-                        value="talking_at_bar",
-                        cause="life_engine_random",
-                        tick=tick,
-                    ),
-                ],
+                [],
                 MacroMovementGoal(
                     actor_id=npc_id,
                     target_intent=bar_intent,
@@ -1451,17 +1447,18 @@ class LifeEngine:
                         # activity-SceneChange не пишем: активность для
                         # наблюдателя останется прежней до arrival — честно.
                     else:
-                        activity_entry = npc.get("activity_map", {}).get(target_activity, {})
-                        changes.append(
-                            SceneChange(
-                                type=ChangeType.NPC_POSITION,
-                                target=winner.npc_id,
-                                field="activity",
-                                value=activity_entry.get("display", target_activity),
-                                cause=f"life_engine_need_driven:{winner.reason}",
-                                tick=tick,
-                            )
+                        # ACTIVITY-TRUTH (гейт G3): need-driven ярлык НЕ пишем
+                        # в момент победы интента — тело ещё в пути, ярлык
+                        # опережал бы факт («ест», стоя посреди зала). Гасим
+                        # прежний ярлык: до прибытия окно Ё честно покажет
+                        # «идёт», после — ярлык из факта (heal-проекция
+                        # расписания / activity_lifecycle на onset, Phase 0.7).
+                        _need_clear = self._label_projection_change(
+                            scene_state, winner.npc_id, "", tick
                         )
+                        if _need_clear is not None:
+                            _need_clear.cause = f"life_engine_need_driven:{winner.reason}"
+                            changes.append(_need_clear)
                         # BUG SC FIX: Обновление routine.current при победе need-driven
                         # Без этого routine.current остаётся на schedule activity, пока NPC
                         # физически на need-driven позиции → DOUBLE TRUTH → Schedule Freeze
@@ -2060,7 +2057,7 @@ class LifeEngine:
                 logger.debug(f"[DIAG_S140] {npc_id}: _resolve_position returned None (1)")
                 return [], None
 
-            _exp_loc, _exp_pos, _ = _resolved
+            _exp_loc, _exp_pos, _exp_display = _resolved
             _cur_loc = npc.get("location_id", npc.get("location", ""))
             _cur_pos = npc.get("position", "")
 
@@ -2071,7 +2068,14 @@ class LifeEngine:
 
             if _norm_exp_pos == _norm_cur_pos:
                 logger.debug(f"[LIFE_ENGINE] {npc_id}: already at {_exp_pos} for {new_activity}.")
-                return [], None
+                # ACTIVITY-TRUTH (гейт G2, heal): NPC стоит на месте слота, а
+                # ярлык сцены потерян/устарел (сброшенный батч, прерванный
+                # транзит, reload) — проектируем ярлык из ФАКТА позиции.
+                # Идемпотентно: пишем только при расхождении — шум нулевой.
+                _heal = self._label_projection_change(
+                    scene_state, npc_id, _exp_display or new_activity, tick
+                )
+                return ([_heal], None) if _heal is not None else ([], None)
 
         # GAP9 FIX: Реалистичное Пробуждение. Если NPC напуган или в стрессе, он не может уснуть.
         # Угроза (threat_gradient) и стресс — непрерывные скаляры, в отличие от сгорающей директивы.
@@ -2150,16 +2154,32 @@ class LifeEngine:
             new_position = f"{new_location}:{new_position}"
 
         prev_location = npc.get("location", new_location)
-        changes: list[SceneChange] = [
-            SceneChange(
-                type=ChangeType.NPC_POSITION,
-                target=npc_id,
-                field="activity",
-                value=activity_display,
-                cause="life_engine_schedule",
-                tick=tick,
-            )
-        ]
+        # ACTIVITY-TRUTH (гейт G2): ярлык = проекция ФАКТА (вердикт
+        # SLEEP-SLICE, обобщённый на ВСЕ активности). Дальше ветвление:
+        #   — NPC уже на целевом узле → ярлык = display (факт);
+        #   — NPCу идти → ярлык гаснет (""), восстановится heal-проекцией
+        #     no-op/S140-веткой по факту прибытия. До фикса здесь лежал
+        #     безусловный activity=display: окно Ё рассказывало про «ест»/
+        #     «спит» в момент решения, пока модель ещё шла — расхождение,
+        #     видимое игроком (фальш-репорт s. repro_obs_window).
+        _base_label_value: str = ""
+        _norm_helper_loc = new_location or npc.get("location", "")
+        _norm_helper_new = new_position if ":" in new_position else f"{_norm_helper_loc}:{new_position}"
+        _norm_helper_cur = (
+            npc.get("position", "")
+            if ":" in npc.get("position", "")
+            else f"{_norm_helper_loc}:{npc.get('position', '')}"
+        )
+        _at_target_now = _norm_helper_new == _norm_helper_cur
+        if _at_target_now:
+            # ФАКТ: NPC уже на месте слота — ярлык = display.
+            _base_label_value = activity_display or new_activity
+        # else: ярлык гаснет ("") — тело в пути; восстановится heal-проекцией
+        # по факту прибытия (no-op-guard/S140 ниже) или SSM-гейтом G1.
+        _label_change = self._label_projection_change(scene_state, npc_id, _base_label_value, tick)
+        changes: list[SceneChange] = []
+        if _label_change is not None:
+            changes.append(_label_change)
 
         # VISIBILITY CONTRACT (мандат, k0t8yr): visible=False
         # ⇔ is_sleeping(activity) И целевой узел — BED. Пробуждение
@@ -2260,9 +2280,9 @@ class LifeEngine:
         routine = npc.setdefault("routine", {})
         # SLEEP-SLICE (вердикт Мастера, Разрыв №0): лейбл = проекция факта.
         # Sleep-лейбл НЕ ставится до прибытия на BED-узел: NPC «едет спать»,
-        # а не «спит». По прибытии no-op-guard (:2062) вернёт сюда на
-        # следующем тике — и лейбл встанет уже на факте. Не-sleep-активности
-        # лейблятся как прежде (их позиция не обязана предшествовать лейблу).
+        # а не «спит». По прибытии no-op-guard выше вернёт сюда на следующем
+        # тике — и лейбл встанет уже на факте (ACTIVITY-TRUTH G2 обобщил это
+        # на все активности: ярлык гаснет в пути, возвращается по факту).
         _sleep_label_pending = is_sleeping(new_activity) and _norm_new_pos != _norm_curr_pos
         if _sleep_label_pending:
             # SLEEP-SLICE (ownership proof шторма): пустой routine.current
@@ -2296,6 +2316,47 @@ class LifeEngine:
 
         logger.debug(f"[LIFE_ENGINE] {npc_id}: активность {prev_activity!r} → {new_activity!r} в {current_time}")
         return changes, intent
+
+    def _label_projection_change(
+        self,
+        scene_state: Optional[Dict[str, Any]],
+        npc_id: str,
+        desired_label: str,
+        tick: int,
+    ) -> Optional[SceneChange]:
+        """ACTIVITY-TRUTH (гейт G2): SceneChange ярлыка деятельности ТОЛЬКО
+        при расхождении с фактом сцены. Идемпотентен — не плодит шум.
+
+        Контракт: ярлык = проекция ФАКТА (вердикт SLEEP-SLICE, обобщённый
+        на все активности). desired_label="" — гашение (тело в пути или
+        факт недостижим); desired_label=display — проекция по прибытии.
+        scene_state=None (легаси-вызов без сцены) → консервативный
+        fallback старого поведения: пишем ярлык без проверки.
+        """
+        if scene_state is None:
+            # Легаси-путь без сцены: сохраняем прежнюю семантику записи,
+            # но значение — уже честное (пустое в пути, display на месте).
+            return SceneChange(
+                type=ChangeType.NPC_POSITION,
+                target=npc_id,
+                field="activity",
+                value=desired_label,
+                cause="life_engine_schedule",
+                tick=tick,
+            )
+        _scene_label = (
+            (scene_state.get("npc_positions", {}).get(npc_id, {}) or {}).get("activity", "")
+        ) if isinstance(scene_state.get("npc_positions"), dict) else ""
+        if _scene_label == desired_label:
+            return None  # факт и ярлык совпадают — шум не нужен
+        return SceneChange(
+            type=ChangeType.NPC_POSITION,
+            target=npc_id,
+            field="activity",
+            value=desired_label,
+            cause="life_engine_schedule",
+            tick=tick,
+        )
 
     def _get_current_activity(self, schedule: Dict[str, Any], current_time: str) -> str:
         """

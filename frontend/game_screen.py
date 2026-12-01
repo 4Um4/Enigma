@@ -2359,16 +2359,63 @@ class GameScreen:
                 if _evt.type == pygame.KEYDOWN and _evt.key in (pygame.K_RETURN, pygame.K_SPACE, pygame.K_ESCAPE):
                     return "MENU"
 
+    def _obs_node_label(self, scene_state: dict, node_id: str) -> str:
+        """ACTIVITY-TRUTH: человекочитаемое имя узла («Кухня», «Кровать на
+        кухне 2»). Источник — editor JSON локации (тот же, что рисует карту).
+        Fallback — prettified id (kitchen_bed_2 → kitchen bed 2)."""
+        _cid = getattr(self, "campaign_folder", "") or ""
+        _loc = scene_state.get("location_id", "") or ""
+        try:
+            _loader = getattr(self, "_obs_label_loader", None)
+            if _loader is None:
+                from world_context import SpatialDataLoader
+
+                _loader = SpatialDataLoader()
+                self._obs_label_loader = _loader
+            return _loader.node_label(_cid, _loc, node_id)
+        except Exception:
+            return str(node_id or "").split(":")[-1].replace("_", " ")
+
+    def _obs_movement_phrase(self, trav: dict) -> str:
+        """ACTIVITY-TRUTH: фраза «идёт к <место>» из факта движения.
+        locomotion WALK/JUMP выбирает глагол; цель — target_node.
+        Это ТОТ ЖЕ источник, из которого рендерер интерполирует модель
+        (scene_renderer: TraversalState) — окно и картинка физически
+        не могут разойтись."""
+        _loco = str(trav.get("locomotion", "WALK") or "WALK").upper()
+        _verb_key = {
+            "RUN": "act:running_to",
+            "JUMP": "act:jumping_to",
+        }.get(_loco, "act:walking_to")
+        return t(_verb_key, "идёт к")
+
     def collect_observation_lines(self, scene_state: dict) -> list:
         """M-HUD миграция: сборщик строк панели «Наблюдение» (вынесен из
         Ё-консоли; единственный источник — потребители: workbench-окно
-        и (временно) legacy Ё-блит). Эпистемика неизменна: только
-        наблюдаемые симптомы/проявления, никаких внутренних состояний."""
+        и (временно) legacy Ё-блит).
+
+        ACTIVITY-TRUTH (починка фальш-репорта): приоритет строк —
+        ФИЗИЧЕСКАЯ истина, затем симптомы, затем ярлык деятельности.
+        1. NPC в транзите (active_traversals status=PENDING/MOVING) —
+           «идёт к <узел>»: тот же факт, что анимирует модель на экране.
+           Прежде здесь читался ярлык-намерение npc.activity, который
+           пишется в момент РЕШЕНИЯ (расписание/потребность/случайное
+           событие) — окно говорило «ест/разговаривает», пока модель
+           шла или стояла в другом месте.
+        2. Симптомы (peripheral_cues/embodied_traces) — без изменений.
+        3. Ярлык activity — только для стоящего NPC; бэкенд-гейты
+           ACTIVITY-TRUTH (G1–G4) гарантируют: ярлык = проекция факта
+           (гаснет в пути, ставится по прибытии, лечится в steady-state).
+        Эпистемика неизменна: только наблюдаемое, никаких внутренних
+        состояний (желания/намерения НЕ показываются)."""
         _obs_lines = []
         _obs_npc_pos = scene_state.get("npc_positions", {})
         _obs_perception = scene_state.get("player_perception") or {}
         _obs_cues = _obs_perception.get("peripheral_cues", [])
         _obs_traces = _obs_perception.get("embodied_traces", [])
+        _obs_traversals = scene_state.get("active_traversals") or {}
+        if not isinstance(_obs_traversals, dict):
+            _obs_traversals = {}
         _obs_symptoms = {}
         for _c in _obs_cues:
             _nid = _c.get("npc_id", "???")
@@ -2404,9 +2451,26 @@ class GameScreen:
             _manif_text = ""
             if _manif_info and _manif_info.get("text"):
                 _manif_text = f" [{_manif_info.get('text', '')}]"
+            # 1. ФИЗИЧЕСКАЯ истина: тело в пути → «идёт к <место>».
+            _trav = _obs_traversals.get(_nid)
+            _in_transit = bool(
+                isinstance(_trav, dict) and str(_trav.get("status", "")) in ("PENDING", "MOVING")
+            )
+            if _in_transit:
+                _target = str(_trav.get("target_node", "") or "")
+                _where = self._obs_node_label(scene_state, _target) if _target else ""
+                _phrase = f"{self._obs_movement_phrase(_trav)} {_where}".rstrip() if _where else t(
+                    "act:heading_to", "направляется"
+                )
+                _obs_lines.append(f"{_nname}: {_phrase}{_manif_text}")
+                continue
+            # 2. Симптомы — наблюдаемая моторика (без изменений).
             if _sym_str:
                 _obs_lines.append(f"{_nname}: {_sym_str}{_manif_text}")
-            elif _nact:
+                continue
+            # 3. Ярлык деятельности — только для стоящего NPC (факт-проекция
+            #    бэкенда, гейты G1–G4); пустой ярлык = честное «просто имя».
+            if _nact:
                 _obs_lines.append(f"{_nname}: {activity_ru(_nact)}{_manif_text}")
             else:
                 _obs_lines.append(f"{_nname}{_manif_text}")
@@ -2487,7 +2551,7 @@ class GameScreen:
         if self._llm_ctrl.llm_paused:  # COV-2/D61: без LLM запрещено
             logger.info("[D61] действие отклонено: LLM-пауза")
             return
-        action_queue.submit(campaign_folder, player_name, text, px, py, _wx, _wy)
+        action_queue.submit(campaign_folder, player_name, text, px, py, _wx, _wy, focus.focus_entity_id or "")
 
     def _handle_click(
         self,

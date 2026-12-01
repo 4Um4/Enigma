@@ -97,6 +97,7 @@ class GameGateway(Protocol):
         player_y: float = 0.0,
         world_x: float | None = None,
         world_y: float | None = None,
+        dialogue_partner: str = "",
     ) -> GameActionResponse:
         """Отправить действие игрока. Блокирующий — вызывать из worker thread."""
         ...
@@ -247,6 +248,7 @@ class BackendContract:
         player_y: float = 0.0,
         world_x: float | None = None,
         world_y: float | None = None,
+        dialogue_partner: str = "",
     ) -> GameActionResponse:
         """Маппинг: доменные аргументы → JSON payload → JSON response → доменный объект."""
         payload = {
@@ -261,6 +263,8 @@ class BackendContract:
         if world_x is not None and world_y is not None:
             payload["world_x"] = world_x
             payload["world_y"] = world_y
+        if dialogue_partner:
+            payload["dialogue_partner"] = dialogue_partner
         raw = self._t.post("/api/game/action", payload)
         return self._map_action_response(raw)
 
@@ -468,8 +472,9 @@ class HttpGameGateway:
         player_y: float = 0.0,
         world_x: float | None = None,
         world_y: float | None = None,
+        dialogue_partner: str = "",
     ) -> GameActionResponse:
-        return self._contract.send_action(campaign_id, player_name, action_text, player_x, player_y, world_x, world_y)
+        return self._contract.send_action(campaign_id, player_name, action_text, player_x, player_y, world_x, world_y, dialogue_partner)
 
     def health(self) -> dict:
         return self._contract.health()
@@ -636,6 +641,7 @@ class DirectGameGateway:
         player_y: float = 0.0,
         world_x: float | None = None,
         world_y: float | None = None,
+        dialogue_partner: str = "",
     ) -> GameActionResponse:
         # Инициализируем при первом вызове (долго — загружает модели)
         if not self._bridge.ready:
@@ -643,6 +649,8 @@ class DirectGameGateway:
 
         # Координаты игрока передаются в GameLoop для пространственных интентов (APPROACH и др.)
         # S82: world_x/y пробрасываются для Spatial Oracle (если bridge поддерживает)
+        if dialogue_partner:
+            logger.warning("[DIALOGUE_MODE] Direct-путь: partner не прокинут в bridge.turn (fallback-режим)")
         result = self._bridge.turn(
             campaign_id=campaign_id,
             player_name=player_name,
@@ -969,6 +977,7 @@ class FallbackGateway:
         player_y: float = 0.0,
         world_x: float | None = None,
         world_y: float | None = None,
+        dialogue_partner: str = "",
     ) -> GameActionResponse:
         # Если HTTP помечен мёртвым — пробуем заново каждые _retry_interval запросов
         if self._primary_healthy is False:
@@ -986,6 +995,7 @@ class FallbackGateway:
                     player_y,
                     world_x,
                     world_y,
+                    dialogue_partner,
                 )
 
         try:
@@ -997,6 +1007,7 @@ class FallbackGateway:
                 player_y,
                 world_x,
                 world_y,
+                dialogue_partner,
             )
             self._primary_healthy = True
             self._requests_since_fail = 0
@@ -1012,6 +1023,7 @@ class FallbackGateway:
                 player_y,
                 world_x,
                 world_y,
+                dialogue_partner,
             )
 
     def _try_primary_health(self) -> bool:
@@ -1137,6 +1149,7 @@ class _PendingAction:
     world_x: float | None = None
     world_y: float | None = None
     is_telegraph: bool = False  # NPC телеграф — не действие игрока
+    dialogue_partner: str = ""
 
 
 @dataclass
@@ -1207,6 +1220,7 @@ class ActionQueue:
         player_y: float = 0.0,
         world_x: float | None = None,
         world_y: float | None = None,
+        dialogue_partner: str = "",
     ) -> str:
         """
         Добавить действие в очередь. Неблокирующий — возвращает сразу.
@@ -1226,6 +1240,7 @@ class ActionQueue:
                 player_y=player_y,
                 world_x=world_x,
                 world_y=world_y,
+                dialogue_partner=dialogue_partner,
             )
         )
         return action_id
@@ -1317,6 +1332,7 @@ class ActionQueue:
                     player_y=pending.player_y,
                     world_x=pending.world_x,
                     world_y=pending.world_y,
+                    dialogue_partner=pending.dialogue_partner,
                 )
                 self._output.put(
                     CompletedAction(

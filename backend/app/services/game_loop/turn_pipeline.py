@@ -120,7 +120,7 @@ class TurnPipeline:
         shared_context.spatial_query = SpatialQueryService(
             npc_positions=scene_state.get("npc_positions", {}),
             scene_state=scene_state,
-            tick_id=int(scene_state.get("tick", 0)) + 1,  # FIX: синхронизация с event_tick публикуемых событий
+            tick_id=int(scene_state.get("tick", 0)),
         )
         if self._publish_spatial_context is not None:
             self._publish_spatial_context(shared_context)  # SPATIAL-UNIFICATION (B4)
@@ -597,13 +597,13 @@ class TurnPipeline:
                 if _dp_valid:
                     _sem_payload = {"semantic_action": "DIALOGUE", "target_id": _dp}
                     logger.warning(f"[DIALOGUE_MODE] partner={_dp} — адресат из выделения, LLM-резолв адресата обходится")
-                    if _sem_payload:
-                        import dataclasses
+                if _sem_payload:
+                    import dataclasses
 
-                        _ctx.hub_event = dataclasses.replace(_ctx.hub_event, payload=_sem_payload)
-                        logger.warning(
-                            f"[PAYLOAD_INJECT] hub_event.payload={_sem_payload} id={id(_ctx.hub_event)} event_type={_ctx.hub_event.event_type}"
-                        )
+                    _ctx.hub_event = dataclasses.replace(_ctx.hub_event, payload=_sem_payload)
+                    logger.warning(
+                        f"[PAYLOAD_INJECT] hub_event.payload={_sem_payload} id={id(_ctx.hub_event)} event_type={_ctx.hub_event.event_type}"
+                    )
         except Exception as e:
             logger.error(f"[DM_INTENT_PHASE] Error: {e}", exc_info=True)
             raise

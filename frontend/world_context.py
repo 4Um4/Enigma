@@ -101,6 +101,7 @@ class SpatialDataLoader:
 
     def __init__(self) -> None:
         self._cache: Dict[str, ChunkSpatialData] = {}
+        self._node_label_cache: Dict[str, Dict[str, str]] = {}
 
     def load(self, campaign_id: str, location_id: str) -> Optional[ChunkSpatialData]:
         """Загрузить пространственные данные чанка по location_id. Кешируется."""
@@ -140,6 +141,33 @@ class SpatialDataLoader:
     def invalidate_all(self) -> None:
         """Сбросить весь кеш."""
         self._cache.clear()
+        self._node_label_cache.clear()
+
+    # ACTIVITY-TRUTH (окно «Наблюдение», Ё): человекочитаемая метка узла.
+    # Читает editor JSON локации (nodes: id → label). Кеш — по (campaign, location).
+    def node_labels(self, campaign_id: str, location_id: str) -> Dict[str, str]:
+        """Словарь {node_id: label} для локации (без префикса локации в ключах)."""
+        _key = f"{campaign_id}:{location_id}"
+        if _key in self._node_label_cache:
+            return self._node_label_cache[_key]
+        labels: Dict[str, str] = {}
+        editor_data = self._find_editor_json(campaign_id, location_id)
+        if editor_data:
+            nodes = editor_data.get("nodes", {})
+            if isinstance(nodes, dict):
+                for _nid, _ndata in nodes.items():
+                    if isinstance(_ndata, dict) and _ndata.get("label"):
+                        labels[str(_nid)] = str(_ndata["label"])
+        self._node_label_cache[_key] = labels
+        return labels
+
+    def node_label(self, campaign_id: str, location_id: str, node_id: str) -> str:
+        """Человекочитаемое имя узла; fallback — prettified id ('kitchen_bed_2' → 'kitchen bed 2')."""
+        _bare = str(node_id or "").split(":")[-1]
+        _lbl = self.node_labels(campaign_id, location_id).get(_bare, "")
+        if _lbl:
+            return _lbl
+        return _bare.replace("_", " ") if _bare else ""
 
     # === Внутренние методы ===
 

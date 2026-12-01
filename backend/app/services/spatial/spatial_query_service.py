@@ -40,6 +40,7 @@ class SpatialQueryService:
         self._scene_state = scene_state or {}
         # SPATIAL-UNIFICATION (B2): происхождение снимка (тик рождения); проверяется провайдером (B4).
         self.tick_id = tick_id
+        print(f"[DIAG_SQ_CREATE] tick_id={tick_id} scene_tick={self._scene_state.get('tick')} n={len(self._npc_positions)} keys={list(self._npc_positions.keys())[:12]} has_player={'player' in self._npc_positions} player={self._npc_positions.get('player')}")
 
     def get_entity_position(self, entity_id: str) -> Optional[Dict[str, Any]]:
         """Возвращает словарь с 'local_position', 'position', 'node_id' или None."""
@@ -49,7 +50,10 @@ class SpatialQueryService:
         """Евклидово расстояние между двумя сущностями. 999.0 если данных нет."""
         pos_a = self._npc_positions.get(entity_a, {})
         pos_b = self._npc_positions.get(entity_b, {})
-        return euclidean_distance(pos_a, pos_b)
+        _d = euclidean_distance(pos_a, pos_b)
+        if _d >= 999.0:
+            print(f"[DIAG_SQ_999] a={entity_a} b={entity_b} tick={self.tick_id} a_keys={list(pos_a.keys())[:8]} b_keys={list(pos_b.keys())[:8]} a_local={pos_a.get('local_position')} b_local={pos_b.get('local_position')}")
+        return _d
 
     def distance_player(self, npc_id: str) -> float:
         """Расстояние от NPC до игрока. ADR-048: игрок = entity 'player'."""

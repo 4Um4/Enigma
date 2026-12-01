@@ -154,6 +154,18 @@ class ProjectionEngine:
                     )
                 else:
                     _active_traversals[thick.target] = _fields
+                    # ACTIVITY-TRUTH (гейт G1, dual-rail): тело отправилось
+                    # в путь — ярлык деятельности гаснет. Ярлык = проекция
+                    # ФАКТА (вердикт SLEEP-SLICE, обобщён на все каналы).
+                    # ProjectionEngine — ПЕРВЫЙ авторитетный писатель
+                    # traversals в dual-rail, поэтому гейт обязан жить здесь
+                    # (SSM-ветка — fallback для материализаций мимо shadow).
+                    if entry.get("activity"):
+                        entry["activity"] = ""
+                        logger.info(
+                            f"[ACTIVITY_TRUTH] npc={thick.target}: label cleared — "
+                            f"body departed (target={_fields.get('target_node')})"
+                        )
                     # S203.1 (Stage 2A, ADR-O-363): shadow-зеркало реестра обязательств.
                     # ProjectionEngine — ПЕРВЫЙ авторитетный писатель traversals
                     # (ADR-O-204: shadow-rail ДО legacy), поэтому материализация

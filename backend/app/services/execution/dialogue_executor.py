@@ -571,8 +571,14 @@ class DialogueExecutor:
             _history_text += f"\n[Контекст текущего разговора]\n{_stm_text}\n"
 
         # V8-DLG-10 FIX: Используем prepared_prompt (из VerbalizationContext) или fallback на ручную сборку
+        _identity_block = f"[Кто ты] Твоё имя: {ctx.get('name', task.owner_id)}."
+        _desc = str(ctx.get("description", "") or "").strip()
+        if _desc:
+            _identity_block += f" Кратко о тебе: {_desc[:200]}."
         if req.prepared_prompt:
             user_prompt = req.prepared_prompt
+            if "Твоё имя" not in user_prompt:
+                user_prompt = _identity_block + "\n" + user_prompt
         else:
             # L-03 FIX: Добавляем voice_profile, backstory, author_notes для уникального голоса
             user_prompt = (
