@@ -1,4 +1,5 @@
-﻿"""S415.1 Verify v2: narrative_cache loads after fix + idle_tick."""
+"""S415.1 Verify v2: narrative_cache loads after fix + idle_tick."""
+
 import sys
 from pathlib import Path
 
@@ -51,7 +52,7 @@ try:
     if ncache:
         print("\n[VERIFY] narrative_cache samples:")
         for i, m in enumerate(ncache[:5]):
-            print(f"  [{i}] target_id={m.get('target_id')}, summary={str(m.get('summary',''))[:80]}")
+            print(f"  [{i}] target_id={m.get('target_id')}, summary={str(m.get('summary', ''))[:80]}")
 
     if rcache:
         print("\n[VERIFY] relationship_cache details:")

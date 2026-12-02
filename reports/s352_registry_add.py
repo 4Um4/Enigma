@@ -37,8 +37,7 @@ def main() -> None:
     if len(sys.argv) != 2:
         _abort("ожидается ровно один аргумент: короткий хеш restore-коммита")
     commit = sys.argv[1].strip()
-    r = subprocess.run(["git", "rev-parse", "--verify", commit],
-                       capture_output=True, cwd=ROOT)
+    r = subprocess.run(["git", "rev-parse", "--verify", commit], capture_output=True, cwd=ROOT)
     if r.returncode != 0:
         _abort(f"хеш {commit!r} не резолвится: {r.stderr.decode(errors='replace')[:120]}")
 
@@ -67,8 +66,7 @@ def main() -> None:
     text, bom = _load(MUT)
     if text.count("- **S352**") != 0:
         _abort("S352 уже в реестре — скрипт уже исполнен?")
-    anchor_idx = [i for i, ln in enumerate(text.split("\n"))
-                  if ln.startswith("- **S351** COV-1 Шаг 1")]
+    anchor_idx = [i for i, ln in enumerate(text.split("\n")) if ln.startswith("- **S351** COV-1 Шаг 1")]
     if len(anchor_idx) != 1:
         _abort(f"якорь S351 найден {len(anchor_idx)} раз (ожидался 1)")
     meta_old = "Записей: 233 ("
@@ -78,8 +76,7 @@ def main() -> None:
     lines = text.split("\n")
     lines.insert(anchor_idx[0] + 1, line)
     text = "\n".join(lines)
-    text = text.replace(meta_old,
-                        "Записей: 234 (S352-Б-1-restore добавлен; ", 1)
+    text = text.replace(meta_old, "Записей: 234 (S352-Б-1-restore добавлен; ", 1)
 
     if text.count("- **S352**") != 1 or text.count("Записей: 234") != 1:
         _abort("пост-гейт не прошёл")

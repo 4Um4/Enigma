@@ -30,10 +30,7 @@ def test_self_entry_precedes_world_entries_in_journal():
                 f"tick={_e.get('tick')} | {str(_e.get('text', ''))[:60]}"
             )
 
-        self_idx = [
-            i for i, e in enumerate(journal)
-            if e.get("channel") == "self" and _TEXT in str(e.get("text", ""))
-        ]
+        self_idx = [i for i, e in enumerate(journal) if e.get("channel") == "self" and _TEXT in str(e.get("text", ""))]
         assert self_idx, "self-запись игрока потеряна: перенос [J-ORDER FIX] сломал запись"
         _s = self_idx[-1]
 
@@ -41,13 +38,11 @@ def test_self_entry_precedes_world_entries_in_journal():
         _narr = [i for i, e in enumerate(journal) if e.get("channel", "narrative") == "narrative"]
         if _direct:
             assert _s < _direct[0], (
-                f"[J-ORDER] self({_s}) стоит ПОЗЖЕ direct({_direct[0]}): "
-                "ответ NPC снова опережает вопрос игрока"
+                f"[J-ORDER] self({_s}) стоит ПОЗЖЕ direct({_direct[0]}): ответ NPC снова опережает вопрос игрока"
             )
         if _narr:
             assert _s < _narr[0], (
-                f"[J-ORDER] self({_s}) стоит ПОЗЖЕ narrative({_narr[0]}): "
-                "проза Рассказчика опережает слова игрока"
+                f"[J-ORDER] self({_s}) стоит ПОЗЖЕ narrative({_narr[0]}): проза Рассказчика опережает слова игрока"
             )
     finally:
         if hasattr(h, "dispose"):

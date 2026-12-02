@@ -19,6 +19,7 @@
 (не EVENT entries). Если runtime persistence перезаписывает narrative_cache —
 эксперимент останавливается с диагностическим отчётом.
 """
+
 import json
 import math
 import sys
@@ -48,6 +49,7 @@ _PATCH_TARGETS: List[Tuple[str, Callable]] = [
 
 # ── Data classes ────────────────────────────────────────────────────────────
 
+
 @dataclass
 class VariantResult:
     variant: str
@@ -65,6 +67,7 @@ class VariantResult:
 
 # ── Snapshots (read-only) ───────────────────────────────────────────────────
 
+
 def _snapshot_npc_dict(npc: Optional[dict]) -> Dict[str, Any]:
     """Read-only snapshot of NPC dict (from inspect_npc or load_npcs_merged)."""
     if not npc:
@@ -77,22 +80,20 @@ def _snapshot_npc_dict(npc: Optional[dict]) -> Dict[str, Any]:
         "present": True,
         "narrative_cache_count": len(_cache),
         "narrative_cache_target_ids": [
-            (m.get("target_id", "") if isinstance(m, dict) else getattr(m, "target_id", ""))
-            for m in _cache
+            (m.get("target_id", "") if isinstance(m, dict) else getattr(m, "target_id", "")) for m in _cache
         ],
         "narrative_cache_types": [
-            (m.get("_memory_type", "?") if isinstance(m, dict) else type(m).__name__)
-            for m in _cache
+            (m.get("_memory_type", "?") if isinstance(m, dict) else type(m).__name__) for m in _cache
         ],
         "narrative_cache_is_secret_flags": [
-            (m.get("is_secret", False) if isinstance(m, dict) else getattr(m, "is_secret", False))
-            for m in _cache
+            (m.get("is_secret", False) if isinstance(m, dict) else getattr(m, "is_secret", False)) for m in _cache
         ],
         "psyche_beliefs_keys": list(_beliefs.keys()) if isinstance(_beliefs, dict) else [],
         "affective_imprints_count": len(npc.get("affective_imprints", []) or []),
         "relationship_cache": {
             k: {"trust": v.get("trust"), "fear": v.get("fear"), "chronicle_origin": v.get("chronicle_origin")}
-            for k, v in _rc.items() if isinstance(v, dict)
+            for k, v in _rc.items()
+            if isinstance(v, dict)
         },
         "stress": _psyche.get("stress", 0),
         "local_position": str(npc.get("local_position", (0.0, 0.0)))[:100],
@@ -102,6 +103,7 @@ def _snapshot_npc_dict(npc: Optional[dict]) -> Dict[str, Any]:
 def _snapshot_load_npcs_merged(target_npc: str = TARGET_NPC) -> Dict[str, Any]:
     """Static path snapshot via load_npcs_merged() — НЕ runtime."""
     from app.services.npc.npc_loader import load_npcs_merged
+
     npcs = load_npcs_merged()
     for n in npcs:
         _id = n.get("id") or n.get("npc_id")
@@ -118,9 +120,11 @@ def _snapshot_runtime(harness, target_npc: str = TARGET_NPC) -> Dict[str, Any]:
 
 # ── Monkeypatch lifecycle ───────────────────────────────────────────────────
 
+
 def _install_monkeypatch() -> Callable[[], None]:
     """Install chronicle_seeder stubs (4 targets). Returns restore callable."""
     from app.services.chronicle import chronicle_seeder
+
     originals: Dict[str, Callable] = {}
     for name, stub in _PATCH_TARGETS:
         originals[name] = getattr(chronicle_seeder, name)
@@ -135,6 +139,7 @@ def _install_monkeypatch() -> Callable[[], None]:
 
 # ── Capture hooks (observation taps) ────────────────────────────────────────
 
+
 def _install_capture_hooks(harness, result: VariantResult) -> Callable[[], None]:
     """Install observation taps on NpcTickPipeline.run and MovementEngine.process_intents.
     Hooks НЕ меняют возвращаемые значения, аргументы, поведение — только наблюдают."""
@@ -143,6 +148,7 @@ def _install_capture_hooks(harness, result: VariantResult) -> Callable[[], None]
     # Hook 1: NpcTickPipeline.run -> capture movement_intents + npc_deltas
     try:
         from app.services.npc.npc_tick_pipeline import NpcTickPipeline
+
         _orig_run = NpcTickPipeline.run
 
         def _hooked_run(*args, **kwargs):
@@ -154,20 +160,26 @@ def _install_capture_hooks(harness, result: VariantResult) -> Callable[[], None]
                     _npc_id = getattr(_mi, "npc_id", "?")
                     _intent = getattr(_mi, "intent", "?")
                     _target = getattr(_mi, "target_id", "") or getattr(_mi, "target_node_id", "")
-                    result.movement_intents.append({
-                        "tick": result.ticks_run,
-                        "npc_id": _npc_id,
-                        "intent": str(_intent),
-                        "target": str(_target),
-                    })
-                for _d in _deltas:
-                    if hasattr(_d, "npc_id") and (getattr(_d, "npc_id", "") == TARGET_NPC or TARGET_NPC in str(getattr(_d, "npc_id", ""))):
-                        result.decisions.append({
+                    result.movement_intents.append(
+                        {
                             "tick": result.ticks_run,
-                            "npc_id": getattr(_d, "npc_id", "?"),
-                            "intent": str(getattr(_d, "intent", "")),
-                            "delta_keys": list(getattr(_d, "deltas", {}).keys()) if hasattr(_d, "deltas") else [],
-                        })
+                            "npc_id": _npc_id,
+                            "intent": str(_intent),
+                            "target": str(_target),
+                        }
+                    )
+                for _d in _deltas:
+                    if hasattr(_d, "npc_id") and (
+                        getattr(_d, "npc_id", "") == TARGET_NPC or TARGET_NPC in str(getattr(_d, "npc_id", ""))
+                    ):
+                        result.decisions.append(
+                            {
+                                "tick": result.ticks_run,
+                                "npc_id": getattr(_d, "npc_id", "?"),
+                                "intent": str(getattr(_d, "intent", "")),
+                                "delta_keys": list(getattr(_d, "deltas", {}).keys()) if hasattr(_d, "deltas") else [],
+                            }
+                        )
             except Exception as _e:
                 result.errors.append(f"capture_hook_run: {_e}")
             return _mutation
@@ -180,24 +192,27 @@ def _install_capture_hooks(harness, result: VariantResult) -> Callable[[], None]
     # Hook 2: MovementEngine.process_intents -> capture SceneChange
     try:
         from app.services.spatial.movement_engine import MovementEngine
+
         _orig_pi = MovementEngine.process_intents
 
         def _hooked_pi(self, *args, **kwargs):
             _changes = _orig_pi(self, *args, **kwargs)
             try:
-                for _ch in (_changes or []):
+                for _ch in _changes or []:
                     _target = getattr(_ch, "target", "") or ""
                     if _target == TARGET_NPC or TARGET_NPC in str(_target):
                         _field = getattr(_ch, "field", "")
                         _new = getattr(_ch, "new_value", None)
                         _cause = getattr(_ch, "cause", "")
-                        result.scene_changes.append({
-                            "tick": result.ticks_run,
-                            "target": str(_target),
-                            "field": str(_field),
-                            "new_value": str(_new)[:100] if _new else "",
-                            "cause": str(_cause),
-                        })
+                        result.scene_changes.append(
+                            {
+                                "tick": result.ticks_run,
+                                "target": str(_target),
+                                "field": str(_field),
+                                "new_value": str(_new)[:100] if _new else "",
+                                "cause": str(_cause),
+                            }
+                        )
             except Exception as _e:
                 result.errors.append(f"capture_hook_pi: {_e}")
             return _changes
@@ -218,6 +233,7 @@ def _install_capture_hooks(harness, result: VariantResult) -> Callable[[], None]
 
 
 # ── Distance computation ────────────────────────────────────────────────────
+
 
 def _distance(p1: Any, p2: Any) -> float:
     if not p1 or not p2:
@@ -247,6 +263,7 @@ def _total_distance(positions: List[Tuple[float, float]]) -> float:
 
 
 # ── Run variant ─────────────────────────────────────────────────────────────
+
 
 def run_variant(variant: str, n_ticks: int = N_TICKS) -> VariantResult:
     """Run A (bio) or B (control) variant."""
@@ -327,6 +344,7 @@ def run_variant(variant: str, n_ticks: int = N_TICKS) -> VariantResult:
 
 # ── Verdict ─────────────────────────────────────────────────────────────────
 
+
 def _verdict_link(name: str, a_val: Any, b_val: Any, expected_diff: bool) -> Dict:
     """Verdict для одного звена цепочки."""
     has_diff = a_val != b_val
@@ -358,11 +376,14 @@ def compute_verdict(a: VariantResult, b: VariantResult) -> Dict[str, Any]:
     b_tids = b.pre_flight_static.get("narrative_cache_target_ids", [])
     a_tornin = [t for t in a_tids if t == THREAT_NPC]
     b_tornin = [t for t in b_tids if t == THREAT_NPC]
-    links.append(_verdict_link(
-        "MEM-1 target_id (tornin, static)",
-        f"{len(a_tornin)} entries", f"{len(b_tornin)} entries",
-        expected_diff=True,
-    ))
+    links.append(
+        _verdict_link(
+            "MEM-1 target_id (tornin, static)",
+            f"{len(a_tornin)} entries",
+            f"{len(b_tornin)} entries",
+            expected_diff=True,
+        )
+    )
 
     # MEMORY -> FEAR: trust/fear(Tornin) в relationship_cache
     a_rc = a.pre_flight_static.get("relationship_cache", {}).get(THREAT_NPC, {})
@@ -386,26 +407,38 @@ def compute_verdict(a: VariantResult, b: VariantResult) -> Dict[str, Any]:
     # DECISION: movement_intents для TARGET_NPC
     a_intents = [mi for mi in a.movement_intents if mi.get("npc_id") == TARGET_NPC]
     b_intents = [mi for mi in b.movement_intents if mi.get("npc_id") == TARGET_NPC]
-    links.append(_verdict_link(
-        "DECISION (movement_intents count)",
-        len(a_intents), len(b_intents), expected_diff=True,
-    ))
+    links.append(
+        _verdict_link(
+            "DECISION (movement_intents count)",
+            len(a_intents),
+            len(b_intents),
+            expected_diff=True,
+        )
+    )
 
     # ACTION -> MOVEMENT: scene_changes для TARGET_NPC
     a_changes = [sc for sc in a.scene_changes if TARGET_NPC in sc.get("target", "")]
     b_changes = [sc for sc in b.scene_changes if TARGET_NPC in sc.get("target", "")]
-    links.append(_verdict_link(
-        "ACTION->MOVEMENT (scene_changes)",
-        len(a_changes), len(b_changes), expected_diff=True,
-    ))
+    links.append(
+        _verdict_link(
+            "ACTION->MOVEMENT (scene_changes)",
+            len(a_changes),
+            len(b_changes),
+            expected_diff=True,
+        )
+    )
 
     # MOVEMENT -> WORLD STATE: total distance
     a_dist = _total_distance(a.positions.get(TARGET_NPC, []))
     b_dist = _total_distance(b.positions.get(TARGET_NPC, []))
-    links.append(_verdict_link(
-        "MOVEMENT->WORLD_STATE (total distance)",
-        round(a_dist, 3), round(b_dist, 3), expected_diff=True,
-    ))
+    links.append(
+        _verdict_link(
+            "MOVEMENT->WORLD_STATE (total distance)",
+            round(a_dist, 3),
+            round(b_dist, 3),
+            expected_diff=True,
+        )
+    )
 
     # USL-2 verdict
     all_pass = all(link["status"].startswith("PASS") for link in links if link["expected_diff"])
@@ -427,6 +460,7 @@ def compute_verdict(a: VariantResult, b: VariantResult) -> Dict[str, Any]:
 
 
 # ── Main ────────────────────────────────────────────────────────────────────
+
 
 def main():
     print("=" * 70)

@@ -11,6 +11,8 @@ path: backend/app/services/phases/movement_bridge.py
 import logging
 from typing import Any, Dict, List
 
+from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
+
 logger = logging.getLogger(__name__)
 
 # S268-Ф1b: de-dup store для UNRESOLVED-warnings (модульный уровень —
@@ -27,7 +29,9 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
     if not movement_intents:
         return
     # [DIAG-MV] временный зонд Z-исследования: дошли ли player-инжекты до моста
-    print(f"[DIAG-MV] intents={len(movement_intents)} actors={[getattr(i, 'actor_id', '?') for i in movement_intents]}")
+    debug_print(
+        f"[DIAG-MV] intents={len(movement_intents)} actors={[getattr(i, 'actor_id', '?') for i in movement_intents]}"
+    )
 
     from app.domain.movement import LocalSteeringGoal
     from app.services.spatial.movement_engine import MovementEngine
@@ -126,7 +130,7 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
         _merged_intents = _resolved_intents
 
         # [DIAG-MV] после резолва/гейтов
-        print(
+        debug_print(
             f"[DIAG-MV] resolved={len(_merged_intents)} actors={[getattr(i, 'actor_id', '?') for i in _merged_intents]}"
         )
 
@@ -143,7 +147,7 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
             scene_state=ctx.scene_state,
         )
         # [DIAG-MV] результат движка: сколько изменений и для кого
-        print(
+        debug_print(
             f"[DIAG-MV] engine_changes={len(spatial_changes or [])} "
             f"targets={[getattr(sc, 'target', getattr(sc, 'npc_id', '?')) for sc in (spatial_changes or [])[:5]]}"
         )

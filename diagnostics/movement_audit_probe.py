@@ -20,8 +20,8 @@ from pathlib import Path
 _ROOT = Path(__file__).resolve().parents[1]
 LOG_PATH = _ROOT / "backend" / "data" / "logs" / "scene_changes.jsonl"
 
-GAP_SECONDS = 1800.0      # игровой период: пауза > 30 мин режет (120с в v0 резало на всплески)
-WINDOW_SECONDS = 25.0     # окно ТЗ 2.1, wall-ts (исходный аудит шёл по CDS-логам с таймстампами)
+GAP_SECONDS = 1800.0  # игровой период: пауза > 30 мин режет (120с в v0 резало на всплески)
+WINDOW_SECONDS = 25.0  # окно ТЗ 2.1, wall-ts (исходный аудит шёл по CDS-логам с таймстампами)
 AUDIT_START = "2026-08-26"  # окно исторического movement-аудита ТЗ
 AUDIT_END = "2026-09-05"
 
@@ -31,8 +31,8 @@ def main() -> None:
     periods = []
     cur = None
     last_dt = None
-    pos_seq = defaultdict(list)   # (period, npc) -> [(dt, zone)]
-    act_seq = defaultdict(list)   # (period, npc) -> [(dt, label)]
+    pos_seq = defaultdict(list)  # (period, npc) -> [(dt, zone)]
+    act_seq = defaultdict(list)  # (period, npc) -> [(dt, label)]
     activity_values = Counter()
     label_at_arrival = Counter()
     bad_lines = 0
@@ -57,8 +57,16 @@ def main() -> None:
             if last_dt is None or (dt - last_dt).total_seconds() > GAP_SECONDS:
                 if cur:
                     periods.append(cur)
-                cur = {"start": dt, "end": dt, "recs": 0, "campaigns": set(),
-                       "min_tick": None, "max_tick": None, "trav": 0, "act_lifecycle": 0}
+                cur = {
+                    "start": dt,
+                    "end": dt,
+                    "recs": 0,
+                    "campaigns": set(),
+                    "min_tick": None,
+                    "max_tick": None,
+                    "trav": 0,
+                    "act_lifecycle": 0,
+                }
             last_dt = dt
             cur["end"] = dt
             cur["recs"] += 1
@@ -96,7 +104,7 @@ def main() -> None:
         print(f"    {k!r}: {v}")
 
     keys_by_pid = defaultdict(list)
-    for (q, npc) in pos_seq:
+    for q, npc in pos_seq:
         keys_by_pid[q].append(npc)
 
     rows = []
@@ -126,7 +134,7 @@ def main() -> None:
                 base = act_vals[bi] if bi >= 0 else None
                 wi = bisect_right(act_dts, deadline)
                 changed = False
-                for v in act_vals[(bi + 1 if bi >= 0 else 0):wi]:
+                for v in act_vals[(bi + 1 if bi >= 0 else 0) : wi]:
                     if v != base:
                         changed = True
                         break
@@ -138,26 +146,38 @@ def main() -> None:
                         empty_departed += 1
                     else:
                         empty_stood += 1
-        rows.append({
-            "pid": pid, "day": p["start"].strftime("%Y-%m-%d"),
-            "start": p["start"].strftime("%H:%M"), "end": p["end"].strftime("%H:%M"),
-            "dur_s": int((p["end"] - p["start"]).total_seconds()),
-            "recs": p["recs"], "campaigns": ",".join(sorted(p["campaigns"])),
-            "ticks": (p["max_tick"] - p["min_tick"]) if p["min_tick"] is not None else None,
-            "npcs": len(keys_by_pid.get(pid, [])),
-            "moves": moves, "arrivals": arrivals, "empty": empty,
-            "empty_pct": (100.0 * empty / arrivals) if arrivals else 0.0,
-            "empty_stood": empty_stood, "empty_departed": empty_departed,
-            "trav": p["trav"], "act_lifecycle": p["act_lifecycle"], "pp": pp,
-        })
+        rows.append(
+            {
+                "pid": pid,
+                "day": p["start"].strftime("%Y-%m-%d"),
+                "start": p["start"].strftime("%H:%M"),
+                "end": p["end"].strftime("%H:%M"),
+                "dur_s": int((p["end"] - p["start"]).total_seconds()),
+                "recs": p["recs"],
+                "campaigns": ",".join(sorted(p["campaigns"])),
+                "ticks": (p["max_tick"] - p["min_tick"]) if p["min_tick"] is not None else None,
+                "npcs": len(keys_by_pid.get(pid, [])),
+                "moves": moves,
+                "arrivals": arrivals,
+                "empty": empty,
+                "empty_pct": (100.0 * empty / arrivals) if arrivals else 0.0,
+                "empty_stood": empty_stood,
+                "empty_departed": empty_departed,
+                "trav": p["trav"],
+                "act_lifecycle": p["act_lifecycle"],
+                "pp": pp,
+            }
+        )
 
     print("[AUDIT] периоды: day start-end dur recs [camp] ticks n moves arr empty% (s/d) trav alife")
     for r in rows:
-        print(f"    #{r['pid']:>3} {r['day']} {r['start']}-{r['end']} dur={r['dur_s']:>5}s "
-              f"recs={r['recs']:>6} [{r['campaigns']}] ticks={r['ticks']} n={r['npcs']} "
-              f"moves={r['moves']:>4} arr={r['arrivals']:>4} empty={r['empty']:>4} "
-              f"({r['empty_pct']:.1f}% | s={r['empty_stood']} d={r['empty_departed']}) "
-              f"trav={r['trav']:>5} alife={r['act_lifecycle']}")
+        print(
+            f"    #{r['pid']:>3} {r['day']} {r['start']}-{r['end']} dur={r['dur_s']:>5}s "
+            f"recs={r['recs']:>6} [{r['campaigns']}] ticks={r['ticks']} n={r['npcs']} "
+            f"moves={r['moves']:>4} arr={r['arrivals']:>4} empty={r['empty']:>4} "
+            f"({r['empty_pct']:.1f}% | s={r['empty_stood']} d={r['empty_departed']}) "
+            f"trav={r['trav']:>5} alife={r['act_lifecycle']}"
+        )
 
     def agg(sel, title):
         mv = sum(r["moves"] for r in sel)
@@ -166,17 +186,20 @@ def main() -> None:
         pp = Counter()
         for r in sel:
             pp.update(r["pp"])
-        print(f"[AUDIT] {title}: periods={len(sel)} moves={mv} arrivals={ar} "
-              f"empty={em} ({(100.0 * em / ar if ar else 0):.1f}%)")
+        print(
+            f"[AUDIT] {title}: periods={len(sel)} moves={mv} arrivals={ar} "
+            f"empty={em} ({(100.0 * em / ar if ar else 0):.1f}%)"
+        )
         for (npc, zone), c in pp.most_common(10):
             print(f"    пинг-понг: {npc} @ {zone}: x{c}")
 
-    window_or = [r for r in rows
-                 if AUDIT_START <= r["day"] <= AUDIT_END and "Open_road" in r["campaigns"]]
+    window_or = [r for r in rows if AUDIT_START <= r["day"] <= AUDIT_END and "Open_road" in r["campaigns"]]
     agg(window_or, "ОКНО АУДИТА ТЗ 26.08-05.09 (Open_road)")
     agg(sorted(window_or, key=lambda r: -r["recs"])[:6], "ТОП-6 богатых периодов окна (Open_road)")
-    agg([r for r in rows if "Open_road" in r["campaigns"] and r["day"] > AUDIT_END],
-        "ПОСЛЕ ОКНА (Open_road, 06.09+; 10.09 = eat-тест, отличим по alife>0)")
+    agg(
+        [r for r in rows if "Open_road" in r["campaigns"] and r["day"] > AUDIT_END],
+        "ПОСЛЕ ОКНА (Open_road, 06.09+; 10.09 = eat-тест, отличим по alife>0)",
+    )
 
     print("[AUDIT] ярлык activity НА МОМЕНТ прибытия (топ-20; для классификации passive/engaged):")
     for k, v in label_at_arrival.most_common(20):

@@ -16,6 +16,7 @@ Production path: decompose() → router.request(FACT_EXTRACTION) → provider �
 Запуск: python scripts/s371_3_gbnf_production_test.py
 Артефакт: reports/s371_3_gbnf_production_{timestamp}.json
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -78,10 +79,12 @@ def _load_fragments_from_s368() -> List[Dict[str, Any]]:
         if "NOT_DECOMPOSED" in line and current_npc:
             ord_match = re.search(r"\[(\d+)/\d+\]", line)
             if ord_match:
-                fragments.append({
-                    "npc_id": current_npc,
-                    "fragment_ord": int(ord_match.group(1)) - 1,
-                })
+                fragments.append(
+                    {
+                        "npc_id": current_npc,
+                        "fragment_ord": int(ord_match.group(1)) - 1,
+                    }
+                )
     return fragments
 
 
@@ -144,19 +147,26 @@ async def main() -> int:
 
         if not _probe_health():
             print("СЕРВЕР МЁРТВ — STOP")
-            results.append(FragmentResult(
-                npc_id=frag["npc_id"], fragment_ord=frag["fragment_ord"],
-                ok=False, error="server dead before request", raw_response="",
-                json_parsed=False, json_error=None, items_count=0,
-                latency_ms=0, ends_with_brace=False, server_alive_post=False,
-            ))
+            results.append(
+                FragmentResult(
+                    npc_id=frag["npc_id"],
+                    fragment_ord=frag["fragment_ord"],
+                    ok=False,
+                    error="server dead before request",
+                    raw_response="",
+                    json_parsed=False,
+                    json_error=None,
+                    items_count=0,
+                    latency_ms=0,
+                    ends_with_brace=False,
+                    server_alive_post=False,
+                )
+            )
             break
 
         t0 = time.time()
         try:
-            result = await _decompose_one(
-                decomposer, frag["npc_id"], frag["fragment_ord"], frag["text"]
-            )
+            result = await _decompose_one(decomposer, frag["npc_id"], frag["fragment_ord"], frag["text"])
             latency_ms = (time.time() - t0) * 1000
 
             if result.ok:
@@ -186,14 +196,21 @@ async def main() -> int:
         server_alive = _probe_health()
         print(f"{status} | server={server_alive}")
 
-        results.append(FragmentResult(
-            npc_id=frag["npc_id"], fragment_ord=frag["fragment_ord"],
-            ok=(json_parsed and items_count > 0),
-            error=json_error, raw_response=raw,
-            json_parsed=json_parsed, json_error=json_error,
-            items_count=items_count, latency_ms=latency_ms,
-            ends_with_brace=ends_with_brace, server_alive_post=server_alive,
-        ))
+        results.append(
+            FragmentResult(
+                npc_id=frag["npc_id"],
+                fragment_ord=frag["fragment_ord"],
+                ok=(json_parsed and items_count > 0),
+                error=json_error,
+                raw_response=raw,
+                json_parsed=json_parsed,
+                json_error=json_error,
+                items_count=items_count,
+                latency_ms=latency_ms,
+                ends_with_brace=ends_with_brace,
+                server_alive_post=server_alive,
+            )
+        )
 
         if not server_alive:
             print("  СЕРВЕР УПАЛ — STOP")

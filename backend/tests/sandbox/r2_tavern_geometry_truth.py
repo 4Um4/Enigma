@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_tavern_geometry_truth.py
+# backend/tests/sandbox/r2_tavern_geometry_truth.py
 """
 R2-TAVERN-GEOMETRY-TRUTH probe — read-only.
 

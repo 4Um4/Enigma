@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_flee_coord_contract_audit.py
+# backend/tests/sandbox/r2_flee_coord_contract_audit.py
 """
 R2-FLEE-COORD-CONTRACT-AUDIT — комплексный probe для 5 этапов.
 

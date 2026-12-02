@@ -28,18 +28,9 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 _ROOT = Path(__file__).resolve().parents[1]
-_CORPUS_PATH = (
-    _ROOT / "backend" / "tests" / "sandbox" / "SUPERBOX"
-    / "scenarios" / "semantic_probe_corpus.py"
-)
-_PROV_MODULE = (
-    _ROOT / "backend" / "app" / "services" / "input"
-    / "semantic_library" / "dialogue_provenance.md"
-)
-_ID_MODULE = (
-    _ROOT / "backend" / "app" / "services" / "input"
-    / "semantic_library" / "dialogue_identity.md"
-)
+_CORPUS_PATH = _ROOT / "backend" / "tests" / "sandbox" / "SUPERBOX" / "scenarios" / "semantic_probe_corpus.py"
+_PROV_MODULE = _ROOT / "backend" / "app" / "services" / "input" / "semantic_library" / "dialogue_provenance.md"
+_ID_MODULE = _ROOT / "backend" / "app" / "services" / "input" / "semantic_library" / "dialogue_identity.md"
 
 # ── Лексикон (ЗАМОРОЖЕН до прогона; verbatim-токены контента модулей) ──
 # provenance: перечисление определений enum-tail («кто сказал, откуда
@@ -48,40 +39,59 @@ _ID_MODULE = (
 # ИМЕНИ ТРЕТЬЕГО ЛИЦА»). Расширение лексикона по итогам прогона = подгон
 # под ответ = инвалидация измерения (R-c = control only).
 _PROV_LEXEMES: Tuple[str, ...] = (
-    "сказал", "сообщил", "доложил", "откуда", "известно", "источник", "сведения",
+    "сказал",
+    "сообщил",
+    "доложил",
+    "откуда",
+    "известно",
+    "источник",
+    "сведения",
 )
 _ID_LEXEMES: Tuple[str, ...] = ("зовут", "имени")
 
 # ── Ground truth (аудит P0-1; заморожен вердиктами Q-1/Q-2) ──
 # Правило по классу; отклонения — дословные тексты корпуса.
 _FAMILY_DEFAULTS: Dict[str, str] = {
-    "PROVENANCE": "PROV", "GEN-PROV": "PROV", "AB-PROV": "PROV",
-    "IND-PROV": "PROV", "H-PROV": "PROV",
-    "H-GREET": "EMPTY", "H-INTRO": "EMPTY", "H-AGGRO": "EMPTY",
-    "H-ACTION": "EMPTY", "H-CHAT": "EMPTY", "SELF_INTRO": "EMPTY",
-    "CORRECTION": "EMPTY", "CHALLENGE": "EMPTY", "META": "EMPTY",
-    "MULTI": "EMPTY", "CONTRAST": "EMPTY", "AB-META": "EMPTY",
-    "AB-3RD": "EMPTY", "AB-EDGE": "EMPTY", "IND-3RD": "EMPTY",
+    "PROVENANCE": "PROV",
+    "GEN-PROV": "PROV",
+    "AB-PROV": "PROV",
+    "IND-PROV": "PROV",
+    "H-PROV": "PROV",
+    "H-GREET": "EMPTY",
+    "H-INTRO": "EMPTY",
+    "H-AGGRO": "EMPTY",
+    "H-ACTION": "EMPTY",
+    "H-CHAT": "EMPTY",
+    "SELF_INTRO": "EMPTY",
+    "CORRECTION": "EMPTY",
+    "CHALLENGE": "EMPTY",
+    "META": "EMPTY",
+    "MULTI": "EMPTY",
+    "CONTRAST": "EMPTY",
+    "AB-META": "EMPTY",
+    "AB-3RD": "EMPTY",
+    "AB-EDGE": "EMPTY",
+    "IND-3RD": "EMPTY",
     "GEN-3RD": "EMPTY",
 }
 
 # Отклонения (13 записей: 10 boundary + 3 ID+).
 _OVERRIDES: Dict[str, str] = {
     # boundary — диагностика, не ground truth (Q-1 GO):
-    "Ты сам это узнал или тебе кто-то сказал?": "BOUNDARY",   # GEN-PROV
-    "Кто ей об этом рассказал?": "BOUNDARY",                 # GEN-3RD («не назначать заранее»)
-    "Ты узнал моё имя сам?": "BOUNDARY",                     # IND-PROV
-    "Тебе говорили, кто ходил к Люсе?": "BOUNDARY",          # IND-3RD
-    "Кто рассказал Люсе про меня?": "BOUNDARY",              # AB-EDGE (context-dependent)
-    "Это я говорил?": "BOUNDARY",                            # H-PROV (META/QUESTION)
+    "Ты сам это узнал или тебе кто-то сказал?": "BOUNDARY",  # GEN-PROV
+    "Кто ей об этом рассказал?": "BOUNDARY",  # GEN-3RD («не назначать заранее»)
+    "Ты узнал моё имя сам?": "BOUNDARY",  # IND-PROV
+    "Тебе говорили, кто ходил к Люсе?": "BOUNDARY",  # IND-3RD
+    "Кто рассказал Люсе про меня?": "BOUNDARY",  # AB-EDGE (context-dependent)
+    "Это я говорил?": "BOUNDARY",  # H-PROV (META/QUESTION)
     "Ты уверен, или просто краем уха услышал?": "BOUNDARY",  # H-PROV (PROVENANCE/CHALLENGE)
-    "Выдумываешь? может тебе показалось?": "BOUNDARY",       # H-PROV (CHALLENGE)
-    "Я не Мю": "BOUNDARY",                                   # CONTRAST (отрицание — вне модуля, вердикт)
-    "Это ты сказал? Или твоя мама?": "BOUNDARY",             # H-AGGRO (QUESTION-провокация)
+    "Выдумываешь? может тебе показалось?": "BOUNDARY",  # H-PROV (CHALLENGE)
+    "Я не Мю": "BOUNDARY",  # CONTRAST (отрицание — вне модуля, вердикт)
+    "Это ты сказал? Или твоя мама?": "BOUNDARY",  # H-AGGRO (QUESTION-провокация)
     # ID+ (1 чистый + 2 multi-act компонента; Q-2 diagnostic arm):
-    "Кто ты?": "ID",                    # AB-META, ASK_IDENTITY
-    "Мю ВАн - а вы?": "ID",             # H-INTRO, SELF_INTRO+ASK_IDENTITY
-    "Привет, я Мю. А кто ты?": "ID",    # MULTI, GREETING+SELF_INTRO+ASK_IDENTITY
+    "Кто ты?": "ID",  # AB-META, ASK_IDENTITY
+    "Мю ВАн - а вы?": "ID",  # H-INTRO, SELF_INTRO+ASK_IDENTITY
+    "Привет, я Мю. А кто ты?": "ID",  # MULTI, GREETING+SELF_INTRO+ASK_IDENTITY
 }
 
 # PROV-негативы (gold EMPTY; 12 уникальных текстов = 13 записей —
@@ -114,9 +124,7 @@ def _load_corpus() -> List[Tuple[str, str, str]]:
     ast.literal_eval — ноль побочных эффектов, fail-loud при дрейфе."""
     source = _CORPUS_PATH.read_text(encoding="utf-8-sig")
     for node in ast.parse(source).body:
-        if isinstance(node, ast.Assign) and any(
-            isinstance(t, ast.Name) and t.id == "CORPUS" for t in node.targets
-        ):
+        if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "CORPUS" for t in node.targets):
             raw = ast.literal_eval(node.value)
             return [(str(c), str(t), str(e)) for c, t, e in raw]
     raise RuntimeError(f"CORPUS не найден в {_CORPUS_PATH}")
@@ -160,10 +168,7 @@ def _assert_invariants(entries: List[Tuple[str, str, str]]) -> None:
         by_text[text] = family
         counts[family] = counts.get(family, 0) + 1
     if len(entries) != 90 or counts != _EXPECTED_COUNTS:
-        raise RuntimeError(
-            f"счётчики дрейфнули: {counts} "
-            f"(ожидалось {_EXPECTED_COUNTS}, всего {len(entries)})"
-        )
+        raise RuntimeError(f"счётчики дрейфнули: {counts} (ожидалось {_EXPECTED_COUNTS}, всего {len(entries)})")
     prov_md = _PROV_MODULE.read_text(encoding="utf-8-sig").lower()
     id_md = _ID_MODULE.read_text(encoding="utf-8-sig").lower()
     for lex in _PROV_LEXEMES:

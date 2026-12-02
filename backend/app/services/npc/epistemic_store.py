@@ -54,8 +54,12 @@ class EpistemicStore:
         chain_sig = self._compute_chain_signature(record.attribution_chain)
         return (record.agent_id, record.proposition, chain_sig)
 
-    def get(self, agent_id: str, proposition: Optional[Proposition] = None,
-            attribution_chain: Optional[AttributedBelief] = None) -> Optional[EpistemicRecord]:
+    def get(
+        self,
+        agent_id: str,
+        proposition: Optional[Proposition] = None,
+        attribution_chain: Optional[AttributedBelief] = None,
+    ) -> Optional[EpistemicRecord]:
         """
         S197: Возвращает запись об убеждении агента.
 
@@ -114,12 +118,13 @@ class EpistemicStore:
                 # Обратная совместимость: пытаемся восстановить без attribution_chain
                 try:
                     from app.domain.epistemology import Predicate, Proposition
+
                     prop_data = item.get("proposition", {})
                     prop = Proposition(
                         subject_id=prop_data.get("subject_id"),
                         predicate=Predicate(prop_data.get("predicate")),
                         object_id=prop_data.get("object_id"),
-                        polarity=prop_data.get("polarity", True)
+                        polarity=prop_data.get("polarity", True),
                     )
                     record = EpistemicRecord(
                         agent_id=item.get("agent_id"),
@@ -131,7 +136,7 @@ class EpistemicStore:
                         last_updated_tick=item.get("last_updated_tick", 0),
                         source_type=item.get("source_type", ""),
                         original_source_id=item.get("original_source_id", ""),
-                        seen_claim_ids=tuple(item.get("seen_claim_ids", []))
+                        seen_claim_ids=tuple(item.get("seen_claim_ids", [])),
                     )
                     store.upsert(record)
                 except Exception as e2:

@@ -11,6 +11,7 @@ S371.3-GBNF spike: proof that GBNF grammar via /completion fixes 7/7 TRUNCATION.
 Запуск: python scripts/s371_3_gbnf_probe.py
 Артефакт: reports/s371_3_gbnf_probe_{timestamp}.json
 """
+
 from __future__ import annotations
 
 import json
@@ -66,9 +67,7 @@ def _build_chatml_prompt(user_prompt: str, system_prompt: str) -> str:
     )
 
 
-def _call_completion_with_grammar(
-    prompt: str, grammar: str, max_tokens: int = 2048
-) -> tuple[str, Optional[str]]:
+def _call_completion_with_grammar(prompt: str, grammar: str, max_tokens: int = 2048) -> tuple[str, Optional[str]]:
     """POST /completion с grammar field → (content, error)."""
     payload = {
         "prompt": prompt,
@@ -117,10 +116,12 @@ def _load_fragments_from_s368() -> List[Dict[str, Any]]:
         if "NOT_DECOMPOSED" in line and current_npc:
             ord_match = re.search(r"\[(\d+)/\d+\]", line)
             if ord_match:
-                fragments.append({
-                    "npc_id": current_npc,
-                    "fragment_ord": int(ord_match.group(1)) - 1,
-                })
+                fragments.append(
+                    {
+                        "npc_id": current_npc,
+                        "fragment_ord": int(ord_match.group(1)) - 1,
+                    }
+                )
     return fragments
 
 
@@ -210,13 +211,21 @@ def main() -> int:
 
         if err:
             print(f"HTTP ERROR: {err}")
-            results.append(FragmentResult(
-                npc_id=frag["npc_id"], fragment_ord=frag["fragment_ord"],
-                ok=False, error=err, raw_response="",
-                json_parsed=False, json_error=None,
-                items_count=0, latency_ms=latency_ms,
-                has_items_key=False, ends_with_brace=False,
-            ))
+            results.append(
+                FragmentResult(
+                    npc_id=frag["npc_id"],
+                    fragment_ord=frag["fragment_ord"],
+                    ok=False,
+                    error=err,
+                    raw_response="",
+                    json_parsed=False,
+                    json_error=None,
+                    items_count=0,
+                    latency_ms=latency_ms,
+                    has_items_key=False,
+                    ends_with_brace=False,
+                )
+            )
             continue
 
         # Проверить json.loads
@@ -239,14 +248,21 @@ def main() -> int:
 
         print(f"{status} ({latency_ms:.0f}мс)")
 
-        results.append(FragmentResult(
-            npc_id=frag["npc_id"], fragment_ord=frag["fragment_ord"],
-            ok=json_parsed and has_items_key,
-            error=json_error, raw_response=raw,
-            json_parsed=json_parsed, json_error=json_error,
-            items_count=items_count, latency_ms=latency_ms,
-            has_items_key=has_items_key, ends_with_brace=ends_with_brace,
-        ))
+        results.append(
+            FragmentResult(
+                npc_id=frag["npc_id"],
+                fragment_ord=frag["fragment_ord"],
+                ok=json_parsed and has_items_key,
+                error=json_error,
+                raw_response=raw,
+                json_parsed=json_parsed,
+                json_error=json_error,
+                items_count=items_count,
+                latency_ms=latency_ms,
+                has_items_key=has_items_key,
+                ends_with_brace=ends_with_brace,
+            )
+        )
 
     # Сводка
     ok_count = sum(1 for r in results if r.ok)

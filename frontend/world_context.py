@@ -1,4 +1,4 @@
-﻿"""
+"""
 frontend/world_context.py
 Назначение: Когнитивный слой мира — проекция world position → visible world facts
 Зависимости: spatial_registry.py (backend), editor JSON (frontend)

@@ -1,7 +1,8 @@
-﻿"""S366 — починка fixture _make_event.
+"""S366 — починка fixture _make_event.
 Добавляет параметр causes (default=()) и пробрасывает в ChronicleEntry.
 Правит 5 упавших тестов: test_1, test_2, test_3, test_13, test_15.
 """
+
 from pathlib import Path
 
 TEST_PY = Path("backend/tests/micro/test_s366_causal_linker.py")

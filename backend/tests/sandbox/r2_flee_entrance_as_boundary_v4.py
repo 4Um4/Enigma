@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_flee_entrance_as_boundary_v4.py
+# backend/tests/sandbox/r2_flee_entrance_as_boundary_v4.py
 """
 R2-FLEE-ENTRANCE-AS-BOUNDARY v4 — проверка гипотезы.
 

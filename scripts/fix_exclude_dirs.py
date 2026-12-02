@@ -1,4 +1,5 @@
 """Fix RED#2: platform-independent EXCLUDE_DIRS via Path.parts."""
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,8 +14,8 @@ if old_const in code:
     print("EXCLUDE_DIRS updated to directory names")
 
 # Заменить filter на Path.parts check
-old_filter = 'if any(exc in str(md_file) for exc in EXCLUDE_DIRS):'
-new_filter = 'if any(exc in md_file.parts for exc in EXCLUDE_DIRS):'
+old_filter = "if any(exc in str(md_file) for exc in EXCLUDE_DIRS):"
+new_filter = "if any(exc in md_file.parts for exc in EXCLUDE_DIRS):"
 if old_filter in code:
     code = code.replace(old_filter, new_filter)
     print("Filter updated to Path.parts check")

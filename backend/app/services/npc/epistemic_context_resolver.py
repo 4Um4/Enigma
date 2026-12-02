@@ -78,7 +78,7 @@ class EpistemicContextResolver:
 
         for record in records:
             # EPISTEMIC-005: Атрибутированные убеждения не формируют прямые триггеры/угрозы/репорты
-            if getattr(record, 'attribution_chain', None) is not None:
+            if getattr(record, "attribution_chain", None) is not None:
                 continue
             pred = record.proposition.predicate
             subj = record.proposition.subject_id
@@ -145,8 +145,8 @@ class EpistemicContextResolver:
 
         # A19.5 Step 2: Сборка топ-3 наиболее уверенных убеждений для DecisionHub
         # EPISTEMIC-005: Разделение каналов. Прямые убеждения не должны вытесняться атрибутированными.
-        direct_records = [r for r in records if getattr(r, 'attribution_chain', None) is None]
-        attributed_records = [r for r in records if getattr(r, 'attribution_chain', None) is not None]
+        direct_records = [r for r in records if getattr(r, "attribution_chain", None) is None]
+        attributed_records = [r for r in records if getattr(r, "attribution_chain", None) is not None]
 
         # Top-3 прямых убеждений для существующего target-aware scoring
         all_direct_sorted = sorted(direct_records, key=lambda r: r.confidence, reverse=True)[:3]

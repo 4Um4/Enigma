@@ -1,4 +1,4 @@
-﻿"""USL-2 / ТЗ АРХИТЕКТОРУ: Задача A — точная правка guard_borko DESIRE_SEED #24.
+"""USL-2 / ТЗ АРХИТЕКТОРУ: Задача A — точная правка guard_borko DESIRE_SEED #24.
 
 Прошлый скрипт (_fix_guard_borko_draft.py) нашёл ПЕРВОЕ совпадение по строке
 "хочет наблюдать за насилием без участия в нём" — но это была PORTRET entry #23
@@ -11,6 +11,7 @@
 4. Сохраняет provenance (не придумывает мотивы/причины)
 5. Выводит diff before/after
 """
+
 from __future__ import annotations
 
 import json

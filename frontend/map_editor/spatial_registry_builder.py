@@ -1,4 +1,4 @@
-﻿"""
+"""
 frontend/map_editor/spatial_registry_builder.py
 Назначение: Компилирует location JSONs → spatial_registry.json (SSOT пространства)
 Зависимости: location JSONs из campaigns/<id>/locations/

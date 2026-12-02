@@ -32,31 +32,98 @@ from pathlib import Path
 
 # ----------------------------- НАСТРОЙКИ ---------------------------------
 
-FULL_T = 0.35   # порог "поняла": доля значимых слов пункта в записи
-PART_T = 0.18   # порог "частично"
+FULL_T = 0.35  # порог "поняла": доля значимых слов пункта в записи
+PART_T = 0.18  # порог "частично"
 
 # Персонаж Все.md -> файл черновика (если файлы переименуют — поправить здесь)
 NPC_FILES = {
-    "ЛЮСЯ":   "maid_lusya.json",
+    "ЛЮСЯ": "maid_lusya.json",
     "ТОРНИН": "tavern_keeper_tornin.json",
-    "БОРКО":  "guard_borko.json",
-    "ГОРАН":  "merchant_goran.json",
-    "ОРМ":    "blacksmith_orm.json",
-    "ТЕНЬ":   "thief_shadow.json",
+    "БОРКО": "guard_borko.json",
+    "ГОРАН": "merchant_goran.json",
+    "ОРМ": "blacksmith_orm.json",
+    "ТЕНЬ": "thief_shadow.json",
 }
 
 WORLD_SECTIONS = ("КАРТА ПРАВДЫ", "СИММЕТРИИ СЦЕНЫ", "ПРАВДА И ВЕРСИИ")
 
 STOPWORDS = {
-    "что", "она", "они", "оно", "его", "ее", "ему", "ей", "их", "как", "так",
-    "это", "этот", "эта", "эти", "был", "была", "было", "были", "быть",
-    "есть", "для", "при", "над", "под", "уже", "еще", "только", "если",
-    "чтобы", "там", "тут", "где", "чем", "том", "того", "всех", "весь",
-    "вся", "себя", "своей", "своего", "своих", "свою", "когда", "даже",
-    "или", "потому", "через", "после", "перед", "без", "между", "один",
-    "одна", "одно", "два", "три", "все", "который", "которая",
-    "которое", "которые", "просто", "пока", "тоже", "такой", "такая",
-    "такое", "такие", "сам", "сама", "сами", "может", "могут", "должен",
+    "что",
+    "она",
+    "они",
+    "оно",
+    "его",
+    "ее",
+    "ему",
+    "ей",
+    "их",
+    "как",
+    "так",
+    "это",
+    "этот",
+    "эта",
+    "эти",
+    "был",
+    "была",
+    "было",
+    "были",
+    "быть",
+    "есть",
+    "для",
+    "при",
+    "над",
+    "под",
+    "уже",
+    "еще",
+    "только",
+    "если",
+    "чтобы",
+    "там",
+    "тут",
+    "где",
+    "чем",
+    "том",
+    "того",
+    "всех",
+    "весь",
+    "вся",
+    "себя",
+    "своей",
+    "своего",
+    "своих",
+    "свою",
+    "когда",
+    "даже",
+    "или",
+    "потому",
+    "через",
+    "после",
+    "перед",
+    "без",
+    "между",
+    "один",
+    "одна",
+    "одно",
+    "два",
+    "три",
+    "все",
+    "который",
+    "которая",
+    "которое",
+    "которые",
+    "просто",
+    "пока",
+    "тоже",
+    "такой",
+    "такая",
+    "такое",
+    "такие",
+    "сам",
+    "сама",
+    "сами",
+    "может",
+    "могут",
+    "должен",
 }
 
 WORD_RE = re.compile(r"[0-9A-Za-zА-Яа-яЁё]+")
@@ -111,6 +178,7 @@ def parse_corpus(text):
 
 # --------------------------- ЧЕРНОВИКИ / КАНОН ----------------------------
 
+
 def load_doc(path):
     """Читает json-документ, вытаскивает список записей (оборонительно)."""
     try:
@@ -131,14 +199,9 @@ def load_doc(path):
             entries = val
             break
     if entries is None:
-        candidates = [
-            v for v in doc.values()
-            if isinstance(v, list) and v and all(isinstance(e, dict) for e in v)
-        ]
+        candidates = [v for v in doc.values() if isinstance(v, list) and v and all(isinstance(e, dict) for e in v)]
         entries = max(candidates, key=len) if candidates else []
-    meta = {k: doc.get(k) for k in
-            ("chronicle_id", "npc_ref", "canonical", "game_start_age")
-            if k in doc}
+    meta = {k: doc.get(k) for k in ("chronicle_id", "npc_ref", "canonical", "game_start_age") if k in doc}
     return meta, entries
 
 
@@ -170,8 +233,7 @@ def entry_kind(entry):
 
 def tokens(text):
     normalized = text.lower().replace("ё", "е")
-    return {w for w in WORD_RE.findall(normalized)
-            if len(w) >= 3 and w not in STOPWORDS}
+    return {w for w in WORD_RE.findall(normalized) if len(w) >= 3 and w not in STOPWORDS}
 
 
 def coverage(item_tokens, entry_tokens):
@@ -205,13 +267,15 @@ def classify_items(items, entries):
             status = "PART"
         else:
             status = "MISS"
-        out.append({
-            "n": item["n"],
-            "text": item["text"],
-            "status": status,
-            "best": best,
-            "matched": matched,
-        })
+        out.append(
+            {
+                "n": item["n"],
+                "text": item["text"],
+                "status": status,
+                "best": best,
+                "matched": matched,
+            }
+        )
     return out
 
 
@@ -228,8 +292,10 @@ def build_report(corpus_path, drafts_dir, canon_dir, chars, world, per_npc):
     add(f"- Корпус: `{corpus_path}`")
     add(f"- Черновики: `{drafts_dir}` · Канон: `{canon_dir}`")
     add(f"- Дата: {datetime.now():%Y-%m-%d %H:%M}")
-    add(f"- Пороги: ✓ поняла ≥{int(FULL_T * 100)}% значимых слов пункта в записи;"
-        f" ~ частично {int(PART_T * 100)}–{int(FULL_T * 100)}%; ✗ ниже")
+    add(
+        f"- Пороги: ✓ поняла ≥{int(FULL_T * 100)}% значимых слов пункта в записи;"
+        f" ~ частично {int(PART_T * 100)}–{int(FULL_T * 100)}%; ✗ ниже"
+    )
     add("- Это первичная оценка по совпадению слов (без морфологии и парафраза).")
     add("  Финальное слово за Мастером — отсюда берутся кандидаты калибровки.")
     add("")
@@ -244,11 +310,12 @@ def build_report(corpus_path, drafts_dir, canon_dir, chars, world, per_npc):
         tot["ok"] += row["ok"]
         tot["part"] += row["part"]
         tot["miss"] += row["miss"]
-        add(f"| {name} ({info['file']}) | {row['items']} | {row['ok']} | "
-            f"{row['part']} | {row['miss']} | {row['draft_n']} / {row['canon_n']} |")
+        add(
+            f"| {name} ({info['file']}) | {row['items']} | {row['ok']} | "
+            f"{row['part']} | {row['miss']} | {row['draft_n']} / {row['canon_n']} |"
+        )
     pct = 100 * (tot["ok"] + tot["part"]) / tot["items"] if tot["items"] else 0.0
-    add(f"| **ИТОГО** | **{tot['items']}** | **{tot['ok']}** | **{tot['part']}** | "
-        f"**{tot['miss']}** | — |")
+    add(f"| **ИТОГО** | **{tot['items']}** | **{tot['ok']}** | **{tot['part']}** | **{tot['miss']}** | — |")
     add("")
     add(f"**Понято (полностью + частично): {pct:.0f}% корпуса.**")
     add("")
@@ -286,13 +353,16 @@ def build_report(corpus_path, drafts_dir, canon_dir, chars, world, per_npc):
         add("")
         for sec in world:
             extra = f" + таблица {sec['table_rows']} строк" if sec["table_rows"] else ""
-            add(f"- **{sec['title']}** — {len(sec['items'])} пунктов{extra}: "
-                "мировой слой, отдельное решение Мастера (TruthState).")
+            add(
+                f"- **{sec['title']}** — {len(sec['items'])} пунктов{extra}: "
+                "мировой слой, отдельное решение Мастера (TruthState)."
+            )
         add("")
     return "\n".join(lines) + "\n"
 
 
 # -------------------------------- MAIN ------------------------------------
+
 
 def main():
     try:
@@ -328,9 +398,7 @@ def main():
             classified = classify_items(ch["items"], draft_entries)
         else:
             classified = [
-                {"n": it["n"], "text": it["text"], "status": "MISS",
-                 "best": 0.0, "matched": []}
-                for it in ch["items"]
+                {"n": it["n"], "text": it["text"], "status": "MISS", "best": 0.0, "matched": []} for it in ch["items"]
             ]
         stats = {
             "items": len(ch["items"]),
@@ -347,9 +415,11 @@ def main():
             "stats": stats,
             "error": error,
         }
-        print(f"{fname or 'NOFILE':<26} items={stats['items']:>2} "
-              f"OK={stats['ok']:>2} PART={stats['part']:>2} MISS={stats['miss']:>2} "
-              f"draft={stats['draft_n']:>2} canon={stats['canon_n']}")
+        print(
+            f"{fname or 'NOFILE':<26} items={stats['items']:>2} "
+            f"OK={stats['ok']:>2} PART={stats['part']:>2} MISS={stats['miss']:>2} "
+            f"draft={stats['draft_n']:>2} canon={stats['canon_n']}"
+        )
 
     report = build_report(corpus_path, args.drafts, args.canon, chars, world, per_npc)
     out_path = Path(args.out)

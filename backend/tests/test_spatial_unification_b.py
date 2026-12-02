@@ -228,9 +228,7 @@ def test_finalize_identity_default_stamp_uses_identity_tick():
 def test_finalize_identity_does_not_overwrite_stamp():
     bus = EventBus()
     bus._identity_provider = lambda t, s: (11, 3)
-    out = bus._finalize_identity(
-        _make_event("NPC_SPOKE", "npc_a", {"text": "hi", "event_tick": 4})
-    )
+    out = bus._finalize_identity(_make_event("NPC_SPOKE", "npc_a", {"text": "hi", "event_tick": 4}))
     assert out.payload["event_tick"] == 4
 
 

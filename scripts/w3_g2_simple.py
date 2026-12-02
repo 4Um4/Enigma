@@ -14,6 +14,7 @@ path: scripts/w3_g2_simple.py
     exit 2, ноль GORAN-вердикта — урок S237 №2).
 Запуск: python scripts/w3_g2_simple.py  (из корня, под venv)
 """
+
 import json
 import os
 import shutil
@@ -177,37 +178,31 @@ def _run_child() -> None:
         if not positions:
             profile["crash"] = "scene init failed (npc_positions пуст)"
 
-        terminals = [
-            t for bucket in (scene.get("commitment_history") or {}).values()
-            for t in bucket
-        ]
+        terminals = [t for bucket in (scene.get("commitment_history") or {}).values() for t in bucket]
         # Телеметрия (не гейт): эмерджентные steal-следы при unlock.
         profile["steal_mentions"] = sum(
             1
             for t in terminals
-            if "steal" in str(t.get("action", "")).lower()
-            or "steal" in str(t.get("cause", "")).lower()
+            if "steal" in str(t.get("action", "")).lower() or "steal" in str(t.get("cause", "")).lower()
         )
-        profile.update({
-            "positions": positions,
-            "ticks_with_traversals": ticks_trav,
-            "terminals_total": len(terminals),
-            "status_counts": dict(Counter(t.get("status") for t in terminals)),
-            "world_objects": len(scene.get("world_objects") or {}),
-            "g2_hits": _tap.hits,
-        })
+        profile.update(
+            {
+                "positions": positions,
+                "ticks_with_traversals": ticks_trav,
+                "terminals_total": len(terminals),
+                "status_counts": dict(Counter(t.get("status") for t in terminals)),
+                "world_objects": len(scene.get("world_objects") or {}),
+                "g2_hits": _tap.hits,
+            }
+        )
         if inject and profile["crash"] is None:
             # Если get_scene_state возвращал копию — инъекция потеряна:
             # громкая диагностика, не тихий успех.
-            profile["weapon_persisted"] = _WEAPON_ID in (
-                scene.get("world_objects") or {}
-            )
+            profile["weapon_persisted"] = _WEAPON_ID in (scene.get("world_objects") or {})
     except Exception as e:  # профиль с crash-полем, не тишина
         profile["crash"] = f"{type(e).__name__}: {e}"
 
-    out_path.write_text(
-        json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    out_path.write_text(json.dumps(profile, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 def _pos_diff(a: dict, b: dict) -> int:
@@ -269,33 +264,19 @@ def main() -> None:
         _pos_diff(results["A1"], results["A3"]),
         _pos_diff(results["A2"], results["A3"]),
     ]
-    _zero = [
-        _pos_diff(results[a], results[b])
-        for a in ("A1", "A2", "A3")
-        for b in ("B1", "B2")
-    ]
+    _zero = [_pos_diff(results[a], results[b]) for a in ("A1", "A2", "A3") for b in ("B1", "B2")]
     honest_zero_ok = max(_zero) <= max(_bg)
     b_silent = all(results[t].get("g2_hits") == 0 for t in ("B1", "B2"))
 
     # Критерий 2 (proof): доставка факта в controlled-scene.
-    w_ok = all(
-        results[t].get("g2_hits", 0) > 0
-        and results[t].get("weapon_persisted") is True
-        for t in ("W1", "W2")
-    )
+    w_ok = all(results[t].get("g2_hits", 0) > 0 and results[t].get("weapon_persisted") is True for t in ("W1", "W2"))
 
     # Структурные гварды.
     structural_ok = (
         all(results[t].get("real_errors") == 0 for t in results)
-        and all(
-            results[t].get("world_objects") == 18
-            for t in ("A1", "A2", "A3", "B1", "B2")
-        )
+        and all(results[t].get("world_objects") == 18 for t in ("A1", "A2", "A3", "B1", "B2"))
         and all(results[t].get("world_objects") == 19 for t in ("W1", "W2"))
-        and all(
-            (results[t].get("ticks_with_traversals") or 0) > 0
-            for t in results
-        )
+        and all((results[t].get("ticks_with_traversals") or 0) > 0 for t in results)
     )
 
     verdict = "GREEN"
@@ -313,9 +294,7 @@ def main() -> None:
         verdict = "RED"
         notes.append("структурный гвард")
     if verdict == "GREEN":
-        notes.append(
-            "ambient qualification: диффы в рамках фона (DEBT-QUIESCE)"
-        )
+        notes.append("ambient qualification: диффы в рамках фона (DEBT-QUIESCE)")
 
     summary = {
         "background_diffs_off_off": _bg,
@@ -325,14 +304,9 @@ def main() -> None:
         "w_delivery_ok": w_ok,
         "structural_ok": structural_ok,
         "verdict": f"{verdict} | " + " | ".join(notes) if notes else verdict,
-        "profiles": {
-            t: {k: v for k, v in r.items() if k != "positions"}
-            for t, r in results.items()
-        },
+        "profiles": {t: {k: v for k, v in r.items() if k != "positions"} for t, r in results.items()},
     }
-    (reports / "w3g2_summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8"
-    )
+    (reports / "w3g2_summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(
         f"[W3G2] bg={_bg} zero={_zero} honest_zero={honest_zero_ok} "
         f"b_silent={b_silent} w_ok={w_ok} structural={structural_ok}"

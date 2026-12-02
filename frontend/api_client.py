@@ -474,7 +474,9 @@ class HttpGameGateway:
         world_y: float | None = None,
         dialogue_partner: str = "",
     ) -> GameActionResponse:
-        return self._contract.send_action(campaign_id, player_name, action_text, player_x, player_y, world_x, world_y, dialogue_partner)
+        return self._contract.send_action(
+            campaign_id, player_name, action_text, player_x, player_y, world_x, world_y, dialogue_partner
+        )
 
     def health(self) -> dict:
         return self._contract.health()

@@ -18,6 +18,7 @@
 
 Требования: pygame (pip install pygame). LLM не нужен — мир тикает без него.
 """
+
 import importlib.util
 import io
 import os
@@ -71,10 +72,17 @@ W = 56
 
 # СТАРАЯ логика окна (до фикса) — реплика для сравнения
 _OLD_L = {
-    "sleeping": "спит", "working": "работает", "serving_tables": "обслуживает столы",
-    "cleaning_tables": "убирает столы", "eating": "ест", "drinking": "пьёт",
-    "resting": "отдыхает", "talking": "разговаривает", "talking_at_bar": "разговаривает у бара",
-    "innkeeping": "работает за стойкой", "observing": "наблюдает",
+    "sleeping": "спит",
+    "working": "работает",
+    "serving_tables": "обслуживает столы",
+    "cleaning_tables": "убирает столы",
+    "eating": "ест",
+    "drinking": "пьёт",
+    "resting": "отдыхает",
+    "talking": "разговаривает",
+    "talking_at_bar": "разговаривает у бара",
+    "innkeeping": "работает за стойкой",
+    "observing": "наблюдает",
 }
 
 
@@ -113,10 +121,7 @@ def _moving(scene, nid):
 def report(h, stub, label, violations):
     scene = h._last_tick_scene or {}
     secs = int(scene.get("game_time_seconds", 0))
-    print(
-        f"\n=== {label} (tick={scene.get('tick')}, время={secs}с = "
-        f"{secs // 3600:02d}:{secs % 3600 // 60:02d}) ==="
-    )
+    print(f"\n=== {label} (tick={scene.get('tick')}, время={secs}с = {secs // 3600:02d}:{secs % 3600 // 60:02d}) ===")
     print(f"{'СТАРОЕ ОКНО (врало)':<{W}} | {'НОВОЕ ОКНО (ACTIVITY-TRUTH)':<{W}} | ФИЗИКА (глаза игрока)")
     for nid, nd in (scene.get("npc_positions") or {}).items():
         if nid == "player":

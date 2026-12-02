@@ -126,11 +126,15 @@ def _ensure_direct_player_reply(
 
     event_type = getattr(event, "event_type", "")
     event_type = getattr(event_type, "value", event_type)
-    if str(event_type).lower() not in {
-        "player_interacts",
-        "player_spoke",
-        "dialogue",
-    }:
+    from app.domain.constants import (
+        DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES,
+        direct_reply_event_types,
+    )
+
+    # BN-SILENCE FIX: SSOT whitelist + aggressive-вербальные классы (insult/threaten).
+    _evt_lower = str(event_type).lower()
+    _agg_verbal = _evt_lower in DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES
+    if _evt_lower not in direct_reply_event_types():
         return
 
     payload = getattr(event, "payload", {}) or {}
@@ -141,7 +145,7 @@ def _ensure_direct_player_reply(
     target_id = getattr(event, "target_id", None)
     if target_id is None and isinstance(payload, dict):
         target_id = payload.get("target_id")
-    if str(semantic_action).upper() != "DIALOGUE" or target_id != npc_id:
+    if (str(semantic_action).upper() != "DIALOGUE" and not _agg_verbal) or target_id != npc_id:
         return
 
     from app.domain.control_source import ControlSource, resolve_control_source

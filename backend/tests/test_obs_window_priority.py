@@ -11,6 +11,7 @@ collect_observation_lines (game_screen.py) — контракт приорите
 
 Запуск: cd backend; python -m pytest tests/test_obs_window_priority.py -v
 """
+
 import importlib.util
 import os
 import sys
@@ -121,9 +122,7 @@ class TestObsPriorityPhysicsFirst(unittest.TestCase):
 
     def test_stale_label_ignored_while_moving(self):
         trav = {"status": "MOVING", "locomotion": "RUN", "target_node": "tavern:kitchen"}
-        line = _tornin_line(
-            self.stub.collect_observation_lines(_scene(activity="talking_at_bar", trav=trav))
-        )
+        line = _tornin_line(self.stub.collect_observation_lines(_scene(activity="talking_at_bar", trav=trav)))
         self.assertEqual(line, "Торнин: бежит к Кухня")
 
 
@@ -135,9 +134,7 @@ class TestObsPrioritySymptomsSecond(unittest.TestCase):
 
     def test_frozen_beats_activity(self):
         traces = [{"npc_id": "tavern_keeper_tornin", "is_frozen": True}]
-        line = _tornin_line(
-            self.stub.collect_observation_lines(_scene(activity="innkeeping", traces=traces))
-        )
+        line = _tornin_line(self.stub.collect_observation_lines(_scene(activity="innkeeping", traces=traces)))
         self.assertIn("окаменел", line)
         self.assertNotIn(game_screen.activity_ru("innkeeping"), line)
 

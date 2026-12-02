@@ -196,21 +196,15 @@ class TickHealthChecker:
         # Предупреждения — формируем при сборке, не накопительно
         self._report.warnings.clear()
         if self._report.is_simulation_dead():
-            self._report.warnings.append(
-                "КРИТИЧНО: все тики вернули 0 decisions — симуляция заморожена"
-            )
+            self._report.warnings.append("КРИТИЧНО: все тики вернули 0 decisions — симуляция заморожена")
         if self._report.llm_cjk_lines > 0:
-            self._report.warnings.append(
-                f"LLM галлюцинирует на китайском: {self._report.llm_cjk_lines} строк"
-            )
+            self._report.warnings.append(f"LLM галлюцинирует на китайском: {self._report.llm_cjk_lines} строк")
         if self._report.llm_nothing_count > 2:
             self._report.warnings.append(
                 f"LLM возвращает 'Ничего не произошло' {self._report.llm_nothing_count} раз подряд"
             )
         if self._report.llm_calls > 0 and self._report.llm_responses == 0:
-            self._report.warnings.append(
-                "LLM вызывалась но ни разу не ответила — проверь llm_server"
-            )
+            self._report.warnings.append("LLM вызывалась но ни разу не ответила — проверь llm_server")
         # Инвариант 3: Пред-шинные отказы — система должна быть шумной при смерти
         _prebus_total = (
             self._report.pipeline_critical_count

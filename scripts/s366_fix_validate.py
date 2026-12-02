@@ -1,4 +1,4 @@
-﻿"""S366 — критический фикс validate_document.
+"""S366 — критический фикс validate_document.
 
 ADD5 сломал структуру: оригинальные `if require_canonical_clean:` и
 `_validate_knowledge_entry` (отступ 8 — тело for e) после вставки `for b`/`for c`
@@ -18,6 +18,7 @@ ADD5 сломал структуру: оригинальные `if require_canon
   for b in doc.npc_beliefs: ...
   for c in doc.cause_candidates: ...
 """
+
 from pathlib import Path
 
 STORE_PY = Path("backend/app/services/chronicle/chronicle_store.py")
@@ -25,7 +26,7 @@ text = STORE_PY.read_text(encoding="utf-8")
 orig_len = len(text)
 
 # Точный сломанный блок (из текущего состояния, строки после for c in e.causes)
-BROKEN = '''    for e in doc.entries:
+BROKEN = """    for e in doc.entries:
         for ref in (e.subject_id, e.object_id):
             if ref is not None and ref.ref_kind.value == "WHITE_SPOT" and ref.white_spot_id not in ws_ids:
                 raise ValueError(f"{e.entry_id}: dangling white_spot '{ref.white_spot_id}'")
@@ -52,9 +53,9 @@ BROKEN = '''    for e in doc.entries:
                     raise ValueError(f"Канон '{e.entry_id}': открытый вопрос '{q.question_id}' без резолюции автора")
         if e.kind is EntryKind.KNOWLEDGE_LINK:
             _validate_knowledge_entry(doc, e, entry_ids)
-'''
+"""
 
-FIXED = '''    for e in doc.entries:
+FIXED = """    for e in doc.entries:
         for ref in (e.subject_id, e.object_id):
             if ref is not None and ref.ref_kind.value == "WHITE_SPOT" and ref.white_spot_id not in ws_ids:
                 raise ValueError(f"{e.entry_id}: dangling white_spot '{ref.white_spot_id}'")
@@ -85,10 +86,10 @@ FIXED = '''    for e in doc.entries:
             raise ValueError(f"dangling candidate: effect_entry_id '{c.effect_entry_id}' (id={c.candidate_id})")
         if c.candidate_entry_id not in entry_ids:
             raise ValueError(f"dangling candidate: candidate_entry_id '{c.candidate_entry_id}' (id={c.candidate_id})")
-'''
+"""
 
 assert BROKEN in text, "Сломанный блок не найден — структура отличается от ожидаемой"
 text = text.replace(BROKEN, FIXED, 1)
 
 STORE_PY.write_text(text, encoding="utf-8")
-print(f"OK: validate_document fixed (orig={orig_len}b, new={len(text)}b, delta={len(text)-orig_len:+d}b)")
+print(f"OK: validate_document fixed (orig={orig_len}b, new={len(text)}b, delta={len(text) - orig_len:+d}b)")

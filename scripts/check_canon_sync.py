@@ -56,9 +56,7 @@ def main() -> int:
             n_secret_events += 1
             sid = ev.get("secret_id")
             if not sid:
-                errors.append(
-                    f"{f.name}: is_secret origin без secret_id "
-                    f"({str(ev.get('summary', ''))[:60]!r})")
+                errors.append(f"{f.name}: is_secret origin без secret_id ({str(ev.get('summary', ''))[:60]!r})")
             elif sid not in canon_ids:
                 errors.append(f"{f.name}: secret_id {sid!r} вне канона")
 
@@ -83,8 +81,7 @@ def main() -> int:
         else:
             print(f"notes-факты: {n_notes}")
 
-    print(f"конфиг-секретов с id: {n_secret_events}; NPC: {len(npc_ids)}; "
-          f"канон: {len(canon_ids)}")
+    print(f"конфиг-секретов с id: {n_secret_events}; NPC: {len(npc_ids)}; канон: {len(canon_ids)}")
     if errors:
         print("CANON-SYNC: RED")
         for e in errors:

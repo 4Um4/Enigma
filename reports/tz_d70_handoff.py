@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 # ============================================================================
 # S356 — ПЕРЕДАЧА ПРЕЕМНИКУ (закрытие сессии, ветвь Б):
 #   1) файл ТЗ  docs/Почти Актуальные TZ/ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70.md
@@ -10,23 +10,27 @@ import sys
 from pathlib import Path
 
 try:
-    sys.stdout.reconfigure(encoding='utf-8', errors='replace')
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
 
 ROOT = Path.cwd()
-TZ_DIR = ROOT / 'docs' / 'Почти Актуальные TZ'
-TZ_FILE = TZ_DIR / 'ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70.md'
-ROADMAP = ROOT / 'docs' / 'ENIGMA_ROADMAP_v4_7_EPI-updated.md'
+TZ_DIR = ROOT / "docs" / "Почти Актуальные TZ"
+TZ_FILE = TZ_DIR / "ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70.md"
+ROADMAP = ROOT / "docs" / "ENIGMA_ROADMAP_v4_7_EPI-updated.md"
 
-ANCHOR = ('| `«Замыкание игровой петли» (Loop Closure).md` (LC-1 addendum, '
-          'решения владельца) | §0.2 Ступень LC; §15 | LC-IMPL-1 — немедленно; '
-          'LC-IMPL-2/3 — после GC-01→02→27; гейты LC-GC — §9.3c |')
-ROW = ('| `ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70.md` | §0.2 Ступень COV; §17.5/§17.8; '
-       'ADR-O-426 | Активен — Шаг 4 D70 (fail-loud старт-гейт); после D70 — '
-       'Шаг 5 D72 (replay-бюджет) |')
+ANCHOR = (
+    "| `«Замыкание игровой петли» (Loop Closure).md` (LC-1 addendum, "
+    "решения владельца) | §0.2 Ступень LC; §15 | LC-IMPL-1 — немедленно; "
+    "LC-IMPL-2/3 — после GC-01→02→27; гейты LC-GC — §9.3c |"
+)
+ROW = (
+    "| `ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70.md` | §0.2 Ступень COV; §17.5/§17.8; "
+    "ADR-O-426 | Активен — Шаг 4 D70 (fail-loud старт-гейт); после D70 — "
+    "Шаг 5 D72 (replay-бюджет) |"
+)
 
-TZ_TEXT = '''# ТЗ COV-1: Передаточный акт преемнику — Шаг 4 (D70, fail-loud старт-гейт)
+TZ_TEXT = """# ТЗ COV-1: Передаточный акт преемнику — Шаг 4 (D70, fail-loud старт-гейт)
 
 > **Предшественник:** S356, ветвь Б («Честный сброс»); серия D60 закрыта 2026-10-17 (доки — коммит 821fb59d). Письмо №6 в ЗАВЕЩАНИИ уже написано — не дублируй; твоё будет №7 после твоей серии.
 > **Приёмник:** следующая сессия ветви Б. Букву ветви сообщает Мастер (§R.1) — самостоятельно выбирать/менять ветвь запрещено.
@@ -95,63 +99,62 @@ TZ_TEXT = '''# ТЗ COV-1: Передаточный акт преемнику �
 Урони мир на втором шаге сброса (monkeypatch владельца sqlite_persistence) — до D60 был warning и полусброшенный мир; после — `CampaignResetError` с полями campaign_id/step/detail и HTTP 500 dict-detail от new_game. Тест-прецедент: `backend/tests/micro/test_d60_reset_fail_loud.py` (14 тестов; TestHappyPath/TestImmediateInterrupt/TestMachineReadable/TestRouteTranslation).
 
 Сброс не обязан доходить до конца. Но если игра сказала «мир сброшен» — мир обязан быть пустым. Твоя грань той же честности: если игра сказала «мир запущен» — мир обязан быть живым, а не вежливо мёртвым.
-'''
+"""
 
 
 def die(msg):
-    print('[ABORT] ' + msg)
+    print("[ABORT] " + msg)
     sys.exit(1)
 
 
-print('=== S356 → S357: передача ТЗ D70 (гейты fail-before-write) ===')
+print("=== S356 → S357: передача ТЗ D70 (гейты fail-before-write) ===")
 if not TZ_DIR.is_dir():
-    die('корпус ТЗ не найден: %s (запуск из корня репозитория?)' % TZ_DIR)
+    die("корпус ТЗ не найден: %s (запуск из корня репозитория?)" % TZ_DIR)
 if TZ_FILE.exists():
-    die('ТЗ уже существует: %s' % TZ_FILE)
+    die("ТЗ уже существует: %s" % TZ_FILE)
 if not ROADMAP.is_file():
-    die('roadmap не найден: %s' % ROADMAP)
+    die("roadmap не найден: %s" % ROADMAP)
 
-rt = ROADMAP.read_bytes().decode('utf-8')
+rt = ROADMAP.read_bytes().decode("utf-8")
 n_anchor = rt.count(ANCHOR)
 if n_anchor != 1:
-    die('гейт G1 якорь §1.3 (последняя строка таблицы): вхождений %d, '
-        'ожидалось 1' % n_anchor)
-print('  [GATE OK] G1 якорь §1.3 уникален')
-if 'ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70' in rt:
-    die('гейт G2: строка ТЗ D70 уже есть в §1.3 — повторная регистрация')
-print('  [GATE OK] G2 имя ТЗ в roadmap отсутствует (слот свободен)')
+    die("гейт G1 якорь §1.3 (последняя строка таблицы): вхождений %d, ожидалось 1" % n_anchor)
+print("  [GATE OK] G1 якорь §1.3 уникален")
+if "ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70" in rt:
+    die("гейт G2: строка ТЗ D70 уже есть в §1.3 — повторная регистрация")
+print("  [GATE OK] G2 имя ТЗ в roadmap отсутствует (слот свободен)")
 
-nl = '\r\n' if '\r\n' in rt else '\n'
-TZ_FILE.write_bytes(TZ_TEXT.replace('\n', nl).encode('utf-8'))
-print('  [WRITE] %s (%d байт)' % (TZ_FILE, TZ_FILE.stat().st_size))
+nl = "\r\n" if "\r\n" in rt else "\n"
+TZ_FILE.write_bytes(TZ_TEXT.replace("\n", nl).encode("utf-8"))
+print("  [WRITE] %s (%d байт)" % (TZ_FILE, TZ_FILE.stat().st_size))
 
 i = rt.index(ANCHOR) + len(ANCHOR)
 rt = rt[:i] + nl + ROW + rt[i:]
-ROADMAP.write_bytes(rt.encode('utf-8'))
-print('  [EDIT] roadmap §1.3: строка ТЗ D70 (после строки LC)')
+ROADMAP.write_bytes(rt.encode("utf-8"))
+print("  [EDIT] roadmap §1.3: строка ТЗ D70 (после строки LC)")
 
-print('=== Пост-сверка ===')
-rt2 = ROADMAP.read_bytes().decode('utf-8')
+print("=== Пост-сверка ===")
+rt2 = ROADMAP.read_bytes().decode("utf-8")
 checks = [
-    ('строк-вхождений имени ТЗ в roadmap', rt2.count('ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70'), 1),
-    ('якорь §1.3 на месте (1)', rt2.count(ANCHOR), 1),
-    ('ТЗ-файл существует', 1 if TZ_FILE.is_file() else 0, 1),
-    ('ТЗ-файл > 5000 байт', 1 if TZ_FILE.stat().st_size > 5000 else 0, 1),
-    ('ТЗ: маркер D70 в тексте', 1 if 'D70' in TZ_FILE.read_bytes().decode('utf-8') else 0, 1),
+    ("строк-вхождений имени ТЗ в roadmap", rt2.count("ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70"), 1),
+    ("якорь §1.3 на месте (1)", rt2.count(ANCHOR), 1),
+    ("ТЗ-файл существует", 1 if TZ_FILE.is_file() else 0, 1),
+    ("ТЗ-файл > 5000 байт", 1 if TZ_FILE.stat().st_size > 5000 else 0, 1),
+    ("ТЗ: маркер D70 в тексте", 1 if "D70" in TZ_FILE.read_bytes().decode("utf-8") else 0, 1),
 ]
 ok = True
 for name, got, exp in checks:
-    mark = 'OK' if got == exp else 'FAIL'
+    mark = "OK" if got == exp else "FAIL"
     if got != exp:
         ok = False
-    print('  [%s] %s: %s (ожидалось %s)' % (mark, name, got, exp))
+    print("  [%s] %s: %s (ожидалось %s)" % (mark, name, got, exp))
 if not ok:
-    die('пост-сверка не сошлась — roadmap откатить: убрать строку ТЗ из §1.3, '
-        'удалить %s' % TZ_FILE)
+    die("пост-сверка не сошлась — roadmap откатить: убрать строку ТЗ из §1.3, удалить %s" % TZ_FILE)
 
-print('=== ПЕРЕДАЧА ОФОРМЛЕНА: ТЗ D70 зарегистрирован (файл + §1.3) ===')
-print('Опционально (вердикт Мастера) — git-след передачи:')
-print('  git add -- "docs/Почти Актуальные TZ/ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70.md" '
-      '"docs/ENIGMA_ROADMAP_v4_7_EPI-updated.md"')
-print('  git commit -m "S356: передаточный ТЗ преемнику D70 (COV-1 Шаг 4) + '
-      'регистрация §1.3" -- <те же два pathspec>')
+print("=== ПЕРЕДАЧА ОФОРМЛЕНА: ТЗ D70 зарегистрирован (файл + §1.3) ===")
+print("Опционально (вердикт Мастера) — git-след передачи:")
+print(
+    '  git add -- "docs/Почти Актуальные TZ/ТЗ_COV-1_ПЕРЕДАЧА_преемнику_D70.md" '
+    '"docs/ENIGMA_ROADMAP_v4_7_EPI-updated.md"'
+)
+print('  git commit -m "S356: передаточный ТЗ преемнику D70 (COV-1 Шаг 4) + регистрация §1.3" -- <те же два pathspec>')

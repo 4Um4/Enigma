@@ -1,4 +1,4 @@
-﻿# backend/app/services/memory/conclusion_engine.py
+# backend/app/services/memory/conclusion_engine.py
 """
 Назначение: BC-1/ADR-O-381 — pure-движок EXPERIENCE→CONCLUSION. Вход —
     ТОЛЬКО события EXPERIENCE_DELTA_COMMITTED текущего тика (NO-VACUUM:

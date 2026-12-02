@@ -789,9 +789,7 @@ class EditorCore:
             self._show_toast("Нет открытой кампании")
             return
         result = self.cm.save_all_locations()
-        if self._report_save(
-            result, f"Кампания сохранена ({result.count} локаций)", "Сохранение кампании"
-        ):
+        if self._report_save(result, f"Кампания сохранена ({result.count} локаций)", "Сохранение кампании"):
             self._rebuild_spatial_registry()
 
     def _dialog_delete_location(self):
@@ -828,13 +826,14 @@ class EditorCore:
 
                 # 3. Формируем сообщение о результате (Условие Б)
                 import logging
+
                 _log = logging.getLogger(__name__)
 
                 if sync_res.get("failed", 0) > 0 or sync_res.get("errors"):
                     errors = sync_res.get("errors", [])
                     err_text = "; ".join(errors[:2])
                     if len(errors) > 2:
-                        err_text += f" (+ещё {len(errors)-2})"
+                        err_text += f" (+ещё {len(errors) - 2})"
                     msg = f"Локация '{loc_name}' удалена, но с ошибками синхронизации: {err_text}"
                     _log.warning(f"[P3-03] {msg}")
                 else:
@@ -1001,9 +1000,7 @@ class EditorCore:
             with open(filepath, "w", encoding="utf-8") as f:
                 json.dump(payload, f, indent=2, ensure_ascii=False)
         except (OSError, ValueError, TypeError) as e:
-            self._report_save(
-                SaveResult.failure([f"{filepath.name}: ошибка записи: {e}"]), "", "Сохранить как"
-            )
+            self._report_save(SaveResult.failure([f"{filepath.name}: ошибка записи: {e}"]), "", "Сохранить как")
             return
         self._open_file_path = filepath
         self._report_save(SaveResult.success(), f"Сохранено: {filepath.name}", "Сохранить как")
@@ -1623,6 +1620,7 @@ class EditorCore:
         else:
             # Клик по пустому месту или по комнате — стартуем рамку
             import pygame
+
             mods = pygame.key.get_mods()
             if not (mods & pygame.KMOD_SHIFT):
                 self.selected_objects = []

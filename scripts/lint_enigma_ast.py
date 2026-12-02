@@ -7,17 +7,19 @@ path: scripts/lint_enigma_ast.py
   ENIGMA003: Запрет `in locals()` / `in globals()` (§1.3)
 Запуск: python scripts/lint_enigma_ast.py
 """
+
 import ast
 import os
 import re
 from typing import List, Tuple
 
 # Паттерн для поиска noqa комментариев
-NOQA_PATTERN = re.compile(r'#\s*noqa:\s*ENIGMA\d{3}', re.IGNORECASE)
+NOQA_PATTERN = re.compile(r"#\s*noqa:\s*ENIGMA\d{3}", re.IGNORECASE)
+
 
 def find_violations(filepath: str) -> List[Tuple[int, str]]:
     violations = []
-    
+
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             source_lines = f.readlines()
@@ -32,18 +34,20 @@ def find_violations(filepath: str) -> List[Tuple[int, str]]:
             if isinstance(node.orelse, ast.Constant) and node.orelse.value is None:
                 line_content = source_lines[node.lineno - 1]
                 if not NOQA_PATTERN.search(line_content):
-                    violations.append((
-                        node.lineno,
-                        "ENIGMA001: Silent failure `X if cond else None`. Use explicit raise or logging_tools.fail_loud() (§1.1)"
-                    ))
-        
+                    violations.append(
+                        (
+                            node.lineno,
+                            "ENIGMA001: Silent failure `X if cond else None`. Use explicit raise or logging_tools.fail_loud() (§1.1)",
+                        )
+                    )
+
         # ENIGMA002: Запрет `getattr(X, "y", None)` без логирования
         elif isinstance(node, ast.Call):
             if isinstance(node.func, ast.Name) and node.func.id == "getattr":
                 if len(node.args) >= 3:
                     default = node.args[2]
                     is_silent = False
-                    
+
                     if isinstance(default, ast.Constant) and default.value in (None, "", [], {}):
                         is_silent = True
                     elif isinstance(default, (ast.List, ast.Dict)):
@@ -52,15 +56,17 @@ def find_violations(filepath: str) -> List[Tuple[int, str]]:
                             is_silent = True
                         elif isinstance(default, ast.Dict) and len(default.keys) == 0:
                             is_silent = True
-                    
+
                     if is_silent:
                         line_content = source_lines[node.lineno - 1]
                         if not NOQA_PATTERN.search(line_content):
-                            violations.append((
-                                node.lineno,
-                                "ENIGMA002: Silent getattr default. If default is valid state, log first occurrence (§1.2)"
-                            ))
-        
+                            violations.append(
+                                (
+                                    node.lineno,
+                                    "ENIGMA002: Silent getattr default. If default is valid state, log first occurrence (§1.2)",
+                                )
+                            )
+
         # ENIGMA003: Запрет `in locals()` / `in globals()`
         elif isinstance(node, ast.Compare):
             for comparator in node.comparators:
@@ -69,11 +75,14 @@ def find_violations(filepath: str) -> List[Tuple[int, str]]:
                         if comparator.func.id in ("locals", "globals"):
                             line_content = source_lines[node.lineno - 1]
                             if not NOQA_PATTERN.search(line_content):
-                                violations.append((
-                                    node.lineno,
-                                    "ENIGMA003: Forbidden `in locals()` or `in globals()`. Use explicit state or DTO (§1.3)"
-                                ))
+                                violations.append(
+                                    (
+                                        node.lineno,
+                                        "ENIGMA003: Forbidden `in locals()` or `in globals()`. Use explicit state or DTO (§1.3)",
+                                    )
+                                )
     return violations
+
 
 def run_lint(directory: str = "backend/app") -> List[Tuple[str, int, str]]:
     all_violations = []
@@ -87,6 +96,7 @@ def run_lint(directory: str = "backend/app") -> List[Tuple[str, int, str]]:
                 for line, msg in find_violations(filepath):
                     all_violations.append((filepath, line, msg))
     return all_violations
+
 
 if __name__ == "__main__":
     print("[LINT] Запуск проверки §1 (Silent Failure Eradication)...")

@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """scripts/patch_s348_journal_row.py — COV-2/S348: хвост — строка §10.
 
 Обещана в S348 («§10-строка журнала — следующим доковым коммитом»,
@@ -7,6 +7,7 @@
 итерационность: 5 промежуточных RED = тайминги harness'а, не доктрина.
 Одноразовый; после применения перенести в reports/.
 """
+
 from __future__ import annotations
 
 import sys
@@ -25,14 +26,15 @@ def req(cond, msg):
         raise Abort(msg)
 
 
-OLD = ('| Дата | Шаг | Объект | Результат | Диагноз / причина |\n'
-       '|------|-----|--------|-----------|-------------------|')
-ROW = ('| 2026-10-12 | Б: COV-2 закрытие (S348/ADR-O-425) | SUPERBOX '
-       'd61_llm_outage_doctrine (живой llama-server, kill×3/restart×3) + micro '
-       'test_llm_resilience_v1 + IPT | GREEN 32/0 EXIT=0; micro 27/27; IPT 52/52; '
-       'lint_flags GREEN | итерации: 6 прогонов — 5 промежуточных RED = тайминги '
-       "harness'а (предусловия g0/g6), не доктрина; диагнозы в коммит-трейле "
-       '0253d0ef |')
+OLD = "| Дата | Шаг | Объект | Результат | Диагноз / причина |\n|------|-----|--------|-----------|-------------------|"
+ROW = (
+    "| 2026-10-12 | Б: COV-2 закрытие (S348/ADR-O-425) | SUPERBOX "
+    "d61_llm_outage_doctrine (живой llama-server, kill×3/restart×3) + micro "
+    "test_llm_resilience_v1 + IPT | GREEN 32/0 EXIT=0; micro 27/27; IPT 52/52; "
+    "lint_flags GREEN | итерации: 6 прогонов — 5 промежуточных RED = тайминги "
+    "harness'а (предусловия g0/g6), не доктрина; диагнозы в коммит-трейле "
+    "0253d0ef |"
+)
 
 
 def main() -> int:
@@ -45,16 +47,13 @@ def main() -> int:
     if crlf:
         text = text.replace("\r\n", "\n")
 
-    req(text.count(OLD) == 1,
-        f"якорь хедера §10 найден {text.count(OLD)} раз (ожидался 1)")
-    req(text.count(ROW.split(" | ")[2][:40]) == 0,
-        "строка d61_llm_outage_doctrine уже в журнале — двойная запись?")
+    req(text.count(OLD) == 1, f"якорь хедера §10 найден {text.count(OLD)} раз (ожидался 1)")
+    req(text.count(ROW.split(" | ")[2][:40]) == 0, "строка d61_llm_outage_doctrine уже в журнале — двойная запись?")
     text = text.replace(OLD, OLD + "\n" + ROW, 1)
 
     # стражи: полная строка уникальна, хедер цел
     req(text.count(ROW) == 1, "пост: строка журнала != 1")
-    req(text.count("| Дата | Шаг | Объект | Результат | Диагноз / причина |") == 1,
-        "пост: хедер §10 затронут")
+    req(text.count("| Дата | Шаг | Объект | Результат | Диагноз / причина |") == 1, "пост: хедер §10 затронут")
     save = text.replace("\n", "\r\n") if crlf else text
     P_ROAD.write_bytes(bom + save.encode("utf-8"))
     print("[ok] §10: строка S348-журнала добавлена")

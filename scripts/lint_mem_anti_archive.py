@@ -12,6 +12,7 @@ path: scripts/lint_mem_anti_archive.py
 - UNREADABLE / PARSE_ERROR — CRIT, не silent-skip.
 - root от __file__, CWD-независимость (S314).
 """
+
 from __future__ import annotations
 
 import ast
@@ -20,25 +21,57 @@ from pathlib import Path
 
 # ---------- Class A: запрещённые модульные префиксы (B9) ----------
 FORBIDDEN_PREFIXES: tuple[str, ...] = (
-    "chromadb", "faiss", "pinecone", "weaviate", "qdrant_client", "qdrant",
-    "milvus", "pymilvus", "sentence_transformers", "gensim", "annoy",
-    "hnswlib", "lancedb", "marqo", "vespa", "pgvector",
-    "openai.embeddings", "cohere.embeddings",
+    "chromadb",
+    "faiss",
+    "pinecone",
+    "weaviate",
+    "qdrant_client",
+    "qdrant",
+    "milvus",
+    "pymilvus",
+    "sentence_transformers",
+    "gensim",
+    "annoy",
+    "hnswlib",
+    "lancedb",
+    "marqo",
+    "vespa",
+    "pgvector",
+    "openai.embeddings",
+    "cohere.embeddings",
 )
 
 # ---------- Class B: эвристические токены (B4 → WARN, не CRIT) ----------
 HEURISTIC_TOKENS: tuple[str, ...] = (
-    "embed", "vector", "faiss", "annoy", "hnsw", "knn", "similar", "retriev", "chroma",
+    "embed",
+    "vector",
+    "faiss",
+    "annoy",
+    "hnsw",
+    "knn",
+    "similar",
+    "retriev",
+    "chroma",
 )
 
 # ---------- Class D: артефакты (B1) ----------
 ARTIFACT_NAMES_EXACT: tuple[str, ...] = (
-    "chroma.sqlite3", "vectors.db", "embeddings.db", "faiss.index", "hnsw.index",
+    "chroma.sqlite3",
+    "vectors.db",
+    "embeddings.db",
+    "faiss.index",
+    "hnsw.index",
 )
 ARTIFACT_SUFFIX_VECTOR_SPECIFIC: tuple[str, ...] = (".faiss", ".hnsw")
 ARTIFACT_SUFFIX_COMMON: tuple[str, ...] = (".pkl", ".npy", ".ann")
 VECTOR_CONTEXT_TOKENS: tuple[str, ...] = (
-    "embed", "vector", "faiss", "annoy", "hnsw", "knn", "chroma",
+    "embed",
+    "vector",
+    "faiss",
+    "annoy",
+    "hnsw",
+    "knn",
+    "chroma",
 )
 
 # ---------- stdlib / project / tooling (B3) ----------
@@ -140,8 +173,7 @@ def _artifact_violation(s: str) -> str | None:
     return None
 
 
-def _process_import(path: str, rel: str, line: int,
-                    allowlist: dict, violations: list) -> None:
+def _process_import(path: str, rel: str, line: int, allowlist: dict, violations: list) -> None:
     """Классифицировать один импортированный путь (Class A / B / allowlist)."""
     if _is_forbidden(path):
         if (rel, path) in allowlist:
@@ -150,9 +182,7 @@ def _process_import(path: str, rel: str, line: int,
         return
     top = path.split(".")[0]
     if _is_heuristic_warn(top):
-        violations.append(
-            f"WARN|{rel}:{line}|heuristic vector/embedding match: {path}"
-        )
+        violations.append(f"WARN|{rel}:{line}|heuristic vector/embedding match: {path}")
 
 
 def _scan_file(path: Path, root: Path, allowlist: dict, violations: list) -> None:
@@ -183,34 +213,25 @@ def _scan_file(path: Path, root: Path, allowlist: dict, violations: list) -> Non
         elif isinstance(node, ast.Call):
             target = _resolve_call_target(node, aliases)
             if target in _DYNAMIC_FUNCS:
-                if node.args and isinstance(node.args[0], ast.Constant)                         and isinstance(node.args[0].value, str):
+                if node.args and isinstance(node.args[0], ast.Constant) and isinstance(node.args[0].value, str):
                     dyn_path = node.args[0].value
                     if _is_forbidden(dyn_path):
                         if (rel, dyn_path) not in allowlist:
-                            violations.append(
-                                f"CRIT|{rel}:{node.lineno}|dynamic forbidden import: {dyn_path}"
-                            )
+                            violations.append(f"CRIT|{rel}:{node.lineno}|dynamic forbidden import: {dyn_path}")
                     else:
                         top = dyn_path.split(".")[0]
                         if _is_heuristic_warn(top):
-                            violations.append(
-                                f"WARN|{rel}:{node.lineno}|heuristic dynamic import: {dyn_path}"
-                            )
+                            violations.append(f"WARN|{rel}:{node.lineno}|heuristic dynamic import: {dyn_path}")
                 else:
-                    violations.append(
-                        f"WARN|{rel}:{node.lineno}|dynamic import (non-literal) — недоказуемый канал"
-                    )
+                    violations.append(f"WARN|{rel}:{node.lineno}|dynamic import (non-literal) — недоказуемый канал")
         # --- Class D (string literal artifacts) ---
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             sev = _artifact_violation(node.value)
             if sev == "CRIT":
-                violations.append(
-                    f"CRIT|{rel}:{getattr(node, 'lineno', 0)}|vector artifact literal: {node.value!r}"
-                )
+                violations.append(f"CRIT|{rel}:{getattr(node, 'lineno', 0)}|vector artifact literal: {node.value!r}")
 
 
-def _check_allowlist(allowlist: dict, root: Path, violations: list,
-                     file_texts: dict[str, str]) -> None:
+def _check_allowlist(allowlist: dict, root: Path, violations: list, file_texts: dict[str, str]) -> None:
     """Orphan-entry / malformed-entry checks (B5).
 
     file_texts: rel_path -> raw text; B5 orphan is substring-based.
@@ -219,14 +240,10 @@ def _check_allowlist(allowlist: dict, root: Path, violations: list,
     """
     for (rel, path), meta in allowlist.items():
         if not meta.get("adr") or not meta.get("rationale"):
-            violations.append(
-                f"CRIT|{rel}|ALLOWLIST_MALFORMED: (path, module)={path} — нет adr/rationale"
-            )
+            violations.append(f"CRIT|{rel}|ALLOWLIST_MALFORMED: (path, module)={path} — нет adr/rationale")
             continue
         if path not in file_texts.get(rel, ""):
-            violations.append(
-                f"CRIT|{rel}|ORPHAN: allowlist entry ({path}) не встречен в файле"
-            )
+            violations.append(f"CRIT|{rel}|ORPHAN: allowlist entry ({path}) не встречен в файле")
 
 
 def run_lint(

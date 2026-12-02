@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 # S366 cosmetic fix: two missing spaces in roadmap CCH-S366 line.
 # Idempotent, fail-loud.
 import io

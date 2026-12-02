@@ -1,4 +1,4 @@
-﻿"""
+"""
 path: /frontend/map_editor/undo_manager.py
 
 Система отмены/повтора действий (Undo/Redo)
@@ -594,6 +594,7 @@ class MoveEntityCommand(Command):
 @dataclass
 class MultiMoveCommand(Command):
     """Групповое перемещение нескольких сущностей одним действием Undo"""
+
     dm: Any = None
     filename: str = ""
     commands: List[Any] = field(default_factory=list)

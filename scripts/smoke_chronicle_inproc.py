@@ -70,9 +70,7 @@ def check(client, label, url, **kw):
     except Exception:
         d = None
     if isinstance(d, dict):
-        print("   status:", d.get("status"),
-              "| count:", d.get("count", "-"),
-              "| keys:", ", ".join(list(d)[:12]))
+        print("   status:", d.get("status"), "| count:", d.get("count", "-"), "| keys:", ", ".join(list(d)[:12]))
     elif isinstance(d, list):
         print("   list len:", len(d), "| first:", str(d[:2])[:200])
     else:
@@ -85,9 +83,12 @@ try:
     with TestClient(app) as _client:
         _fail += check(_client, "roster", "/api/chronicle/roster/silver_wolf")
         for _src in ("drafts", "canon"):
-            _fail += check(_client, "understanding[" + _src + "]",
-                           "/api/chronicle/silver_wolf/understanding",
-                           params={"source": _src, "format": "json"})
+            _fail += check(
+                _client,
+                "understanding[" + _src + "]",
+                "/api/chronicle/silver_wolf/understanding",
+                params={"source": _src, "format": "json"},
+            )
 except Exception:
     print("APP STARTUP FAILED:")
     print(traceback.format_exc()[-1500:])

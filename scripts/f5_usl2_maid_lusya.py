@@ -5,6 +5,7 @@
 
 Артефакты: artifacts/f5/usl2_maid_lusya/
 """
+
 from __future__ import annotations
 
 import json
@@ -88,6 +89,7 @@ def main() -> int:
 
     # run_manifest.json
     import subprocess
+
     commit_sha = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT).decode().strip()
     manifest = {
         "script": "scripts/f5_usl2_maid_lusya.py",
@@ -141,12 +143,14 @@ def main() -> int:
 
             # Когнитивный след maid_lusya
             npc_after = snapshot_npc_state(harness, NPC_ID)
-            cognitive_trace.append({
-                "tick": i + 1,
-                "stress": npc_after.get("stress"),
-                "narrative_cache_count": npc_after.get("narrative_cache_count"),
-                "relationship_cache_keys": list(npc_after.get("relationship_cache", {}).keys()),
-            })
+            cognitive_trace.append(
+                {
+                    "tick": i + 1,
+                    "stress": npc_after.get("stress"),
+                    "narrative_cache_count": npc_after.get("narrative_cache_count"),
+                    "relationship_cache_keys": list(npc_after.get("relationship_cache", {}).keys()),
+                }
+            )
 
         write_artifact("events.jsonl", "\n".join(json.dumps(e, ensure_ascii=False) for e in events_log))
         write_artifact("cognitive_trace.jsonl", "\n".join(json.dumps(c, ensure_ascii=False) for c in cognitive_trace))
@@ -185,7 +189,8 @@ def main() -> int:
             },
             "delta": {
                 "narrative_cache": after.get("narrative_cache_count", 0) - before.get("narrative_cache_count", 0),
-                "affective_imprints": after.get("affective_imprints_count", 0) - before.get("affective_imprints_count", 0),
+                "affective_imprints": after.get("affective_imprints_count", 0)
+                - before.get("affective_imprints_count", 0),
                 "stress_delta": (after.get("stress", 0) or 0) - (before.get("stress", 0) or 0),
             },
             "counters": {
@@ -203,7 +208,9 @@ def main() -> int:
                 "seed_count": before.get("narrative_cache_count", 0),
                 "runtime_available": before.get("narrative_cache_count", 0) > 0,
                 "status": "GREEN" if before.get("narrative_cache_count", 0) > 0 else "RED",
-                "note": "EventMemory загружены в narrative_cache" if before.get("narrative_cache_count", 0) > 0 else "EventMemory НЕ загружены",
+                "note": "EventMemory загружены в narrative_cache"
+                if before.get("narrative_cache_count", 0) > 0
+                else "EventMemory НЕ загружены",
             },
             "F5-02_Relationship": {
                 "seed_count": len(before.get("relationship_cache", {})),
@@ -217,13 +224,17 @@ def main() -> int:
                 "types": list(before.get("psyche_beliefs", {}).keys()),
                 "runtime_available": len(before.get("psyche_beliefs", {})) > 0,
                 "status": "GREEN" if len(before.get("psyche_beliefs", {})) > 0 else "RED",
-                "note": "Beliefs загружены в psyche" if before.get("psyche_beliefs") else "Beliefs НЕ загружены в psyche",
+                "note": "Beliefs загружены в psyche"
+                if before.get("psyche_beliefs")
+                else "Beliefs НЕ загружены в psyche",
             },
             "F5-04_Imprints": {
                 "seed_count": before.get("affective_imprints_count", 0),
                 "runtime_available": before.get("affective_imprints_count", 0) > 0,
                 "status": "GREEN" if before.get("affective_imprints_count", 0) > 0 else "RED",
-                "note": "Imprints загружены" if before.get("affective_imprints_count", 0) > 0 else "Imprints НЕ загружены",
+                "note": "Imprints загружены"
+                if before.get("affective_imprints_count", 0) > 0
+                else "Imprints НЕ загружены",
             },
         }
         write_artifact("f5_status.json", report)

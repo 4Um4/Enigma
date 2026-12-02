@@ -459,7 +459,9 @@ class GameLoop:
         # SPATIAL-UNIFICATION (B4): реестр активных SQ-контекстов хода
         # {campaign_id: (token, sq)}; token — монотонный счётчик (не id()).
         # Release стирает запись только при совпадении token (поправка №3).
-        self._active_turn_contexts: dict[str, tuple] = {}
+        self._active_turn_contexts: dict[
+            str, dict[str, tuple[int, Any]]
+        ] = {}  # {campaign_id: {location_id: (token, SQ)}}
         self._active_turn_ctx_seq = 0
         self._active_turn_ctx_lock = threading.Lock()
         self._spatial_pub_boxes: dict[str, dict] = {}
@@ -516,9 +518,10 @@ class GameLoop:
         if not _cid:
             _cid = getattr(self, "_current_campaign_id", "Open_road")  # noqa: ENIGMA002
         _box = self._spatial_pub_boxes.setdefault(cast(str, _cid), {})
-        _box["token"] = self._register_active_spatial_context(cast(str, _cid), _sq)
+        _loc_id = shared_context.scene_state.get("location_id", "unknown")
+        _box["token"] = self._register_active_spatial_context(cast(str, _cid), _loc_id, _sq)
 
-    def _register_idle_spatial_context(self, campaign_id: str, spatial_query: Any) -> Any:
+    def _register_idle_spatial_context(self, campaign_id: str, location_id: str, spatial_query: Any) -> Any:
         """SPATIAL-UNIFICATION (B5): idle/skip публикуют SQ в общий реестр.
 
         Регистрация только if-absent: занятое ходом игрока окно не
@@ -527,35 +530,45 @@ class GameLoop:
         if spatial_query is None:
             return None
         with self._active_turn_ctx_lock:
-            if self._active_turn_contexts.get(campaign_id) is not None:
-                logger.debug(
-                    f"[SPATIAL-REG] idle bind skipped — campaign={campaign_id} уже в реестре (ход игрока)"
-                )
+            if location_id in self._active_turn_contexts.get(campaign_id, {}):
+                logger.debug(f"[SPATIAL-REG] idle bind skipped — campaign={campaign_id} уже в реестре (ход игрока)")
                 return None
             self._active_turn_ctx_seq += 1
             _token = self._active_turn_ctx_seq
-            self._active_turn_contexts[campaign_id] = (_token, spatial_query)
+            self._active_turn_contexts.setdefault(campaign_id, {})[location_id] = (_token, spatial_query)
         return _token
-    def _register_active_spatial_context(self, campaign_id: str, spatial_query: Any) -> int:
+
+    def _register_active_spatial_context(self, campaign_id: str, location_id: str, spatial_query: Any) -> int:
         """Bind: перезаписывает только СВОЮ кампанию (под локом); token — монотонный."""
         with self._active_turn_ctx_lock:
             self._active_turn_ctx_seq += 1
             _token = self._active_turn_ctx_seq
-            self._active_turn_contexts[campaign_id] = (_token, spatial_query)
+            self._active_turn_contexts.setdefault(campaign_id, {})[location_id] = (_token, spatial_query)
         return _token
 
     def _release_active_spatial_context(self, campaign_id: str, token: Any) -> None:
         """Clear: удаляет запись только при совпадении token; чужой/устаревший — WARN."""
         with self._active_turn_ctx_lock:
-            _entry = self._active_turn_contexts.get(campaign_id)
-            if _entry is None:
+            _scenes = self._active_turn_contexts.get(campaign_id)
+            if not _scenes:
                 return
-            if token is None or token != _entry[0]:
+            # [SQ-RELEASE-FIX] реестр двухуровневый {campaign_id: {location_id: (token, SQ)}}
+            # (см. init и _register_active_spatial_context) — release стирает
+            # только записи с СОВПАВШИМ token, более новые контексты не трогает.
+            _removed = 0
+            for _loc in list(_scenes.keys()):
+                _pair = _scenes.get(_loc)
+                if _pair and _pair[0] == token:
+                    del _scenes[_loc]
+                    _removed += 1
+            if not _removed:
                 logger.warning(
                     f"[SPATIAL-REG] release skipped (campaign={campaign_id}): token mismatch — защищён более новый контекст"
                 )
                 return
-            del self._active_turn_contexts[campaign_id]
+            if not _scenes:
+                del self._active_turn_contexts[campaign_id]
+
     def _get_spatial_query_for_subscriber(self) -> Any:
         """Провайдер SpatialQueryService для подписчиков (eavesdrop).
 
@@ -566,7 +579,16 @@ class GameLoop:
         """
         _provider_cid = getattr(self, "_current_campaign_id", "Open_road")  # noqa: ENIGMA002
         with self._active_turn_ctx_lock:
-            _active_entry = self._active_turn_contexts.get(_provider_cid)  # noqa: ENIGMA002
+            # [SYNTAX-HEAL] потерянные переводы строк восстановлены:
+            # выбор SQ-контекста активной локации (замысел правки сохранён).
+            _campaign_scenes = self._active_turn_contexts.get(_provider_cid, {})
+            _current_loc = getattr(self, "_current_location_id", None)
+            if _current_loc and _current_loc in _campaign_scenes:
+                _active_entry = _campaign_scenes[_current_loc]
+            elif _campaign_scenes:
+                _active_entry = next(iter(_campaign_scenes.values()))  # fallback: любая доступная
+            else:
+                _active_entry = None
         if _active_entry is not None:
             return _active_entry[1]
 
@@ -1130,7 +1152,8 @@ class GameLoop:
                         scene_state=_scene,
                         tick_id=int(_scene.get("tick", 0)),
                     )
-                    _reg_token = self._register_idle_spatial_context(campaign_id, _sq_local)
+                    _loc_id = _scene.get("location_id", "unknown")
+                    _reg_token = self._register_idle_spatial_context(campaign_id, _loc_id, _sq_local)
                 except Exception as e:
                     logger.warning(f"[SPATIAL_AUTHORITY] SpatialService build failed: {e}")
 
@@ -1282,6 +1305,11 @@ class GameLoop:
                 f"— запись отменена (whitelist-контракт)"
             )
             return
+        # Удаляем игрока из всех других локаций перед записью в текущую
+        for _loc_id, _scene in self.scene_manager._tick_scenes.items():
+            if _loc_id != _current.get("location_id") and "player" in _scene.get("npc_positions", {}):
+                del _scene["npc_positions"]["player"]
+
         _current.setdefault("npc_positions", {})["player"] = _copy.deepcopy(_player_entry)
         self.scene_manager.save_scene_state(campaign_id, _current)
 
@@ -1497,10 +1525,12 @@ class GameLoop:
                     from app.services.spatial.spatial_query_service import SpatialQueryService
 
                     _sq_local = SpatialQueryService(
-                        npc_positions=_scene.get("npc_positions", {}), scene_state=_scene,
+                        npc_positions=_scene.get("npc_positions", {}),
+                        scene_state=_scene,
                         tick_id=int(_scene.get("tick", 0)),
-                    )
-                    _reg_token = self._register_idle_spatial_context(campaign_id, _sq_local)
+                    )  # [SYNTAX-HEAL] закрывающая скобка вызова восстановлена
+                    _loc_id = _scene.get("location_id", "unknown")
+                    _reg_token = self._register_idle_spatial_context(campaign_id, _loc_id, _sq_local)
                 except Exception as e:
                     logger.warning(f"[SPATIAL_AUTHORITY] SpatialService build failed: {e}")
 
@@ -1683,10 +1713,14 @@ class GameLoop:
                 # ADR-O-313: Внедряем кэш реплик для Speech Bubbles (UI)
                 try:
                     _recent_d = self._get_task_scheduler().get_recent_dialogues(_scene.get("game_time_seconds", 0.0))
-                    logger.warning(f"[DIAG-REBUILD] recent_dialogues={len(_recent_d) if _recent_d else 0} scene_id={id(_scene)} auth_scene_set={_auth_scene is not None}")
+                    logger.warning(
+                        f"[DIAG-REBUILD] recent_dialogues={len(_recent_d) if _recent_d else 0} scene_id={id(_scene)} auth_scene_set={_auth_scene is not None}"
+                    )
                     if _recent_d:
                         for _i, _rd in enumerate(_recent_d[:3]):
-                            logger.warning(f"  [DIAG-REBUILD] dialogue[{_i}] speaker={_rd.get('speaker_id')} target={_rd.get('target_id')} text={str(_rd.get('text', ''))[:50]}")
+                            logger.warning(
+                                f"  [DIAG-REBUILD] dialogue[{_i}] speaker={_rd.get('speaker_id')} target={_rd.get('target_id')} text={str(_rd.get('text', ''))[:50]}"
+                            )
                     from app.domain.presentation import PerceptionContext
                     from app.services.integration.legacy_dialogue_adapter import LegacyDialogueAdapter
 
@@ -2123,7 +2157,13 @@ class GameLoop:
                     logger.warning("[DIAG-RUNTURN] pending_tasks=%d scene_id=%d", len(_rt_pending), id(_auth_scene))
                     for _i, _td in enumerate(_rt_pending):
                         _intent = _td.get("payload", {}).get("intent_type", "?")
-                        logger.warning("  [DIAG-RUNTURN] task[%d] kind=%s intent=%s owner=%s", _i, _td.get('kind'), _intent, _td.get('owner_id', '?'))
+                        logger.warning(
+                            "  [DIAG-RUNTURN] task[%d] kind=%s intent=%s owner=%s",
+                            _i,
+                            _td.get("kind"),
+                            _intent,
+                            _td.get("owner_id", "?"),
+                        )
                     _player_reply_entries = await self._get_task_scheduler().execute_player_replies_async(
                         _auth_scene, req.campaign_id
                     )
@@ -2167,7 +2207,7 @@ class GameLoop:
                     _spk_id = str(_entry.get("speaker_id") or "")
                     _txt = str(_entry.get("text") or "").strip()
                     if _spk_id and _txt:
-                        _npc_name = _direct_reply_target_name or _reply_roster_names.get(_spk_id) or _spk_id
+                        _npc_name = _reply_roster_names.get(_spk_id) or _direct_reply_target_name or _spk_id
                         if _spk_id != "player" and _npc_name and _npc_name != _spk_id:
                             self.avatar_service.note_name_linked(req.campaign_id, _spk_id, _npc_name)
                         self.avatar_service.append_journal(
@@ -2196,10 +2236,14 @@ class GameLoop:
                 try:
                     _scene = state.shared_context.scene_state or {}
                     _recent_d = self._get_task_scheduler().get_recent_dialogues(_scene.get("game_time_seconds", 0.0))
-                    logger.warning(f"[DIAG-REBUILD] recent_dialogues={len(_recent_d) if _recent_d else 0} scene_id={id(_scene)} auth_scene_set={_auth_scene is not None}")
+                    logger.warning(
+                        f"[DIAG-REBUILD] recent_dialogues={len(_recent_d) if _recent_d else 0} scene_id={id(_scene)} auth_scene_set={_auth_scene is not None}"
+                    )
                     if _recent_d:
                         for _i, _rd in enumerate(_recent_d[:3]):
-                            logger.warning(f"  [DIAG-REBUILD] dialogue[{_i}] speaker={_rd.get('speaker_id')} target={_rd.get('target_id')} text={str(_rd.get('text', ''))[:50]}")
+                            logger.warning(
+                                f"  [DIAG-REBUILD] dialogue[{_i}] speaker={_rd.get('speaker_id')} target={_rd.get('target_id')} text={str(_rd.get('text', ''))[:50]}"
+                            )
                     from app.domain.presentation import PerceptionContext
                     from app.services.integration.legacy_dialogue_adapter import LegacyDialogueAdapter
 
@@ -2244,7 +2288,6 @@ class GameLoop:
             # (если тик НЕ помечен aborted).
             self.scene_manager.unlock_tick(req.campaign_id)
         self.scene_manager.unlock_tick(req.campaign_id)
-
 
         _dm_text = dm_result.get("dm_response", "")
         if _dm_text:
@@ -2464,7 +2507,9 @@ class GameLoop:
             )
             for _i, _td in enumerate(_stream_pending):
                 _intent = _td.get("payload", {}).get("intent_type", "?")
-                logger.warning(f"  [DIAG-STREAM] task[{_i}] kind={_td.get('kind')} intent={_intent} owner={_td.get('owner_id', '?')}")
+                logger.warning(
+                    f"  [DIAG-STREAM] task[{_i}] kind={_td.get('kind')} intent={_intent} owner={_td.get('owner_id', '?')}"
+                )
             if _stream_pending:
                 _stream_player_replies = await self._get_task_scheduler().execute_player_replies_async(
                     _stream_auth_scene, campaign_id
@@ -2475,7 +2520,9 @@ class GameLoop:
                 logger.warning("[DIAG-STREAM] SKIP execute_player_replies_async — pending_tasks empty")
             self._get_task_scheduler().drain_commitment_outbox(_stream_auth_scene)
         else:
-            logger.warning(f"[DIAG-STREAM] NO shared_context or scene_state — shared={state.shared_context is not None}")
+            logger.warning(
+                f"[DIAG-STREAM] NO shared_context or scene_state — shared={state.shared_context is not None}"
+            )
 
         # NPC реакции — ДО токенов DM (включая player_reply entries из execute_player_replies_async)
         _npc_reactions = state.npc_result.get("npc_reactions", []) + state.npc_result.get("npc_actions", [])
@@ -2669,7 +2716,9 @@ class GameLoop:
                 # DIAG: Логируем, что нашли в metadata
                 _dbg_wx = _cs_resume.metadata.get("player_world_x")
                 _dbg_wy = _cs_resume.metadata.get("player_world_y")
-                logger.info(f"[SESSION_STATE] campaign metadata: location={_resume_loc!r}, world_x={_dbg_wx}, world_y={_dbg_wy}")
+                logger.info(
+                    f"[SESSION_STATE] campaign metadata: location={_resume_loc!r}, world_x={_dbg_wx}, world_y={_dbg_wy}"
+                )
         except Exception as _e:
             logger.warning(f"[SESSION_STATE] current_location lookup failed: {_e}")
 

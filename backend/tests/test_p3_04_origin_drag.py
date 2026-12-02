@@ -37,18 +37,25 @@ def dm_with_valid_loc(tmp_path):
         "origin": {"x": 10.0, "y": 10.0},
         "size": {"w": 20.0, "h": 15.0},
         "global_coords": True,
-        "rooms": [{
-            "id": "r1", "x": 12.0, "y": 12.0, "width": 10.0, "height": 10.0,
-            "polygon": [[12.0, 12.0], [22.0, 12.0], [22.0, 22.0], [12.0, 22.0]],
-            "name": "Room", "area_sqm": 100.0
-        }],
+        "rooms": [
+            {
+                "id": "r1",
+                "x": 12.0,
+                "y": 12.0,
+                "width": 10.0,
+                "height": 10.0,
+                "polygon": [[12.0, 12.0], [22.0, 12.0], [22.0, 22.0], [12.0, 22.0]],
+                "name": "Room",
+                "area_sqm": 100.0,
+            }
+        ],
         "walls": [{"id": "w1", "x1": 12.0, "y1": 12.0, "x2": 22.0, "y2": 12.0, "thickness": 0.5}],
         "nodes": {"n1": {"x": 15.0, "y": 15.0}},
         "objects": [],  # Пустой массив, чтобы не триггерить валидацию рантайм-архетипов
         "npcs": [{"ref_id": "npc1", "position": {"x": 17.0, "y": 17.0}, "room_id": "r1"}],
         "player_spawn": {"x": 15.0, "y": 15.0, "z": 0},
         "labels": [],
-        "passages": []
+        "passages": [],
     }
     loc_path = tmp_path / "valid.json"
     loc_path.write_text(json.dumps(valid_loc), encoding="utf-8")
@@ -182,13 +189,13 @@ def test_t19_geometry_invariance(dm_with_tavern):
     if len(rooms) >= 2:
         room0_before = (rooms[0]["x"], rooms[0]["y"])
         room1_before = (rooms[1]["x"], rooms[1]["y"])
-        dist_before = ((room1_before[0] - room0_before[0])**2 + (room1_before[1] - room0_before[1])**2)**0.5
+        dist_before = ((room1_before[0] - room0_before[0]) ** 2 + (room1_before[1] - room0_before[1]) ** 2) ** 0.5
 
     dm.shift_all(filename, 50.0, 30.0)
 
     if len(rooms) >= 2:
         room0_after = (rooms[0]["x"], rooms[0]["y"])
         room1_after = (rooms[1]["x"], rooms[1]["y"])
-        dist_after = ((room1_after[0] - room0_after[0])**2 + (room1_after[1] - room0_after[1])**2)**0.5
+        dist_after = ((room1_after[0] - room0_after[0]) ** 2 + (room1_after[1] - room0_after[1]) ** 2) ** 0.5
 
         assert abs(dist_after - dist_before) < 0.01, f"Distance changed: {dist_before} -> {dist_after}"

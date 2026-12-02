@@ -16,19 +16,23 @@ not re-assigned from final_scene_state. This is acceptable because:
   - world_changes from DM are applied separately (RCE commit phase)
   - npc_reactions from DM are returned in ChatTurnResponse
 """
+
 import sys
 from pathlib import Path
 
 ROOT = Path(".")
 results = []
 
+
 def ok(name, msg):
     results.append((name, "OK", msg))
     print(f"[OK]   {name}: {msg}")
 
+
 def warn(name, msg):
     results.append((name, "WARN", msg))
     print(f"[WARN] {name}: {msg}")
+
 
 def fail(name, msg):
     results.append((name, "FAIL", msg))
@@ -48,17 +52,14 @@ def fix_d2_root():
     # which handles commit_tick_result for the active location.
 
     # Look for the exact comment + for-loop start
-    old = (
-        "    # Дополнение Б: Глобальный цикл тика для хода игрока\n"
-        "    for _loc_id in _location_ids:\n"
-    )
+    old = "    # Дополнение Б: Глобальный цикл тика для хода игрока\n    for _loc_id in _location_ids:\n"
     new = (
         "    # D2 root fix (GC-01 / ADR-O-407): player turn pauses world time —\n"
         "    # idle-контур НЕ вызывает TickOrchestrator.execute() во время player_action.\n"
         "    # Пропускаем глобальный цикл тика; NPC dialogue reactions приходят из dm_result,\n"
         "    # не из tick_orchestrator. Существующие in-flight traversals НЕ интерполируются\n"
         "    # (no tick advancement = no ghost interpolation per ADR-O-201 E5).\n"
-        "    if not getattr(ctx, \"hub_event\", None):\n"
+        '    if not getattr(ctx, "hub_event", None):\n'
         "        # Дополнение Б: Глобальный цикл тика для idle-хода (не player_action)\n"
         "        for _loc_id in _location_ids:\n"
     )
@@ -69,7 +70,7 @@ def fix_d2_root():
         lines = src.split("\n")
         # Find the new for-loop line
         for i, line in enumerate(lines):
-            if "for _loc_id in _location_ids:" in line and "idle-хода" in lines[i-1]:
+            if "for _loc_id in _location_ids:" in line and "idle-хода" in lines[i - 1]:
                 # Determine current indent of for line
                 for_indent = len(line) - len(line.lstrip())
                 # Indent all subsequent lines that are deeper than for_indent

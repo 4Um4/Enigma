@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """scripts/patch_cov2_close_docs.py — COV-2/S348: доковый пакет закрытия.
 
 Правки (doc-only):
@@ -17,6 +17,7 @@
 Стражи: якоря count==1; МЕТА-греп до/после (230->231); ADR-O-425
 отсутствует до записи. Одноразовый; после применения перенести в reports/.
 """
+
 from __future__ import annotations
 
 import re
@@ -145,12 +146,21 @@ GC03_LINE = (
     "default OFF — ON отдельный вердикт); playback miss громко (D67, 6562f86e, micro T1/T2)."
 )
 ROWS = [
-    ("COV-D61", "закрыт (S348/ADR-O-425: доктрина обязательной LLM — пауза+модалка вместо degraded, вердикты Мастера; 31387976+ea5a05d1+0253d0ef)"),
+    (
+        "COV-D61",
+        "закрыт (S348/ADR-O-425: доктрина обязательной LLM — пауза+модалка вместо degraded, вердикты Мастера; 31387976+ea5a05d1+0253d0ef)",
+    ),
     ("COV-D62", "закрыт (S348: очередь за LLM_RESILIENCE_V1 default OFF, 7a9294fd+92ab49dc; ON — вердикт Мастера)"),
     ("COV-D63", "вне COV-2 (вердикт Мастера: token-budget — отдельный фронт)"),
-    ("COV-D64", "частично закрыт (ядро: latency worker-пути 6b85b7c9; VRAM-заглушка/токены — вне COV-2, вердикт Мастера)"),
+    (
+        "COV-D64",
+        "частично закрыт (ядро: latency worker-пути 6b85b7c9; VRAM-заглушка/токены — вне COV-2, вердикт Мастера)",
+    ),
     ("COV-D65", "закрыт (d0171f09, micro T3×5)"),
-    ("COV-D66", "закрыт минимально (to_thread SSE-fallback 6b85b7c9; полный неблокирующий router — вне COV-2, вердикт Мастера)"),
+    (
+        "COV-D66",
+        "закрыт минимально (to_thread SSE-fallback 6b85b7c9; полный неблокирующий router — вне COV-2, вердикт Мастера)",
+    ),
     ("COV-D67", "закрыт (6562f86e+2d6148cd, micro T1/T2)"),
     ("COV-D68", "вне COV-2 (вердикт Мастера: унификация compressor→router — отдельный шаг)"),
     ("COV-D69", "вне COV-2 (вердикт Мастера: санация мёртвой инфраструктуры)"),
@@ -172,8 +182,7 @@ def close_row(text: str, row_id: str, status: str) -> str:
     hits = [i for i, ln in enumerate(lines) if ln.startswith(f"| {row_id} |")]
     req(len(hits) == 1, f"{row_id}: строка §7.10 найдена {len(hits)} раз (ожидался 1)")
     ln = lines[hits[0]].rstrip()
-    req(ln.endswith("| открыт |"),
-        f"{row_id}: строка не кончается '| открыт |' — хвост: {ln[-90:]!r}")
+    req(ln.endswith("| открыт |"), f"{row_id}: строка не кончается '| открыт |' — хвост: {ln[-90:]!r}")
     lines[hits[0]] = ln[: -len("| открыт |")] + f"| {status} |"
     return "\n".join(lines)
 
@@ -182,18 +191,17 @@ def main() -> int:
     # ---------- 1. MUTATIONS ----------
     mut, mut_bom, mut_crlf = load(P_MUT)
     s_before = len(re.findall(r"^- \*\*S\d", mut, re.M))
-    req(s_before == 230,
-        f"MUTATIONS: греп-счётчик S-строк = {s_before}, МЕТА ждёт 230 — "
-        "дрейф; пришли фактическое число")
-    req(mut.count("## 4. Правила ведения (вперёд)") == 1,
-        "MUTATIONS: якорь §4 не уникален")
-    req(mut.count("Записей: 230 (S347-CCH-4-финал добавлен;") == 1,
-        "MUTATIONS: якорь МЕТА не найден/не уникален")
+    req(
+        s_before == 230,
+        f"MUTATIONS: греп-счётчик S-строк = {s_before}, МЕТА ждёт 230 — дрейф; пришли фактическое число",
+    )
+    req(mut.count("## 4. Правила ведения (вперёд)") == 1, "MUTATIONS: якорь §4 не уникален")
+    req(mut.count("Записей: 230 (S347-CCH-4-финал добавлен;") == 1, "MUTATIONS: якорь МЕТА не найден/не уникален")
     req("**S348**" not in mut, "MUTATIONS: S348 уже есть — двойная запись?")
-    mut = mut.replace("## 4. Правила ведения (вперёд)",
-                      S348_LINE + "\n\n## 4. Правила ведения (вперёд)", 1)
-    mut = mut.replace("Записей: 230 (S347-CCH-4-финал добавлен;",
-                      "Записей: 231 (S348-COV-2 добавлен; S347-CCH-4-финал добавлен;", 1)
+    mut = mut.replace("## 4. Правила ведения (вперёд)", S348_LINE + "\n\n## 4. Правила ведения (вперёд)", 1)
+    mut = mut.replace(
+        "Записей: 230 (S347-CCH-4-финал добавлен;", "Записей: 231 (S348-COV-2 добавлен; S347-CCH-4-финал добавлен;", 1
+    )
     if mut.count("Базлайн: IPT 51/51") == 1:
         mut = mut.replace("Базлайн: IPT 51/51", "Базлайн: IPT 52/52", 1)
         print("[i] МЕТА: Базлайн IPT 51/51 -> 52/52")
@@ -220,10 +228,11 @@ def main() -> int:
 
     # ---------- 4. flags.yaml ----------
     flg, flg_bom, flg_crlf = load(P_FLAGS)
-    FLAG_OLD = ('  LLM_RESILIENCE_V1:\n    type: env\n    read_mode: call\n'
-                '    default: ""\n    verdict: ROLLOUT-PENDING\n    adr: COV-2')
-    req(flg.count(FLAG_OLD) == 1,
-        "flags.yaml: якорь блока LLM_RESILIENCE_V1 не найден/не уникален")
+    FLAG_OLD = (
+        "  LLM_RESILIENCE_V1:\n    type: env\n    read_mode: call\n"
+        '    default: ""\n    verdict: ROLLOUT-PENDING\n    adr: COV-2'
+    )
+    req(flg.count(FLAG_OLD) == 1, "flags.yaml: якорь блока LLM_RESILIENCE_V1 не найден/не уникален")
     flg = flg.replace(FLAG_OLD, FLAG_OLD.replace("adr: COV-2", "adr: ADR-O-425"), 1)
     req(flg.count("adr: ADR-O-425") == 1, "flags.yaml: adr не заменён")
     save(P_FLAGS, flg, flg_bom, flg_crlf)
@@ -246,7 +255,7 @@ def main() -> int:
     # ---------- 6. READ-ONLY дамп §10 (строка журнала — следующим коммитом) ----
     m = re.search(r"^#{2,3} 10\b.*$", road, re.M)
     if m:
-        seg = road[m.start():].split("\n")[:16]
+        seg = road[m.start() :].split("\n")[:16]
         print("--- DUMP §10 (read-only; строка журнала — следующим доковым коммитом) ---")
         print("\n".join(seg))
         print("--- конец DUMP ---")
@@ -259,7 +268,9 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Abort as e:
-        print(f"\n[ABORT] {e}\nНичего не записано (правки атомарны по файлам: "
-              "MUTATIONS/атлас/IMPACT/flags уже могли лечь — смотри [ok]-строки выше).",
-              file=sys.stderr)
+        print(
+            f"\n[ABORT] {e}\nНичего не записано (правки атомарны по файлам: "
+            "MUTATIONS/атлас/IMPACT/flags уже могли лечь — смотри [ok]-строки выше).",
+            file=sys.stderr,
+        )
         sys.exit(2)

@@ -99,9 +99,7 @@ class WorldGraph:
                         continue
                     new_snapshot = dict(current)
                     self._apply_deltas(new_snapshot, process.applies_deltas)
-                    new_path = path + (
-                        PlanStep(process=process, source=source, snapshot=new_snapshot),
-                    )
+                    new_path = path + (PlanStep(process=process, source=source, snapshot=new_snapshot),)
                     if self._satisfies_all(new_snapshot, targets):
                         plans.append(Plan(steps=new_path))
                         if len(plans) >= max_plans:
@@ -122,10 +120,7 @@ class WorldGraph:
 
     @staticmethod
     def _snapshot_key(snapshot: Mapping[Tuple[str, str], object]) -> Tuple[Tuple[str, str, str], ...]:
-        return tuple(
-            (domain, attribute, repr(value))
-            for (domain, attribute), value in sorted(snapshot.items())
-        )
+        return tuple((domain, attribute, repr(value)) for (domain, attribute), value in sorted(snapshot.items()))
 
     @staticmethod
     def _apply_deltas(

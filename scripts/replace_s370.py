@@ -7,6 +7,7 @@ Typo fixes vs Block 70:
   - "prematuregate" → "premature gate"
   - "кроме тоготолько" → "кроме того только"
 """
+
 import re
 from pathlib import Path
 
@@ -18,7 +19,7 @@ entry = (
     "5 xfail сняты (Блок №58), 5 дефектов D1-D5 локализованы и обработаны. "
     "D1 (c4) game_loop.py:1930 — persist_dm_response безусловно в degraded-пути "
     "→ journal получал UUID при отсутствии LLM; fix: journal_entry_id = "
-    "`\"\" if _dm_degraded else persist_dm_response(...)` (Блок №64). "
+    '`"" if _dm_degraded else persist_dm_response(...)` (Блок №64). '
     "D2 (c6) NPC-тик во время player_action — первичный production-gate "
     "(Блоки №65-67) ОТКАТАН (Блок №68): ADR-O-407 (APPROVED-BY-MASTER) "
     "«реализация — отдельная сессия», premature gate ломал d2 (world_snapshot "

@@ -21,9 +21,17 @@ def dm_with_location(tmp_path):
     dm = DataManager()
     dm.set_base_dir(tmp_path)
     dm.locations["test.json"] = {
-        "location_id": "test", "label": "Test Loc", "origin": {"x": 0, "y": 0},
-        "size": {"w": 10, "h": 10}, "global_coords": True,
-        "rooms": [], "walls": [], "nodes": {}, "objects": [], "npcs": [], "labels": []
+        "location_id": "test",
+        "label": "Test Loc",
+        "origin": {"x": 0, "y": 0},
+        "size": {"w": 10, "h": 10},
+        "global_coords": True,
+        "rooms": [],
+        "walls": [],
+        "nodes": {},
+        "objects": [],
+        "npcs": [],
+        "labels": [],
     }
     (tmp_path / "test.json").write_text(json.dumps(dm.locations["test.json"]))
     return dm, tmp_path

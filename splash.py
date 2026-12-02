@@ -78,7 +78,7 @@ class SplashScreen(tk.Tk):
                 if resp.status == 200:
                     self.status_var.set("Готово!")
                     self.update()
-                    self.after(500, self.destroy) # Закрываем splash
+                    self.after(500, self.destroy)  # Закрываем splash
                     return
         except Exception:
             # Меняем текст, чтобы пользователь видел, что процесс идет
@@ -95,6 +95,7 @@ class SplashScreen(tk.Tk):
                 return
 
         self.after(1000, self.check_backend)
+
 
 if __name__ == "__main__":
     app = SplashScreen()

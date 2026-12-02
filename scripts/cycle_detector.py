@@ -25,7 +25,7 @@ def tarjan_scc(graph):
         # Идём по рёбрам (зависимостям)
         for successor in graph.get(node, {}).get("imports", []):
             if successor not in graph:
-                continue # Внешний модуль (typing, etc.)
+                continue  # Внешний модуль (typing, etc.)
             if successor not in index:
                 strongconnect(successor)
                 lowlink[node] = min(lowlink[node], lowlink[successor])
@@ -48,6 +48,7 @@ def tarjan_scc(graph):
 
     return result
 
+
 if __name__ == "__main__":
     graph_path = Path("deps_compressed.json")
     if not graph_path.exists():
@@ -58,7 +59,7 @@ if __name__ == "__main__":
         graph = json.load(f)
 
     sccs = tarjan_scc(graph)
-    
+
     # Фильтруем SCC с длиной > 1 (это циклы) или самозависимости
     cycles = [c for c in sccs if len(c) > 1 or (len(c) == 1 and c[0] in graph.get(c[0], {}).get("imports", []))]
 

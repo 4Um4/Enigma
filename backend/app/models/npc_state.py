@@ -27,6 +27,7 @@ NPCState — центральный узел всей психики.
 
 import math
 
+from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
 from app.models.affect import AffectiveImprint
 
 _math = math
@@ -627,13 +628,19 @@ class PerceptualKernel:
         Проверяет, может ли NPC воспринять событие.
         """
         if event.visibility == "private":
-            print(f"[DIAG_OBSERVE] vis=private obs={observer_id} src={event.source} tgt={target_id} dist={distance} -> {bool(observer_id == event.source)}")
+            debug_print(
+                f"[DIAG_OBSERVE] vis=private obs={observer_id} src={event.source} tgt={target_id} dist={distance} -> {bool(observer_id == event.source)}"
+            )
             return bool(observer_id == event.source)
         if event.visibility == "whisper":
-            print(f"[DIAG_OBSERVE] vis=whisper obs={observer_id} src={event.source} tgt={target_id} dist={distance} -> {bool(observer_id == event.source or observer_id == target_id)}")
+            debug_print(
+                f"[DIAG_OBSERVE] vis=whisper obs={observer_id} src={event.source} tgt={target_id} dist={distance} -> {bool(observer_id == event.source or observer_id == target_id)}"
+            )
             return bool(observer_id == event.source or observer_id == target_id)
         # public
-        print(f"[DIAG_OBSERVE] vis=public obs={observer_id} src={event.source} tgt={target_id} dist={distance} radius={event.radius} -> {bool(distance <= event.radius)}")
+        debug_print(
+            f"[DIAG_OBSERVE] vis=public obs={observer_id} src={event.source} tgt={target_id} dist={distance} radius={event.radius} -> {bool(distance <= event.radius)}"
+        )
         return bool(distance <= event.radius)
 
 
@@ -890,7 +897,6 @@ class NPCState:
             ):
                 raise ValueError(f"NPC {self.npc_id} has intent {self.intent.name} without target")
 
-
     def set_life_project_state(self, value: str) -> None:
         """Владелец поля: FSM-переход life_project_state (значения —
         ровно то, что пишет LifeProjectResolver.resolve: :42/53/59/63/70/78/82).
@@ -908,7 +914,6 @@ class NPCState:
     def set_life_project(self, value: str) -> None:
         """Владелец поля: тег life_project (не FSM; значение из _CRISIS_TRANSITIONS.get — домен из кода не извлекается)."""
         self.life_project = value
-
 
     # ── Stage 1 Task 1.4: Causal Ledger API ────────────────────────────────
     def query_ledger(

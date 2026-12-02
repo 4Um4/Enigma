@@ -3,17 +3,26 @@ path: scripts/lint_domain_purity.py
 Назначение: AST-анализатор для запрета импорта services/models/api в доменном слое (§1.2).
 Зависимости: ast, os
 """
+
 import ast
 import os
 from pathlib import Path
 
 ROOT = Path("backend/app/domain")
 
-FORBIDDEN_PREFIXES = ("app.services", "app.models", "app.api", "backend.app.services", "backend.app.models", "backend.app.api")
+FORBIDDEN_PREFIXES = (
+    "app.services",
+    "app.models",
+    "app.api",
+    "backend.app.services",
+    "backend.app.models",
+    "backend.app.api",
+)
+
 
 def find_violations(filepath: str) -> list:
     violations = []
-    
+
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             source = f.read()
@@ -32,6 +41,7 @@ def find_violations(filepath: str) -> list:
 
     return violations
 
+
 def run_lint() -> list:
     all_violations = []
     for root, _, files in os.walk(ROOT):
@@ -41,6 +51,7 @@ def run_lint() -> list:
                 for line, msg in find_violations(filepath):
                     all_violations.append(f"[§1.2 VIOLATION] {filepath}:{line} -> {msg}")
     return all_violations
+
 
 if __name__ == "__main__":
     viol = run_lint()

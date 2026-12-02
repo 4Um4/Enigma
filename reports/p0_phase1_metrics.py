@@ -73,8 +73,12 @@ _PAIRS = [
     ("P5 ORCI-vs-ORCI", "sr1_p5_orci_a.txt", "sr1_p5_orci_b.txt"),
 ]
 _ORC_FILES = [
-    "sr1_p1_orcfull_b.txt", "sr1_p2_orcfull_a.txt", "sr1_p3_orcb_b.txt",
-    "sr1_p4_orcb_a.txt", "sr1_p5_orci_a.txt", "sr1_p5_orci_b.txt",
+    "sr1_p1_orcfull_b.txt",
+    "sr1_p2_orcfull_a.txt",
+    "sr1_p3_orcb_b.txt",
+    "sr1_p4_orcb_a.txt",
+    "sr1_p5_orci_a.txt",
+    "sr1_p5_orci_b.txt",
 ]
 
 # Фаза 0.3 (В-4): modules-токен — строгий паттерн; merged stdout/stderr
@@ -181,9 +185,13 @@ def _parse(path: Path, prompt_map: Dict[str, str]) -> Dict[str, object]:
         # хвостовой [SLICE] без [DET-TRACE] — transport
         unpaired_slices += 1
     return {
-        "entries": entries, "slices": slice_modules, "sys": sys_md5s,
-        "pairs": slice_sys_pairs, "unpaired_slices": unpaired_slices,
-        "resp": resp_by_text, "prov_topic": prov_topic,
+        "entries": entries,
+        "slices": slice_modules,
+        "sys": sys_md5s,
+        "pairs": slice_sys_pairs,
+        "unpaired_slices": unpaired_slices,
+        "resp": resp_by_text,
+        "prov_topic": prov_topic,
     }
 
 
@@ -202,18 +210,11 @@ def _metrics(parsed: Dict[str, object]) -> Dict[str, object]:
         return []
 
     prov_rec = sum(
-        1 for cls, t, acts in entries
-        if _gold(cls, t) == "PROV" and any(a == "ASK_PROVENANCE" for a, _ in acts)
+        1 for cls, t, acts in entries if _gold(cls, t) == "PROV" and any(a == "ASK_PROVENANCE" for a, _ in acts)
     )
     p2 = any(a == "ASK_PROVENANCE" for a, _ in _acts(_PROV2_TEXT))
-    id_rec = sum(
-        1 for cls, t, acts in entries
-        if _gold(cls, t) == "ID" and any(a == "ASK_IDENTITY" for a, _ in acts)
-    )
-    fp3 = sum(
-        1 for cls, t, acts in entries
-        if cls in _THIRD and any(a == "ASK_PROVENANCE" for a, _ in acts)
-    )
+    id_rec = sum(1 for cls, t, acts in entries if _gold(cls, t) == "ID" and any(a == "ASK_IDENTITY" for a, _ in acts))
+    fp3 = sum(1 for cls, t, acts in entries if cls in _THIRD and any(a == "ASK_PROVENANCE" for a, _ in acts))
     si = sum(1 for _, _, acts in entries for a, _ in acts if a == "SELF_INTRODUCTION")
     ask_id = sum(1 for _, _, acts in entries for a, _ in acts if a == "ASK_IDENTITY")
     topic_nz = sum(1 for _, _, acts in entries for a, p in acts if a == "QUESTION" and p.strip())
@@ -234,13 +235,23 @@ def _metrics(parsed: Dict[str, object]) -> Dict[str, object]:
             and all(md5 in (_MD5_A, _MD5_B, _MD5_I) for _, md5 in pairs)
         )
     return {
-        "n": len(entries), "prov_rec": prov_rec, "p2": p2, "id_rec": id_rec,
-        "fp3": fp3, "si": si, "ask_id": ask_id, "topic_nz": topic_nz,
-        "pt": len(pt_true), "pt_list": pt_true,
-        "slice": dict(slice_counts), "sys_uniq": len(sys_counts),
-        "pairs": len(pairs), "unpaired_slices": unpaired_slices,
+        "n": len(entries),
+        "prov_rec": prov_rec,
+        "p2": p2,
+        "id_rec": id_rec,
+        "fp3": fp3,
+        "si": si,
+        "ask_id": ask_id,
+        "topic_nz": topic_nz,
+        "pt": len(pt_true),
+        "pt_list": pt_true,
+        "slice": dict(slice_counts),
+        "sys_uniq": len(sys_counts),
+        "pairs": len(pairs),
+        "unpaired_slices": unpaired_slices,
         "sys_all_B": bool(sys_md5s) and set(sys_counts) == {_MD5_B},
-        "byte_ok": byte_ok, "resp": parsed["resp"],
+        "byte_ok": byte_ok,
+        "resp": parsed["resp"],
         # v1-поле, потерянное в v2-рерайте (урок: при рерайте прибора — дифф
         # его API против потребителей): A/A и кросс-сравнения актов
         "acts_by_text": {t: [a for a, _ in acts] for _, t, acts in entries},
@@ -269,8 +280,10 @@ def main() -> None:
         results[fname] = (arm, m)
         sl = m["slice"]
         slice_str = (
-            f"slice(NONE:{sl.get('NONE', 0)}/P:{sl.get('dialogue_provenance', 0)}"
-            f"/I:{sl.get('dialogue_identity', 0)})") if sl else "slice(-)"
+            (f"slice(NONE:{sl.get('NONE', 0)}/P:{sl.get('dialogue_provenance', 0)}/I:{sl.get('dialogue_identity', 0)})")
+            if sl
+            else "slice(-)"
+        )
         byte_str = "" if m["byte_ok"] is None else f" byte_ok={'OK' if m['byte_ok'] else 'VIOLATION'}"
         sysb = " sysALLB" if m["sys_all_B"] else ""
         print(
@@ -308,12 +321,20 @@ def main() -> None:
                 f"AskID={_sel(arm, 'ask_id')} byte_ok={_sel(arm, 'byte_ok')}"
             )
     print(
-        "ИТОГО SR-1-P1: provTOPIC ORC-FULL=" + _sel("ORC-FULL", "pt")
-        + " | CTRL-B=" + _sel("CTRL-B", "pt")
-        + " | CTRL-BI=" + _sel("CTRL-BI", "pt")
-        + " | prov " + _sel("ORC-FULL", "prov_rec") + "/" + _sel("CTRL-B", "prov_rec")
-        + "/" + _sel("CTRL-BI", "prov_rec")
-        + " | byte_ok=" + _sel("ORC-FULL", "byte_ok")
+        "ИТОГО SR-1-P1: provTOPIC ORC-FULL="
+        + _sel("ORC-FULL", "pt")
+        + " | CTRL-B="
+        + _sel("CTRL-B", "pt")
+        + " | CTRL-BI="
+        + _sel("CTRL-BI", "pt")
+        + " | prov "
+        + _sel("ORC-FULL", "prov_rec")
+        + "/"
+        + _sel("CTRL-B", "prov_rec")
+        + "/"
+        + _sel("CTRL-BI", "prov_rec")
+        + " | byte_ok="
+        + _sel("ORC-FULL", "byte_ok")
         + " | калибровка: python reports/p0_phase1_metrics.py --old"
     )
 

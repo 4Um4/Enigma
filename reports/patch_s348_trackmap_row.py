@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """scripts/patch_s348_trackmap_row.py — S348: забытая статусная строка.
 
 Self-audit (запрос Мастера по живому документу): чеклисты §17.4 закрыты,
@@ -7,6 +7,7 @@ Self-audit (запрос Мастера по живому документу): �
 зафиксированы эскалации: CCH-строка §0.1 просрочена (зона А), шапка
 «Базлайн: IPT 49/49» (общий контур, Мастер). Одноразовый; в reports/.
 """
+
 from __future__ import annotations
 
 import sys
@@ -39,15 +40,15 @@ def main() -> int:
     if crlf:
         text = text.replace("\r\n", "\n")
 
-    req(text.count(OLD) == 1,
-        f"якорь COV-строки §0.1 найден {text.count(OLD)} раз (ожидался 1) — "
-        "строка дрейфнула, пришли дословно")
+    req(
+        text.count(OLD) == 1,
+        f"якорь COV-строки §0.1 найден {text.count(OLD)} раз (ожидался 1) — строка дрейфнула, пришли дословно",
+    )
     text = text.replace(OLD, NEW, 1)
 
     # стражи: полные строки
     req(text.count(NEW) == 1, "пост: новая строка != 1")
-    req(text.count("| **COV — Карта полноты (v4.5)** |") == 1,
-        "пост: заголовок строки COV затронут")
+    req(text.count("| **COV — Карта полноты (v4.5)** |") == 1, "пост: заголовок строки COV затронут")
     req(text.count("COV-2 ✅ (S348") == 1, "пост: статус COV-2 != 1")
     out = text.replace("\n", "\r\n") if crlf else text
     P_ROAD.write_bytes(bom + out.encode("utf-8"))

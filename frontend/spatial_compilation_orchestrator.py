@@ -1,4 +1,4 @@
-﻿"""
+"""
 frontend/spatial_compilation_orchestrator.py
 Назначение: Единственное место принятия решений о компиляции мира
 Зависимости: spatial_registry_builder.py

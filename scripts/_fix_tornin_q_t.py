@@ -1,4 +1,4 @@
-﻿"""USL-2 / ТЗ АРХИТЕКТОРУ: правки нового draft tavern_keeper_tornin Q-T3 + Q-T4.
+"""USL-2 / ТЗ АРХИТЕКТОРУ: правки нового draft tavern_keeper_tornin Q-T3 + Q-T4.
 
 Q-T3 (a): entry [12] EFFECT «Торнин избивает себя» — физическое самоповреждение.
   Автор fragment 22: «Тогда он бил не Люсю — он избивал себя» — ПСИХОЛОГИЧЕСКАЯ МЕТАФОРА.
@@ -10,6 +10,7 @@ Q-T4 (a): entry [1] RELATIONSHIP «Торнин — человек, знаком
   Автор fragment 1: «Хозяин таверны» — нет «знакомый персонажа».
   Master: «удалить из активного draft».
 """
+
 from __future__ import annotations
 
 import json

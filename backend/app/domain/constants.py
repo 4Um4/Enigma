@@ -66,3 +66,21 @@ def action_perception_radius(action_type: str) -> float:
     return ACTION_PERCEPTION_RADIUS.get(
         action_type, ACTION_PERCEPTION_RADIUS.get(action_type.lower(), _DEFAULT_ACTION_RADIUS)
     )
+
+
+# BN-SILENCE FIX (тик 25/26 «Торнин молчит»): event_type-классы DM-классификатора,
+# при адресации которых NPC получает direct-reply. SSOT для tick_orchestrator
+# (response_targets) и npc_tick_pipeline (_ensure_direct_player_reply).
+DIRECT_REPLY_NEUTRAL_EVENT_TYPES = frozenset({"player_interacts", "player_spoke", "dialogue"})
+DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES = frozenset({"player_insults", "player_threatens", "player_threatens_indirect"})
+
+
+def direct_reply_event_types() -> frozenset[str]:
+    """Активный набор классов direct-reply. Флаг insult_direct_reply (core/config.py,
+    default True) отключает aggressive-классы — поведенческий пресет «NPC молчит
+    в ответ на оскорбление» без правок кода."""
+    from app.core.config import settings
+
+    if getattr(settings, "insult_direct_reply", True):
+        return DIRECT_REPLY_NEUTRAL_EVENT_TYPES | DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES
+    return DIRECT_REPLY_NEUTRAL_EVENT_TYPES

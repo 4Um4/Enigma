@@ -1,4 +1,4 @@
-﻿"""
+"""
 path: backend/tests/sandbox/w3_shadow_baseline.py
 Назначение: GORAN beta G1 (ADR-O-373) — proof-of-innocence discovery-тени.
     A/B: W3_SHADOW_ENABLED=1 vs OFF, 200 idle-тиков, контур DriftLaboratory

@@ -90,8 +90,10 @@ def _shadow(store_id: str, live: Path, tmp_dir: Path) -> dict:
     """Живой файл только читается; вся механика — на копии."""
     entry: dict = {"store_id": store_id, "live_path": str(live), "exists": live.exists()}
     if not live.exists():
-        entry["classification"] = {"status": "skipped",
-                                   "reason": "файл не существует — стор не активен (skip без создания)"}
+        entry["classification"] = {
+            "status": "skipped",
+            "reason": "файл не существует — стор не активен (skip без создания)",
+        }
         return entry
     entry["size_bytes"] = live.stat().st_size
     copy = tmp_dir / live.name
@@ -111,8 +113,11 @@ def _shadow(store_id: str, live: Path, tmp_dir: Path) -> dict:
 
     shadow = mr.run_startup_migrations([_reg_for(store_id, copy)], dry_run=False, make_backup=False)[0]
     after = _inspect(copy)
-    preserved = (after["counts"] == before["counts"]) if shadow.baseline_stamped \
+    preserved = (
+        (after["counts"] == before["counts"])
+        if shadow.baseline_stamped
         else _counts_preserved(before["counts"], after["counts"])
+    )
     entry["shadow"] = {
         "status": shadow.status,
         "applied": [list(a) for a in shadow.applied],
@@ -193,9 +198,18 @@ def _write_md(report: dict) -> None:
                 f"v{s['version_before']}→v{s['version_after']}; "
                 f"integrity={s['integrity_after']}; данные сохранены={s['counts_preserved']}"
             )
-        for key in ("status", "applied", "baseline_stamped", "backup_path",
-                    "detected_version", "head_version", "version_before", "version_after",
-                    "integrity_after", "reason"):
+        for key in (
+            "status",
+            "applied",
+            "baseline_stamped",
+            "backup_path",
+            "detected_version",
+            "head_version",
+            "version_before",
+            "version_after",
+            "integrity_after",
+            "reason",
+        ):
             if key in e and key not in ("classification", "shadow"):
                 lines.append(f"- {key}: {e[key]}")
         if "counts_before" in e:
@@ -237,16 +251,24 @@ def cmd_apply(tmp_dir: Path) -> int:
     for reg in mr.build_default_registry():
         live = Path(reg.path_resolver())
         if not live.exists():
-            entry = {"store_id": reg.store_id, "live_path": str(live), "exists": False,
-                     "status": "skipped", "reason": "файл не существует"}
+            entry = {
+                "store_id": reg.store_id,
+                "live_path": str(live),
+                "exists": False,
+                "status": "skipped",
+                "reason": "файл не существует",
+            }
             report["stores"].append(entry)
             _print_entry(entry)
             continue
         before = _inspect(live)
         outcome = mr.run_startup_migrations([_reg_for(reg.store_id, live)], dry_run=False, make_backup=True)[0]
         after = _inspect(live)
-        preserved = (after["counts"] == before["counts"]) if (outcome.baseline_stamped or outcome.status == "ok-noop") \
+        preserved = (
+            (after["counts"] == before["counts"])
+            if (outcome.baseline_stamped or outcome.status == "ok-noop")
             else _counts_preserved(before["counts"], after["counts"])
+        )
         entry = {
             "store_id": reg.store_id,
             "live_path": str(live),

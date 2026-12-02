@@ -36,19 +36,12 @@ def _port_owner_pid(port: int) -> str:
         import psutil
 
         for _c in psutil.net_connections(kind="tcp"):
-            if (
-                _c.laddr
-                and _c.laddr.port == port
-                and _c.status == psutil.CONN_LISTEN
-                and _c.pid
-            ):
+            if _c.laddr and _c.laddr.port == port and _c.status == psutil.CONN_LISTEN and _c.pid:
                 return str(_c.pid)
     except Exception:
         pass
     try:
-        _out = subprocess.run(
-            ["netstat", "-aon"], capture_output=True, text=True, timeout=5
-        ).stdout
+        _out = subprocess.run(["netstat", "-aon"], capture_output=True, text=True, timeout=5).stdout
         for _line in _out.splitlines():
             if f":{port}" in _line and "LISTENING" in _line.upper():
                 _parts = _line.split()
@@ -59,9 +52,7 @@ def _port_owner_pid(port: int) -> str:
     return "unknown"
 
 
-def _llama_env_fingerprint(
-    reuse: bool, spawn_pid: Optional[int] = None, spawn_cmd: Optional[list[str]] = None
-) -> None:
+def _llama_env_fingerprint(reuse: bool, spawn_pid: Optional[int] = None, spawn_cmd: Optional[list[str]] = None) -> None:
     """[DET-ENV] отпечаток inference-окружения (вердикт Мастера,
     DEBT-INFERENCE-NONDET): без него det-замеры не имеют проверяемой
     идентичности среды. REUSE маркируется честно — менеджер не знает, кем
@@ -92,7 +83,7 @@ def _llama_env_fingerprint(
 def start_llama_server() -> bool:
     """Запускает llama-server и ждёт его готовности (health check)."""
     global _llama_proc
-    
+
     # Этап 1: двухлинейный lock (health + bind-probe) — предотвращает дубль
     # (инцидент 2026-08-30: health-only → второй спавн на занятый порт → VRAM 96%)
     _lock_verdict, _lock_reason = acquire_llama_server_lock(
@@ -124,21 +115,19 @@ def start_llama_server() -> bool:
     # FileNotFoundError — нарушение контракта "-> bool", ронявшее collection
     # 8 тестовых файлов сразу.
     if not Path(settings.llama_cpp_server_executable).is_file():
-        print(
-            "[LLM_MANAGER] llama-server не найден: "
-            f"{settings.llama_cpp_server_executable} — продолжаем без LLM."
-        )
+        print(f"[LLM_MANAGER] llama-server не найден: {settings.llama_cpp_server_executable} — продолжаем без LLM.")
         return False
-    
+
     # ТЗ-v5 P2: команды собираются единым SSOT (Устав §19.3) —
     # server_lifecycle._build_llama_cmd. Любая правка флагов — только там.
     from app.services.llm.server_lifecycle import _build_llama_cmd
+
     server_cmd = _build_llama_cmd()
-    
+
     _stderr_path = _BACKEND_DIR / "logs" / "llama_server_stderr.log"
     _stderr_path.parent.mkdir(parents=True, exist_ok=True)
     _stderr_file = open(_stderr_path, "a", encoding="utf-8")
-    
+
     try:
         _proc = subprocess.Popen(
             server_cmd,
@@ -148,7 +137,7 @@ def start_llama_server() -> bool:
         )
     finally:
         _stderr_file.close()
-        
+
     # Ждём готовности (неблокирующе)
     _server_ready = False
     for _attempt in range(int(settings.model_load_timeout_sec / 2)):
@@ -159,7 +148,7 @@ def start_llama_server() -> bool:
             break
         except Exception:
             time.sleep(2)
-            
+
     if _server_ready:
         print("[LLM_MANAGER] llama-server запущен успешно.")
         _llama_env_fingerprint(reuse=False, spawn_pid=_proc.pid, spawn_cmd=server_cmd)
@@ -176,17 +165,21 @@ def start_llama_server() -> bool:
                 _proc.kill()
         return False
 
+
 def _has_active_clients(port: int) -> bool:
     """Этап 2: проверка живых HTTP-клиентов (ESTABLISHED connections to port).
     True → сервер в использовании → не останавливать (ownership-контракт §19)."""
     try:
         import psutil
+
         _my_pid = os.getpid()
         for _c in psutil.net_connections(kind="tcp"):
-            if (_c.status == psutil.CONN_ESTABLISHED
-                    and _c.raddr
-                    and _c.raddr.port == port
-                    and (_c.pid is None or _c.pid != _my_pid)):
+            if (
+                _c.status == psutil.CONN_ESTABLISHED
+                and _c.raddr
+                and _c.raddr.port == port
+                and (_c.pid is None or _c.pid != _my_pid)
+            ):
                 return True
     except Exception:
         pass

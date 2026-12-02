@@ -4,6 +4,7 @@ path: /project/reports/s330_dossier_update.py
     Точечные правки: строка статуса в шапку, §6.1 (obstacle снят), +§10.
 Запуск: python reports/s330_dossier_update.py
 """
+
 from pathlib import Path
 
 F = Path(__file__).resolve().parents[1] / "backend" / "reports" / "s330_probe_dossier.md"
@@ -11,16 +12,20 @@ text = F.read_text(encoding="utf-8")
 
 S1 = "## 1. Метод"
 assert text.count(S1) == 1, "якорь шапки"
-STATUS = ("\n> **Статус (вердикт Мастера):** ROOT CAUSE CONFIRMED / FIX OWNER HOLD — "
-          "фикс не исполнялся; владелец не назначен; калибровка 2.0→2.108 без "
-          "доказательства порога запрещена.\n")
+STATUS = (
+    "\n> **Статус (вердикт Мастера):** ROOT CAUSE CONFIRMED / FIX OWNER HOLD — "
+    "фикс не исполнялся; владелец не назначен; калибровка 2.0→2.108 без "
+    "доказательства порога запрещена.\n"
+)
 assert "ROOT CAUSE CONFIRMED" not in text
 text = text.replace(S1, STATUS + "\n" + S1, 1)
 
 O1 = "- obstacle_id блокирующего препятствия не снят (solver-local; хоп (10.5,6.5)→(6.0,8.0))"
 assert text.count(O1) == 1, "якорь §6.1"
-O1N = ("- obstacle_id снят probe-3: obj_11 rect(7.35,6.65,w=1.30,h=0.70), "
-       "clearance=-0.350; JUMP-кандидат entry(9.00,7.00)→exit(7.00,7.67)")
+O1N = (
+    "- obstacle_id снят probe-3: obj_11 rect(7.35,6.65,w=1.30,h=0.70), "
+    "clearance=-0.350; JUMP-кандидат entry(9.00,7.00)→exit(7.00,7.67)"
+)
 text = text.replace(O1, O1N, 1)
 
 SEC10 = """

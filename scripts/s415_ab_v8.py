@@ -1,4 +1,4 @@
-﻿"""S415 A/B v8 — USL-2 ACTION → WORLD STATE.
+"""S415 A/B v8 — USL-2 ACTION → WORLD STATE.
 
 Chain: BIOGRAPHY → MEMORY → DECISION → ACTION → WORLD STATE.
 
@@ -15,6 +15,7 @@ USL-2 criteria:
   A: intent=flee + movement_intents>0 + Δdist>0
   B: intent=idle/observe + movement_intents=0 + Δdist≈0
 """
+
 from __future__ import annotations
 
 import json
@@ -49,6 +50,7 @@ def euclidean(a: dict, b: dict) -> float:
 
 # ═══ Capture ════════════════════════════════════════════════════════════════
 
+
 class Capture:
     def __init__(self):
         self.decisions = []
@@ -74,27 +76,31 @@ def install_hooks():
     def hooked_run(state, drf_ctx=None, rng_factory=None):
         mutation = orig_run(state, drf_ctx, rng_factory)
         try:
-            for delta in (mutation.npc_deltas or []):
+            for delta in mutation.npc_deltas or []:
                 npc_id = getattr(delta, "npc_id", "?")
                 intent = getattr(delta, "intent", None)
                 intent_val = intent.value if hasattr(intent, "value") else str(intent or "none")
                 target = getattr(delta, "target", None)
-                CAPTURE.decisions.append({
-                    "tick": state.tick_id,
-                    "npc_id": npc_id,
-                    "intent": intent_val,
-                    "target": target,
-                })
-            for mi in (mutation.movement_intents or []):
+                CAPTURE.decisions.append(
+                    {
+                        "tick": state.tick_id,
+                        "npc_id": npc_id,
+                        "intent": intent_val,
+                        "target": target,
+                    }
+                )
+            for mi in mutation.movement_intents or []:
                 actor = getattr(mi, "actor_id", "?")
                 reason = getattr(mi, "reason", "?")
                 gtype = type(mi).__name__
-                CAPTURE.movement_intents.append({
-                    "tick": state.tick_id,
-                    "npc_id": actor,
-                    "goal_type": gtype,
-                    "reason": reason,
-                })
+                CAPTURE.movement_intents.append(
+                    {
+                        "tick": state.tick_id,
+                        "npc_id": actor,
+                        "goal_type": gtype,
+                        "reason": reason,
+                    }
+                )
         except Exception as e:
             print(f"[HOOK WARN] run capture: {e}")
         return mutation
@@ -106,15 +112,17 @@ def install_hooks():
     def hooked_process(self, intents, *args, **kwargs):
         changes = orig_process(self, intents, *args, **kwargs)
         try:
-            for sc in (changes or []):
+            for sc in changes or []:
                 target = getattr(sc, "target", None) or getattr(sc, "npc_id", "?")
                 field = getattr(sc, "field", "?")
                 new_val = getattr(sc, "new_value", None)
-                CAPTURE.scene_changes.append({
-                    "target": target,
-                    "field": field,
-                    "new_value": str(new_val)[:120] if new_val else None,
-                })
+                CAPTURE.scene_changes.append(
+                    {
+                        "target": target,
+                        "field": field,
+                        "new_value": str(new_val)[:120] if new_val else None,
+                    }
+                )
         except Exception as e:
             print(f"[HOOK WARN] process_intents capture: {e}")
         return changes
@@ -124,6 +132,7 @@ def install_hooks():
 
 
 # ═══ Control monkeypatches ══════════════════════════════════════════════════
+
 
 @contextmanager
 def chronicle_seeder_disabled():
@@ -151,6 +160,7 @@ def chronicle_seeder_disabled():
 
 
 # ═══ Variant runner ═════════════════════════════════════════════════════════
+
 
 def run_variant(label: str, disable_bio: bool) -> dict:
     from tests.gameplay.harness import TavernGameplayHarness
@@ -282,6 +292,7 @@ def run_variant(label: str, disable_bio: bool) -> dict:
 
 # ═══ Main ═══════════════════════════════════════════════════════════════════
 
+
 def main() -> int:
     print(f"\n[S415] A/B v8 — USL-2 ACTION → WORLD STATE — {ts()}")
     print(f"[S415] NPC: {NPC_ID}")
@@ -304,19 +315,33 @@ def main() -> int:
     print(f"\n{'Metric':<40} {'A (bio)':<25} {'B (control)':<25}")
     print("─" * 90)
 
-    print(f"{'narrative_cache_count':<40} {result_A['cognitive']['narrative_cache_count']:<25} {result_B['cognitive']['narrative_cache_count']:<25}")
-    print(f"{'relationship_cache_targets':<40} {str(result_A['cognitive']['relationship_cache_targets']):<25} {str(result_B['cognitive']['relationship_cache_targets']):<25}")
-    print(f"{'affective_imprints_count':<40} {result_A['cognitive']['affective_imprints_count']:<25} {result_B['cognitive']['affective_imprints_count']:<25}")
+    print(
+        f"{'narrative_cache_count':<40} {result_A['cognitive']['narrative_cache_count']:<25} {result_B['cognitive']['narrative_cache_count']:<25}"
+    )
+    print(
+        f"{'relationship_cache_targets':<40} {str(result_A['cognitive']['relationship_cache_targets']):<25} {str(result_B['cognitive']['relationship_cache_targets']):<25}"
+    )
+    print(
+        f"{'affective_imprints_count':<40} {result_A['cognitive']['affective_imprints_count']:<25} {result_B['cognitive']['affective_imprints_count']:<25}"
+    )
 
     A_intents = [d["intent"] for d in result_A["decisions"]]
     B_intents = [d["intent"] for d in result_B["decisions"]]
     print(f"{'decisions count':<40} {len(result_A['decisions']):<25} {len(result_B['decisions']):<25}")
     print(f"{'intents':<40} {str(A_intents):<25} {str(B_intents):<25}")
-    print(f"{'movement_intents count':<40} {len(result_A['movement_intents']):<25} {len(result_B['movement_intents']):<25}")
+    print(
+        f"{'movement_intents count':<40} {len(result_A['movement_intents']):<25} {len(result_B['movement_intents']):<25}"
+    )
     print(f"{'scene_changes count':<40} {len(result_A['scene_changes']):<25} {len(result_B['scene_changes']):<25}")
-    print(f"{'dist(lusya,player) before':<40} {result_A['positions']['dist_before']:<25.2f} {result_B['positions']['dist_before']:<25.2f}")
-    print(f"{'dist(lusya,player) after':<40} {result_A['positions']['dist_after']:<25.2f} {result_B['positions']['dist_after']:<25.2f}")
-    print(f"{'Δdistance':<40} {result_A['positions']['delta_dist']:<25.2f} {result_B['positions']['delta_dist']:<25.2f}")
+    print(
+        f"{'dist(lusya,player) before':<40} {result_A['positions']['dist_before']:<25.2f} {result_B['positions']['dist_before']:<25.2f}"
+    )
+    print(
+        f"{'dist(lusya,player) after':<40} {result_A['positions']['dist_after']:<25.2f} {result_B['positions']['dist_after']:<25.2f}"
+    )
+    print(
+        f"{'Δdistance':<40} {result_A['positions']['delta_dist']:<25.2f} {result_B['positions']['delta_dist']:<25.2f}"
+    )
 
     # ── USL-2 verdict ──
     print(f"\n{'═' * 60}")

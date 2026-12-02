@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_b5_e2_decision_hub_v3.py
+# backend/tests/sandbox/r2_b5_e2_decision_hub_v3.py
 """
 R2-B5-E2 v3 — invoke production tick, observe maid_lusya's chosen intent.
 

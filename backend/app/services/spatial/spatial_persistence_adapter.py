@@ -46,4 +46,4 @@ class SpatialPersistenceAdapter:
                         # Защита от нулевых координат при загрузке
                         logger.warning(f"[SPATIAL_SSOT] Player/NPC {npc_id} has zero coords before save")
 
-        logger.info(f"[SPATIAL_SSOT] Scene prepared for save at location={current_location}")
+        logger.debug(f"[SPATIAL_SSOT] Scene prepared for save at location={current_location}")

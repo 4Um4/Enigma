@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """scripts/patch_d61_api_restart_timeout.py — COV-2/D61: per-call таймаут
 рестарта в HttpClient (v3).
 
@@ -18,6 +18,7 @@ _LLM_RESTART_TIMEOUT_SEC=180 (Закон 6.2: импорт backend-настро�
 frontend запрещён — константа фронта с запасом).
 Одноразовый; после применения перенести в reports/ (перезаписью).
 """
+
 from __future__ import annotations
 
 import sys
@@ -37,78 +38,78 @@ def req(cond, msg):
 
 
 POST_OLD = (
-    '    def post(self, path: str, payload: dict | None = None) -> dict:\n'
+    "    def post(self, path: str, payload: dict | None = None) -> dict:\n"
     '        """POST запрос → распарсенный JSON."""\n'
-    '        url = self.base_url + path\n'
+    "        url = self.base_url + path\n"
     '        data = json.dumps(payload).encode("utf-8") if payload else b"{}"\n'
     '        headers = {"Content-Type": "application/json"}\n'
     '        req = urllib.request.Request(url, data=data, headers=headers, method="POST")\n'
-    '        return self._execute(req)'
+    "        return self._execute(req)"
 )
 POST_NEW = (
-    '    def post(\n'
-    '        self, path: str, payload: dict | None = None, timeout_sec: int | None = None\n'
-    '    ) -> dict:\n'
+    "    def post(\n"
+    "        self, path: str, payload: dict | None = None, timeout_sec: int | None = None\n"
+    "    ) -> dict:\n"
     '        """POST запрос → распарсенный JSON (timeout_sec: per-call override)."""\n'
-    '        url = self.base_url + path\n'
+    "        url = self.base_url + path\n"
     '        data = json.dumps(payload).encode("utf-8") if payload else b"{}"\n'
     '        headers = {"Content-Type": "application/json"}\n'
     '        req = urllib.request.Request(url, data=data, headers=headers, method="POST")\n'
-    '        return self._execute(req, timeout_sec=timeout_sec)'
+    "        return self._execute(req, timeout_sec=timeout_sec)"
 )
 EXEC_OLD = (
-    '    def _execute(self, req: urllib.request.Request) -> dict:\n'
+    "    def _execute(self, req: urllib.request.Request) -> dict:\n"
     '        """Выполняет запрос, возвращает dict. При ошибке — BackendError."""\n'
-    '        try:\n'
-    '            with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:'
+    "        try:\n"
+    "            with urllib.request.urlopen(req, timeout=self.timeout_sec) as resp:"
 )
 EXEC_NEW = (
-    '    def _execute(\n'
-    '        self, req: urllib.request.Request, timeout_sec: int | None = None\n'
-    '    ) -> dict:\n'
+    "    def _execute(\n"
+    "        self, req: urllib.request.Request, timeout_sec: int | None = None\n"
+    "    ) -> dict:\n"
     '        """Выполняет запрос, возвращает dict. При ошибке — BackendError."""\n'
-    '        try:\n'
-    '            _timeout = timeout_sec if timeout_sec is not None else self.timeout_sec\n'
-    '            with urllib.request.urlopen(req, timeout=_timeout) as resp:'
+    "        try:\n"
+    "            _timeout = timeout_sec if timeout_sec is not None else self.timeout_sec\n"
+    "            with urllib.request.urlopen(req, timeout=_timeout) as resp:"
 )
 CONST_OLD = (
-    '        except urllib.error.URLError as e:\n'
-    '            raise BackendError(\n'
+    "        except urllib.error.URLError as e:\n"
+    "            raise BackendError(\n"
     '                f"Backend недоступен ({self.base_url}): {e.reason}"\n'
-    '            ) from e'
+    "            ) from e"
 )
 CONST_NEW = (
-    '        except urllib.error.URLError as e:\n'
-    '            raise BackendError(\n'
+    "        except urllib.error.URLError as e:\n"
+    "            raise BackendError(\n"
     '                f"Backend недоступен ({self.base_url}): {e.reason}"\n'
-    '            ) from e\n'
-    '\n'
-    '\n'
-    '# COV-2/D61: таймаут HTTP-транспорта для рестарта llama-server.\n'
-    '# Авторитет длительности — backend model_load_timeout_sec (загрузка\n'
-    '# модели до ~90с); импорт backend-настроек во frontend запрещён\n'
-    '# (Закон 6.2), поэтому константа фронта с запасом. Дефолт транспорта\n'
-    '# 30с даёт ложный FAILED при штатно долгом рестарте (находка живого\n'
-    '# прогона D61, доктрина №4 — только честные причины провала).\n'
-    '_LLM_RESTART_TIMEOUT_SEC = 180'
+    "            ) from e\n"
+    "\n"
+    "\n"
+    "# COV-2/D61: таймаут HTTP-транспорта для рестарта llama-server.\n"
+    "# Авторитет длительности — backend model_load_timeout_sec (загрузка\n"
+    "# модели до ~90с); импорт backend-настроек во frontend запрещён\n"
+    "# (Закон 6.2), поэтому константа фронта с запасом. Дефолт транспорта\n"
+    "# 30с даёт ложный FAILED при штатно долгом рестарте (находка живого\n"
+    "# прогона D61, доктрина №4 — только честные причины провала).\n"
+    "_LLM_RESTART_TIMEOUT_SEC = 180"
 )
 RESTART_OLD = (
-    '    def restart_llm(self) -> dict:\n'
+    "    def restart_llm(self) -> dict:\n"
     '        """COV-2/D61: перезапуск llama-server (прод-роут lifecycle)."""\n'
     '        return self._t.post("/api/llm/restart", {})'
 )
 RESTART_NEW = (
-    '    def restart_llm(self) -> dict:\n'
+    "    def restart_llm(self) -> dict:\n"
     '        """COV-2/D61: перезапуск llama-server (прод-роут lifecycle).\n'
-    '\n'
-    '        Таймаут транспорта — _LLM_RESTART_TIMEOUT_SEC: прод-роут живёт\n'
-    '        до model_load_timeout_sec бэкенда; дефолт транспорта 30с давал\n'
-    '        ложный FAILED при штатно долгом рестарте (доктрина №4 — только\n'
-    '        честные причины провала).\n'
+    "\n"
+    "        Таймаут транспорта — _LLM_RESTART_TIMEOUT_SEC: прод-роут живёт\n"
+    "        до model_load_timeout_sec бэкенда; дефолт транспорта 30с давал\n"
+    "        ложный FAILED при штатно долгом рестарте (доктрина №4 — только\n"
+    "        честные причины провала).\n"
     '        """\n'
-    '        return self._t.post(\n'
+    "        return self._t.post(\n"
     '            "/api/llm/restart", {}, timeout_sec=_LLM_RESTART_TIMEOUT_SEC\n'
-    '        )'
+    "        )"
 )
 
 
@@ -122,26 +123,26 @@ def main() -> int:
     if crlf:
         text = text.replace("\r\n", "\n")
 
-    for tag, old in (("post", POST_OLD), ("_execute", EXEC_OLD),
-                     ("константа", CONST_OLD), ("restart_llm", RESTART_OLD)):
-        req(text.count(old) == 1,
-            f"{tag}: якорь найден {text.count(old)} раз (ожидался 1) — "
-            "пришли регион дословно.")
-    for old, new in ((POST_OLD, POST_NEW), (EXEC_OLD, EXEC_NEW),
-                     (CONST_OLD, CONST_NEW), (RESTART_OLD, RESTART_NEW)):
+    for tag, old in (
+        ("post", POST_OLD),
+        ("_execute", EXEC_OLD),
+        ("константа", CONST_OLD),
+        ("restart_llm", RESTART_OLD),
+    ):
+        req(text.count(old) == 1, f"{tag}: якорь найден {text.count(old)} раз (ожидался 1) — пришли регион дословно.")
+    for old, new in ((POST_OLD, POST_NEW), (EXEC_OLD, EXEC_NEW), (CONST_OLD, CONST_NEW), (RESTART_OLD, RESTART_NEW)):
         text = text.replace(old, new, 1)
     print("[ok] хунки post/_execute/константа/restart_llm применены")
 
     # ---------- стражи write-пути (v3: ТОЛЬКО код-паттерны) --------------
-    req(text.count("_LLM_RESTART_TIMEOUT_SEC = 180") == 1,
-        "пост: определение константы != 1")
-    req(text.count("timeout_sec=_LLM_RESTART_TIMEOUT_SEC") == 1,
-        "пост: код-использование != 1")
-    req(text.count("timeout_sec: int | None = None") == 2,
-        "пост: сигнатур с override != 2 (post + _execute)")
+    req(text.count("_LLM_RESTART_TIMEOUT_SEC = 180") == 1, "пост: определение константы != 1")
+    req(text.count("timeout_sec=_LLM_RESTART_TIMEOUT_SEC") == 1, "пост: код-использование != 1")
+    req(text.count("timeout_sec: int | None = None") == 2, "пост: сигнатур с override != 2 (post + _execute)")
     req(text.count('"/api/llm/restart"') == 1, "пост: рестарт-роут != 1")
-    req(text.count("def put(self, path: str, payload: dict | None = None) -> dict:") == 1,
-        "пост: put затронут (незаконное изменение)")
+    req(
+        text.count("def put(self, path: str, payload: dict | None = None) -> dict:") == 1,
+        "пост: put затронут (незаконное изменение)",
+    )
     try:
         compile(text, str(P_API), "exec")
     except SyntaxError as e:

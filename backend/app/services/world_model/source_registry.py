@@ -59,13 +59,9 @@ class SourceRegistry:
             if source_kind not in _SOURCE_KINDS:
                 raise ValueError(f"{path.name}: неизвестный source_kind '{source_kind}'")
             available = raw["available_processes"]
-            if not isinstance(available, list) or not all(
-                isinstance(p, str) and p for p in available
-            ):
+            if not isinstance(available, list) or not all(isinstance(p, str) and p for p in available):
                 raise ValueError(f"{path.name}: available_processes — список непустых строк")
-            provider_preds = tuple(
-                cls._parse_provider(entry, path.name) for entry in raw["requires_provider_state"]
-            )
+            provider_preds = tuple(cls._parse_provider(entry, path.name) for entry in raw["requires_provider_state"])
             sources[source_id] = ProcessSource(
                 source_id=source_id,
                 source_kind=source_kind,
@@ -94,9 +90,7 @@ class SourceRegistry:
 
     def for_process(self, process_id: str) -> Tuple[ProcessSource, ...]:
         """Источники, объявившие process_id в available_processes."""
-        return tuple(
-            s for s in self._sources.values() if process_id in s.available_processes
-        )
+        return tuple(s for s in self._sources.values() if process_id in s.available_processes)
 
     def __contains__(self, source_id: object) -> bool:
         return source_id in self._sources

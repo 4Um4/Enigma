@@ -1,4 +1,4 @@
-﻿"""P0 FIX v2: blacksmith_orm — найти и заменить ВСЕ dangling WHITE_SPOT refs.
+"""P0 FIX v2: blacksmith_orm — найти и заменить ВСЕ dangling WHITE_SPOT refs.
 
 Проблема: мои AUTHOR_AUTHORED entries создавали WHITE_SPOT object_id для
 NPC, которые известны в roster (maid_lusya, tavern_keeper_tornin).
@@ -6,6 +6,7 @@ NPC, которые известны в roster (maid_lusya, tavern_keeper_tornin
 
 Фикс: заменить все WHITE_SPOT refs на RESOLVED для известных NPC.
 """
+
 import json
 import shutil
 import sys
@@ -14,8 +15,7 @@ from pathlib import Path
 DRAFT_PATH = Path("../saves/Open_road/chronicle_drafts/blacksmith_orm.json")
 
 # Known NPC ids in roster
-KNOWN_NPCS = {"maid_lusya", "guard_borko", "blacksmith_orm", "merchant_goran",
-              "tavern_keeper_tornin", "thief_shadow"}
+KNOWN_NPCS = {"maid_lusya", "guard_borko", "blacksmith_orm", "merchant_goran", "tavern_keeper_tornin", "thief_shadow"}
 
 # Map name_hint → npc_id (для white_spot refs с name_hint)
 NAME_HINT_TO_NPC = {
@@ -62,8 +62,7 @@ def main():
         # Dangling — попробовать разрешить через name_hint
         npc_id = NAME_HINT_TO_NPC.get(name_hint)
         if npc_id and npc_id in KNOWN_NPCS:
-            print(f"  FIXED entry_id={e.get('entry_id', '?')[:12]}... "
-                  f"WHITE_SPOT '{ws_id}' → RESOLVED {npc_id}")
+            print(f"  FIXED entry_id={e.get('entry_id', '?')[:12]}... WHITE_SPOT '{ws_id}' → RESOLVED {npc_id}")
             e["object_id"] = {
                 "ref_kind": "RESOLVED",
                 "npc_id": npc_id,
@@ -72,8 +71,10 @@ def main():
             }
             fixed += 1
         else:
-            print(f"  ⚠ UNRESOLVED entry_id={e.get('entry_id', '?')[:12]}... "
-                  f"WHITE_SPOT '{ws_id}' name_hint='{name_hint}' — нет в roster")
+            print(
+                f"  ⚠ UNRESOLVED entry_id={e.get('entry_id', '?')[:12]}... "
+                f"WHITE_SPOT '{ws_id}' name_hint='{name_hint}' — нет в roster"
+            )
             # Оставить как есть — нужен manual resolve или WhiteSpot entity
 
     # Сохранить
@@ -85,16 +86,22 @@ def main():
 
     # Верификация
     import subprocess
+
     result = subprocess.run(
-        [sys.executable, "-c",
-         "import sys; sys.path.insert(0, '.'); "
-         "from app.api.routes_chronicle import _get_store; "
-         "from app.services.chronicle.chronicle_store import validate_document; "
-         "store = _get_store(); doc = store.load_draft('Open_road', 'blacksmith_orm'); "
-         "validate_document(doc, require_canonical_clean=False); "
-         "print('VALIDATE: OK')"],
-        capture_output=True, text=True, cwd=str(Path(__file__).parent.parent / "backend"),
-        timeout=10
+        [
+            sys.executable,
+            "-c",
+            "import sys; sys.path.insert(0, '.'); "
+            "from app.api.routes_chronicle import _get_store; "
+            "from app.services.chronicle.chronicle_store import validate_document; "
+            "store = _get_store(); doc = store.load_draft('Open_road', 'blacksmith_orm'); "
+            "validate_document(doc, require_canonical_clean=False); "
+            "print('VALIDATE: OK')",
+        ],
+        capture_output=True,
+        text=True,
+        cwd=str(Path(__file__).parent.parent / "backend"),
+        timeout=10,
     )
     print("\n[3] Верификация:")
     print(f"  stdout: {result.stdout.strip()}")

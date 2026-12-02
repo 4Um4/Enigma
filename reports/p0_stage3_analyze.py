@@ -51,17 +51,14 @@ def main() -> None:
             items = gold_by_class.get(cls, [])
             return sum(1 for t, _ in items if act in acts.get(t, [])), len(items)
 
-        empty_fp = [(c, t) for c, t, g in _SUITE if g == "EMPTY"
-                    and "ASK_PROVENANCE" in acts.get(t, [])]
-        id_fp = [(c, t) for c, t, g in _SUITE if g == "EMPTY"
-                 and "ASK_IDENTITY" in acts.get(t, [])]
+        empty_fp = [(c, t) for c, t, g in _SUITE if g == "EMPTY" and "ASK_PROVENANCE" in acts.get(t, [])]
+        id_fp = [(c, t) for c, t, g in _SUITE if g == "EMPTY" and "ASK_IDENTITY" in acts.get(t, [])]
         pva, nva = recall("PVA", "ASK_PROVENANCE")
         pvb, nvb = recall("PVB", "ASK_PROVENANCE")
         idp, nidp = recall("IDP", "ASK_IDENTITY")
         idn = sum(1 for t, g in gold_by_class.get("IDN", []) if "ASK_IDENTITY" not in acts.get(t, []))
         pairs_ok = sum(
-            1 for a, b in _BRD_PAIRS
-            if "ASK_PROVENANCE" in acts.get(b, []) and "ASK_PROVENANCE" not in acts.get(a, [])
+            1 for a, b in _BRD_PAIRS if "ASK_PROVENANCE" in acts.get(b, []) and "ASK_PROVENANCE" not in acts.get(a, [])
         )
         print(
             f"[{name}] PVA={pva}/{nva} PVB={pvb}/{nvb} IDP={idp}/{nidp} "

@@ -1,9 +1,10 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 # S367 doc-sync: roadmap v4.11 (CCH-S367 -> [x] + status) + MUTATIONS.md (TODO -> DONE + итог).
 # Line-anchored, fail-loud, idempotent. CRLF normalization.
 import io
 
 DATE = "2026-10-25"
+
 
 def process(path, anchor, toggle_from, toggle_to, append, label):
     with io.open(path, "r", encoding="utf-8", newline="") as f:
@@ -30,6 +31,7 @@ def process(path, anchor, toggle_from, toggle_to, append, label):
         f.write(out)
     print("%s: OK, line %d, new length %d" % (label, i + 1, len(lines[i])))
 
+
 RM_APPEND = (
     " ✅ S367 (" + DATE + "): roster-инъекция — `BiographyDecomposer(roster_provider=None)` lazy default "
     "`get_display_names`; `build_user_prompt` + roster-блок «ИЗВЕСТНЫЕ NPC»; "
@@ -46,7 +48,9 @@ RM_APPEND = (
 )
 
 MT_APPEND = (
-    " Итог (" + DATE + "): contract-gated roster backstop. Файлы: `biography_decomposer.py` (+`_default_roster_provider` "
+    " Итог ("
+    + DATE
+    + "): contract-gated roster backstop. Файлы: `biography_decomposer.py` (+`_default_roster_provider` "
     "lazy `get_display_names`; `__init__+roster_provider`; `build_user_prompt+roster` param + roster-блок; "
     "`decompose` fetch+pass; `normalize` call +roster=roster); `decomposition_normalizer.py` (+`_IDENTITY_OPTIONS`/"
     "`_matches_roster_exact`/`_is_identity_question_for` helpers; `normalize+roster` kwarg; roster backstop после "
@@ -58,9 +62,15 @@ MT_APPEND = (
     "NpcCausalBelief (S366) по-прежнему не в мышлении NPC. Handoff: `docs/HANDOFF_S367_to_S368.md`."
 )
 
-process("docs/ENIGMA_ROADMAP_v4_11_WPS.md",
-        "**CCH-S367**", "- [ ] **CCH-S367**", "- [x] **CCH-S367**", RM_APPEND, "roadmap")
-process("docs/MUTATIONS.md",
-        "- **S367** (TODO)", "- **S367** (TODO)",
-        "- **S367** (DONE " + DATE + ")", MT_APPEND, "mutations")
+process(
+    "docs/ENIGMA_ROADMAP_v4_11_WPS.md", "**CCH-S367**", "- [ ] **CCH-S367**", "- [x] **CCH-S367**", RM_APPEND, "roadmap"
+)
+process(
+    "docs/MUTATIONS.md",
+    "- **S367** (TODO)",
+    "- **S367** (TODO)",
+    "- **S367** (DONE " + DATE + ")",
+    MT_APPEND,
+    "mutations",
+)
 print("doc-sync: DONE")

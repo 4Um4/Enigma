@@ -4,19 +4,23 @@ CORRECTED version: replaces the ENTIRE tick loop body (not just the header),
 so indentation is preserved. ADR-O-407 (APPROVED-BY-MASTER) gates
 TickOrchestrator.execute() during player turn.
 """
+
 import sys
 from pathlib import Path
 
 ROOT = Path(".")
 results = []
 
+
 def ok(name, msg):
     results.append((name, "OK", msg))
     print(f"[OK]   {name}: {msg}")
 
+
 def warn(name, msg):
     results.append((name, "WARN", msg))
     print(f"[WARN] {name}: {msg}")
+
 
 def fail(name, msg):
     results.append((name, "FAIL", msg))

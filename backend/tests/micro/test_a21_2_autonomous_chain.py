@@ -3,6 +3,7 @@ A21.2 End-to-End Autonomous Rumor Chain.
 Фиксирует числовую траекторию уверенности и реальные выборы NPC.
 Не принуждает к spread_rumor — только предоставляет условия.
 """
+
 import pytest
 import sys
 from pathlib import Path
@@ -25,6 +26,7 @@ from app.models.npc_state import NPCState, EmotionTag, WillState
 @dataclass
 class MockDrives:
     values: dict
+
     def get(self, key, default=0.0):
         return self.values.get(key, default)
 
@@ -32,6 +34,7 @@ class MockDrives:
 class MockRelStore:
     def __init__(self, trust_map):
         self._trust = trust_map
+
     def get_pair(self, campaign_id, observer, source):
         rel = MagicMock()
         rel.trust = self._trust.get((observer, source), 50.0)
@@ -92,12 +95,15 @@ def test_autonomous_rumor_chain_trajectory():
     # Даём слуху初始 вес 0.9, чтобы измерить пропускную способность сети,
     # а не умереть на пороге REPORT_CONFIDENCE_THRESHOLD=0.25.
     claim_a_c = ClaimEvent(
-        event_id="e1", claim_id="claim_1", speaker_id="A", listener_id="C",
-        proposition=prop, speech_act=SpeechAct.ASSERT, tick=1
+        event_id="e1",
+        claim_id="claim_1",
+        speaker_id="A",
+        listener_id="C",
+        proposition=prop,
+        speech_act=SpeechAct.ASSERT,
+        tick=1,
     )
-    rec_c = engine.revise("C", claim_a_c, None, {
-        "source_type": "direct_observation", "original_source_id": "A"
-    })
+    rec_c = engine.revise("C", claim_a_c, None, {"source_type": "direct_observation", "original_source_id": "A"})
     stores["C"].upsert(rec_c)
     trajectory.append(("A->C", rec_c.confidence, None, None))
 
@@ -143,14 +149,20 @@ def test_autonomous_rumor_chain_trajectory():
     # === Этап 3: Если C выбрал spread_rumor, передаём D ===
     if intent_c == "spread_rumor" and target_c:
         claim_c_d = ClaimEvent(
-            event_id="e2", claim_id="claim_1", speaker_id="C", listener_id=target_c,
-            proposition=prop, speech_act=SpeechAct.ASSERT, tick=2
+            event_id="e2",
+            claim_id="claim_1",
+            speaker_id="C",
+            listener_id=target_c,
+            proposition=prop,
+            speech_act=SpeechAct.ASSERT,
+            tick=2,
         )
-        rec_d = engine.revise(target_c, claim_c_d, None, {
-            "source_type": "testimony",
-            "original_source_id": "A",
-            "speaker_confidence": rec_c.confidence
-        })
+        rec_d = engine.revise(
+            target_c,
+            claim_c_d,
+            None,
+            {"source_type": "testimony", "original_source_id": "A", "speaker_confidence": rec_c.confidence},
+        )
         stores[target_c].upsert(rec_d)
         trajectory.append((f"C->{target_c}", rec_d.confidence, None, None))
 
@@ -175,27 +187,33 @@ def test_autonomous_rumor_chain_trajectory():
         # === Этап 5: Если D выбрал spread_rumor, передаём E ===
         if intent_d == "spread_rumor" and target_d:
             claim_d_e = ClaimEvent(
-                event_id="e3", claim_id="claim_1", speaker_id=target_c, listener_id=target_d,
-                proposition=prop, speech_act=SpeechAct.ASSERT, tick=3
+                event_id="e3",
+                claim_id="claim_1",
+                speaker_id=target_c,
+                listener_id=target_d,
+                proposition=prop,
+                speech_act=SpeechAct.ASSERT,
+                tick=3,
             )
-            rec_e = engine.revise(target_d, claim_d_e, None, {
-                "source_type": "testimony",
-                "original_source_id": "A",
-                "speaker_confidence": rec_d.confidence
-            })
+            rec_e = engine.revise(
+                target_d,
+                claim_d_e,
+                None,
+                {"source_type": "testimony", "original_source_id": "A", "speaker_confidence": rec_d.confidence},
+            )
             stores[target_d].upsert(rec_e)
             trajectory.append((f"{target_c}->{target_d}", rec_e.confidence, None, None))
 
     # === ОТЧЁТ ===
-    print("\n" + "="*60)
+    print("\n" + "=" * 60)
     print("A21.2 ЧИСЛОВАЯ ТРАЕКТОРИЯ АВТОНОМНОЙ ЦЕПОЧКИ")
-    print("="*60)
+    print("=" * 60)
     for stage, conf, intent, target in trajectory:
         if intent:
             print(f"{stage:20s} | confidence={conf:.4f} | intent={intent:15s} | target={target}")
         else:
             print(f"{stage:20s} | confidence={conf:.4f}")
-    print("="*60)
+    print("=" * 60)
 
     # Проверяем, что хотя бы первый этап прошёл
     assert trajectory[0][1] > 0.0, "C должен получить ненулевую уверенность"

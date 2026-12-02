@@ -1,4 +1,4 @@
-﻿"""
+"""
 DEGOD ITER4: фабрика канонического scene_state (перенос из scene_state_manager.py).
 Назначение: сборка канонического scene_state новой сцены из editor-JSON/template (initialize-фабрика). DEGOD ITER4: байт-в-байт перенос тела initialize_scene (:687–925) + _select_time_variant (:927–953) из scene_state_manager.py.
 Зависимости: hashlib, random, app.core.calendar, app.services.scene_state.environment_modifiers, editor_locator, npc_display_name

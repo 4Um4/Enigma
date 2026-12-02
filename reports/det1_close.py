@@ -66,8 +66,10 @@ def main() -> None:
     print()
     print("[OK] Записано: DET-1 [x] + §10-строка.")
     print()
-    print('git add docs/ENIGMA_ROADMAP_v4_7.md reports/det1_close.py')
-    print('git commit -m "DET-1 закрытие (§17.8 чекбокс + §10-строка): детерминизм AdaptiveTickLoader доказан и закрыт — баг M-24 (LOD на wall-clock) пойман, фикс на npc_count, тест 4/4; ветка Б" -- docs/ENIGMA_ROADMAP_v4_7.md reports/det1_close.py')
+    print("git add docs/ENIGMA_ROADMAP_v4_7.md reports/det1_close.py")
+    print(
+        'git commit -m "DET-1 закрытие (§17.8 чекбокс + §10-строка): детерминизм AdaptiveTickLoader доказан и закрыт — баг M-24 (LOD на wall-clock) пойман, фикс на npc_count, тест 4/4; ветка Б" -- docs/ENIGMA_ROADMAP_v4_7.md reports/det1_close.py'
+    )
 
 
 if __name__ == "__main__":

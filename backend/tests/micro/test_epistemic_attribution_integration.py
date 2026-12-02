@@ -1,6 +1,7 @@
 """
 Интеграционные тесты EPISTEMIC-005-07: разделение прямых и атрибутированных убеждений.
 """
+
 import pytest
 from app.domain.epistemology import Proposition, Predicate, AttributedBelief, EpistemicRecord, EpistemicContext
 from app.services.npc.epistemic_store import EpistemicStore
@@ -24,20 +25,28 @@ class TestEpistemicAttributionIntegration:
     def _make_direct_record(self, subject, obj, conf):
         prop = Proposition(subject_id=subject, predicate=Predicate.STOLE, object_id=obj)
         return EpistemicRecord(
-            agent_id="npc_a", proposition=prop, confidence=conf,
-            source_id="direct", source_claim_id=f"dir_{subject}",
-            first_observed_tick=100, last_updated_tick=100,
-            attribution_chain=None
+            agent_id="npc_a",
+            proposition=prop,
+            confidence=conf,
+            source_id="direct",
+            source_claim_id=f"dir_{subject}",
+            first_observed_tick=100,
+            last_updated_tick=100,
+            attribution_chain=None,
         )
 
     def _make_attributed_record(self, holder, subject, obj, conf):
         prop = Proposition(subject_id=subject, predicate=Predicate.STOLE, object_id=obj)
         chain = AttributedBelief(holder_id=holder, content=prop)
         return EpistemicRecord(
-            agent_id="npc_a", proposition=prop, confidence=conf,
-            source_id=holder, source_claim_id=f"attr_{holder}_{subject}",
-            first_observed_tick=100, last_updated_tick=100,
-            attribution_chain=chain
+            agent_id="npc_a",
+            proposition=prop,
+            confidence=conf,
+            source_id=holder,
+            source_claim_id=f"attr_{holder}_{subject}",
+            first_observed_tick=100,
+            last_updated_tick=100,
+            attribution_chain=chain,
         )
 
     def test_first_order_belief_works_as_before(self, store_and_resolver):
@@ -130,9 +139,14 @@ class TestEpistemicAttributionIntegration:
         # Прямая угроза (должна стать триггером)
         prop_direct = Proposition(subject_id="enemy", predicate=Predicate.ATTACKED, object_id="npc_a")
         rec_direct = EpistemicRecord(
-            agent_id="npc_a", proposition=prop_direct, confidence=0.9,
-            source_id="direct", source_claim_id="dir_attack",
-            first_observed_tick=100, last_updated_tick=100, attribution_chain=None
+            agent_id="npc_a",
+            proposition=prop_direct,
+            confidence=0.9,
+            source_id="direct",
+            source_claim_id="dir_attack",
+            first_observed_tick=100,
+            last_updated_tick=100,
+            attribution_chain=None,
         )
         store.upsert(rec_direct)
 
@@ -140,9 +154,14 @@ class TestEpistemicAttributionIntegration:
         prop_attr = Proposition(subject_id="enemy2", predicate=Predicate.ATTACKED, object_id="npc_a")
         chain = AttributedBelief(holder_id="npc_b", content=prop_attr)
         rec_attr = EpistemicRecord(
-            agent_id="npc_a", proposition=prop_attr, confidence=0.99, # Выше, чем у прямой!
-            source_id="npc_b", source_claim_id="attr_attack",
-            first_observed_tick=100, last_updated_tick=100, attribution_chain=chain
+            agent_id="npc_a",
+            proposition=prop_attr,
+            confidence=0.99,  # Выше, чем у прямой!
+            source_id="npc_b",
+            source_claim_id="attr_attack",
+            first_observed_tick=100,
+            last_updated_tick=100,
+            attribution_chain=chain,
         )
         store.upsert(rec_attr)
 
@@ -172,5 +191,5 @@ class TestEpistemicAttributionIntegration:
         assert ctx.recent_beliefs[2].confidence == 0.7
 
         # attributed_beliefs пуст
-        assert hasattr(ctx, 'attributed_beliefs')
+        assert hasattr(ctx, "attributed_beliefs")
         assert len(ctx.attributed_beliefs) == 0

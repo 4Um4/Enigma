@@ -1,4 +1,4 @@
-﻿"""
+"""
 path: backend/app/services/calibration/metrics/character_change.py
 Назначение: Character Change Rate (ТЗ 14.1): средняя нормализованная
     скорость изменения вектора состояния NPC между тиками.

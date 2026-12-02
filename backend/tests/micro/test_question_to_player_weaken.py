@@ -1,4 +1,5 @@
 """Source-gate: _QUESTION_2A (ТЗ §2.A) — question-to-player requires pronoun."""
+
 from pathlib import Path
 import pytest
 
@@ -14,8 +15,7 @@ def src() -> str:
 
 def test_pronoun_regex_present(src: str) -> None:
     assert "_PLAYER_PRONOUN_RE" in src, "_PLAYER_PRONOUN_RE missing"
-    for p in ("тебя", "тебе", "тобой", "твой", "твоя", "твоё",
-              "вы", "вас", "вам", "вами", "ваш", "ваша"):
+    for p in ("тебя", "тебе", "тобой", "твой", "твоя", "твоё", "вы", "вас", "вам", "вами", "ваш", "ваша"):
         assert p in src, f"pronoun {p!r} missing"
 
 

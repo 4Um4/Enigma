@@ -9,6 +9,7 @@ Exit codes:
   1 — найдены битые ссылки
   2 — ошибка выполнения
 """
+
 import re
 import sys
 from dataclasses import dataclass
@@ -24,12 +25,11 @@ class DocRef:
     referenced_line: Optional[int]
     raw_match: str
 
+
 # Паттерн: `backend/app/services/tick_orchestrator.py:42`
 # или `tick_orchestrator.py:42`
 # или `file.py:L42`
-REF_PATTERN = re.compile(
-    r'`([a-zA-Z0-9_/.]+\.py):(?:L?)(\d+)`'
-)
+REF_PATTERN = re.compile(r"`([a-zA-Z0-9_/.]+\.py):(?:L?)(\d+)`")
 
 # Директории для сканирования
 SCAN_DIRS = [
@@ -54,13 +54,15 @@ def find_refs(md_path: Path) -> List[DocRef]:
 
     for line_no, line in enumerate(content.splitlines(), 1):
         for match in REF_PATTERN.finditer(line):
-            refs.append(DocRef(
-                md_file=md_path,
-                line=line_no,
-                referenced_file=match.group(1),
-                referenced_line=int(match.group(2)),
-                raw_match=match.group(0),
-            ))
+            refs.append(
+                DocRef(
+                    md_file=md_path,
+                    line=line_no,
+                    referenced_file=match.group(1),
+                    referenced_line=int(match.group(2)),
+                    raw_match=match.group(0),
+                )
+            )
     return refs
 
 
@@ -105,8 +107,7 @@ def validate_ref(ref: DocRef) -> tuple[bool, str]:
         return True, ""  # Только файл, без строки
 
     if not _line_ok(target_file, ref.referenced_line):
-        return False, (f"line {ref.referenced_line} out of range "
-                       f"(file has {len(_read_lines(target_file))} lines)")
+        return False, (f"line {ref.referenced_line} out of range (file has {len(_read_lines(target_file))} lines)")
 
     return True, ""
 
@@ -165,8 +166,7 @@ def run() -> int:
                 continue
             all_refs.extend(find_refs(md_file))
 
-    print(f"[DOC_DRIFT] Scanned {len(all_refs)} references across "
-          f"{len(set(r.md_file for r in all_refs))} .md files")
+    print(f"[DOC_DRIFT] Scanned {len(all_refs)} references across {len(set(r.md_file for r in all_refs))} .md files")
 
     for ref in all_refs:
         ok, reason = validate_ref(ref)
@@ -178,14 +178,12 @@ def run() -> int:
             drift.append((ref, reason))
 
     if drift:
-        print(f"[DOC_DRIFT] ⚠️ {len(drift)} line-drift references "
-              f"(файл существует, номер строки устарел):")
+        print(f"[DOC_DRIFT] ⚠️ {len(drift)} line-drift references (файл существует, номер строки устарел):")
         for ref, reason in drift:
             print(f"  {ref.md_file.name}:{ref.line} → {ref.raw_match} ({reason})")
 
     if not missing:
-        print("[DOC_DRIFT] ✅ All files referenced exist "
-              f"({len(drift)} line-drift warnings)")
+        print(f"[DOC_DRIFT] ✅ All files referenced exist ({len(drift)} line-drift warnings)")
         return 0
 
     print(f"[DOC_DRIFT] ❌ {len(missing)} broken references (file not found):")

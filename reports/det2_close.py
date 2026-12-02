@@ -67,8 +67,10 @@ def main() -> None:
     print()
     print("[OK] Записано: DET-2 [x] + §10-строка.")
     print()
-    print('git add docs/ENIGMA_ROADMAP_v4_7.md reports/det2_close.py')
-    print('git commit -m "DET-2 закрытие (§17.8 чекбокс + §10-строка): checksum 1/1 + sha256; числа измерения и оговорки зафиксированы (claim 2.4% не подтверждён для условий замера, не экстраполируется; 1/1 — частота, не полнота инварианта); код-коммит 83b092af; ветка Б" -- docs/ENIGMA_ROADMAP_v4_7.md reports/det2_close.py')
+    print("git add docs/ENIGMA_ROADMAP_v4_7.md reports/det2_close.py")
+    print(
+        'git commit -m "DET-2 закрытие (§17.8 чекбокс + §10-строка): checksum 1/1 + sha256; числа измерения и оговорки зафиксированы (claim 2.4% не подтверждён для условий замера, не экстраполируется; 1/1 — частота, не полнота инварианта); код-коммит 83b092af; ветка Б" -- docs/ENIGMA_ROADMAP_v4_7.md reports/det2_close.py'
+    )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 
 from app.services.chronicle.chronicle_seeder import canonical_chronicle
 

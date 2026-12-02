@@ -8,6 +8,7 @@ llama-server поддерживает response_format в /v1/chat/completions и
 Запуск: python scripts/s371_3_server_ab_test.py
 Вывод: WITHOUT / WITH / SAME? + длина каждого ответа.
 """
+
 from __future__ import annotations
 
 import json
@@ -19,9 +20,7 @@ URL = "http://localhost:8181/v1/chat/completions"
 
 def _call(opener, payload: dict) -> dict:
     data = json.dumps(payload).encode("utf-8")
-    req = urllib.request.Request(
-        URL, data=data, headers={"Content-Type": "application/json"}, method="POST"
-    )
+    req = urllib.request.Request(URL, data=data, headers={"Content-Type": "application/json"}, method="POST")
     # S97 FIX: обход прокси
     _opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with _opener.open(req, timeout=30) as resp:
@@ -29,7 +28,9 @@ def _call(opener, payload: dict) -> dict:
 
 
 def main() -> int:
-    msg = [{"role": "user", "content": 'Return ONLY valid JSON: {"items": [{"x": 1}, {"y": 2}]}. End with closing brace.'}]
+    msg = [
+        {"role": "user", "content": 'Return ONLY valid JSON: {"items": [{"x": 1}, {"y": 2}]}. End with closing brace.'}
+    ]
 
     print(f"[S371.3-AB] POST {URL}")
     print(f"[S371.3-AB] prompt: {msg[0]['content'][:120]}...")

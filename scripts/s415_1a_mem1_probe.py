@@ -12,6 +12,7 @@
 баг в life_engine._apply_cch4_seed ( losing target_id при сериализации).
 Если target_id пустой -> баг в seeder (_resolved_npc_id или EntityRef парсинг).
 """
+
 import sys
 from pathlib import Path
 

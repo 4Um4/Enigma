@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 # S366 doc-sync: roadmap v4.11 (CCH-S366 -> [x] + status block) and
 # MUTATIONS.md (S366 TODO -> DONE + itog). Line-anchored, fail-loud, idempotent.
 import io

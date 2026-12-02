@@ -438,9 +438,7 @@ class TaskScheduler:
         # Удаляем обработанные player_reply tasks из pending — предотвращает
         # двойное исполнение при следующем вызове execute_pending (idle_tick).
         if processed_indices:
-            scene_state["pending_tasks"] = [
-                _td for _i, _td in enumerate(pending) if _i not in processed_indices
-            ]
+            scene_state["pending_tasks"] = [_td for _i, _td in enumerate(pending) if _i not in processed_indices]
 
         # S203.4 (D-2): drain outbox после player replies
         self.drain_task_worker_outbox(scene_state)
@@ -819,7 +817,8 @@ class TaskScheduler:
                 _sqs = SpatialQueryService(
                     npc_positions=scene_state.get("npc_positions", {}),
                     scene_state=scene_state,
-                    tick_id=int(scene_state.get("tick", 0)),)
+                    tick_id=int(scene_state.get("tick", 0)),
+                )
 
                 _candidates = []
                 _all_npcs = [

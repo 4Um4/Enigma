@@ -1,7 +1,8 @@
-﻿"""S366 — патчер domain/chronicle.py.
+"""S366 — патчер domain/chronicle.py.
 Применяет 3 точечных изменения через детерминированные маркеры.
 Не трогает существующий код — только добавляет.
 """
+
 from pathlib import Path
 
 CHRONICLE_PY = Path("backend/app/domain/chronicle.py")
@@ -34,7 +35,7 @@ def entry_kind_to_cause_kind(entry_kind: "EntryKind") -> "Optional[CauseKind]":
 text = text.replace(MARK1, MARK1 + ADD1, 1)
 
 # === Патч 2: 3 enum + 2 dataclass + 2 ID-генератора после WhiteSpot ===
-MARK2 = '    resolution_ref: Optional[str] = None  # npc_id после RESOLVED_AS_NPC\n    created_from_entry: Optional[str] = None\n'
+MARK2 = "    resolution_ref: Optional[str] = None  # npc_id после RESOLVED_AS_NPC\n    created_from_entry: Optional[str] = None\n"
 assert MARK2 in text, "Маркер 2 (WhiteSpot end) не найден"
 
 ADD2 = '''
@@ -147,19 +148,19 @@ def make_belief_id(believer_id: str, effect_entry_id: str, alleged_cause_entry_i
 text = text.replace(MARK2, MARK2 + ADD2, 1)
 
 # === Патч 3: 2 новых поля в ChronicleDocument после event_groups ===
-MARK3 = '    event_groups: Tuple[Tuple[str, ...], ...] = ()\n'
+MARK3 = "    event_groups: Tuple[Tuple[str, ...], ...] = ()\n"
 assert MARK3 in text, "Маркер 3 (event_groups) не найден"
 
-ADD3 = '''    event_groups: Tuple[Tuple[str, ...], ...] = ()
+ADD3 = """    event_groups: Tuple[Tuple[str, ...], ...] = ()
     # S366: субъективные причинные убеждения NPC (СЛОЙ 2). Не мутирует causes.
     # Пусто по умолчанию → backward compat со старыми документами без этого поля.
     npc_beliefs: Tuple["NpcCausalBelief", ...] = ()
     # S366: причинные кандидаты для проверки автором (СЛОЙ 3). Не проставляет causes.
     # PENDING → ACCEPTED | REJECTED через POST /resolve-cause-candidate.
     cause_candidates: Tuple["CauseCandidate", ...] = ()
-'''
+"""
 
 text = text.replace(MARK3, ADD3, 1)
 
 CHRONICLE_PY.write_text(text, encoding="utf-8")
-print(f"OK chronicle.py: 3 patch applied (orig={orig_len}b, new={len(text)}b, delta=+{len(text)-orig_len}b)")
+print(f"OK chronicle.py: 3 patch applied (orig={orig_len}b, new={len(text)}b, delta=+{len(text) - orig_len}b)")

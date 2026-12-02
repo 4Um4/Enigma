@@ -59,9 +59,16 @@ _DOC_WINDOW_AFTER = 3
 # Third-party directories excluded from flag scan (pygame tests in .venv/payload
 # produce noise: false C2 STALE for flags only setdefault'd in our tests +
 # false C5 "mixed" from .venv get-calls at different depth than our setdefaults).
-_EXCLUDE_PARTS: frozenset[str] = frozenset({
-    ".venv", ".venv311", "payload", "__pycache__", "site-packages", ".git",
-})
+_EXCLUDE_PARTS: frozenset[str] = frozenset(
+    {
+        ".venv",
+        ".venv311",
+        "payload",
+        "__pycache__",
+        "site-packages",
+        ".git",
+    }
+)
 
 
 class FlagSite:
@@ -150,9 +157,7 @@ def scan_file(py: Path) -> Tuple[Dict[str, List[FlagSite]], Dict[str, str]]:
         if isinstance(f, ast.Attribute) and f.attr in ("get", "setdefault"):
             base = f.value
             if (
-                isinstance(base, ast.Attribute)
-                and base.attr == "environ"
-                and isinstance(base.value, ast.Name)
+                isinstance(base, ast.Attribute) and base.attr == "environ" and isinstance(base.value, ast.Name)
                 # bootstrap-урок: локальные «import os as _os_*» в методах
                 # (decision_hub:551/586/786, simulation:150, task_scheduler:570,
                 # scene_state_manager:301/1255, integration:438, tick_utils:422,
@@ -261,10 +266,7 @@ def scan_file(py: Path) -> Tuple[Dict[str, List[FlagSite]], Dict[str, str]]:
                     names: List[str] = []
                     if isinstance(comp.iter, ast.Tuple):
                         names = [
-                            e.value
-                            for e in comp.iter.elts
-                            if isinstance(e, ast.Constant)
-                            and isinstance(e.value, str)
+                            e.value for e in comp.iter.elts if isinstance(e, ast.Constant) and isinstance(e.value, str)
                         ]
                     if not names:
                         continue
@@ -278,11 +280,7 @@ def scan_file(py: Path) -> Tuple[Dict[str, List[FlagSite]], Dict[str, str]]:
                         ):
                             a0 = sub.args[0] if sub.args else None
                             if isinstance(a0, ast.Name) and a0.id == tgt:
-                                dflt = (
-                                    _str_of(sub.args[1])
-                                    if len(sub.args) > 1
-                                    else None
-                                )
+                                dflt = _str_of(sub.args[1]) if len(sub.args) > 1 else None
                                 _env_seen = True
                                 break
                     # bootstrap-урок 2 (act_consumer:127-131): any() над
@@ -312,25 +310,15 @@ def scan_file(py: Path) -> Tuple[Dict[str, List[FlagSite]], Dict[str, str]]:
     for node in tree.body:
         nm: Optional[str] = None
         val: Optional[ast.expr] = None
-        if (
-            isinstance(node, ast.Assign)
-            and len(node.targets) == 1
-            and isinstance(node.targets[0], ast.Name)
-        ):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             nm = node.targets[0].id
             val = node.value
         elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
             nm = node.target.id
             val = node.value
-        if (
-            nm
-            and not nm.startswith("_")
-            and isinstance(val, ast.Constant)
-            and isinstance(val.value, bool)
-        ):
+        if nm and not nm.startswith("_") and isinstance(val, ast.Constant) and isinstance(val.value, bool):
             sites.setdefault(nm, []).append(
-                FlagSite(nm, "import", _norm_default(val.value), py, node.lineno,
-                         _doc_claim(node.lineno))
+                FlagSite(nm, "import", _norm_default(val.value), py, node.lineno, _doc_claim(node.lineno))
             )
 
     return sites, writers
@@ -410,10 +398,7 @@ def run_lint() -> Tuple[List[str], Dict[str, int]]:
     for name, fl_sites in sorted(sites.items()):
         rec = reg_by_name.get(name)
         if rec is None:
-            violations.append(
-                f"C1 NO-RECORD {name} (первый сайт {_rel(fl_sites[0])}) — "
-                f"флаг без вердикта реестра"
-            )
+            violations.append(f"C1 NO-RECORD {name} (первый сайт {_rel(fl_sites[0])}) — флаг без вердикта реестра")
             continue
         # Разделяем по типу: setdefault (WRITE default) vs get/getenv (READ fallback).
         # setdefault default = что писатель ставит; get default = что читатель
@@ -424,38 +409,23 @@ def run_lint() -> Tuple[List[str], Dict[str, int]]:
         _get_defaults = {s.default for s in fl_sites if s.read_mode != "setdefault"}
         _sdv_defaults = {s.default for s in fl_sites if s.read_mode == "setdefault"}
         if len(_get_defaults) > 1:
-            violations.append(
-                f"C3 {name}: конфликт дефолтов get-сайтов: {sorted(_get_defaults)}"
-            )
+            violations.append(f"C3 {name}: конфликт дефолтов get-сайтов: {sorted(_get_defaults)}")
         if len(_sdv_defaults) > 1:
-            violations.append(
-                f"C3 {name}: конфликт дефолтов setdefault-сайтов: {sorted(_sdv_defaults)}"
-            )
+            violations.append(f"C3 {name}: конфликт дефолтов setdefault-сайтов: {sorted(_sdv_defaults)}")
         ydef = _norm_default(rec.get("default"))
         for d in sorted(_get_defaults):
             if d != ydef:
-                violations.append(
-                    f"C3 {name}: yaml default={ydef!r} != код get {d!r} "
-                    f"({_rel(fl_sites[0])})"
-                )
+                violations.append(f"C3 {name}: yaml default={ydef!r} != код get {d!r} ({_rel(fl_sites[0])})")
         modes = {s.read_mode for s in fl_sites}
         expected = "mixed" if len(modes) > 1 else next(iter(modes))
         ymode = rec.get("read_mode")
         if ymode != expected:
-            violations.append(
-                f"C5 {name}: yaml read_mode={ymode!r} != код {expected!r}"
-            )
+            violations.append(f"C5 {name}: yaml read_mode={ymode!r} != код {expected!r}")
         for s in fl_sites:
             if s.doc_claim == "ON" and not _truthy(s.default):
-                violations.append(
-                    f"C6 {name} DOC-DRIFT: def-site {_rel(s)} заявляет "
-                    f"default ON, факт {s.default!r}"
-                )
+                violations.append(f"C6 {name} DOC-DRIFT: def-site {_rel(s)} заявляет default ON, факт {s.default!r}")
             elif s.doc_claim == "OFF" and _truthy(s.default):
-                violations.append(
-                    f"C6 {name} DOC-DRIFT: def-site {_rel(s)} заявляет "
-                    f"default OFF, факт {s.default!r}"
-                )
+                violations.append(f"C6 {name} DOC-DRIFT: def-site {_rel(s)} заявляет default OFF, факт {s.default!r}")
 
     # C4: setdefault-писатели обязаны отражаться в effective_default
     # (D8P-класс: модульный default != прод-эффективный).
@@ -463,10 +433,7 @@ def run_lint() -> Tuple[List[str], Dict[str, int]]:
         rec = reg_by_name.get(name)
         eff = _norm_default(rec.get("effective_default")) if rec else "none"
         if eff != wval:
-            violations.append(
-                f"C4 {name}: setdefault-писатель {wval!r} не отражён "
-                f"(effective_default={eff!r})"
-            )
+            violations.append(f"C4 {name}: setdefault-писатель {wval!r} не отражён (effective_default={eff!r})")
 
     stats = {
         "scanned": scanned,

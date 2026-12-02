@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_adjacency_ab_experiment.py
+# backend/tests/sandbox/r2_adjacency_ab_experiment.py
 """
 R2-ADJACENCY-AB-EXPERIMENT probe — A/B comparison with controlled GraphCompiler.
 

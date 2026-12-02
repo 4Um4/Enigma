@@ -3,6 +3,7 @@ path: scripts/lint_l1_append_only.py
 Назначение: AST-анализатор для запрета удаления событий из L1Chronicle (Rule 28).
 Зависимости: ast, os
 """
+
 import ast
 import os
 from pathlib import Path
@@ -20,9 +21,10 @@ TARGET_FILES = {
 FORBIDDEN_ATTRS = {"remove", "pop", "clear", "discard"}
 FORBIDDEN_SQL = {"DELETE", "DROP", "TRUNCATE"}
 
+
 def find_violations(filepath: str) -> list:
     violations = []
-    
+
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             source = f.read()
@@ -38,8 +40,10 @@ def find_violations(filepath: str) -> list:
                 if isinstance(node.func.value, ast.Name):
                     obj_name = node.func.value.id.lower()
                     if any(k in obj_name for k in ["chronicle", "history", "ledger", "l1_"]):
-                        violations.append((node.lineno, f"Append-only violation: {node.func.value.id}.{node.func.attr}()"))
-                        
+                        violations.append(
+                            (node.lineno, f"Append-only violation: {node.func.value.id}.{node.func.attr}()")
+                        )
+
         # 2. Ищем DELETE/DROP SQL запросы
         elif isinstance(node, ast.Constant) and isinstance(node.value, str):
             val_upper = node.value.upper()
@@ -50,6 +54,7 @@ def find_violations(filepath: str) -> list:
 
     return violations
 
+
 def run_lint(directory: str = "backend/app") -> list:
     all_violations = []
     for root, _, files in os.walk(directory):
@@ -57,10 +62,15 @@ def run_lint(directory: str = "backend/app") -> list:
             if file.endswith(".py"):
                 filepath = os.path.join(root, file)
                 # Сканируем все файлы, но фокусируемся на identity/domain
-                if "identity" in filepath.lower() or "l1_chronicle" in filepath.lower() or "pattern_detector" in filepath.lower():
+                if (
+                    "identity" in filepath.lower()
+                    or "l1_chronicle" in filepath.lower()
+                    or "pattern_detector" in filepath.lower()
+                ):
                     for line, msg in find_violations(filepath):
                         all_violations.append(f"[Rule 28 VIOLATION] {filepath}:{line} -> {msg}")
     return all_violations
+
 
 if __name__ == "__main__":
     viol = run_lint()

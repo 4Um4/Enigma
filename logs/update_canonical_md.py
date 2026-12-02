@@ -1,4 +1,4 @@
-﻿from datetime import datetime
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(r"C:\DDD\Codex\VSC_Enigma\Enigma")
@@ -22,11 +22,11 @@ section += "| consistency v2+v3 | #1 on both | #1 v2 | #1 v3 | ✅ |\n\n"
 section += "## 6.2. Применённые правки (Шаг 25)\n\n"
 section += "Non-breaking: model_id `qwen_7b` сохранён (17 refs), только путь к файлу обновлён.\n\n"
 section += "### Change 1: config.py line 84 — `llama_cpp_model_path` (production server model)\n"
-section += "- БЫЛО: BASE_DIR / \"Models LLM\" / \"Qwen2.5-7B-Instruct-abliterated-v2.Q6_K.gguf\"\n"
-section += "- СТАЛО: BASE_DIR / \"Models LLM\" / \"Hermes-3-Llama-3.1-8B.Q4_K_M.gguf\"\n\n"
+section += '- БЫЛО: BASE_DIR / "Models LLM" / "Qwen2.5-7B-Instruct-abliterated-v2.Q6_K.gguf"\n'
+section += '- СТАЛО: BASE_DIR / "Models LLM" / "Hermes-3-Llama-3.1-8B.Q4_K_M.gguf"\n\n'
 section += "### Change 2: config.py line 174 — `model_qwen_7b_path` (qwen_7b registry path)\n"
-section += "- БЫЛО: BASE_DIR / \"Models LLM\" / \"Qwen2.5-7B-Instruct-abliterated-v2.Q4_K_M.gguf\"\n"
-section += "- СТАЛО: BASE_DIR / \"Models LLM\" / \"Hermes-3-Llama-3.1-8B.Q4_K_M.gguf\"\n\n"
+section += '- БЫЛО: BASE_DIR / "Models LLM" / "Qwen2.5-7B-Instruct-abliterated-v2.Q4_K_M.gguf"\n'
+section += '- СТАЛО: BASE_DIR / "Models LLM" / "Hermes-3-Llama-3.1-8B.Q4_K_M.gguf"\n\n'
 section += "### Change 3: config.py line 2 — header comment\n"
 section += "- БЫЛО: # RTX 3070 Ti (8 GB VRAM) + Qwen2.5-7B-Instruct-abliterated-v2.Q5_K_M\n"
 section += "- СТАЛО: # RTX 3070 Ti (8 GB VRAM) + Hermes-3-Llama-3.1-8B Q4_K_M (migrated S374 from Qwen2.5-7B Q6_K)\n\n"
@@ -42,8 +42,7 @@ section += "- ✅ Cache cleared (__pycache__ + .pyc)\n"
 section += "- ✅ config.py syntax OK (py_compile passed)\n"
 section += "- ✅ Hermes-3 file exists in Models LLM\\ (4.58 GB)\n"
 section += (
-    "- ✅ **IPT: 54 passed / 0 CRITICAL** (раньше 2 🔴 от routes_chronicle.py — "
-    "параллельная ветвь А пофиксила)\n"
+    "- ✅ **IPT: 54 passed / 0 CRITICAL** (раньше 2 🔴 от routes_chronicle.py — параллельная ветвь А пофиксила)\n"
 )
 section += "- ✅ Production llama-server spawned on port 8181 with Hermes-3 (Step 28.3)\n"
 section += "- ✅ Health check passed (Step 28.4)\n"
@@ -59,8 +58,7 @@ section += "- **probe_v3 script** (v3 corpus, harder tests): scripts\\probe_v3_c
 section += "- **Production llama-server log**: logs\\llama-server-prod.log\n\n"
 section += "## 6.6. Что дальше (опционально)\n\n"
 section += (
-    "1. **Идентифицировать mystery model** (`model-q4_K.gguf`, SCORE 87.40 v2 / "
-    "81.27 v3) — likely Saiga-Llama3-8B\n"
+    "1. **Идентифицировать mystery model** (`model-q4_K.gguf`, SCORE 87.40 v2 / 81.27 v3) — likely Saiga-Llama3-8B\n"
 )
 section += "2. **Fix naming bug** в `config.py` line 180 (`model_yandexgpt_8b_path` pointing to Qwen2.5-7B Q6_K)\n"
 section += "3. **Few-shot prompting** на Hermes-3 (если захочешь поднять SCORE > 90)\n"

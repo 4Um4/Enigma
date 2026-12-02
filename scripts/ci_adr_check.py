@@ -5,6 +5,7 @@ path: /project/scripts/ci_adr_check.py
 Выход: code 0 (успех), code 1 (конфликт найден — коммит заблокирован).
 Зависимости: app.services.adr_net
 """
+
 import os
 import sys
 from pathlib import Path
@@ -43,6 +44,7 @@ def main():
     else:
         print("[CI_ADR_CHECK] ✅ PASSED: No cyclic dependencies found.")
         sys.exit(0)
+
 
 if __name__ == "__main__":
     main()

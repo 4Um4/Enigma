@@ -151,11 +151,16 @@ def _build_llama_cmd() -> list[str]:
     """
     _cmd: list[str] = [
         settings.llama_cpp_server_executable,
-        "-m", settings.llama_cpp_model_path,
-        "--port", str(settings.llama_cpp_port),
-        "--host", "127.0.0.1",
-        "-c", str(settings.ctx_size),
-        "-t", str(settings.threads),
+        "-m",
+        settings.llama_cpp_model_path,
+        "--port",
+        str(settings.llama_cpp_port),
+        "--host",
+        "127.0.0.1",
+        "-c",
+        str(settings.ctx_size),
+        "-t",
+        str(settings.threads),
         "--jinja",
     ]
     # GPU layers: CPU fallback (ТЗ-v5 P2) или динамический из gpu_profile.json

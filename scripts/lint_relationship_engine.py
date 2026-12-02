@@ -30,50 +30,106 @@ SCAN_ROOT = os.path.join(PROJECT_ROOT, "backend", "app")
 NOQA_MARKER = "# noqa: RE35"
 
 # Канонический набор узлов §5.0 + §4.1 — закрыт до вердикта GPT (расширение только через ADR)
-CANONICAL_ONTOLOGY_NODES: frozenset = frozenset({
-    "NeedSystem", "PreferenceModel", "HardConstraint", "ExclusivityRequirement",
-    "AttractionVector", "TrustFearScalars", "DebtRespectScalars", "TrustDeep",
-    "Received", "Satiation", "CurrentArousal", "Frustration", "FrustrationByNeedProjection",
-    "AdaptationCost", "ReciprocityBalance", "Infatuation", "Attachment", "Intimacy",
-    "Bond", "SharedHistory", "NegotiatedAgreements", "Investment",
-    "ObservedRelationshipState", "BeliefPredicates", "Satisfaction", "PartnerDesire",
-    "ContextualFactors", "Compatibility", "Jealousy", "RelationshipUtility",
-    "ExclusivityCompatibility", "LoveAggregates", "RelationshipValue",
-    "ScenarioEvaluations", "AlternativeValue", "ScenarioLocalTerms", "IdealizationReadout",
-})
-CANONICAL_COMPONENT_NODES: frozenset = frozenset({
-    "RelationshipEvents", "RelationshipStateStore", "RelationshipDynamics",
-    "RelationshipEventSemantics", "RelationshipModifierResolver",
-    "RelationshipBeliefs", "NeedProviderRelationship", "ExitStayIntents",
-})
+CANONICAL_ONTOLOGY_NODES: frozenset = frozenset(
+    {
+        "NeedSystem",
+        "PreferenceModel",
+        "HardConstraint",
+        "ExclusivityRequirement",
+        "AttractionVector",
+        "TrustFearScalars",
+        "DebtRespectScalars",
+        "TrustDeep",
+        "Received",
+        "Satiation",
+        "CurrentArousal",
+        "Frustration",
+        "FrustrationByNeedProjection",
+        "AdaptationCost",
+        "ReciprocityBalance",
+        "Infatuation",
+        "Attachment",
+        "Intimacy",
+        "Bond",
+        "SharedHistory",
+        "NegotiatedAgreements",
+        "Investment",
+        "ObservedRelationshipState",
+        "BeliefPredicates",
+        "Satisfaction",
+        "PartnerDesire",
+        "ContextualFactors",
+        "Compatibility",
+        "Jealousy",
+        "RelationshipUtility",
+        "ExclusivityCompatibility",
+        "LoveAggregates",
+        "RelationshipValue",
+        "ScenarioEvaluations",
+        "AlternativeValue",
+        "ScenarioLocalTerms",
+        "IdealizationReadout",
+    }
+)
+CANONICAL_COMPONENT_NODES: frozenset = frozenset(
+    {
+        "RelationshipEvents",
+        "RelationshipStateStore",
+        "RelationshipDynamics",
+        "RelationshipEventSemantics",
+        "RelationshipModifierResolver",
+        "RelationshipBeliefs",
+        "NeedProviderRelationship",
+        "ExitStayIntents",
+    }
+)
 
 # Запретные рёбра (from, to): обратная причинность и границы слоёв (§6.16 п.9.10.7; №26; ПД5; №21)
-FORBIDDEN_EDGES: frozenset = frozenset({
-    ("DecisionHub", "RelationshipUtility"),
-    ("ScenarioEvaluations", "RelationshipUtility"),
-    ("DecisionHub", "AlternativeValue"),
-    ("Frustration", "PartnerDesire"),
-    ("Satiation", "NeedSystem"),
-    ("AlternativeValue", "RelationshipUtility"),
-    ("ObservedRelationshipState", "SharedHistory"),
-    ("RelationshipDynamics", "Infatuation"),
-    ("RelationshipDynamics", "Bond"),
-})
+FORBIDDEN_EDGES: frozenset = frozenset(
+    {
+        ("DecisionHub", "RelationshipUtility"),
+        ("ScenarioEvaluations", "RelationshipUtility"),
+        ("DecisionHub", "AlternativeValue"),
+        ("Frustration", "PartnerDesire"),
+        ("Satiation", "NeedSystem"),
+        ("AlternativeValue", "RelationshipUtility"),
+        ("ObservedRelationshipState", "SharedHistory"),
+        ("RelationshipDynamics", "Infatuation"),
+        ("RelationshipDynamics", "Bond"),
+    }
+)
 
 # Ядро запрещённых имён: обязано присутствовать в yaml forbidden[].names (удаление = ошибка)
-REQUIRED_FORBIDDEN_NAMES: frozenset = frozenset({
-    "love_score", "is_in_love", "exit_intention", "stay_preference",
-    "RomanticMarket", "PartnerPool", "infatuation", "Infatuation",
-    "falling_in_love", "hope_bias", "romantic_attention", "RelationshipValue",
-    "k_up", "k_down", "tau_n",
-})
+REQUIRED_FORBIDDEN_NAMES: frozenset = frozenset(
+    {
+        "love_score",
+        "is_in_love",
+        "exit_intention",
+        "stay_preference",
+        "RomanticMarket",
+        "PartnerPool",
+        "infatuation",
+        "Infatuation",
+        "falling_in_love",
+        "hope_bias",
+        "romantic_attention",
+        "RelationshipValue",
+        "k_up",
+        "k_down",
+        "tau_n",
+    }
+)
 
 PROHIBITION_IDS = [f"N{i}" for i in range(1, 36)]  # §7 №1–№35 — реестр полный по построению
 
 VALID_ONT_CLASSES = {"I", "II", "III", "IV", "TOMBSTONE", "FORBIDDEN"}
 VALID_WRITABLE = {
-    "state_applicator_only", "authoring", "ephemeral",
-    "epistemic_revision_only", "read_only", "on_demand",
+    "state_applicator_only",
+    "authoring",
+    "ephemeral",
+    "epistemic_revision_only",
+    "read_only",
+    "on_demand",
 }
 
 # Обязательные поля узла по онтологическому классу (§5.0)
@@ -188,9 +244,7 @@ class RelationshipEngineLinter:
                 if field not in p:
                     self.errors.append(f"PROHIBITIONS {p.get('id')}: нет поля {field}")
         moratorium = "N35.2"
-        if moratorium not in ids and not any(
-            str(p.get("id", "")).endswith("35.2") for p in prohibitions
-        ):
+        if moratorium not in ids and not any(str(p.get("id", "")).endswith("35.2") for p in prohibitions):
             # мораторий живёт в отдельной секции — проверяется в _check_moratorium
             pass
         self.passed.append("Prohibitions: реестр №1-№35 с картой enforcement")
@@ -240,19 +294,14 @@ class RelationshipEngineLinter:
                         if NOQA_MARKER in line:
                             continue
                         for key, names, verdict in entries:
-                            pattern = r"\b(?:%s)\b" % "|".join(
-                                re.escape(n) for n in names
-                            )
+                            pattern = r"\b(?:%s)\b" % "|".join(re.escape(n) for n in names)
                             if re.search(pattern, line):
-                                self.errors.append(
-                                    f"NAME CLASS [{key}] {verdict}: {rel}:{lineno}: {line.strip()[:90]}"
-                                )
+                                self.errors.append(f"NAME CLASS [{key}] {verdict}: {rel}:{lineno}: {line.strip()[:90]}")
                                 hits += 1
             except OSError as e:
                 self.warnings.append(f"READ FAIL: {rel}: {e}")
         self.passed.append(
-            f"Name-class grep (backend/app, механика): {hits} нарушений; "
-            f"контент-канон config/ вне зоны сканирования"
+            f"Name-class grep (backend/app, механика): {hits} нарушений; контент-канон config/ вне зоны сканирования"
         )
 
     # ── Отчёт ───────────────────────────────────────────────────────────

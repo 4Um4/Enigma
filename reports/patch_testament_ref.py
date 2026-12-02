@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """scripts/patch_testament_ref.py — S348: упоминание Завещания в РЕЖИМ РАБОТЫ.
 
 Основание: санкция Мастера (создание традиции писем архитекторов; точка
@@ -7,6 +7,7 @@
 Файл ищется в корне и docs/ (путь не верифицирован чтением дерева — скрипт
 разрешает сам). Одноразовый; после применения перенести в reports/.
 """
+
 from __future__ import annotations
 
 import sys
@@ -47,8 +48,7 @@ INS = (
 
 def main() -> int:
     target = next((p for p in CANDIDATES if p.exists()), None)
-    req(target is not None,
-        "РЕЖИМ РАБОТЫ.md не найден ни в корне, ни в docs/ — пришли путь")
+    req(target is not None, "РЕЖИМ РАБОТЫ.md не найден ни в корне, ни в docs/ — пришли путь")
     print(f"[i] цель: {target.relative_to(ROOT)}")
 
     raw = target.read_bytes()
@@ -61,8 +61,7 @@ def main() -> int:
         text = text.replace("\r\n", "\n")
 
     hits = text.count(OLD)
-    req(hits == 1,
-        f"якорь найден {hits} раз (ожидался 1) — пришли регион дословно")
+    req(hits == 1, f"якорь найден {hits} раз (ожидался 1) — пришли регион дословно")
     print("--- БЫЛО ---")
     print(OLD)
     print("--- СТАЛО ---")
@@ -72,10 +71,8 @@ def main() -> int:
     text = text.replace(OLD, INS, 1)
 
     # стражи: полные строки
-    req(text.count("docs/ЗАВЕЩАНИЕ_АРХИТЕКТОРОВ.md") == 1,
-        "пост: ссылка на Завещание != 1")
-    req(text.count("Без этого запрещено писать или изменять код.") == 1,
-        "пост: закрывающий гейт §3 затронут")
+    req(text.count("docs/ЗАВЕЩАНИЕ_АРХИТЕКТОРОВ.md") == 1, "пост: ссылка на Завещание != 1")
+    req(text.count("Без этого запрещено писать или изменять код.") == 1, "пост: закрывающий гейт §3 затронут")
     out = text.replace("\n", "\r\n") if crlf else text
     target.write_bytes(bom + out.encode("utf-8"))
     print(f"[ok] записано: {target.relative_to(ROOT)} (пара предъявлена выше)")

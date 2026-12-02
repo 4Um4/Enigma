@@ -1,4 +1,5 @@
 """S363-doc-fix: validate_doc_refs RED #1 (roadmap line-drift) + RED #2 (EXCLUDE_DIRS)."""
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

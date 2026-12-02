@@ -31,11 +31,10 @@ _GOLDEN_A = _ROOT / "backend" / "tests" / "micro" / "golden_production_system_pr
 _LOG = Path(__file__).resolve().parent / "p0_model_fitness_server.log"
 _PORT = 8181
 _BASE = f"http://localhost:{_PORT}"  # call-surface: localhost, НЕ 127.0.0.1
-_SERVER_ARGS = ["-m", str(_MODEL), "--port", str(_PORT), "--host", "localhost",
-                "-ngl", "99", "-c", "8192", "-t", "8"]
+_SERVER_ARGS = ["-m", str(_MODEL), "--port", str(_PORT), "--host", "localhost", "-ngl", "99", "-c", "8192", "-t", "8"]
 # STAGE 0b (ТЗ §4 NON-THINKING): неподержка флага сборкой = громкий отказ
 # на старте (health не наступит, stderr в логе) — прибор это честно покажет.
-_THINKING_OFF = ["--chat-template-kwargs", "{\"enable_thinking\": false}"]
+_THINKING_OFF = ["--chat-template-kwargs", '{"enable_thinking": false}']
 
 _PHRASES = (
     "привет",  # warm-up (нейтральная)
@@ -62,7 +61,9 @@ def _smi(query: str) -> str:
     try:
         out = subprocess.run(
             ["nvidia-smi", f"--query-gpu={query}", "--format=csv,noheader"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
         return out.stdout.strip()
     except Exception as exc:
@@ -104,7 +105,7 @@ def _chat(user: str, system: str, seed: int, timeout: float = 120.0):
 
 
 def _user_prompt(phrase: str) -> str:
-    return f"Ввод: \"{phrase}\"\nДоступные персонажи (id — имя):\nнет"
+    return f'Ввод: "{phrase}"\nДоступные персонажи (id — имя):\nнет'
 
 
 def _parse_like_production(content: str) -> Tuple[Optional[dict], bool]:
@@ -142,8 +143,7 @@ def main() -> None:
     server_args = _SERVER_ARGS + (_THINKING_OFF if "--nothink" in sys.argv else [])
 
     log_handle = _LOG.open("w", encoding="utf-8", errors="replace")
-    proc = subprocess.Popen([str(_EXE)] + server_args, stdout=log_handle,
-                            stderr=subprocess.STDOUT)
+    proc = subprocess.Popen([str(_EXE)] + server_args, stdout=log_handle, stderr=subprocess.STDOUT)
     print(f"spawn: pid={proc.pid} args={' '.join(server_args[2:])}")
     results: List[Tuple[str, float, bool, bool, bool]] = []
     load_s = 0.0
@@ -172,9 +172,7 @@ def main() -> None:
         for i, phrase in enumerate(_PHRASES, 1):
             tag = "warm-up" if i == 1 else f"probe{i}"
             try:
-                content, reasoning, usage, dt, _model = _chat(
-                    _user_prompt(phrase), system_prompt, seed=_DET_SEED
-                )
+                content, reasoning, usage, dt, _model = _chat(_user_prompt(phrase), system_prompt, seed=_DET_SEED)
                 parsed, has_think = _parse_like_production(content)
                 comp = usage.get("completion_tokens")
                 tps = f"{(comp / dt):.1f}" if comp else "0.0"
@@ -185,8 +183,7 @@ def main() -> None:
                     f"think={'YES' if has_think else 'no'} "
                     f"reason={'YES(' + str(len(reasoning)) + 'ch)' if reasoning else 'no'}"
                 )
-                results.append((phrase, dt, parsed is not None, has_think,
-                                bool(reasoning)))
+                results.append((phrase, dt, parsed is not None, has_think, bool(reasoning)))
             except Exception as exc:
                 print(f"[{tag:7}] {phrase!r} ВЫЗОВ ПРОВАЛЕН: {type(exc).__name__}: {exc}")
                 results.append((phrase, 0.0, False, False, False))
@@ -194,9 +191,7 @@ def main() -> None:
         det: List[str] = []
         for _ in range(3):
             try:
-                content, _, _, _, _ = _chat(
-                    _user_prompt(_DET_PHRASE), system_prompt, seed=_DET_SEED
-                )
+                content, _, _, _, _ = _chat(_user_prompt(_DET_PHRASE), system_prompt, seed=_DET_SEED)
                 det.append(content)
             except Exception:
                 det.append(f"<FAIL {time.time()}>")

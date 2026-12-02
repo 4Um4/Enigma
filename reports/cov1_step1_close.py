@@ -51,7 +51,9 @@ def _pair(label: str, anchor: str, new_line: str) -> None:
 GC01_OLD = "- [ ] **COV-GC-01 — Миграции прозрачны.** БД старой схемы поднимается migration runner'ом без потерь (round-trip на копии кампании); симуляция «schema+1» применяется идемпотентно и журналируется; отсутствие user_version у любого стора — красный тест (COV-D58)."
 GC01_NEW = "- [x] **COV-GC-01 — Миграции прозрачны.** ✅ Шаг 1 COV-1 (ADR-O-426, коммиты 813407e9/450931cd/d1a7a5de/83e316b5): MigrationRunner — per-file цепочки PRAGMA user_version (enigma_memory HEAD=2 / enigma_runtime 1 / replay 1), bootstrap по маркерам (неоднозначно → отказ без изменения файла), бэкап online backup API + верификация, аудит _schema_migrations в одной транзакции с DDL/user_version; round-trip доказан T2+T12 (v1-легаси с данными: строки сохранены; семейство 8 таблиц: штамп без DDL) + сухой/живой стампинг живых БД по протоколу 8 условий (dry-run на копиях → отчёт → подтверждение → apply; все три базы v0→HEAD базлайн-штампом, данные не тронуты, 3 верифицированных .pre-migration.bak; reports/cov1_stamp_report.{json,md}); «schema+1» идемпотентно и журналируется — T11; отсутствие user_version/незарегистрированный стор — красный тест: lint_sqlite_registry + INV-SQLITE-REGISTRY в IPT (52→53) + pre-commit hook (вердикт Мастера I.2: блокирующий RED, не предупреждение); T1–T12 + 11 линтер-тестов 23/23; S1-контракт: register_migrations (ветвь А подключает event_memories поверх, раннер не редактируется — T10)."
 
-D58_OLD_TAIL = "| P0 | COV-1 | migration runner (user_version + runner + тест); prerequisite NL-1/MEM-1; COV-GC-01 | открыт |"
+D58_OLD_TAIL = (
+    "| P0 | COV-1 | migration runner (user_version + runner + тест); prerequisite NL-1/MEM-1; COV-GC-01 | открыт |"
+)
 D58_NEW_TAIL = "| P0 | COV-1 | migration runner (user_version + runner + тест); prerequisite NL-1/MEM-1; COV-GC-01 | закрыт (Шаг 1: ADR-O-426; коммиты 813407e9/450931cd/d1a7a5de/83e316b5; GC-01 GREEN; живые БД v0→HEAD; инвентарь уточнён: физически 3 файла-семейства — enigma_memory 8 таблиц, enigma_runtime state_kv, replay 6 таблиц; D58-формулировка «7+ сторов» = логический счёт; D59/D60/D70/D72 — Шаги 2–5) |"
 
 D100_OLD_TAIL = "| исполняется (SHA burial-коммита — в §10-строке закрытия) |"
@@ -102,8 +104,10 @@ def main() -> None:
     print("[OK] Записано: GC-01 [x], D58 закрыт, D100 закрыт, COV-1 прогресс, §10-строка.")
     print("[OK] Гейты: validate_doc_refs → pathspec-коммит (команды ниже).")
     print()
-    print('git add docs/ENIGMA_ROADMAP_v4_7.md reports/cov1_step1_close.py')
-    print('git commit -m "COV-1 Шаг 1 / закрытие (DoD §17.7): COV-GC-01 GREEN (чекбокс §9.3f), D58/D100 закрыты, прогресс Шага 1 в §0.1/§0.2, §10-строка журнала; доказательства: T1-T12+11 23/23, IPT 53/0, полный сьют 2435/1-известный(А), стампинг живых БД по 8 условиям; ветка Б" -- docs/ENIGMA_ROADMAP_v4_7.md reports/cov1_step1_close.py')
+    print("git add docs/ENIGMA_ROADMAP_v4_7.md reports/cov1_step1_close.py")
+    print(
+        'git commit -m "COV-1 Шаг 1 / закрытие (DoD §17.7): COV-GC-01 GREEN (чекбокс §9.3f), D58/D100 закрыты, прогресс Шага 1 в §0.1/§0.2, §10-строка журнала; доказательства: T1-T12+11 23/23, IPT 53/0, полный сьют 2435/1-известный(А), стампинг живых БД по 8 условиям; ветка Б" -- docs/ENIGMA_ROADMAP_v4_7.md reports/cov1_step1_close.py'
+    )
 
 
 if __name__ == "__main__":

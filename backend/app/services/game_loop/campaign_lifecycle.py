@@ -251,10 +251,19 @@ class CampaignLifecycle:
                 if _start_loc:
                     # Читаем player_spawn из editor JSON стартовой локации
                     from pathlib import Path
-                    _editor_root = Path(__file__).resolve().parents[4] / "frontend" / "map_editor" / "campaigns" / campaign_id / "locations"
+
+                    _editor_root = (
+                        Path(__file__).resolve().parents[4]
+                        / "frontend"
+                        / "map_editor"
+                        / "campaigns"
+                        / campaign_id
+                        / "locations"
+                    )
                     _start_json = _editor_root / f"{_start_loc}.json"
                     if _start_json.exists():
                         import json as _json
+
                         _editor_data = _json.loads(_start_json.read_text(encoding="utf-8"))
                         _spawn = _editor_data.get("player_spawn")
                         if _spawn and isinstance(_spawn, dict):
@@ -268,6 +277,7 @@ class CampaignLifecycle:
         except Exception as _e_init:
             logger.error(f"[NEW_GAME] player_world init failed: {_e_init}")
             import traceback
+
             traceback.print_exc()
 
         # === 2. ОЧИСТКА JSON ФАЙЛОВ в saves/<campaign_id>/ ===

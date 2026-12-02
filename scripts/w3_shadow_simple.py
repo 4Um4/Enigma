@@ -11,6 +11,7 @@ path: scripts/w3_shadow_simple.py
     = спавнер отработал в production-контуре).
 Запуск: python scripts/w3_shadow_simple.py  (из корня, под venv)
 """
+
 import json
 import os
 import shutil
@@ -29,6 +30,7 @@ LOCATION = "tavern"
 def run_child(tag: str) -> None:
     """Один профиль в чистом процессе: fresh temp-saves → 200 тиков → JSON."""
     import logging
+
     logging.getLogger().setLevel(logging.ERROR)  # ambient-шум долой; суть — в JSON
 
     from app.services.game_loop_builder import build_game_loop
@@ -38,11 +40,8 @@ def run_child(tag: str) -> None:
     saves = tmp / "saves"
     (saves / "locations").mkdir(parents=True, exist_ok=True)
     # Прецедент test_sleep_routing: кампания в saves + S-142 templates-копия
-    shutil.copytree(
-        ROOT / "frontend/map_editor/campaigns/Open_road", saves / "Open_road")
-    shutil.copy2(
-        ROOT / "backend/data/locations/location_templates.json",
-        saves / "locations/location_templates.json")
+    shutil.copytree(ROOT / "frontend/map_editor/campaigns/Open_road", saves / "Open_road")
+    shutil.copy2(ROOT / "backend/data/locations/location_templates.json", saves / "locations/location_templates.json")
 
     profile = {"tag": tag, "crash": None, "real_errors": 0, "first_error": None}
     try:
@@ -69,17 +68,16 @@ def run_child(tag: str) -> None:
             ]
         if not positions:
             profile["crash"] = "scene init failed (npc_positions пуст)"
-        terminals = [
-            t for bucket in (scene.get("commitment_history") or {}).values()
-            for t in bucket
-        ]
-        profile.update({
-            "positions": positions,
-            "ticks_with_traversals": ticks_trav,
-            "terminals_total": len(terminals),
-            "status_counts": dict(Counter(t.get("status") for t in terminals)),
-            "world_objects": len(scene.get("world_objects") or {}),
-        })
+        terminals = [t for bucket in (scene.get("commitment_history") or {}).values() for t in bucket]
+        profile.update(
+            {
+                "positions": positions,
+                "ticks_with_traversals": ticks_trav,
+                "terminals_total": len(terminals),
+                "status_counts": dict(Counter(t.get("status") for t in terminals)),
+                "world_objects": len(scene.get("world_objects") or {}),
+            }
+        )
     except Exception as e:
         profile["crash"] = f"{type(e).__name__}: {e}"
     finally:
@@ -90,8 +88,7 @@ def run_child(tag: str) -> None:
 
 def compare(a: dict, b: dict) -> list:
     diffs = []
-    for key in ("crash", "real_errors", "ticks_with_traversals",
-                "terminals_total", "status_counts", "world_objects"):
+    for key in ("crash", "real_errors", "ticks_with_traversals", "terminals_total", "status_counts", "world_objects"):
         if a.get(key) != b.get(key):
             diffs.append(f"{key}: {a.get(key)!r} vs {b.get(key)!r}")
     pa, pb = a.get("positions") or {}, b.get("positions") or {}
@@ -119,14 +116,15 @@ def main() -> int:
         if shadow:
             env["W3_SHADOW_ENABLED"] = "1"
         proc = subprocess.run(
-            [sys.executable, str(Path(__file__).resolve()), tag],
-            env=env, capture_output=True, text=True, cwd=str(ROOT))
-        results[tag] = json.loads(
-            (ROOT / "reports" / f"w3g1_{tag}.json").read_text(encoding="utf-8"))
+            [sys.executable, str(Path(__file__).resolve()), tag], env=env, capture_output=True, text=True, cwd=str(ROOT)
+        )
+        results[tag] = json.loads((ROOT / "reports" / f"w3g1_{tag}.json").read_text(encoding="utf-8"))
         r = results[tag]
-        print(f"[W3_SIMPLE] {tag}: crash={r['crash']} errors={r['real_errors']} "
-              f"npcs={len(r.get('positions') or {})} "
-              f"world_objects={r.get('world_objects')}")
+        print(
+            f"[W3_SIMPLE] {tag}: crash={r['crash']} errors={r['real_errors']} "
+            f"npcs={len(r.get('positions') or {})} "
+            f"world_objects={r.get('world_objects')}"
+        )
         if proc.returncode != 0:
             print(f"  child stderr tail: {proc.stderr[-400:]}")
 
@@ -164,7 +162,7 @@ def main() -> int:
 
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT / "backend"))
-    if len(sys.argv) > 1:          # дочерний режим: один профиль
+    if len(sys.argv) > 1:  # дочерний режим: один профиль
         run_child(sys.argv[1])
-    else:                          # родитель: три профиля + сравнение
+    else:  # родитель: три профиля + сравнение
         sys.exit(main())

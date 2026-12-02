@@ -96,7 +96,9 @@ class Settings(BaseSettings):
     dm_max_tokens: int = 220  # A7-FIX: было хардкожено в 4 местах dm_agent.py
     environment: str = "production"  # B4-FIX: production | development | test
     llama_cpp_timeout_sec: int = 30
-    model_load_timeout_sec: int = 240  # ТЗ-v5 P2: --no-mmap грузит 4.9 ГБ в RAM (~120-180s холодный старт); 240 = безопасный буфер
+    model_load_timeout_sec: int = (
+        240  # ТЗ-v5 P2: --no-mmap грузит 4.9 ГБ в RAM (~120-180s холодный старт); 240 = безопасный буфер
+    )
 
     llm_servers: Dict[str, Dict[str, str]] = {}
 
@@ -179,6 +181,8 @@ class Settings(BaseSettings):
     llm_no_mmap: bool = True  # ТЗ-v5 P2: RAM-загрузка, изоляция от FS
     llm_seed: Optional[int] = 42  # ТЗ-v5 P2: fixed seed (-1 = random, default llama-server)
     llm_cpu_fallback: bool = False  # ТЗ-v5 P2: True → ngl=0 (CPU изоляция GPU nondeterminism)
+    debug_prints: bool = False  # PERF-A: гейт print-зондов (DIAG_*/RECOVERY)
+    insult_direct_reply: bool = True  # BN-SILENCE: insult/threaten дают direct-reply; False = управляемое молчание
 
     # ─────────────────────────────────────────────────────────────────
     # Генерация (из Before.md — оптимально для Dark Fantasy)

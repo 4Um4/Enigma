@@ -1,4 +1,5 @@
-﻿"""S366 — backward compat: старые канон-документы (без npc_beliefs/cause_candidates) загружаются."""
+"""S366 — backward compat: старые канон-документы (без npc_beliefs/cause_candidates) загружаются."""
+
 import sys
 
 sys.path.insert(0, "backend")
@@ -12,7 +13,9 @@ for npc_id in ("maid_lusya", "blacksmith_orm", "guard_borko"):
         if doc is None:
             print(f"  {npc_id}: NOT FOUND (skip)")
             continue
-        print(f"  {npc_id}: entries={len(doc.entries)}, npc_beliefs={len(doc.npc_beliefs)} (expected 0), cause_candidates={len(doc.cause_candidates)} (expected 0)")
+        print(
+            f"  {npc_id}: entries={len(doc.entries)}, npc_beliefs={len(doc.npc_beliefs)} (expected 0), cause_candidates={len(doc.cause_candidates)} (expected 0)"
+        )
     except Exception as e:
         print(f"  {npc_id}: FAILED: {type(e).__name__}: {e}")
         sys.exit(1)

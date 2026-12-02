@@ -3,6 +3,7 @@
 Вызывает harness.new_game() + idle_tick, выводит ВСЕ entries narrative_cache
 с типом (EVENT/secrets/origin) и target_id.
 """
+
 import sys
 from pathlib import Path
 
@@ -51,7 +52,7 @@ try:
     if _with_target:
         print("\n[PROBE3] Entries с target_id:")
         for m in _with_target:
-            print(f"  target_id={m.get('target_id')!r}, summary={str(m.get('summary',''))[:60]!r}")
+            print(f"  target_id={m.get('target_id')!r}, summary={str(m.get('summary', ''))[:60]!r}")
 
     # Проверка: есть ли EVENT entries о Торнине (target_id=tavern_keeper_tornin)
     _tornin = [m for m in cache if m.get("target_id") == "tavern_keeper_tornin"]

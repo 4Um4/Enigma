@@ -11,6 +11,7 @@ TODO: В будущем может потребоваться расширить
 import json
 import logging
 import os
+import time
 from typing import Any, Dict, Optional, Protocol, cast
 
 logger = logging.getLogger(__name__)
@@ -70,6 +71,7 @@ class LlamaCppCompressorClient:
                 {"role": "user", "content": user_prompt},
             ],
             "temperature": 0.0,
+            "cache_prompt": True,  # PERF-3: переиспользование KV-префикса статики (~11K знаков) между ходами
             "seed": _seed,
             "response_format": {"type": "json_object"},  # Принудительный JSON Mode
             # Qwen3.5-9B (thinking-модель): отключаем thinking-блок для JSON-режима.
@@ -94,9 +96,13 @@ class LlamaCppCompressorClient:
             opener = urllib.request.build_opener(proxy_handler)
 
             # S203 FIX: Увеличен таймаут до 60 сек, т.к. qwen_7b на CPU может думать дольше 15 сек.
+            _perf_t0 = time.perf_counter()
             with opener.open(req, timeout=60.0) as response:
                 resp_data = json.loads(response.read().decode("utf-8"))
                 content = resp_data["choices"][0]["message"]["content"]
+                logger.warning(
+                    f"[PERF-LLM] compressor dt={(time.perf_counter() - _perf_t0) * 1000:.0f}ms sys_chars={len(system_prompt)} user_chars={len(user_prompt)} raw_chars={len(content)} usage={resp_data.get('usage')}"
+                )
 
                 # [DET-TRACE] (вердикт Мастера, DEBT-INFERENCE-NONDET):
                 # наблюдаемость identity запроса/ответа за env-флагом.

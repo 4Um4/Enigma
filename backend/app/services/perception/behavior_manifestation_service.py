@@ -114,7 +114,9 @@ class BehaviorManifestationService:
         logger.info(
             f"[ARCHAE_PRODUCE] npc_pos_count={len(npc_positions)} all_npcs_raw_count={len(all_npcs_raw) if all_npcs_raw else 0}"
         )
-        print(f"[DIAG_ROSTER] scene_loc={scene_state.get('location_id')} tick={scene_state.get('tick')} pos_keys={list(npc_positions.keys())} raw_n={len(all_npcs_raw or [])} raw={[(n.get('npc_id') or n.get('id'), n.get('location_id'), 'local_position' in n, n.get('position')) for n in (all_npcs_raw or [])[:10]]}")
+        print(
+            f"[DIAG_ROSTER] scene_loc={scene_state.get('location_id')} tick={scene_state.get('tick')} pos_keys={list(npc_positions.keys())} raw_n={len(all_npcs_raw or [])} raw={[(n.get('npc_id') or n.get('id'), n.get('location_id'), 'local_position' in n, n.get('position')) for n in (all_npcs_raw or [])[:10]]}"
+        )
 
         # Правило X: строим маппинг npc_id → body_state из all_npcs_raw
         # StateApplicator пишет body_state в all_npcs_raw, НЕ в npc_positions

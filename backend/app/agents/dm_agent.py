@@ -657,6 +657,22 @@ class DmAgent:
         """
         _proj = (context or {}).get("player_intent_projection") or {}
         if not _proj:
+            # Деградация без projection (порядок фаз: Understanding строится
+            # ПОСЛЕ DM-вызова — бэклог «Understanding до DM»). Честный
+            # структурный факт вместо пустой заглушки: адресат из контекста
+            # DM (structural, инвариант C соблюдён — raw PlayerAction не
+            # читается). Имя — канонический резолвер (ADR-O-148).
+            _tgt = str((context or {}).get("player_target_id") or "").strip()
+            if _tgt:
+                try:
+                    from app.services.scene_state_manager import npc_id_to_display as _n2d
+
+                    _tgt_name = _n2d(_tgt)
+                except Exception:
+                    _tgt_name = ""
+                if _tgt_name and _tgt_name != _tgt:
+                    return f"Действие игрока: взаимодействие с {_tgt_name}"
+                return "Действие игрока: взаимодействие с собеседником"
             # Деградация без projection: нейтральный факт, БЕЗ чтения полей
             # PlayerAction (инвариант C: player_name/action недоступны DM).
             return "Действие игрока (детали недоступны — канонизация не удалась)"

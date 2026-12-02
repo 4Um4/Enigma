@@ -18,6 +18,7 @@ path: /backend/app/services/economy/market_state.py
 Зависимости: нет (чистая логика)
 Основные сущности: MarketPhase, MarketState, RandomMarketState
 """
+
 from __future__ import annotations
 
 import random
@@ -98,21 +99,18 @@ class RandomMarketState(MarketState):
         # BUG-CORE-023 FIX: Детерминированный KernelRNG для воспроизводимости экономики.
         # tick=0 используется как базовый seed, так как MarketState — долгоживущий объект.
         from app.services.npc.kernel_rng import KernelRNG
+
         self._rng = rng or KernelRNG(tick=0, npc_id="market_state", salt="economy_market")
         self._phase: MarketPhase = MarketPhase.QUIET
         self._visits_this_wave: int = 0
-        self._max_visits_this_wave: int = self._rng.randint(
-            self.MIN_VISITS_PER_WAVE, self.MAX_VISITS_PER_WAVE
-        )
+        self._max_visits_this_wave: int = self._rng.randint(self.MIN_VISITS_PER_WAVE, self.MAX_VISITS_PER_WAVE)
 
     def tick(self) -> None:
         """Обновить состояние (вызывать каждый тик)."""
         if self._phase == MarketPhase.QUIET and self._rng.random() < self.QUIET_TO_ACTIVE_CHANCE:
             self._phase = MarketPhase.ACTIVE
             self._visits_this_wave = 0
-            self._max_visits_this_wave = self._rng.randint(
-                self.MIN_VISITS_PER_WAVE, self.MAX_VISITS_PER_WAVE
-            )
+            self._max_visits_this_wave = self._rng.randint(self.MIN_VISITS_PER_WAVE, self.MAX_VISITS_PER_WAVE)
 
     def record_visit(self) -> None:
         """Зарегистрировать состоявшийся визит (вызывать после торговли)."""

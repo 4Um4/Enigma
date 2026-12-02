@@ -1,4 +1,5 @@
-﻿"""S366 smoke: link() на maid_lusya канон — должны получить кандидатов."""
+"""S366 smoke: link() на maid_lusya канон — должны получить кандидатов."""
+
 import sys
 
 sys.path.insert(0, "backend")

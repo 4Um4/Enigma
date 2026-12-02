@@ -1,4 +1,5 @@
-﻿"""S366 smoke v2: link() на maid_lusya — через _get_store singleton."""
+"""S366 smoke v2: link() на maid_lusya — через _get_store singleton."""
+
 import sys
 
 sys.path.insert(0, "backend")

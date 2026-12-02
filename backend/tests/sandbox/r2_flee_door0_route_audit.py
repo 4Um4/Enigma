@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_flee_door0_route_audit.py
+# backend/tests/sandbox/r2_flee_door0_route_audit.py
 """
 R2-FLEE-DOOR0-ROUTE-AUDIT — исследование маршрута NPC через door_0.
 

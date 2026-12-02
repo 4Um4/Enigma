@@ -1,4 +1,4 @@
-﻿"""USL-2: Standalone confirm + canonize для 5 NPC.
+"""USL-2: Standalone confirm + canonize для 5 NPC.
 
 Обходит API confirm-author-entries (COV-12 gate не работает в runtime).
 Напрямую через ChronicleStore:
@@ -9,6 +9,7 @@
 
 Все 17 low_confidence entries имеют _author_review (Master-approved).
 """
+
 import sys
 from dataclasses import replace as _replace
 
@@ -17,8 +18,7 @@ import requests
 from app.api.routes_chronicle import _get_store
 from app.domain.chronicle import EntryProvenance
 
-NPCS = ["blacksmith_orm", "guard_borko", "merchant_goran",
-        "tavern_keeper_tornin", "thief_shadow"]
+NPCS = ["blacksmith_orm", "guard_borko", "merchant_goran", "tavern_keeper_tornin", "thief_shadow"]
 
 store = _get_store()
 print(f"drafts_root: {store._drafts_root}")
@@ -74,5 +74,5 @@ for npc in NPCS:
         print(f"  canonize HTTP {r.status_code}: {r.text[:300]}")
         fail += 1
 
-print(f"\n{'='*60}")
+print(f"\n{'=' * 60}")
 print(f"ИТОГ: OK={ok}, FAIL={fail}")

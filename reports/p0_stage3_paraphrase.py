@@ -37,7 +37,7 @@ _MODELS = {
     "candidate": (_ROOT / "Models LLM" / "Qwen3.5-9B-The-Defiant-Fable-Uncnr-Heretic-NEO-MAX-IQ3_M.gguf", True),
     "baseline": (_ROOT / "Models LLM" / "Qwen2.5-7B-Instruct-abliterated-v2.Q4_K_M.gguf", False),
 }
-_THINKING_OFF = ["--chat-template-kwargs", "{\"enable_thinking\": false}"]
+_THINKING_OFF = ["--chat-template-kwargs", '{"enable_thinking": false}']
 _PORT = 8181
 _BASE = f"http://localhost:{_PORT}"
 os.environ.setdefault("ENIGMA_DET_TRACE", "1")
@@ -136,12 +136,23 @@ class _Server:
 
     def __enter__(self):
         self._handle = self._log.open("w", encoding="utf-8", errors="replace")
-        args = ["-m", str(self._model), "--port", str(_PORT), "--host", "localhost",
-                "-ngl", "99", "-c", "8192", "-t", "8"]
+        args = [
+            "-m",
+            str(self._model),
+            "--port",
+            str(_PORT),
+            "--host",
+            "localhost",
+            "-ngl",
+            "99",
+            "-c",
+            "8192",
+            "-t",
+            "8",
+        ]
         if self._thinking_off:
             args += _THINKING_OFF
-        self._proc = subprocess.Popen([str(_EXE)] + args, stdout=self._handle,
-                                      stderr=subprocess.STDOUT)
+        self._proc = subprocess.Popen([str(_EXE)] + args, stdout=self._handle, stderr=subprocess.STDOUT)
         for _ in range(30):
             time.sleep(4.0)
             if self._proc.poll() is not None:
@@ -187,13 +198,12 @@ async def _trace_one(compressor, cls, phrase, expected) -> Dict:
         trace["error"] = f"{type(e).__name__}: {e}"
         return trace
     trace["latency_s"] = round(time.monotonic() - t0, 2)
-    trace["action"] = getattr(getattr(field, "action", None), "value",
-                              str(getattr(field, "action", None)))
-    trace["speech_act"] = str(getattr(getattr(field, "speech_act", None), "value",
-                                      getattr(field, "speech_act", None)) or "")
+    trace["action"] = getattr(getattr(field, "action", None), "value", str(getattr(field, "action", None)))
+    trace["speech_act"] = str(
+        getattr(getattr(field, "speech_act", None), "value", getattr(field, "speech_act", None)) or ""
+    )
     trace["semantic_acts"] = [
-        {**{k: v for k, v in a.items() if k != "source_fields"},
-         "recovered": "source_fields" in a}
+        {**{k: v for k, v in a.items() if k != "source_fields"}, "recovered": "source_fields" in a}
         for a in (getattr(field, "semantic_acts", None) or [])
     ]
     trace["proposition"] = str(getattr(field, "proposition", None))
@@ -205,8 +215,9 @@ async def _amain(mode: str) -> None:
     from app.services.input.llm_compressor_client import LlamaCppCompressorClient
 
     model_path, thinking_off = _MODELS[mode]
-    print(f"=== STAGE 3 PARAPHRASE SUITE [{mode}] | state="
-          f"{'B' if os.environ.get('ENIGMA_SEM_LIB') == '1' else 'A'} ===")
+    print(
+        f"=== STAGE 3 PARAPHRASE SUITE [{mode}] | state={'B' if os.environ.get('ENIGMA_SEM_LIB') == '1' else 'A'} ==="
+    )
     with _Server(model_path, thinking_off):
         compressor = IntentCompressor(LlamaCppCompressorClient())
         for _ in range(12):
@@ -221,8 +232,7 @@ async def _amain(mode: str) -> None:
             tr = await _trace_one(compressor, cls, phrase, expected)
             traces.append(tr)
             acts_str = "; ".join(
-                f"{a['type']}({a.get('params', {}).get('topic', '')})"
-                + ("*" if a.get("recovered") else "")
+                f"{a['type']}({a.get('params', {}).get('topic', '')})" + ("*" if a.get("recovered") else "")
                 for a in tr.get("semantic_acts", [])
             )
             print(f"\n[{cls}] TEXT: {phrase!r}")
@@ -234,11 +244,11 @@ async def _amain(mode: str) -> None:
         print("\n=== СВОДКА ===")
         for tr in traces:
             types = [a.get("type") for a in tr.get("semantic_acts", [])]
-            hit = any("told" in str(t).lower() or "who" in str(t).lower()
-                      for t in (a.get("params", {}).get("topic", "")
-                                for a in tr.get("semantic_acts", [])))
-            print(f"[{tr['class']}] {tr['text']!r} -> action={tr.get('action')} "
-                  f"acts={types} prov_topic={hit}")
+            hit = any(
+                "told" in str(t).lower() or "who" in str(t).lower()
+                for t in (a.get("params", {}).get("topic", "") for a in tr.get("semantic_acts", []))
+            )
+            print(f"[{tr['class']}] {tr['text']!r} -> action={tr.get('action')} acts={types} prov_topic={hit}")
 
 
 def main() -> None:

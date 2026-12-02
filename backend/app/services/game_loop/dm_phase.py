@@ -65,13 +65,29 @@ def run_dm_phase(
             shared_context.scene_state or {},
             raw_input,
         )
-        if _target.target_id:
-            shared_context.player_target_id = _target.target_id
-            shared_context.player_target_name = _target.target_name
+        # F-D1b (§6.4 фикс A): структурный факт — клик по NPC (dialogue_partner) —
+        # приоритетнее текстового резолва по name_forms. Игрок ВИДИМО выбрал
+        # адресата; эвристика не может его переиграть (дефект атрибуции нарратива
+        # «Опиши реакцию {не тот NPC}»). Data-driven: валидность по npc_positions
+        # сцены, без упоминаний конкретных ID.
+        _forced = (getattr(shared_context, "dialogue_partner", "") or "").strip()
+        _pos = (getattr(shared_context, "scene_state", None) or scene_state or {}).get("npc_positions") or {}
+        if _forced and _forced in _pos:
+            if _forced != _target.target_id:
+                logger.warning(
+                    f"[DIALOGUE_MODE] dm_phase: structural target {_forced} overrides text-resolve {_target.target_id!r}"
+                )
+            _eff_target, _eff_name = _forced, ""
+        else:
+            _eff_target, _eff_name = _target.target_id, _target.target_name
+        if _eff_target:
+            shared_context.player_target_id = _eff_target
+            if _eff_name:
+                shared_context.player_target_name = _eff_name
             # BUG-DL-03 FIX: Извлекаем targeted STM block для DM LLM
             try:
                 shared_context.npc_stm_block_targeted = deps.memory_manager.get_stm_prompt_block(
-                    campaign_id=campaign_id, npc_id=_target.target_id
+                    campaign_id=campaign_id, npc_id=_eff_target
                 )
             except Exception:
                 shared_context.npc_stm_block_targeted = ""

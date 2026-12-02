@@ -1,17 +1,21 @@
 """GC-01 Block 65 — Retry D2 (correct indent) + Fix D3 (MOCK all configs)."""
+
 import sys
 from pathlib import Path
 
 ROOT = Path(".")
 results = []
 
+
 def ok(name, msg):
     results.append((name, "OK", msg))
     print(f"[OK]   {name}: {msg}")
 
+
 def warn(name, msg):
     results.append((name, "WARN", msg))
     print(f"[WARN] {name}: {msg}")
+
 
 def fail(name, msg):
     results.append((name, "FAIL", msg))
@@ -25,20 +29,11 @@ def fix_d2():
     # Exact pattern from 64c output: 20 spaces before 'if', 24 before 'append'
     candidates = [
         # Primary: 20-space indent (from 64c observation)
-        (
-            "                    if _movement:\n"
-            "                        movement_intents.append(_movement)\n"
-        ),
+        ("                    if _movement:\n                        movement_intents.append(_movement)\n"),
         # Fallback: 16-space indent
-        (
-            "                if _movement:\n"
-            "                    movement_intents.append(_movement)\n"
-        ),
+        ("                if _movement:\n                    movement_intents.append(_movement)\n"),
         # Fallback: 24-space indent
-        (
-            "                        if _movement:\n"
-            "                            movement_intents.append(_movement)\n"
-        ),
+        ("                        if _movement:\n                            movement_intents.append(_movement)\n"),
     ]
     new_template = (
         "{indent}# D2 fix (GC-01 / ADR-O-407): player turn pauses world time —\n"
@@ -55,7 +50,7 @@ def fix_d2():
             new = new_template.format(indent=indent)
             src = src.replace(old, new, 1)
             p.write_text(src, encoding="utf-8")
-            ok("D2", f"gate added (variant {idx+1}, indent={len(indent)} spaces)")
+            ok("D2", f"gate added (variant {idx + 1}, indent={len(indent)} spaces)")
             return
     warn("D2", f"none of {len(candidates)} indent variants matched")
 
@@ -66,7 +61,7 @@ def fix_d3():
     src = p.read_text(encoding="utf-8")
 
     # Replace the activate() method to iterate over ALL configs
-    old_activate = '''            def activate(self):
+    old_activate = """            def activate(self):
                 pool = _get_model_pool()
                 self._cfg = pool._model_configs.get("qwen_7b")
                 if self._cfg is None:
@@ -88,8 +83,8 @@ def fix_d3():
                 settings.environment = self._orig_env
                 pool.unload_all()
                 self._active = False
-'''
-    new_activate = '''            def activate(self):
+"""
+    new_activate = """            def activate(self):
                 pool = _get_model_pool()
                 # Set MOCK on ALL model configs — router picks capability model
                 # dynamically (e.g. yandexgpt_8b for NARRATIVE, qwen_3_5_9b fallback).
@@ -116,7 +111,7 @@ def fix_d3():
                 settings.environment = self._orig_env
                 pool.unload_all()
                 self._active = False
-'''
+"""
     if old_activate in src:
         src = src.replace(old_activate, new_activate, 1)
         p.write_text(src, encoding="utf-8")

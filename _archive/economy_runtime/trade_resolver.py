@@ -8,6 +8,7 @@ NPC хочет TRADE → TradeResolver определяет что/у кого �
 Зависимости: app.models.economy, app.services.economy.transaction_engine
 Основные сущности: TradeResolver
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -80,9 +81,7 @@ class TradeResolver:
             needed_amount = self._calculate_needed_amount(buyer, needed_good)
 
             # Ищем продавца
-            seller_id = self._find_seller(
-                profiles, buyer_id, needed_good, needed_amount
-            )
+            seller_id = self._find_seller(profiles, buyer_id, needed_good, needed_amount)
             if not seller_id:
                 continue
 
@@ -211,7 +210,7 @@ class TradeResolver:
             if npc_id == buyer_id:
                 continue
             # Ищем только у тех, у кого есть товар НА ПРОДАЖУ
-            if not profile.has_stock(good, 1.0): # P8: Хоть 1 единица
+            if not profile.has_stock(good, 1.0):  # P8: Хоть 1 единица
                 continue
 
             # Выбираем самого дешёвого

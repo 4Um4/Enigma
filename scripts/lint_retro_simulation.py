@@ -3,6 +3,7 @@ path: scripts/lint_retro_simulation.py
 Назначение: AST-анализатор для запрета циклов с вызовами tick/execute (Rule 25 / ADR-047).
 Зависимости: ast, os
 """
+
 import ast
 import os
 from pathlib import Path
@@ -21,9 +22,10 @@ SANDBOX_WHITELIST = (
     "calibration/experiment_runner.py",  # POSIX-пути на любой ОС
 )
 
+
 def find_violations(filepath: str) -> list:
     violations = []
-    
+
     # S210: пропуск песочниц (см. SANDBOX_WHITELIST)
     _norm = filepath.replace("/", os.sep).replace("\\", os.sep)
     if any(_norm.endswith(w.replace("/", os.sep)) for w in SANDBOX_WHITELIST):
@@ -47,9 +49,15 @@ def find_violations(filepath: str) -> list:
                         if isinstance(child.func.value, ast.Name):
                             obj_name = child.func.value.id.lower()
                             if any(k in obj_name for k in ["engine", "orchestrator", "loop", "tick"]):
-                                violations.append((child.lineno, f"Retro-simulation: loop contains {child.func.value.id}.{child.func.attr}()"))
+                                violations.append(
+                                    (
+                                        child.lineno,
+                                        f"Retro-simulation: loop contains {child.func.value.id}.{child.func.attr}()",
+                                    )
+                                )
 
     return violations
+
 
 def run_lint(directory: str = "backend/app") -> list:
     all_violations = []
@@ -60,6 +68,7 @@ def run_lint(directory: str = "backend/app") -> list:
                 for line, msg in find_violations(filepath):
                     all_violations.append(f"[Rule 25 VIOLATION] {filepath}:{line} -> {msg}")
     return all_violations
+
 
 if __name__ == "__main__":
     viol = run_lint()

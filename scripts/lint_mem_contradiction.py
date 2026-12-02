@@ -28,6 +28,7 @@ path: scripts/lint_mem_contradiction.py
   только в production-режиме.
 - B10: baseline production = [] (пустой список целиком).
 """
+
 from __future__ import annotations
 
 import ast
@@ -37,15 +38,25 @@ from pathlib import Path
 FORBIDDEN_IDENTIFIERS: frozenset[str] = frozenset({"latest_wins", "highest_confidence_wins"})
 FORBIDDEN_STRINGS: frozenset[str] = frozenset({"latest_wins", "highest_confidence_wins"})
 FORBIDDEN_CLASS_PREFIXES: tuple[str, ...] = (
-    "ConfidenceResolution", "AutoResolver", "AutoResolution",
+    "ConfidenceResolution",
+    "AutoResolver",
+    "AutoResolution",
 )
-HEURISTIC_METHOD_MARKERS: frozenset[str] = frozenset({
-    "resolve_conflict", "pick_winner", "auto_resolve",
-})
+HEURISTIC_METHOD_MARKERS: frozenset[str] = frozenset(
+    {
+        "resolve_conflict",
+        "pick_winner",
+        "auto_resolve",
+    }
+)
 MEMORY_DOMAIN_PREFIX: str = "services/memory/"
-ALLOWED_ROLES: frozenset[str] = frozenset({
-    "policy_constant_named", "class_legacy", "identifier_legacy",
-})
+ALLOWED_ROLES: frozenset[str] = frozenset(
+    {
+        "policy_constant_named",
+        "class_legacy",
+        "identifier_legacy",
+    }
+)
 ALLOWED_STATUSES: frozenset[str] = frozenset({"legacy_baseline", "approved"})
 LEGACY_BASELINE_KEYS: frozenset[tuple[str, str, str]] = frozenset()
 ALLOWLIST: dict[tuple[str, str, str], dict[str, str]] = {}
@@ -192,7 +203,9 @@ def _scan_file(path, root, allowlist, violations):
                     key = (rel, "class_heuristic_warn", node.name)
                     discovered.add(key)
                     if key not in allowlist:
-                        violations.append(f"WARN|{rel}:{node.lineno}|heuristic Resolver with markers {sorted(markers)}: {node.name}")
+                        violations.append(
+                            f"WARN|{rel}:{node.lineno}|heuristic Resolver with markers {sorted(markers)}: {node.name}"
+                        )
 
     return discovered
 

@@ -4,6 +4,7 @@ path: /project/reports/sanitize_lc_catalog.py
     chat-dump-обёртку): пролог 1-8, эпилог 195-198 (1-based). Канон 9-194 не тронут.
 Запуск: python reports/sanitize_lc_catalog.py
 """
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,8 +25,13 @@ assert lines[195].strip() == "---", f"line196={lines[195]!r}"
 assert lines[197].startswith("**Что дальше:**"), f"line198={lines[197]!r}"
 
 out = "".join(lines[8:194])  # 1-based 9..194
-for _ph in ("Вот полное содержимое", "Что дальше:", "Проверю, что можно восстановить",
-            "Готово — файл пересобран", "Важная оговорка"):
+for _ph in (
+    "Вот полное содержимое",
+    "Что дальше:",
+    "Проверю, что можно восстановить",
+    "Готово — файл пересобран",
+    "Важная оговорка",
+):
     assert _ph not in out, f"обёртка в каноне: {_ph}"
 assert out.splitlines()[0].startswith("# ENIGMA — ДОРОЖНАЯ КАРТА")
 assert len(out.splitlines()) == 186, f"kept={len(out.splitlines())}"

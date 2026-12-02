@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_tavern_archaeology_probe_v2.py
+# backend/tests/sandbox/r2_tavern_archaeology_probe_v2.py
 """
 R2-TAVERN-ARCHAEOLOGY v2 — расширенная read-only разведка.
 

@@ -164,9 +164,7 @@ class CausalObserver:
 
             m = COMPILED["state_applied"].search(line)
             if m:
-                self._movement_checker.on_state_applied(
-                    m.group(1), float(m.group(2)), m.group(3)
-                )
+                self._movement_checker.on_state_applied(m.group(1), float(m.group(2)), m.group(3))
                 return
 
             # --- Pipeline pre-bus failures (Инвариант 3: Наблюдаемость отказа) ---
@@ -271,9 +269,7 @@ class CausalObserver:
 
             m = COMPILED["node_not_found"].search(line)
             if m:
-                self._movement_checker.on_node_not_found(
-                    m.group(1), m.group(2), m.group(3)
-                )
+                self._movement_checker.on_node_not_found(m.group(1), m.group(2), m.group(3))
                 return
 
             if COMPILED["spatial_fallback"].search(line):
@@ -293,9 +289,7 @@ class CausalObserver:
             # --- Координаты NPC из TRACE SNAPSHOT ---
             m = COMPILED["trace_snapshot"].search(line)
             if m:
-                self._movement_checker.on_trace_snapshot(
-                    m.group(1), float(m.group(2)), float(m.group(3))
-                )
+                self._movement_checker.on_trace_snapshot(m.group(1), float(m.group(2)), float(m.group(3)))
                 return
 
             m = COMPILED["engine_received"].search(line)

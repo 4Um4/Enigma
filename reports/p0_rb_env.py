@@ -49,17 +49,17 @@ def main() -> None:
     print("=== P0-3b: R-b ENVIRONMENT FREEZE (модель запинена, без shopping) ===")
     print(f"model: {_REPO_ID}")
     print(f"sentence-transformers=={sentence_transformers.__version__}")
-    print(f"torch=={torch.__version__} (cuda_available={torch.cuda.is_available()}; "
-          "CPU = целевой режим, VRAM занят llama-server)")
+    print(
+        f"torch=={torch.__version__} (cuda_available={torch.cuda.is_available()}; "
+        "CPU = целевой режим, VRAM занят llama-server)"
+    )
     print(f"transformers=={transformers.__version__}")
     print(f"numpy=={numpy.__version__}")
 
     # Offline-резолв снапшота: локальный кэш, сеть не нужна (Q-3 п.5).
     snap = Path(snapshot_download(repo_id=_REPO_ID, local_files_only=True))
     revision = snap.name
-    size_mb = round(
-        sum(f.stat().st_size for f in snap.rglob("*") if f.is_file()) / 1e6, 1
-    )
+    size_mb = round(sum(f.stat().st_size for f in snap.rglob("*") if f.is_file()) / 1e6, 1)
     print(f"revision: {revision}")
     print(f"model_size: {size_mb} MB (snapshot: {snap})")
 

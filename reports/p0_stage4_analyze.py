@@ -44,13 +44,18 @@ def main() -> None:
         m = _metrics(_parse(path, pm))
         results[fname] = (arm, m)
         sl = m["slice"]
-        slice_str = (f"slice(NONE:{sl.get('NONE', 0)}/P:{sl.get('dialogue_provenance', 0)}"
-                     f"/I:{sl.get('dialogue_identity', 0)})") if sl else "slice(-)"
+        slice_str = (
+            (f"slice(NONE:{sl.get('NONE', 0)}/P:{sl.get('dialogue_provenance', 0)}/I:{sl.get('dialogue_identity', 0)})")
+            if sl
+            else "slice(-)"
+        )
         byte_str = "" if m["byte_ok"] is None else f" byte_ok={'OK' if m['byte_ok'] else 'VIOLATION'}"
-        print(f"[{arm:11} {fname}] prov={m['prov_rec']}/22 P2={'alive' if m['p2'] else 'dead'} "
-              f"id={m['id_rec']}/3 FP3={m['fp3']} SI={m['si']} AskID={m['ask_id']} "
-              f"topicNZ={m['topic_nz']} provTOPIC={m['pt']} {slice_str} "
-              f"sysU={m['sys_uniq']} unpr={m['unpaired_slices']}{byte_str}")
+        print(
+            f"[{arm:11} {fname}] prov={m['prov_rec']}/22 P2={'alive' if m['p2'] else 'dead'} "
+            f"id={m['id_rec']}/3 FP3={m['fp3']} SI={m['si']} AskID={m['ask_id']} "
+            f"topicNZ={m['topic_nz']} provTOPIC={m['pt']} {slice_str} "
+            f"sysU={m['sys_uniq']} unpr={m['unpaired_slices']}{byte_str}"
+        )
 
     for arm in ("CAND-BI", "CAND-ORC"):
         files = [f for a, f in _ARMS if a == arm and f in results]
@@ -88,9 +93,11 @@ def main() -> None:
     if bi and orc and refb:
         print("--- СВОД (обе инстанции каждой руки) ---")
         for name, ms in (("CAND-B (ref)", refb), ("CAND-BI", bi), ("CAND-ORC", orc)):
-            print(f"{name:13} prov={[m['prov_rec'] for m in ms]}/22 "
-                  f"topicNZ={[m['topic_nz'] for m in ms]} SI={[m['si'] for m in ms]} "
-                  f"id={[m['id_rec'] for m in ms]}/3 FP3={[m['fp3'] for m in ms]}")
+            print(
+                f"{name:13} prov={[m['prov_rec'] for m in ms]}/22 "
+                f"topicNZ={[m['topic_nz'] for m in ms]} SI={[m['si'] for m in ms]} "
+                f"id={[m['id_rec'] for m in ms]}/3 FP3={[m['fp3'] for m in ms]}"
+            )
         print("ИТОГО STAGE 4: (a) BI<<B + ORC~=B => интерференция воспроизводится;")
         print("  (b) BI~=B => кандидат нейтрализует композиционную проблему;")
         print("  (c) смешанное => разбор. Вердикт — по развилкам, зарегистрированным до прогона.")

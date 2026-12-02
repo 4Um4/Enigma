@@ -1453,9 +1453,7 @@ class LifeEngine:
                         # прежний ярлык: до прибытия окно Ё честно покажет
                         # «идёт», после — ярлык из факта (heal-проекция
                         # расписания / activity_lifecycle на onset, Phase 0.7).
-                        _need_clear = self._label_projection_change(
-                            scene_state, winner.npc_id, "", tick
-                        )
+                        _need_clear = self._label_projection_change(scene_state, winner.npc_id, "", tick)
                         if _need_clear is not None:
                             _need_clear.cause = f"life_engine_need_driven:{winner.reason}"
                             changes.append(_need_clear)
@@ -2072,9 +2070,7 @@ class LifeEngine:
                 # ярлык сцены потерян/устарел (сброшенный батч, прерванный
                 # транзит, reload) — проектируем ярлык из ФАКТА позиции.
                 # Идемпотентно: пишем только при расхождении — шум нулевой.
-                _heal = self._label_projection_change(
-                    scene_state, npc_id, _exp_display or new_activity, tick
-                )
+                _heal = self._label_projection_change(scene_state, npc_id, _exp_display or new_activity, tick)
                 return ([_heal], None) if _heal is not None else ([], None)
 
         # GAP9 FIX: Реалистичное Пробуждение. Если NPC напуган или в стрессе, он не может уснуть.
@@ -2345,8 +2341,10 @@ class LifeEngine:
                 tick=tick,
             )
         _scene_label = (
-            (scene_state.get("npc_positions", {}).get(npc_id, {}) or {}).get("activity", "")
-        ) if isinstance(scene_state.get("npc_positions"), dict) else ""
+            ((scene_state.get("npc_positions", {}).get(npc_id, {}) or {}).get("activity", ""))
+            if isinstance(scene_state.get("npc_positions"), dict)
+            else ""
+        )
         if _scene_label == desired_label:
             return None  # факт и ярлык совпадают — шум не нужен
         return SceneChange(

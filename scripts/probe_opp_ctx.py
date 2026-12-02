@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 import os
 import sys
 
@@ -15,12 +15,15 @@ print("W3_G3_ENABLED:", os.environ.get("W3_G3_ENABLED", "OFF"))
 
 # _tick_orch — что в нём про opportunity?
 _to = h.game_loop._tick_orch
-_attrs = [a for a in dir(_to) if "opp" in a.lower() or "afford" in a.lower() or "weapon" in a.lower() or "steal" in a.lower()]
+_attrs = [
+    a for a in dir(_to) if "opp" in a.lower() or "afford" in a.lower() or "weapon" in a.lower() or "steal" in a.lower()
+]
 print("_tick_orch attrs:", _attrs)
 
 # Проверим W3_G2 guard и affordance_facts
 try:
     from app.services.world.affordance_facts import _g2_enabled
+
     print(f"_g2_enabled: {_g2_enabled()}")
 except Exception as e:
     print(f"_g2_enabled import error: {e}")
@@ -34,8 +37,10 @@ except Exception as e:
 # Проверить npc_tick_pipeline — где build_opportunity_context
 try:
     from app.services.npc.npc_tick_pipeline import NpcTickPipeline
+
     _src_lines = []
     import inspect
+
     _src = inspect.getsource(NpcTickPipeline)
     for i, line in enumerate(_src.splitlines()):
         if "opp" in line.lower() or "afford" in line.lower() or "weapon" in line.lower() or "steal" in line.lower():

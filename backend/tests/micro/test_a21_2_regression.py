@@ -1,6 +1,7 @@
 """
 A21.2 Regression Tests:证明 разрывы перед исправлением.
 """
+
 import pytest
 import sys
 from pathlib import Path
@@ -22,9 +23,15 @@ def test_rumor_proposition_for_theft():
     store = EpistemicStore()
     prop = Proposition(subject_id="A", predicate=Predicate.STOLE, object_id="B")
     rec = EpistemicRecord(
-        agent_id="C", proposition=prop, confidence=0.8, source_id="witness",
-        source_claim_id="c1", first_observed_tick=1, last_updated_tick=1,
-        source_type="testimony", original_source_id="witness"
+        agent_id="C",
+        proposition=prop,
+        confidence=0.8,
+        source_id="witness",
+        source_claim_id="c1",
+        first_observed_tick=1,
+        last_updated_tick=1,
+        source_type="testimony",
+        original_source_id="witness",
     )
     store.upsert(rec)
 
@@ -55,6 +62,7 @@ def test_spread_rumor_target_ranking():
         if key == "trust":
             return {"D1": 0.9, "D2": 0.5}.get(cid, 0.0)
         return 0.0
+
     hub._get_rel_value = mock_rel
 
     target = hub._resolve_target(
@@ -63,7 +71,7 @@ def test_spread_rumor_target_ranking():
         state=state,
         spatial_query=spatial,
         all_npc_ids=["C", "D1", "D2"],
-        epistemic_context=None
+        epistemic_context=None,
     )
 
     # ОЖИДАНИЕ: должен выбрать D1 (больше trust), а не None

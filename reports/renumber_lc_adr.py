@@ -62,8 +62,10 @@ def main() -> None:
     news = sum((ROOT / t).read_text(encoding="utf-8-sig").count(new) for t in TARGETS)
     # верификация 2: номер всё ещё свободен в атласе ПОСЛЕ замены
     taken_after = _taken()
-    print(f"[RENUM] верификация: остатки {OLD}={leftovers} (ожид. 0); {new}={news} (ожид. {total}); "
-          f"атлас ПОСЛЕ: {new} занят: {new_num in taken_after}")
+    print(
+        f"[RENUM] верификация: остатки {OLD}={leftovers} (ожид. 0); {new}={news} (ожид. {total}); "
+        f"атлас ПОСЛЕ: {new} занят: {new_num in taken_after}"
+    )
     assert leftovers == 0, f"остались вхождения {OLD}"
     assert news == total, "число вхождений нового токена не совпало"
     assert new_num not in taken_after, f"{new} оказался занят в атласе после замены"

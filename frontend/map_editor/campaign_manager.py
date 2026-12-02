@@ -189,6 +189,7 @@ class CampaignManager:
         Возвращает: {"copied": int, "deleted": int, "failed": int, "errors": list[str]}
         """
         import logging
+
         logger = logging.getLogger(__name__)
         result = {"copied": 0, "deleted": 0, "failed": 0, "errors": []}
 
@@ -213,6 +214,7 @@ class CampaignManager:
         artifact_backup = None
         try:
             import sys
+
             frontend_dir = Path(__file__).parent.parent
             if str(frontend_dir) not in sys.path:
                 sys.path.insert(0, str(frontend_dir))

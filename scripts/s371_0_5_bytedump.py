@@ -22,6 +22,7 @@ S371.0.5: Байт-демп стойких JSON-ошибок декомпози�
 Без аргумента — берёт свежий reports/s371_diagnostic_*.json по mtime.
 Артефакт: reports/s371_0_5_bytedump_{timestamp}.json
 """
+
 from __future__ import annotations
 
 import json
@@ -119,13 +120,15 @@ def main() -> int:
     for key in ("results_2048", "results_4096"):
         for entry in artifact.get(key, []):
             if not entry.get("ok") and entry.get("raw_response"):
-                fails.append({
-                    "npc_id": entry["npc_id"],
-                    "fragment_ord": entry["fragment_ord"],
-                    "max_tokens": entry["max_tokens"],
-                    "raw_response": entry["raw_response"],
-                    "error": entry.get("error", ""),
-                })
+                fails.append(
+                    {
+                        "npc_id": entry["npc_id"],
+                        "fragment_ord": entry["fragment_ord"],
+                        "max_tokens": entry["max_tokens"],
+                        "raw_response": entry["raw_response"],
+                        "error": entry.get("error", ""),
+                    }
+                )
 
     if not fails:
         print("[S371.0.5] Нет FAIL с raw_response — нечего демпать")

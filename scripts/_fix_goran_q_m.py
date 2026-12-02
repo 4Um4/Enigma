@@ -1,10 +1,11 @@
-﻿"""USL-2 / ТЗ АРХИТЕКТОРУ: правки merchant_goran draft Q-M1/Q-M2/Q-M3/Q-M4.
+"""USL-2 / ТЗ АРХИТЕКТОРУ: правки merchant_goran draft Q-M1/Q-M2/Q-M3/Q-M4.
 
 Q-M1 (a): entries #38, #39 SUBJECT_ATTRIBUTION_ERROR «Орм» → «Горан» (фрагмент 13)
 Q-M2 (a): entry #22 DIRECTION_INVERSION — Горан подошёл к Орму, не наоборот (фрагмент 9)
 Q-M3 (a): entry #12 ENTITY_CONFUSION — гильдия купцов, не воров (фрагмент 5)
 Q-M4 (a): удалить entry #1 SPURIOUS_REFERENCE — Люся без источника (entry_id to find)
 """
+
 from __future__ import annotations
 
 import json
@@ -37,7 +38,7 @@ def main() -> int:
     q_m1_e39_id = None  # EVENT «Орм пристрояет детей и жену»
     q_m2_e22_id = None  # RELATIONSHIP «Орм договорился о передаче надёжного оружия Горану»
     q_m3_e12_id = None  # EVENT «не может найти работу из-за подозрений гильдии воров»
-    q_m4_e1_id = None   # RELATIONSHIP «Люся терпит его, потому что он их кузнец»
+    q_m4_e1_id = None  # RELATIONSHIP «Люся терпит его, потому что он их кузнец»
 
     for e in entries:
         text = json.dumps(e.get("payload", {}), ensure_ascii=False)
@@ -64,7 +65,9 @@ def main() -> int:
     for e in entries:
         if e.get("entry_id") == q_m1_e38_id:
             old_stmt = e.get("payload", {}).get("statement", "")
-            new_stmt = old_stmt.replace("Орм говорит о пристраивании детей и жены", "Горан говорит о пристраивании детей и жены")
+            new_stmt = old_stmt.replace(
+                "Орм говорит о пристраивании детей и жены", "Горан говорит о пристраивании детей и жены"
+            )
             e["payload"]["statement"] = new_stmt
             print(f"  e38 OLD: {old_stmt[:80]}...")
             print(f"  e38 NEW: {new_stmt[:80]}...")

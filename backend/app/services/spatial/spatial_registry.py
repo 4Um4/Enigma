@@ -1,4 +1,4 @@
-﻿"""
+"""
 backend/app/services/spatial/spatial_registry.py
 Назначение: Read-only загрузчик скомпилированного пространственного реестра
 Зависимости: compiled/spatial_registry.json (артефакт)

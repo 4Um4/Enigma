@@ -176,10 +176,7 @@ async def main():
                 # указываем, что NPC не ответил (диагност для ROOT FIX проверки)
                 _ws = response.world_snapshot or {}
                 _journal = _ws.get("dialog_journal") or []
-                _has_player_spoke = any(
-                    isinstance(e, dict) and e.get("channel") == "self"
-                    for e in _journal
-                )
+                _has_player_spoke = any(isinstance(e, dict) and e.get("channel") == "self" for e in _journal)
                 if _has_player_spoke:
                     print("\n  (NPC не ответил — PLAYER_SPOKE опубликован, NPC_SPOKE отсутствует)")
 

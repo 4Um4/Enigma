@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 
 sys.path.insert(0, ".")
 import app.api.routes_chronicle as rc

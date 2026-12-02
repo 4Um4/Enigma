@@ -3,6 +3,7 @@ path: scripts/lint_llm_exile.py
 Назначение: AST-анализатор для запрета вызовов LLM в ядре симуляции (L7).
 Зависимости: ast, os
 """
+
 import ast
 import os
 from pathlib import Path
@@ -21,13 +22,14 @@ KERNEL_FILES = {
 # Запрещённые вызовы методов (llm.invoke, router.invoke, provider.invoke)
 FORBIDDEN_METHODS = {"invoke", "complete", "chat", "generate"}
 
+
 def find_violations(filepath: str) -> list:
     violations = []
     rel_path = os.path.normpath(filepath)
-    
+
     if rel_path not in KERNEL_FILES:
         return violations
-        
+
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             source = f.read()
@@ -47,6 +49,7 @@ def find_violations(filepath: str) -> list:
 
     return violations
 
+
 def run_lint(directory: str = "backend/app") -> list:
     all_violations = []
     for root, _, files in os.walk(directory):
@@ -56,6 +59,7 @@ def run_lint(directory: str = "backend/app") -> list:
                 for line, msg in find_violations(filepath):
                     all_violations.append(f"[L7 VIOLATION] {filepath}:{line} -> {msg}")
     return all_violations
+
 
 if __name__ == "__main__":
     viol = run_lint()

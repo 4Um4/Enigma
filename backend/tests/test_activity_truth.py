@@ -100,9 +100,7 @@ class TestG1TraversalClearsLabel(unittest.TestCase):
         label = scene["npc_positions"]["tavern_keeper_tornin"]["activity"]
         self.assertEqual(label, "", "Ярлык должен гаснуть при уходе тела (G1)")
         self.assertIn("tavern_keeper_tornin", scene["active_traversals"])
-        self.assertEqual(
-            scene["active_traversals"]["tavern_keeper_tornin"]["status"], "MOVING"
-        )
+        self.assertEqual(scene["active_traversals"]["tavern_keeper_tornin"]["status"], "MOVING")
 
     def test_no_noise_when_label_already_empty(self) -> None:
         scene = _scene()
@@ -146,9 +144,7 @@ class TestG2ScheduleLabelProtocol(unittest.TestCase):
         labels = [c for c in changes if c.field == "activity"]
         self.assertTrue(intent is not None, "Движение к столу должно быть запланировано")
         for ch in labels:
-            self.assertNotEqual(
-                ch.value, "Обедает за столом", "Ярлык деятельности не должен опережать факт (G2)"
-            )
+            self.assertNotEqual(ch.value, "Обедает за столом", "Ярлык деятельности не должен опережать факт (G2)")
 
     def test_departure_clears_stale_scene_label(self) -> None:
         """Уход гасит прежний ярлык сцены (innkeeping) — окно не врёт в пути."""

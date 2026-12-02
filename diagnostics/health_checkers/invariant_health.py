@@ -144,10 +144,7 @@ class InvariantHealthChecker:
             )
 
     def _add_postmortem(self, v: InvariantViolation) -> None:
-        if not any(
-            x.invariant_id == v.invariant_id and x.source == "POST-MORTEM"
-            for x in self._violations
-        ):
+        if not any(x.invariant_id == v.invariant_id and x.source == "POST-MORTEM" for x in self._violations):
             self._violations.append(v)
 
     def build(self) -> List[InvariantViolation]:

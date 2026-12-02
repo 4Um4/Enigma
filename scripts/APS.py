@@ -136,9 +136,7 @@ stats = {
     "total_files": total_files,
     "skipped_files": skipped,
     "nodes": len(compressed_graph),
-    "top_bottlenecks": sorted(
-        compressed_graph.items(), key=lambda x: x[1]["bottleneck_score"], reverse=True
-    )[:10],
+    "top_bottlenecks": sorted(compressed_graph.items(), key=lambda x: x[1]["bottleneck_score"], reverse=True)[:10],
 }
 
 # -----------------------------

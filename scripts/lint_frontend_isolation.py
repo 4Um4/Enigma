@@ -3,6 +3,7 @@ path: scripts/lint_frontend_isolation.py
 Назначение: AST-анализатор для запрета импорта backend.app во фронтенде (Устав §1.1).
 Зависимости: ast, os
 """
+
 import ast
 import os
 from pathlib import Path
@@ -19,9 +20,10 @@ _ALLOWLIST = {
     os.path.normpath(os.path.join("frontend", "map_editor", "ui", "lab_screen.py")),
 }
 
+
 def find_violations(filepath: str) -> list:
     violations = []
-    
+
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             source = f.read()
@@ -42,6 +44,7 @@ def find_violations(filepath: str) -> list:
 
     return violations
 
+
 def run_lint() -> list:
     all_violations = []
     for root, _, files in os.walk(ROOT):
@@ -55,6 +58,7 @@ def run_lint() -> list:
                 for line, msg in find_violations(filepath):
                     all_violations.append(f"[§1.1 VIOLATION] {filepath}:{line} -> {msg}")
     return all_violations
+
 
 if __name__ == "__main__":
     viol = run_lint()

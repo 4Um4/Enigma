@@ -105,11 +105,14 @@ def _consts(script: str, names: tuple[str, ...]) -> dict[str, str]:
     src = (ROOT / "reports" / script).read_bytes().decode("utf-8-sig")
     found: dict[str, str] = {}
     for node in ast.parse(src).body:
-        if (isinstance(node, ast.Assign) and len(node.targets) == 1
-                and isinstance(node.targets[0], ast.Name)
-                and node.targets[0].id in names
-                and isinstance(node.value, ast.Constant)
-                and isinstance(node.value.value, str)):
+        if (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id in names
+            and isinstance(node.value, ast.Constant)
+            and isinstance(node.value.value, str)
+        ):
             found[node.targets[0].id] = node.value.value
     missing = [n for n in names if n not in found]
     if missing:
@@ -118,11 +121,9 @@ def _consts(script: str, names: tuple[str, ...]) -> dict[str, str]:
 
 
 def _blob() -> str:
-    r = subprocess.run(["git", "show", f"{BLOB_COMMIT}:docs/ENIGMA_ROADMAP_v4_7.md"],
-                       capture_output=True, cwd=ROOT)
+    r = subprocess.run(["git", "show", f"{BLOB_COMMIT}:docs/ENIGMA_ROADMAP_v4_7.md"], capture_output=True, cwd=ROOT)
     if r.returncode != 0:
-        _abort("git show " + BLOB_COMMIT + " не удался: "
-               + r.stderr.decode(errors="replace")[:200])
+        _abort("git show " + BLOB_COMMIT + " не удался: " + r.stderr.decode(errors="replace")[:200])
     return r.stdout.decode("utf-8-sig")
 
 
@@ -135,14 +136,25 @@ def main() -> None:
     if "\r\n" in live:
         _abort("живой файл содержит CRLF — противоречит прецеденту cov1; покажи файл")
 
-    cov1 = _consts("cov1_step1_close.py", (
-        "GC01_OLD", "GC01_NEW", "D58_OLD_TAIL", "D58_NEW_TAIL",
-        "D100_OLD_TAIL", "D100_NEW_TAIL", "COV1_STEP_OLD", "COV1_STEP_NEW",
-        "COV_TRACK_OLD_TAIL", "COV_TRACK_NEW_TAIL", "JOURNAL_LINE"))
+    cov1 = _consts(
+        "cov1_step1_close.py",
+        (
+            "GC01_OLD",
+            "GC01_NEW",
+            "D58_OLD_TAIL",
+            "D58_NEW_TAIL",
+            "D100_OLD_TAIL",
+            "D100_NEW_TAIL",
+            "COV1_STEP_OLD",
+            "COV1_STEP_NEW",
+            "COV_TRACK_OLD_TAIL",
+            "COV_TRACK_NEW_TAIL",
+            "JOURNAL_LINE",
+        ),
+    )
     det1 = _consts("det1_close.py", ("DET1_OLD", "DET1_NEW", "JOURNAL_LINE"))
     det2 = _consts("det2_close.py", ("DET2_OLD", "DET2_NEW", "JOURNAL_LINE"))
-    j_cov1, j_det1, j_det2 = (cov1["JOURNAL_LINE"], det1["JOURNAL_LINE"],
-                              det2["JOURNAL_LINE"])
+    j_cov1, j_det1, j_det2 = (cov1["JOURNAL_LINE"], det1["JOURNAL_LINE"], det2["JOURNAL_LINE"])
 
     hdr = [ln for ln in live.split("\n") if ln.startswith(HDR_PREFIX)]
     if len(hdr) != 1:
@@ -193,13 +205,17 @@ def main() -> None:
 
     # Гейты B: блоб 93a69179 — дословность ранее закоммиченного.
     blob_one = {
-        "GC01_NEW": cov1["GC01_NEW"], "D58_NEW_TAIL": cov1["D58_NEW_TAIL"],
+        "GC01_NEW": cov1["GC01_NEW"],
+        "D58_NEW_TAIL": cov1["D58_NEW_TAIL"],
         "D100_NEW_TAIL": cov1["D100_NEW_TAIL"],
         "COV1_STEP_NEW": cov1["COV1_STEP_NEW"],
         "COV_TRACK_NEW_TAIL": cov1["COV_TRACK_NEW_TAIL"],
-        "журнал COV-1 Шаг 1": j_cov1, "DET1_NEW": det1["DET1_NEW"],
-        "журнал DET-1": j_det1, "DET2_OLD": det2["DET2_OLD"],
-        "DET3_OLD": det3_old, "заголовок §17.8": marker,
+        "журнал COV-1 Шаг 1": j_cov1,
+        "DET1_NEW": det1["DET1_NEW"],
+        "журнал DET-1": j_det1,
+        "DET2_OLD": det2["DET2_OLD"],
+        "DET3_OLD": det3_old,
+        "заголовок §17.8": marker,
     }
     for label, s in blob_one.items():
         if blob.count(s) != 1:

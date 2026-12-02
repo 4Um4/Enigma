@@ -259,6 +259,7 @@ class DialogueExecutor:
         # измерить → один ретрай с усиленной директивой → при повторе лог+паблиш
         # как есть (не маскируем, не режем слова).
         import re as _re
+
         _lead_name_re = _re.compile(r"^[A-ZА-ЯЁ][\wа-яА-ЯёЁ\-' ]{0,48}:\s+")
         if _lead_name_re.match(text):
             text = _lead_name_re.sub("", text, count=1).strip()
@@ -549,6 +550,11 @@ class DialogueExecutor:
         _stm_text = ""
         if self._memory_manager is not None and task.campaign_id:
             _stm_text = self._memory_manager.get_stm_prompt_block_pair(task.campaign_id, task.owner_id, req.target_id)
+        logger.warning(
+            f"[LEAK-DBG] npc={task.owner_id} target={req.target_id} intent={req.intent_type} "
+            f"topic={req.topic!r} stm_len={len(_stm_text)} stm_head={_stm_text[:240]!r} "
+            f"hist={_history_text[:160]!r}"
+        )
 
         # Hard Contract (Принцип 2): Нет STM -> нельзя говорить canonical dialogue
         # Разрешаем только первый ход (intent_type="greeting"), чтобы установить контакт

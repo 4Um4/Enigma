@@ -13,6 +13,8 @@ import types
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict
 
+from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
+
 if TYPE_CHECKING:
     from app.services.drf_bus import DRFBus
     from app.services.dto import _TickContext
@@ -491,7 +493,7 @@ def create_tick_context(
     # иначе сидирование съело бы интент на пустом _time_ctx.
     if _is_player and shared_context is not None:
         _pending = getattr(shared_context, "pending_movement_intents", None)  # noqa: ENIGMA002
-        print(
+        debug_print(
             f"[Z-DIAG] is_player=True pending={len(_pending or [])} "
             f"shared={type(shared_context).__name__} id={id(shared_context)}"
         )
@@ -502,7 +504,7 @@ def create_tick_context(
                 f"[Z-FIX] factory seeded {len(ctx.movement_intents)} player movement intents"
             )  # print: logger.info невидим в sandbox (S216)
     elif shared_context is not None:
-        print(
+        debug_print(
             f"[Z-DIAG] is_player=False interventions={[(getattr(i, 'source', '?'), getattr(i, 'payload', {}).get('semantic_action', '?')) for i in interventions][:3]}"
         )  # noqa: ENIGMA002
     return ctx

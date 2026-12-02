@@ -1,25 +1,29 @@
 #!/usr/bin/env python3
 """S398 — ADR-O-436 RECONCILIATION (doc-only). Код не менять."""
+
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
+
 def rw(path):
     b = path.read_bytes()
-    bom = b.startswith(b'\xef\xbb\xbf')
-    c = b.decode('utf-8-sig')
-    has_crlf = '\r\n' in c
-    c = c.replace('\r\n', '\n')
+    bom = b.startswith(b"\xef\xbb\xbf")
+    c = b.decode("utf-8-sig")
+    has_crlf = "\r\n" in c
+    c = c.replace("\r\n", "\n")
     return c, bom, has_crlf
+
 
 def ww(path, c, bom, has_crlf):
     if has_crlf:
-        c = c.replace('\n', '\r\n')
-    data = c.encode('utf-8')
+        c = c.replace("\n", "\r\n")
+    data = c.encode("utf-8")
     if bom:
-        data = b'\xef\xbb\xbf' + data
+        data = b"\xef\xbb\xbf" + data
     path.write_bytes(data)
+
 
 def ed(content, old, new, desc):
     n = content.count(old)
@@ -32,15 +36,18 @@ def ed(content, old, new, desc):
     print(f"OK: {desc}")
     return content.replace(old, new, 1)
 
+
 # === ADR atlas ===
 adr_path = ROOT / "docs" / "ADR (Architecture Decision Records).md"
 adr, adr_bom, adr_crlf = rw(adr_path)
 
 # A1: status
-adr = ed(adr,
+adr = ed(
+    adr,
     "**Статус:** PROPOSED (готов к вердикту Мастера для C2) | **Сессия:** S396 |",
     "**Статус:** IMPLEMENTED (S398 reconciliation — фактическая реализация зафиксирована) | **Сессия:** S396 (предложение) → S398 (reconciliation) |",
-    "A1: ADR-O-436 status PROPOSED -> IMPLEMENTED")
+    "A1: ADR-O-436 status PROPOSED -> IMPLEMENTED",
+)
 
 # A2: вставка раздела «Фактическая реализация» перед «Контракт»
 A2_OLD = "**Контракт:**\n- Событие создаётся только после принятого решения NPC (DecisionHub.compute), не по score или присутствию игрока."
@@ -75,9 +82,9 @@ A2_NEW = """**Фактическая реализация (S398 reconciliation):
 adr = ed(adr, A2_OLD, A2_NEW, "A2: insert Fakticheskaya realizatsiya section")
 
 # A3: краткая реестр-запись
-A3_OLD = 'Status: PROPOSED (S396 — готов к вердикту Мастера для C2; runtime-тесты pending)\nFiles: ``backend/app/services/events/event_types.py``, ``backend/app/services/game_loop/idle_event_projection.py``, ``backend/app/services/npc/npc_tick_pipeline.py``'
+A3_OLD = "Status: PROPOSED (S396 — готов к вердикту Мастера для C2; runtime-тесты pending)\nFiles: ``backend/app/services/events/event_types.py``, ``backend/app/services/game_loop/idle_event_projection.py``, ``backend/app/services/npc/npc_tick_pipeline.py``"
 
-A3_NEW = 'Status: IMPLEMENTED (S398 — фактическая реализация зафиксирована; producer: commit_phase.py:82-132; delivery: npc_addressing_delivery_subscriber; identity: next_event_identity; frontend: C3-A2-UI-2 d252d6d1)\nFiles: ``backend/app/services/events/event_types.py`` (enum), ``backend/app/services/phases/commit_phase.py`` (producer:82-132), ``backend/app/services/events/npc_addressing_delivery_subscriber.py`` (delivery), ``backend/app/services/events/tick_campaign_context.py`` (staging), ``backend/app/services/tick_orchestrator.py`` (wiring:179-184,254,795,868), ``backend/app/domain/tick.py`` (TickResultDTO:288), ``frontend/game_screen.py`` (C3-A2-UI-2:1260-1329), ``backend/tests/micro/test_npc_addresses_player.py`` (producer tests), ``backend/tests/micro/test_npc_addressing_lifecycle.py`` (9 lifecycle контрактов)'
+A3_NEW = "Status: IMPLEMENTED (S398 — фактическая реализация зафиксирована; producer: commit_phase.py:82-132; delivery: npc_addressing_delivery_subscriber; identity: next_event_identity; frontend: C3-A2-UI-2 d252d6d1)\nFiles: ``backend/app/services/events/event_types.py`` (enum), ``backend/app/services/phases/commit_phase.py`` (producer:82-132), ``backend/app/services/events/npc_addressing_delivery_subscriber.py`` (delivery), ``backend/app/services/events/tick_campaign_context.py`` (staging), ``backend/app/services/tick_orchestrator.py`` (wiring:179-184,254,795,868), ``backend/app/domain/tick.py`` (TickResultDTO:288), ``frontend/game_screen.py`` (C3-A2-UI-2:1260-1329), ``backend/tests/micro/test_npc_addresses_player.py`` (producer tests), ``backend/tests/micro/test_npc_addressing_lifecycle.py`` (9 lifecycle контрактов)"
 
 adr = ed(adr, A3_OLD, A3_NEW, "A3: registry entry status + files")
 
@@ -87,15 +94,19 @@ ww(adr_path, adr, adr_bom, adr_crlf)
 rm_path = ROOT / "docs" / "ENIGMA_ROADMAP_v4_12_WPS.md"
 rm, rm_bom, rm_crlf = rw(rm_path)
 
-rm = ed(rm,
+rm = ed(
+    rm,
     "(источник события — NPC_ADDRESSES_PLAYER; pending C2)",
     "(источник события — NPC_ADDRESSES_PLAYER; C2 реализован — commit afb20bf2, ADR-O-436 status IMPLEMENTED per S398)",
-    "B1: §15.2 pending C2 -> C2 реализован")
+    "B1: §15.2 pending C2 -> C2 реализован",
+)
 
-rm = ed(rm,
+rm = ed(
+    rm,
     "ADR-O-436 — источник события NPC_ADDRESSES_PLAYER, pending C2-C5;",
     "ADR-O-436 — источник события NPC_ADDRESSES_PLAYER, C2 реализован commit afb20bf2 / ADR-O-436 IMPLEMENTED per S398; C3-C5 pending;",
-    "B2: §15.5 pending C2-C5 -> C2 реализован; C3-C5 pending")
+    "B2: §15.5 pending C2-C5 -> C2 реализован; C3-C5 pending",
+)
 
 B3_ANCHOR = "game_screen.py addressing parsing block 1260-1329, rendering 2238-2241 | — |"
 B3_ROW = "\n| S398 | ADR-O-436 RECONCILIATION — статус PROPOSED → IMPLEMENTED; раздел «Фактическая реализация» (producer: commit_phase.py; identity: next_event_identity; delivery: npc_addressing_delivery_subscriber; frontend: C3-A2-UI-2); тест producer re-entry найден (test_C1_same_intent_next_tick_no_republish) | (doc-only) | GREEN | ADR атлас + roadmap §15.2/§15.5/§10.3 + MUTATIONS S398; код НЕ тронут | — |"
@@ -127,10 +138,7 @@ if mut.count(C1_ANCHOR) > 1:
 mut = mut.replace(C1_ANCHOR, C1_ANCHOR + C1_ROW, 1)
 print("OK: C1: MUTATIONS add S398 row")
 
-mut = ed(mut,
-    "Записей: 248 |",
-    "Записей: 249 |",
-    "C1-meta: MUTATIONS counter 248 -> 249")
+mut = ed(mut, "Записей: 248 |", "Записей: 249 |", "C1-meta: MUTATIONS counter 248 -> 249")
 
 ww(mut_path, mut, mut_bom, mut_crlf)
 

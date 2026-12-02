@@ -23,14 +23,14 @@ from pathlib import Path
 from typing import Optional
 
 # Центрируем окно игры на экране (должно быть до импорта pygame)
-os.environ['SDL_VIDEO_CENTERED'] = '1'
+os.environ["SDL_VIDEO_CENTERED"] = "1"
 
 # Локальные серверы (uvicorn, llama-server) никогда не ходят через прокси:
 # без этого urllib на машинах с системным прокси/WPAD платит до ~4с на КАЖДЫЙ
 # health-запрос (десятки запросов за старт) — наблюдено на PowerShell-замерах,
 # Python-клиент читает те же настройки реестра. Страховка дистрибутива.
-os.environ['NO_PROXY'] = 'localhost,127.0.0.1'
-os.environ['no_proxy'] = 'localhost,127.0.0.1'
+os.environ["NO_PROXY"] = "localhost,127.0.0.1"
+os.environ["no_proxy"] = "localhost,127.0.0.1"
 
 # Два пути нужны из-за голых импортов внутри map_editor (sprite_registry и т.д.)
 # TODO: временное решение — после миграции map_editor на относительные импорты убрать второй путь
@@ -73,8 +73,7 @@ _LLM_DIAG = {"reason": "", "detail": "", "log_offset": 0}
 
 _LLM_REASONS = {
     "exe_missing": (
-        "Не найден llama-server.exe — движок AI отсутствует. "
-        "Переустановите игру (компонент «Движок llama.cpp»)."
+        "Не найден llama-server.exe — движок AI отсутствует. Переустановите игру (компонент «Движок llama.cpp»)."
     ),
     "model_missing": "Файл AI-модели не найден. Скачайте модель: Настройки → LLM Модели.",
     "cuda": "Видеокарта или её драйвер не поддерживают CUDA. Нужна видеокарта NVIDIA и свежий драйвер.",
@@ -97,21 +96,37 @@ def _llm_classify(text: str):
     if any(
         _n in _low
         for _n in (
-            "no cuda-capable", "cuda driver version is insufficient",
-            "failed to initialize cuda", "cuda error", "no devices",
+            "no cuda-capable",
+            "cuda driver version is insufficient",
+            "failed to initialize cuda",
+            "cuda error",
+            "no devices",
         )
     ):
         return "cuda", _first_detail(text)
     _rules = [
         ("vram", ("out of memory", "oom", "failed to allocate", "not enough memory", "vram")),
-        ("cuda", (
-            "ggml_backend_cuda", "cudamalloc", "cublas", "cudart", "cudnn",
-        )),
+        (
+            "cuda",
+            (
+                "ggml_backend_cuda",
+                "cudamalloc",
+                "cublas",
+                "cudart",
+                "cudnn",
+            ),
+        ),
         ("model_missing", ("no such file", "does not exist", "file not found", "unable to open")),
-        ("model_bad", (
-            "unable to load model", "failed to load model", "error loading model",
-            "invalid magic", "corrupt",
-        )),
+        (
+            "model_bad",
+            (
+                "unable to load model",
+                "failed to load model",
+                "error loading model",
+                "invalid magic",
+                "corrupt",
+            ),
+        ),
         ("blocked", ("winerror 5", "access is denied", "permission denied", "0x80070005")),
         ("port", ("address already in use", "error while binding", "failed to bind", "only one usage of each socket")),
     ]
@@ -130,7 +145,6 @@ def _first_detail(text: str) -> str:
         if len(_s) > 20 and not _s.startswith(("srv ", "main:", "slot", "print_timing", "prompt ")):
             return _s[:160]
     return ""
-
 
 
 def _llm_read_new_output() -> str:
@@ -221,6 +235,8 @@ def _draw_llm_diag_screen(seconds: float = 10.0) -> None:
             _y += 28
         pygame.display.flip()
         _clock.tick(30)
+
+
 # ─── конец LOG-GATE-UI ───────────────────────────────────────────────────────
 
 
@@ -280,9 +296,7 @@ def _ensure_llm_running() -> Optional[subprocess.Popen]:
     return None
 
 
-def _record_backend_startup_failure(
-    reason: str, detail: str, exit_code: int | None, log_path: str
-) -> None:
+def _record_backend_startup_failure(reason: str, detail: str, exit_code: int | None, log_path: str) -> None:
     _BACKEND_DIAG.update(
         ready=False,
         reason=reason,
@@ -292,10 +306,7 @@ def _record_backend_startup_failure(
     )
     try:
         with open(log_path, "a", encoding="utf-8") as log_file:
-            log_file.write(
-                f"\n[LAUNCHER] reason={reason}; exit_code={exit_code}; "
-                f"detail={detail}\n"
-            )
+            log_file.write(f"\n[LAUNCHER] reason={reason}; exit_code={exit_code}; detail={detail}\n")
     except OSError as error:
         print(f"[LAUNCHER] Could not append startup diagnosis to log: {error}")
     print(f"\n  ✗ {detail}. Лог: {log_path}")
@@ -327,6 +338,7 @@ def _ensure_servers_running() -> tuple:
 
     import pygame
     from app.core.config import settings as _enigma_settings  # type: ignore
+
     _api_host = _enigma_settings.api_host
     _api_port = _enigma_settings.api_port
     _llm_port = getattr(_enigma_settings, "llama_cpp_port", 8181)
@@ -337,6 +349,7 @@ def _ensure_servers_running() -> tuple:
     # Единый хост с биндом — заодно честнее.
     _BACKEND_URL = f"http://127.0.0.1:{_api_port}"
     import os as _os_cfg  # AUDIT #13: LLM-вкладка читает тот же адрес
+
     _os_cfg.environ.setdefault("ENIGMA_BACKEND_URL", _BACKEND_URL)
 
     # ЕДИНАЯ шкала прогресса на весь _ensure_servers_running (окно уже создано
@@ -387,9 +400,7 @@ def _ensure_servers_running() -> tuple:
     backend_proc = None
     _backend_ok = False
     _backend_log_path = ""
-    _BACKEND_DIAG.update(
-        ready=False, reason="", detail="", exit_code=None, log_path=""
-    )
+    _BACKEND_DIAG.update(ready=False, reason="", detail="", exit_code=None, log_path="")
     # A backend is already available only when its health endpoint answers 200.
     try:
         with urllib.request.urlopen(f"{_BACKEND_URL}/api/health", timeout=0.5) as resp:
@@ -404,12 +415,10 @@ def _ensure_servers_running() -> tuple:
         # A unique, exclusive file preserves every prior launch's output.
         _backend_log_dir = Path(_BACKEND_DIR) / "logs"
         _backend_log_dir.mkdir(parents=True, exist_ok=True)
-        _backend_log_path = str(
-            _backend_log_dir / f"cds_backend_launch_{uuid.uuid4().hex}.log"
-        )
+        _backend_log_path = str(_backend_log_dir / f"cds_backend_launch_{uuid.uuid4().hex}.log")
         _BACKEND_DIAG["log_path"] = _backend_log_path
         _creation_flags = 0
-        if sys.platform == 'win32':
+        if sys.platform == "win32":
             _creation_flags = 0x08000000  # CREATE_NO_WINDOW
 
         _env = os.environ.copy()
@@ -451,7 +460,7 @@ def _ensure_servers_running() -> tuple:
         screen = pygame.display.set_mode((800, 600))
         pygame.display.set_caption("Загрузка Bloodloom...")
 
-    _llm_ok = (llm_proc is None)  # Если LLM не запущен нами (уже шел или ошибка), не ждем его
+    _llm_ok = llm_proc is None  # Если LLM не запущен нами (уже шел или ошибка), не ждем его
     _backend_failed = False
 
     # LLM can take minutes when VRAM is busy, so it remains independently
@@ -483,9 +492,7 @@ def _ensure_servers_running() -> tuple:
             _backend_exit_code = backend_proc.poll()
             if _backend_exit_code is not None:
                 try:
-                    _backend_output = Path(_backend_log_path).read_text(
-                        encoding="utf-8", errors="replace"
-                    ).lower()
+                    _backend_output = Path(_backend_log_path).read_text(encoding="utf-8", errors="replace").lower()
                 except OSError:
                     _backend_output = ""
                 if any(
@@ -500,15 +507,10 @@ def _ensure_servers_running() -> tuple:
                     )
                 ):
                     _failure_reason = "port_conflict"
-                    _failure_detail = (
-                        f"Backend port conflict; process exited with code "
-                        f"{_backend_exit_code}"
-                    )
+                    _failure_detail = f"Backend port conflict; process exited with code {_backend_exit_code}"
                 else:
                     _failure_reason = "process_exited"
-                    _failure_detail = (
-                        f"Backend process exited with code {_backend_exit_code}"
-                    )
+                    _failure_detail = f"Backend process exited with code {_backend_exit_code}"
                 _record_backend_startup_failure(
                     _failure_reason,
                     _failure_detail,
@@ -546,15 +548,8 @@ def _ensure_servers_running() -> tuple:
             except Exception:
                 pass
 
-        if (
-            not _backend_ok
-            and _backend_deadline is not None
-            and time.monotonic() >= _backend_deadline
-        ):
-            _failure_detail = (
-                f"Backend health endpoint did not return 200 within "
-                f"{_BACKEND_STARTUP_TIMEOUT} seconds"
-            )
+        if not _backend_ok and _backend_deadline is not None and time.monotonic() >= _backend_deadline:
+            _failure_detail = f"Backend health endpoint did not return 200 within {_BACKEND_STARTUP_TIMEOUT} seconds"
             _record_backend_startup_failure(
                 "health_timeout",
                 _failure_detail,
@@ -622,6 +617,7 @@ def _launch_editor() -> None:
 def _init_menu_display():
     """Пересоздаёт поверхность и меню при старте и после выхода из подсистем"""
     from display_manager import create_window
+
     screen = create_window()
     pygame.display.set_caption("Bloodloom")
     clock = pygame.time.Clock()
@@ -643,7 +639,7 @@ def _kill_zombies():
 
     from app.core.config import settings as _enigma_settings
 
-    _no_window = 0x08000000 if sys.platform == 'win32' else 0  # CREATE_NO_WINDOW
+    _no_window = 0x08000000 if sys.platform == "win32" else 0  # CREATE_NO_WINDOW
     for port in [_enigma_settings.api_port, getattr(_enigma_settings, "llama_cpp_port", 8181)]:
         try:
             res = subprocess.run(
@@ -673,6 +669,7 @@ def _wait_backend_ready(max_attempts: int = 5, timeout: float = 2.0) -> bool:
     визуально в логе не должно быть 'второго ожидания'."""
     import time as _t
     import urllib.request
+
     for _attempt in range(max_attempts):
         try:
             with urllib.request.urlopen(f"{_BACKEND_URL}/api/health", timeout=timeout) as _hr:
@@ -690,12 +687,14 @@ def _wait_backend_ready(max_attempts: int = 5, timeout: float = 2.0) -> bool:
 
 _T0 = None
 
+
 def _dt(msg: str) -> None:
     """Диагностическая метка elapsed от старта main(): раскладка секунд запуска.
     Пишет в ОТДЕЛЬНЫЙ startup_timing.log: cds_backend.log непригоден —
     CDS-инициализация ниже по main() перезаписывает его режимом "w" и
     стирает все метки, записанные до неё (наблюдено: пустой Select-String)."""
     import time as _t
+
     global _T0
     if _T0 is None:
         _T0 = _t.monotonic()
@@ -707,16 +706,24 @@ def _dt(msg: str) -> None:
     except Exception:
         pass  # диагностика не должна ронять запуск
 
+
 def _kill_ports(*ports: int) -> list[int]:
     """Убивает процессы, занимающие указанные порты. Возвращает список убитых PID."""
     killed: list[int] = []
     try:
         import subprocess
+
         out = subprocess.run(
-            ["powershell", "-NoProfile", "-Command",
-             f"Get-NetTCPConnection -LocalPort {','.join(map(str, ports))} -ErrorAction SilentlyContinue | "
-             "Select-Object -ExpandProperty OwningProcess -Unique"],
-            capture_output=True, text=True, timeout=10,
+            [
+                "powershell",
+                "-NoProfile",
+                "-Command",
+                f"Get-NetTCPConnection -LocalPort {','.join(map(str, ports))} -ErrorAction SilentlyContinue | "
+                "Select-Object -ExpandProperty OwningProcess -Unique",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
         for line in out.stdout.splitlines():
             pid_str = line.strip()
@@ -781,6 +788,7 @@ def main() -> None:
     # Проверка наличия модели LLM перед стартом меню
     import importlib
     from pathlib import Path
+
     _enigma_settings = importlib.import_module("app.core.config").settings
     if not Path(_enigma_settings.llama_cpp_model_path).exists():
         print("  ⚠ Файл модели не найден! Открытие экрана скачивания...")
@@ -805,9 +813,7 @@ def main() -> None:
 
         _cds_handler = logging.FileHandler(str(_cds_log_path), encoding="utf-8")
         _cds_handler.setLevel(logging.DEBUG)
-        _cds_handler.setFormatter(
-            logging.Formatter("%(asctime)s %(name)s %(levelname)s: %(message)s")
-        )
+        _cds_handler.setFormatter(logging.Formatter("%(asctime)s %(name)s %(levelname)s: %(message)s"))
 
         _root_logger = logging.getLogger()
         _root_logger.setLevel(logging.INFO)
@@ -853,15 +859,17 @@ def main() -> None:
                         _reset_ok = False
                         if _backend_ok:
                             import os as _os
+
                             _os.environ.setdefault("ENIGMA_BACKEND_URL", _BACKEND_URL)
                             try:
                                 from api_client import create_game_gateway
+
                                 _gateway, _ = create_game_gateway(base_url=_BACKEND_URL)
 
                                 _result = _gateway.new_game(
                                     campaign_id=selected_folder,
                                     continuity_mode=selected_data.get("continuity_mode", "isolated"),
-                                    source_campaign_id=selected_folder  # MVP: source = self
+                                    source_campaign_id=selected_folder,  # MVP: source = self
                                 )
                                 if not isinstance(_result, dict):
                                     raise RuntimeError(f"Gateway returned non-dict: {_result}")
@@ -906,6 +914,7 @@ def main() -> None:
                 if selected_folder is not None:
                     import time as _time_g
                     import urllib.request as _ur_fin
+
                     _gate_ready = False
                     for _attempt_g in range(6):
                         try:
@@ -919,6 +928,7 @@ def main() -> None:
                         try:
                             with _ur_fin.urlopen(f"{_BACKEND_URL}/api/game/status/{selected_folder}", timeout=3) as _st:
                                 import json as _json
+
                                 if _json.loads(_st.read().decode()).get("finished"):
                                     print("  ✔ Кампания завершена — продолжение недоступно (начните новую игру).")
                                     selected_folder = None
@@ -934,6 +944,7 @@ def main() -> None:
                         # NEW-MVP-002 FIX: Ждём готовности backend и инициализируем кампанию (без сброса).
                         import time as _time
                         import urllib.request as _ur
+
                         _backend_ok = False
                         for _attempt in range(10):
                             try:
@@ -946,6 +957,7 @@ def main() -> None:
 
                         if _backend_ok:
                             import os as _os
+
                             _os.environ.setdefault("ENIGMA_BACKEND_URL", _BACKEND_URL)
                             # M16 (вердикт Мастера): Continue = true resume БЕЗ
                             # new_game. Вызов new_game(continuous) делал полный
@@ -1004,11 +1016,13 @@ def main() -> None:
     # Этап 5: release LLM lease before hard exit (os._exit bypasses atexit).
     try:
         from app.services.llm.runtime.client import release_lease
+
         release_lease()
     except Exception:
         pass
     # Принудительно убиваем процесс игры, чтобы не было зомби (Фикс PyInstaller/Windows)
     import os
+
     os._exit(0)
 
 

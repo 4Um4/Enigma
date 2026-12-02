@@ -11,6 +11,7 @@ from tests.gameplay.harness import TavernGameplayHarness
 
 _orig_run = NpcTickPipeline.run
 
+
 def _patched_run(self, state):
     _is_player_turn = state.hub_event is not None
     _npcs_to_process = state.nearby_npcs if _is_player_turn else state.all_npcs_raw
@@ -20,9 +21,13 @@ def _patched_run(self, state):
     processed_ids = []
     excluded_ids = []
 
-    for npc in (_npcs_to_process or []):
+    for npc in _npcs_to_process or []:
         npc_id = npc.get("npc_id") or npc.get("id")
-        if npc_id and _is_player_turn and not (state.line_of_sight.get(npc_id, False) if state.line_of_sight else False):
+        if (
+            npc_id
+            and _is_player_turn
+            and not (state.line_of_sight.get(npc_id, False) if state.line_of_sight else False)
+        ):
             excluded_ids.append((npc_id, "player_turn_no_los"))
             continue
 
@@ -74,6 +79,7 @@ def _patched_run(self, state):
         print(f"  effective_drives_map keys: {_edm_keys}")
 
     return _orig_run(self, state)
+
 
 NpcTickPipeline.run = _patched_run
 

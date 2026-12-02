@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """ARCH-PROBE R2 :: добивка для патчей P3/P4/P5/PV. Запуск из корня репозитория."""
+
 import re
 import sys
 from pathlib import Path

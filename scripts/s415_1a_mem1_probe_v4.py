@@ -3,6 +3,7 @@
 Простой и быстрый зонд: вызывает load_npcs_merged() без harness.new_game(),
 dump maid_lusya narrative_cache с типами entries.
 """
+
 import sys
 from pathlib import Path
 
@@ -34,19 +35,32 @@ for n in npcs:
             _sid = m.get("secret_id", "") if isinstance(m, dict) else getattr(m, "secret_id", "")
             _is_sec = m.get("is_secret", False) if isinstance(m, dict) else getattr(m, "is_secret", False)
             _etype = m.get("event_type", "") if isinstance(m, dict) else getattr(m, "event_type", "")
-            print(f"  [{i}] target_id={_tid!r}, type={_mt}, event_type={_etype}, is_secret={_is_sec}, secret_id={_sid!r}")
+            print(
+                f"  [{i}] target_id={_tid!r}, type={_mt}, event_type={_etype}, is_secret={_is_sec}, secret_id={_sid!r}"
+            )
             print(f"       summary={_sum!r}")
 
-        _with_target = [m for m in cache if (m.get("target_id") if isinstance(m, dict) else getattr(m, "target_id", ""))]
+        _with_target = [
+            m for m in cache if (m.get("target_id") if isinstance(m, dict) else getattr(m, "target_id", ""))
+        ]
         _secrets = [m for m in cache if (m.get("is_secret") if isinstance(m, dict) else getattr(m, "is_secret", False))]
-        _events = [m for m in cache if (m.get("_memory_type") == "EventMemory" if isinstance(m, dict) else type(m).__name__ == "EventMemory") and not (m.get("is_secret") if isinstance(m, dict) else getattr(m, "is_secret", False))]
+        _events = [
+            m
+            for m in cache
+            if (m.get("_memory_type") == "EventMemory" if isinstance(m, dict) else type(m).__name__ == "EventMemory")
+            and not (m.get("is_secret") if isinstance(m, dict) else getattr(m, "is_secret", False))
+        ]
         print("\n[PROBE4] Статистика:")
         print(f"  Всего: {len(cache)}")
         print(f"  С target_id: {len(_with_target)}")
         print(f"  Secrets: {len(_secrets)}")
         print(f"  Pure EVENT (не secret): {len(_events)}")
 
-        _tornin = [m for m in cache if (m.get("target_id") if isinstance(m, dict) else getattr(m, "target_id", "")) == "tavern_keeper_tornin"]
+        _tornin = [
+            m
+            for m in cache
+            if (m.get("target_id") if isinstance(m, dict) else getattr(m, "target_id", "")) == "tavern_keeper_tornin"
+        ]
         print(f"\n[PROBE4] Entries о Торнине: {len(_tornin)}")
         if _tornin:
             print("  ✅ MEM-1 работает — target_id резолвится в production")

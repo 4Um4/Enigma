@@ -39,8 +39,17 @@ def main() -> None:
     for path in files:
         fname = path.name
         day = fname.split("_")[2][:8] if "_" in fname else "?"
-        s = {"day": day, "dh": 0, "reloc": [], "trav": [], "trav_status": Counter(),
-             "spoke": [], "heard": [], "cross": [], "shadow_pos": Counter()}
+        s = {
+            "day": day,
+            "dh": 0,
+            "reloc": [],
+            "trav": [],
+            "trav_status": Counter(),
+            "spoke": [],
+            "heard": [],
+            "cross": [],
+            "shadow_pos": Counter(),
+        }
         sessions[fname] = s
         with path.open("r", encoding="utf-8", errors="replace") as fh:
             for line in fh:
@@ -78,8 +87,7 @@ def main() -> None:
                 if sh and sh.group(2) == "position":
                     s["shadow_pos"][sh.group(3).split(":")[0]] += 1
 
-    live = [n for n in sessions
-            if sessions[n]["day"] in WINDOW_DAYS and sessions[n]["dh"] > 0]
+    live = [n for n in sessions if sessions[n]["day"] in WINDOW_DAYS and sessions[n]["dh"] > 0]
     six = sorted(live, key=lambda n: -sessions[n]["dh"])[:6]
     print(f"[CDS-AUDIT] ШЕСТЁРКА (топ-6 по DH): {six}")
 
@@ -88,8 +96,10 @@ def main() -> None:
     cross = sum(len(sessions[n]["cross"]) for n in six)
     spoke = sum(len(sessions[n]["spoke"]) for n in six)
     heard = sum(len(sessions[n]["heard"]) for n in six)
-    print(f"[CDS-AUDIT] ШЕСТЁРКА: moves={reloc} [цель 756] arrivals(TRAV_EXEC)={trav} "
-          f"[цель 920] +cross={trav + cross} spoke={spoke} heard={heard}")
+    print(
+        f"[CDS-AUDIT] ШЕСТЁРКА: moves={reloc} [цель 756] arrivals(TRAV_EXEC)={trav} "
+        f"[цель 920] +cross={trav + cross} spoke={spoke} heard={heard}"
+    )
 
     # --- пинг-понг: три прочтения из TRAV_EXEC node-последовательностей ---
     seqs = defaultdict(list)
@@ -158,8 +168,10 @@ def main() -> None:
     print("[CDS-AUDIT] per-file (шестёрка): trav/statuses/cross/shadow_pos:")
     for n in six:
         s = sessions[n]
-        print(f"    {n}: trav={len(s['trav'])} statuses={dict(s['trav_status'])} "
-              f"cross={len(s['cross'])} shadow_pos={dict(s['shadow_pos'])}")
+        print(
+            f"    {n}: trav={len(s['trav'])} statuses={dict(s['trav_status'])} "
+            f"cross={len(s['cross'])} shadow_pos={dict(s['shadow_pos'])}"
+        )
     print("[CDS-AUDIT] ЦЕЛИ: moves=756 ✓; arrivals=920; empty=238 (25.9%); ping-pong 79/58/67/55/42")
 
 

@@ -91,7 +91,9 @@ def main() -> None:
     # Гейт 2: git-история (параллельные серии)
     proc = subprocess.run(
         ["git", "log", "--all", "--grep", f"S{candidate}"],
-        capture_output=True, text=True, cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
     )
     if proc.returncode != 0:
         _abort(f"git log недоступен: {proc.stderr.strip()}")
@@ -103,7 +105,9 @@ def main() -> None:
             text2 = text
             p2 = subprocess.run(
                 ["git", "log", "--all", "--grep", f"S{bump}"],
-                capture_output=True, text=True, cwd=str(ROOT),
+                capture_output=True,
+                text=True,
+                cwd=str(ROOT),
             )
             already = f"S{bump}" in text2
             if not already and not p2.stdout.strip():
@@ -168,8 +172,12 @@ def main() -> None:
     print()
     print(f"[OK] Сессия S{n} записана; МЕТА: {cur_count}->{new_count}; базлайн 53/53.")
     print()
-    print('git add docs/MUTATIONS.md reports/cov1_session_register.py reports/cov1_c4_probe.py reports/cov1_step_a_output.txt reports/cov1_step_b_output.txt "backend/tests/sandbox/SUPERBOX/reports/дрейф_quick_debug.csv" "backend/tests/sandbox/SUPERBOX/reports/дрейф_quick_debug.md"')
-    print(f'git commit -m "S{n}: COV-1 Шаг 1 (GC-01 GREEN / ADR-O-426) — запись сессии: MigrationRunner + реестр сторов + стампинг живых БД + lint_sqlite_registry/INV-SQLITE-REGISTRY + burial ExpectationStore; МЕТА {cur_count}->{new_count} (гейт номера: живой max учтён — параллельная серия S349/S350, коллизия исключена гейтом до записи); базлайн 52/52->53/53; АТРИБУЦИЯ: уборка мусора сессии, занесённого в git релизным коммитом 4f47d076 вне моего pathspec (просил не коммитить; урок: удалять до чужого релизного окна); дрейф-отчёты — артефакты моего sanity-прогона; ветка Б" -- docs/MUTATIONS.md reports/cov1_session_register.py reports/cov1_c4_probe.py reports/cov1_step_a_output.txt reports/cov1_step_b_output.txt "backend/tests/sandbox/SUPERBOX/reports/дрейф_quick_debug.csv" "backend/tests/sandbox/SUPERBOX/reports/дрейф_quick_debug.md"')
+    print(
+        'git add docs/MUTATIONS.md reports/cov1_session_register.py reports/cov1_c4_probe.py reports/cov1_step_a_output.txt reports/cov1_step_b_output.txt "backend/tests/sandbox/SUPERBOX/reports/дрейф_quick_debug.csv" "backend/tests/sandbox/SUPERBOX/reports/дрейф_quick_debug.md"'
+    )
+    print(
+        f'git commit -m "S{n}: COV-1 Шаг 1 (GC-01 GREEN / ADR-O-426) — запись сессии: MigrationRunner + реестр сторов + стампинг живых БД + lint_sqlite_registry/INV-SQLITE-REGISTRY + burial ExpectationStore; МЕТА {cur_count}->{new_count} (гейт номера: живой max учтён — параллельная серия S349/S350, коллизия исключена гейтом до записи); базлайн 52/52->53/53; АТРИБУЦИЯ: уборка мусора сессии, занесённого в git релизным коммитом 4f47d076 вне моего pathspec (просил не коммитить; урок: удалять до чужого релизного окна); дрейф-отчёты — артефакты моего sanity-прогона; ветка Б" -- docs/MUTATIONS.md reports/cov1_session_register.py reports/cov1_c4_probe.py reports/cov1_step_a_output.txt reports/cov1_step_b_output.txt "backend/tests/sandbox/SUPERBOX/reports/дрейф_quick_debug.csv" "backend/tests/sandbox/SUPERBOX/reports/дрейф_quick_debug.md"'
+    )
 
 
 if __name__ == "__main__":

@@ -10,8 +10,13 @@ from app.services.input.llm_compressor_client import LlamaCppCompressorClient
 # env-явность: ambient-наследование = источник INVALID; снимаем всё,
 # влияющее на сборку промпта
 _ENV_FLAGS = (
-    "ENIGMA_PROV_B", "ENIGMA_PROV_B2", "ENIGMA_PROV_X2", "ENIGMA_PROV_XCLEAN",
-    "ENIGMA_SEM_LIB", "ENIGMA_SEM_LIB_MODULES", "ENIGMA_SEM_ROUTER",
+    "ENIGMA_PROV_B",
+    "ENIGMA_PROV_B2",
+    "ENIGMA_PROV_X2",
+    "ENIGMA_PROV_XCLEAN",
+    "ENIGMA_SEM_LIB",
+    "ENIGMA_SEM_LIB_MODULES",
+    "ENIGMA_SEM_ROUTER",
     "ENIGMA_RC8_STATE",
 )
 

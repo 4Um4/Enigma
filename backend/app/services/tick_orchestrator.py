@@ -31,6 +31,8 @@ import hashlib  # DET-2: стабильный дайджест probe (sha256, м
 import logging
 import time
 
+from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
+
 logger = logging.getLogger(__name__)
 import os
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, Union, cast
@@ -1104,7 +1106,9 @@ class TickOrchestrator:
 
         # Подсистема 2: Запись WorldSnapshot после Фазы 9
         if _recorder:
-            _recorder.record_world_snapshot(ctx.tick_number, getattr(ctx, "world_snapshot", None))  # POST-9  # noqa: ENIGMA002
+            _recorder.record_world_snapshot(
+                ctx.tick_number, getattr(ctx, "world_snapshot", None)
+            )  # POST-9  # noqa: ENIGMA002
 
         self._resolve_cross_location_transfers(ctx)  # POST-9: Extract BEFORE Phase 10 to persist clean state
         self._phase_10_persistence(ctx)  # 10
@@ -2117,19 +2121,30 @@ class TickOrchestrator:
                 if _hub_target is None and isinstance(_hub_payload, dict):
                     _hub_target = _hub_payload.get("target_id")
                 # DIAG-ROOT-FIX: почему pending=0? Зонд показывает реальные значения.
-                print(f"[DIAG-ROOT-FIX] npc_id={npc_id} hub_type={_hub_evt_type_str!r} semantic={_semantic_action!r} target={_hub_target!r} match={_hub_evt_type_str in ('player_interacts', 'player_spoke', 'dialogue') and _semantic_action == 'DIALOGUE' and _hub_target == npc_id}")
-                if _hub_evt_type_str in ("player_interacts", "player_spoke", "dialogue"):
-                    # DIALOGUE + target NPC → populate response_targets для Bridge 7
-                    if _semantic_action == "DIALOGUE" and _hub_target == npc_id:
-                        _raw_input = getattr(ctx, "raw_input", "") or ""
-                        _reply_topic = (
-                            f"ответить: {_raw_input.strip()[:200]}"
-                            if _raw_input.strip()
-                            else "ответить"
-                        )
-                        ctx.response_targets[npc_id] = "player"
-                        topic = _reply_topic
-                        print(f"[DIAG-ROOT-FIX] POPULATED response_targets[{npc_id}]='player' topic={_reply_topic!r}")
+                debug_print(
+                    f"[DIAG-ROOT-FIX] npc_id={npc_id} hub_type={_hub_evt_type_str!r} semantic={_semantic_action!r} target={_hub_target!r} match={_hub_evt_type_str in ('player_interacts', 'player_spoke', 'dialogue') and _semantic_action == 'DIALOGUE' and _hub_target == npc_id}"
+                )
+                from app.domain.constants import (
+                    DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES,
+                    direct_reply_event_types,
+                )
+
+                # BN-SILENCE FIX: aggressive-вербальные классы (insult/threaten) дают
+                # direct-reply без требования semantic_action == "DIALOGUE" —
+                # D-классификатор уже установил вербальность; содержание и отказ
+                # словами решает LLM (прецедент [NPC_REPLY_FALLBACK]).
+                # SSOT наборов — app/domain/constants.py.
+                _agg_verbal = _hub_evt_type_str in DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES
+                if (
+                    _hub_evt_type_str in direct_reply_event_types()
+                    and _hub_target == npc_id
+                    and (_semantic_action == "DIALOGUE" or _agg_verbal)
+                ):
+                    _raw_input = getattr(ctx, "raw_input", "") or ""
+                    _reply_topic = f"ответить: {_raw_input.strip()[:200]}" if _raw_input.strip() else "ответить"
+                    ctx.response_targets[npc_id] = "player"
+                    topic = _reply_topic
+                    debug_print(f"[DIAG-ROOT-FIX] POPULATED response_targets[{npc_id}]='player' topic={_reply_topic!r}")
 
             # 0. Приоритет: Проверяем недавние диалоги в TaskScheduler (NPC_SPOKE)
             # Если к NPC обратились, он должен ответить, а не болтать "наблюдение".
@@ -2389,7 +2404,9 @@ class TickOrchestrator:
             l1_chronicle=getattr(self, "l1_chronicle", None),  # V8-PSY-1 FIX  # noqa: ENIGMA002
             idle_pressure_map=_idle_pressure_map,  # V8-SOC-5 FIX
             epistemic_store=getattr(self, "_epistemic_store", None),  # S189: Epistemic Core  # noqa: ENIGMA002
-            epistemic_context_resolver=getattr(self, "_epistemic_context_resolver", None),  # S189: Epistemic Core  # noqa: ENIGMA002
+            epistemic_context_resolver=getattr(
+                self, "_epistemic_context_resolver", None
+            ),  # S189: Epistemic Core  # noqa: ENIGMA002
             affordance_facts_map=_affordance_facts_map,  # ADR-O-378 (G2 v1): preloaded факты W2
             # CognitionContext v0 (P1): preload внимания из scene_state.
             # До P2 ключ в scene_state не рождается (продюсеров нет) →

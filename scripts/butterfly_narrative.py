@@ -11,6 +11,7 @@ Runs through TavernGameplayHarness:
 
 NO test fixtures: no router=None, no _SyncPool, no override_disposition.
 """
+
 import os
 
 os.environ["WORK_ENABLED"] = "1"
@@ -26,28 +27,35 @@ from tests.gameplay.harness import TavernGameplayHarness
 SPY_SPOKE = []
 SPY_CLAIM = []
 
+
 def _spy_npc_spoke(event):
     _pl = getattr(event, "payload", {}) or {}
-    SPY_SPOKE.append({
-        "source": getattr(event, "source", "?"),
-        "target_id": _pl.get("target_id"),
-        "intent_type": _pl.get("intent_type"),
-        "has_prop": bool(_pl.get("proposition")),
-        "text": _pl.get("text", _pl.get("content", _pl.get("dialogue_text", ""))),
-        "payload_keys": list(_pl.keys()),
-        "raw_payload": dict(_pl),
-    })
+    SPY_SPOKE.append(
+        {
+            "source": getattr(event, "source", "?"),
+            "target_id": _pl.get("target_id"),
+            "intent_type": _pl.get("intent_type"),
+            "has_prop": bool(_pl.get("proposition")),
+            "text": _pl.get("text", _pl.get("content", _pl.get("dialogue_text", ""))),
+            "payload_keys": list(_pl.keys()),
+            "raw_payload": dict(_pl),
+        }
+    )
+
 
 def _spy_comm_claim(event):
     _pl = getattr(event, "payload", {}) or {}
     _prop = _pl.get("proposition") or {}
-    SPY_CLAIM.append({
-        "source": getattr(event, "source", "?"),
-        "target_id": _pl.get("target_id"),
-        "predicate": _prop.get("predicate"),
-        "subject_id": _prop.get("subject_id"),
-        "object_id": _prop.get("object_id"),
-    })
+    SPY_CLAIM.append(
+        {
+            "source": getattr(event, "source", "?"),
+            "target_id": _pl.get("target_id"),
+            "predicate": _prop.get("predicate"),
+            "subject_id": _prop.get("subject_id"),
+            "object_id": _prop.get("object_id"),
+        }
+    )
+
 
 print("=" * 70)
 print("BUTTERFLY NARRATIVE — REAL LLM (production setup, no fixtures)")
@@ -86,13 +94,13 @@ print("NPC SPEECH (what NPCs actually said):")
 print("=" * 70)
 print(f"NPC_SPOKE events: {len(SPY_SPOKE)}")
 for i, s in enumerate(SPY_SPOKE):
-    print(f"\n--- Speech #{i+1} ---")
+    print(f"\n--- Speech #{i + 1} ---")
     print(f"  Speaker: {s['source']}")
     print(f"  Target:  {s['target_id']}")
     print(f"  Intent:  {s['intent_type']}")
     print(f"  Has proposition: {s['has_prop']}")
     print(f"  Payload keys: {s['payload_keys']}")
-    if s['text']:
+    if s["text"]:
         print(f'  SPEECH: "{s["text"]}"')
     else:
         print(f"  SPEECH: (no text field — full payload: {s['raw_payload']})")
@@ -100,7 +108,7 @@ for i, s in enumerate(SPY_SPOKE):
 print(f"\n{'=' * 70}")
 print("COMMUNICATION_CLAIM events: {len(SPY_CLAIM)}")
 for i, c in enumerate(SPY_CLAIM):
-    print(f"  #{i+1}: {c['source']} tells {c['target_id']}: {c['subject_id']} {c['predicate']} {c['object_id']}")
+    print(f"  #{i + 1}: {c['source']} tells {c['target_id']}: {c['subject_id']} {c['predicate']} {c['object_id']}")
 
 print(f"\n{'=' * 70}")
 print("EPISTEMIC STORE (what each NPC knows):")

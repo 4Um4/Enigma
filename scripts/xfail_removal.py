@@ -18,7 +18,7 @@ print(f"_XFAIL_ constants removed: {n_consts}")
 
 # 3. Replace false-cause block in module docstring (literal splice, no backref risk)
 false_re = re.compile(
-    r'xfailed \(production-дефект DM_agent AttributeError[^\n]*\n(?:  [^\n]*\n)+',
+    r"xfailed \(production-дефект DM_agent AttributeError[^\n]*\n(?:  [^\n]*\n)+",
     re.MULTILINE,
 )
 repl = (
@@ -30,7 +30,7 @@ repl = (
 )
 m = false_re.search(src)
 if m:
-    src = src[:m.start()] + repl + src[m.end():]
+    src = src[: m.start()] + repl + src[m.end() :]
     print("module docstring updated (false cause removed)")
 else:
     print("WARN: false-cause docstring block not matched")

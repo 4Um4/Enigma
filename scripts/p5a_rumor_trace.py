@@ -12,6 +12,7 @@
   7. COMMUNICATION_CLAIM published?
   8. EpistemicStore(tavern_keeper_tornin) — belief after rumor?
 """
+
 import sys
 import time
 from collections import defaultdict
@@ -36,32 +37,44 @@ def main():
 
     from app.services.events.event_bus import get_event_bus
     from app.services.events.event_types import EventType
+
     _bus = get_event_bus()
 
     def _spy_all(event):
         _et = getattr(event, "type", "?")
         _src = getattr(event, "source", "?")
         _pl = getattr(event, "payload", {}) or {}
-        _events[_et].append({"source": _src, "payload_keys": list(_pl.keys())[:10], "target_id": _pl.get("target_id", ""), "intent_type": _pl.get("intent_type", "")})
+        _events[_et].append(
+            {
+                "source": _src,
+                "payload_keys": list(_pl.keys())[:10],
+                "target_id": _pl.get("target_id", ""),
+                "intent_type": _pl.get("intent_type", ""),
+            }
+        )
 
     def _spy_npc_spoke(event):
         _src = getattr(event, "source", "?")
         _pl = getattr(event, "payload", {}) or {}
-        _npc_spoke.append({
-            "source": _src,
-            "target_id": _pl.get("target_id", ""),
-            "intent_type": _pl.get("intent_type", ""),
-            "text": str(_pl.get("text", ""))[:80],
-            "has_proposition": bool(_pl.get("proposition")),
-        })
+        _npc_spoke.append(
+            {
+                "source": _src,
+                "target_id": _pl.get("target_id", ""),
+                "intent_type": _pl.get("intent_type", ""),
+                "text": str(_pl.get("text", ""))[:80],
+                "has_proposition": bool(_pl.get("proposition")),
+            }
+        )
 
     def _spy_comm_claim(event):
         _src = getattr(event, "source", "?")
         _pl = getattr(event, "payload", {}) or {}
-        _comm_claim.append({
-            "source": _src,
-            "proposition": str(_pl.get("proposition", ""))[:80],
-        })
+        _comm_claim.append(
+            {
+                "source": _src,
+                "proposition": str(_pl.get("proposition", ""))[:80],
+            }
+        )
 
     _bus.subscribe(EventType.NPC_SPOKE, _spy_npc_spoke)
     _bus.subscribe(EventType.COMMUNICATION_CLAIM, _spy_comm_claim)
@@ -91,18 +104,21 @@ def main():
     # Step 1: Publish PLAYER_INSULTS
     print("\n[STEP 1] Publishing PLAYER_INSULTS...")
     from app.domain.events import EventDTO
-    _bus.publish(EventDTO.create(
-        event_type=EventType.PLAYER_INSULTS.value,
-        source="player",
-        payload={
-            "target_id": "tavern_keeper_tornin",
-            "text": "Ты дурак и позорище!",
-            "action_type": "player_insults",
-        },
-        visibility="public",
-        radius=10.0,
-        persistence_level="session",
-    ))
+
+    _bus.publish(
+        EventDTO.create(
+            event_type=EventType.PLAYER_INSULTS.value,
+            source="player",
+            payload={
+                "target_id": "tavern_keeper_tornin",
+                "text": "Ты дурак и позорище!",
+                "action_type": "player_insults",
+            },
+            visibility="public",
+            radius=10.0,
+            persistence_level="session",
+        )
+    )
     print("  PLAYER_INSULTS published (target=tavern_keeper_tornin)")
 
     # Step 2: Check beliefs immediately after publish
@@ -113,7 +129,9 @@ def main():
     print(f"  tavern_keeper_tornin: {len(_tornin_after_pub)} (was {len(_tornin_pre)})")
     if _lusya_after_pub:
         for r in _lusya_after_pub[:3]:
-            print(f"    maid_lusya: prop={r.proposition.predicate.value}({r.proposition.subject_id}->{r.proposition.object_id}) conf={r.confidence:.2f}")
+            print(
+                f"    maid_lusya: prop={r.proposition.predicate.value}({r.proposition.subject_id}->{r.proposition.object_id}) conf={r.confidence:.2f}"
+            )
 
     # Step 3: Run 3 idle ticks
     print("\n[STEP 3] Running 3 idle ticks...")
@@ -130,7 +148,9 @@ def main():
     print(f"  tavern_keeper_tornin: {len(_tornin_after_ticks)} (was {len(_tornin_pre)})")
     if _tornin_after_ticks:
         for r in _tornin_after_ticks[:3]:
-            print(f"    tornin: prop={r.proposition.predicate.value}({r.proposition.subject_id}->{r.proposition.object_id}) conf={r.confidence:.2f}")
+            print(
+                f"    tornin: prop={r.proposition.predicate.value}({r.proposition.subject_id}->{r.proposition.object_id}) conf={r.confidence:.2f}"
+            )
 
     # Step 5: Analyze NPC_SPOKE events
     print(f"\n[STEP 5] NPC_SPOKE events: {len(_npc_spoke)}")
@@ -138,7 +158,9 @@ def main():
     _tornin_speeches = [s for s in _npc_spoke if s["source"] == "tavern_keeper_tornin"]
     print(f"  maid_lusya speeches: {len(_lusya_speeches)}")
     for s in _lusya_speeches:
-        print(f"    intent={s['intent_type']!r} target={s['target_id']!r} has_prop={s['has_proposition']} text={s['text']!r}")
+        print(
+            f"    intent={s['intent_type']!r} target={s['target_id']!r} has_prop={s['has_proposition']} text={s['text']!r}"
+        )
     print(f"  tavern_keeper_tornin speeches: {len(_tornin_speeches)}")
 
     # Step 6: COMMUNICATION_CLAIM events
@@ -181,6 +203,7 @@ def main():
     print(f"{'=' * 70}")
 
     _h.dispose()
+
 
 if __name__ == "__main__":
     main()

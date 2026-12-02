@@ -1,4 +1,4 @@
-﻿"""P0 FIX: blacksmith_orm draft — dangling white_spot 'assault_on_lusya_target'.
+"""P0 FIX: blacksmith_orm draft — dangling white_spot 'assault_on_lusya_target'.
 
 Мой AUTHOR_AUTHORED EVENT (Q1 fix) создал object_id с WHITE_SPOT ref,
 но не создал WhiteSpot entity в doc.white_spots.
@@ -6,6 +6,7 @@
 
 Фикс: заменить WHITE_SPOT ref на RESOLVED maid_lusya (maid_lusya — известный NPC в roster).
 """
+
 import json
 import shutil
 import sys
@@ -13,6 +14,7 @@ from pathlib import Path
 
 DRAFT_PATH = Path("saves/Open_road/chronicle_drafts/blacksmith_orm.json")
 TARGET_ENTRY_ID = "aaabe6ecd6b33576641e21b62d5430f8"
+
 
 def main():
     if not DRAFT_PATH.exists():
@@ -37,6 +39,7 @@ def main():
     tmp.replace(DRAFT_PATH)
     print("[2] Draft сохранён")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

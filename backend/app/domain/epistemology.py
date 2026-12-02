@@ -150,6 +150,7 @@ class AttributedBelief:
     )
     означает: "B верит, что C верит, что X украл Y"
     """
+
     holder_id: str
     content: Union[Proposition, "AttributedBelief"]
 
@@ -157,8 +158,7 @@ class AttributedBelief:
         # Валидация: content должен быть Proposition или AttributedBelief
         if not isinstance(self.content, (Proposition, AttributedBelief)):
             raise TypeError(
-                f"AttributedBelief.content must be Proposition or AttributedBelief, "
-                f"got {type(self.content).__name__}"
+                f"AttributedBelief.content must be Proposition or AttributedBelief, got {type(self.content).__name__}"
             )
 
 
@@ -274,7 +274,7 @@ class EpistemicRecord:
             subject_id=prop_data["subject_id"],
             predicate=Predicate(prop_data["predicate"]),
             object_id=prop_data["object_id"],
-            polarity=prop_data.get("polarity", True)
+            polarity=prop_data.get("polarity", True),
         )
 
         attribution_chain: Optional[AttributedBelief] = None
@@ -302,7 +302,7 @@ class EpistemicRecord:
             source_type=d.get("source_type", ""),
             original_source_id=d.get("original_source_id", ""),
             seen_claim_ids=tuple(d.get("seen_claim_ids", [])),
-            attribution_chain=attribution_chain
+            attribution_chain=attribution_chain,
         )
 
 

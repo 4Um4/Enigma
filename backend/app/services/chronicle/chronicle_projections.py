@@ -1,4 +1,4 @@
-﻿"""path: backend/app/services/chronicle/chronicle_projections.py
+"""path: backend/app/services/chronicle/chronicle_projections.py
 Назначение: CCH-5 (ADR-O-420) — экспорт-проекции канон-хроник в форматы
             старых систем: origin_events / village_relations / truth_state.
             Артефакты аудита, НЕ источник истины для рантайма.

@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_flee_post_fix_verify.py
+# backend/tests/sandbox/r2_flee_post_fix_verify.py
 """
 R2-FLEE-POST-FIX-VERIFY — проверка после применения production-fix.
 

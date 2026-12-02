@@ -16,6 +16,7 @@ S371.1: Диагностика max_tokens 2048 vs 4096 — один фактор
 Запуск: python scripts/s371_diagnostic.py
 Артефакт: reports/s371_diagnostic_{timestamp}.json
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -97,6 +98,7 @@ def _load_fragments_from_s368() -> List[Dict[str, Any]]:
     fragments: List[Dict[str, Any]] = []
     npc_pattern = r"\[NPC\]\s+(\S+)\s+\(статус:"
     import re
+
     content = s368_path.read_text(encoding="utf-16")
     lines = content.splitlines()
     current_npc: Optional[str] = None
@@ -108,10 +110,12 @@ def _load_fragments_from_s368() -> List[Dict[str, Any]]:
         if "NOT_DECOMPOSED" in line and current_npc:
             ord_match = re.search(r"\[(\d+)/\d+\]", line)
             if ord_match:
-                fragments.append({
-                    "npc_id": current_npc,
-                    "fragment_ord": int(ord_match.group(1)) - 1,
-                })
+                fragments.append(
+                    {
+                        "npc_id": current_npc,
+                        "fragment_ord": int(ord_match.group(1)) - 1,
+                    }
+                )
     return fragments
 
 
@@ -123,6 +127,7 @@ def _load_fragment_text(npc_id: str, fragment_ord: int) -> Optional[str]:
     doc = json.loads(canon_path.read_text(encoding="utf-8-sig"))
     author_text = doc.get("author_text", "")
     import re
+
     parts = re.split(r"(?m)^(?=\d+\.\s)", author_text)
     parts = [p.strip() for p in parts if p.strip()]
     if fragment_ord < len(parts):

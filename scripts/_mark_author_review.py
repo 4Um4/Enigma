@@ -1,9 +1,8 @@
-﻿import json
+import json
 from pathlib import Path
 
 DRAFTS_ROOT = Path("../saves/Open_road/chronicle_drafts")
-NPCS = ["blacksmith_orm", "guard_borko", "merchant_goran",
-        "tavern_keeper_tornin", "thief_shadow"]
+NPCS = ["blacksmith_orm", "guard_borko", "merchant_goran", "tavern_keeper_tornin", "thief_shadow"]
 REVIEWER = "master"
 REVIEW_DATE = "2026-11-06"
 

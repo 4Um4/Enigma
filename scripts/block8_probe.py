@@ -24,8 +24,7 @@ CANON = BASE_DIR / "config" / "npc" / "chronicles"
 
 print("### A. LIVE understanding по канону (живой сервер, как Ctrl+U)")
 try:
-    url = ("http://127.0.0.1:8000/api/chronicle/%s/understanding"
-           "?source=canon&format=json" % CAMPAIGN)
+    url = "http://127.0.0.1:8000/api/chronicle/%s/understanding?source=canon&format=json" % CAMPAIGN
     with urllib.request.urlopen(url, timeout=90) as r:
         data = json.loads(r.read().decode("utf-8"))
     print("LIVE: status=%s count=%s" % (data.get("status"), data.get("count")))

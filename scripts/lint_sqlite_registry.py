@@ -195,12 +195,15 @@ def main() -> int:
         f"[CENSUS] scanned: app={res.scanned.get('app', 0)}, "
         f"tests={res.scanned.get('tests', 0)}, scripts={res.scanned.get('scripts', 0)}"
     )
-    print("[CENSUS] механизмы: покрыт sqlite3.connect(+алиасы); "
-          "детектор непокрытых: apsw/sqlalchemy/dataset/Connection (prod)")
-    print(f"[CENSUS] prod connect-сайты: файлов={len(res.prod_connects)}, сайтов={n_sites} | "
-          f"реестр: RUNNER-OWNED={len(REGISTRY) - n_excl}, EXCLUDED={n_excl}")
-    print(f"[CENSUS] non-prod (авто по пути): TEST-ONLY={len(res.auto_tests)} ф., "
-          f"TOOLING={len(res.auto_scripts)} ф.")
+    print(
+        "[CENSUS] механизмы: покрыт sqlite3.connect(+алиасы); "
+        "детектор непокрытых: apsw/sqlalchemy/dataset/Connection (prod)"
+    )
+    print(
+        f"[CENSUS] prod connect-сайты: файлов={len(res.prod_connects)}, сайтов={n_sites} | "
+        f"реестр: RUNNER-OWNED={len(REGISTRY) - n_excl}, EXCLUDED={n_excl}"
+    )
+    print(f"[CENSUS] non-prod (авто по пути): TEST-ONLY={len(res.auto_tests)} ф., TOOLING={len(res.auto_scripts)} ф.")
     if res.ok:
         print("SQLITE-REGISTRY GREEN: все prod SQLite-сторы учтены (ADR-O-426 §9 / INV-SQLITE-REGISTRY)")
         return 0

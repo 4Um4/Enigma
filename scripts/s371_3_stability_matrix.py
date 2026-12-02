@@ -19,6 +19,7 @@ S371.3-GBNF-STABILITY: матрица экспериментов A-E для ус
 Запуск: python scripts/s371_3_stability_matrix.py
 Артефакт: reports/s371_3_stability_matrix_{timestamp}.json
 """
+
 from __future__ import annotations
 
 import json
@@ -40,7 +41,7 @@ GBNF_PATH = _ROOT / "config" / "chronicle_decompose.gbnf"
 GBNF_MINIMAL = 'root ::= "{\\"x\\": " [0-9]+ "}"'
 
 # Грамматика ограниченной глубины (D): root + array + object, value = scalar только (БЕЗ nested object/array в payload)
-GBNF_DEPTH_LIMITED = r'''root ::= "{" ws "\"items\"" ws ":" ws array ws "}"
+GBNF_DEPTH_LIMITED = r"""root ::= "{" ws "\"items\"" ws ":" ws array ws "}"
 array ::= "[" ws (item (ws "," ws item)*)? ws "]"
 item ::= "{" ws "\"kind\"" ws ":" ws string ws "," ws "\"draft_payload\"" ws ":" ws payload_object ws "," ws "\"confidence\"" ws ":" ws number ws "," ws "\"needs_confirmation\"" ws ":" ws bool ws "," ws "\"question\"" ws ":" ws "null" ws "}"
 payload_object ::= "{" ws (payload_member (ws "," ws payload_member)*)? ws "}"
@@ -51,15 +52,15 @@ char ::= [^"\\] | "\\" ["\\/bfnrtu]
 number ::= "-"? ([0-9]+) ("." [0-9]+)? ([eE] [-+]? [0-9]+)?
 bool ::= "true" | "false"
 ws ::= [ \t\n]*
-'''
+"""
 
 # Простой промпт для A/B (минимальная нагрузка)
-SIMPLE_PROMPT = "Return the number 42 as JSON: {\"x\": 42}"
+SIMPLE_PROMPT = 'Return the number 42 as JSON: {"x": 42}'
 
 # Промпт для C/D/E — один из 7 проблемных фрагментов (goran/13 — самый короткий)
 CHRONICLE_PROMPT = (
     "<|im_start|>system\nYou are a chronicle decomposer. Return ONLY valid JSON.\n<|im_end|>\n"
-    "<|im_start|>user\nДекомпозируй фрагмент. Верни JSON {\"items\": [...]}.\n<|im_end|>\n"
+    '<|im_start|>user\nДекомпозируй фрагмент. Верни JSON {"items": [...]}.\n<|im_end|>\n'
     "<|im_start|>assistant\n"
 )
 
@@ -101,9 +102,14 @@ def _probe_gpu_ram() -> ResourceSnapshot:
     # GPU via nvidia-smi
     try:
         out = subprocess.run(
-            ["nvidia-smi", "--query-gpu=memory.total,memory.used,memory.free,utilization.gpu",
-             "--format=csv,noheader,nounits"],
-            capture_output=True, text=True, timeout=5
+            [
+                "nvidia-smi",
+                "--query-gpu=memory.total,memory.used,memory.free,utilization.gpu",
+                "--format=csv,noheader,nounits",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=5,
         )
         if out.returncode == 0:
             parts = out.stdout.strip().split(", ")
@@ -116,12 +122,20 @@ def _probe_gpu_ram() -> ResourceSnapshot:
     # RAM via WMI
     try:
         import ctypes
+
         class MEMORYSTATUSEX(ctypes.Structure):
-            _fields_ = [("dwLength", ctypes.c_ulong), ("dwMemoryLoad", ctypes.c_ulong),
-                        ("ullTotalPhys", ctypes.c_ulonglong), ("ullAvailPhys", ctypes.c_ulonglong),
-                        ("ullTotalPageFile", ctypes.c_ulonglong), ("ullAvailPageFile", ctypes.c_ulonglong),
-                        ("ullTotalVirtual", ctypes.c_ulonglong), ("ullAvailVirtual", ctypes.c_ulonglong),
-                        ("ullAvailExtendedVirtual", ctypes.c_ulonglong)]
+            _fields_ = [
+                ("dwLength", ctypes.c_ulong),
+                ("dwMemoryLoad", ctypes.c_ulong),
+                ("ullTotalPhys", ctypes.c_ulonglong),
+                ("ullAvailPhys", ctypes.c_ulonglong),
+                ("ullTotalPageFile", ctypes.c_ulonglong),
+                ("ullAvailPageFile", ctypes.c_ulonglong),
+                ("ullTotalVirtual", ctypes.c_ulonglong),
+                ("ullAvailVirtual", ctypes.c_ulonglong),
+                ("ullAvailExtendedVirtual", ctypes.c_ulonglong),
+            ]
+
         m = MEMORYSTATUSEX()
         m.dwLength = ctypes.sizeof(m)
         ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(m))
@@ -193,8 +207,15 @@ def _get_logs_tail(n: int = 5) -> str:
         return ""
 
 
-def run_test(test_id: str, description: str, endpoint: str, grammar_used: bool,
-             prompt: str, grammar: Optional[str] = None, max_tokens: int = 50) -> TestResult:
+def run_test(
+    test_id: str,
+    description: str,
+    endpoint: str,
+    grammar_used: bool,
+    prompt: str,
+    grammar: Optional[str] = None,
+    max_tokens: int = 50,
+) -> TestResult:
     result = TestResult(test_id=test_id, description=description, endpoint=endpoint, grammar_used=grammar_used)
 
     print(f"\n[{test_id}] {description}")
@@ -202,7 +223,9 @@ def run_test(test_id: str, description: str, endpoint: str, grammar_used: bool,
 
     # Pre: resources + health
     result.pre_resources = _probe_gpu_ram()
-    print(f"  PRE: GPU used={result.pre_resources.gpu_used_mb}MB free={result.pre_resources.gpu_free_mb}MB util={result.pre_resources.gpu_util_pct}% | RAM free={result.pre_resources.ram_free_mb}MB")
+    print(
+        f"  PRE: GPU used={result.pre_resources.gpu_used_mb}MB free={result.pre_resources.gpu_free_mb}MB util={result.pre_resources.gpu_util_pct}% | RAM free={result.pre_resources.ram_free_mb}MB"
+    )
     if not _probe_health():
         print("  PRE: SERVER DEAD — пропуск теста")
         result.error_type = "PRE: server dead"
@@ -233,7 +256,9 @@ def run_test(test_id: str, description: str, endpoint: str, grammar_used: bool,
             timings = body.get("timings", {})
             if timings.get("predicted_n", 0) > 0:
                 result.tokens_per_sec = timings["predicted_n"] / max(timings.get("predicted_ms", 1) / 1000, 0.001)
-        print(f"  OK: tokens={result.tokens_predicted}, latency={result.latency_ms:.0f}ms, tok/s={result.tokens_per_sec}")
+        print(
+            f"  OK: tokens={result.tokens_predicted}, latency={result.latency_ms:.0f}ms, tok/s={result.tokens_per_sec}"
+        )
         print(f"  content[:120]={result.content[:120]!r}")
 
         # JSON check
@@ -250,7 +275,9 @@ def run_test(test_id: str, description: str, endpoint: str, grammar_used: bool,
     result.post_resources = _probe_gpu_ram()
     result.server_alive_post = _probe_health()
     result.server_logs_tail = _get_logs_tail(5)
-    print(f"  POST: GPU used={result.post_resources.gpu_used_mb}MB free={result.post_resources.gpu_free_mb}MB util={result.post_resources.gpu_util_pct}% | RAM free={result.post_resources.ram_free_mb}MB | server_alive={result.server_alive_post}")
+    print(
+        f"  POST: GPU used={result.post_resources.gpu_used_mb}MB free={result.post_resources.gpu_free_mb}MB util={result.post_resources.gpu_util_pct}% | RAM free={result.post_resources.ram_free_mb}MB | server_alive={result.server_alive_post}"
+    )
 
     return result
 
@@ -283,8 +310,15 @@ def main() -> int:
     time.sleep(5)
 
     # B: /completion с минимальной грамматикой
-    r = run_test("B", "/completion минимальная грамматика (fixed {\"x\": N})", "completion", True,
-                 SIMPLE_PROMPT, grammar=GBNF_MINIMAL, max_tokens=50)
+    r = run_test(
+        "B",
+        '/completion минимальная грамматика (fixed {"x": N})',
+        "completion",
+        True,
+        SIMPLE_PROMPT,
+        grammar=GBNF_MINIMAL,
+        max_tokens=50,
+    )
     results.append(r)
     if not r.server_alive_post:
         print("\n[B] СЕРВЕР УПАЛ — STOP (мандат §3)")
@@ -294,8 +328,15 @@ def main() -> int:
     time.sleep(5)
 
     # C: /completion с рекурсивной грамматикой
-    r = run_test("C", "/completion рекурсивная грамматика (config/chronicle_decompose.gbnf)", "completion", True,
-                 CHRONICLE_PROMPT, grammar=gbnf_recursive, max_tokens=2048)
+    r = run_test(
+        "C",
+        "/completion рекурсивная грамматика (config/chronicle_decompose.gbnf)",
+        "completion",
+        True,
+        CHRONICLE_PROMPT,
+        grammar=gbnf_recursive,
+        max_tokens=2048,
+    )
     results.append(r)
     if not r.server_alive_post:
         print("\n[C] СЕРВЕР УПАЛ — STOP (мандат §3)")
@@ -305,8 +346,15 @@ def main() -> int:
     time.sleep(5)
 
     # D: /completion с грамматикой ограниченной глубины
-    r = run_test("D", "/completion грамматика ограниченной глубины (scalar payload only)", "completion", True,
-                 CHRONICLE_PROMPT, grammar=GBNF_DEPTH_LIMITED, max_tokens=2048)
+    r = run_test(
+        "D",
+        "/completion грамматика ограниченной глубины (scalar payload only)",
+        "completion",
+        True,
+        CHRONICLE_PROMPT,
+        grammar=GBNF_DEPTH_LIMITED,
+        max_tokens=2048,
+    )
     results.append(r)
     if not r.server_alive_post:
         print("\n[D] СЕРВЕР УПАЛ — STOP (мандат §3)")
@@ -316,8 +364,15 @@ def main() -> int:
     time.sleep(5)
 
     # E: повторный запрос с грамматикой C (накопительная деградация)
-    r = run_test("E", "/completion повторный запрос с грамматикой C (prompt cache, накопительная деградация)", "completion", True,
-                 CHRONICLE_PROMPT, grammar=gbnf_recursive, max_tokens=2048)
+    r = run_test(
+        "E",
+        "/completion повторный запрос с грамматикой C (prompt cache, накопительная деградация)",
+        "completion",
+        True,
+        CHRONICLE_PROMPT,
+        grammar=gbnf_recursive,
+        max_tokens=2048,
+    )
     results.append(r)
 
     _save_artifact(results)

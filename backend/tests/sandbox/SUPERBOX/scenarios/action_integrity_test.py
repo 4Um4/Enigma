@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 path: /project/backend/tests/sandbox/SUPERBOX/scenarios/action_integrity_test.py
 Назначение: SUPERBOX-ACTION-INTEGRITY (Stage 2A, промежуточный behavioral gate

@@ -45,6 +45,7 @@ print("DRAFTS dir:", DRAFTS)
 store = None
 try:
     from app.api.routes_chronicle import _get_store
+
     store = _get_store()
     print("store: взят из routes_chronicle._get_store() (те же корни, что у живого сервера)")
 except Exception as exc:
@@ -58,8 +59,10 @@ print("--- канон ДО:")
 for p in sorted(CANON.glob("*.json")):
     try:
         d = json.loads(p.read_text(encoding="utf-8-sig"))
-        print("  %s: entries=%d canonical=%s version=%s" % (
-            p.name, len(d.get("entries") or []), d.get("canonical"), d.get("canonical_version")))
+        print(
+            "  %s: entries=%d canonical=%s version=%s"
+            % (p.name, len(d.get("entries") or []), d.get("canonical"), d.get("canonical_version"))
+        )
     except Exception as exc:
         print("  %s: ERR %r" % (p.name, exc))
 
@@ -120,8 +123,10 @@ for p in sorted(CANON.glob("*.json")):
     try:
         d = json.loads(p.read_text(encoding="utf-8-sig"))
         c_prov2 = Counter(str(e.get("provenance")) for e in (d.get("entries") or []))
-        print("  %s: entries=%d (%s) canonical=%s version=%s" % (
-            p.name, len(d.get("entries") or []), dict(c_prov2), d.get("canonical"), d.get("canonical_version")))
+        print(
+            "  %s: entries=%d (%s) canonical=%s version=%s"
+            % (p.name, len(d.get("entries") or []), dict(c_prov2), d.get("canonical"), d.get("canonical_version"))
+        )
     except Exception as exc:
         print("  %s: ERR %r" % (p.name, exc))
 

@@ -5,6 +5,7 @@ ARCH-PROBE R1 :: сверка реестра аудита v0.5.3.9.0 с факт
 Запуск из КОРНЯ репозитория:  python -X utf8 scripts/arch_probe_r1.py
 Вывод целиком отправляется в чат.
 """
+
 import sys
 from pathlib import Path
 
@@ -56,6 +57,7 @@ def py_files(rel_dirs):
 
 def grep(tag, pattern, rel_dirs, flags_no_case=True, limit=60):
     import re
+
     hr("GREP :: " + tag + f"  /{pattern}/")
     rx = re.compile(pattern, re.IGNORECASE if flags_no_case else 0)
     hits = 0
@@ -86,17 +88,14 @@ grep("get_game_loop во всех источниках", r"get_game_loop", ["bac
 show("F2-a чтение в decision", "backend/app/services/phases/decision.py", 298, 320)
 show("F2-b контракт NpcTickServices", "backend/app/services/npc/npc_tick_contracts.py", 60, 100)
 show("F2-c сборка сервисов", "backend/app/services/game_loop/npc_orchestration.py", 110, 145)
-grep("crystallized_belief_store везде", r"crystallized_belief_store|CrystallizedBeliefStore",
-     ["backend/app"])
-grep("CrystallizedBeliefModifierResolver вызовы", r"CrystallizedBeliefModifierResolver",
-     ["backend/app"])
+grep("crystallized_belief_store везде", r"crystallized_belief_store|CrystallizedBeliefStore", ["backend/app"])
+grep("CrystallizedBeliefModifierResolver вызовы", r"CrystallizedBeliefModifierResolver", ["backend/app"])
 
 # ---------- F3: idle_tick / skip_time без npc_services ----------
 show("F3-a idle_tick у оркестратора", "backend/app/services/game_loop/__init__.py", 900, 945)
 show("F3-b второй путь (skip_time/promote)", "backend/app/services/game_loop/__init__.py", 1095, 1140)
 grep("конструкции NpcTickServices(", r"NpcTickServices\s*\(", ["backend/app"], limit=80)
-grep(r"execute\(.*npc_services|npc_services=", r"npc_services", ["backend/app/services"],
-     limit=120)
+grep(r"execute\(.*npc_services|npc_services=", r"npc_services", ["backend/app/services"], limit=120)
 grep("TimeSkipExecutor", r"class\s+TimeSkipExecutor|def\s+skip\s*\(", ["backend/app"])
 
 # ---------- F4: set_continuity_mode разорван ----------

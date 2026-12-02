@@ -1099,6 +1099,7 @@ class DataManager:
         P3-04: добавлена обработка rooms[*].polygon (критический дефект исправлен).
         """
         import copy
+
         loc = self.locations[filename]
 
         # Снимок для отката (P3-04: атомарность)
@@ -1435,10 +1436,7 @@ class DataManager:
 
         # ME-1.6: starter templates is read-only
         if not self._writable:
-            msg = (
-                "[ME-1.6] save_all blocked: base_dir is read-only starter templates "
-                f"({self.base_dir})."
-            )
+            msg = f"[ME-1.6] save_all blocked: base_dir is read-only starter templates ({self.base_dir})."
             logger.error(msg)
             return SaveResult.failure([msg], failed=list(self.locations.keys()))
         count = 0

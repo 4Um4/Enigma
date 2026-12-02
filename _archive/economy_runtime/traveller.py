@@ -17,6 +17,7 @@ path: /backend/app/services/economy/traveller.py
 Зависимости: app.core.constants, market_state
 Основные сущности: VisitType, TravellerVisit, TravellerGenerator
 """
+
 from __future__ import annotations
 
 import random
@@ -93,17 +94,13 @@ class TravellerVisit:
 
     def get_buy_cost(self, prices: Dict[str, float]) -> float:
         """Рассчитать стоимость покупок по ценам."""
-        return sum(
-            amount * prices.get(good_id, 0.1)
-            for good_id, amount in self.wants_to_buy.items()
-        )
+        return sum(amount * prices.get(good_id, 0.1) for good_id, amount in self.wants_to_buy.items())
 
     def __repr__(self) -> str:
         buys = "+".join(f"{k}×{v:.0f}" for k, v in self.wants_to_buy.items())
         sells = "+".join(f"{k}×{v:.0f}" for k, v in self.brings_to_sell.items())
         return (
-            f"Traveller(t={self.tick}, {self.visit_type.value}, {self.gold_budget:.1f}G, "
-            f"buy=[{buys}], sell=[{sells}])"
+            f"Traveller(t={self.tick}, {self.visit_type.value}, {self.gold_budget:.1f}G, buy=[{buys}], sell=[{sells}])"
         )
 
 

@@ -13,6 +13,25 @@ from typing import Any, cast
 logger = logging.getLogger(__name__)
 
 
+_EDITOR_PARSE_CACHE: dict[tuple[str, int, int], dict[str, Any] | None] = {}
+
+
+def _load_editor_json_cached(json_file: Path) -> dict[str, Any] | None:
+    """PERF-2: кэш парсинга editor JSON по (path, mtime_ns, size).
+    Правка карты в редакторе меняет mtime -> кэш инвалидируется сам."""
+    _st = json_file.stat()
+    _key = (str(json_file), _st.st_mtime_ns, _st.st_size)
+    if _key in _EDITOR_PARSE_CACHE:
+        return _EDITOR_PARSE_CACHE[_key]
+    try:
+        _data: dict[str, Any] | None = json.loads(json_file.read_text(encoding="utf-8-sig"))
+    except (json.JSONDecodeError, OSError) as e:
+        logger.debug(f"[SCENE] Пропуск невалидного editor JSON {json_file}: {e}")
+        _data = None
+    _EDITOR_PARSE_CACHE[_key] = _data
+    return _data
+
+
 def _find_editor_location(campaigns_dir: Path, campaign_id: str, location_id: str) -> dict | None:
     """Ищет editor JSON с совпадающим location_id.
     Поддерживает: точное совпадение, частичное совпадение label, пустой location_id."""
@@ -32,12 +51,14 @@ def _find_editor_location(campaigns_dir: Path, campaign_id: str, location_id: st
             continue
         for json_file in loc_dir.glob("*.json"):
             try:
-                data: dict[str, Any] = json.loads(json_file.read_text(encoding="utf-8-sig"))
+                data: dict[str, Any] | None = _load_editor_json_cached(json_file)
+                if data is None:
+                    continue
                 lid = data.get("location_id", "")
                 label = data.get("label", "")
                 # Точное совпадение
                 if lid == location_id or label == location_id:
-                    logger.info(f"[SCENE] Найден editor JSON: {json_file} для location_id={location_id}")
+                    logger.debug(f"[SCENE] Найден editor JSON: {json_file} для location_id={location_id}")
                     return data
                 # Частичное совпадение label (в одну сторону)
                 if label and location_id and (location_id.lower() in label.lower()):

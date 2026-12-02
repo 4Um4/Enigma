@@ -1614,7 +1614,9 @@ class GameScreen:
                 if _d61_act == "restart":
                     _llm_ctrl.begin_restart()
                 elif _d61_act == "resume":
-                    logger.info(f"[RESUME] Before: location_id={location_id}, scene_state.location_id={scene_state.get('location_id', 'NONE')}")
+                    logger.info(
+                        f"[RESUME] Before: location_id={location_id}, scene_state.location_id={scene_state.get('location_id', 'NONE')}"
+                    )
                     _resume_player_xy = scene_state.get("player_xy") or scene_state.get("player_position")
                     logger.info(f"[RESUME] player_xy={_resume_player_xy}")
                     _llm_ctrl.confirm_resume()
@@ -1719,7 +1721,9 @@ class GameScreen:
                         _narratives = _action_ws.get("perceived_narratives", [])
                         logger.info(f"[DIAG-NARRATIVES] count={len(_narratives)}")
                         for _n in _narratives[:3]:
-                            logger.info(f"  [DIAG-NARRATIVES] speaker={_n.get('speaker_id')} text={str(_n.get('visible_text', ''))[:50]}")
+                            logger.info(
+                                f"  [DIAG-NARRATIVES] speaker={_n.get('speaker_id')} text={str(_n.get('visible_text', ''))[:50]}"
+                            )
                         if _narratives:
                             for _narr in _narratives:
                                 _spk_id = _narr.get("speaker_id", "")
@@ -2459,14 +2463,14 @@ class GameScreen:
                 _manif_text = f" [{_manif_info.get('text', '')}]"
             # 1. ФИЗИЧЕСКАЯ истина: тело в пути → «идёт к <место>».
             _trav = _obs_traversals.get(_nid)
-            _in_transit = bool(
-                isinstance(_trav, dict) and str(_trav.get("status", "")) in ("PENDING", "MOVING")
-            )
+            _in_transit = bool(isinstance(_trav, dict) and str(_trav.get("status", "")) in ("PENDING", "MOVING"))
             if _in_transit:
                 _target = str(_trav.get("target_node", "") or "")
                 _where = self._obs_node_label(scene_state, _target) if _target else ""
-                _phrase = f"{self._obs_movement_phrase(_trav)} {_where}".rstrip() if _where else t(
-                    "act:heading", "направляется"
+                _phrase = (
+                    f"{self._obs_movement_phrase(_trav)} {_where}".rstrip()
+                    if _where
+                    else t("act:heading", "направляется")
                 )  # [NODE-LABEL-FIX] безымянный узел: честное «направляется»
                 _obs_lines.append(f"{_nname}: {_phrase}{_manif_text}")
                 continue

@@ -56,10 +56,7 @@ def _anchor_vec(model: SentenceTransformer, sections: List[str]) -> numpy.ndarra
 
 
 def _stats(a: numpy.ndarray) -> str:
-    return (
-        f"mean={a.mean():+.3f} min={a.min():+.3f} "
-        f"med={numpy.median(a):+.3f} max={a.max():+.3f}"
-    )
+    return f"mean={a.mean():+.3f} min={a.min():+.3f} med={numpy.median(a):+.3f} max={a.max():+.3f}"
 
 
 def main() -> None:

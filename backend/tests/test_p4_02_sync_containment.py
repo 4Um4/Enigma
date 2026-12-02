@@ -55,9 +55,7 @@ def campaign(tmp_path, orchestrator, caplog):
     name = "p402_" + uuid.uuid4().hex[:8]
     camp = tmp_path / "campaigns" / name
     (camp / "locations").mkdir(parents=True)
-    (camp / "locations" / "loc1.json").write_text(
-        json.dumps({"location_id": "loc1"}), encoding="utf-8"
-    )
+    (camp / "locations" / "loc1.json").write_text(json.dumps({"location_id": "loc1"}), encoding="utf-8")
 
     cm = CampaignManager(DataManager())
     cm.current_campaign_name = name
@@ -205,12 +203,8 @@ def test_t27_registry_failure_keeps_artifact(campaign, orchestrator):
 
     assert any("Registry rebuild failed" in e for e in res["errors"])
     for rel in MIRROR_RELS:
-        assert (REPO_ROOT / rel / name / "locations" / "loc1.json").exists(), (
-            "отказ реестра повредил зеркала: %s" % rel
-        )
-    assert artifact.exists(), (
-        "DATA LOSS: рабочий реестр удалён до неудачной пересборки"
-    )
+        assert (REPO_ROOT / rel / name / "locations" / "loc1.json").exists(), "отказ реестра повредил зеркала: %s" % rel
+    assert artifact.exists(), "DATA LOSS: рабочий реестр удалён до неудачной пересборки"
     assert artifact.read_text(encoding="utf-8") == '{"working":"registry"}'
 
 
@@ -225,9 +219,7 @@ def test_t28_one_mirror_blocked_isolated(campaign):
         res = cm._sync_to_runtime()
         assert res["errors"], "заблокированное зеркало должно дать ошибку"
         assert (REPO_ROOT / "saves" / name / "locations" / "loc1.json").exists()
-        assert (
-            REPO_ROOT / MIRROR_RELS[2] / name / "locations" / "loc1.json"
-        ).exists()
+        assert (REPO_ROOT / MIRROR_RELS[2] / name / "locations" / "loc1.json").exists()
         assert blocker.read_text(encoding="utf-8") == "i am a file, not a dir"
     finally:
         blocker.unlink(missing_ok=True)
@@ -253,6 +245,7 @@ def test_t29_happy_path_foreign_cwd(campaign, tmp_path, monkeypatch):
         assert (REPO_ROOT / rel / name / "locations" / "loc1.json").exists()
     assert not (d / "orphan.json").exists()
     assert (d / "keep.txt").read_text(encoding="utf-8") == "keep"
+
 
 def test_t30_overwrite_existing_regular_file(campaign):
     """T30: штатная перезапись обычного файла обновляет содержимое, tmp убран."""

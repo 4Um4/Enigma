@@ -146,17 +146,9 @@ class ReportRenderer:
 ---"""
 
     def _section_architect1(self) -> str:
-        commits = (
-            "\n".join(f"  - {c}" for c in self._git.recent_commits)
-            or "  - (нет данных)"
-        )
-        mutations = (
-            "\n".join(f"  - {m}" for m in self._git.mutations_last)
-            or "  - (нет данных)"
-        )
-        todos = (
-            "\n".join(f"  - {f}" for f in self._git.todo_files) or "  - (не найдено)"
-        )
+        commits = "\n".join(f"  - {c}" for c in self._git.recent_commits) or "  - (нет данных)"
+        mutations = "\n".join(f"  - {m}" for m in self._git.mutations_last) or "  - (нет данных)"
+        todos = "\n".join(f"  - {f}" for f in self._git.todo_files) or "  - (не найдено)"
 
         spatial_warn = ""
         if self._movement.spatial_fallback_triggered:
@@ -198,31 +190,16 @@ class ReportRenderer:
 
     def _section_architect2(self) -> str:
         # Данные рендеринга — координаты NPC из movement_report
-        npc_with_coords = [
-            (npc_id, s)
-            for npc_id, s in self._movement.npcs.items()
-            if s.coord_x is not None
-        ]
-        npc_no_coords = [
-            (npc_id, s)
-            for npc_id, s in self._movement.npcs.items()
-            if s.coord_x is None
-        ]
+        npc_with_coords = [(npc_id, s) for npc_id, s in self._movement.npcs.items() if s.coord_x is not None]
+        npc_no_coords = [(npc_id, s) for npc_id, s in self._movement.npcs.items() if s.coord_x is None]
 
         coords_lines = (
-            "\n".join(
-                f"  - `{npc_id}`: x={s.coord_x:.1f} y={s.coord_y:.1f}"
-                for npc_id, s in npc_with_coords
-            )
+            "\n".join(f"  - `{npc_id}`: x={s.coord_x:.1f} y={s.coord_y:.1f}" for npc_id, s in npc_with_coords)
             or "  - _(нет данных о координатах — SNAPSHOT-паттерн не сработал)_"
         )
 
         no_coords_lines = (
-            "\n".join(
-                f"  - `{npc_id}` (intent={s.last_intent})"
-                for npc_id, s in npc_no_coords
-            )
-            or "  - _(нет)_"
+            "\n".join(f"  - `{npc_id}` (intent={s.last_intent})" for npc_id, s in npc_no_coords) or "  - _(нет)_"
         )
 
         graph_fallbacks = ", ".join(self._movement.graph_fallback_locations) or "нет"
@@ -259,8 +236,7 @@ _(см. секции #1 и #3 — файлы backend/app/services/)_
         broken = self._movement.get_broken_npcs()
         broken_lines = (
             "\n".join(
-                f"  - `{npc_id}`: intent={self._movement.npcs[npc_id].last_intent}, "
-                f"traversal=❌, coords=None"
+                f"  - `{npc_id}`: intent={self._movement.npcs[npc_id].last_intent}, traversal=❌, coords=None"
                 for npc_id in broken
             )
             or "  - _(нет разрывов в movement pipeline)_"
@@ -301,11 +277,7 @@ _(см. секции #1 и #3 — файлы backend/app/services/)_
                     f'-Pattern "{s.missing_node}"`'
                 )
 
-        breaks_text = (
-            "\n\n".join(causal_breaks)
-            if causal_breaks
-            else "_Каузальных разрывов не обнаружено_"
-        )
+        breaks_text = "\n\n".join(causal_breaks) if causal_breaks else "_Каузальных разрывов не обнаружено_"
 
         return f"""\
 ## #3 — АРХИТЕКТОР СИМУЛЯЦИИ (NPC, тики, давление, решения)

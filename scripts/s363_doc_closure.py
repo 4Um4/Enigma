@@ -1,4 +1,5 @@
 """S363 doc-closure: append MUTATIONS.md line (precedent s365_finish.py)."""
+
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]

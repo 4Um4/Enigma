@@ -1,4 +1,4 @@
-﻿"""USL-2 / ТЗ АРХИТЕКТОРУ: правки thief_shadow draft Q-S1 + Q-S2.
+"""USL-2 / ТЗ АРХИТЕКТОРУ: правки thief_shadow draft Q-S1 + Q-S2.
 
 Q-S1: ENTITY_CONFUSION entry #14 — «Красный Гросбух» = книга, не таверна.
   Author fragment 5: «через подвал таверны — «Красный Гросбух» — книгу»
@@ -11,6 +11,7 @@ Q-S2: PROVENANCE_NOTE entry #39 — авторская мета-заметка �
            само по себе не является игровым знанием».
   Фикс: удалить из активного draft.
 """
+
 from __future__ import annotations
 
 import json

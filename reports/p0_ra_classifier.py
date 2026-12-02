@@ -27,7 +27,7 @@ from pathlib import Path
 from typing import List, Optional, Tuple
 
 _ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(_ROOT))              # scripts.llm_server_manager
+sys.path.insert(0, str(_ROOT))  # scripts.llm_server_manager
 sys.path.insert(0, str(_ROOT / "backend"))  # app.* — read-only
 
 # Выравнивание с production call-surface (урок INVALID RUN: хардкод 127.0.0.1
@@ -138,6 +138,7 @@ def main() -> None:
     llm_ok = True
     try:
         from app.services.llm.runtime.client import ensure_llm
+
         print("Запускаю LLM-сервер для R-a classifier...")
         ensure_llm(label="p0_ra_classifier")
     except Exception as e:
@@ -187,11 +188,7 @@ def main() -> None:
 
     routes_a, lats_a = _run_pass("A1")
     routes_b, _ = _run_pass("A2")
-    mismatches = [
-        (texts[i], routes_a[i], routes_b[i])
-        for i in range(len(entries))
-        if routes_a[i] != routes_b[i]
-    ]
+    mismatches = [(texts[i], routes_a[i], routes_b[i]) for i in range(len(entries)) if routes_a[i] != routes_b[i]]
 
     # Метрики — по проходу A1 (A/A = гварь детерминизма)
     confusion = {}

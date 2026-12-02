@@ -64,7 +64,9 @@ def main() -> None:
             print("OTHER-SITES:", k, sorted(paths)[:8])
     others = [k for k in buckets if k.startswith("OTHER")]
     if not others:
-        print("[OK] Контракт подтверждён: все значения — стабильный JSON-тип; default=str-ветка не активна на payload probe.")
+        print(
+            "[OK] Контракт подтверждён: все значения — стабильный JSON-тип; default=str-ветка не активна на payload probe."
+        )
 
 
 if __name__ == "__main__":

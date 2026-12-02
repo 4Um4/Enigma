@@ -203,6 +203,7 @@ def ensure_llm(label: str = "", pinned: bool = False) -> str:
     # (240s после B6) — game_launcher сам дожидается cold start, массовый
     # пользователь просто запускает python game_launcher.py.
     from app.core.config import settings as _settings
+
     resp = _post_json(
         f"{_host_url()}/ensure",
         {

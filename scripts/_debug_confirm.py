@@ -1,4 +1,4 @@
-﻿import sys
+import sys
 
 sys.path.insert(0, ".")
 
@@ -37,5 +37,7 @@ for e in doc.entries:
     elif e.provenance in (EntryProvenance.AUTHOR_CONFIRMED, EntryProvenance.AUTHOR_AUTHORED):
         skipped_already_confirmed += 1
 
-print(f"\nResult: confirmed={confirmed}, skipped_low={skipped_low_confidence}, "
-      f"skipped_open_q={skipped_open_questions}, already_confirmed={skipped_already_confirmed}")
+print(
+    f"\nResult: confirmed={confirmed}, skipped_low={skipped_low_confidence}, "
+    f"skipped_open_q={skipped_open_questions}, already_confirmed={skipped_already_confirmed}"
+)

@@ -57,9 +57,7 @@ def _references(backend_root: Path):
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(
-        description="UX-UE-01: удаление мёртвого L1-хелпера (гейт v3 остаётся)"
-    )
+    ap = argparse.ArgumentParser(description="UX-UE-01: удаление мёртвого L1-хелпера (гейт v3 остаётся)")
     ap.add_argument("--write", action="store_true", help="применить (по умолчанию dry-run)")
     args = ap.parse_args()
 

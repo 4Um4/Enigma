@@ -10,19 +10,23 @@ Justification (ADR citations):
   boundary traversal) — the assertable anti-teleport invariants are
   identity stability + location stability.
 """
+
 import sys
 from pathlib import Path
 
 ROOT = Path(".")
 results = []
 
+
 def ok(name, msg):
     results.append((name, "OK", msg))
     print(f"[OK]   {name}: {msg}")
 
+
 def warn(name, msg):
     results.append((name, "WARN", msg))
     print(f"[WARN] {name}: {msg}")
+
 
 p = ROOT / "backend/tests/gameplay/test_negative_paths.py"
 src = p.read_text(encoding="utf-8")

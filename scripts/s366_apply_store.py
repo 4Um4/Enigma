@@ -1,4 +1,4 @@
-﻿"""S366 — патчер chronicle_store.py.
+"""S366 — патчер chronicle_store.py.
 5 точечных изменений:
 1. 2 новых ключа после _KEY_WHITE_SPOTS.
 2. 6 новых констант-ключей для полей beliefs/candidates.
@@ -8,6 +8,7 @@
 6. Валидация dangling для npc_beliefs и cause_candidates.
 Backward compat: поля с default=() — старые документы без ключа загружаются как пустой tuple.
 """
+
 from pathlib import Path
 
 STORE_PY = Path("backend/app/services/chronicle/chronicle_store.py")
@@ -18,7 +19,7 @@ orig_len = len(text)
 MARK1 = '_KEY_WHITE_SPOTS = "white_spots"\n'
 assert MARK1 in text, "Маркер 1 (_KEY_WHITE_SPOTS) не найден"
 
-ADD1 = '''_KEY_WHITE_SPOTS = "white_spots"
+ADD1 = """_KEY_WHITE_SPOTS = "white_spots"
 # S366: ключи сериализации для npc_beliefs и cause_candidates.
 _KEY_NPC_BELIEFS = "npc_beliefs"
 _KEY_CANDIDATES = "cause_candidates"
@@ -36,12 +37,12 @@ _KEY_CAND_KIND = "candidate_kind"
 _KEY_CAND_BASIS = "basis"
 _KEY_CAND_RATIONALE = "rationale"
 _KEY_CAND_STATUS = "status"
-'''
+"""
 text = text.replace(MARK1, ADD1, 1)
 
 # === Патч 2: 4 функции-сериализатора после _cause_to ===
 # Точный текст _cause_to (по археологии строка 144-145):
-MARK2 = 'def _cause_to(cause: CauseRef) -> Dict[str, Any]:\n    return {_KEY_CAUSE_KIND: cause.cause_kind.value, _KEY_ORIGIN_REF: cause.origin_ref}\n'
+MARK2 = "def _cause_to(cause: CauseRef) -> Dict[str, Any]:\n    return {_KEY_CAUSE_KIND: cause.cause_kind.value, _KEY_ORIGIN_REF: cause.origin_ref}\n"
 assert MARK2 in text, "Маркер 2 (_cause_to) не найден"
 
 ADD2 = '''
@@ -101,33 +102,33 @@ def _candidate_from(data: Dict[str, Any]) -> "CauseCandidate":
 text = text.replace(MARK2, MARK2 + ADD2, 1)
 
 # === Патч 3: 2 строки сериализации в _document_to ===
-MARK3 = '        _KEY_WHITE_SPOTS: [_white_spot_to(ws) for ws in doc.white_spots],\n'
+MARK3 = "        _KEY_WHITE_SPOTS: [_white_spot_to(ws) for ws in doc.white_spots],\n"
 assert MARK3 in text, "Маркер 3 (_KEY_WHITE_SPOTS в _document_to) не найден"
 
-ADD3 = '''        _KEY_WHITE_SPOTS: [_white_spot_to(ws) for ws in doc.white_spots],
+ADD3 = """        _KEY_WHITE_SPOTS: [_white_spot_to(ws) for ws in doc.white_spots],
         # S366: сериализация новых полей (пустой tuple → пустой список в JSON).
         _KEY_NPC_BELIEFS: [_belief_to(b) for b in doc.npc_beliefs],
         _KEY_CANDIDATES: [_candidate_to(c) for c in doc.cause_candidates],
-'''
+"""
 text = text.replace(MARK3, ADD3, 1)
 
 # === Патч 4: 2 строки десериализации в _document_from ===
-MARK4 = '        white_spots=tuple(_white_spot_from(ws) for ws in data.get(_KEY_WHITE_SPOTS, ())),\n'
+MARK4 = "        white_spots=tuple(_white_spot_from(ws) for ws in data.get(_KEY_WHITE_SPOTS, ())),\n"
 assert MARK4 in text, "Маркер 4 (white_spots в _document_from) не найден"
 
-ADD4 = '''        white_spots=tuple(_white_spot_from(ws) for ws in data.get(_KEY_WHITE_SPOTS, ())),
+ADD4 = """        white_spots=tuple(_white_spot_from(ws) for ws in data.get(_KEY_WHITE_SPOTS, ())),
         # S366: десериализация новых полей. .get(key, ()) → backward compat.
         npc_beliefs=tuple(_belief_from(b) for b in data.get(_KEY_NPC_BELIEFS, ())),
         cause_candidates=tuple(_candidate_from(c) for c in data.get(_KEY_CANDIDATES, ())),
-'''
+"""
 text = text.replace(MARK4, ADD4, 1)
 
 # === Патч 5: валидация dangling для npc_beliefs и cause_candidates ===
 # Вставляем ПОСЛЕ валидации causes (dangling cause origin_ref)
-MARK5 = '                raise ValueError(f"{e.entry_id}: dangling cause origin_ref \'{c.origin_ref}\'")\n'
+MARK5 = "                raise ValueError(f\"{e.entry_id}: dangling cause origin_ref '{c.origin_ref}'\")\n"
 assert MARK5 in text, "Маркер 5 (dangling cause origin_ref) не найден"
 
-ADD5 = '''                raise ValueError(f"{e.entry_id}: dangling cause origin_ref '{c.origin_ref}'")
+ADD5 = """                raise ValueError(f"{e.entry_id}: dangling cause origin_ref '{c.origin_ref}'")
     # S366: валидация dangling для NPC-убеждений и кандидатов.
     # Все ссылки должны указывать на entry_id в пределах ТЕКУЩЕГО документа.
     for b in doc.npc_beliefs:
@@ -140,8 +141,8 @@ ADD5 = '''                raise ValueError(f"{e.entry_id}: dangling cause origin
             raise ValueError(f"dangling candidate: effect_entry_id '{c.effect_entry_id}' (id={c.candidate_id})")
         if c.candidate_entry_id not in entry_ids:
             raise ValueError(f"dangling candidate: candidate_entry_id '{c.candidate_entry_id}' (id={c.candidate_id})")
-'''
+"""
 text = text.replace(MARK5, ADD5, 1)
 
 STORE_PY.write_text(text, encoding="utf-8")
-print(f"OK chronicle_store.py: 5 patches applied (orig={orig_len}b, new={len(text)}b, delta=+{len(text)-orig_len}b)")
+print(f"OK chronicle_store.py: 5 patches applied (orig={orig_len}b, new={len(text)}b, delta=+{len(text) - orig_len}b)")

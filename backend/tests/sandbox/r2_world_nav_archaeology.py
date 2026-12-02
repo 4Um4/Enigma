@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_world_nav_archaeology.py
+# backend/tests/sandbox/r2_world_nav_archaeology.py
 """
 R2-WORLD-NAV-ARCHAEOLOGY probe — архитектурное исследование.
 

@@ -20,6 +20,7 @@ path: scripts/lint_mem_anti_bond.py
        (allowlist is None на уровне run_lint).
 - B10: baseline production = [] (пустой список целиком).
 """
+
 from __future__ import annotations
 
 import ast
@@ -28,35 +29,55 @@ from pathlib import Path
 
 # ---------- Tokens / roles / statuses ----------
 MEMORY_TOKENS: tuple[str, ...] = (
-    "memory", "belief", "narrative", "biography", "chronicle",
-    "relationship", "epistemic", "conclusion", "crystal",
-    "expectation", "working", "bond",
+    "memory",
+    "belief",
+    "narrative",
+    "biography",
+    "chronicle",
+    "relationship",
+    "epistemic",
+    "conclusion",
+    "crystal",
+    "expectation",
+    "working",
+    "bond",
 )
 
-ALLOWED_ROLES: frozenset[str] = frozenset({
-    "memory_backend_primary", "memory_backend_legacy",
-    "relationship_backend_legacy", "relationship_backend_v2",
-    "belief_conclusion", "belief_crystallized", "belief_epistemic",
-    "expectation", "chronicle", "world_object", "infra_replay",
-})
+ALLOWED_ROLES: frozenset[str] = frozenset(
+    {
+        "memory_backend_primary",
+        "memory_backend_legacy",
+        "relationship_backend_legacy",
+        "relationship_backend_v2",
+        "belief_conclusion",
+        "belief_crystallized",
+        "belief_epistemic",
+        "expectation",
+        "chronicle",
+        "world_object",
+        "infra_replay",
+    }
+)
 
 ALLOWED_STATUSES: frozenset[str] = frozenset({"legacy_baseline", "approved"})
 
 
 # ---------- B5: fixed set of legacy-baseline keys ----------
-LEGACY_BASELINE_KEYS: frozenset[tuple[str, str]] = frozenset({
-    ("services/memory/sqlite_store.py", "SqliteMemoryStore"),
-    ("services/memory/layered_memory.py", "JsonMemoryStore"),
-    ("services/memory/relationship_store.py", "RelationshipStore"),
-    ("services/social/relationship_state_store.py", "RelationshipStateStore"),
-    ("services/npc/conclusion_store.py", "ConclusionStore"),
-    ("services/npc/crystallized_belief_store.py", "CrystallizedBeliefStore"),
-    ("services/npc/epistemic_store.py", "EpistemicStore"),
-    ("services/npc/expectation_store.py", "ContextualExpectationStore"),
-    ("services/chronicle/chronicle_store.py", "ChronicleStore"),
-    ("services/world/world_object_store.py", "WorldObjectStore"),
-    ("services/replay/replay_store.py", "ReplayStore"),
-})
+LEGACY_BASELINE_KEYS: frozenset[tuple[str, str]] = frozenset(
+    {
+        ("services/memory/sqlite_store.py", "SqliteMemoryStore"),
+        ("services/memory/layered_memory.py", "JsonMemoryStore"),
+        ("services/memory/relationship_store.py", "RelationshipStore"),
+        ("services/social/relationship_state_store.py", "RelationshipStateStore"),
+        ("services/npc/conclusion_store.py", "ConclusionStore"),
+        ("services/npc/crystallized_belief_store.py", "CrystallizedBeliefStore"),
+        ("services/npc/epistemic_store.py", "EpistemicStore"),
+        ("services/npc/expectation_store.py", "ContextualExpectationStore"),
+        ("services/chronicle/chronicle_store.py", "ChronicleStore"),
+        ("services/world/world_object_store.py", "WorldObjectStore"),
+        ("services/replay/replay_store.py", "ReplayStore"),
+    }
+)
 
 
 # ---------- Baseline allowlist (11 legacy_baseline) ----------
@@ -151,13 +172,9 @@ def _classify_store_class(
     if key in allowlist:
         return
     if _has_memory_token(node.name):
-        violations.append(
-            f"CRIT|{rel}:{node.lineno}|new memory-domain Store class: {node.name}"
-        )
+        violations.append(f"CRIT|{rel}:{node.lineno}|new memory-domain Store class: {node.name}")
     else:
-        violations.append(
-            f"WARN|{rel}:{node.lineno}|non-memory Store class (review): {node.name}"
-        )
+        violations.append(f"WARN|{rel}:{node.lineno}|non-memory Store class (review): {node.name}")
 
 
 def _scan_dynamic_call(
@@ -203,9 +220,7 @@ def _scan_dynamic_call(
         return
     if (rel, s) in allowlist:
         return
-    violations.append(
-        f"CRIT|{rel}:{node.lineno}|{label}: {s}"
-    )
+    violations.append(f"CRIT|{rel}:{node.lineno}|{label}: {s}")
 
 
 def _scan_file(
@@ -252,55 +267,37 @@ def _validate_allowlist_entry(
     hist = (meta.get("historical_basis") or "").strip()
 
     if status not in ALLOWED_STATUSES:
-        violations.append(
-            f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — status={status!r} вне enum"
-        )
+        violations.append(f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — status={status!r} вне enum")
         return
     if role not in ALLOWED_ROLES:
-        violations.append(
-            f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — role={role!r} вне enum"
-        )
+        violations.append(f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — role={role!r} вне enum")
         return
     if not rationale:
-        violations.append(
-            f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — rationale пустой"
-        )
+        violations.append(f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — rationale пустой")
         return
 
     is_legacy_key = key in LEGACY_BASELINE_KEYS
 
     if status == "legacy_baseline":
         if not is_legacy_key:
-            violations.append(
-                f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — legacy_baseline для НЕ-baseline ключа"
-            )
+            violations.append(f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — legacy_baseline для НЕ-baseline ключа")
             return
         if not hist:
-            violations.append(
-                f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — нет historical_basis"
-            )
+            violations.append(f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — нет historical_basis")
             return
         if adr:
-            violations.append(
-                f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — adr+historical_basis взаимоисключающие"
-            )
+            violations.append(f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — adr+historical_basis взаимоисключающие")
             return
 
     if status == "approved":
         if is_legacy_key:
-            violations.append(
-                f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — approved на baseline-ключе"
-            )
+            violations.append(f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — approved на baseline-ключе")
             return
         if not adr:
-            violations.append(
-                f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — нет adr"
-            )
+            violations.append(f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — нет adr")
             return
         if hist:
-            violations.append(
-                f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — adr+historical_basis взаимоисключающие"
-            )
+            violations.append(f"CRIT|{rel}|ALLOWLIST_MALFORMED: {cls} — adr+historical_basis взаимоисключающие")
             return
 
 
@@ -330,9 +327,7 @@ def _check_allowlist(
     for key, meta in allowlist.items():
         rel, cls = key
         if key not in discovered_classes:
-            violations.append(
-                f"CRIT|{rel}|ORPHAN: allowlist entry ({cls}) не встречен в файле (AST ClassDef)"
-            )
+            violations.append(f"CRIT|{rel}|ORPHAN: allowlist entry ({cls}) не встречен в файле (AST ClassDef)")
 
 
 def run_lint(
@@ -364,9 +359,7 @@ def run_lint(
     for path in sorted(_root.rglob("*.py")):
         discovered_classes |= _scan_file(path, _root, _allow, violations)
 
-    _check_allowlist(
-        _allow, _root, violations, discovered_classes, production=production
-    )
+    _check_allowlist(_allow, _root, violations, discovered_classes, production=production)
     return violations
 
 

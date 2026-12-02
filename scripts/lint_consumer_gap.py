@@ -16,6 +16,7 @@ path: /project/scripts/lint_consumer_gap.py
 Основные сущности: collect_schema_fields, scan_typed_usages, scan_container_usages, run_lint
 Запуск (из корня проекта): python scripts/lint_consumer_gap.py
 """
+
 import ast
 import re
 import sys
@@ -39,6 +40,7 @@ try:
         KNOWN_ORGANS,
         KNOWN_TERMINALS,
     )
+
     _MANIFEST_OK = True
     _MANIFEST_ORGANS = KNOWN_ORGANS
     _MANIFEST_TERMINALS = KNOWN_TERMINALS
@@ -135,19 +137,22 @@ def _alias_bindings(tree: ast.AST) -> Dict[str, str]:
     Локально по файлу, одна ступень — глубже не идём (тупость слоя)."""
     out: Dict[str, str] = {}
     for node in ast.walk(tree):
-        if isinstance(node, ast.Assign) and len(node.targets) == 1 \
-                and isinstance(node.targets[0], ast.Name):
+        if isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             acc = _container_access(node.value)
             if acc and not acc[1]:
                 out[node.targets[0].id] = acc[0]
             # .get-форма связки: _body = npc.get("body_state") — Call невидим
             # _container_access (верифицированный класс: sleep_lifecycle_service)
-            elif acc is None and isinstance(node.value, ast.Call) \
-                    and isinstance(node.value.func, ast.Attribute) \
-                    and node.value.func.attr == "get" and node.value.args \
-                    and isinstance(node.value.args[0], ast.Constant) \
-                    and isinstance(node.value.args[0].value, str) \
-                    and node.value.args[0].value in CONTAINER_DOMAINS:
+            elif (
+                acc is None
+                and isinstance(node.value, ast.Call)
+                and isinstance(node.value.func, ast.Attribute)
+                and node.value.func.attr == "get"
+                and node.value.args
+                and isinstance(node.value.args[0], ast.Constant)
+                and isinstance(node.value.args[0].value, str)
+                and node.value.args[0].value in CONTAINER_DOMAINS
+            ):
                 out[node.targets[0].id] = node.value.args[0].value
     return out
 
@@ -165,15 +170,13 @@ def _const_literals(tree: ast.AST) -> Dict[str, str]:
     for stmt in module.body:  # только верхний уровень модуля
         value: Optional[ast.expr] = None
         target_name: Optional[str] = None
-        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 \
-                and isinstance(stmt.targets[0], ast.Name):
+        if isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and isinstance(stmt.targets[0], ast.Name):
             value = stmt.value
             target_name = stmt.targets[0].id
         elif isinstance(stmt, ast.AnnAssign) and isinstance(stmt.target, ast.Name):
             value = stmt.value
             target_name = stmt.target.id
-        if target_name is not None and isinstance(value, ast.Constant) \
-                and isinstance(value.value, str):
+        if target_name is not None and isinstance(value, ast.Constant) and isinstance(value.value, str):
             out[target_name] = value.value
     return out
 
@@ -197,8 +200,9 @@ def _container_access(node: ast.expr) -> Optional[Tuple[str, List[str]]]:
         return node.attr, []
     keys: List[str] = []
     base: ast.expr = node
-    while isinstance(base, ast.Subscript) and isinstance(base.slice, ast.Constant) \
-            and isinstance(base.slice.value, str):
+    while (
+        isinstance(base, ast.Subscript) and isinstance(base.slice, ast.Constant) and isinstance(base.slice.value, str)
+    ):
         keys.append(base.slice.value)
         base = base.value
     keys.reverse()
@@ -235,8 +239,7 @@ def scan_model_writes(
             continue
         rel = f.as_posix()
         for node in ast.walk(tree):
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
-                    and node.func.id in ctor_fields:
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in ctor_fields:
                 for kw in node.keywords:
                     if kw.arg and kw.arg in field_names:
                         result[kw.arg].append(f"{rel}:{node.lineno}")
@@ -278,34 +281,38 @@ def scan_container_usages(parse_errors: List[str]) -> Dict[str, Dict[str, Dict[s
                         kind = "writers" if isinstance(node.ctx, ast.Store) else "readers"
                         _reg(domain, _k, kind, f"{rel}:{node.lineno}")
             # .get('k') — чтение (только верхний уровень + one-hop алиасы)
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
-                    and node.func.attr == "get" and node.args:
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "get"
+                and node.args
+            ):
                 _g = _key(node.args[0], consts)
                 if _g is not None:
                     acc = _container_access(node.func.value)
                     if acc and not acc[1]:
                         _reg(acc[0], _g, "readers", f"{rel}:{node.lineno}")
-                    elif not acc and isinstance(node.func.value, ast.Name) \
-                            and node.func.value.id in aliases:
-                        _reg(aliases[node.func.value.id], _g,
-                             "readers", f"{rel}:{node.lineno}")
+                    elif not acc and isinstance(node.func.value, ast.Name) and node.func.value.id in aliases:
+                        _reg(aliases[node.func.value.id], _g, "readers", f"{rel}:{node.lineno}")
             # индексный доступ через алиас: _body['sleep_onset_tick'] = tick
-            if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) \
-                    and node.value.id in aliases:
+            if isinstance(node, ast.Subscript) and isinstance(node.value, ast.Name) and node.value.id in aliases:
                 _ak = _key(node.slice, consts)
                 if _ak is not None:
                     kind = "writers" if isinstance(node.ctx, ast.Store) else "readers"
                     _reg(aliases[node.value.id], _ak, kind, f"{rel}:{node.lineno}")
             # .update({'k': ...}) — writer-литералы (та же тупость, что Dict-литерал)
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
-                    and node.func.attr == "update" and node.args \
-                    and isinstance(node.args[0], ast.Dict):
+            if (
+                isinstance(node, ast.Call)
+                and isinstance(node.func, ast.Attribute)
+                and node.func.attr == "update"
+                and node.args
+                and isinstance(node.args[0], ast.Dict)
+            ):
                 acc = _container_access(node.func.value)
                 upd_dom: Optional[str] = None
                 if acc and not acc[1]:
                     upd_dom = acc[0]
-                elif not acc and isinstance(node.func.value, ast.Name) \
-                        and node.func.value.id in aliases:
+                elif not acc and isinstance(node.func.value, ast.Name) and node.func.value.id in aliases:
                     upd_dom = aliases[node.func.value.id]
                 if upd_dom:
                     for k in node.args[0].keys:
@@ -382,28 +389,38 @@ def scan_typed_usages(
                 if isinstance(node, ast.Attribute) and node.attr in field_names:
                     kind = "writers" if isinstance(node.ctx, ast.Store) else "readers"
                     result[node.attr][kind].append(f"{rel}:{node.lineno}")
-                elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
-                        and node.func.id in ("getattr", "setattr") and len(node.args) >= 2:
+                elif (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Name)
+                    and node.func.id in ("getattr", "setattr")
+                    and len(node.args) >= 2
+                ):
                     arg = node.args[1]
-                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str) \
-                            and arg.value in field_names:
+                    if isinstance(arg, ast.Constant) and isinstance(arg.value, str) and arg.value in field_names:
                         kind = "writers" if node.func.id == "setattr" else "readers"
                         result[arg.value][kind].append(f"{rel}:{node.lineno}")
                 # Keyword-конструирование frozen-классов (верифицировано:
                 # EventMemory в memory_manager:337) — writer поля
-                elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) \
-                        and node.func.id in ctor_fields \
-                        and any(kw.arg in ctor_fields[node.func.id] for kw in node.keywords):
+                elif (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Name)
+                    and node.func.id in ctor_fields
+                    and any(kw.arg in ctor_fields[node.func.id] for kw in node.keywords)
+                ):
                     for kw in node.keywords:
                         if kw.arg and kw.arg in field_names:
                             result[kw.arg]["writers"].append(f"{rel}:{node.lineno}")
                 # object.__setattr__(obj, "field", v) — форма persistence-писателей
                 # после ADR-WRITE-GUARD (npc_loader и др.)
-                elif isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) \
-                        and node.func.attr == "__setattr__" and len(node.args) >= 2 \
-                        and isinstance(node.args[1], ast.Constant) \
-                        and isinstance(node.args[1].value, str) \
-                        and node.args[1].value in field_names:
+                elif (
+                    isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Attribute)
+                    and node.func.attr == "__setattr__"
+                    and len(node.args) >= 2
+                    and isinstance(node.args[1], ast.Constant)
+                    and isinstance(node.args[1].value, str)
+                    and node.args[1].value in field_names
+                ):
                     result[node.args[1].value]["writers"].append(f"{rel}:{node.lineno}")
     return result
 
@@ -443,19 +460,18 @@ def run_lint() -> Tuple[List[str], Dict[str, int]]:
         violations.append(f"[CONSUMER-GAP-PARSE] {pe} -> файл не разобран, скан к нему слеп")
     for verdict, key, line in sorted(raw):
         _fc = FIELD_CAUSALITY.get(key)
-        if _fc is not None and _fc.mode in ("DEBT", "PROJECTION") \
-                and _fc.authority and _AUTHORITY_RE.search(_fc.authority):
+        if (
+            _fc is not None
+            and _fc.mode in ("DEBT", "PROJECTION")
+            and _fc.authority
+            and _AUTHORITY_RE.search(_fc.authority)
+        ):
             continue  # жизненный цикл задекларирован манифестом (единственный SSOT)
-        violations.append(
-            f"[CONSUMER-GAP-{verdict}] {key} -> orphan "
-            f"(decl_line={line or 'container-literal'})"
-        )
+        violations.append(f"[CONSUMER-GAP-{verdict}] {key} -> orphan (decl_line={line or 'container-literal'})")
 
     # ── Layer 2: causality_manifest (ADR-O-414, Stage 2a) ──────────────────
     if not _MANIFEST_OK:
-        violations.append(
-            f"[MANIFEST-BROKEN] backend/app/models/causality_manifest.py -> импорт упал: {_MANIFEST_ERR}"
-        )
+        violations.append(f"[MANIFEST-BROKEN] backend/app/models/causality_manifest.py -> импорт упал: {_MANIFEST_ERR}")
     else:
         census_keys = set(census) | {k for d in cont.values() for k in d}
         # M-UNDECLARED / M-STALE: двусторонний гейт census<->manifest
@@ -500,23 +516,29 @@ def run_lint() -> Tuple[List[str], Dict[str, int]]:
                         violations.append(f"[M-PROJ] {k} -> PROJECTION без читателя и не diagnostic/persistence")
 
     _manifest = FIELD_CAUSALITY if _MANIFEST_OK else {}
-    stats = {"manifest": len(_manifest),
-             "parse_errors": len(parse_errors),
-             "census_typed": len(census),
-             "census_container": sum(len(v) for v in cont.values()),
-             "no_reader": sum(1 for v, _, _ in raw if v == "NO_READER"),
-             "no_writer": sum(1 for v, _, _ in raw if v == "NO_WRITER")}
+    stats = {
+        "manifest": len(_manifest),
+        "parse_errors": len(parse_errors),
+        "census_typed": len(census),
+        "census_container": sum(len(v) for v in cont.values()),
+        "no_reader": sum(1 for v, _, _ in raw if v == "NO_READER"),
+        "no_writer": sum(1 for v, _, _ in raw if v == "NO_WRITER"),
+    }
     return violations, stats
 
 
 if __name__ == "__main__":
     viol, st = run_lint()
-    print(f"[CENSUS] typed={st['census_typed']} container={st['census_container']} "
-          f"manifest={st['manifest']} parse_errors={st['parse_errors']}")
+    print(
+        f"[CENSUS] typed={st['census_typed']} container={st['census_container']} "
+        f"manifest={st['manifest']} parse_errors={st['parse_errors']}"
+    )
     # (эта строка не менялась содержательно — маркер серии fixed-CLI после
     #  Key Error bdb6d2a5; сама причина была в удалённом ключе stats['debts'])
-    print(f"[RAW FINDINGS] NO_READER={st['no_reader']} NO_WRITER={st['no_writer']} "
-          f"(подавлено декларациями манифеста: {st['no_reader'] + st['no_writer'] - len([v for v in viol if v.startswith('[CONSUMER-GAP-NO')])})")
+    print(
+        f"[RAW FINDINGS] NO_READER={st['no_reader']} NO_WRITER={st['no_writer']} "
+        f"(подавлено декларациями манифеста: {st['no_reader'] + st['no_writer'] - len([v for v in viol if v.startswith('[CONSUMER-GAP-NO')])})"
+    )
     if viol:
         print(f"❌ CONSUMER-GAP: {len(viol)} нарушений:")
         for v in viol:

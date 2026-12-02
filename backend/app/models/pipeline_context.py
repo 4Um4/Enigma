@@ -91,7 +91,9 @@ class PipelineContext:
     character_filter: Dict[str, Any] = field(default_factory=dict)
 
     # ── Пространственные и социальные события ──────────────────────
-    spatial_query: "SpatialQueryService | None" = None  # SPATIAL-UNIFICATION (B1) + ADR-121: SpatialQueryService — ADR-048 Authoritative Spatial Spine
+    spatial_query: "SpatialQueryService | None" = (
+        None  # SPATIAL-UNIFICATION (B1) + ADR-121: SpatialQueryService — ADR-048 Authoritative Spatial Spine
+    )
     spatial_events: List[Any] = field(default_factory=list)
     scene_events: List[Any] = field(default_factory=list)
     social_propagation: List[Any] = field(default_factory=list)

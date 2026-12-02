@@ -3,19 +3,23 @@
 Each fix is independent and idempotent (string replacement with assertions).
 Prints OK / WARN / FAIL for each step.
 """
+
 import sys
 from pathlib import Path
 
 ROOT = Path(".")
 results = []
 
+
 def ok(name, msg):
     results.append((name, "OK", msg))
     print(f"[OK]   {name}: {msg}")
 
+
 def warn(name, msg):
     results.append((name, "WARN", msg))
     print(f"[WARN] {name}: {msg}")
+
 
 def fail(name, msg):
     results.append((name, "FAIL", msg))
@@ -293,28 +297,28 @@ def fix_d1():
     p = ROOT / "backend/app/services/game_loop/game_loop.py"
     src = p.read_text(encoding="utf-8")
     old = (
-        "            llm_degraded=bool(dm_result.get(\"llm_degraded\", False)),\n"
+        '            llm_degraded=bool(dm_result.get("llm_degraded", False)),\n'
         "            journal_entry_id=self.memory_manager.persist_dm_response(\n"
         "                req.campaign_id,\n"
         "                world_id=req.world_id,\n"
         "                location=req.location,\n"
         "                actions=[a.model_dump() for a in req.actions],\n"
-        "                dm_text=dm_result.get(\"dm_response\", \"\"),\n"
+        '                dm_text=dm_result.get("dm_response", ""),\n'
         "            ),\n"
         "            traces=traces,\n"
     )
     new = (
-        "            llm_degraded=bool(dm_result.get(\"llm_degraded\", False)),\n"
+        '            llm_degraded=bool(dm_result.get("llm_degraded", False)),\n'
         "            # D1 fix (GC-01): degraded path must NOT persist fallback as journal entry.\n"
-        "            # _dm_degraded is set above (@1668) from dm_result.get(\"llm_degraded\").\n"
+        '            # _dm_degraded is set above (@1668) from dm_result.get("llm_degraded").\n'
         "            journal_entry_id=(\n"
-        "                \"\" if _dm_degraded\n"
+        '                "" if _dm_degraded\n'
         "                else self.memory_manager.persist_dm_response(\n"
         "                    req.campaign_id,\n"
         "                    world_id=req.world_id,\n"
         "                    location=req.location,\n"
         "                    actions=[a.model_dump() for a in req.actions],\n"
-        "                    dm_text=dm_result.get(\"dm_response\", \"\"),\n"
+        '                    dm_text=dm_result.get("dm_response", ""),\n'
         "                )\n"
         "            ),\n"
         "            traces=traces,\n"
@@ -334,10 +338,7 @@ def fix_d2():
     # Need to find the exact pattern. From grep: @1177-1178
     # if _movement:
     #     movement_intents.append(_movement)
-    old = (
-        "                if _movement:\n"
-        "                    movement_intents.append(_movement)\n"
-    )
+    old = "                if _movement:\n                    movement_intents.append(_movement)\n"
     new = (
         "                # D2 fix (GC-01 / ADR-O-407): player turn pauses world time —\n"
         "                # no NEW traversal initiation. Existing in-flight traversals\n"
@@ -352,10 +353,7 @@ def fix_d2():
         ok("D2", f"gate added in {p.name}")
     else:
         # Try alternate indentation
-        old2 = (
-            "            if _movement:\n"
-            "                movement_intents.append(_movement)\n"
-        )
+        old2 = "            if _movement:\n                movement_intents.append(_movement)\n"
         new2 = (
             "            # D2 fix (GC-01 / ADR-O-407): player turn pauses world time.\n"
             "            if _movement and not _is_player_turn:\n"
@@ -390,5 +388,7 @@ if __name__ == "__main__":
     fails = [r for r in results if r[1] == "FAIL"]
     warns = [r for r in results if r[1] == "WARN"]
     print()
-    print(f"Total: {len(results)} | OK: {len(results)-len(fails)-len(warns)} | WARN: {len(warns)} | FAIL: {len(fails)}")
+    print(
+        f"Total: {len(results)} | OK: {len(results) - len(fails) - len(warns)} | WARN: {len(warns)} | FAIL: {len(fails)}"
+    )
     sys.exit(0 if not fails else 1)

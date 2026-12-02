@@ -35,11 +35,7 @@ def _scan(path: Path) -> List[Tuple[int, str]]:
     src_lines = text.splitlines()
     found: List[Tuple[int, str]] = []
     for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and node.func.attr == METHOD
-        ):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == METHOD:
             lineno = node.lineno
             line_text = src_lines[lineno - 1].strip() if lineno <= len(src_lines) else ""
             found.append((lineno, line_text))
@@ -48,10 +44,7 @@ def _scan(path: Path) -> List[Tuple[int, str]]:
 
 def _has_def(path: Path, name: str) -> bool:
     tree = ast.parse(path.read_text(encoding="utf-8-sig"))
-    return any(
-        isinstance(node, ast.FunctionDef) and node.name == name
-        for node in ast.walk(tree)
-    )
+    return any(isinstance(node, ast.FunctionDef) and node.name == name for node in ast.walk(tree))
 
 
 def main() -> int:
@@ -88,12 +81,10 @@ def main() -> int:
         print(f"RED: {METHOD} вызывается вне Bridge — {len(violations)}:")
         for v in violations:
             print(f"  - {v}")
-        print("Карта остатка миграции: E3 = компилятор (:129/:166); "
-              "E1+deprecation = парсер (:109).")
+        print("Карта остатка миграции: E3 = компилятор (:129/:166); E1+deprecation = парсер (:109).")
         return 1
 
-    print(f"GREEN: TruthState.{METHOD} вызывается ТОЛЬКО из "
-          f"discovery_bridge.py — R1-монополия доказана")
+    print(f"GREEN: TruthState.{METHOD} вызывается ТОЛЬКО из discovery_bridge.py — R1-монополия доказана")
     return 0
 
 

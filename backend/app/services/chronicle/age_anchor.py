@@ -1,4 +1,4 @@
-﻿"""CCH-12 Point 1: типизированные возрастные якоря.
+"""CCH-12 Point 1: типизированные возрастные якоря.
 
 Плоский List[int] не различал CURRENT_AGE / DURATION / AT_AGE / SINCE_AGE.
 Fallback S368 (1 anchor + 1 EVENT) не срабатывал при множественных anchors.

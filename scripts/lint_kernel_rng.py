@@ -3,6 +3,7 @@ path: scripts/lint_kernel_rng.py
 Назначение: AST-анализатор для запрета random.* в симуляционном слое (ADR-O-301).
 Зависимости: ast, os
 """
+
 import ast
 import os
 from pathlib import Path
@@ -32,7 +33,7 @@ SIMULATION_LAYER_FILES = {
     "services/event_compiler.py",
     "services/combat/impact_engine.py",
     "services/game/combat_math.py",
-    "services/reaction/reaction_rules.py"
+    "services/reaction/reaction_rules.py",
 }
 
 WHITELIST_FILES = {
@@ -42,6 +43,7 @@ WHITELIST_FILES = {
 FORBIDDEN_FUNCS = {"uniform", "choice", "randint", "random", "randrange", "shuffle", "sample"}
 # P18 (AUD-D12): маркер явного подавления — молчаливых исключений нет (прецедент '# §15.2:')
 RNG_FALLBACK_MARKER = "ADR-O-301-DEBT"
+
 
 def _detect_random_call(node: ast.AST) -> Optional[Tuple[int, str]]:
     """random.xxx() из запрещённого набора — прямое нарушение ADR-O-301."""
@@ -59,10 +61,15 @@ def _detect_fallback_bomb(node: ast.AST) -> Optional[Tuple[int, str]]:
     """
     if isinstance(node, ast.Assign):
         v = node.value
-        if (isinstance(v, ast.BoolOp) and isinstance(v.op, ast.Or)
-                and len(v.values) == 2
-                and isinstance(v.values[1], ast.Name) and v.values[1].id == "random"
-                and isinstance(v.values[0], ast.Name) and "rng" in v.values[0].id):
+        if (
+            isinstance(v, ast.BoolOp)
+            and isinstance(v.op, ast.Or)
+            and len(v.values) == 2
+            and isinstance(v.values[1], ast.Name)
+            and v.values[1].id == "random"
+            and isinstance(v.values[0], ast.Name)
+            and "rng" in v.values[0].id
+        ):
             return node.lineno, "rng or random (fallback bomb)"
     return None
 
@@ -77,7 +84,7 @@ def _detect_literal_seed(node: ast.AST) -> Optional[Tuple[int, str]]:
         pos_args = node.args.args
         pos_defs = node.args.defaults
         if pos_defs:
-            for a, d in zip(pos_args[-len(pos_defs):], pos_defs):
+            for a, d in zip(pos_args[-len(pos_defs) :], pos_defs):
                 if a.arg == "rng_seed" and isinstance(d, ast.Constant):
                     return d.lineno, f"rng_seed={d.value} (literal default)"
     return None
@@ -88,10 +95,10 @@ def find_violations(filepath: str) -> list:
     rel_path = os.path.normpath(filepath).replace("\\", "/")
     if "backend/app/" in rel_path:
         rel_path = rel_path.split("backend/app/")[1]
-        
+
     if rel_path in WHITELIST_FILES:
         return violations
-        
+
     try:
         with open(filepath, "r", encoding="utf-8") as f:
             source = f.read()
@@ -109,6 +116,7 @@ def find_violations(filepath: str) -> list:
     # Подавление только явным маркером долга на строке нарушения
     return [(ln, msg) for ln, msg in violations if RNG_FALLBACK_MARKER not in source_lines[ln - 1]]
 
+
 def run_lint() -> list:
     violations = []
     for rel_path in SIMULATION_LAYER_FILES:
@@ -118,6 +126,7 @@ def run_lint() -> list:
         for line, msg in find_violations(abs_path):
             violations.append(f"[ADR-O-301 VIOLATION] {abs_path}:{line} -> {msg}")
     return violations
+
 
 if __name__ == "__main__":
     viol = run_lint()

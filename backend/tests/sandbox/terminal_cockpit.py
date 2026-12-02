@@ -1,4 +1,4 @@
-﻿"""
+"""
 path: backend/tests/sandbox/terminal_cockpit.py
 Назначение: EMRL E1.4 — кокпит разработчика: живые ходы + рентген памяти
 + время + рестарт, поверх production-GameLoop (не мок).

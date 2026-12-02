@@ -1,4 +1,4 @@
-﻿"""path: /frontend/map_editor/ui/blueprint_inspector.py
+"""path: /frontend/map_editor/ui/blueprint_inspector.py
 
 Назначение: BlueprintEditorPanel — редактор Blueprint через EditSession (ME-2.1-G-4).
     UI управляет сессией через BlueprintEditor/EditSession, НЕ получая доступа

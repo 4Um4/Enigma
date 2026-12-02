@@ -322,6 +322,9 @@ class TurnPipeline:
         _player_name = shared_context.player_name or "player"
         _match = self.avatar_service.load_state(campaign_id, _player_name)
         try:
+            import time as _perf_time
+
+            _perf_t0 = _perf_time.perf_counter()
             dm_result = run_dm_phase(
                 self._build_dm_phase_deps(),
                 actions,
@@ -335,6 +338,8 @@ class TurnPipeline:
                 f"[DEBUG DM] is_valid={getattr(dm_result, 'is_valid', None)}, scene_context={getattr(dm_result, 'scene_context', None)}, error={getattr(dm_result, 'error', None)}"
             )
 
+            _perf_t1 = _perf_time.perf_counter()
+            logger.warning(f"[PERF-DBG] run_dm_phase={(_perf_t1 - _perf_t0) * 1000:.0f}ms")
             import dataclasses as _dc
 
             # Порядок условий по контракту typeshed: is_dataclass сужает тип к
@@ -363,6 +368,8 @@ class TurnPipeline:
                 raw_text=_raw_action, scene_context=scene_state, dialogue_session=_dialogue_session
             )
 
+            _perf_t2 = _perf_time.perf_counter()
+            logger.warning(f"[PERF-DBG] compress={(_perf_t2 - _perf_t1) * 1000:.0f}ms")
             _resolution = resolve_player_intent(
                 raw_action=_raw_action,
                 action_type=shared_context.action_type or "player_interacts",
@@ -375,6 +382,8 @@ class TurnPipeline:
             _resolved_target_id = _resolution.original_intent.target
             shared_context.player_intent_projection = build_intent_projection(_resolution)
             _ctx.hub_event = project_intent_to_hub_event(_ctx.hub_event, _resolution)
+            _perf_t3 = _perf_time.perf_counter()
+            logger.warning(f"[PERF-DBG] resolve+projection={(_perf_t3 - _perf_t2) * 1000:.0f}ms")
 
             # Step 3.1: Player Intent Identity — симметрия с AvatarIntentRecord.
             # Player Intent получает детерминированный intent_id через
@@ -548,7 +557,13 @@ class TurnPipeline:
             # DEFERRED or WV rejected → movement blocked.
             # _arb_authorized and _wv_rejected computed above (unified gate).
             _sem_action_val = _semantic_field.action_type.value if _semantic_field else ""
-            if _sem_action_val == "MOVE" and _resolved_target_id and _arb_authorized and not _wv_rejected and not _dp_valid:
+            if (
+                _sem_action_val == "MOVE"
+                and _resolved_target_id
+                and _arb_authorized
+                and not _wv_rejected
+                and not _dp_valid
+            ):
                 _target_id = _resolved_target_id
                 _target_pos = scene_state.get("npc_positions", {}).get(_target_id, {}).get("position", "")
                 if _target_pos:
@@ -596,13 +611,18 @@ class TurnPipeline:
                         _sem_payload["target_reference"] = _tref.lower()
                 if _dp_valid:
                     _sem_payload = {"semantic_action": "DIALOGUE", "target_id": _dp}
-                    logger.warning(f"[DIALOGUE_MODE] partner={_dp} — адресат из выделения, LLM-резолв адресата обходится")
+                    logger.warning(
+                        f"[DIALOGUE_MODE] partner={_dp} — адресат из выделения, LLM-резолв адресата обходится"
+                    )
                 if _sem_payload:
                     import dataclasses
 
-                    _ctx.hub_event = dataclasses.replace(_ctx.hub_event, payload=_sem_payload)
+                    if _dp_valid:
+                        _ctx.hub_event = dataclasses.replace(_ctx.hub_event, payload=_sem_payload, target_id=_dp)
+                    else:
+                        _ctx.hub_event = dataclasses.replace(_ctx.hub_event, payload=_sem_payload)
                     logger.warning(
-                        f"[PAYLOAD_INJECT] hub_event.payload={_sem_payload} id={id(_ctx.hub_event)} event_type={_ctx.hub_event.event_type}"
+                        f"[PAYLOAD_INJECT] hub_event.payload={_sem_payload} attr_target={_ctx.hub_event.target_id} id={id(_ctx.hub_event)} event_type={_ctx.hub_event.event_type}"
                     )
         except Exception as e:
             logger.error(f"[DM_INTENT_PHASE] Error: {e}", exc_info=True)

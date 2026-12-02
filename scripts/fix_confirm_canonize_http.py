@@ -25,8 +25,8 @@ CANON = BASE_DIR / "config" / "npc" / "chronicles"
 def call(method, path, body=None):
     data = json.dumps(body, ensure_ascii=False).encode("utf-8") if body is not None else None
     req = urllib.request.Request(
-        BASE + path, data=data, method=method,
-        headers={"Content-Type": "application/json; charset=utf-8"})
+        BASE + path, data=data, method=method, headers={"Content-Type": "application/json; charset=utf-8"}
+    )
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
             return r.status, json.loads(r.read().decode("utf-8"))
@@ -63,16 +63,16 @@ for npc in npcs:
         for q in e.get("open_questions") or []:
             if not q.get("selected_option"):
                 unresolved += 1
-    print("   entries=%d | к подтверждению: %d | открытых вопросов без ответа: %d" % (
-        len(entries), confirmed, unresolved))
+    print(
+        "   entries=%d | к подтверждению: %d | открытых вопросов без ответа: %d" % (len(entries), confirmed, unresolved)
+    )
     if confirmed:
         st, data = call("PUT", "/api/chronicle/%s/%s/draft" % (CAMPAIGN, npc), doc)
         print("   PUT draft:", st, str(data)[:220])
         if st != 200:
             print("   -> PUT не прошёл, canonize пропущен (покажи ответ серверу-агенту)")
             continue
-    st, data = call("POST", "/api/chronicle/%s/%s/canonize" % (CAMPAIGN, npc),
-                    {"campaign_id": CAMPAIGN})
+    st, data = call("POST", "/api/chronicle/%s/%s/canonize" % (CAMPAIGN, npc), {"campaign_id": CAMPAIGN})
     print("   POST canonize:", st, json.dumps(data, ensure_ascii=False)[:400])
 
 print()
@@ -83,5 +83,7 @@ for p in sorted(CANON.glob("*.json")):
     provs = {}
     for e in ents:
         provs[e.get("provenance")] = provs.get(e.get("provenance"), 0) + 1
-    print("  %s: entries=%d %s canonical=%s version=%s" % (
-        p.name, len(ents), provs, d.get("canonical"), d.get("canonical_version")))
+    print(
+        "  %s: entries=%d %s canonical=%s version=%s"
+        % (p.name, len(ents), provs, d.get("canonical"), d.get("canonical_version"))
+    )

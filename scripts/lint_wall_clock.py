@@ -140,9 +140,7 @@ class WallClockVisitor(ast.NodeVisitor):
             if EXCEPTION_MARKER in line_content:
                 return  # Легальное исключение (тип источника времени подтверждён)
 
-        self.violations.append(
-            f"[§15 VIOLATION] {self.filepath}:{line_no} -> {call_name}"
-        )
+        self.violations.append(f"[§15 VIOLATION] {self.filepath}:{line_no} -> {call_name}")
 
 
 def lint_file(filepath: Path, violations: list):
@@ -176,6 +174,7 @@ def run_lint() -> list:
         lint_file(abs_path, violations)
 
     return violations
+
 
 def main():
     print("[LINT] Запуск проверки §15 (Wall-Clock Isolation)...")

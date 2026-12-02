@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_flee_traversal_lifecycle_probe.py
+# backend/tests/sandbox/r2_flee_traversal_lifecycle_probe.py
 """
 R2-FLEE-TRAVERSAL-LIFECYCLE probe.
 

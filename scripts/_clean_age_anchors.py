@@ -1,4 +1,4 @@
-﻿"""USL-2: Очистка historical_age из канонов 5 NPC.
+"""USL-2: Очистка historical_age из канонов 5 NPC.
 
 Проблема: LLM извлекла возрастные якоря (historical_age=16, 17, 22, 24...)
 из биографий, но game_start_age=null (Master запретил заполнять без авторских
@@ -16,13 +16,13 @@ thief_shadow). Это теряет временные якоря, но:
 
 maid_lusya НЕ трогаем (game_start_age=14, age anchors валидны).
 """
+
 import json
 import shutil
 from pathlib import Path
 
 CANON_DIR = Path("../config/npc/chronicles")
-NPCS = ["blacksmith_orm", "guard_borko", "merchant_goran",
-        "tavern_keeper_tornin", "thief_shadow"]
+NPCS = ["blacksmith_orm", "guard_borko", "merchant_goran", "tavern_keeper_tornin", "thief_shadow"]
 
 total_cleared = 0
 for npc in NPCS:

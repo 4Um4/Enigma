@@ -1,4 +1,4 @@
-﻿"""S366 — патчер routes_chronicle.py.
+"""S366 — патчер routes_chronicle.py.
 Добавляет 3 endpoint'а:
 1. POST /chronicle/{campaign_id}/{npc_id}/link-causes (детекция + валидация, не пишет в causes).
 2. POST /chronicle/{campaign_id}/{npc_id}/resolve-cause-candidate (ACCEPT/REJECT_SILENT).
@@ -10,6 +10,7 @@
 - MISTAKEN — только явное решение автора в record-npc-belief, не выводится автоматически.
 - Idempotency: повторный вызов не создаёт дублей.
 """
+
 from pathlib import Path
 
 ROUTES_PY = Path("backend/app/api/routes_chronicle.py")
@@ -41,15 +42,15 @@ text = text.replace(MARK1, ADD1, 1)
 
 # === Патч 2: 3 endpoint'а в конец файла ===
 # Используем последний известный endpoint как маркер (get_current_projection)
-MARK2 = 'async def get_current_projection() -> Dict[str, Any]:\n'
+MARK2 = "async def get_current_projection() -> Dict[str, Any]:\n"
 assert MARK2 in text, "Маркер 2 (get_current_projection) не найден"
 
 # Найдём конец функции get_current_projection — следующий async def или EOF
-end_idx = text.find('\n@', text.find(MARK2))
+end_idx = text.find("\n@", text.find(MARK2))
 if end_idx == -1:
     end_idx = len(text)
 # Найдём следующую декоратор/функцию после
-next_marker = text.find('\n@', end_idx + 1)
+next_marker = text.find("\n@", end_idx + 1)
 if next_marker == -1:
     insert_pos = len(text)
 else:
@@ -318,4 +319,4 @@ async def record_npc_belief(
 text = text[:insert_pos] + ADD2 + text[insert_pos:]
 
 ROUTES_PY.write_text(text, encoding="utf-8")
-print(f"OK routes_chronicle.py: 2 patches applied (orig={orig_len}b, new={len(text)}b, delta=+{len(text)-orig_len}b)")
+print(f"OK routes_chronicle.py: 2 patches applied (orig={orig_len}b, new={len(text)}b, delta=+{len(text) - orig_len}b)")

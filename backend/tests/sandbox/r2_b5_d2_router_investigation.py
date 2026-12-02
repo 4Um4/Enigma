@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_b5_d2_router_investigation.py
+# backend/tests/sandbox/r2_b5_d2_router_investigation.py
 """
 R2-B5-D2 — ModelRouter investigation (read-only).
 

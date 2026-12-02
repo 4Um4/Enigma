@@ -12,6 +12,7 @@ import logging
 import re
 from typing import Any, Dict, List, Optional, cast
 
+from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
 from app.domain.epistemology import Predicate, Proposition, SocialIntent, SpeechAct
 from app.domain.intent_profile import (
     ActionType,
@@ -768,7 +769,7 @@ class IntentCompressor:
             # Одноразовый повтор: recovery запросил LLM-разбор для фразы,
             # которую fast закрыл единственным якорем (случай C вердикта).
             self._last_recovery_raw = field.raw_text
-            print(f"[RECOVERY] multi-sentence fast={field.action.value} → LLM comprehension")
+            debug_print(f"[RECOVERY] multi-sentence fast={field.action.value} → LLM comprehension")
             try:
                 # Правильный await: recovery вызывается из async compress —
                 # asyncio.run здесь = RE-D2 класс (loop already running)
@@ -781,9 +782,9 @@ class IntentCompressor:
                     _acts = _validate_acts(_llm2.get("semantic_acts"))
                     if _acts:
                         _u["semantic_acts"] = _acts
-                        print(f"[RECOVERY] recovered {len(_acts)} acts from LLM")
+                        debug_print(f"[RECOVERY] recovered {len(_acts)} acts from LLM")
             except Exception as _e:
-                print(f"[RECOVERY] llm EXC {type(_e).__name__}: {_e}")
+                debug_print(f"[RECOVERY] llm EXC {type(_e).__name__}: {_e}")
 
         # Recovery из legacy-полей: источник — САМО поле (slow-path кладёт
         # speech_act/requested_outcome в IntentSemanticField), llm-словарь —
@@ -844,7 +845,7 @@ class IntentCompressor:
             _u["proposition"] = None
 
         if _u:
-            print(f"[RECOVERY] applied={sorted(_u)}")
+            debug_print(f"[RECOVERY] applied={sorted(_u)}")
             return field.model_copy(update=_u)
         return field
 
@@ -1006,7 +1007,9 @@ class IntentCompressor:
     ) -> IntentSemanticField:
         llm_response = await self._llm_client.compress_intent(raw_text, scene_context, dialogue_session)
         # [DIAG-LLM] временный зонд G-исследования: жив ли slow-path и что вернул LLM.
-        print(f"[DIAG-LLM] slow-path: {'None (LLM мертва)' if llm_response is None else repr(str(llm_response)[:400])}")
+        debug_print(
+            f"[DIAG-LLM] slow-path: {'None (LLM мертва)' if llm_response is None else repr(str(llm_response)[:400])}"
+        )
 
         if llm_response is None:
             # S97 FIX: Fallback если LLM недоступна (502 Bad Gateway) — пытаемся извлечь актора локально

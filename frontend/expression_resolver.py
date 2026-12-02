@@ -1,4 +1,4 @@
-﻿"""
+"""
 path: /frontend/expression_resolver.py
 Назначение: Data-driven движок разрешения визуальных состояний (S174).
 Оценивает кандидатов (ExpressionCandidate) на основе наблюдаемых данных (PerceivedEntity)

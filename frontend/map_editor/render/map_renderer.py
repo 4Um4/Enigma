@@ -1,4 +1,4 @@
-﻿"""
+"""
 map_editor/render/map_renderer.py
 Отрисовка карты: сетка, локации, объекты, NPC, UI элементы.
 """
@@ -615,15 +615,16 @@ class MapRenderer:
                 if npc:
                     sx, sy = self._world_to_screen(core, npc["position"]["x"], npc["position"]["y"])
                     hit_r = int(SCALE * core.zoom * 0.4)
-                    pygame.draw.rect(core.screen, (0, 255, 0), (sx - hit_r - 2, sy - hit_r - 2, hit_r * 2 + 4, hit_r * 2 + 4), 2)
+                    pygame.draw.rect(
+                        core.screen, (0, 255, 0), (sx - hit_r - 2, sy - hit_r - 2, hit_r * 2 + 4, hit_r * 2 + 4), 2
+                    )
             elif sel_type == "object":
                 obj = next((o for o in loc.get("objects", []) if o.get("id") == sel_key), None)
                 if obj:
                     sx, sy = self._world_to_screen(core, obj["position"]["x"], obj["position"]["y"])
                     w = obj["size"]["w"] * SCALE * core.zoom
                     h = obj["size"]["h"] * SCALE * core.zoom
-                    pygame.draw.rect(core.screen, (0, 255, 0), (sx - w/2 - 2, sy - h/2 - 2, w + 4, h + 4), 2)
-
+                    pygame.draw.rect(core.screen, (0, 255, 0), (sx - w / 2 - 2, sy - h / 2 - 2, w + 4, h + 4), 2)
 
         if obj_type == "object":
             obj = next((o for o in loc.get("objects", []) if o.get("id") == obj_key), None)

@@ -52,6 +52,7 @@ def _make_ctx(
 
 # ─── Case 1: PLAYER_SPOKE → response_targets populated для target NPC ──────
 
+
 def test_player_spoke_populates_response_targets_for_target_npc() -> None:
     """Главный кейс: игрок пишет 'Привет!' → target NPC должен получить
     response_targets[npc_id] = 'player' для Bridge 7 в DecisionHub.
@@ -79,9 +80,9 @@ def test_player_spoke_populates_response_targets_for_target_npc() -> None:
 
 # ─── Case 2: PLAYER_SPOKE → target_id берётся из payload если нет top-level ─
 
+
 def test_player_spoke_target_id_from_payload() -> None:
-    """Если event.target_id is None, fallback на payload.target_id.
-    """
+    """Если event.target_id is None, fallback на payload.target_id."""
     # Event без top-level target_id, target_id в payload
     evt = _StubEvent(target_id=None, payload={"target_id": "maid_lusya"})
     ctx = _make_ctx(hub_event=evt, raw_input="Люся, привет!")
@@ -90,9 +91,7 @@ def test_player_spoke_target_id_from_payload() -> None:
     _hub_target = getattr(_hub_evt, "target_id", None)
     if _hub_target is None:
         _hub_payload = getattr(_hub_evt, "payload", {}) or {}
-        _hub_target = (
-            _hub_payload.get("target_id") if isinstance(_hub_payload, dict) else None
-        )
+        _hub_target = _hub_payload.get("target_id") if isinstance(_hub_payload, dict) else None
 
     assert _hub_target == "maid_lusya"
     ctx.response_targets[_hub_target] = "player"
@@ -100,6 +99,7 @@ def test_player_spoke_target_id_from_payload() -> None:
 
 
 # ─── Case 3: NPC_SPOKE event (not PLAYER_SPOKE) — не populate ───────────────
+
 
 def test_npc_spoke_does_not_populate_player_response_targets() -> None:
     """NPC_SPOKE (NPC→NPC dialogues) идёт через TaskScheduler._recent_dialogues,
@@ -121,6 +121,7 @@ def test_npc_spoke_does_not_populate_player_response_targets() -> None:
 
 
 # ─── Case 4: target_id != npc_id — не populate для этого NPC ────────────────
+
 
 def test_player_spoke_wrong_target_does_not_populate() -> None:
     """Игрок обратился к NPC_A, но цикл обрабатывает NPC_B —
@@ -144,6 +145,7 @@ def test_player_spoke_wrong_target_does_not_populate() -> None:
 
 # ─── Case 5: hub_event is None (WORLD_TICK) — skip PLAYER_SPOKE block ──────
 
+
 def test_world_tick_no_hub_event_no_populate() -> None:
     """WORLD_TICK: hub_event=None (idle/background tick). PLAYER_SPOKE block
     не должен срабатывать — NPC_SPOKE entries идут через _recent_dialogues.
@@ -154,12 +156,11 @@ def test_world_tick_no_hub_event_no_populate() -> None:
     if _hub_evt is not None:
         ctx.response_targets["any_npc"] = "player"
 
-    assert ctx.response_targets == {}, (
-        "WORLD_TICK без hub_event не должен populate response_targets"
-    )
+    assert ctx.response_targets == {}, "WORLD_TICK без hub_event не должен populate response_targets"
 
 
 # ─── Case 6: raw_input preserved в topic для NPC context ───────────────────
+
 
 def test_player_spoke_raw_input_in_topic() -> None:
     """raw_input сохраняется в topic для NPC context —

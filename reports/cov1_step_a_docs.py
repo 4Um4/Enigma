@@ -53,7 +53,7 @@ def _insert_after_unique(text: str, anchor_prefix: str, block: list[str], label:
         _abort(f"{label}: якорь '{anchor_prefix}' найден {len(hits)} раз (ожидался ровно 1)")
     idx = hits[0]
     crlf = lines[idx].endswith("\r")
-    lines[idx + 1:idx + 1] = [(ln + "\r") if crlf else ln for ln in block]
+    lines[idx + 1 : idx + 1] = [(ln + "\r") if crlf else ln for ln in block]
     return "\n".join(lines), lines[idx].rstrip("\r")
 
 
@@ -73,7 +73,7 @@ def _insert_after_atlas_entry(text: str, hdr_prefix: str, block: list[str], labe
             "покажи запись ADR-O-425 целиком (неожиданная структура атласа)"
         )
     crlf = lines[files_idx].endswith("\r")
-    lines[files_idx + 1:files_idx + 1] = [(ln + "\r") if crlf else ln for ln in block]
+    lines[files_idx + 1 : files_idx + 1] = [(ln + "\r") if crlf else ln for ln in block]
     return "\n".join(lines), lines[files_idx].rstrip("\r")
 
 
@@ -90,11 +90,14 @@ def _print_pair(label: str, anchor: str, block: list[str]) -> None:
 def _adr_entry(adr_id: str) -> list[str]:
     return [
         "",
-        adr_id + " [STANDARD] **Persistence Integrity: Migration Runner, Save Versioning, Startup Gate, Replay Budget** (эпоха COV-1; вердикты Мастера: эскиз v2 Ф1–Ф9, Step-1 packet GO, политика легаси-версий II.А–Г)",
+        adr_id
+        + " [STANDARD] **Persistence Integrity: Migration Runner, Save Versioning, Startup Gate, Replay Budget** (эпоха COV-1; вердикты Мастера: эскиз v2 Ф1–Ф9, Step-1 packet GO, политика легаси-версий II.А–Г)",
         "Суть: единый контур целостности персистентности, поэтапно (Шаг 1 D58-ядро → Шаг 2 D59 → Шаг 3 D60 → Шаг 4 D70 → Шаг 5 D72; гейты COV-GC-01/02). (1) MigrationRunner (D58): per-file цепочки поверх PRAGMA user_version; MigrationSpec(store_id, from_version, to_version, owner, apply(conn)) — apply чист по соединению и не делает собственных COMMIT; применение = ОДНА транзакция (DDL + user_version + аудит-строка _schema_migrations); статический self-check реестра (непрерывность цепочки, без дыр/дуэлей/неоднозначных переходов) ДО любого касания БД; даунгрейд (version > HEAD) — блокирующий отказ, обходные флаги запрещены; единственный путь сторонних миграций — register_migrations (S1: владелец А подключает event_memories NL-1/MEM-1, раннер не редактируется). (2) Bootstrap v0: однократная классификация легаси-БД ТОЛЬКО по проверяемым маркерам (точное множество таблиц × состояние колонок; whitelist sqlite_* + _schema_migrations); неоднозначно → отказ без изменения файла; пустая БД → полная цепочка; после базлайн-штампа снифинг схемы запрещён. (3) Политика легаси-схем: каталог бесконечных адаптеров не строится; поддерживаются только состояния, необходимые для безопасного перевода на текущую целевую схему; ретроспективная поддержка — отдельное решение (~3 года, ориентир, не обязательство). (4) Бэкап/восстановление: SQLite online backup API → верификация копии (integrity_check + множество таблиц + row-counts) → атомарная замена .pre-migration.bak; единственная исправная копия не удаляется и не перезаписывается непроверенной; восстановление — воспроизводимый runbook (IMPACT §6); автоматического понижения нет. (5) Save-версионирование (D59, Шаг 2): schema_version в мете сейва; «детект-и-удалить» запрещён; конвертация только доказанная + верификация результата; исходный сейв не удаляется до успешной конвертации; невозможность → честный отказ + предложение новой игры. (6) Старт-гейт (D70, Шаг 4): единая блокирующая конъюнкция конфиг-схема → миграции → readiness; ленивый путь миграций запрещён. (7) Replay-бюджет (D72, Шаг 5): N-последних сессий + pinned-защита живых A/B (ADR-O-351); до подтверждения пути/активности ReplayStore ничего не удаляется. (8) ExpectationStore захоронен (COV-D100, вердикт II.Г): мёртвый стор (0 инстанцирований; wiring удалён DEEP-015; собственная SQLite = анти-паттерн ADR-O-381) — полное удаление отдельным ограниченным изменением; к MigrationRunner не подключается; будущая потребность → новый дизайн + регистрация в реестре ДО использования. (9) Машинное закрепление: lint_sqlite_registry — census поддерживаемых способов открытия SQLite; каждый стор RUNNER-OWNED / EXCLUDED(причина) / TEST-ONLY; новый незарегистрированный стор = блокирующая ошибка гейта (INV-SQLITE-REGISTRY в IPT + CI), не предупреждение; линтер имеет собственные тесты на позитивные/негативные случаи и не объявляет проверку полной при непокрытых способах создания соединений.",
         "❌ Taboo: снифинг схемы после базлайн-штампа; штамп HEAD по неизвестному/неоднозначному состоянию; миграция вне транзакции; user_version отдельной записью; COMMIT внутри apply; обходной флаг даунгрейда; молчаливое удаление/подмена сейва; удаление исходного сейва до верифицированной конвертации; перезапись единственного .bak непроверенной копией; ленивый путь миграций; правка раннера ради конкретного стора; новый SQLite-стор без статуса в реестре; воскрешение ExpectationStore без нового ADR + регистрации; ротация replay, съедающая pinned-сессию.",
         "Status: ACTIVE (поэтапно; Шаг 1 — GO вердиктом: раннер + реестр + bootstrap + бэкап + перенос secret_id-гварда в миграцию v1→v2 + обязательный линтер + контролируемый стампинг живых БД по протоколу 8 условий)",
-        "Files: `backend/app/services/state/migration_runner.py`, `scripts/lint_sqlite_registry.py`, `backend/app/services/memory/sqlite_store.py`, `backend/tests/micro/test_migration_runner.py`, `backend/tests/micro/test_lint_sqlite_registry.py`, `backend/tests/IPT.py` (INV-SQLITE-REGISTRY), CI; Шаг 2+: `backend/app/services/state/save_format_detector.py`, `backend/app/services/game_loop/campaign_lifecycle.py`, `backend/app/core/schema_validator.py`, `backend/app/services/readiness.py`, `backend/app/services/replay/replay_store.py`. Детальный аудит: `docs/audits/" + adr_id + "_IMPACT.md`",
+        "Files: `backend/app/services/state/migration_runner.py`, `scripts/lint_sqlite_registry.py`, `backend/app/services/memory/sqlite_store.py`, `backend/tests/micro/test_migration_runner.py`, `backend/tests/micro/test_lint_sqlite_registry.py`, `backend/tests/IPT.py` (INV-SQLITE-REGISTRY), CI; Шаг 2+: `backend/app/services/state/save_format_detector.py`, `backend/app/services/game_loop/campaign_lifecycle.py`, `backend/app/core/schema_validator.py`, `backend/app/services/readiness.py`, `backend/app/services/replay/replay_store.py`. Детальный аудит: `docs/audits/"
+        + adr_id
+        + "_IMPACT.md`",
     ]
 
 
@@ -115,17 +118,17 @@ SEC_17_8 = [
 ]
 
 D100_ROW = (
-    '| COV-D100 | Мёртвый стор ExpectationStore: 0 инстанцирований (wiring-греп backend), wiring удалён сознательно '
-    '(DEEP-015: tick_orchestrator:2177-2179, state_applicator:789, idle_services:54), memory.db не существует нигде в дереве, '
+    "| COV-D100 | Мёртвый стор ExpectationStore: 0 инстанцирований (wiring-греп backend), wiring удалён сознательно "
+    "(DEEP-015: tick_orchestrator:2177-2179, state_applicator:789, idle_services:54), memory.db не существует нигде в дереве, "
     'собственная SQLite = анти-паттерн (conclusion_store:9, ADR-O-381); default db_path="memory.db" CWD-относительный '
-    '(класс урока S314) — риска записи нет; хвосты: allowlist-строки lint_kernel_rng.py:25 / lint_wall_clock.py:32; '
-    'строка реестра адаптеров Устав §12.5 (:485); PE Decay-упоминание Устав §3 Фаза 0.5 (:201; аналог в CAUSAL CONTRACT §8 — '
-    'хвост документационной гигиены COV-11); уточняет фактологию D58 (npc_expectations выбывает; физически 3 .db-файла: '
-    'enigma_memory / enigma_runtime / replay) | P2 | COV-1 | вердикт Мастера II.Г: полное удаление отдельным ограниченным '
-    'изменением (файл + могильные комментарии зоны Б + allowlist-хвосты двух линтеров + обе строки Устава по протоколу '
-    '§9 Устава); к MigrationRunner не подключается; будущая потребность → новый дизайн + регистрация в реестре до '
-    'использования; ссылки зоны А (state_applicator:789, npc_tick_pipeline:459-462, формулировка conclusion_store:9) — '
-    'владелец А | исполняется (SHA burial-коммита — в §10-строке закрытия) |'
+    "(класс урока S314) — риска записи нет; хвосты: allowlist-строки lint_kernel_rng.py:25 / lint_wall_clock.py:32; "
+    "строка реестра адаптеров Устав §12.5 (:485); PE Decay-упоминание Устав §3 Фаза 0.5 (:201; аналог в CAUSAL CONTRACT §8 — "
+    "хвост документационной гигиены COV-11); уточняет фактологию D58 (npc_expectations выбывает; физически 3 .db-файла: "
+    "enigma_memory / enigma_runtime / replay) | P2 | COV-1 | вердикт Мастера II.Г: полное удаление отдельным ограниченным "
+    "изменением (файл + могильные комментарии зоны Б + allowlist-хвосты двух линтеров + обе строки Устава по протоколу "
+    "§9 Устава); к MigrationRunner не подключается; будущая потребность → новый дизайн + регистрация в реестре до "
+    "использования; ссылки зоны А (state_applicator:789, npc_tick_pipeline:459-462, формулировка conclusion_store:9) — "
+    "владелец А | исполняется (SHA burial-коммита — в §10-строке закрытия) |"
 )
 
 
@@ -264,7 +267,9 @@ def main() -> None:
     # ── Гейт номера ADR: git-история (параллельные серии) ──
     proc = subprocess.run(
         ["git", "log", "--all", "--oneline", "--grep", adr_id],
-        capture_output=True, text=True, cwd=str(ROOT),
+        capture_output=True,
+        text=True,
+        cwd=str(ROOT),
     )
     if proc.returncode != 0:
         _abort(f"git log недоступен: {proc.stderr.strip()}")
@@ -281,15 +286,9 @@ def main() -> None:
 
     # ── Правки (все проверки пройдены; тексты строятся до записи) ──
     entry = _adr_entry(adr_id)
-    atlas_new, atlas_anchor = _insert_after_atlas_entry(
-        atlas, "ADR-O-425 [STANDARD]", entry, "атлас/вставка ADR"
-    )
-    roadmap_new, hier_anchor = _insert_after_unique(
-        roadmap, "6. **Иерархия.**", SEC_17_8, "roadmap/§17.8"
-    )
-    roadmap_new2, d99_anchor = _insert_after_unique(
-        roadmap_new, "| COV-D99 |", [D100_ROW], "roadmap/COV-D100"
-    )
+    atlas_new, atlas_anchor = _insert_after_atlas_entry(atlas, "ADR-O-425 [STANDARD]", entry, "атлас/вставка ADR")
+    roadmap_new, hier_anchor = _insert_after_unique(roadmap, "6. **Иерархия.**", SEC_17_8, "roadmap/§17.8")
+    roadmap_new2, d99_anchor = _insert_after_unique(roadmap_new, "| COV-D99 |", [D100_ROW], "roadmap/COV-D100")
     impact_path = P_AUDITS / f"{adr_id}_IMPACT.md"
     if impact_path.exists():
         _abort(f"IMPACT уже существует: {impact_path} — скрипт уже исполнен")
@@ -312,8 +311,12 @@ def main() -> None:
     print()
     print(f"[OK] Записано: атлас ({adr_id}), roadmap (§17.8 + COV-D100), docs/audits/{adr_id}_IMPACT.md")
     print("[OK] Гейты коммита A: validate_doc_refs → compileall frontend → pathspec-коммит:")
-    print(f'git add "docs/ADR (Architecture Decision Records).md" "docs/audits/{adr_id}_IMPACT.md" docs/ENIGMA_ROADMAP_v4_7.md reports/cov1_step_a_docs.py')
-    print(f'git commit -m "COV-1 Шаг 1 / коммит A (доковый): {adr_id} [STANDARD] Persistence Integrity (атлас + IMPACT; вердикты Ф1-Ф9 + II.А-Г) + roadmap: §17.8 DET-трек DET-1..DET-7 (вердикт III/IV) + §7.10 COV-D100 захоронение ExpectationStore (II.Г); номера — гейтами max+1; ветка Б" -- "docs/ADR (Architecture Decision Records).md" "docs/audits/{adr_id}_IMPACT.md" docs/ENIGMA_ROADMAP_v4_7.md reports/cov1_step_a_docs.py')
+    print(
+        f'git add "docs/ADR (Architecture Decision Records).md" "docs/audits/{adr_id}_IMPACT.md" docs/ENIGMA_ROADMAP_v4_7.md reports/cov1_step_a_docs.py'
+    )
+    print(
+        f'git commit -m "COV-1 Шаг 1 / коммит A (доковый): {adr_id} [STANDARD] Persistence Integrity (атлас + IMPACT; вердикты Ф1-Ф9 + II.А-Г) + roadmap: §17.8 DET-трек DET-1..DET-7 (вердикт III/IV) + §7.10 COV-D100 захоронение ExpectationStore (II.Г); номера — гейтами max+1; ветка Б" -- "docs/ADR (Architecture Decision Records).md" "docs/audits/{adr_id}_IMPACT.md" docs/ENIGMA_ROADMAP_v4_7.md reports/cov1_step_a_docs.py'
+    )
 
 
 if __name__ == "__main__":

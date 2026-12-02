@@ -1,4 +1,4 @@
-﻿import json
+import json
 from pathlib import Path
 
 canon_path = Path("config/npc/chronicles/maid_lusya.json")

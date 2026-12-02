@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """
 S368 DIAGNOSTICS (runtime-археология age-пути декомпозера).
   1) проверяет/поднимает LLM-сервер; 2) гоняет РЕАЛЬНЫЙ BiographyDecomposer.decompose()
@@ -8,6 +8,7 @@ S368 DIAGNOSTICS (runtime-археология age-пути декомпозер
   5) пишет отчёт ТОЛЬКО в reports/s368_age_dump.txt.
 Никаких записей в draft/canon (R1/R3). Запуск: python scripts/s368_age_dump.py
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -17,7 +18,7 @@ import sys
 from pathlib import Path
 
 _ROOT = Path(__file__).resolve().parent.parent
-_BACKEND = _ROOT / 'backend'
+_BACKEND = _ROOT / "backend"
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
 if str(_ROOT) not in sys.path:
@@ -218,9 +219,9 @@ def main() -> int:
             and len(result.age_anchors) == 1
         ):
             _ev_count = sum(
-                1 for x in (getattr(result, "items", None) or [])
-                if getattr(x, "kind", None) is not None
-                and getattr(x.kind, "value", None) == "EVENT"
+                1
+                for x in (getattr(result, "items", None) or [])
+                if getattr(x, "kind", None) is not None and getattr(x.kind, "value", None) == "EVENT"
             )
             if _ev_count == 1:
                 age_value = result.age_anchors[0]
@@ -262,5 +263,3 @@ if __name__ == "__main__":
             pass
         print(blob)
         raise
-
-

@@ -39,26 +39,20 @@ class PerceptionArchitectureLinter:
         print("=" * 60)
 
         # 1. Проверка perception_architecture.yaml
-        arch_data = self._load_yaml(
-            os.path.join(self.arch_dir, "perception_architecture.yaml")
-        )
+        arch_data = self._load_yaml(os.path.join(self.arch_dir, "perception_architecture.yaml"))
         if arch_data:
             self._check_causal_loop(arch_data)
             self._check_consumer_isolation(arch_data)
             self._check_observation_relation_purity(arch_data)
 
         # 2. Проверка manifestation_signals.yaml
-        man_data = self._load_yaml(
-            os.path.join(self.arch_dir, "manifestation_signals.yaml")
-        )
+        man_data = self._load_yaml(os.path.join(self.arch_dir, "manifestation_signals.yaml"))
         if man_data:
             self._check_manifestation_immutability(man_data)
             self._check_no_resolution_in_manifestation(man_data)
 
         # 3. Проверка observed_fact_types.yaml
-        fact_data = self._load_yaml(
-            os.path.join(self.arch_dir, "observed_fact_types.yaml")
-        )
+        fact_data = self._load_yaml(os.path.join(self.arch_dir, "observed_fact_types.yaml"))
         if fact_data:
             self._check_atomic_facts(fact_data)
 
@@ -80,9 +74,7 @@ class PerceptionArchitectureLinter:
             src = edge.get("from", "")
             dst = edge.get("to", "")
             if src in forbidden_sources and dst in forbidden_targets:
-                self.errors.append(
-                    f"CAUSAL LOOP VIOLATION: Edge from {src} to {dst} is forbidden (Invariant 2)."
-                )
+                self.errors.append(f"CAUSAL LOOP VIOLATION: Edge from {src} to {dst} is forbidden (Invariant 2).")
         self.passed.append("Invariant 2 (No Causal Loop): Checked")
 
     def _check_consumer_isolation(self, data: Dict):
@@ -110,9 +102,7 @@ class PerceptionArchitectureLinter:
 
         forbidden_keywords = ["npc id", "faction", "mood", "emotion", "memory"]
         _found_forbidden = [
-            kw
-            for kw in forbidden_keywords
-            if kw in desc and "запрещено" not in desc.split(kw)[0][-20:]
+            kw for kw in forbidden_keywords if kw in desc and "запрещено" not in desc.split(kw)[0][-20:]
         ]
 
         # Дополнительная проверка: наличие слова "запрещено" рядом с этими терминами в desc
@@ -199,16 +189,12 @@ class PerceptionArchitectureLinter:
             for e in self.errors:
                 print(f"❌ {e}")
             print("\n" + "=" * 60)
-            print(
-                "🚨 LINTING FAILED: Architecture contracts violate Epistemology Invariants."
-            )
+            print("🚨 LINTING FAILED: Architecture contracts violate Epistemology Invariants.")
             print("=" * 60)
             sys.exit(1)
         else:
             print("\n" + "=" * 60)
-            print(
-                "✅ LINTING PASSED: All perception architecture invariants are intact."
-            )
+            print("✅ LINTING PASSED: All perception architecture invariants are intact.")
             print("=" * 60)
             sys.exit(0)
 

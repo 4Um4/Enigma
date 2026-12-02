@@ -6870,7 +6870,11 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--self-test", action="store_true", help="самопроверка комплекса без LLM")
     ap.add_argument("--list", action="store_true", help="список заданий")
     ap.add_argument("--run", action="store_true", help="прогон на модели (нужен --url)")
-    ap.add_argument("--url", default="http://127.0.0.1:8181", help="базовый URL llama.cpp server (Устав §19.1.4: SSOT = settings.llama_cpp_port=8181)")
+    ap.add_argument(
+        "--url",
+        default="http://127.0.0.1:8181",
+        help="базовый URL llama.cpp server (Устав §19.1.4: SSOT = settings.llama_cpp_port=8181)",
+    )
     ap.add_argument("--model-id", default="unnamed_model", help="идентификатор модели для отчёта")
     ap.add_argument("--modules", default="", help="фильтр модулей, напр. FG,WSI")
     ap.add_argument("--task-ids", default="", help="фильтр заданий, напр. WSI-01,BD-05")

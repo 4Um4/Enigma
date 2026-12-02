@@ -1,4 +1,5 @@
-﻿"""S365: авто-пере-декомпозиция + жёсткий контроль модели LLM."""
+"""S365: авто-пере-декомпозиция + жёсткий контроль модели LLM."""
+
 from __future__ import annotations
 
 import argparse
@@ -38,7 +39,6 @@ def kill_llama_servers() -> None:
     pass
 
 
-
 def wait_for_llm_health(port: int = 8181, timeout: int = 60) -> bool:
     """Подождать, пока LLM не ответит на /health."""
     start = time.time()
@@ -57,16 +57,17 @@ def start_llm_clean() -> bool:
     """Убить старые серверы, запустить Qwen, дождаться готовности."""
     print("  убиваю старые llama-server процессы...")
     kill_llama_servers()
-    
+
     # Этап 4.1.11: migrated to Host broker SDK. Принцип Мастера: идентификация ≠ владение.
     print("  обеспечиваю LLM через Host broker SDK...")
     try:
         from app.services.llm.runtime.client import ensure_llm
+
         ensure_llm(label="redecompose")
     except Exception as e:
         print(f"  LLM недоступна: {e}")
         return False
-    
+
     print("  ожидаю готовности LLM (до 60 сек)...")
     if wait_for_llm_health():
         print("  LLM готова")
@@ -171,7 +172,7 @@ def main() -> int:
             frags = split_fragments(author_text)
             print(f"  фрагментов: {len(frags)}")
             for fi, frag in enumerate(frags):
-                label = f"[{fi+1}/{len(frags)}]"
+                label = f"[{fi + 1}/{len(frags)}]"
                 try:
                     r = requests.post(
                         f"{base}/chronicle/{camp}/{npc_id}/decompose",
@@ -268,7 +269,7 @@ def main() -> int:
             print(f"  canonize HTTP {r.status_code}: {err}")
             fail_count += 1
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"ИТОГ: OK={ok_count}, FAIL={fail_count}")
     print(f"      фрагментов: {total_frags}")
     print(f"      items: {total_items}")

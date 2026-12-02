@@ -1,4 +1,5 @@
 """L4: Real LLM butterfly narrative — NPC speaks to NPC via LLM."""
+
 import os
 import sys
 import time
@@ -35,7 +36,7 @@ for _i in range(12):
         _llm_alive = True
         break
     except Exception:
-        print(f"[LLM] Waiting... ({(_i+1)*5}s)")
+        print(f"[LLM] Waiting... ({(_i + 1) * 5}s)")
         continue
 
 if not _llm_alive:
@@ -53,28 +54,35 @@ from tests.gameplay.harness import TavernGameplayHarness
 SPY_SPOKE = []
 SPY_CLAIM = []
 
+
 def _spy_spoke(event):
     _pl = getattr(event, "payload", {}) or {}
-    SPY_SPOKE.append({
-        "source": getattr(event, "source", "?"),
-        "target": _pl.get("target_id"),
-        "intent": _pl.get("intent_type"),
-        "text": _pl.get("text", _pl.get("content", "")),
-        "has_prop": bool(_pl.get("proposition")),
-        "topic": _pl.get("topic", ""),
-        "exposure": _pl.get("exposure", ""),
-    })
+    SPY_SPOKE.append(
+        {
+            "source": getattr(event, "source", "?"),
+            "target": _pl.get("target_id"),
+            "intent": _pl.get("intent_type"),
+            "text": _pl.get("text", _pl.get("content", "")),
+            "has_prop": bool(_pl.get("proposition")),
+            "topic": _pl.get("topic", ""),
+            "exposure": _pl.get("exposure", ""),
+        }
+    )
+
 
 def _spy_claim(event):
     _pl = getattr(event, "payload", {}) or {}
     _prop = _pl.get("proposition") or {}
-    SPY_CLAIM.append({
-        "source": getattr(event, "source", "?"),
-        "target": _pl.get("target_id"),
-        "predicate": _prop.get("predicate"),
-        "subject": _prop.get("subject_id"),
-        "object": _prop.get("object_id"),
-    })
+    SPY_CLAIM.append(
+        {
+            "source": getattr(event, "source", "?"),
+            "target": _pl.get("target_id"),
+            "predicate": _prop.get("predicate"),
+            "subject": _prop.get("subject_id"),
+            "object": _prop.get("object_id"),
+        }
+    )
+
 
 print("\n" + "=" * 70)
 print("BUTTERFLY L4 — REAL LLM NARRATIVE")
@@ -122,11 +130,18 @@ h.advance_ticks(2)
 
 # === Inject PLAYER_INSULTS ===
 print("\n[INJECT] PLAYER_INSULTS: player -> tavern_keeper_tornin")
-_bus.publish(EventDTO(
-    id=uuid4(), type=EventType.PLAYER_INSULTS.value, source="player", timestamp=0.0,
-    payload={"target_id": "tavern_keeper_tornin", "action_type": "player_insults", "intent_type": "insult"},
-    visibility="public", radius=15.0, persistence_level="session",
-))
+_bus.publish(
+    EventDTO(
+        id=uuid4(),
+        type=EventType.PLAYER_INSULTS.value,
+        source="player",
+        timestamp=0.0,
+        payload={"target_id": "tavern_keeper_tornin", "action_type": "player_insults", "intent_type": "insult"},
+        visibility="public",
+        radius=15.0,
+        persistence_level="session",
+    )
+)
 
 # === Run ticks — REAL LLM, async TaskScheduler ===
 print("\n[RUN] 10 ticks (real LLM, async — may take ~30-60s)...")
@@ -138,13 +153,13 @@ print("NPC SPEECH (real LLM-generated):")
 print("=" * 70)
 print(f"NPC_SPOKE events: {len(SPY_SPOKE)}")
 for i, s in enumerate(SPY_SPOKE):
-    print(f"\n--- Speech #{i+1} ---")
+    print(f"\n--- Speech #{i + 1} ---")
     print(f"  Speaker: {s['source']}")
     print(f"  Target:  {s['target']}")
     print(f"  Intent:  {s['intent']}")
     print(f"  Topic:   {s['topic']}")
     print(f"  Has proposition: {s['has_prop']}")
-    if s['text']:
+    if s["text"]:
         print(f'  SPEECH: "{s["text"]}"')
     else:
         print("  SPEECH: (empty)")
@@ -152,7 +167,7 @@ for i, s in enumerate(SPY_SPOKE):
 print(f"\n{'=' * 70}")
 print(f"COMMUNICATION_CLAIM events: {len(SPY_CLAIM)}")
 for i, c in enumerate(SPY_CLAIM):
-    print(f"  #{i+1}: {c['source']} -> {c['target']}: {c['subject']} {c['predicate']} {c['object']}")
+    print(f"  #{i + 1}: {c['source']} -> {c['target']}: {c['subject']} {c['predicate']} {c['object']}")
 
 print(f"\n{'=' * 70}")
 print("EPISTEMIC STORE (what each NPC knows):")
@@ -194,7 +209,9 @@ print(contr if contr else "(no contradictions)")
 print(f"\n{'=' * 70}")
 print("TORNIK CAUSAL CONTEXT:")
 _npc_states = h.game_loop._resolve_npcs_snapshot(h.campaign_id) or []
-_tornin = next((n for n in _npc_states if n.get("npc_id") == "tavern_keeper_tornin" or n.get("id") == "tavern_keeper_tornin"), None)
+_tornin = next(
+    (n for n in _npc_states if n.get("npc_id") == "tavern_keeper_tornin" or n.get("id") == "tavern_keeper_tornin"), None
+)
 if _tornin:
     _ledger = _tornin.get("causal_ledger", [])
     if _ledger:

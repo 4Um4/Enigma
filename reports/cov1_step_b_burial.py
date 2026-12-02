@@ -138,21 +138,23 @@ def main() -> None:
     print("[OK] Все стражи пройдены (7 правок валидны). Применяю…")
 
     # ═══ ФАЗА 2: применения (проверки GREEN) ═══
-    del tl[i1:i1 + 2]
+    del tl[i1 : i1 + 2]
     _save(PY_TICK, "".join(tl), tick_bom)
-    _print_pair("tick_orchestrator: удаление 2 могильных строк (KEEP + _pe_mods_map сохранены)",
-                [GRAVE_TICK_1, GRAVE_TICK_2], [])
+    _print_pair(
+        "tick_orchestrator: удаление 2 могильных строк (KEEP + _pe_mods_map сохранены)",
+        [GRAVE_TICK_1, GRAVE_TICK_2],
+        [],
+    )
 
-    del il[i2:i2 + 2]
+    del il[i2 : i2 + 2]
     _save(PY_IDLE, "".join(il), idle_bom)
-    _print_pair("idle_services: удаление могильной строки + смежной пустой",
-                [GRAVE_IDLE, ""], [])
+    _print_pair("idle_services: удаление могильной строки + смежной пустой", [GRAVE_IDLE, ""], [])
 
-    del rl[i3:i3 + 1]
+    del rl[i3 : i3 + 1]
     _save(PY_RNG, "".join(rl), rng_bom)
     _print_pair("lint_kernel_rng: удаление allowlist-строки", [ALLOW_LINE], [])
 
-    del wl[i4:i4 + 1]
+    del wl[i4 : i4 + 1]
     _save(PY_WC, "".join(wl), wc_bom)
     _print_pair("lint_wall_clock: удаление allowlist-строки", [ALLOW_LINE], [])
 
@@ -160,8 +162,7 @@ def main() -> None:
     del ul[row_hits[0]]
     _save(USTAV, "".join(ul), ust_bom)
     _print_pair("Устав §3 Фаза 0.5: каскад без мёртвого шага", [USTAV_PHASE_OLD], [USTAV_PHASE_NEW])
-    _print_pair("Устав §12.5: удаление строки реестра ExpectationStore",
-                [USTAV_ROW_PREFIX + " …(строка реестра)"], [])
+    _print_pair("Устав §12.5: удаление строки реестра ExpectationStore", [USTAV_ROW_PREFIX + " …(строка реестра)"], [])
 
     USTAV_CH.write_bytes(CHANGES_ENTRY.encode("utf-8"))
     print()
@@ -176,9 +177,11 @@ def main() -> None:
             txt = f.read_bytes().decode("utf-8", errors="ignore")
             if "ExpectationStore" in txt or "expectation_store" in txt:
                 rel = f.relative_to(ROOT).as_posix()
-                zone = "ЗОНА-А (ожидаемо)" if any(
-                    k in rel for k in ("state_applicator", "npc_tick_pipeline", "conclusion_store")
-                ) else "!!! НЕОЖИДАННО — доложи"
+                zone = (
+                    "ЗОНА-А (ожидаемо)"
+                    if any(k in rel for k in ("state_applicator", "npc_tick_pipeline", "conclusion_store"))
+                    else "!!! НЕОЖИДАННО — доложи"
+                )
                 print(f"  {rel} — {zone}")
     print("[SCAN] architecture/*.yaml + CAUSAL CONTRACT (info, хвосты COV-11):")
     for pat in (ROOT / "architecture").rglob("*.yaml"):

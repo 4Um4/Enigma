@@ -1,4 +1,4 @@
-﻿# path: backend/tests/test_p4_01_sync_boundary.py
+# path: backend/tests/test_p4_01_sync_boundary.py
 """P4-01 · T9 — доказательства безопасного зеркального sync (контракт D.3)."""
 
 import sys

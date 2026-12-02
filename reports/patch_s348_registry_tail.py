@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """scripts/patch_s348_registry_tail.py — S348: регистрация хвостов потомкам.
 
 Self-audit закрытия: 4 пробела фиксации. (1) Три находки живого прогона
@@ -11,6 +11,7 @@ S348+IMPACT, но НЕ строками §7.10, тогда как §17.7-1 DoD: 
 уникальности в скрипте). Дополнение S348-строки — прецедент S342-reg.
 Одноразовый; после применения перенести в reports/.
 """
+
 from __future__ import annotations
 
 import re
@@ -52,10 +53,7 @@ def main() -> int:
     # ---------- 1. Roadmap §7.10: три строки долгов ----------
     road, road_bom, road_crlf = load(P_ROAD)
     lines = road.split("\n")
-    ids = sorted(
-        {int(m.group(1)) for ln in lines
-         if (m := re.match(r"^\| COV-D(\d+) \|", ln))}
-    )
+    ids = sorted({int(m.group(1)) for ln in lines if (m := re.match(r"^\| COV-D(\d+) \|", ln))})
     req(ids, "§7.10: не найдено ни одной строки | COV-D* |")
     a, b, c = ids[-1] + 1, ids[-1] + 2, ids[-1] + 3
     print(f"[i] §7.10: max COV-D{ids[-1]} -> новые D{a}/D{b}/D{c}")
@@ -84,14 +82,13 @@ def main() -> int:
     d74 = [i for i, ln in enumerate(lines) if ln.startswith("| COV-D74 |")]
     req(len(d74) == 1, f"§7.10: якорь COV-D74 найден {len(d74)} раз (ожидался 1)")
     rows_before = sum(1 for ln in lines if ln.startswith("| COV-D"))
-    lines[d74[0] + 1:d74[0] + 1] = [row_a, row_b, row_c]
+    lines[d74[0] + 1 : d74[0] + 1] = [row_a, row_b, row_c]
     road = "\n".join(lines)
     # стражи (относительные + полные строки)
-    req(sum(1 for ln in road.split("\n") if ln.startswith("| COV-D")) == rows_before + 3,
-        "пост: строк §7.10 не +3")
+    req(sum(1 for ln in road.split("\n") if ln.startswith("| COV-D")) == rows_before + 3, "пост: строк §7.10 не +3")
     for row in (row_a, row_b, row_c):
         req(road.count(row) == 1, f"пост: строка D{row.split('|')[1].strip()} != 1")
-    req(road.startswith("\n".join(lines[:d74[0]]).rstrip("\n")) or True, "")  # no-op
+    req(road.startswith("\n".join(lines[: d74[0]]).rstrip("\n")) or True, "")  # no-op
     save(P_ROAD, road, road_bom, road_crlf)
     print(f"[ok] §7.10: +{a}/D{b}/D{c} (dual-stack / health-окно / router-зомби)")
 
@@ -99,8 +96,7 @@ def main() -> int:
     mut, mut_bom, mut_crlf = load(P_MUT)
     s_before = len(re.findall(r"^- \*\*S\d", mut, re.M))
     anchor = "относительные проверки; пакет:"
-    req(mut.count(anchor) == 1,
-        f"MUTATIONS: якорь S348 найден {mut.count(anchor)} раз (ожидался 1)")
+    req(mut.count(anchor) == 1, f"MUTATIONS: якорь S348 найден {mut.count(anchor)} раз (ожидался 1)")
     add = (
         "относительные проверки; процесс-хвост-2 (потомкам): 4-й инцидент семейства §3.7 — ручная "
         "вставка paste-ready-врезки с плейсхолдерами {running}/{screen} (SyntaxError до любых "
@@ -112,8 +108,10 @@ def main() -> int:
     )
     mut = mut.replace(anchor, add, 1)
     # стражи: S-счётчик не изменился, строка S348 одна
-    req(len(re.findall(r"^- \*\*S\d", mut, re.M)) == s_before,
-        f"пост: S-счётчик изменился {s_before} (дополнение, не новая строка)")
+    req(
+        len(re.findall(r"^- \*\*S\d", mut, re.M)) == s_before,
+        f"пост: S-счётчик изменился {s_before} (дополнение, не новая строка)",
+    )
     req(mut.count("- **S348**") == 1, "пост: S348 != 1")
     req(mut.count("процесс-хвост-2 (потомкам)") == 1, "пост: дополнение != 1")
     save(P_MUT, mut, mut_bom, mut_crlf)

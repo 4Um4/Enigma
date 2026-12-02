@@ -57,9 +57,7 @@ class DNASnapshot:
     llm_calls: int
     llm_pool_fails: int = 0  # Провалы пула моделей
     # Инвариант 3: пред-шинные отказы
-    prebus_failures: int = (
-        0  # pipeline_critical + causality_crash + phase8_crash + tick_orch_error
-    )
+    prebus_failures: int = 0  # pipeline_critical + causality_crash + phase8_crash + tick_orch_error
     # --- New DNA Metrics (Tracebacks, Beliefs, Breaks, Needs) ---
     total_tracebacks: int = 0
     attribute_errors: int = 0
@@ -135,9 +133,7 @@ class DNAComputer:
         self._movement = movement_report
         self._started_at = started_at
         self._invariant_violations = invariant_violations or []
-        self._root = (
-            Path(project_root) if project_root else Path(__file__).parent.parent
-        )
+        self._root = Path(project_root) if project_root else Path(__file__).parent.parent
         self._history_path = self._root / "reports" / "dna_history.jsonl"
 
         # Накопленные данные директив (заполняются через on_* методы)
@@ -181,12 +177,8 @@ class DNAComputer:
         )
 
         # INV-DEF: Подсчёт нарушений инвариантов
-        _inv_violations = sum(
-            1 for v in self._invariant_violations if v.severity == "CRITICAL"
-        )
-        _inv_warnings = sum(
-            1 for v in self._invariant_violations if v.severity == "WARNING"
-        )
+        _inv_violations = sum(1 for v in self._invariant_violations if v.severity == "CRITICAL")
+        _inv_warnings = sum(1 for v in self._invariant_violations if v.severity == "WARNING")
 
         # NEW DNA Metrics calculation
         _ticks = self._tick.total_ticks
@@ -249,9 +241,7 @@ class DNAComputer:
             return 0.0
         if self._tick.total_decisions == 0:
             return 0.0
-        return round(
-            min(self._tick.total_decisions / self._tick.total_ticks * 100, 100.0), 1
-        )
+        return round(min(self._tick.total_decisions / self._tick.total_ticks * 100, 100.0), 1)
 
     def _compute_npi(self) -> tuple[float, int, int]:
         """
@@ -262,11 +252,7 @@ class DNAComputer:
         if not npcs:
             return 0.0, 0, 0
         total = len(npcs)
-        real = sum(
-            1
-            for s in npcs.values()
-            if s.coord_x is not None and (s.coord_x != 0.0 or s.coord_y != 0.0)
-        )
+        real = sum(1 for s in npcs.values() if s.coord_x is not None and (s.coord_x != 0.0 or s.coord_y != 0.0))
         return round(real / total * 100, 1), total, real
 
     def _compute_obi(self) -> float:
@@ -334,6 +320,7 @@ class DNAComputer:
     def _count_todos(self) -> int:
         """Считает TODO/FIXME/HACK. PowerShell на Windows, grep на Linux/macOS."""
         import sys
+
         # Попытка 1: PowerShell (Windows)
         if sys.platform == "win32":
             try:
@@ -361,7 +348,10 @@ class DNAComputer:
         try:
             result = subprocess.run(
                 ["grep", "-rE", "TODO|FIXME|HACK", "backend/app/", "frontend/", "--include=*.py"],
-                cwd=str(self._root), capture_output=True, text=True, timeout=15,
+                cwd=str(self._root),
+                capture_output=True,
+                text=True,
+                timeout=15,
             )
             if result.returncode == 0:
                 return len(result.stdout.splitlines())
@@ -373,9 +363,7 @@ class DNAComputer:
     def _count_adrs(self) -> int:
         """Считает ADR-записи через grep по файлу."""
         try:
-            adr_file = (
-                self._root / "docs" / "Tasks" / "ADR (Architecture Decision Records).md"
-            )
+            adr_file = self._root / "docs" / "Tasks" / "ADR (Architecture Decision Records).md"
             if not adr_file.exists():
                 return 0
             text = adr_file.read_text(encoding="utf-8", errors="replace")
@@ -403,9 +391,7 @@ class DNAComputer:
                 return None
             lines = [
                 l.strip()
-                for l in self._history_path.read_text(
-                    encoding="utf-8", errors="replace"
-                ).splitlines()
+                for l in self._history_path.read_text(encoding="utf-8", errors="replace").splitlines()
                 if l.strip()
             ]
             # Берём предпоследнюю — последняя только что записана
@@ -416,9 +402,7 @@ class DNAComputer:
         except Exception:
             return None
 
-    def compute_delta(
-        self, current: DNASnapshot, previous: Optional[DNASnapshot]
-    ) -> DNADelta:
+    def compute_delta(self, current: DNASnapshot, previous: Optional[DNASnapshot]) -> DNADelta:
         """Вычисляет разницу метрик между текущей и предыдущей сессией."""
         if previous is None:
             return DNADelta()
@@ -474,9 +458,7 @@ class DNAComputer:
 
         # NPI
         npi_icon = delta.trend_icon("NPI", higher_is_better=True)
-        npi_interpret = self._interpret_npi(
-            snapshot.NPI, snapshot.npc_with_real_coords, snapshot.npc_total
-        )
+        npi_interpret = self._interpret_npi(snapshot.NPI, snapshot.npc_with_real_coords, snapshot.npc_total)
         lines.append(
             f"| **NPI** (NPC Pipeline) | {snapshot.NPI:.0f}% | "
             f"{npi_icon} {delta.format_field('NPI')}% | {npi_interpret} |"
@@ -486,8 +468,7 @@ class DNAComputer:
         obi_icon = delta.trend_icon("OBI", higher_is_better=True)
         obi_interpret = self._interpret_obi(snapshot.OBI, snapshot.directive_events)
         lines.append(
-            f"| **OBI** (Obedience) | {snapshot.OBI:.0f}% | "
-            f"{obi_icon} {delta.format_field('OBI')}% | {obi_interpret} |"
+            f"| **OBI** (Obedience) | {snapshot.OBI:.0f}% | {obi_icon} {delta.format_field('OBI')}% | {obi_interpret} |"
         )
 
         # SCF
@@ -500,12 +481,9 @@ class DNAComputer:
 
         # ADR
         adr_icon = delta.trend_icon("ADR", higher_is_better=False)
-        adr_interpret = self._interpret_adr(
-            snapshot.ADR, snapshot.todo_count, snapshot.adr_count
-        )
+        adr_interpret = self._interpret_adr(snapshot.ADR, snapshot.todo_count, snapshot.adr_count)
         lines.append(
-            f"| **ADR** (Debt Ratio) | {snapshot.ADR:.2f} | "
-            f"{adr_icon} {delta.format_field('ADR')} | {adr_interpret} |"
+            f"| **ADR** (Debt Ratio) | {snapshot.ADR:.2f} | {adr_icon} {delta.format_field('ADR')} | {adr_interpret} |"
         )
 
         # CVS
@@ -519,9 +497,7 @@ class DNAComputer:
         # Инвариант 3: PFI — Pre-Bus Failure Index
         _pfi_val = snapshot.prebus_failures / max(snapshot.total_ticks, 1) * 100
         pfi_icon = delta.trend_icon("PFI", higher_is_better=False)
-        pfi_interpret = self._interpret_pfi(
-            _pfi_val, snapshot.prebus_failures, snapshot.affect_decay_fails
-        )
+        pfi_interpret = self._interpret_pfi(_pfi_val, snapshot.prebus_failures, snapshot.affect_decay_fails)
         lines.append(
             f"| **PFI** (Pre-Bus Failure) | {_pfi_val:.0f}% | "
             f"{pfi_icon} {delta.format_field('PFI')}% | {pfi_interpret} |"
@@ -573,9 +549,7 @@ class DNAComputer:
                 lines.append(f"- {w}")
 
         lines.append("")
-        lines.append(
-            f"_История: `reports/dna_history.jsonl` — {self._count_history_entries()} записей_"
-        )
+        lines.append(f"_История: `reports/dna_history.jsonl` — {self._count_history_entries()} записей_")
 
         return "\n".join(lines)
 
@@ -598,9 +572,7 @@ class DNAComputer:
         if v == 0:
             return f"⛔ 0/{total} NPC имеют координаты: traversal полностью сломан"
         if v < 50:
-            return (
-                f"⚠️ {real}/{total} NPC с координатами: spatial pipeline частично сломан"
-            )
+            return f"⚠️ {real}/{total} NPC с координатами: spatial pipeline частично сломан"
         if v < 100:
             return f"⚠️ {real}/{total} NPC с координатами: есть потери в traversal"
         return f"✅ {real}/{total} NPC с реальными координатами"
@@ -609,9 +581,7 @@ class DNAComputer:
         if events == 0:
             return "нет директив в сессии — OBI не применим"
         if v == 0:
-            return (
-                "⛔ 0% обработки: ObediencePressure всегда 0 → Legitimacy Gate мертва"
-            )
+            return "⛔ 0% обработки: ObediencePressure всегда 0 → Legitimacy Gate мертва"
         if v < 30:
             return f"⚠️ {v:.0f}% директив прошли: слабый отклик NPC на приказы"
         return f"✅ {v:.0f}% директив с ненулевым давлением"
@@ -637,16 +607,14 @@ class DNAComputer:
         if adr == 0:
             return "нет ADR-записей — невозможно оценить"
         if v > 3.0:
-            return (
-                f"⛔ {todo} TODO / {adr} ADR = долг накапливается быстрее документации"
-            )
+            return f"⛔ {todo} TODO / {adr} ADR = долг накапливается быстрее документации"
         if v > 2.0:
             return f"⚠️ {todo} TODO / {adr} ADR = умеренный архитектурный долг"
         return f"✅ {todo} TODO / {adr} ADR = долг под контролем"
 
     def _interpret_dri(self, v: float, fails: int) -> str:
         if v < 50:
-            return f"🔴 КРИТИЧНО: LLM не отвечает на {100-v:.0f}% запросов ({fails} провалов)"
+            return f"🔴 КРИТИЧНО: LLM не отвечает на {100 - v:.0f}% запросов ({fails} провалов)"
         if v < 90:
             return f"⚠️ Деградация: {fails} провалов LLM. Ответы нестабильны"
         return "✅ LLM отвечает на все запросы"
@@ -671,21 +639,15 @@ class DNAComputer:
 
         # ADR растёт — долг накапливается
         if delta.ADR is not None and delta.ADR > 0.5:
-            warnings.append(
-                f"ADR вырос на {delta.ADR:+.2f}: TODO добавляются быстрее чем закрываются ADR"
-            )
+            warnings.append(f"ADR вырос на {delta.ADR:+.2f}: TODO добавляются быстрее чем закрываются ADR")
 
         # NPI упал — traversal деградировал
         if delta.NPI is not None and delta.NPI < -20:
-            warnings.append(
-                f"NPI упал на {delta.NPI:.0f}%: spatial pipeline деградировал между сессиями"
-            )
+            warnings.append(f"NPI упал на {delta.NPI:.0f}%: spatial pipeline деградировал между сессиями")
 
         # SCF упал с 1.0 до 0.0 — критическая регрессия пространства
         if delta.SCF is not None and delta.SCF < -0.4:
-            warnings.append(
-                "SCF упал с 1.0 до 0.0: spatial fallback + node_not_found = регрессия spatial слоя"
-            )
+            warnings.append("SCF упал с 1.0 до 0.0: spatial fallback + node_not_found = регрессия spatial слоя")
 
         # SHI низкий при ненулевых LLM-вызовах
         if snap.SHI < 10 and snap.llm_calls > 0:
@@ -709,11 +671,7 @@ class DNAComputer:
             if not self._history_path.exists():
                 return 0
             return sum(
-                1
-                for l in self._history_path.read_text(
-                    encoding="utf-8", errors="replace"
-                ).splitlines()
-                if l.strip()
+                1 for l in self._history_path.read_text(encoding="utf-8", errors="replace").splitlines() if l.strip()
             )
         except Exception:
             return 0

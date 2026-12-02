@@ -22,7 +22,7 @@ class TestRecursiveAttribution:
             source_claim_id="claim_1",
             first_observed_tick=100,
             last_updated_tick=100,
-            attribution_chain=None
+            attribution_chain=None,
         )
 
         assert record.attribution_chain is None
@@ -41,7 +41,7 @@ class TestRecursiveAttribution:
             source_claim_id="claim_2",
             first_observed_tick=100,
             last_updated_tick=100,
-            attribution_chain=chain
+            attribution_chain=chain,
         )
 
         assert record.attribution_chain is not None
@@ -62,7 +62,7 @@ class TestRecursiveAttribution:
             source_claim_id="claim_3",
             first_observed_tick=100,
             last_updated_tick=100,
-            attribution_chain=outer_chain
+            attribution_chain=outer_chain,
         )
 
         assert record.attribution_chain.holder_id == "B"
@@ -86,7 +86,7 @@ class TestRecursiveAttribution:
             source_claim_id="claim_4",
             first_observed_tick=100,
             last_updated_tick=100,
-            attribution_chain=current
+            attribution_chain=current,
         )
 
         # Проверяем структуру
@@ -114,13 +114,13 @@ class TestRecursiveAttribution:
             source_claim_id="claim_5",
             first_observed_tick=100,
             last_updated_tick=100,
-            attribution_chain=current
+            attribution_chain=current,
         )
 
         # Проверяем, что цепочка не обрезана
         depth = 0
         chain = record.attribution_chain
-        while hasattr(chain, 'content') and isinstance(chain.content, AttributedBelief):
+        while hasattr(chain, "content") and isinstance(chain.content, AttributedBelief):
             depth += 1
             chain = chain.content
         assert depth == 49  # 50 уровней минус 1 (последний holder верит в proposition)
@@ -142,7 +142,7 @@ class TestRecursiveAttribution:
             source_type="testimony",
             original_source_id="C",
             seen_claim_ids=("claim_6", "claim_7"),
-            attribution_chain=outer_chain
+            attribution_chain=outer_chain,
         )
 
         # Сериализация
@@ -171,12 +171,7 @@ class TestRecursiveAttribution:
         """Десериализация старого формата без attribution_chain."""
         old_data = {
             "agent_id": "A",
-            "proposition": {
-                "subject_id": "B",
-                "predicate": "stole",
-                "object_id": "X",
-                "polarity": True
-            },
+            "proposition": {"subject_id": "B", "predicate": "stole", "object_id": "X", "polarity": True},
             "confidence": 0.8,
             "source_id": "direct",
             "source_claim_id": "claim_old",
@@ -184,7 +179,7 @@ class TestRecursiveAttribution:
             "last_updated_tick": 100,
             "source_type": "",
             "original_source_id": "",
-            "seen_claim_ids": []
+            "seen_claim_ids": [],
             # Нет ключа "attribution_chain"
         }
 
@@ -212,7 +207,7 @@ class TestRecursiveAttribution:
                 source_claim_id="claim_mismatch",
                 first_observed_tick=100,
                 last_updated_tick=100,
-                attribution_chain=chain
+                attribution_chain=chain,
             )
 
     def test_holder_id_repetition_allowed(self):
@@ -232,7 +227,7 @@ class TestRecursiveAttribution:
             source_claim_id="claim_repeat",
             first_observed_tick=100,
             last_updated_tick=100,
-            attribution_chain=outer
+            attribution_chain=outer,
         )
 
         assert record.attribution_chain.holder_id == "B"
@@ -248,7 +243,7 @@ class TestRecursiveAttribution:
 
         # Пытаемся создать цикл через object.__setattr__ (обход frozen)
         # Это искусственный сценарий для проверки защиты
-        object.__setattr__(chain1, 'content', chain2)
+        object.__setattr__(chain1, "content", chain2)
 
         # Создание EpistemicRecord должно упасть, так как __post_init__
         # вызывает _get_atomic_content, который обнаруживает цикл.
@@ -261,8 +256,9 @@ class TestRecursiveAttribution:
                 source_claim_id="claim_cycle",
                 first_observed_tick=100,
                 last_updated_tick=100,
-                attribution_chain=chain2
+                attribution_chain=chain2,
             )
+
     def test_two_records_same_proposition_different_chains(self):
         """Две записи с одинаковым proposition, но разными цепочками не перезаписывают друг друга."""
         prop = Proposition(subject_id="X", predicate=Predicate.STOLE, object_id="item")
@@ -278,7 +274,7 @@ class TestRecursiveAttribution:
             source_claim_id="claim_ab",
             first_observed_tick=100,
             last_updated_tick=100,
-            attribution_chain=chain_b
+            attribution_chain=chain_b,
         )
 
         record_ac = EpistemicRecord(
@@ -289,7 +285,7 @@ class TestRecursiveAttribution:
             source_claim_id="claim_ac",
             first_observed_tick=100,
             last_updated_tick=100,
-            attribution_chain=chain_c
+            attribution_chain=chain_c,
         )
 
         store = EpistemicStore()
@@ -320,7 +316,7 @@ class TestRecursiveAttribution:
             source_id="direct",
             source_claim_id="claim_old",
             first_observed_tick=100,
-            last_updated_tick=100
+            last_updated_tick=100,
         )
 
         store = EpistemicStore()

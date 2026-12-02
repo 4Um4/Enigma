@@ -1,6 +1,6 @@
-﻿import sys
+import sys
 
-sys.path.insert(0, '.')
+sys.path.insert(0, ".")
 from app.api.routes_chronicle import _get_store
 from app.services.chronicle.chronicle_store import validate_document
 

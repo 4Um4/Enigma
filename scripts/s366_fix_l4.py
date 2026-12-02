@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 # S366/L4: add logger.warning into two single-statement except->return
 # blocks of record-npc-belief endpoint (routes_chronicle.py).
 # Linter flags single-statement except bodies that are Return.

@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """scripts/patch_d61_frontend.py — COV-2/D61: применение фронтенд-патчей (v3).
 
 v3 — после ABORT v2 (A4 вне run; риск ТЗ §3.4-4 подтверждён):
@@ -574,8 +574,7 @@ def test_t_pause_3_generation_invalidation() -> None:
 
 def main() -> int:
     print("=" * 72)
-    print("COV-2/D61 фронтенд-патч v3. Режим:",
-          "CHECK-ONLY" if CHECK_ONLY else "ПРИМЕНЕНИЕ")
+    print("COV-2/D61 фронтенд-патч v3. Режим:", "CHECK-ONLY" if CHECK_ONLY else "ПРИМЕНЕНИЕ")
     print("=" * 72)
 
     # ---------- загрузка + сентинелы чистоты ----------
@@ -587,56 +586,51 @@ def main() -> int:
     test_text, test_bom, test_crlf = read_text(P_TEST)
 
     req(not P_UI.exists(), f"{P_UI} уже существует — патч применён/конфликт.")
-    req("def get_llm_outage" not in api_text,
-        "api_client.py уже содержит get_llm_outage — патч применён?")
-    req("_llm_ctrl" not in gs_text,
-        "game_screen.py уже содержит _llm_ctrl — патч применён?")
-    req("_d61_" not in gs_text,
-        "game_screen.py уже содержит маркеры _d61_ — патч применён?")
-    req("test_t_pause_1" not in test_text,
-        "Тесты T-пауза уже добавлены — патч применён?")
+    req("def get_llm_outage" not in api_text, "api_client.py уже содержит get_llm_outage — патч применён?")
+    req("_llm_ctrl" not in gs_text, "game_screen.py уже содержит _llm_ctrl — патч применён?")
+    req("_d61_" not in gs_text, "game_screen.py уже содержит маркеры _d61_ — патч применён?")
+    req("test_t_pause_1" not in test_text, "Тесты T-пауза уже добавлены — патч применён?")
     print("[ok] Сентинелы чистоты: дерево не содержит следов D61-фронтенда")
 
     # ---------- якоря A1/A2/A4/A5 (по содержимому, §13.1) ----------
     gs_lines = gs_text.split("\n")
     A1 = "        _gateway, action_queue = create_game_gateway()"
     A2 = "                if not _skip_time_active[0] and not self.workbench_paused:"
-    A4 = ("        action_queue.submit(campaign_folder, player_name, "
-          "text, px, py, _wx, _wy)")
+    A4 = "        action_queue.submit(campaign_folder, player_name, text, px, py, _wx, _wy)"
     A5a = "            # === Poll backend responses ==="
     A5b = "            result = action_queue.poll()"
 
     def find_one(target: str) -> int:
         hits = [i for i, ln in enumerate(gs_lines) if ln == target]
-        req(len(hits) == 1,
-            f"Якорь найден {len(hits)} раз (ожидался 1): {target!r}")
+        req(len(hits) == 1, f"Якорь найден {len(hits)} раз (ожидался 1): {target!r}")
         return hits[0]
 
     i1 = find_one(A1)
     i2 = find_one(A2)
     i4 = find_one(A4)
     i5 = find_one(A5a)
-    req(gs_lines[i5 + 1] == A5b,
-        "За '# === Poll backend responses ===' не следует "
-        "'result = action_queue.poll()' — прочитай файл (§13.1).")
+    req(
+        gs_lines[i5 + 1] == A5b,
+        "За '# === Poll backend responses ===' не следует 'result = action_queue.poll()' — прочитай файл (§13.1).",
+    )
     for label, idx in (("idle", i2), ("submit", i4), ("poll", i5)):
         req(idx > i1, f"Якорь {label} выше создания gateway — неожиданно.")
     req("import pygame" in gs_text, "game_screen.py не импортирует pygame.")
-    req(re.search(r"^logger\s*=", gs_text, re.M) is not None
-        or "logger.info(" in gs_text,
-        "logger в game_screen.py не найден — гварды ТЗ используют logger.info.")
+    req(
+        re.search(r"^logger\s*=", gs_text, re.M) is not None or "logger.info(" in gs_text,
+        "logger в game_screen.py не найден — гварды ТЗ используют logger.info.",
+    )
     print(f"[ok] Якоря: A1@{i1 + 1}, A2@{i2 + 1}, A4@{i4 + 1}, A5@{i5 + 1}")
 
     # ---------- skip-гейты: поиск по ФАКТИЧЕСКОМУ коду ----------
-    spawn_idx = [
-        i for i, ln in enumerate(gs_lines)
-        if "_do_skip_time" in ln and not ln.lstrip().startswith("def ")
-    ]
+    spawn_idx = [i for i, ln in enumerate(gs_lines) if "_do_skip_time" in ln and not ln.lstrip().startswith("def ")]
     if len(spawn_idx) != 4:
         dump(gs_lines, 810, 910, "регион skip-клавиш (ожидание x4 сайтов)")
-        req(False,
+        req(
+            False,
             f"Сайтов _do_skip_time найдено {len(spawn_idx)} (ТЗ: x4). DUMP выше — "
-            "пришли дословно: якорь строится только по прочитанному (§13.1).")
+            "пришли дословно: якорь строится только по прочитанному (§13.1).",
+        )
     gate_idx: "list[int]" = []
     for sp in spawn_idx:
         gate = None
@@ -648,67 +642,73 @@ def main() -> int:
                 break  # ближайшая строка с focused: либо гейт, либо аномалия
         if gate is None:
             dump(gs_lines, sp - 15, sp + 3, f"спавн _do_skip_time @строка {sp + 1}")
-        req(gate is not None,
+        req(
+            gate is not None,
             f"Над спавном _do_skip_time (строка {sp + 1}) нет однострочного "
-            "if/elif-гейта с text_input.focused. DUMP выше — пришли дословно.")
+            "if/elif-гейта с text_input.focused. DUMP выше — пришли дословно.",
+        )
         gate_idx.append(gate)
-    req(len(set(gate_idx)) == 4,
-        "Skip-гейты не уникальны (один if на два спавна?) — нужен DUMP 810-910.")
+    req(len(set(gate_idx)) == 4, "Skip-гейты не уникальны (один if на два спавна?) — нужен DUMP 810-910.")
     print(f"[ok] Skip-гейты x4: строки {sorted(j + 1 for j in gate_idx)}")
 
     # ---------- ast: функция-хозяин run, цикл, имена ----------
     try:
         gs_tree = ast.parse(gs_text)
     except SyntaxError as e:
-        raise Abort(f"game_screen.py не парсится (чужой WIP?): {e}. "
-                    "Не чинить — эскалация.")
+        raise Abort(f"game_screen.py не парсится (чужой WIP?): {e}. Не чинить — эскалация.")
     host = innermost(gs_tree, i1 + 1, (ast.FunctionDef, ast.AsyncFunctionDef))
     req(host is not None, "Функция-хозяин якоря create_game_gateway не найдена.")
     host_end = host.end_lineno or host.lineno
-    for label, idx in ([("A2 idle", i2), ("A5 poll", i5)]
-                       + [(f"skip#{k}", g) for k, g in enumerate(gate_idx)]):
-        req(host.lineno <= idx + 1 <= host_end,
+    for label, idx in [("A2 idle", i2), ("A5 poll", i5)] + [(f"skip#{k}", g) for k, g in enumerate(gate_idx)]:
+        req(
+            host.lineno <= idx + 1 <= host_end,
             f"Якорь {label} (строка {idx + 1}) вне функции {host.name} "
-            f"({host.lineno}-{host_end}) — неожиданно, остановись и доложи.")
+            f"({host.lineno}-{host_end}) — неожиданно, остановись и доложи.",
+        )
     loop = innermost(host, i5 + 1, (ast.While,))
     req(loop is not None, "while-цикл вокруг Poll-якоря не найден.")
     loop_end = loop.end_lineno or loop.lineno
     if not (loop.lineno <= i2 + 1 <= loop_end):
-        print(f"[!] ВНИМАНИЕ: idle-гейт (строка {i2 + 1}) вне главного цикла "
-              f"({loop.lineno}-{loop_end}); гейт llm_paused самодостаточен, "
-              "но проверь в smoke.")
+        print(
+            f"[!] ВНИМАНИЕ: idle-гейт (строка {i2 + 1}) вне главного цикла "
+            f"({loop.lineno}-{loop_end}); гейт llm_paused самодостаточен, "
+            "но проверь в smoke."
+        )
 
     # ---------- A4: хозяин и режим гварда (ТЗ §3.4-4) ----------
-    submit_host = innermost(gs_tree, i4 + 1,
-                            (ast.FunctionDef, ast.AsyncFunctionDef))
+    submit_host = innermost(gs_tree, i4 + 1, (ast.FunctionDef, ast.AsyncFunctionDef))
     req(submit_host is not None, "Функция-хозяин A4 не найдена.")
     submit_expr = "_llm_ctrl"  # замыкание (A4 внутри run)
     if submit_host is not host:
         # Фолбэк ТЗ §3.4-4: гвард через self-атрибут. Доказательства:
-        dump(gs_lines, submit_host.lineno - 1,
-             min(submit_host.lineno + 2, len(gs_lines) - 1),
-             f"def {submit_host.name} (хозяин A4)")
-        req(submit_host.args.args
-            and submit_host.args.args[0].arg == "self",
-            f"A4 в '{submit_host.name}' без self — self-фолбэк невозможен. "
-            "DUMP выше, пришли дословно.")
-        req(host.args.args and host.args.args[0].arg == "self",
-            f"{host.name} без self — присвоение self._llm_ctrl невозможно.")
+        dump(
+            gs_lines,
+            submit_host.lineno - 1,
+            min(submit_host.lineno + 2, len(gs_lines) - 1),
+            f"def {submit_host.name} (хозяин A4)",
+        )
+        req(
+            submit_host.args.args and submit_host.args.args[0].arg == "self",
+            f"A4 в '{submit_host.name}' без self — self-фолбэк невозможен. DUMP выше, пришли дословно.",
+        )
+        req(
+            host.args.args and host.args.args[0].arg == "self",
+            f"{host.name} без self — присвоение self._llm_ctrl невозможно.",
+        )
 
-        def classes_directly_owning(tree: ast.AST,
-                                    fn: ast.AST) -> "list[ast.ClassDef]":
-            return [c for c in ast.walk(tree)
-                    if isinstance(c, ast.ClassDef)
-                    and any(b is fn for b in c.body)]
+        def classes_directly_owning(tree: ast.AST, fn: ast.AST) -> "list[ast.ClassDef]":
+            return [c for c in ast.walk(tree) if isinstance(c, ast.ClassDef) and any(b is fn for b in c.body)]
 
         run_classes = classes_directly_owning(gs_tree, host)
         sub_classes = classes_directly_owning(gs_tree, submit_host)
         common = [c for c in run_classes if any(c is s for s in sub_classes)]
-        req(len(run_classes) == 1 and len(common) == 1,
+        req(
+            len(run_classes) == 1 and len(common) == 1,
             f"run и {submit_host.name} не являются методами одного класса "
             f"(run: {[c.name for c in run_classes]}, "
             f"{submit_host.name}: {[c.name for c in sub_classes]}) — "
-            "self в A4 может быть ДРУГИМ объектом. Остановись и доложи.")
+            "self в A4 может быть ДРУГИМ объектом. Остановись и доложи.",
+        )
 
         # Все call-sites хозяина A4 — внутри run, после врезки 1:
         # тогда self._llm_ctrl существует до любого вызова (без getattr).
@@ -716,18 +716,24 @@ def main() -> int:
         sub_end = submit_host.end_lineno or submit_host.lineno
         calls = [k for k, ln in enumerate(gs_lines) if pat.search(ln)]
         calls = [k for k in calls if not (submit_host.lineno <= k + 1 <= sub_end)]
-        req(calls,
+        req(
+            calls,
             f"Вызовы {submit_host.name}(...) в файле не найдены — внешний "
             "вызов не доказуем, self._llm_ctrl может отсутствовать. "
-            "Остановись и доложи.")
+            "Остановись и доложи.",
+        )
         bad = [k + 1 for k in calls if not (i1 < k < host_end)]
-        req(not bad,
+        req(
+            not bad,
             f"{submit_host.name} вызывается вне run (строки {bad}) — "
-            "возможен вызов до создания self._llm_ctrl. Остановись и доложи.")
+            "возможен вызов до создания self._llm_ctrl. Остановись и доложи.",
+        )
         submit_expr = "self._llm_ctrl"
-        print(f"[ok] ТЗ §3.4-4: A4 в методе {submit_host.name}() класса "
-              f"{common[0].name}; вызовы только из run: "
-              f"{[k + 1 for k in calls]} -> гвард через self._llm_ctrl")
+        print(
+            f"[ok] ТЗ §3.4-4: A4 в методе {submit_host.name}() класса "
+            f"{common[0].name}; вызовы только из run: "
+            f"{[k + 1 for k in calls]} -> гвард через self._llm_ctrl"
+        )
     else:
         print("[ok] A4 внутри run — гвард через замыкание _llm_ctrl")
 
@@ -741,41 +747,39 @@ def main() -> int:
     elif isinstance(test_node, ast.Constant) and test_node.value is True:
         running_expr = None
     else:
-        names = sorted({n.id for n in ast.walk(test_node)
-                        if isinstance(n, ast.Name)})
+        names = sorted({n.id for n in ast.walk(test_node) if isinstance(n, ast.Name)})
         if len(names) == 1:
             running_expr = names[0]
         else:
             dump(gs_lines, loop.lineno - 1, loop.lineno + 2, "условие цикла")
     if running_expr is not None:
-        req(re.fullmatch(
-                r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*",
-                running_expr),
-            f"Некорректное имя running: {running_expr!r}")
-    print(f"[i] Хозяин: {host.name} ({host.lineno}-{host_end}); цикл: "
-          f"{loop.lineno}-{loop_end}, условие: {ast.unparse(test_node)}")
-    print(f"[i] running -> {running_expr!r}"
-          + ("" if running_expr else
-             " (выход только return \"PAUSE\" — smoke обязан проверить выход)"))
+        req(
+            re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*(\.[A-Za-z_][A-Za-z0-9_]*)*", running_expr),
+            f"Некорректное имя running: {running_expr!r}",
+        )
+    print(
+        f"[i] Хозяин: {host.name} ({host.lineno}-{host_end}); цикл: "
+        f"{loop.lineno}-{loop_end}, условие: {ast.unparse(test_node)}"
+    )
+    print(
+        f"[i] running -> {running_expr!r}"
+        + ("" if running_expr else ' (выход только return "PAUSE" — smoke обязан проверить выход)')
+    )
 
     # screen: локальное имя или self.screen
     names_in_host = {n.id for n in ast.walk(host) if isinstance(n, ast.Name)}
     if "screen" in names_in_host:
         screen_expr = "screen"
-    elif any(isinstance(n, ast.Attribute) and n.attr == "screen"
-             for n in ast.walk(host)):
+    elif any(isinstance(n, ast.Attribute) and n.attr == "screen" for n in ast.walk(host)):
         screen_expr = "self.screen"
     else:
         dump(gs_lines, host.lineno - 1, host.lineno + 25, "начало функции-хозяина")
-        raise Abort("В функции-хозяине нет ни 'screen', ни 'self.screen' — "
-                    "DUMP выше, пришли дословно (§13.1).")
+        raise Abort("В функции-хозяине нет ни 'screen', ни 'self.screen' — DUMP выше, пришли дословно (§13.1).")
     print(f"[i] screen -> {screen_expr}")
 
     # темп кадра модалки: общий clock если есть, иначе pygame.time.wait
-    host_src = "\n".join(gs_lines[host.lineno - 1:host_end])
-    m_clock = re.search(
-        r"\b([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)\.tick\(",
-        host_src)
+    host_src = "\n".join(gs_lines[host.lineno - 1 : host_end])
+    m_clock = re.search(r"\b([A-Za-z_][A-Za-z0-9_]*(?:\.[A-Za-z_][A-Za-z0-9_]*)?)\.tick\(", host_src)
     if m_clock and "clock" in m_clock.group(1).lower():
         pace = f"{m_clock.group(1)}.tick(30)  # темп кадра модалки (общий clock)"
     else:
@@ -783,15 +787,19 @@ def main() -> int:
     print(f"[i] pacing -> {pace.strip()}")
 
     # риск ТЗ §3.4: event.get/poll в цикле ДО точки вставки
-    ev_before = [k + 1 for k in range(loop.lineno - 1, i5)
-                 if "pygame.event.get(" in gs_lines[k]
-                 or "pygame.event.poll(" in gs_lines[k]]
+    ev_before = [
+        k + 1
+        for k in range(loop.lineno - 1, i5)
+        if "pygame.event.get(" in gs_lines[k] or "pygame.event.poll(" in gs_lines[k]
+    ]
     if ev_before:
-        print(f"[!] ВНИМАНИЕ (риск ТЗ §3.4): pygame.event.get/poll в цикле ДО "
-              f"точки вставки: {ev_before}. Клик-детект модалки от очереди не "
-              "зависит (rising edge), но клики могут протекать в главный "
-              "обработчик — проверить в smoke; при утечке — ТЗ-фолбэк "
-              "(MOUSEBUTTONDOWN в главном event-loop по флагу modal_state).")
+        print(
+            f"[!] ВНИМАНИЕ (риск ТЗ §3.4): pygame.event.get/poll в цикле ДО "
+            f"точки вставки: {ev_before}. Клик-детект модалки от очереди не "
+            "зависит (rising edge), но клики могут протекать в главный "
+            "обработчик — проверить в smoke; при утечке — ТЗ-фолбэк "
+            "(MOUSEBUTTONDOWN в главном event-loop по флагу modal_state)."
+        )
     else:
         print("[ok] event.get/poll в цикле до вставки: нет — дренаж модалки первый")
 
@@ -808,41 +816,46 @@ def main() -> int:
             gw_file = p.name
         if "def stop(" in t:
             stop_hits.append(p.name)
-    print(f"[i] create_game_gateway -> {gw_file or 'НЕ НАЙДЕН в frontend/*.py'}; "
-          f"def stop( в: {stop_hits or 'НИГДЕ'}")
-    req(stop_hits,
+    print(f"[i] create_game_gateway -> {gw_file or 'НЕ НАЙДЕН в frontend/*.py'}; def stop( в: {stop_hits or 'НИГДЕ'}")
+    req(
+        stop_hits,
         "Ни один frontend-модуль не определяет stop() — API очереди неясен, "
         "exit-путь ТЗ §3.4-5 (action_queue.stop()) нельзя собрать вслепую. "
-        "Остановись и доложи фактический API очереди.")
+        "Остановись и доложи фактический API очереди.",
+    )
 
     # ---------- api_client: якорь по телу /api/health ----------
     api_lines = api_text.split("\n")
-    health_heads = [i for i, ln in enumerate(api_lines)
-                    if ln.strip() == "def health(self) -> dict:"]
-    anchor_idx = [h for h in health_heads
-                  if h + 1 < len(api_lines)
-                  and api_lines[h + 1].strip()
-                  == 'return self._t.get("/api/health")']
+    health_heads = [i for i, ln in enumerate(api_lines) if ln.strip() == "def health(self) -> dict:"]
+    anchor_idx = [
+        h
+        for h in health_heads
+        if h + 1 < len(api_lines) and api_lines[h + 1].strip() == 'return self._t.get("/api/health")'
+    ]
     if len(anchor_idx) != 1:
         for h in health_heads:
-            dump(api_lines, h, min(h + 3, len(api_lines) - 1),
-                 f"health @строка {h + 1}")
-        req(False,
+            dump(api_lines, h, min(h + 3, len(api_lines) - 1), f"health @строка {h + 1}")
+        req(
+            False,
             f"Якорь health (с телом /api/health) найден {len(anchor_idx)} раз "
-            "(ожидался 1). DUMP выше — пришли дословно.")
+            "(ожидался 1). DUMP выше — пришли дословно.",
+        )
     h0 = anchor_idx[0]
-    req(api_lines[h0] == "    def health(self) -> dict:"
+    req(
+        api_lines[h0] == "    def health(self) -> dict:"
         and api_lines[h0 + 1] == '        return self._t.get("/api/health")',
-        "Неожиданный отступ якоря health — прочитай файл (§13.1).")
+        "Неожиданный отступ якоря health — прочитай файл (§13.1).",
+    )
     api_anchor = api_lines[h0] + "\n" + api_lines[h0 + 1]
     m = re.search(r"def post\(self[^)]*\)", api_text)
     req(m is not None, "api_client.py: не найден def post(self, ...).")
     inner = m.group(0)
-    args = [a.strip() for a in
-            inner[inner.index("(") + 1:-1].split(",") if a.strip()]
-    req(len(args) >= 3,
+    args = [a.strip() for a in inner[inner.index("(") + 1 : -1].split(",") if a.strip()]
+    req(
+        len(args) >= 3,
         f"post() принимает {len(args)} аргумента ({args}); вставка ТЗ требует "
-        "post(path, {{}}) — прочитай сигнатуру и адаптируй.")
+        "post(path, {{}}) — прочитай сигнатуру и адаптируй.",
+    )
     print(f"[ok] api_client: якорь health@{h0 + 1}; post{args}")
 
     # ---------- сборка новых текстов ----------
@@ -853,7 +866,7 @@ def main() -> int:
         m_gate = re.match(r"^(if|elif)\s+(.+):$", old.strip())
         req(m_gate is not None, f"Неожиданная форма гейта: {old!r}")
         kw, body = m_gate.group(1), m_gate.group(2)
-        gs_lines[j:j + 1] = [
+        gs_lines[j : j + 1] = [
             indent + kw + " (",
             indent + "    " + body,
             indent + "    and not _llm_ctrl.llm_paused  # COV-2/D61",
@@ -866,26 +879,23 @@ def main() -> int:
     # 2) врезка 1 + старт-гейт D (+ self-фолбэк §3.4-4)
     self_line = ""
     if submit_expr == "self._llm_ctrl":
-        self_line = ("        self._llm_ctrl = _llm_ctrl"
-                     f"  # ТЗ §3.4-4: гвард submit в {submit_host.name}\n")
+        self_line = f"        self._llm_ctrl = _llm_ctrl  # ТЗ §3.4-4: гвард submit в {submit_host.name}\n"
     INS1 = (
         A1 + "\n"
         "        # COV-2/D61: фронтенд-контур обязательной LLM (ветка Б)\n"
         "        from llm_outage_ui import LlmOutageController, draw_outage_modal\n"
-        "        _llm_ctrl = LlmOutageController(_gateway)\n"
-        + self_line +
-        "        _llm_ctrl.start()\n"
+        "        _llm_ctrl = LlmOutageController(_gateway)\n" + self_line + "        _llm_ctrl.start()\n"
         "        # Старт-гейт (ТЗ §3.5): мир не стартует при доказанном отказе;\n"
         "        # unconfirmed на старте — без модалки, watcher доберёт пробой 2\n"
         "        try:\n"
         "            _d61_out = _gateway.get_llm_outage()\n"
         "        except Exception as _d61_exc:\n"
-        "            logger.info(\"[D61] старт-гейт: бэкенд недоступен (%s)\", _d61_exc)\n"
+        '            logger.info("[D61] старт-гейт: бэкенд недоступен (%s)", _d61_exc)\n'
         "            _d61_out = None\n"
-        "        _d61_status = (_d61_out or {}).get(\"status\")\n"
-        "        if _d61_status in (\"outage\", \"unconfirmed\"):\n"
+        '        _d61_status = (_d61_out or {}).get("status")\n'
+        '        if _d61_status in ("outage", "unconfirmed"):\n'
         "            _llm_ctrl._apply_status(\n"
-        "                _d61_status, (_d61_out or {}).get(\"reason\", \"\")\n"
+        '                _d61_status, (_d61_out or {}).get("reason", "")\n'
         "            )"
     )
     new_gs = new_gs.replace(A1, INS1, 1)
@@ -903,18 +913,17 @@ def main() -> int:
     # 4) врезка 4 (гвард submit; expr = замыкание ИЛИ self-фолбэк §3.4-4)
     INS4 = (
         f"        if {submit_expr}.llm_paused:  # COV-2/D61: без LLM запрещено\n"
-        "            logger.info(\"[D61] действие отклонено: LLM-пауза\")\n"
+        '            logger.info("[D61] действие отклонено: LLM-пауза")\n'
         "            return\n" + A4
     )
     new_gs = new_gs.replace(A4, INS4, 1)
 
     # 5) врезка 5 (модалка; running/screen — только вычисленные имена)
-    run_line = (f"                    {running_expr} = False\n"
-                if running_expr else "")
+    run_line = f"                    {running_expr} = False\n" if running_expr else ""
     INS5 = (
         "            # === COV-2/D61: модалка LLM-отказа (поглощает кадр) ===\n"
         "            if _llm_ctrl.modal_state is not None:\n"
-        "                if _llm_ctrl.modal_state == \"RESTARTING\":\n"
+        '                if _llm_ctrl.modal_state == "RESTARTING":\n'
         "                    _llm_ctrl.poll_restart()\n"
         "                # Модалка владеет кадром: дренаж событий; QUIT не глотаем\n"
         "                _d61_quit = False\n"
@@ -923,37 +932,36 @@ def main() -> int:
         "                        _d61_quit = True\n"
         "                        break\n"
         "                if _d61_quit:\n"
-        "                    _d61_act = \"exit\"\n"
+        '                    _d61_act = "exit"\n'
         "                else:\n"
         f"                    _d61_act = draw_outage_modal({screen_expr}, _llm_ctrl, None)\n"
-        "                if _d61_act == \"restart\":\n"
+        '                if _d61_act == "restart":\n'
         "                    _llm_ctrl.begin_restart()\n"
-        "                elif _d61_act == \"resume\":\n"
+        '                elif _d61_act == "resume":\n'
         "                    _llm_ctrl.confirm_resume()\n"
-        "                elif _d61_act == \"exit\":\n"
+        '                elif _d61_act == "exit":\n'
         "                    _llm_ctrl.stop()\n"
         "                    action_queue.stop()\n"
         f"{run_line}"
-        "                    return \"PAUSE\"\n"
+        '                    return "PAUSE"\n'
         "                pygame.display.flip()\n"
         f"                {pace}\n"
-        "                continue\n"
-        + A5a + "\n" + A5b
+        "                continue\n" + A5a + "\n" + A5b
     )
     new_gs = new_gs.replace(A5a + "\n" + A5b, INS5, 1)
 
     # 6) api_client
     API_INS = (
         "\n\n    def get_llm_outage(self) -> dict:\n"
-        "        \"\"\"COV-2/D61: статус LLM-контура бэкенда.\n\n"
-        "        {\"status\": \"outage\"|\"unconfirmed\"|\"online\", \"reason\": str}:\n"
+        '        """COV-2/D61: статус LLM-контура бэкенда.\n\n'
+        '        {"status": "outage"|"unconfirmed"|"online", "reason": str}:\n'
         "        доказанный outage (pool backoff) — пауза фронта немедленно;\n"
         "        unconfirmed (health offline, чистый пул) — дебаунс 2 проб.\n"
-        "        \"\"\"\n"
-        "        return self._t.get(\"/api/llm/outage\")\n\n"
+        '        """\n'
+        '        return self._t.get("/api/llm/outage")\n\n'
         "    def restart_llm(self) -> dict:\n"
-        "        \"\"\"COV-2/D61: перезапуск llama-server (прод-роут lifecycle).\"\"\"\n"
-        "        return self._t.post(\"/api/llm/restart\", {})"
+        '        """COV-2/D61: перезапуск llama-server (прод-роут lifecycle)."""\n'
+        '        return self._t.post("/api/llm/restart", {})'
     )
     new_api = api_text.replace(api_anchor, api_anchor + API_INS, 1)
 
@@ -961,8 +969,10 @@ def main() -> int:
     new_test = test_text.rstrip("\n") + "\n\n\n" + TEST_APPEND.strip("\n") + "\n"
 
     # ---------- стражи write-пути ----------
-    req("{running}" not in new_gs and "{screen}" not in new_gs,
-        "Утечка плейсхолдеров {running}/{screen} — запись отменена (инцидент v1).")
+    req(
+        "{running}" not in new_gs and "{screen}" not in new_gs,
+        "Утечка плейсхолдеров {running}/{screen} — запись отменена (инцидент v1).",
+    )
     try:
         new_tree = ast.parse(new_gs)
     except SyntaxError as e:
@@ -975,10 +985,11 @@ def main() -> int:
     req(call_line is not None, "Вызов draw_outage_modal не найден в новом тексте.")
     new_host = innermost(new_tree, call_line, (ast.FunctionDef, ast.AsyncFunctionDef))
     new_loop = innermost(new_tree, call_line, (ast.While,))
-    req(new_host is not None and new_loop is not None,
-        "Модалка оказалась вне while-цикла функции-хозяина — структура неожиданна.")
-    print(f"[ok] AST-контроль: модалка внутри while "
-          f"({new_loop.lineno}-{new_loop.end_lineno}) в {new_host.name}")
+    req(
+        new_host is not None and new_loop is not None,
+        "Модалка оказалась вне while-цикла функции-хозяина — структура неожиданна.",
+    )
+    print(f"[ok] AST-контроль: модалка внутри while ({new_loop.lineno}-{new_loop.end_lineno}) в {new_host.name}")
     if submit_expr == "self._llm_ctrl":
         guard_line = None
         for i, ln in enumerate(new_gs.split("\n")):
@@ -986,11 +997,11 @@ def main() -> int:
                 guard_line = i + 1
                 break
         req(guard_line is not None, "Гвард submit не найден в новом тексте.")
-        g_host = innermost(new_tree, guard_line,
-                           (ast.FunctionDef, ast.AsyncFunctionDef))
-        req(g_host is not None and g_host.name == submit_host.name,
-            f"Гвард submit оказался в "
-            f"{g_host.name if g_host else None}, ожидался {submit_host.name}.")
+        g_host = innermost(new_tree, guard_line, (ast.FunctionDef, ast.AsyncFunctionDef))
+        req(
+            g_host is not None and g_host.name == submit_host.name,
+            f"Гвард submit оказался в {g_host.name if g_host else None}, ожидался {submit_host.name}.",
+        )
         print(f"[ok] AST-контроль: гвард submit внутри {g_host.name}")
 
     for name, src in (
@@ -1014,32 +1025,26 @@ def main() -> int:
     write_text(P_API, new_api, api_bom, api_crlf)
     write_text(P_GS, new_gs, gs_bom, gs_crlf)
     write_text(P_TEST, new_test, test_bom, test_crlf)
-    print("[ok] Записано: llm_outage_ui.py (новый), api_client.py, "
-          "game_screen.py, test_llm_resilience_v1.py")
+    print("[ok] Записано: llm_outage_ui.py (новый), api_client.py, game_screen.py, test_llm_resilience_v1.py")
 
     # ---------- пост-сентинелы (перечитывание с диска) ----------
     gs_chk = read_text(P_GS)[0]
     api_chk = read_text(P_API)[0]
     test_chk = read_text(P_TEST)[0]
     ui_chk = read_text(P_UI)[0]
-    req(gs_chk.count("and not _llm_ctrl.llm_paused") == 5,
-        "Пост-сентинел: 'and not _llm_ctrl.llm_paused' != 5")
-    req(gs_chk.count("_llm_ctrl.llm_paused") == 6,
-        "Пост-сентинел: '_llm_ctrl.llm_paused' != 6")
+    req(gs_chk.count("and not _llm_ctrl.llm_paused") == 5, "Пост-сентинел: 'and not _llm_ctrl.llm_paused' != 5")
+    req(gs_chk.count("_llm_ctrl.llm_paused") == 6, "Пост-сентинел: '_llm_ctrl.llm_paused' != 6")
     req(gs_chk.count("draw_outage_modal(") == 1, "Пост-сентинел: вызов модалки != 1")
     req(gs_chk.count("LlmOutageController(") == 1, "Пост-сентинел: контроллер != 1")
-    req("{running}" not in gs_chk and "{screen}" not in gs_chk,
-        "Пост-сентинел: плейсхолдеры на диске — откат и разбор.")
+    req(
+        "{running}" not in gs_chk and "{screen}" not in gs_chk, "Пост-сентинел: плейсхолдеры на диске — откат и разбор."
+    )
     if submit_expr == "self._llm_ctrl":
-        req(gs_chk.count("self._llm_ctrl = _llm_ctrl") == 1,
-            "Пост-сентинел: self-присвоение != 1")
-        req(gs_chk.count("self._llm_ctrl.llm_paused") == 1,
-            "Пост-сентинел: self-гвард != 1")
-    req(api_chk.count("def get_llm_outage") == 1
-        and api_chk.count("def restart_llm") == 1, "Пост-сентинел: api-методы")
+        req(gs_chk.count("self._llm_ctrl = _llm_ctrl") == 1, "Пост-сентинел: self-присвоение != 1")
+        req(gs_chk.count("self._llm_ctrl.llm_paused") == 1, "Пост-сентинел: self-гвард != 1")
+    req(api_chk.count("def get_llm_outage") == 1 and api_chk.count("def restart_llm") == 1, "Пост-сентинел: api-методы")
     req(test_chk.count("def test_t_pause_") == 3, "Пост-сентинел: T-пауза != 3")
-    req("class LlmOutageController" in ui_chk
-        and "def draw_outage_modal" in ui_chk, "Пост-сентинел: ui-модуль")
+    req("class LlmOutageController" in ui_chk and "def draw_outage_modal" in ui_chk, "Пост-сентинел: ui-модуль")
     print("[ok] Пост-сентинелы: гейты/модалка/тесты на месте")
 
     print(
@@ -1062,7 +1067,8 @@ if __name__ == "__main__":
     try:
         sys.exit(main())
     except Abort as e:
-        print(f"\n[ABORT] {e}\nНичего не записано. §13.1: DUMP выше — пришли "
-              "дословно, якорь будет уточнён.",
-              file=sys.stderr)
+        print(
+            f"\n[ABORT] {e}\nНичего не записано. §13.1: DUMP выше — пришли дословно, якорь будет уточнён.",
+            file=sys.stderr,
+        )
         sys.exit(2)

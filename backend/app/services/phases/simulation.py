@@ -10,6 +10,8 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
+
 logger = logging.getLogger(__name__)
 
 
@@ -103,7 +105,7 @@ def run_phase_0_simulation(ctx: Any, orchestrator: Any) -> None:
     # судьба каждого интента borko на входе движка — где молчит потеря
     for _di in life_intents:
         if getattr(_di, "actor_id", "") == "guard_borko":  # noqa: ENIGMA002
-            print(
+            debug_print(
                 f"[DIAG_D3] tick={ctx.tick_number} INTENT reason={getattr(_di, 'reason', '?')} "
                 f"target={getattr(_di, 'target_node_id', '?')} domain={getattr(_di, 'domain', '?')}",
                 flush=True,

@@ -95,21 +95,19 @@ def _guard_lines(indent: str) -> list:
         f'{indent}_ue_l1_params = getattr(getattr(_ue_l1_ir, "original_intent", None), "parameters", None)  # noqa: ENIGMA002',
         f'{indent}{GUARD} = getattr(_ue_l1_params, "intent_readiness", "RESOLVED")  # noqa: ENIGMA002',
         f'{indent}if _l1_events and {GUARD} != "RESOLVED":',
-        f'{indent}    logger.warning(',
+        f"{indent}    logger.warning(",
         f'{indent}        "[UE-GATE-L1] L1-фиксация директивы подавлена "',
         f'{indent}        "(intent_readiness=%s): sem=%s target=%s tick=%s — попытка ≠ событие",',
-        f'{indent}        {GUARD},',
-        f'{indent}        _sem_action,',
-        f'{indent}        _target_id,',
-        f'{indent}        _tick,',
-        f'{indent}    )',
+        f"{indent}        {GUARD},",
+        f"{indent}        _sem_action,",
+        f"{indent}        _target_id,",
+        f"{indent}        _tick,",
+        f"{indent}    )",
     ]
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(
-        description="UX-UE-01 L1-sibling v3: readiness-гейт на commit L1-фиксации"
-    )
+    ap = argparse.ArgumentParser(description="UX-UE-01 L1-sibling v3: readiness-гейт на commit L1-фиксации")
     ap.add_argument("--write", action="store_true", help="применить (по умолчанию dry-run)")
     ap.add_argument("--line", type=int, default=None, help="номер commit-строки (1-based), если якорей несколько")
     ap.add_argument("--path", default=None, help="явный путь к npc_orchestration.py")

@@ -175,13 +175,18 @@ def test_9_control_report_matches_actual_seed_not_fixture():
         is_valid = bt in valid_types
 
         if not is_valid:
-            assert be.seed_result == "SKIPPED", f"{be.entry_id}: expected SKIPPED for invalid/missing belief_type '{bt}'"
+            assert be.seed_result == "SKIPPED", (
+                f"{be.entry_id}: expected SKIPPED for invalid/missing belief_type '{bt}'"
+            )
             assert be.skip_reason is not None, f"{be.entry_id}: SKIPPED без причины"
-            assert "outside registry" in be.skip_reason or "belief_type" in be.skip_reason, \
+            assert "outside registry" in be.skip_reason or "belief_type" in be.skip_reason, (
                 f"{be.entry_id}: неверная причина пропуска: {be.skip_reason}"
+            )
         else:
             assert be.seed_result == "SEEDED", f"{be.entry_id}: expected SEEDED for valid belief_type '{bt}'"
-            assert be.skip_reason is None, f"{be.entry_id}: SEEDED не должен иметь skip_reason, получено: {be.skip_reason}"
+            assert be.skip_reason is None, (
+                f"{be.entry_id}: SEEDED не должен иметь skip_reason, получено: {be.skip_reason}"
+            )
     # Контр-проверка: EVENT entries должны быть SEEDED
     event_entries = [e for e in r.entries if e.source_kind == "EVENT"]
     assert len(event_entries) > 0

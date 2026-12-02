@@ -63,8 +63,8 @@ def main() -> int:
     LOCATION = "tavern"
 
     N_TICKS = 200
-    timings_json_us = []   # (а): 2x json.dumps 6 полей, мкс
-    timings_sha_us = []    # (б): то же + sha256, мкс
+    timings_json_us = []  # (а): 2x json.dumps 6 полей, мкс
+    timings_sha_us = []  # (б): то же + sha256, мкс
     tick_durations_ms = []  # средняя длительность тика без хеша
 
     # Прогрев (импорт-кэши, first-tick патчи) не в замер
@@ -113,7 +113,8 @@ def main() -> int:
         "share_sha_1of1_pct": round(share_sha_pct, 3),
         "claim_2325": "~2.4% тика (комментарий; не измерение)",
         "claim_check": (
-            "CONFIRMED" if abs(share_json_pct - 2.4) <= 0.5
+            "CONFIRMED"
+            if abs(share_json_pct - 2.4) <= 0.5
             else ("OVERSTATED" if share_json_pct < 2.4 - 0.5 else "UNDERSTATED")
         ),
         "note_contract": (

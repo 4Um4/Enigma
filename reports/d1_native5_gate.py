@@ -13,6 +13,7 @@
 Semantic A/A 90/90 позиционно — ОТДЕЛЬНЫЙ обязательный шаг (не заменяется
 det-GREEN; процедура — вторым шагом по формату сводки корпуса).
 """
+
 from __future__ import annotations
 
 import re
@@ -79,10 +80,7 @@ def main() -> int:
 
     # Канон S* из frozen-пары + валидация методики
     s_star = CA.keys() & CB.keys()
-    cc1_diff = sum(
-        1 for p in s_star
-        if sorted(CA[p]["resp"].items()) != sorted(CB[p]["resp"].items())
-    )
+    cc1_diff = sum(1 for p in s_star if sorted(CA[p]["resp"].items()) != sorted(CB[p]["resp"].items()))
     print(f"[methodology] S*={len(s_star)} | RESP_DIFF_PROMPT(cc1)={cc1_diff} (ожидание 0)")
     if cc1_diff != 0 or len(s_star) != 90:
         print("D1-VERDICT: METHOD-FAIL (cc1 не воспроизводит det-GREEN) — стоп, разбор")
@@ -98,10 +96,7 @@ def main() -> int:
         print(f"  EXTRA: {p}")
 
     # RESP_DIFF_PROMPT: мультимножества resp_md5, гейт = 0
-    diff = sorted(
-        p for p in shared
-        if sorted(A[p]["resp"].items()) != sorted(B[p]["resp"].items())
-    )
+    diff = sorted(p for p in shared if sorted(A[p]["resp"].items()) != sorted(B[p]["resp"].items()))
     print(f"RESP_DIFF_PROMPT: {len(diff)}")
     for p in diff[:10]:
         print(f"  DIFF {p}: A={dict(A[p]['resp'])} B={dict(B[p]['resp'])}")

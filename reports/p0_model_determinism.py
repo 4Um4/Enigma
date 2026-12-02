@@ -42,15 +42,15 @@ _MODELS = {
         False,
     ),
 }
-_THINKING_OFF = ["--chat-template-kwargs", "{\"enable_thinking\": false}"]
+_THINKING_OFF = ["--chat-template-kwargs", '{"enable_thinking": false}']
 _PORT = 8181
 _BASE = f"http://localhost:{_PORT}"
 
 _PHRASES = (
     "Кто тебе сказал, что я Мю?",  # PROV+
-    "Кто ты?",                      # ID+
-    "Что у вас можно купить?",      # question
-    "Пнуть под зад",                # action
+    "Кто ты?",  # ID+
+    "Что у вас можно купить?",  # question
+    "Пнуть под зад",  # action
 )
 _WARM_N = 10
 _INTERLEAVE = (0, 1, 0, 2, 0, 3, 0, 1, 0)  # P1 пять раз среди чужих
@@ -63,9 +63,7 @@ def _http_get(path: str, timeout: float) -> str:
 
 
 def _call(user_prompt: str, system: str) -> str:
-    seed = KernelRNG(tick=0, npc_id="intent_compressor", salt=user_prompt).randint(
-        0, 2**31 - 1
-    )
+    seed = KernelRNG(tick=0, npc_id="intent_compressor", salt=user_prompt).randint(0, 2**31 - 1)
     payload = {
         "messages": [
             {"role": "system", "content": system},
@@ -88,7 +86,7 @@ def _call(user_prompt: str, system: str) -> str:
 
 
 def _user_prompt(phrase: str) -> str:
-    return f"Ввод: \"{phrase}\"\nДоступные персонажи (id — имя):\nнет"
+    return f'Ввод: "{phrase}"\nДоступные персонажи (id — имя):\nнет'
 
 
 def _parse(content: str) -> Optional[dict]:
@@ -105,19 +103,14 @@ def _fingerprint(parsed: Optional[dict]) -> str:
     if parsed is None:
         return "<parse-fail>"
     acts = parsed.get("semantic_acts") or []
-    types = ";".join(
-        str(a.get("type", "")) for a in acts if isinstance(a, dict)
-    )
+    types = ";".join(str(a.get("type", "")) for a in acts if isinstance(a, dict))
     return f"{parsed.get('action')}|{parsed.get('speech_act')}|{types}"
 
 
 def _uniq(samples: List[str]):
     byte_uniq = len(set(samples))
     parseds = [_parse(s) for s in samples]
-    json_uniq = len(
-        {json.dumps(d, sort_keys=True, ensure_ascii=False) if d is not None else None
-         for d in parseds}
-    )
+    json_uniq = len({json.dumps(d, sort_keys=True, ensure_ascii=False) if d is not None else None for d in parseds})
     fp_uniq = len({_fingerprint(d) for d in parseds})
     return byte_uniq, json_uniq, fp_uniq
 
@@ -132,12 +125,23 @@ class _Server:
 
     def __enter__(self):
         self._handle = self._log_path.open("w", encoding="utf-8", errors="replace")
-        args = ["-m", str(self._model), "--port", str(_PORT), "--host", "localhost",
-                "-ngl", "99", "-c", "8192", "-t", "8"]
+        args = [
+            "-m",
+            str(self._model),
+            "--port",
+            str(_PORT),
+            "--host",
+            "localhost",
+            "-ngl",
+            "99",
+            "-c",
+            "8192",
+            "-t",
+            "8",
+        ]
         if self._thinking_off:
             args += _THINKING_OFF
-        self._proc = subprocess.Popen([str(_EXE)] + args, stdout=self._handle,
-                                      stderr=subprocess.STDOUT)
+        self._proc = subprocess.Popen([str(_EXE)] + args, stdout=self._handle, stderr=subprocess.STDOUT)
         t0 = time.perf_counter()
         for _ in range(30):
             time.sleep(4.0)
@@ -196,8 +200,9 @@ def main() -> None:
         for idx in _INTERLEAVE:
             p = _PHRASES[idx]
             inter[p].append(_call(_user_prompt(p), system_prompt))
-        print(f"  W+I: {(_WARM_N + 1) * len(_PHRASES) + len(_INTERLEAVE) - 4} вызовов "
-              f"за {time.perf_counter() - t0:.0f}s")
+        print(
+            f"  W+I: {(_WARM_N + 1) * len(_PHRASES) + len(_INTERLEAVE) - 4} вызовов за {time.perf_counter() - t0:.0f}s"
+        )
 
     with _Server(model_path, thinking_off, log_path):
         _call(_user_prompt("привет"), system_prompt)

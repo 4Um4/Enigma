@@ -1,4 +1,4 @@
-﻿# backend/tests/sandbox/r2_tavern_archaeology_probe.py
+# backend/tests/sandbox/r2_tavern_archaeology_probe.py
 """
 R2-TAVERN-ARCHAEOLOGY probe.
 

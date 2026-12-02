@@ -1,4 +1,4 @@
-﻿# -*- coding: utf-8 -*-
+# -*- coding: utf-8 -*-
 """S367 smoke: guard_borko — gate core (детерминированно) + LLM-часть (если доступен).
 
 Gate (per вердикт): >=2 валидных вопроса для Гильдия + старый пьянчужка.
@@ -8,6 +8,7 @@ Gate (per вердикт): >=2 валидных вопроса для Гильд
 Детерминированная часть (normalizer + canned items + real roster) — всегда.
 LLM-часть (полный decompose на фрагменте guard_borko) — если llama-server доступен.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -27,24 +28,43 @@ def deterministic_part() -> bool:
     """Canned items с 3 сущностями -> normalizer + real roster -> backstop check."""
     roster = get_display_names()
     print("roster: %d NPCs (%s)" % (len(roster), ", ".join(sorted(roster.values()))))
-    raw = json.dumps({"items": [
-        {"kind": "RELATIONSHIP",
-         "draft_payload": {"summary": "служил Гильдии", "target_hint": "Гильдия",
-                           "nature": "dependence", "valence": "negative"},
-         "confidence": 0.8},
-        {"kind": "RELATIONSHIP",
-         "draft_payload": {"summary": "не любит трактирщика",
-                           "target_hint": "старый пьянчужка",
-                           "nature": "aversion", "valence": "negative"},
-         "confidence": 0.8},
-        {"kind": "RELATIONSHIP",
-         "draft_payload": {"summary": "не знаком с Тень",
-                           "target_hint": "Тень",
-                           "nature": "unknown", "valence": "neutral"},
-         "confidence": 0.8},
-    ]})
-    items = ChronicleDecompositionNormalizer.normalize(
-        raw, chronicle_id="guard_borko", fragment_ord=0, roster=roster)
+    raw = json.dumps(
+        {
+            "items": [
+                {
+                    "kind": "RELATIONSHIP",
+                    "draft_payload": {
+                        "summary": "служил Гильдии",
+                        "target_hint": "Гильдия",
+                        "nature": "dependence",
+                        "valence": "negative",
+                    },
+                    "confidence": 0.8,
+                },
+                {
+                    "kind": "RELATIONSHIP",
+                    "draft_payload": {
+                        "summary": "не любит трактирщика",
+                        "target_hint": "старый пьянчужка",
+                        "nature": "aversion",
+                        "valence": "negative",
+                    },
+                    "confidence": 0.8,
+                },
+                {
+                    "kind": "RELATIONSHIP",
+                    "draft_payload": {
+                        "summary": "не знаком с Тень",
+                        "target_hint": "Тень",
+                        "nature": "unknown",
+                        "valence": "neutral",
+                    },
+                    "confidence": 0.8,
+                },
+            ]
+        }
+    )
+    items = ChronicleDecompositionNormalizer.normalize(raw, chronicle_id="guard_borko", fragment_ord=0, roster=roster)
     guildia = []
     pjan = []
     ten = []
@@ -60,10 +80,8 @@ def deterministic_part() -> bool:
         if span.startswith("тен"):
             ten.append(q)
     print("  детерминированная часть:")
-    print("    Гильдия: %d valid вопроса (qid=%s)" % (
-        len(guildia), guildia[0].question_id if guildia else "none"))
-    print("    старый пьянчужка: %d valid вопроса (qid=%s)" % (
-        len(pjan), pjan[0].question_id if pjan else "none"))
+    print("    Гильдия: %d valid вопроса (qid=%s)" % (len(guildia), guildia[0].question_id if guildia else "none"))
+    print("    старый пьянчужка: %d valid вопроса (qid=%s)" % (len(pjan), pjan[0].question_id if pjan else "none"))
     print("    Тень (any form): %d — noise/not-counted" % len(ten))
     ok = len(guildia) >= 1 and len(pjan) >= 1
     print("    -> %s" % ("PASS (>=2 valid)" if ok else "FAIL"))
@@ -110,8 +128,7 @@ async def llm_part():
             print("    VALID: qid=%s span=%r" % (q.question_id, q.target_span))
         else:
             print("    other: qid=%s span=%r" % (q.question_id, q.target_span))
-    print("  LLM-часть: %d valid, %d noise (Тень-form), %d total questions" % (
-        valid, noise, len(qs)))
+    print("  LLM-часть: %d valid, %d noise (Тень-form), %d total questions" % (valid, noise, len(qs)))
     return valid >= 2
 
 

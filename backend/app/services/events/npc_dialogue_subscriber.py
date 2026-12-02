@@ -13,6 +13,7 @@ import hashlib
 import logging
 from typing import Any, Dict, Optional, Tuple
 
+from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
 from app.domain.communication import SELF_TALK_SENTINEL
 from app.domain.player_epistemics import SurfaceEvent, SurfaceKind
 from app.services.memory.intelligence_queue import (
@@ -134,11 +135,14 @@ class NpcDialogueSubscriber:
         _gate = scene_state.setdefault("name_gate", {})
         for _nid, _rent in _recog.items():
             _pdata = _positions.get(_nid)
-            _tname = ((_pdata.get("name") if isinstance(_pdata, dict) else getattr(_pdata, "name", None)) or self._avatar_service.get_known_name(_campaign_id, _nid) or _nid)
+            _tname = (
+                (_pdata.get("name") if isinstance(_pdata, dict) else getattr(_pdata, "name", None))
+                or self._avatar_service.get_known_name(_campaign_id, _nid)
+                or _nid
+            )
             _gate[_nid] = self._avatar_service.get_name_display(
                 _campaign_id, _nid, _tname, _rent.get("status") == "confirmed"
             )
-
 
     def drain_pending_recognition(self, scene_state: dict) -> None:
         """M17 этап 2: применение pending tentative-записей в drain-границе
@@ -241,7 +245,9 @@ class NpcDialogueSubscriber:
                             _player_pos.get("x", 0.0) - _speaker_pos.get("x", 0.0),
                             _player_pos.get("y", 0.0) - _speaker_pos.get("y", 0.0),
                         )
-                print(f"[DIAG_SUB_READ] speaker={speaker!r} listener={listener!r} event_tick={_event_tick} sq_tick={getattr(_spatial_query, 'tick_id', None)} dist={_dist_to_player} radius={getattr(event, 'radius', None)} vis={getattr(event, 'visibility', None)} has_player={'player' in (getattr(_spatial_query, '_npc_positions', {}) or {})} keys={list((getattr(_spatial_query, '_npc_positions', {}) or {}).keys())[:12]}")
+                debug_print(
+                    f"[DIAG_SUB_READ] speaker={speaker!r} listener={listener!r} event_tick={_event_tick} sq_tick={getattr(_spatial_query, 'tick_id', None)} dist={_dist_to_player} radius={getattr(event, 'radius', None)} vis={getattr(event, 'visibility', None)} has_player={'player' in (getattr(_spatial_query, '_npc_positions', {}) or {})} keys={list((getattr(_spatial_query, '_npc_positions', {}) or {}).keys())[:12]}"
+                )
                 # Р-Г (GC-DIALOGUE-01): порог журнала игрока — из event.radius
                 # (SpeechExposure SSOT, Р-В): whisper 3 / normal 6 / loud 10 /
                 # shout 15 / private 0 — вместо хардкода 8.0 (S128). Фоллбек 8.0

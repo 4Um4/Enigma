@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
+from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
 from app.models.cfrm import ClusterOccupancy
 from app.services.spatial.spatial_runtime import (
     euclidean_distance,
@@ -40,8 +41,12 @@ class SpatialQueryService:
         self._scene_state = scene_state or {}
         # SPATIAL-UNIFICATION (B2): происхождение снимка (тик рождения); проверяется провайдером (B4).
         self.tick_id = tick_id
-        print(f"[DIAG_SQ_CREATE] tick_id={tick_id} scene_tick={self._scene_state.get('tick')} n={len(self._npc_positions)} keys={list(self._npc_positions.keys())[:12]} has_player={'player' in self._npc_positions} player={self._npc_positions.get('player')}")
-        print(f"[DIAG_SQ_CTX] scene_keys={list(self._scene_state.keys())[:25]} loc={self._scene_state.get('location_id')} active={self._scene_state.get('active_location_id')} tick={tick_id}")
+        debug_print(
+            f"[DIAG_SQ_CREATE] tick_id={tick_id} scene_tick={self._scene_state.get('tick')} n={len(self._npc_positions)} keys={list(self._npc_positions.keys())[:12]} has_player={'player' in self._npc_positions} player={self._npc_positions.get('player')}"
+        )
+        debug_print(
+            f"[DIAG_SQ_CTX] scene_keys={list(self._scene_state.keys())[:25]} loc={self._scene_state.get('location_id')} active={self._scene_state.get('active_location_id')} tick={tick_id}"
+        )
 
     def get_entity_position(self, entity_id: str) -> Optional[Dict[str, Any]]:
         """Возвращает словарь с 'local_position', 'position', 'node_id' или None."""
@@ -53,7 +58,9 @@ class SpatialQueryService:
         pos_b = self._npc_positions.get(entity_b, {})
         _d = euclidean_distance(pos_a, pos_b)
         if _d >= 999.0:
-            print(f"[DIAG_SQ_999] a={entity_a} b={entity_b} tick={self.tick_id} a_keys={list(pos_a.keys())[:8]} b_keys={list(pos_b.keys())[:8]} a_local={pos_a.get('local_position')} b_local={pos_b.get('local_position')}")
+            debug_print(
+                f"[DIAG_SQ_999] a={entity_a} b={entity_b} tick={self.tick_id} a_keys={list(pos_a.keys())[:8]} b_keys={list(pos_b.keys())[:8]} a_local={pos_a.get('local_position')} b_local={pos_b.get('local_position')}"
+            )
         return _d
 
     def distance_player(self, npc_id: str) -> float:
