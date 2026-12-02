@@ -2460,8 +2460,8 @@ class GameScreen:
                 _target = str(_trav.get("target_node", "") or "")
                 _where = self._obs_node_label(scene_state, _target) if _target else ""
                 _phrase = f"{self._obs_movement_phrase(_trav)} {_where}".rstrip() if _where else t(
-                    "act:heading_to", "направляется"
-                )
+                    "act:heading", "направляется"
+                )  # [NODE-LABEL-FIX] безымянный узел: честное «направляется»
                 _obs_lines.append(f"{_nname}: {_phrase}{_manif_text}")
                 continue
             # 2. Симптомы — наблюдаемая моторика (без изменений).

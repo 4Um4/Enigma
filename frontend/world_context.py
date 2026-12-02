@@ -155,19 +155,24 @@ class SpatialDataLoader:
         if editor_data:
             nodes = editor_data.get("nodes", {})
             if isinstance(nodes, dict):
+                # [NODE-LABEL-FIX] дефолтная метка редактора «Узел» — не имя:
+                # такой узел остаётся безымянным и идёт по fallback-пути.
                 for _nid, _ndata in nodes.items():
                     if isinstance(_ndata, dict) and _ndata.get("label"):
-                        labels[str(_nid)] = str(_ndata["label"])
+                        _label = str(_ndata["label"]).strip()
+                        if _label and _label != "Узел":
+                            labels[str(_nid)] = _label
         self._node_label_cache[_key] = labels
         return labels
 
     def node_label(self, campaign_id: str, location_id: str, node_id: str) -> str:
-        """Человекочитаемое имя узла; fallback — prettified id ('kitchen_bed_2' → 'kitchen bed 2')."""
+        """Человекочитаемое имя узла; без имени в JSON — пустая строка
+        (UI покажет честное «направляется», а не мусор «node 16»)."""
         _bare = str(node_id or "").split(":")[-1]
         _lbl = self.node_labels(campaign_id, location_id).get(_bare, "")
         if _lbl:
             return _lbl
-        return _bare.replace("_", " ") if _bare else ""
+        return ""
 
     # === Внутренние методы ===
 
