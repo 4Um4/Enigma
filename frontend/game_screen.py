@@ -2383,6 +2383,12 @@ class GameScreen:
         (scene_renderer: TraversalState) — окно и картинка физически
         не могут разойтись."""
         _loco = str(trav.get("locomotion", "WALK") or "WALK").upper()
+        # [TRAV-PHRASE-FIX] PENDING — решение принято, тело ещё не стартовало
+        # (контракт traversal_schema: PENDING -> MOVING -> COMPLETED/CANCELLED):
+        # честное «направляется к». MOVING — тело реально движется: глагол по locomotion.
+        _status = str(trav.get("status", "") or "").upper()
+        if _status == "PENDING":
+            return t("act:heading_to", "направляется к")
         _verb_key = {
             "RUN": "act:running_to",
             "JUMP": "act:jumping_to",
