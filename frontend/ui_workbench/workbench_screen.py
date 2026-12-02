@@ -3132,23 +3132,24 @@ class WorkbenchScreen:
         hidden_bottom = max(0, min(hidden_bottom, _k_max))
         if wid:
             self._journal_scroll[wid] = hidden_bottom
-        # ВНИМАНИЕ: blocks идут НОВЫЕ→СТАРЫЕ (reversed на входе + insert(0)
-        # в бюджет-цикле дают итоговый M18-порядок на рендере). Новейшие k
-        # блоков = blocks[:k], поэтому hidden_bottom отрезает НАЧАЛО списка
-        # (скрытые новые снизу ленты), а не конец (не старые!).
-        pool = blocks[hidden_bottom:] if hidden_bottom else blocks
+        # [J-ORDER FIX-FE2] blocks идут СТАРЫЕ→НОВЫЕ (SSOT append-порядок:
+        # реверс на входе убран). hidden_bottom = сколько НОВЫХ (последних)
+        # блоков скрыто снизу (M19: читающий историю скроллит вверх) —
+        # отрезаем ХВОСТ списка, а не начало.
+        pool = blocks[: len(blocks) - hidden_bottom] if hidden_bottom else blocks
         visible = []
         used = 0
-        # M18 (вердикт Мастера): чат-порядок — старые сверху, новые снизу
-        # (entries уже хронологические, второй reverse давал обратный порядок).
-        for blk in pool:
+        # M18 (вердикт Мастера): чат-порядок — старые сверху, новые снизу.
+        # Копим с нового (нижнего) конца, пока влезает, затем разворачиваем.
+        for blk in reversed(pool):
             # +6: межблоковый зазор учитывается в бюджете (рендер даёт
             # y += h + 6 на каждый блок) — иначе накопленные зазоры
             # выталкивают последний пузырь за нижнюю рамку окна.
             if used + blk[3] + 6 > budget and visible:
                 break
-            visible.insert(0, blk)
+            visible.append(blk)
             used += blk[3] + 6
+        visible.reverse()
 
         # Рендер
         self._journal_entry_rects[wid or "__all__"] = []  # A1: пересборка на кадр
