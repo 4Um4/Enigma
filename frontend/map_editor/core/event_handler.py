@@ -388,8 +388,10 @@ class EventHandler:
                         core.dm.locations,
                         exclude=fname,
                     )
-                    data["origin"]["x"] = wx
-                    data["origin"]["y"] = wy
+                    dx = wx - data["origin"]["x"]
+                    dy = wy - data["origin"]["y"]
+                    if dx or dy:
+                        core.dm.shift_all(fname, dx, dy)
 
     def _handle_local_event(self, core, event: pygame.event.Event):
         """Обрабатывает события в режиме редактирования локации"""

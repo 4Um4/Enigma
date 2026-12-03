@@ -1107,55 +1107,55 @@ class DataManager:
 
         try:
             # Глобальная позиция локации
-            loc["origin"]["x"] = round(loc["origin"]["x"] + dx, 2)
-            loc["origin"]["y"] = round(loc["origin"]["y"] + dy, 2)
+            loc["origin"]["x"] = (loc["origin"]["x"] + dx)
+            loc["origin"]["y"] = (loc["origin"]["y"] + dy)
 
             # Комнаты
             for room in loc.get("rooms", []):
-                room["x"] = round(room["x"] + dx, 2)
-                room["y"] = round(room["y"] + dy, 2)
+                room["x"] = (room["x"] + dx)
+                room["y"] = (room["y"] + dy)
                 # P3-04: обработка полигональных комнат
                 for point in room.get("polygon", []):
-                    point[0] = round(point[0] + dx, 2)
-                    point[1] = round(point[1] + dy, 2)
+                    point[0] = (point[0] + dx)
+                    point[1] = (point[1] + dy)
 
             # Стены
             for wall in loc.get("walls", []):
-                wall["x1"] = round(wall["x1"] + dx, 2)
-                wall["y1"] = round(wall["y1"] + dy, 2)
-                wall["x2"] = round(wall["x2"] + dx, 2)
-                wall["y2"] = round(wall["y2"] + dy, 2)
+                wall["x1"] = (wall["x1"] + dx)
+                wall["y1"] = (wall["y1"] + dy)
+                wall["x2"] = (wall["x2"] + dx)
+                wall["y2"] = (wall["y2"] + dy)
 
             # Навигационные узлы
             for node in loc.get("nodes", {}).values():
-                node["x"] = round(node["x"] + dx, 2)
-                node["y"] = round(node["y"] + dy, 2)
+                node["x"] = (node["x"] + dx)
+                node["y"] = (node["y"] + dy)
 
             # Объекты
             for obj in loc.get("objects", []):
-                obj["position"]["x"] = round(obj["position"]["x"] + dx, 2)
-                obj["position"]["y"] = round(obj["position"]["y"] + dy, 2)
+                obj["position"]["x"] = (obj["position"]["x"] + dx)
+                obj["position"]["y"] = (obj["position"]["y"] + dy)
 
             # Проходы (внутренние)
             for passage in loc.get("passages", []):
-                passage["position"]["x"] = round(passage["position"]["x"] + dx, 2)
-                passage["position"]["y"] = round(passage["position"]["y"] + dy, 2)
+                passage["position"]["x"] = (passage["position"]["x"] + dx)
+                passage["position"]["y"] = (passage["position"]["y"] + dy)
 
             # NPC
             for npc in loc.get("npcs", []):
-                npc["position"]["x"] = round(npc["position"]["x"] + dx, 2)
-                npc["position"]["y"] = round(npc["position"]["y"] + dy, 2)
+                npc["position"]["x"] = (npc["position"]["x"] + dx)
+                npc["position"]["y"] = (npc["position"]["y"] + dy)
 
             # Точка спавна игрока
             spawn = loc.get("player_spawn")
             if spawn:
-                spawn["x"] = round(spawn["x"] + dx, 2)
-                spawn["y"] = round(spawn["y"] + dy, 2)
+                spawn["x"] = (spawn["x"] + dx)
+                spawn["y"] = (spawn["y"] + dy)
 
             # Надписи
             for label in loc.get("labels", []):
-                label["x"] = round(label["x"] + dx, 2)
-                label["y"] = round(label["y"] + dy, 2)
+                label["x"] = (label["x"] + dx)
+                label["y"] = (label["y"] + dy)
 
             return {"success": True, "error": None}
 
