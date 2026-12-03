@@ -32,6 +32,11 @@ import os as _os
 
 _NAME_GATE_ENABLED = _os.environ.get("NAME_GATE_ENABLED", "1") == "1"
 
+# [JOURNAL-B4-FIX] допустимое отставание SQ-снимка от канонического тика.
+# 1 тик — артефакт порядка сборки SQ в turn-пайплайне (снимок собирается
+# до инкремента тика); больше — снимок из чужого/умершего контекста реестра.
+_JOURNAL_SQ_STALE_TICKS = 1
+
 
 class NpcDialogueSubscriber:
     """Слушает NPC_SPOKE события и замыкает цикл восприятия для NPC-NPC диалогов.
@@ -264,10 +269,19 @@ class NpcDialogueSubscriber:
                 # SPATIAL-UNIFICATION (B4): тик-гейт прованса. Отказ — диагностируемый
                 # WARN (détectируемая запись-отказ), синтетики нет; событие без event_tick
                 # (легаси dict-события тестов) не гейтится — паритет fail-open Р-Б2.
+                # [JOURNAL-B4-FIX] гейт свежести SQ-снимка. Прежнее сравнение
+                # event_tick != SQ.tick_id было невыполнимым контрактом:
+                # event_tick — submit-время задачи (task_scheduler:306,
+                # ADR-O-399), а реплика дренится позже на LLM-латенси
+                # (прогон 2026-12-03: 6 потерянных реплик, лаги 5/-1/-1/+2/+2/5).
+                # Свежесть снимка меряем против канонического «сейчас»
+                # (tick_provider, H-01): снимок старше мира более чем на
+                # _JOURNAL_SQ_STALE_TICKS — чужой/умерший контекст реестра.
                 _sq_tick = getattr(_spatial_query, "tick_id", None)  # noqa: ENIGMA002
-                if _sq_tick is not None and _event_tick and _sq_tick != _event_tick:
+                _cur_tick = int(self._get_tick() or 0)
+                if _sq_tick is not None and _cur_tick and (_cur_tick - _sq_tick) > _JOURNAL_SQ_STALE_TICKS:
                     logger.warning(
-                        f"[NPC_DIALOGUE_SUB] journal SKIP (tick-gate, B4): event_tick={_event_tick} != SQ.tick_id={_sq_tick} speaker={speaker!r} dist={_dist_to_player}"
+                        f"[NPC_DIALOGUE_SUB] journal SKIP (stale SQ, B4): cur_tick={_cur_tick} SQ.tick_id={_sq_tick} event_tick={_event_tick} speaker={speaker!r} dist={_dist_to_player}"
                     )
                 elif _dist_to_player < _journal_threshold and is_canonical:
                     # INV-NPC-NAME: журнал игрока хранит наблюдаемое имя, не machine-id.
