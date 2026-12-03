@@ -1,42 +1,42 @@
 {
   "version": 1,
   "campaign_id": "Open_road",
-  "compiled_at": "2026-11-22T01:12:12.050987",
+  "compiled_at": "2026-12-03T22:03:13.949402",
   "chunks": [
     {
       "location_id": "city_gate",
       "filename": "city_gate.json",
-      "origin_x": 45.033333333333324,
-      "origin_y": 0.01800000000000708,
-      "width": 30.0,
+      "origin_x": 42.70769032916598,
+      "origin_y": -0.8699999999999999,
+      "width": 33.915155584,
       "height": 20.0,
       "is_outdoor": true,
       "label": "Городские ворота",
-      "content_hash": "b93a11e1dd0f31306e469309d2972e9c",
+      "content_hash": "ad61ba7ef9a293a3c8df9debf2f1aea1",
       "global_coords": true
     },
     {
       "location_id": "market_square",
       "filename": "market_square.json",
-      "origin_x": 25.033333333333328,
-      "origin_y": 20.018000000000008,
-      "width": 25.0,
-      "height": 25.0,
+      "origin_x": 13.633655101165978,
+      "origin_y": 14.197916666666666,
+      "width": 29.074035228,
+      "height": 30.849960905,
       "is_outdoor": true,
       "label": "Торговая площадь",
-      "content_hash": "23b90121e43df64050a25fc24ed32b70",
+      "content_hash": "52bc19b48d28cbc03ce0541fbcd6620a",
       "global_coords": true
     },
     {
       "location_id": "tavern",
       "filename": "tavern.json",
-      "origin_x": 25.03333333333332,
-      "origin_y": 5.018000000000007,
+      "origin_x": 22.707690329165978,
+      "origin_y": -0.8020833333333341,
       "width": 20.0,
       "height": 15.0,
       "is_outdoor": false,
       "label": "Таверна Серебряного Волка",
-      "content_hash": "a467ed6347c775835b8dc98e0cfe328b",
+      "content_hash": "c02bbcfa2e32f70e53dcef99bc028e61",
       "global_coords": true
     }
   ],
@@ -44,35 +44,35 @@
     {
       "location_a": "city_gate",
       "location_b": "market_square",
-      "contact_axis": "y",
-      "contact_coord": 20.02,
-      "overlap_start": 45.03,
-      "overlap_end": 50.03,
+      "contact_axis": "x",
+      "contact_coord": 42.71,
+      "overlap_start": 14.2,
+      "overlap_end": 19.13,
       "connection_type": "contiguous"
     },
     {
       "location_a": "city_gate",
       "location_b": "tavern",
       "contact_axis": "x",
-      "contact_coord": 45.03,
-      "overlap_start": 5.02,
-      "overlap_end": 20.02,
+      "contact_coord": 42.71,
+      "overlap_start": -0.8,
+      "overlap_end": 14.2,
       "connection_type": "contiguous"
     },
     {
       "location_a": "market_square",
       "location_b": "tavern",
       "contact_axis": "y",
-      "contact_coord": 20.02,
-      "overlap_start": 25.03,
-      "overlap_end": 45.03,
+      "contact_coord": 14.2,
+      "overlap_start": 22.71,
+      "overlap_end": 42.71,
       "connection_type": "contiguous"
     }
   ],
   "world_bounds": {
-    "min_x": 25.03,
-    "min_y": 0.02,
-    "max_x": 75.03,
-    "max_y": 45.02
+    "min_x": 13.63,
+    "min_y": -0.87,
+    "max_x": 76.62,
+    "max_y": 45.05
   }
 }
