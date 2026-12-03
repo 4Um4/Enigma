@@ -90,7 +90,7 @@ class Proposition:
     subject_id: str  # О ком утверждение
     predicate: Predicate  # Что произошло
     object_id: str
-    is_attributed: bool = False  # EPISTEMIC-005: True если это модель чужого убеждения  # С чем/кем взаимодействовали
+    is_attributed: bool = False  # EPISTEMIC-005: True если это модель чужого убеждения
     polarity: bool = True  # True: "B украл X". False: "B НЕ украл X".
 
     def to_dict(self) -> dict[str, Any]:

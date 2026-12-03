@@ -1,4 +1,4 @@
-# ENIGMA Session State — 2026-12-02 22:04
+# ENIGMA Session State — 2026-12-03 22:06
 
 Кампания: `?` | Игрок: `?`
 
@@ -16,25 +16,25 @@
 
 ## DNA — МЕТРИКИ ЗДОРОВЬЯ СИСТЕМЫ
 
-_Сессия: 2.3 мин | Тиков: 75 | LLM-вызовов: 11_
+_Сессия: 5.0 мин | Тиков: 74 | LLM-вызовов: 17_
 
 | Метрика | Значение | Δ от прошлой | Интерпретация для LLM |
 |---------|----------|--------------|----------------------|
 | **SHI** (Simulation Health) | 100% | → +0.0% | ✅ норма: NPC активно принимают решения |
-| **NPI** (NPC Pipeline) | 100% | ↑ +14.3% | ✅ 6/6 NPC с реальными координатами |
+| **NPI** (NPC Pipeline) | 86% | → +0.0% | ⚠️ 6/7 NPC с координатами: есть потери в traversal |
 | **OBI** (Obedience) | 0% | → +0.0% | нет директив в сессии — OBI не применим |
 | **SCF** (Spatial Coherence) | 1.0 | → +0.0 | ✅ пространство целостно: граф загружен корректно |
 | **ADR** (Debt Ratio) | 0.00 | → +0.0 | нет ADR-записей — невозможно оценить |
-| **CVS** (Causal Velocity) | 4.84/мин | ↓ -3.5 | ✅ 4.84/мин: активная сессия |
+| **CVS** (Causal Velocity) | 3.42/мин | ↓ -0.8 | ✅ 3.42/мин: активная сессия |
 | **PFI** (Pre-Bus Failure) | 0% | → +0.0% | ✅ норма: пред-шинных отказов нет — CDS видит всё |
 | **Tracebacks** | 0 (AttrErr=0, TypeErr=0) | → | ✅ норма |
-| **BCI** (Belief Crystallization) | 760 (idx=10.13) | → | ✅ Убеждения формируются |
-| **BPI** (Break Progress) | 524 (broken=0) | → | ✅ Давление доходит |
+| **BCI** (Belief Crystallization) | 703 (idx=9.50) | → | ✅ Убеждения формируются |
+| **BPI** (Break Progress) | 517 (broken=0) | → | ✅ Давление доходит |
 | **NEI** (Need Urgency) | 0 (critical=0) | → | ⚠️ NPC слишком комфортны (NEI=0) |
 | **DRI** (Response Integrity) | 100% | → +0.0% | ✅ LLM отвечает на все запросы |
 | **DPI** (Dialogue Pipeline) | 100% | → +0.0% | ✅ Конвейер диалогов стабилен |
 
-_История: `reports/dna_history.jsonl` — 1437 записей_
+_История: `reports/dna_history.jsonl` — 1441 записей_
 
 ## 🟢 КРАСНЫЕ ИНВАРИАНТЫ — ТИХИЕ ДЕГРАДАЦИИ
 
@@ -54,11 +54,11 @@ _Не обнаружено — игра жива._
 _(баги не обнаружены в этой сессии)_
 
 ### Последние изменения (git log -5):
-  - 36dac813 fix(obs): [NODE-LABEL-FIX] дефолтная метка редактора «Узел» больше не имя узла
-  - 08e549cc fix(journal): [J-ORDER FIX-FE2] бюджет-цикл M18/M19 переведён на SSOT-порядок (старые→новые)
-  - 42050046 chore: релиз V.0.5.4.7.3 Исправил-ё — дозагрузка новых изменений
-  - 618d16fa chore: релиз V.0.5.4.7.3 Исправил-ё — полное сохранение локального проекта
-  - 69188a15 chore: релиз V.0.5.4.7.2 Говорит!_Но_не_видит — полное сохранение локального проекта
+  - 631fc856 fix(map): [WORLDMAP-REARRANGE] раскладка плиток кампании зафиксирована после драга (вариант Б)
+  - 3d573e65 fix(editor): [WORLDMAP-DRAG-SHIFT] перенос плитки локации транслирует контент вместе с origin
+  - 8f0a3f9a fix(map): [CITYGATE-FRAME-RECALC] origin/size city_gate пересчитаны по фактическому bbox (метаданные)
+  - fa279c6e fix(map): [MARKET-FRAME-RECALC] origin/size market_square пересчитаны по фактическому bbox
+  - e4d056c9 fix(map): [TAVERN-ROOMS-ALIGN] комнаты таверны выровнены по стенам (frame contract P3-02)
 
 ### Последние записи MUTATIONS.md:
   - (MUTATIONS.md не найден)
@@ -84,14 +84,14 @@ _(баги не обнаружены в этой сессии)_
 
 ### Состояние рендеринга (из последней сессии игры):
 - NPC с известными координатами (6):
-  - `merchant_goran`: x=50.9 y=12.0
-  - `maid_lusya`: x=35.1 y=9.2
-  - `blacksmith_orm`: x=51.7 y=13.8
-  - `tavern_keeper_tornin`: x=41.3 y=6.9
-  - `guard_borko`: x=37.7 y=9.2
-  - `thief_shadow`: x=78.8 y=9.5
-- NPC без координат (lerp не работает, 0):
-  - _(нет)_
+  - `guard_borko`: x=57.6 y=8.6
+  - `merchant_goran`: x=56.2 y=8.6
+  - `maid_lusya`: x=37.4 y=5.0
+  - `blacksmith_orm`: x=56.2 y=8.6
+  - `thief_shadow`: x=60.5 y=8.7
+  - `tavern_keeper_tornin`: x=40.1 y=3.6
+- NPC без координат (lerp не работает, 1):
+  - `player` (intent=?)
 - Граф-fallback локаций: нет
 
 ### Визуальные аномалии:
@@ -111,7 +111,7 @@ _(см. секции #1 и #3 — файлы backend/app/services/)_
 ### Состояние симуляции (последняя сессия игры):
 
 **Tick Pipeline:**
-Тиков: 75 | Decisions > 0: 5/75 | LLM: 11 вызовов / 20 ответов | Симуляция: ✅ живёт
+Тиков: 74 | Decisions > 0: 6/74 | LLM: 17 вызовов / 34 ответов | Симуляция: ✅ живёт
 - LLM "Ничего не произошло": 0 раз
 - LLM CJK-галлюцинации: 0 строк
 - Стартап backend: ✅
@@ -123,12 +123,13 @@ _(см. секции #1 и #3 — файлы backend/app/services/)_
 **Movement Pipeline (по NPC):**
 | NPC | Intent | Score | Traversal | Координаты | Виден игроку |
 |-----|--------|-------|-----------|------------|--------------|
-| blacksmith_orm | change_role | 0.448 | ✅ | x=51.7 y=13.8 | ❌ |
-| guard_borko | flee | 0.705 | ✅ | x=37.7 y=9.2 | ❌ |
-| maid_lusya | flee | 0.769 | ✅ | x=35.1 y=9.2 | ❌ |
-| merchant_goran | help | 0.615 | ✅ | x=50.9 y=12.0 | ❌ |
-| tavern_keeper_tornin | help | 0.598 | ✅ | x=41.3 y=6.9 | ❌ |
-| thief_shadow | observe | 0.538 | ✅ | x=78.8 y=9.5 | ❌ |
+| blacksmith_orm | change_role | 0.724 | ✅ | x=56.2 y=8.6 | ❌ |
+| guard_borko | trade | 0.451 | ✅ | x=57.6 y=8.6 | ❌ |
+| maid_lusya | talk | 1.421 | ✅ | x=37.4 y=5.0 | ❌ |
+| merchant_goran | change_role | 0.545 | ✅ | x=56.2 y=8.6 | ❌ |
+| player | ? | 0.000 | ✅ | None | ❌ |
+| tavern_keeper_tornin | help | 0.612 | ✅ | x=40.1 y=3.6 | ❌ |
+| thief_shadow | observe | 0.422 | ✅ | x=60.5 y=8.7 | ❌ |
 
 **NPC с разрывом в pipeline (intent есть, traversal нет):**
   - _(нет разрывов в movement pipeline)_

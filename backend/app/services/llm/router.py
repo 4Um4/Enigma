@@ -618,7 +618,7 @@ class ModelRouter:
             except ValueError as e:
                 logger.debug(f"Invalid Capability, returning GENERAL: {e}")
                 return Capability.GENERAL
-        return capability  # type: ignore[unreachable]  # S313: runtime-гвард (cast лжёт на мусоре)
+        return capability  # S313: runtime-гвард (cast лжёт на мусоре)
 
     def _request_sync(
         self,
@@ -1052,7 +1052,7 @@ class ModelRouter:
 
         pool = self._get_model_pool()
         if pool is None:
-            return None  # type: ignore[unreachable]  # S313: runtime-гвард (cast лжёт на мусоре)
+            return None  # S313: runtime-гвард (cast лжёт на мусоре)
 
         for model_key in preferred_keys:
             if pool.is_model_available(model_key):

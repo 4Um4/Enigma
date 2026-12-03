@@ -537,11 +537,10 @@ class IntentCompressor:
         _llm_attempted = False  # S-UE Блок 4: факт для comprehension_facts (U-9: машинный, не самооценка)
         if fast_result is None:
             # SLOW-ONLY: fast не увидел ничего — LLM обязана разобрать
-            _field = await self._recover_acts(
-                await self._slow_path_parse(raw_text, scene_context, dialogue_session),
-                None,
-                scene_context,
-            )
+            # DC-FIX: slow-path already got the LLM answer; the single
+            # recovery boundary below receives it via _last_slow_response.
+            _field = await self._slow_path_parse(raw_text, scene_context, dialogue_session)
+            _llm = getattr(self, "_last_slow_response", None)
         elif self._fast_incomplete(fast_result, scene_context):
             # FAST-INCOMPLETE: fast нашёл якорь, но неполон — LLM дополняет
             try:
@@ -1006,6 +1005,7 @@ class IntentCompressor:
         self, raw_text: str, scene_context: Dict[str, Any], dialogue_session: Optional[DialogueSession] = None
     ) -> IntentSemanticField:
         llm_response = await self._llm_client.compress_intent(raw_text, scene_context, dialogue_session)
+        self._last_slow_response = llm_response  # DC-FIX
         # [DIAG-LLM] временный зонд G-исследования: жив ли slow-path и что вернул LLM.
         debug_print(
             f"[DIAG-LLM] slow-path: {'None (LLM мертва)' if llm_response is None else repr(str(llm_response)[:400])}"
@@ -1059,11 +1059,11 @@ class IntentCompressor:
                             "NOSE": "HEAD",
                         }
                         if val and str(val).upper() in _tz_syn:
-                            return TargetZone[_tz_syn[str(val).upper()]]  # type: ignore
-                        return TargetZone.UNDEFINED  # type: ignore
+                            return TargetZone[_tz_syn[str(val).upper()]]
+                        return TargetZone.UNDEFINED
                     if enum_cls is SocialIntent:
                         if val == "clarify":
-                            return SocialIntent.NEUTRAL  # type: ignore
+                            return SocialIntent.NEUTRAL
                     return default
 
             _prop_data = llm_response.get("proposition")

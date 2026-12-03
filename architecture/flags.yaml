@@ -534,3 +534,30 @@ flags:
     adr: "-"
     owner: master
     note: "headless pygame test infra; setdefault в backend/tests/sandbox/SUPERBOX/scenarios/d61_llm_outage_doctrine_test.py:42 (G7 без экрана). Не игровой флаг — video driver selection для headless test runs."
+
+  # ── COV-GC-04: погашение C1 NO-RECORD (цензус lint_flags 2026-12-03: debug_prints /
+  #    insult_direct_reply born 906eb629; llm_flash_attn — долг эпохи ТЗ-v5 P2) ──
+  debug_prints:
+    type: pydantic
+    read_mode: pydantic
+    default: "false"
+    verdict: KEEP-LOG
+    adr: "PERF-A"
+    owner: master
+    note: "Гейт print-зондов (DIAG_*/RECOVERY); SSOT-обёртка core/debug_gate.py debug_print(). Диагностический lab-флаг, default OFF; не прод-семантика. Born-False 906eb629."
+  insult_direct_reply:
+    type: pydantic
+    read_mode: pydantic
+    default: "true"
+    verdict: ROLLOUT-PENDING
+    adr: "BN-SILENCE"
+    owner: master
+    note: "Тик 25/26 «Торнин молчит»: insult/threaten дают direct-reply (AGGRESSIVE-классы player_insults/player_threatens/player_threats_indirect); OFF = пресет «NPC молчит на оскорбление» без правок кода. SSOT — constants.direct_reply_event_types() (tick_orchestrator response_targets + npc_tick_pipeline _ensure_direct_player_reply). Born-True 906eb629; приёмка full pytest + IPT на фикс-коммите, после — флип ROLLOUT-ON."
+  llm_flash_attn:
+    type: pydantic
+    read_mode: pydantic
+    default: "false"
+    verdict: ROLLOUT-PENDING
+    adr: "ТЗ-v5 P2"
+    owner: B
+    note: "PERF-B: --flash-attn для llama-server. Включение = вердикт Мастера + det-check (flash-кернелы меняют numerics — риск INV-REPLAY-DETERMINISM). Default OFF; сосед llm_cpu_fallback зарегистрирован, этот пропущен с эпохи ТЗ-v5 P2, всплыл цензусом COV-GC-04."

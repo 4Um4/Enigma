@@ -75,8 +75,8 @@ try:
 
     _SCENE_CHANGE_AVAILABLE = True
 except ImportError:
-    SceneChange = None  # type: ignore[assignment,misc]
-    ChangeType = None  # type: ignore[assignment,misc]
+    SceneChange = None
+    ChangeType = None
     _SCENE_CHANGE_AVAILABLE = False
 
 

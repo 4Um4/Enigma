@@ -2237,7 +2237,7 @@ class TickOrchestrator:
                     if isinstance(_projection, EffectiveDrives):
                         l3_raw = _projection
                     else:
-                        l3_raw = EffectiveDrives.from_dict(_projection)  # type: ignore[unreachable]
+                        l3_raw = EffectiveDrives.from_dict(_projection)
 
                     # ADR-O-208: L3-P1. CalibrationEngine — pass-through (ADR-O-211).
                     # L3 строго эфемерна. Чтение кэша drives_runtime запрещено.

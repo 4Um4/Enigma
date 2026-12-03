@@ -114,7 +114,7 @@ class Calendar:
         pt = Calendar.decompose(total_seconds)
         if pt.is_intercalary:
             return f"{INTERCALARY_NAME_RU} {pt.day_of_month}"
-        month_name = MONTH_NAMES_RU.get(pt.month, "???")  # type: ignore[arg-type]
+        month_name = MONTH_NAMES_RU.get(pt.month, "???")
         return f"{pt.day_of_month}\u00a0{month_name}"
 
     @staticmethod

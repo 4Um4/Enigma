@@ -238,7 +238,7 @@ class CombatSubscriber:
             events_processed=events_processed,
         )
         # Добавляем промахи как атрибут — tick_orchestrator прочитает для DM
-        result.missed_targets = missed_targets  # type: ignore[attr-defined]
+        result.missed_targets = missed_targets
         return result
 
     def _extract_impact_intent(self, event: Any, npc_by_id: dict[str, dict]) -> Optional[ImpactIntentDTO]:

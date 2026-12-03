@@ -101,7 +101,7 @@ class DialogueMaterializer:
                     "tone": _tone,
                     "intent_type": data.get("intent_type", "talk"),
                 },
-                visibility=visibility,  # type: ignore[arg-type]
+                visibility=visibility,
                 radius=_speech_radius,
                 persistence_level="session",
             )
@@ -126,7 +126,7 @@ class DialogueMaterializer:
                             "tick": 0,
                             "verified_by": "proposition_verifier",
                         },
-                        visibility=visibility,  # type: ignore[arg-type]
+                        visibility=visibility,
                         radius=_speech_radius,
                         persistence_level="session",
                     )

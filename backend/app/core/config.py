@@ -183,6 +183,7 @@ class Settings(BaseSettings):
     llm_cpu_fallback: bool = False  # ТЗ-v5 P2: True → ngl=0 (CPU изоляция GPU nondeterminism)
     debug_prints: bool = False  # PERF-A: гейт print-зондов (DIAG_*/RECOVERY)
     insult_direct_reply: bool = True  # BN-SILENCE: insult/threaten дают direct-reply; False = управляемое молчание
+    llm_flash_attn: bool = False  # PERF-B: --flash-attn для llama-server (включение = вердикт Мастера + det-check ТЗ-v5 P2)
 
     # ─────────────────────────────────────────────────────────────────
     # Генерация (из Before.md — оптимально для Dark Fantasy)

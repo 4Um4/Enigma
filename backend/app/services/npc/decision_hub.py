@@ -1296,7 +1296,7 @@ class DecisionHub:
                 return 1.0 + 0.3 * intensity  # 1.0..1.3
             return suppression
 
-        return 1.0  # type: ignore[unreachable]  # S313: runtime-гвард (cast лжёт на мусоре)
+        return 1.0  # S313: runtime-гвард (cast лжёт на мусоре)
 
     def _relationship_modifier(
         self,

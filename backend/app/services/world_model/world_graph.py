@@ -18,11 +18,12 @@ from __future__ import annotations
             Плоскость 2A: снапшот без таргет-размерности (WorldSnapshotData);
             target_ref/{placeholders} резолвит ProcessExecutor (Спринт 2B).
             Эпистемический фильтр NPCKnowledge из сигнатуры ТЗ (§3) — Спринт 3.
-Зависимости: stdlib (collections, typing); app.models.world.plan; app.models.world.process;
+Зависимости: stdlib (collections, logging, typing); app.models.world.plan; app.models.world.process;
             app.services.world_model.process_registry; app.services.world_model.source_registry.
 Основные сущности: WorldGraph
 """
 
+import logging
 from collections import deque
 from typing import Deque, Dict, Iterable, List, Mapping, Set, Tuple
 
@@ -31,6 +32,8 @@ from app.models.world.process import WorldStateDelta
 from app.models.world.world_predicate import WorldPredicate
 from app.services.world_model.process_registry import ProcessRegistry
 from app.services.world_model.source_registry import SourceRegistry
+
+logger = logging.getLogger(__name__)
 
 MAX_DEPTH = 5
 MAX_PLANS = 10
@@ -43,6 +46,9 @@ def _coerce_scalar(raw: str) -> object:
         try:
             return float(raw)
         except ValueError:
+            # L4 (ADR-O-308): fallthrough наблюдаем — имя состояния (ТЗ Отчёт №6 §3)
+            # остаётся строкой; это контракт коэрсии, а не проглоченный отказ.
+            logger.debug("world_graph: _coerce_scalar: значение осталось строкой: %r", raw)
             return raw
 
 

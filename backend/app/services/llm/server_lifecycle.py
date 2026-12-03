@@ -163,6 +163,10 @@ def _build_llama_cmd() -> list[str]:
         str(settings.threads),
         "--jinja",
     ]
+    # PERF-B: flash-attn меняет CUDA-кернелы KV/attention — включение флага
+    # только по вердикту Мастера + обязательный det-check (ТЗ-v5 P2, seed=42).
+    if settings.llm_flash_attn:
+        _cmd.extend(["--flash-attn", "on"])
     # GPU layers: CPU fallback (ТЗ-v5 P2) или динамический из gpu_profile.json
     _ngl = 0 if settings.llm_cpu_fallback else settings.effective_gpu_layers
     _cmd.extend(["-ngl", str(_ngl)])

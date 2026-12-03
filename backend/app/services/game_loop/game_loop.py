@@ -1643,7 +1643,7 @@ class GameLoop:
 
             if result is None:
                 # S313: cast — типизация, не рантайм; ядро легально возвращает None ("no_scene")
-                return {"status": "no_scene", "npc_positions": {}, "npc_addressing": []}  # type: ignore[unreachable]
+                return {"status": "no_scene", "npc_positions": {}, "npc_addressing": []}
 
             # BUG-PERC-001 / BUG-CORE-006 FIX: GameLoop больше не перезаписывает perception.
             # Фаза 9 (integration.py) уже собрала корректный API DTO с observed_facts

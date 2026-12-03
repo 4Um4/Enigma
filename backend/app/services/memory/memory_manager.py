@@ -868,7 +868,7 @@ class MemoryManager:
                 cache[trait] = round(max(0.0, min(1.0, current + delta)), 4)
 
             # V8-MEM-7 FIX: Персистируем обновлённый identity_cache
-            self._layered.store.save_state("identity_cache", self._identity_cache)  # type: ignore[attr-defined]  # S313: реализация store шире Protocol
+            self._layered.store.save_state("identity_cache", self._identity_cache)  # S313: реализация store шире Protocol
 
     def get_identity_traits(
         self,

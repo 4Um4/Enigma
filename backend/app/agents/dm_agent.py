@@ -1137,7 +1137,7 @@ class DmAgent:
 
         pool = get_model_pool()
         if pool is None:
-            return None  # type: ignore[unreachable]  # S313: runtime-гвард (cast лжёт на мусоре)
+            return None  # S313: runtime-гвард (cast лжёт на мусоре)
 
         for model_key in preferred_keys:
             if pool.is_model_available(model_key):

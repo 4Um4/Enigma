@@ -147,7 +147,7 @@ def post_hypotheses(campaign_id: str, payload: HypOpPayload) -> dict:
                 raise ValueError("[BOARD] CREATE без text запрещён")
             _hyp_id = player_board_service.mutate(
                 campaign_id,
-                lambda b: create_hypothesis(b, cast(str, payload.text)),
+                lambda b: create_hypothesis(b, payload.text),
             )
             return {"status": "ok", "hypothesis_id": _hyp_id}
         if payload.op == "edit":
@@ -157,7 +157,7 @@ def post_hypotheses(campaign_id: str, payload: HypOpPayload) -> dict:
                 campaign_id,
                 lambda b: edit_hypothesis(
                     b,
-                    cast(str, payload.hyp_id),
+                    payload.hyp_id,
                     text=payload.text,
                     status=payload.status,
                 ),
@@ -168,7 +168,7 @@ def post_hypotheses(campaign_id: str, payload: HypOpPayload) -> dict:
             raise ValueError("[BOARD] DELETE без hyp_id запрещён")
         player_board_service.mutate(
             campaign_id,
-            lambda b: delete_hypothesis(b, cast(str, payload.hyp_id)),
+            lambda b: delete_hypothesis(b, payload.hyp_id),
         )
         return {"status": "ok"}
     except ValueError as _e:

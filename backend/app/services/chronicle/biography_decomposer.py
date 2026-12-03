@@ -21,7 +21,7 @@ import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Final, List, Optional, cast
+from typing import Any, Dict, Final, List, Optional
 
 from app.domain.chronicle import (
     BiographyDecomposition,
@@ -323,7 +323,7 @@ class BiographyDecomposer:
             typed_anchors = [AgeAnchor(value=v, kind=AgeAnchorKind.AMBIGUOUS, source_span=str(v)) for v in age_anchors]
         else:
             # уже List[AgeAnchor] (или пусто) — narrowing через isinstance не срабатывает
-            typed_anchors = cast("List[AgeAnchor]", age_anchors)
+            typed_anchors = age_anchors
 
         hints = age_anchors_to_hint(typed_anchors) if typed_anchors else ""
         if roster:
