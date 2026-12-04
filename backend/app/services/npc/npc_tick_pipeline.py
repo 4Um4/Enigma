@@ -155,7 +155,16 @@ def _ensure_direct_player_reply(
 
     import dataclasses
 
-    topic = state.raw_input.strip()[:300]
+    # WORD-THEFT WT-D: raw_input (дословные слова игрока) протекал в topic →
+    # system_prompt («Тема разговора: <сырая фраза>») — модель передразнивала
+    # слова игрока (прецедент тик 20 «В смысле?»). Слова игрока уже доходят до
+    # LLM через STM с атрибуцией; topic — content-free указатель.
+    from app.core.config import settings as _wt_cfg
+
+    if _wt_cfg.dialogue_topic_raw_echo:
+        topic = state.raw_input.strip()[:300]
+    else:
+        topic = "ответить игроку на его последнюю реплику (её дословное содержание — в памяти диалога; слова игрока не повторять)"
     direct_indices = [
         index
         for index, intent in enumerate(communication_intents)
@@ -1591,6 +1600,17 @@ def create_memory_event(
     _intent_val = getattr(decision.intent, "value", "") if decision.intent else ""  # noqa: ENIGMA002
     _intent_upper = _intent_val.upper() if _intent_val else ""
     _has_target = bool(_evt_target)
+    # WORD-THEFT FIX A1: само-событие (actor == target — NPC «слышит» собственную
+    # реплику; след двойной публикации npc_spoke) в память не пишется: иначе
+    # recall под собственный target_id возвращает само-пару, и dialogue_executor
+    # подаёт её модели как «воспоминание» — источник эха собственных фраз.
+    if _has_target and _evt_actor == _evt_target:
+        # HOTFIX: контракт create_memory_event — EventDTO | None (см. :1672-1673
+        # и потребителя pipeline_runner.py:262 _mem_evt.payload). state_l2 здесь
+        # ломал Фазу 3: AttributeError 'NPCState' object has no attribute
+        # 'payload' на каждом тике. None = «событие не пишется», как в
+        # штатном None-пути при _importance is None.
+        return None
 
     _importance = None
     _summary = ""
@@ -1617,7 +1637,18 @@ def create_memory_event(
         "ASK",
         "THREATEN",
     ):
-        _summary = f"{_evt_actor} → {_evt_target}: {player_text[:60]}"
+        # WORD-THEFT FIX A2: хвост не из player_text, когда текста хода
+        # игрока нет (NPC-ход): AG1-D7 fallback мёртв — «actor → target: »
+        # всегда truthy, or не срабатывает. Берём цепочку из события.
+        _pl = getattr(hub_event, "payload", {}) or {}
+        _tail = player_text[:60].strip() or (
+            _pl.get("summary")
+            or _pl.get("raw_input")
+            or _pl.get("content")
+            or _pl.get("text")
+            or f"[{_evt_type}] {_intent_val or 'событие'}"
+        )
+        _summary = f"{_evt_actor} → {_evt_target}: {_tail}"
         _base = BASE_IMPORTANCE.get(_intent_upper, 0.0)
         _emotion_boost = min(abs(_legacy_d.emotion_delta) / 5.0, 1.0) * 0.3
         _importance = min(_base + _emotion_boost, 1.0)

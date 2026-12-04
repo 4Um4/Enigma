@@ -2141,7 +2141,13 @@ class TickOrchestrator:
                     and (_semantic_action == "DIALOGUE" or _agg_verbal)
                 ):
                     _raw_input = getattr(ctx, "raw_input", "") or ""
-                    _reply_topic = f"ответить: {_raw_input.strip()[:200]}" if _raw_input.strip() else "ответить"
+                    # WORD-THEFT WT-D: сырой текст игрока в topic = эхо.
+                    from app.core.config import settings as _wt_cfg
+
+                    if _wt_cfg.dialogue_topic_raw_echo:
+                        _reply_topic = f"ответить: {_raw_input.strip()[:200]}" if _raw_input.strip() else "ответить"
+                    else:
+                        _reply_topic = "ответить игроку на его последнюю реплику (слова игрока — в памяти диалога)"
                     ctx.response_targets[npc_id] = "player"
                     topic = _reply_topic
                     debug_print(f"[DIAG-ROOT-FIX] POPULATED response_targets[{npc_id}]='player' topic={_reply_topic!r}")
@@ -2159,7 +2165,15 @@ class TickOrchestrator:
                         _speaker = dialogue.get("speaker_id", "кто-то")
                         _text = dialogue.get("text", "")
                         # S129: Тема содержит только семантику. Адресат передаётся структурно.
-                        topic = f"ответить: {_text}"
+                        # WORD-THEFT WT-D: S129 — тема только семантическая;
+                        # сырой текст собеседника (в т.ч. NPC — эхо НПС-НПС) не идёт.
+                        from app.core.config import settings as _wt_cfg
+
+                        topic = (
+                            f"ответить: {_text}"
+                            if _wt_cfg.dialogue_topic_raw_echo
+                            else "ответить в недавнем диалоге"
+                        )
                         ctx.response_targets[npc_id] = _speaker
                         break
 

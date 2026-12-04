@@ -64,6 +64,10 @@ class NPCProfileL0:
     psyche_base: PsycheBase
     voice_profile: str
     backstory: str = ""
+    # DEF-2: приватная биография (секреты персонажа). В промпты НЕ попадает;
+    # SSOT для будущего P5-гейта раскрытия (disclosure.py: «LLM не решает»).
+    # Публичный фасад — backstory. Формат редактора: optional в JSON профилей.
+    private_backstory: str = ""
     # Режиссёрская подсказка — instructions для LLM
     author_notes: str = ""
     inventory_rules: Optional[InventoryProfile] = None

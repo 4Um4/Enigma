@@ -676,6 +676,23 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
     "epistemic_context.report_proposition": FieldCausality(
         "DEBT", organ="knowledge", terminal="decision", authority="ADR-O-355"
     ),
+    # RED-2 (ADR-O-446): EPISTEMIC-005 / A19.5 — дозакрытие ценза: оставшиеся эпистемические
+    # поля (ToM AttributedBelief + проекции BeliefSummary для DecisionHub).
+    "epistemic_context.recent_beliefs": FieldCausality("DEBT", organ="knowledge", terminal="decision", authority="ADR-O-446"),
+    "epistemic_context.attributed_beliefs": FieldCausality("DEBT", organ="knowledge", terminal="decision", authority="ADR-O-446"),
+    "epistemic_context.trigger_source_id": FieldCausality("DEBT", organ="knowledge", terminal="decision", authority="ADR-O-446"),
+    "epistemic_context.claim_source_id": FieldCausality("DEBT", organ="knowledge", terminal="decision", authority="ADR-O-446"),
+    "belief_summary.proposition": FieldCausality("DEBT", organ="knowledge", terminal="decision", authority="ADR-O-446"),
+    "belief_summary.confidence": FieldCausality("DEBT", organ="knowledge", terminal="decision", authority="ADR-O-446"),
+    "belief_summary.source_id": FieldCausality("DEBT", organ="knowledge", terminal="decision", authority="ADR-O-446"),
+    "belief_summary.subject_id": FieldCausality("DEBT", organ="knowledge", terminal="decision", authority="ADR-O-446"),
+    "belief_summary.object_id": FieldCausality("DEBT", organ="knowledge", terminal="decision", authority="ADR-O-446"),
+    "belief_summary.is_attributed": FieldCausality("DEBT", organ="knowledge", terminal="decision", authority="ADR-O-446"),
+    "attributed_belief.holder_id": FieldCausality("DEBT", organ="knowledge", terminal=None, authority="ADR-O-446"),
+    "attributed_belief.content": FieldCausality("DEBT", organ="knowledge", terminal=None, authority="ADR-O-446"),
+    "epistemic_record.attribution_chain": FieldCausality("DEBT", organ="knowledge", terminal=None, authority="ADR-O-446"),
+    "epistemic_record.seen_claim_ids": FieldCausality("DEBT", organ="knowledge", terminal=None, authority="ADR-O-446"),
+    "proposition.is_attributed": FieldCausality("DEBT", organ="knowledge", terminal=None, authority="ADR-O-446"),
     # ── memory_crystal (organ=memory; NL-D4: слой спит) ──
     "memory_crystal.subject": FieldCausality("DEBT", organ="memory", terminal=None, authority="NL-D4"),
     "memory_crystal.predicate": FieldCausality("DEBT", organ="memory", terminal=None, authority="NL-D4"),

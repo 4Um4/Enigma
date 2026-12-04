@@ -578,15 +578,36 @@ class GameLoop:
         SQ недоступны по контракту (снапшот живёт внутри своего тика).
         """
         _provider_cid = getattr(self, "_current_campaign_id", "Open_road")  # noqa: ENIGMA002
+        # DEF-1 (SPATIAL-PROVIDER SSOT): атрибут _current_location_id никем
+        # не присваивается (аудит 2026-12-04: единственное упоминание — это
+        # чтение) — провайдер ВСЕГДА падал в fallback «первая попавшаяся» и
+        # отдавал подписчикам SQ чужой локации (keys=[guard_borko, player,
+        # thief_shadow] при игроке в tavern → dist=999 → журнал «Услышанное»
+        # и пузыри НПС-НПС молча мертвы). Источник правды — campaign_state
+        # metadata.current_location; тот же доступ, что idle-путь (:1384-1392,
+        # FIX-WALLS). SSOT читаем ДО лока реестра.
+        _current_loc = getattr(self, "_current_location_id", None)
+        if not _current_loc:
+            try:
+                from app.services.campaign_state_service import get_campaign_state_service
+
+                _cs = get_campaign_state_service().get_campaign_state(_provider_cid)
+                _current_loc = _cs.metadata.get("current_location") if _cs else None
+            except Exception as _loc_err:  # noqa: ENIGMA001
+                logger.warning(f"[SPATIAL-PROVIDER] SSOT location lookup failed: {_loc_err}")
         with self._active_turn_ctx_lock:
             # [SYNTAX-HEAL] потерянные переводы строк восстановлены:
             # выбор SQ-контекста активной локации (замысел правки сохранён).
             _campaign_scenes = self._active_turn_contexts.get(_provider_cid, {})
-            _current_loc = getattr(self, "_current_location_id", None)
             if _current_loc and _current_loc in _campaign_scenes:
                 _active_entry = _campaign_scenes[_current_loc]
             elif _campaign_scenes:
                 _active_entry = next(iter(_campaign_scenes.values()))  # fallback: любая доступная
+                # DEF-1: fail-wrong обязан быть наблюдаемым (был тихий).
+                logger.warning(
+                    f"[SPATIAL-PROVIDER] DEF-1 fallback: loc={_current_loc!r} не в реестре "
+                    f"(keys={list(_campaign_scenes.keys())}) — отдаю SQ чужой локации"
+                )
             else:
                 _active_entry = None
         if _active_entry is not None:
@@ -2089,11 +2110,7 @@ class GameLoop:
                 # player_interacts = игрок пишет текст для взаимодействия = verbal.
                 "player_interacts",
             )
-            # DIAG-M17 (Часть VIII.5, ВРЕМЕННЫЙ): почему confirmed не рождается.
-            print(
-                f"[DIAG-M17] action_type={getattr(state.shared_context, 'action_type', None)!r} "  # noqa: ENIGMA002
-                f"target_id={_target_id!r} verbal={_verbal}"
-            )
+            # [DIAG-M17] незагейтленный print снят (M17 закрыт: player_interacts=verbal)
             if (
                 _target_id
                 and _verbal

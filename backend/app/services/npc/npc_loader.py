@@ -539,6 +539,9 @@ def load_profile_from_legacy_json(raw_data: Dict[str, Any]) -> NPCProfileL0:
             # voice_profile берётся из архетипа (если есть), иначе из JSON.
             voice_profile=_voice_profile,
             backstory=raw_data.get("backstory", raw_data.get("description", "")),
+            # DEF-2: приватная часть биографии — грузится в профиль, но ни один
+            # промпт-канал её не читает. Раскрытие — только через P5-гейт.
+            private_backstory=raw_data.get("private_backstory", ""),
             author_notes=raw_data.get("author_notes", ""),
             core_orientation=raw_data.get("core_orientation", "survival"),
             voice_archetype_id=_archetype_id,

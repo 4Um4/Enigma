@@ -184,6 +184,9 @@ class Settings(BaseSettings):
     debug_prints: bool = False  # PERF-A: гейт print-зондов (DIAG_*/RECOVERY)
     insult_direct_reply: bool = True  # BN-SILENCE: insult/threaten дают direct-reply; False = управляемое молчание
     llm_flash_attn: bool = False  # PERF-B: --flash-attn для llama-server (включение = вердикт Мастера + det-check ТЗ-v5 P2)
+    # WORD-THEFT WT-D: True = сырой текст игрока/собеседника в topic (легаси, источник эха);
+    # False = content-free topic: слова игрока доходят до LLM только через STM с атрибуцией.
+    dialogue_topic_raw_echo: bool = False
 
     # ─────────────────────────────────────────────────────────────────
     # Генерация (из Before.md — оптимально для Dark Fantasy)

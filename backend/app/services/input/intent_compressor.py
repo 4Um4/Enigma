@@ -1006,10 +1006,7 @@ class IntentCompressor:
     ) -> IntentSemanticField:
         llm_response = await self._llm_client.compress_intent(raw_text, scene_context, dialogue_session)
         self._last_slow_response = llm_response  # DC-FIX
-        # [DIAG-LLM] временный зонд G-исследования: жив ли slow-path и что вернул LLM.
-        debug_print(
-            f"[DIAG-LLM] slow-path: {'None (LLM мертва)' if llm_response is None else repr(str(llm_response)[:400])}"
-        )
+        # [DIAG-LLM] зонд снят (DC-FIX подтверждён приёмкой)
 
         if llm_response is None:
             # S97 FIX: Fallback если LLM недоступна (502 Bad Gateway) — пытаемся извлечь актора локально

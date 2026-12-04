@@ -147,8 +147,12 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                         pressure=0,
                     )
                     if _memories:
-                        _history_text = " ".join(
-                            getattr(_m, "summary", getattr(_m, "description", str(_m))) for _m in _memories[:3]
+                        # WORD-THEFT FIX B: каждая память — отдельная строка
+                        # («- »), иначе модель читает записи как одну кашу
+                        # без атрибуции (прежнее поведение " ".join).
+                        _history_text = "\n".join(
+                            f"- {getattr(_m, 'summary', getattr(_m, 'description', str(_m)))}"
+                            for _m in _memories[:3]
                         )
                 except Exception as _e:
                     logger.warning(f"[POST_DECISION] T-04: Failed to recall memory for {intent.speaker}: {_e}")

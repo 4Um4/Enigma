@@ -561,3 +561,14 @@ flags:
     adr: "ТЗ-v5 P2"
     owner: B
     note: "PERF-B: --flash-attn для llama-server. Включение = вердикт Мастера + det-check (flash-кернелы меняют numerics — риск INV-REPLAY-DETERMINISM). Default OFF; сосед llm_cpu_fallback зарегистрирован, этот пропущен с эпохи ТЗ-v5 P2, всплыл цензусом COV-GC-04."
+
+  # ── COV-GC-04: погашение C1 NO-RECORD (цензус lint_flags 2026-12-04:
+  #    dialogue_topic_raw_echo born в WORD-THEFT WT-D WIP — прецедент S325) ──
+  dialogue_topic_raw_echo:
+    type: pydantic
+    read_mode: pydantic
+    default: "false"
+    verdict: ROLLOUT-PENDING
+    adr: "WORD-THEFT WT-D"
+    owner: master
+    note: "WT-D rollback-хатч: True = легаси сырой-текст-в-topic (источник эха); False (born) = content-free topic — слова игрока доходят до LLM только через STM с атрибуцией. Включение True = только вердикт Мастера (rollback одной правкой); приёмка = full pytest + IPT на WORD-THEFT-коммите; после стабилизации — кандидат BURY. Born в незакоммиченном WIP (pickaxe пуст); сайты: tick_orchestrator:2147/:2174, npc_tick_pipeline:164."

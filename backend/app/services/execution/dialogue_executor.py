@@ -544,17 +544,21 @@ class DialogueExecutor:
         # T-04: Извлекаем npc_npc_context (историю взаимодействий с целью) из DialogueRequest
         _history_text = ""
         if getattr(req, "npc_npc_context", ""):  # noqa: ENIGMA002
-            _history_text = f"Твои воспоминания об этой встрече: {req.npc_npc_context} "
+            # WORD-THEFT FIX C: фрейминг атрибуции — модель отличает слова
+            # игрока от своих; записи с «player →» — слова ИГРОКА.
+            _history_text = (
+                "Твои воспоминания об этой встрече (каждая строка — отдельное событие "
+                "в формате «кто → кому: содержание»; строки с «player →» — слова ИГРОКА, "
+                "обращённые к тебе, не твои; никогда не повторяй их дословно; "
+                "формат записей служебный — в ответе его не воспроизводи, говори обычной живой речью):\n"
+                f"{req.npc_npc_context} "
+            )
 
         # BUG-DL-02 FIX: Инъекция STM-блока (контекст текущего разговора)
         _stm_text = ""
         if self._memory_manager is not None and task.campaign_id:
             _stm_text = self._memory_manager.get_stm_prompt_block_pair(task.campaign_id, task.owner_id, req.target_id)
-        logger.warning(
-            f"[LEAK-DBG] npc={task.owner_id} target={req.target_id} intent={req.intent_type} "
-            f"topic={req.topic!r} stm_len={len(_stm_text)} stm_head={_stm_text[:240]!r} "
-            f"hist={_history_text[:160]!r}"
-        )
+        # [LEAK-DBG] зонд снят (WORD-THEFT закрыт: A1/A2/B/C/C2/D зелёные)
 
         # Hard Contract (Принцип 2): Нет STM -> нельзя говорить canonical dialogue
         # Разрешаем только первый ход (intent_type="greeting"), чтобы установить контакт

@@ -47,4 +47,6 @@ def test_valid_proposition_passes():
     sub.on_claim_event(
         _event({"subject_id": "player", "predicate": "attacked", "object_id": "maid_lusya", "polarity": True})
     )
-    sub._engine.revise.assert_called_once()
+    # S199-завершение (RED-1, ADR-O-447): fallback без SQ слышит и target_id, и игрока.
+    _heard = {c.args[0] for c in sub._engine.revise.call_args_list}
+    assert _heard == {"maid_lusya", "player"}

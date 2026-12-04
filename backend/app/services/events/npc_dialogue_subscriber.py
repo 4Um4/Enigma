@@ -217,11 +217,31 @@ class NpcDialogueSubscriber:
             _sq_f2 = self._get_spatial_query() if self._get_spatial_query else None
             _pos_f2 = getattr(_sq_f2, "_npc_positions", None) or {}
             if _pos_f2 and listener not in _pos_f2:
-                logger.info(
-                    f"[NPC_DIALOGUE_SUB] non-actor listener {listener!r} — skip "
-                    f"(адресат не актор мира, STM/relationships не заводятся)"
+                # DEF-1 (NPC-NPC dialogue): SQ-снимок — НЕ SSOT акторов.
+                # SQ строится из снапшотов (idle: lock_for_tick-сцена), которые
+                # наблюдались без НПС-слушателей (лог 2026-12-04: skip НПС при
+                # живом SNAPSHOT_BUILD с теми же id). Акторность слушателя
+                # проверяем по реестру NPC-стейтов — источник DialogueMemory-
+                # Subscriber (его НПС-НПС память работает корректно). Провал
+                # обоих реестров = мусорный адресат (tavern:exit_south) —
+                # skip остаётся. Правило для новых подписчиков: «актор ли X»
+                # решает реестр акторов, не пространственный снимок.
+                _states_f2 = self._get_npc_state() or []
+                _is_actor_f2 = any(
+                    isinstance(_n, dict) and listener in (_n.get("npc_id"), _n.get("id"))
+                    for _n in _states_f2
                 )
-                return
+                if not _is_actor_f2:
+                    logger.info(
+                        f"[NPC_DIALOGUE_SUB] non-actor listener {listener!r} — skip "
+                        f"(адресат не актор мира, STM/relationships не заводятся)"
+                    )
+                    return
+                logger.info(
+                    f"[NPC_DIALOGUE_SUB] DEF-1 rescue: listener {listener!r} не в SQ-снимке "
+                    f"(n={len(_pos_f2)}, keys={sorted(_pos_f2.keys())[:8]}), "
+                    f"подтверждён реестром акторов — конвейер продолжен"
+                )
 
         # M17 этап 3 (прямой факт адресации): listener == "player" — разговор
         # состоялся по определению канала. SQ-телеметрия (dist=999.0 — известный

@@ -334,12 +334,7 @@ class TurnPipeline:
                 campaign_id,
                 location,
             )
-            logger.warning(
-                f"[DEBUG DM] is_valid={getattr(dm_result, 'is_valid', None)}, scene_context={getattr(dm_result, 'scene_context', None)}, error={getattr(dm_result, 'error', None)}"
-            )
-
             _perf_t1 = _perf_time.perf_counter()
-            logger.warning(f"[PERF-DBG] run_dm_phase={(_perf_t1 - _perf_t0) * 1000:.0f}ms")
             import dataclasses as _dc
 
             # Порядок условий по контракту typeshed: is_dataclass сужает тип к
@@ -369,7 +364,6 @@ class TurnPipeline:
             )
 
             _perf_t2 = _perf_time.perf_counter()
-            logger.warning(f"[PERF-DBG] compress={(_perf_t2 - _perf_t1) * 1000:.0f}ms")
             _resolution = resolve_player_intent(
                 raw_action=_raw_action,
                 action_type=shared_context.action_type or "player_interacts",
@@ -383,7 +377,6 @@ class TurnPipeline:
             shared_context.player_intent_projection = build_intent_projection(_resolution)
             _ctx.hub_event = project_intent_to_hub_event(_ctx.hub_event, _resolution)
             _perf_t3 = _perf_time.perf_counter()
-            logger.warning(f"[PERF-DBG] resolve+projection={(_perf_t3 - _perf_t2) * 1000:.0f}ms")
 
             # Step 3.1: Player Intent Identity — симметрия с AvatarIntentRecord.
             # Player Intent получает детерминированный intent_id через

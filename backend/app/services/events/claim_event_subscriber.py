@@ -254,6 +254,9 @@ class ClaimEventSubscriber:
                         _primary_target = payload.get("target_id")
                         if _primary_target:
                             _listeners.add(_primary_target)
+                        # S199-завершение (RED-1): без пространственных данных fallback
+                        # слышит и игрока — симметрично S198 (target_id); иначе игрок оглушён.
+                        _listeners.add("player")
                     else:
                         from app.models.npc_state import PerceptualKernel
 
@@ -277,10 +280,14 @@ class ClaimEventSubscriber:
                     _primary_target = payload.get("target_id")
                     if _primary_target:
                         _listeners.add(_primary_target)
+                    # S199-завершение (RED-1): игрок не оглушается в degraded-режиме.
+                    _listeners.add("player")
             else:
                 _primary_target = payload.get("target_id")
                 if _primary_target:
                     _listeners.add(_primary_target)
+                # S199-завершение (RED-1): игрок не оглушается в degraded-режиме.
+                _listeners.add("player")
 
             for _listener_id in _listeners:
                 # DEBT-R4 (S208): изоляция per-listener. Сбой ревизии одного

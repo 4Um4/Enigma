@@ -100,10 +100,7 @@ class LlamaCppCompressorClient:
             with opener.open(req, timeout=60.0) as response:
                 resp_data = json.loads(response.read().decode("utf-8"))
                 content = resp_data["choices"][0]["message"]["content"]
-                _tim = resp_data.get("timings") or {}  # C-1: префилл-наблюдаемость
-                logger.warning(
-                    f"[PERF-LLM] compressor dt={(time.perf_counter() - _perf_t0) * 1000:.0f}ms sys_chars={len(system_prompt)} user_chars={len(user_prompt)} raw_chars={len(content)} usage={resp_data.get('usage')} prompt_n={_tim.get('prompt_n')} prompt_ms={_tim.get('prompt_ms')} predicted_n={_tim.get('predicted_n')}"
-                )
+                # [PERF-LLM] зонд снят (PERF-C закрыт: cache_prompt подтверждён)
 
                 # [DET-TRACE] (вердикт Мастера, DEBT-INFERENCE-NONDET):
                 # наблюдаемость identity запроса/ответа за env-флагом.
