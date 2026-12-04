@@ -98,8 +98,25 @@ _NEED_TO_ACTIVITY = {
 # Порог: если value >= threshold → NPC идёт удовлетворять потребность
 _NEED_THRESHOLD: float = 0.5
 
+# S-КАУЗ FIX-2: сонные метки жизненного цикла сна. Legacy-сброс по подстроке
+# из _NEED_TO_ACTIVITY не покрывает going_to_sleep ("sleeping" в ней не содержится).
+_SLEEPISH_LABELS = ("sleeping", "going_to_sleep", "falling_asleep", "sleep")
+_SLEEP_RESET_NEEDS = ("shelter_urge", "fatigue")
+
+
+def _label_satisfies_need(need_name: str, activity_name: str, current_activity: str) -> bool:
+    if need_name in _SLEEP_RESET_NEEDS:
+        return any(s in current_activity for s in _SLEEPISH_LABELS)
+    return activity_name in current_activity
+
 # Прирост за тик, если активность не удовлетворяет потребность
-_NEED_DECAY_PER_TICK: float = 0.08
+_NEED_DECAY_PER_TICK: float = 0.08  # LEGACY-HUNGER (catch-up ниже по файлу) — не трогать (ADR-S96.3/S264)
+# S-КАУЗ FIX-2: рост потребностей привязан к игровому времени.
+# БЫЛО: 0.08/тик = сатурация за ~130 игровых секунд (замер seed=42: порог 0.5 на тике 7).
+# СТАЛО: полный цикл потребности = 16 игровых часов (57600 с), темп от GAME_TICK_INTERVAL_SECONDS.
+from app.core.constants import GAME_TICK_INTERVAL_SECONDS as _GAME_TICK_SECONDS
+
+_NEED_GROWTH_PER_TICK: float = (1.0 / 57600.0) * _GAME_TICK_SECONDS
 
 
 def _living_activity_owns_needs() -> bool:
@@ -1515,13 +1532,14 @@ class LifeEngine:
                 _act_state = npc.get("activity_state")
                 _busy = isinstance(_act_state, dict) and bool(_act_state)
                 if not _busy:
-                    needs[need_name] = min(1.0, needs[need_name] + _NEED_DECAY_PER_TICK)
-            elif activity_name in current_activity:
-                # Легаси: ярлык обнуляет (байт-идентично OFF-режиму)
+                    needs[need_name] = min(1.0, needs[need_name] + _NEED_GROWTH_PER_TICK)
+            elif _label_satisfies_need(need_name, activity_name, current_activity):
+                # Легаси: ярлык обнуляет. FIX-2: сонные потребности гасятся и
+                # меткой going_to_sleep (до этого не сбрасывались никогда).
                 needs[need_name] = 0.0
             else:
-                # Потребность растёт
-                needs[need_name] = min(1.0, needs[need_name] + _NEED_DECAY_PER_TICK)
+                # Потребность растёт (FIX-2: темп от игрового времени)
+                needs[need_name] = min(1.0, needs[need_name] + _NEED_GROWTH_PER_TICK)
 
     def _check_need_driven_movement(
         self,
