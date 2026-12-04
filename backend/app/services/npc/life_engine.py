@@ -1421,6 +1421,24 @@ class LifeEngine:
                     f"[LIFE_ENGINE] {npc_id}: Major cycle bypassed — active traversal (target={_my_trav.get('target_node', '?')})"
                 )
                 return [], []
+            # S-КАУЗ FIX-2b: дедуп need-driven relocation. При живом MOVING-
+            # traversal к той же цели повторный relocation-winner — шум:
+            # SSM и так режет дубль-materialization (SLEEP_FIX #1), а
+            # перетикание интента даёт спам Need-driven/INTENT_SCHEDULE/DRF.
+            # Скоуп — только need_driven: schedule-перезапуски не трогаем.
+            # Сравнение целей — голый ID узла с обеих сторон (intent-форма и
+            # proposal-форма могут отличаться префиксом локации).
+            if (
+                _movement_lock_active
+                and winner.reason.startswith("need_driven:")
+                and "+relocation" in winner.reason
+                and _my_trav.get("target_node", "").split(":")[-1]
+                == winner.target_node_id.split(":")[-1]
+            ):
+                logger.debug(
+                    f"[LIFE_ENGINE] {npc_id}: need-driven relocation dedup — traversal уже идёт к {_my_trav.get('target_node', '?')}"
+                )
+                return [], []
             # ADR-049: LifeEngine больше не диктатор. Он не исполняет намерения сам.
             # Намерение передается в TickOrchestrator для прохождения каузального конвейера.
             logger.info(
