@@ -1,6 +1,7 @@
 {
   "filename": "tavern.json",
   "label": "Таверна Серебряного Волка",
+  "time_of_day": "19:00",
   "size": {
     "w": 20,
     "h": 15

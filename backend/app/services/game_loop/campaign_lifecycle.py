@@ -380,6 +380,11 @@ class CampaignLifecycle:
                     _cs = get_campaign_state_service().get_campaign_state(campaign_id)
                     if _cs:
                         _cs.metadata["current_location"] = _scene_for_commit["location_id"]
+                        # S-КАУЗ FIX-1: время старта кампании — из факта сцены
+                        # (создана через reinit с editor-временем, см. P2).
+                        _env_tod = (_scene_for_commit.get("environment") or {}).get("time_of_day")
+                        if _env_tod:
+                            _cs.metadata["time_of_day"] = str(_env_tod)
                         logger.info(f"[NEW_GAME] current_location seeded: {_scene_for_commit['location_id']}")
             except Exception as _seed_err:
                 logger.warning(f"[NEW_GAME] current_location seed failed: {_seed_err}")

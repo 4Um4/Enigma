@@ -750,6 +750,12 @@ class SceneStateManager:
         """DEGOD ITER2: делегат — тело в scene_state/editor_locator.py."""
         return _find_starting_location_impl(self.campaigns_dir, campaign_id)
 
+    def get_editor_time_of_day(self, campaign_id: str, location_id: str) -> str | None:
+        """S-КАУЗ FIX-1: стартовое время суток из editor JSON локации (None если не задано)."""
+        _data = self._find_editor_location(campaign_id, location_id) or {}
+        _tod = _data.get("time_of_day")
+        return str(_tod) if _tod else None
+
     def reinit_campaign(self, campaign_id: str) -> dict | None:
         """Переинициализация сцены кампании из editor JSON.
         Вызывается из new_game() ПОСЛЕ очистки persistence.
@@ -763,7 +769,11 @@ class SceneStateManager:
             self._life_engine.invalidate_cache(campaign_id)
         SpatialRegistry.invalidate_cache(campaign_id)
         starting_location = self.find_starting_location(campaign_id)
-        scene = self.initialize_scene(campaign_id, starting_location)
+        # S-КАУЗ FIX-1: стартовое время суток — из editor JSON стартовой
+        # локации (Open_road/tavern: 19:00). Фолбэк 12:00 = прежнее
+        # поведение для локаций без поля time_of_day.
+        _start_tod = self.get_editor_time_of_day(campaign_id, starting_location) or "12:00"
+        scene = self.initialize_scene(campaign_id, starting_location, _start_tod)
         logger.info(f"[SCENE] Campaign '{campaign_id}' reinitialized from editor, location={starting_location}")
         return scene
 

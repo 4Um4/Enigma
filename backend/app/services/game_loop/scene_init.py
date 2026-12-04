@@ -429,7 +429,14 @@ def ensure_scene_initialized(loop: Any, campaign_id: str) -> dict:
 
     # Сцена не существует — полная инициализация
     if scene_state is None:
-        time_of_day = campaign_state.metadata.get("time_of_day", "12:00") if campaign_state else "12:00"
+        time_of_day = _resolve_initial_time(None, campaign_state)
+        # S-КАУЗ FIX-1: metadata может быть не сеяна (ленивый путь) —
+        # тогда стартовое время берём из editor JSON локации
+        # (Open_road/tavern: 19:00). Приоритет: preserved > metadata > editor.
+        if not campaign_state or not campaign_state.metadata.get("time_of_day"):
+            _editor_tod = loop.scene_manager.get_editor_time_of_day(campaign_id, location)
+            if _editor_tod:
+                time_of_day = _editor_tod
         _fresh = cast(dict, loop.scene_manager.initialize_scene(campaign_id, location, time_of_day))
         # F3 (S292): фабрика рождает None — heal до первого idle-тика
         return _ensure_player_topology(loop, campaign_id, _fresh)
