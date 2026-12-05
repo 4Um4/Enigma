@@ -18,6 +18,14 @@ from typing import Any, Callable, Dict, List, Optional
 
 from app.core.constants import GOODS_PRICES
 
+# S-КАУЗ FIX-5 (BUG-5): стартовый запас продавца по роли —
+# движковая константа, без привязки к кампании. Посев — в
+# get_or_create_economic_profiles; ресток при новой сцене —
+# restock_role_starting_stock (FIX-5 п.2).
+_ROLE_STARTING_STOCK: Dict[str, Dict[str, float]] = {
+    "tavern_keeper": {"ale": 20.0, "food": 10.0},
+}
+
 logger = logging.getLogger(__name__)
 
 
@@ -115,13 +123,6 @@ class ServiceFactory:
         from app.services.economy.profile_factory import create_profile_from_npc
         from app.services.world.world_ontology import is_physical_object
 
-        # S-КАУЗ FIX-5 (BUG-5): стартовый запас продавца по роли —
-        # движковая константа, без привязки к кампании. Ресток (п.2 ТЗ)
-        # — отдельная механика, не этот шов.
-        _ROLE_STARTING_STOCK: Dict[str, Dict[str, float]] = {
-            "tavern_keeper": {"ale": 20.0, "food": 10.0},
-        }
-
         for _npc in _all_npcs:
             _nid = _npc.get("id")
             if not _nid:
@@ -164,6 +165,22 @@ class ServiceFactory:
         self._economic_profiles[campaign_id] = _profiles
         logger.info(f"[ECO] Initialized {len(_profiles)} economic profiles for {campaign_id}")
         return _profiles
+
+    def restock_role_starting_stock(self, campaign_id: str) -> None:
+        """S-КАУЗ FIX-5 (п.2): ресток стартового запаса продавца по роли.
+
+        Вызывается из scene_init при создании НОВОЙ сцены: роль-ключи
+        (ale/food) перезаписываются до константных значений, остальной
+        сток и чужие ключи не трогаются. Идемпотентно.
+        """
+        _profiles = self.get_or_create_economic_profiles(campaign_id)
+        for _npc in self._load_npcs():
+            _nid = _npc.get("id")
+            if not _nid or _nid not in _profiles:
+                continue
+            _arch = str(_npc.get("_archetype") or _npc.get("archetype") or "")
+            if _arch in _ROLE_STARTING_STOCK:
+                _profiles[_nid].stock_for_sale.update(_ROLE_STARTING_STOCK[_arch])
 
     # ── Base Drives ──────────────────────────────────────────────────────────
 

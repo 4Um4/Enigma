@@ -240,6 +240,11 @@ def _load_or_create_scene(
         scene_state["tick"] = loop._preserved_tick
 
     _materialize_npc_inventory(loop, scene_state)
+
+    # S-КАУЗ FIX-5 (п.2): ресток — новая сцена восстанавливает стартовый
+    # запас продавца по роли (движковая механика, без привязки к кампании).
+    loop._svc.restock_role_starting_stock(campaign_id)
+
     loop.scene_manager.save_scene_state(campaign_id, scene_state)
     logger.info(f"[GAME_LOOP] Новая сцена: {location}")
     _migrate_and_bind_v2_relationships(loop, campaign_id, scene_state)
