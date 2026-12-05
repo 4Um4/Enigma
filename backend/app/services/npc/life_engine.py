@@ -694,7 +694,9 @@ class LifeEngine:
                 else None
             )
             _exploration_intent = None
-            if _unknown_sig is not None:
+            # S-КАУЗ FIX-3: аватар не бродит по frontier — позицию аватара
+            # меняет только ввод игрока (BUG-3: exploration → city_gate).
+            if _unknown_sig is not None and npc_id != "player":
                 from app.services.npc.exploration_target_resolver import (
                     resolve_exploration_target,
                 )
@@ -1357,11 +1359,15 @@ class LifeEngine:
         # SLEEP-SLICE: физиологический сон не перебивается need-driven
         # (wake — исключительная компетенция wake-threshold Phase 0.6).
         _physiologically_asleep = (npc.get("body_state") or {}).get("sleep_onset_tick") is not None
+        # S-КАУЗ FIX-3 (BUG-3): аватар (ADR-031) — не автономный NPC.
+        # Физиология аватара принадлежит avatar/body-слою, не LifeEngine:
+        # без гейта player рос до 1.0 и получал need-driven 'going_to_sleep'.
         if (
             IntentDomain.ROUTINE in _viable
             and _scheduled_activity != "sleeping"
             and not _physiologically_asleep
             and not _has_activity
+            and npc_id != "player"
         ):
             self._tick_needs(npc)
             need_intent, need_wake_changes = self._check_need_driven_movement(npc, tick)
@@ -1390,7 +1396,9 @@ class LifeEngine:
                 candidates.append(routine_intent)
 
         # 3. Случайные события: только если EXPLORATION жизнеспособен
-        if IntentDomain.EXPLORATION in _viable:
+        # S-КАУЗ FIX-3: wanders_to_bar — автономное движение; аватару нельзя
+        # (приёмка ТЗ: local_position аватара меняется только от ввода).
+        if IntentDomain.EXPLORATION in _viable and npc_id != "player":
             event_changes, event_intent = self.check_random_events(npc, tick, rng=rng)
             changes.extend(event_changes)
             if event_intent:
@@ -1989,6 +1997,10 @@ class LifeEngine:
         Возвращает пустой список если активность не изменилась.
         """
         npc_id = npc.get("id", "unknown")
+        # S-КАУЗ FIX-3: у аватара нет расписаний — любая schedule/relocation
+        # цель для него ошибка (ТЗ FIX-3 п.3). Позиция аватара — только ввод.
+        if npc_id == "player":
+            return [], None
         _routine = npc.get("routine") or {}
         logger.debug(f"[DIAG_ROUTINE] npc={npc_id} routine={_routine}")
         schedule = _routine.get("schedule", {})
