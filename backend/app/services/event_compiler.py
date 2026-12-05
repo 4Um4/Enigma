@@ -582,6 +582,7 @@ class EventCompiler:
                         "locomotion": "WALK",
                         "status": "MOVING",
                         "current_waypoint_idx": 0,
+                        "reason": change.cause,
                     }
                     traversal = TraversalContract(status="NEW", fields=traversal_fields)
                     return ThickSceneChange(
@@ -745,6 +746,7 @@ class EventCompiler:
             "locomotion": "WALK",
             "status": "MOVING",
             "current_waypoint_idx": 0,
+            "reason": change.cause,
             "segment_modes": list(getattr(proposal, "segment_modes", ("WALK",))),
             "segment_arc_heights": list(getattr(proposal, "segment_arc_heights", (0.0,))),
         }

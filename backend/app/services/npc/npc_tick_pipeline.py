@@ -1353,7 +1353,24 @@ class NpcTickPipeline:
                         drf_ctx=_npc_drf_ctx,
                     )
                     if not _movement:
-                        if state.spatial_service:
+                        # S-КАУЗ FIX-8: proactive-цель не создаётся, пока NPC в живом
+                        # не-proactive транзите (иначе RELOCATE рвёт relocations каждые
+                        # 1-2 тика — ТЗ FIX-8). Причина — поле reason записи traversal
+                        # (semantic_relocation:{intent.reason}); защита обобщённая:
+                        # все не-proactive причины (schedule/need_driven/exploration).
+                        _active_trav = (state.scene_state.get("active_traversals") or {}).get(npc_id)
+                        _trav_blocks_proactive = (
+                            isinstance(_active_trav, dict)
+                            and _active_trav.get("status") == "MOVING"
+                            and "proactive_" not in str(_active_trav.get("reason", ""))
+                        )
+                        if _trav_blocks_proactive:
+                            logger.debug(
+                                f"[PROACTIVE_DEFER] npc={npc_id} intent={_intent_value} "
+                                f"busy_target={_active_trav.get('target_node')} "
+                                f"busy_reason={_active_trav.get('reason', '')}"
+                            )
+                        if state.spatial_service and not _trav_blocks_proactive:
                             try:
                                 _target_node = _resolve_proactive_target(
                                     intent_value=_intent_value,

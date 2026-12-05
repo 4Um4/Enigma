@@ -972,6 +972,10 @@ class SceneStateManager:
                                             from app.domain.traversal_schema import build_traversal_dict
 
                                             _traversal_dict = build_traversal_dict(_proposal)
+                                            # S-КАУЗ FIX-8: parity с shadow-rail (event_compiler) —
+                                            # причина в записи traversal; без неё gate PROACTIVE_DEFER
+                                            # слеп на legacy-рельсе (movement_engine:247: cause-поля нет).
+                                            _traversal_dict["reason"] = change.cause
                                             _active_travs = scene_state.setdefault("active_traversals", {})
                                             _existing_trav = _active_travs.get(change.target)
                                             # SLEEP_FIX #1: НЕ перезаписывать in-flight транзит.
