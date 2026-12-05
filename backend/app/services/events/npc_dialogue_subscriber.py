@@ -396,6 +396,22 @@ class NpcDialogueSubscriber:
                                     _ns_cand = self._get_npc_state()
                                 if isinstance(_ns_cand, dict) and speaker in _ns_cand:
                                     _ns = _ns_cand.get(speaker)
+                                elif isinstance(_ns_cand, (list, tuple)):
+                                    # HOTFIX (DEF-NAME-FB2): провайдер возвращает
+                                    # СПИСОК состояний (прецеденты :103/:249 — вызов
+                                    # без аргументов, результат "or []"). Ищем элемент
+                                    # спикера по npc_id/id (dict и объект). Голый список
+                                    # в _ns не попадает — иначе .get() ниже падал бы
+                                    # AttributeError вне try и убивал обработчик.
+                                    for _ns_it in _ns_cand:
+                                        _ns_id = (
+                                            (_ns_it.get("npc_id") or _ns_it.get("id"))
+                                            if isinstance(_ns_it, dict)
+                                            else (getattr(_ns_it, "npc_id", None) or getattr(_ns_it, "id", None))
+                                        )
+                                        if _ns_id == speaker:
+                                            _ns = _ns_it
+                                            break
                                 elif _ns_cand is not None:
                                     _ns = _ns_cand
                         except Exception as _ns_err:
