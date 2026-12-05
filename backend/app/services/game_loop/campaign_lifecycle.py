@@ -326,6 +326,23 @@ class CampaignLifecycle:
             logger.warning(f"[NEW_GAME] BeliefStore reset failed: {e}")
             raise CampaignResetError(campaign_id, "crystallized_beliefs", str(e)) from e
 
+        # === 3c. СБРОС ЭПИСТЕМИКИ L1 (DEF-GHOST FIX-K4) ===
+        # EpistemicStore (RAM, tick_orch) загружается при старте бэкенда ДО
+        # new_game и переживал сброс: диск чистился, а RAM-стор каждым тиком
+        # персистил призрак обратно в базу (кейс: клейм {player, attacked,
+        # maid_lusya} conf=1.0 — НПС несли ложную записку с тика 1 чистого
+        # мира). Чистим стор синхронно с диском; диск перезапишется чистыми
+        # коммитами первого же тика.
+        try:
+            _epi_store = getattr(self._tick_orch, "_epistemic_store", None)  # noqa: ENIGMA002
+            if _epi_store is not None and hasattr(_epi_store, "clear"):
+                _epi_n = _epi_store.clear()
+                removed.append(f"epistemic_records({_epi_n})")
+                logger.info(f"[NEW_GAME] EpistemicStore cleared for {campaign_id!r} ({_epi_n} records)")
+        except Exception as e:
+            logger.warning(f"[NEW_GAME] EpistemicStore reset failed: {e}")
+            raise CampaignResetError(campaign_id, "epistemic_store", str(e)) from e
+
         # === 4. СБРОС СЕССИИ ===
         try:
             from app.services.player_session_service import player_session_service

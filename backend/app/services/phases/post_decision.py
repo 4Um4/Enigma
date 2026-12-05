@@ -244,20 +244,38 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                     _g_experienced = False
                     if not _g_self and _memory_mgr is not None:
                         _g_ids = {i for i in (_g_subject, _g_object) if i and i != "unknown"}
+                        _g_pred = str(_prop_data.get("predicate", "") or "")
                         try:
+                            # DEF-GROUND (FIX-K5): не любой claim в парной
+                            # сессии, а клейм ТОГО ЖЕ предиката — болтовня о
+                            # погоде не доказывает нападение.
                             _g_sess = _memory_mgr.get_dialogue_session_pair(ctx.campaign_id, intent.speaker, _g_object)
-                            _g_experienced = bool(getattr(_g_sess, "claims", []))
+                            for _g_c in list(getattr(_g_sess, "claims", []) or []):
+                                _g_cp = getattr(_g_c, "proposition", None)
+                                _g_cpred = getattr(_g_cp, "predicate", None) if _g_cp is not None else getattr(_g_c, "predicate", None)
+                                _g_cpred_v = str(getattr(_g_cpred, "value", _g_cpred) or "")
+                                if not _g_pred or not _g_cpred_v or _g_cpred_v == _g_pred:
+                                    _g_experienced = True
+                                    break
                         except Exception:
                             pass
                         if not _g_experienced:
+                            # DEF-GROUND (FIX-K5): слышал имя - не видел
+                            # действие. Для угрозных предикатов опора обязана
+                            # содержать лексику действия в воспоминании.
+                            _g_lex = {
+                                "attacked": ("напал", "напад", "атак", "ударил", "удар", "драк", "схватил"),
+                                "stole": ("украл", "краж", "стащил", "своровал"),
+                            }.get(_g_pred, ())
                             try:
                                 _g_narr = _memory_mgr.load_narrative_from_sqlite(ctx.campaign_id, intent.speaker) or ()
                                 for _g_m in _g_narr:
                                     _g_tid = str(getattr(_g_m, "target_id", "") or "")
                                     _g_sum = str(getattr(_g_m, "summary", "") or getattr(_g_m, "description", "") or "").lower()
                                     if _g_tid in _g_ids or any(i.lower() in _g_sum for i in _g_ids):
-                                        _g_experienced = True
-                                        break
+                                        if not _g_lex or any(w in _g_sum for w in _g_lex):
+                                            _g_experienced = True
+                                            break
                             except Exception:
                                 pass
                     if not (_g_self or _g_experienced):

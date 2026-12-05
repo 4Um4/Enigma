@@ -95,6 +95,19 @@ class EpistemicStore:
             f"conf={record.confidence:.2f}"
         )
 
+    def clear(self) -> int:
+        """DEF-GHOST (FIX-K4): полная очистка хранилища при сбросе кампании.
+
+        Кейс: клейм {player, attacked, maid_lusya} conf=1.0 жил в
+        saves/enigma_runtime.db и перегружался в RAM при старте бэкенда
+        ДО прихода new_game; сброс чистил только диск, а RAM-стор каждый
+        тик персистил призрак обратно. clear() вызывается из
+        campaign_lifecycle.reset_campaign синхронно с очисткой диска."""
+        _n = len(self._records)
+        self._records.clear()
+        logger.info("[EPISTEMIC_STORE] cleared: %d records dropped", _n)
+        return _n
+
     def to_dict(self) -> list:
         """S193: Сериализует все записи в список словарей для scene_state."""
         records = []

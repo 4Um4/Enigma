@@ -1595,6 +1595,33 @@ class GameScreen:
                     _last_idle_tick = _now
                     logger.info(f"[IDLE_TICK] fired at {_now}ms")
                     threading.Thread(target=_do_idle_tick, daemon=True).start()
+                else:
+                    # TICK-GATE (RM): мир стоит, хотя пора тикать, —
+                    # свидетелем фиксируем, какой стоп-кран держит.
+                    # Не чаще раза в 5 сек (лог не захламляем).
+                    _gate_last = getattr(self, "_last_gate_log_ms", 0)
+                    if _now - _gate_last >= 5000:
+                        self._last_gate_log_ms = _now
+                        logger.warning(
+                            "[TICK-GATE] idle tick blocked: skip_time=%s workbench_paused=%s llm_paused=%s input_visible=%s input_focused=%s overdue_ms=%d",
+                            _skip_time_active[0],
+                            self.workbench_paused,
+                            _llm_ctrl.llm_paused,
+                            text_input.visible,
+                            text_input.focused,
+                            _now - _last_idle_tick,
+                        )
+            elif _now - _last_idle_tick >= _tick_interval and _idle_tick_running[0] and _now - _last_idle_tick > 30000:
+                # TICK-GATE (RM): запрос тика в полёте дольше 30 сек —
+                # вероятное зависание HTTP без таймаута (типичная причина
+                # «мир стоит навсегда» без единой ошибки в логах).
+                _gate_last = getattr(self, "_last_gate_log_ms", 0)
+                if _now - _gate_last >= 5000:
+                    self._last_gate_log_ms = _now
+                    logger.warning(
+                        "[TICK-GATE] idle tick in flight >30s (possible hang): overdue_ms=%d",
+                        _now - _last_idle_tick,
+                    )
 
             # === COV-2/D61: модалка LLM-отказа (поглощает кадр) ===
             if _llm_ctrl.modal_state is not None:

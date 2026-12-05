@@ -260,7 +260,11 @@ class DialogueExecutor:
         # как есть (не маскируем, не режем слова).
         import re as _re
 
-        _lead_name_re = _re.compile(r"^[A-ZА-ЯЁ][\wа-яА-ЯёЁ\-' ]{0,48}:\s+")
+        # RM-LEAD-ARROW: адресатный префикс модели («Имя → адресат: »)
+        # тоже срезаем — модель копирует формат адресации из промпта.
+        _lead_name_re = _re.compile(
+            r"^[A-ZА-ЯЁ][\wа-яА-ЯёЁ\-' ]{0,48}(?:\s*(?:\u2192|->)\s*[\wа-яА-ЯёЁ\- ]{1,48})?:\s+"
+        )
         if _lead_name_re.match(text):
             text = _lead_name_re.sub("", text, count=1).strip()
         _raw_before_clean = text

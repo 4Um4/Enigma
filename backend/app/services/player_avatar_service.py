@@ -590,8 +590,11 @@ class PlayerAvatarService:
         import re as _re
 
         _t = _re.sub(r"^\s*\[[A-Za-z_][A-Za-z0-9_.]*\]\s*", "", text)
-        _t2 = _re.sub(r"^[^:\n]{1,64}?\s*->\s*[^\s:]+:\s*", "", _t)
-        text = _t2 if _t2.strip() else _t
+        # RM-JOURNAL-ARROW: юникодная стрелка (модель копирует формат
+        # адресации из промпта) и ведущий дефис режутся так же, как ASCII "->".
+        _t2 = _re.sub(r"^[^:\n]{1,64}?\s*(?:->|\u2192)\s*[^\s:]+:\s*", "", _t)
+        _t3 = _re.sub(r"^\s*-\s+", "", _t2)
+        text = _t3 if _t3.strip() else _t
         if campaign_id not in self._dialog_journals:
             self._dialog_journals[campaign_id] = []
         _entry: dict = {"speaker": speaker, "text": text, "channel": channel}

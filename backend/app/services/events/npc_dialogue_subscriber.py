@@ -356,6 +356,76 @@ class NpcDialogueSubscriber:
                     # имя остаётся speaker ( INV-NPC-NAME drift логируется ниже ).
                     _resolved = None
                     _npc_positions = getattr(_spatial_query, "_npc_positions", None) or {}
+                    # DEF-KNOW (RM-FIX-INTRO): _resolved обязан вычисляться
+                    # ВСЕГДА, а не только в легаси-ветке (elif ниже выполняется
+                    # лишь при ПУСТОМ name_gate-кеше). Прежде: при включённом
+                    # кеше _resolved оставался None и SELF_INTRO ниже не
+                    # срабатывал никогда — представление НПС не записывалось
+                    # в книгу имён (прогон 2026-12-05: Торнин представился
+                    # живым именем, книга осталась пуста, overhead — Незнакомец).
+                    if speaker in _npc_positions:
+                        _sp_data0 = _npc_positions[speaker]
+                        _resolved = (
+                            _sp_data0.get("name") if isinstance(_sp_data0, dict) else getattr(_sp_data0, "name", None)
+                        ) or (
+                            _sp_data0.get("display_name")
+                            if isinstance(_sp_data0, dict)
+                            else getattr(_sp_data0, "display_name", None)
+                        )
+                        if _resolved:
+                            logger.info(
+                                "[RM-FIX-INTRO] resolved candidate name: speaker=%s name=%r",
+                                speaker,
+                                _resolved,
+                            )
+                    else:
+                        # DEF-NAME-FB: SQ-снимок — лагающий свидетель (снимок
+                        # отстаёт на тик / не содержит спикера в момент
+                        # журналирования). Прямая реплика игроку — факт
+                        # разговора; имя спикера берём из реестра состояний
+                        # НПС (тот же machine-name SSOT, что в npc_positions).
+                        # Без этого _resolved = None и SELF_INTRO не срабатывал
+                        # для прямых реплик никогда (прогон: книга имён пуста,
+                        # RM-FIX-INTRO 2 раза за прогон, оба - overheard).
+                        _ns = None
+                        try:
+                            if callable(self._get_npc_state):
+                                try:
+                                    _ns_cand = self._get_npc_state(speaker)
+                                except TypeError:
+                                    _ns_cand = self._get_npc_state()
+                                if isinstance(_ns_cand, dict) and speaker in _ns_cand:
+                                    _ns = _ns_cand.get(speaker)
+                                elif _ns_cand is not None:
+                                    _ns = _ns_cand
+                        except Exception as _ns_err:
+                            logger.warning(
+                                "[NAME-RESOLVE] npc_states fallback failed: speaker=%s err=%s",
+                                speaker,
+                                _ns_err,
+                            )
+                        if _ns is not None:
+                            _resolved = (
+                                _ns.get("name")
+                                if isinstance(_ns, dict)
+                                else getattr(_ns, "name", None)
+                            ) or (
+                                _ns.get("display_name")
+                                if isinstance(_ns, dict)
+                                else getattr(_ns, "display_name", None)
+                            )
+                        if _resolved:
+                            logger.info(
+                                "[NAME-RESOLVE] fallback npc_states: speaker=%s name=%r",
+                                speaker,
+                                _resolved,
+                            )
+                        else:
+                            logger.info(
+                                "[NAME-RESOLVE] fallback miss: speaker=%s ns_type=%s",
+                                speaker,
+                                type(_ns).__name__ if _ns is not None else "none",
+                            )
                     # DEF-KNOW (RM-JOURNAL): подпись говорящего — через книгу
                     # имён игрока (name_gate, ADR-O-409): Незнакомец / Имя (?)
                     # / Имя. Прямое обращение подтверждает ЛИЦО, но не имя
@@ -407,9 +477,44 @@ class NpcDialogueSubscriber:
                             # по которому drain_pending_recognition
                             # пишет confirmed). Не второй SSOT.
                             _face = _channel == "direct"
-                            # SELF_INTRO: спикер произнёс собственное имя
-                            if _resolved and _resolved in text:
-                                self._avatar_service.note_name_intro(_campaign_id, speaker, _resolved)
+                            # SELF_INTRO: спикер произнёс собственное имя.
+                            # DEF-KNOW (RM-INTRO-MATCH): полное имя в речи ->
+                            # confirmed (note_name_intro). Частичное — один токен
+                            # имени («Я Торнин» при полном «Торнин Серебряная
+                            # Луна») -> tentative (note_name_heard): имя услышано
+                            # от носителя, но не в канонической форме; решётка
+                            # поднимет до confirmed при полной форме. Токен >= 3
+                            # знаков, сверка с учётом регистра (роль «кузнец»
+                            # в речи НЕ считается именем).
+                            if _resolved:
+                                if _resolved in text:
+                                    self._avatar_service.note_name_intro(_campaign_id, speaker, _resolved)
+                                    logger.info(
+                                        "[NAME-NOTE] intro confirmed: speaker=%s name=%r",
+                                        speaker,
+                                        _resolved,
+                                    )
+                                else:
+                                    _intro_tokens = [
+                                        _tk
+                                        for _tk in _resolved.split()
+                                        if len(_tk) >= 3 and _tk in text
+                                    ]
+                                    if _intro_tokens:
+                                        self._avatar_service.note_name_heard(_campaign_id, speaker, _resolved)
+                                        logger.info(
+                                            "[NAME-NOTE] heard tentative: speaker=%s name=%r tokens=%r",
+                                            speaker,
+                                            _resolved,
+                                            _intro_tokens,
+                                        )
+                                    else:
+                                        logger.info(
+                                            "[NAME-NOTE] tokens miss, skip: speaker=%s resolved=%r text_head=%r",
+                                            speaker,
+                                            _resolved,
+                                            text[:80],
+                                        )
                             # NPC_MENTION (ADR-O-409, STOP-вердикт):
                             # чужие имена, услышанные в тексте → tentative
                             # ТОЛЬКО. Identity-link НЕ создаётся: услышать
