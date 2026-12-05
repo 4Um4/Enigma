@@ -1468,7 +1468,18 @@ class GameLoop:
                     )
                     if _active_scene:
                         _target_scene["tick"] = _active_scene.get("tick", 0)
-                        _target_scene["game_time_seconds"] = _active_scene.get("game_time_seconds", 43200.0)
+                        _gts = _active_scene.get("game_time_seconds", 43200.0)
+                        _target_scene["game_time_seconds"] = _gts
+                        from app.core.calendar import Calendar as _Calendar
+
+                        _tenv = dict(_target_scene.get("environment") or {})
+                        _aenv = _active_scene.get("environment") or {}
+                        _tod = _aenv.get("time_of_day")
+                        if not _tod and isinstance(_gts, (int, float)) and _gts > 0:
+                            _tod = _Calendar.format_time(int(_gts))
+                        if _tod:
+                            _tenv["time_of_day"] = str(_tod)
+                            _target_scene["environment"] = _tenv
                     self.scene_manager.save_scene_state(campaign_id, _target_scene)
                     logger.info(f"[IDLE_TICK] S186: создана сцена цели переноса {_ploc}")
                 if _ploc not in _location_ids:

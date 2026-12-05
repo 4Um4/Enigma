@@ -212,6 +212,11 @@ def _parse_game_time(scene_state: Optional[Dict[str, Any]]) -> str:
     """
     if not scene_state:
         return "12:00"
+    gts = scene_state.get("game_time_seconds")
+    if isinstance(gts, (int, float)) and gts > 0:
+        from app.core.calendar import Calendar
+
+        return Calendar.format_time(int(gts))
     env = scene_state.get("environment", {})
     tod = env.get("time_of_day", "12:00")
     # Нормализуем: "вечер" → "20:00", "ночь" → "02:00" и т.д.
