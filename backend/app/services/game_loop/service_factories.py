@@ -115,6 +115,13 @@ class ServiceFactory:
         from app.services.economy.profile_factory import create_profile_from_npc
         from app.services.world.world_ontology import is_physical_object
 
+        # S-КАУЗ FIX-5 (BUG-5): стартовый запас продавца по роли —
+        # движковая константа, без привязки к кампании. Ресток (п.2 ТЗ)
+        # — отдельная механика, не этот шов.
+        _ROLE_STARTING_STOCK: Dict[str, Dict[str, float]] = {
+            "tavern_keeper": {"ale": 20.0, "food": 10.0},
+        }
+
         for _npc in _all_npcs:
             _nid = _npc.get("id")
             if not _nid:
@@ -140,6 +147,13 @@ class ServiceFactory:
             )
             if _tradable:
                 _profiles[_nid].stock_for_sale = dict(_tradable)
+
+            # S-КАУЗ FIX-5: посев стартового запаса роли. update() трогает
+            # только роль-ключи (ale/food); остальная проекция carried_objects
+            # сохраняется. Идемпотентно: повторное построение даёт те же значения.
+            _arch = str(_npc.get("_archetype") or _npc.get("archetype") or "")
+            if _arch in _ROLE_STARTING_STOCK:
+                _profiles[_nid].stock_for_sale.update(_ROLE_STARTING_STOCK[_arch])
 
         # P3 FIX: Добавляем профиль игрока, чтобы он участвовал в экономике (голод, нужда)
         _profiles["player"] = create_profile_from_npc(
