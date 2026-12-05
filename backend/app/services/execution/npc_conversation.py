@@ -198,6 +198,12 @@ class NpcConversation:
     Имплементирует интерфейс TaskExecutor.
     """
 
+    def __init__(self) -> None:
+        # AMBIENT-CADENCE (DEF-1 санитизация): использованные фразы per NPC
+        # для безповторной выборки; живёт на executor'е (один экземпляр
+        # на task_scheduler), data-agnostic — без имён НПС.
+        self._used_phrases: dict[str, set[str]] = {}
+
     def execute(self, task: QueuedTask) -> Iterable[Artifact]:
         if not isinstance(task.payload, DialogueRequest):
             logger.error(f"[NPC_CONV] Invalid payload type: {type(task.payload)}")
@@ -227,8 +233,16 @@ class NpcConversation:
             _phrases = _AMBIENT_PHRASES_GUARD + _AMBIENT_PHRASES_COMMON
 
         # BUG-CORE-024 FIX: Детерминированный выбор фраз через KernelRNG.
+        # AMBIENT-CADENCE: безповторная выборка — фраза исключается, пока
+        # не исчерпан пул архетипа; после исчерпания множество сбрасывается.
+        _used = self._used_phrases.setdefault(_npc_id, set())
+        _fresh = [ph for ph in _phrases if ph not in _used]
+        if not _fresh:
+            _used.clear()
+            _fresh = list(_phrases)
         _rng = KernelRNG(tick=getattr(task, "tick", 0), npc_id=_npc_id, salt=task.task_id)
-        text = _rng.choice(_phrases)
+        text = _rng.choice(_fresh)
+        _used.add(text)
 
         yield Artifact(
             task.task_id,

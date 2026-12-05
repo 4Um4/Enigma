@@ -226,6 +226,55 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                     "polarity": _prop.polarity,
                 }
 
+            # DEF-KNOW (FIX-K3): клейм должен иметь опору в прожитом опыте
+            # спикера (закон Мастера «знание только из прожитой жизни»).
+            # Proposition, выдуманная decision-фазой из ничего (кейс тика 5:
+            # Lusya -> {player, attacked, maid_lusya} при нулевом опыте с
+            # игроком), не улетает в диалог: клейм снимается, интент
+            # демотируется до безобидного. Опора = собственное действие
+            # (свою жизнь человек знает) ИЛИ опыт с сущностью: воспоминания
+            # с target_id сущности, claims парной сессии, имя сущности в
+            # воспоминаниях. Истинность предиката дальше проверяет P5-B
+            # verifier — здесь отсеиваются только клеймы «из ничего».
+            if _prop_data and _intent_type in ("spread_rumor", "warn", "intimidate", "accuse", "report"):
+                try:
+                    _g_subject = str(_prop_data.get("subject_id", "") or "")
+                    _g_object = str(_prop_data.get("object_id", "") or "")
+                    _g_self = _g_subject == intent.speaker or _g_subject in ("", "unknown")
+                    _g_experienced = False
+                    if not _g_self and _memory_mgr is not None:
+                        _g_ids = {i for i in (_g_subject, _g_object) if i and i != "unknown"}
+                        try:
+                            _g_sess = _memory_mgr.get_dialogue_session_pair(ctx.campaign_id, intent.speaker, _g_object)
+                            _g_experienced = bool(getattr(_g_sess, "claims", []))
+                        except Exception:
+                            pass
+                        if not _g_experienced:
+                            try:
+                                _g_narr = _memory_mgr.load_narrative_from_sqlite(ctx.campaign_id, intent.speaker) or ()
+                                for _g_m in _g_narr:
+                                    _g_tid = str(getattr(_g_m, "target_id", "") or "")
+                                    _g_sum = str(getattr(_g_m, "summary", "") or getattr(_g_m, "description", "") or "").lower()
+                                    if _g_tid in _g_ids or any(i.lower() in _g_sum for i in _g_ids):
+                                        _g_experienced = True
+                                        break
+                            except Exception:
+                                pass
+                    if not (_g_self or _g_experienced):
+                        logger.info(
+                            "[CLAIM-GROUND] suppressed: no memory backing speaker=%s intent=%s prop=%s",
+                            intent.speaker,
+                            _intent_type,
+                            _prop_data,
+                        )
+                        _prop_data = None
+                        if _intent_type == "spread_rumor":
+                            _intent_type = "talk"
+                        elif _intent_type in ("warn", "intimidate", "accuse"):
+                            _intent_type = "approach"
+                except Exception as _cg_e:
+                    logger.warning("[CLAIM-GROUND] ground-check failed: %s", _cg_e)
+
             _req = DialogueRequest(
                 topic=intent.topic,
                 target_id=cast(str, _target_id),  # mypy: audience-ветка гарантирует str

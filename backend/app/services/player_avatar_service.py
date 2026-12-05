@@ -583,6 +583,15 @@ class PlayerAvatarService:
         .get() (M7 — рендер по мере появления полей)."""
         if not text:
             return
+        # JOURNAL-HYGIENE (DEF-1 санитизация): stub-деградация dialogue_executor
+        # (:153/:215, machine-id BY DESIGN для внутренних consumer'ов, LANG_LEAK
+        # S292) не должна просачиваться в журнал игрока. Санитизация на входе —
+        # единственная точка ingestion журнала, data-agnostic (без имён НПС).
+        import re as _re
+
+        _t = _re.sub(r"^\s*\[[A-Za-z_][A-Za-z0-9_.]*\]\s*", "", text)
+        _t2 = _re.sub(r"^[^:\n]{1,64}?\s*->\s*[^\s:]+:\s*", "", _t)
+        text = _t2 if _t2.strip() else _t
         if campaign_id not in self._dialog_journals:
             self._dialog_journals[campaign_id] = []
         _entry: dict = {"speaker": speaker, "text": text, "channel": channel}

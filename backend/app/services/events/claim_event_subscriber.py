@@ -55,6 +55,16 @@ class ClaimEventSubscriber:
         if payload.get("proposition"):
             return
 
+        # DEF-KNOW (FIX-K2, закон Мастера «как в жизни»): СЛОВА — НЕ ФАКТЫ.
+        # Фолбэк-фабрика intent->Proposition (accuse/praise/intimidate/attack
+        # -> STOLE/HELPED/ATTACKED) выключена: она производила клеймы о третьих
+        # лицах из одного типа интента — без verifier (P5-B) и без
+        # свершившегося действия. Клеймы из речи рождаются только в
+        # COMMUNICATION_CLAIM (verified) и само-референтных актах
+        # (insult/assert) в on_player_spoke. Хвост метода ниже недостижим
+        # (мёртвый код — убрать при уборке DEF-KNOW).
+        return
+
         intent_type = payload.get("intent_type", "talk")
         target_id = payload.get("target_id")
         speaker_id = event.source

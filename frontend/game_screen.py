@@ -1526,11 +1526,10 @@ class GameScreen:
                 _ev = _proactive_events[0]
                 _npc_name = ""
                 _npc_id = _ev.get("target", "")
-                # Имя из маппинга конфигов, или из scene_state, или fallback на id
-                _npc_name = _npc_name_map.get(_npc_id, "")
-                if not _npc_name:
-                    _npc_data = scene_state.get("npc_positions", {}).get(_npc_id, {})
-                    _npc_name = _npc_data.get("name") or _npc_data.get("display_name") or _npc_id
+                # DEF-KNOW (RM-UI): игроку — display_name (книга имён),
+                # настоящее имя мира — последний фолбэк.
+                _npc_data = scene_state.get("npc_positions", {}).get(_npc_id, {})
+                _npc_name = _npc_data.get("display_name") or _npc_name_map.get(_npc_id, "") or _npc_id
                 _last_telegraph_ms = _now_ms
                 _ev_desc = _ev.get("value", "")
                 # Человекочитаемый текст для DM (без технических деталей)
@@ -1875,8 +1874,9 @@ class GameScreen:
 
                         known_names = {}
                         for npc_id, npc_data in scene_state.get("npc_positions", {}).items():
-                            # BUG-P1-07: Fallback на npc_id_to_display если name/display_name отсутствуют
-                            name = npc_data.get("name") or npc_data.get("display_name") or npc_id_to_display(npc_id)
+                            # DEF-KNOW (RM-UI): атрибуция спикера — по маске
+                            # display_name (Рассказчик теперь говорит масками).
+                            name = npc_data.get("display_name") or npc_data.get("name") or npc_id_to_display(npc_id)
                             if name:
                                 known_names[name.lower()] = name
 
@@ -2454,7 +2454,9 @@ class GameScreen:
             _cur_loc = scene_state.get("location_id", "")
             if _nloc and _cur_loc and _nloc != _cur_loc:
                 continue
-            _nname = _ndata.get("name") or _ndata.get("display_name") or _nid
+            # DEF-KNOW (RM-PANEL): панель наблюдений — маска книги имён
+            # (display_name из снапшота), настоящее имя — последний фолбэк.
+            _nname = _ndata.get("display_name") or _ndata.get("name") or _nid
             _nact = _ndata.get("activity", "")
             _sym_str = ", ".join(_obs_symptoms.get(_nid, []))
             _manif_info = self.npc_manifest_indicators.get(_nid)

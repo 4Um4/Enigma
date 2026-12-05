@@ -182,6 +182,10 @@ class Settings(BaseSettings):
     llm_seed: Optional[int] = 42  # ТЗ-v5 P2: fixed seed (-1 = random, default llama-server)
     llm_cpu_fallback: bool = False  # ТЗ-v5 P2: True → ngl=0 (CPU изоляция GPU nondeterminism)
     debug_prints: bool = False  # PERF-A: гейт print-зондов (DIAG_*/RECOVERY)
+    # AMBIENT-CADENCE (DEF-1 санитизация): PACING-пороги SpeechScheduler (game-сек).
+    speech_pacing_latency_game_sec: float = 120.0
+    speech_pacing_ambient_latency_game_sec: float = 600.0
+    speech_dedup_ttl_game_sec: float = 240.0
     insult_direct_reply: bool = True  # BN-SILENCE: insult/threaten дают direct-reply; False = управляемое молчание
     llm_flash_attn: bool = False  # PERF-B: --flash-attn для llama-server (включение = вердикт Мастера + det-check ТЗ-v5 P2)
     # WORD-THEFT WT-D: True = сырой текст игрока/собеседника в topic (легаси, источник эха);

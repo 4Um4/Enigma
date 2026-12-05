@@ -267,6 +267,14 @@ class DmAgent:
                     _resolved = _npc_id_to_display(_target_id)
                     if _resolved != _target_id:
                         _target_name = _resolved
+                # DEF-KNOW (RM-DM-TARGET): модель видит ту же маску, что и
+                # игрок (name_gate: Незнакомец / Имя (?) / Имя). Иначе
+                # Рассказчик называет настоящее имя незнакомца (утечка
+                # «Торнин Серебряная Луна поднял бровь», тик 71).
+                _rm_ctx_scene = context.get("scene_state", {}) if isinstance(context, dict) else {}
+                _rm_gate_t = _rm_ctx_scene.get("name_gate", {}) or {}
+                if _rm_gate_t:
+                    _target_name = str(_rm_gate_t.get(_target_id) or "Незнакомец")
                 # ТЗ-v4 P3: save resolved display name для ResponseValidator.addressee wiring.
                 # Только resolved name (не ID fallback) — иначе false positive:
                 # ID ("tavern_keeper_ustin") не в text → wrong_addressee на каждый валидный ответ.
@@ -297,11 +305,18 @@ class DmAgent:
                 else:
                     # Минимальная сцена для диалога — кто в комнате
                     _npc_pos = scene_state.get("npc_positions", {})
+                    # DEF-KNOW (RM-DM): Рассказчик называет присутствующих
+                    # через книгу имён игрока (name_gate): Незнакомец /
+                    # Имя (?) / Имя. Пустой гейт — прежнее поведение.
+                    _rm_gate = scene_state.get("name_gate", {}) or {}
                     _present = []
                     for _nid, _ndata in _npc_pos.items():
                         if _nid == "player":
                             continue
-                        _nname = _ndata.get("name", _nid) if isinstance(_ndata, dict) else _nid
+                        if _rm_gate:
+                            _nname = str(_rm_gate.get(_nid) or "Незнакомец")
+                        else:
+                            _nname = _ndata.get("name", _nid) if isinstance(_ndata, dict) else _nid
                         _activity = _ndata.get("activity", "") if isinstance(_ndata, dict) else ""
                         _act_str = f" ({_activity})" if _activity else ""
                         _present.append(f"{_nname}{_act_str}")

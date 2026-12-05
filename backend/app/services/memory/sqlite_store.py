@@ -583,6 +583,15 @@ class SqliteMemoryStore:
             deleted_traces = cur.rowcount
             cur.execute("DELETE FROM event_memories WHERE campaign_id = ?", (campaign_id,))
             deleted_events = cur.rowcount
+            # RESET-COVERAGE (FIX-R1, вердикт Мастера: new_game обнуляет память
+            # НПС полностью): L1-хроника + архив живут в этой же БД, но раньше
+            # НЕ удалялись — накапливались между забегами (кейс: 38697+7994
+            # строк вчерашних сессий просачивались в контекст чистого мира,
+    # слух 'Дав12 напал' на тике 29 новой игры).
+            cur.execute("DELETE FROM l1_chronicle_events WHERE campaign_id = ?", (campaign_id,))
+            deleted_chronicle = cur.rowcount
+            cur.execute("DELETE FROM l1_chronicle_archive WHERE campaign_id = ?", (campaign_id,))
+            deleted_archive = cur.rowcount
             # P0-X2: точное совпадение коллекций (было LIKE %cid% — cross-campaign
             # deletion: 'campaign_canon_abc' убивал 'campaign_canon_abc_old',
             # 'campaign_canon_abcd', 'playthrough_X_abc_suffix' и т.п.).
@@ -599,10 +608,11 @@ class SqliteMemoryStore:
             logger.debug(
                 f"[SQLITE] delete_campaign {campaign_id}: "
                 f"crystals={deleted_crystals}, traces={deleted_traces}, "
-                f"events={deleted_events}, entries={deleted_entries}"
+                f"events={deleted_events}, entries={deleted_entries}, "
+                f"chronicle={deleted_chronicle}, archive={deleted_archive}"
             )
             self._conn.commit()
-            return deleted_events + deleted_entries
+            return deleted_events + deleted_entries + deleted_chronicle + deleted_archive
 
     def execute(self, sql: str, params: Tuple[Any, ...] = ()) -> int:
         """

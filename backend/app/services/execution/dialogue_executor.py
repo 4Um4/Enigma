@@ -339,6 +339,11 @@ class DialogueExecutor:
                 "emotional_state": req.emotional_state,
                 "proposition": _proposition,  # S198 FIX: Сохраняем эпистемическое утверждение для COMMUNICATION_CLAIM
                 "intent_type": req.intent_type,  # S201 FIX: Пробрасываем intent_type для ClaimEventSubscriber fallback
+                # STUB-JOURNAL (RM): провенанс текста — "llm" (живое перо) или
+                # "deterministic" (болванка S199.2: "[{intent}] owner -> target:
+                # topic"). Потребители решают по полю, что является прямой
+                # речью, — data-driven, без парсинга текста (S292-замок цел).
+                "text_source": _text_source,
             },
         )
 
@@ -507,13 +512,83 @@ class DialogueExecutor:
             return ""
         return f"[ДИРЕКТИВА РАСКРЫТИЯ: {verdict.level.value.upper()}] {_t}."
 
+    # DEF-KNOW (FIX-K1): закон Мастера «как в жизни» — если кто-то кого-то
+    # не знает, то он его не знает. Имя чужой сущности известно viewer'у
+    # только из прожитого опыта:
+    #   1) своя сущность — себя человек знает;
+    #   2) introduction-claims парной сессии («представился как X»);
+    #   3) событийные воспоминания viewer'а — seed-автобиография и услышанное
+    #      имя через мембрану слышимости (закон №3 Мастера).
+    # Иначе — «незнакомец». Гейт влияет только на речь/мысли viewer'а:
+    # настоящее имя остаётся в мире (снапшот, журнал).
+    def _resolve_name_for(self, campaign_id: str, viewer_id: str, entity_id: str) -> str:
+        try:
+            if not entity_id:
+                return ""
+            if str(entity_id) in ("all", "unknown"):
+                return str(entity_id)
+            try:
+                from app.domain.communication import SELF_TALK_SENTINEL
+
+                if entity_id == SELF_TALK_SENTINEL:
+                    return str(entity_id)
+            except Exception:
+                pass
+            _base = self._get_context(campaign_id, entity_id) or {}
+            _real = str(_base.get("name", "") or "").strip()
+            if not viewer_id or str(viewer_id) == str(entity_id):
+                return _real or str(entity_id)
+            if not _real or _real.lower() == str(entity_id).lower():
+                # имя не резолвится в человеческое — чужаку нечего показывать
+                return "незнакомец"
+            _needle = _real.lower()
+            _mm = self._memory_manager
+            if _mm is not None:
+                # DEF-KNOW (FIX-K1-seed): носитель №4 «родная деревня».
+                # Граф отношений (village_relations.json, сид из
+                # автобиографий) — SSOT «кто с кем прожил жизнь».
+                # Ребро viewer->entity в графе = знакомы с рождения.
+                # Игрока в графе нет — для графа он чужак, пока не
+                # познакомится (data-driven, без хардкора).
+                try:
+                    _rels = _mm.get_relationships(campaign_id) or {}
+                    _vrel = _rels.get(viewer_id) if isinstance(_rels, dict) else None
+                    if isinstance(_vrel, dict) and entity_id in _vrel:
+                        logger.debug("[NAME-GATE] seed-known: viewer=%s entity=%s", viewer_id, entity_id)
+                        return _real
+                except Exception:
+                    pass
+                try:
+                    _sess = _mm.get_dialogue_session_pair(campaign_id, viewer_id, entity_id)
+                    for _c in getattr(_sess, "claims", []):
+                        if _needle in str(getattr(_c, "text", "")).lower():
+                            return _real
+                except Exception:
+                    pass
+                try:
+                    _narr = _mm.load_narrative_from_sqlite(campaign_id, viewer_id) or ()
+                    for _m in _narr:
+                        _summary = str(getattr(_m, "summary", "") or getattr(_m, "description", "") or "")
+                        if _needle in _summary.lower():
+                            return _real
+                except Exception:
+                    pass
+            logger.info("[NAME-GATE] masked: viewer=%s entity=%s -> незнакомец", viewer_id, entity_id)
+            return "незнакомец"
+        except Exception as _ng_e:
+            logger.warning("[NAME-GATE] resolve failed: %s", _ng_e)
+            return "незнакомец"
+
     def _generate_with_router(self, task: QueuedTask, req: DialogueRequest, verdict: Any = None) -> str:
         """Генерация через ModelRouter. Не блокирует симуляцию (Правило 2 ТЗ)."""
         ctx = self._get_context(task.campaign_id, task.owner_id)
 
         # L-05 FIX: Резолвим target_id в имя для LLM, чтобы избежать утечки ID в реплики
         _target_ctx = self._get_context(task.campaign_id, req.target_id) if req.target_id else {}
-        _target_name = _target_ctx.get("name", req.target_id)
+        # DEF-KNOW (FIX-K1): имя цели — только если спикер её знает (провенанс)
+        _target_name = (
+            self._resolve_name_for(task.campaign_id, task.owner_id, req.target_id) if req.target_id else ""
+        )
 
         # L-04: Жёсткий system prompt с языковыми правилами
         system_prompt = (
@@ -618,8 +693,9 @@ class DialogueExecutor:
                 _obj_id = _proposition.object_id
             # COGNITIVE-CONTINUITY-01: resolve IDs to game names via _get_context
             # (same mechanism as CognitionContextResolver — не второй resolver)
-            _subj_name = self._get_context(task.campaign_id, _subj_id).get("name", _subj_id) if _subj_id else _subj_id
-            _obj_name = self._get_context(task.campaign_id, _obj_id).get("name", _obj_id) if _obj_id else _obj_id
+            # DEF-KNOW (FIX-K1): имена в клейме — через провенанс viewer'а (спикера)
+            _subj_name = self._resolve_name_for(task.campaign_id, task.owner_id, _subj_id) if _subj_id else _subj_id
+            _obj_name = self._resolve_name_for(task.campaign_id, task.owner_id, _obj_id) if _obj_id else _obj_id
             _pred_text = _pred_map.get(_pv, str(_pv))
             _claim_block = f"[Факт, которым ты делишься]: {_subj_name} {_pred_text} {_obj_name}. Передай это собеседнику своими словами.\n"
 
@@ -635,7 +711,10 @@ class DialogueExecutor:
                 _cog = CognitionContextResolver(
                     self._memory_manager,
                     epistemic_store=self._epistemic_store,
-                    context_provider=lambda npc_id: self._get_context(task.campaign_id, npc_id),
+                    context_provider=lambda _nid, _v=task.owner_id: {
+                        **(self._get_context(task.campaign_id, _nid) or {}),
+                        "name": self._resolve_name_for(task.campaign_id, _v, _nid),
+                    },
                 )
                 _cog_block = _cog.resolve_block(task.owner_id, req.target_id or "player")
                 if _cog_block:

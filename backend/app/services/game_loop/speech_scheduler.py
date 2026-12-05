@@ -25,6 +25,7 @@ class SpeechScheduler:
     # функцией реального времени (единственный оставшийся P0-генератор
     # кросс-процессного MISMATCH). Отношение порогов 1:2 сохранено.
     MINIMUM_RESPONSE_LATENCY_GAME_SEC = 120.0  # = 2 тика между репликами NPC
+    AMBIENT_MIN_RESPONSE_LATENCY_GAME_SEC = 600.0  # AMBIENT-CADENCE: 10 тиков для ambient-фона
     DEDUP_CONTEXT_TTL_GAME_SEC = 240.0  # = 4 тика; LLM-failure → честный повтор
 
     def __init__(self, memory_manager: Optional[Any] = None) -> None:
@@ -65,7 +66,25 @@ class SpeechScheduler:
 
         # 1. Minimum Response Latency (Human Pacing)
         last_speech = self._actor_last_speech_ts.get(speaker_id, 0.0)
-        if now - last_speech < self.MINIMUM_RESPONSE_LATENCY_GAME_SEC:
+        # AMBIENT-CADENCE (DEF-1 санитизация): PACING-пороги data-driven из
+        # config.py; ambient-интенты (не produces_claim) получают отдельный,
+        # более редкий порог — живые НПС-диалоги не замедляются.
+        _cfg = None
+        try:
+            # AMBIENT-CADENCE: SSOT настроек — модульный синглтон config.py
+            from app.core.config import settings as _cfg  # noqa: F811
+        except Exception:
+            _cfg = None
+        _latency = float(getattr(_cfg, "speech_pacing_latency_game_sec", self.MINIMUM_RESPONSE_LATENCY_GAME_SEC))
+        _lat_amb = float(getattr(_cfg, "speech_pacing_ambient_latency_game_sec", self.AMBIENT_MIN_RESPONSE_LATENCY_GAME_SEC))
+        _is_ambient = False
+        try:
+            from app.domain.intent_profiles import produces_claim as _produces_claim
+
+            _is_ambient = not _produces_claim(payload.get("intent_type", "talk"))
+        except Exception:
+            _is_ambient = False
+        if now - last_speech < (_lat_amb if _is_ambient else _latency):
             logger.debug(f"[SPEECH_SCHED] Denied {speaker_id}: Pacing limit (now={now:.2f}, last={last_speech:.2f})")
             return False, "PACING"
 
@@ -78,7 +97,8 @@ class SpeechScheduler:
 
         admitted_context, admitted_ts = self._admitted_contexts.get(pair_key, ("", 0.0))
         if admitted_context == causal_context_version:
-            if now - admitted_ts < self.DEDUP_CONTEXT_TTL_GAME_SEC:
+            _ttl = float(getattr(_cfg, "speech_dedup_ttl_game_sec", self.DEDUP_CONTEXT_TTL_GAME_SEC))
+            if now - admitted_ts < _ttl:
                 logger.debug(f"[SPEECH_SCHED] Denied {speaker_id}: Duplicate context {causal_context_version}")
                 return False, "DEDUP"
 

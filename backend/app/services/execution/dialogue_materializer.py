@@ -100,6 +100,9 @@ class DialogueMaterializer:
                     "exposure": exposure_semantic,
                     "tone": _tone,
                     "intent_type": data.get("intent_type", "talk"),
+                    # STUB-JOURNAL (RM): проводка провенанса из Artifact.
+                    # Отсутствие поля (легаси-издатели NPC_SPOKE) = fail-open.
+                    "text_source": data.get("text_source", ""),
                 },
                 visibility=visibility,
                 radius=_speech_radius,

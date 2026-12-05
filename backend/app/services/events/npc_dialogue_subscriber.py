@@ -132,6 +132,9 @@ class NpcDialogueSubscriber:
         _campaign_id = self._get_campaign_id()
         _recog = scene_state.get("player_recognition", {})
         if not _campaign_id or not _recog:
+            # DEF-KNOW (RM): пустой recog = пустой снимок (закон «незнакомец»),
+            # но атрибут обязан существовать, чтобы журнал не ушёл в паритет.
+            self._name_gate_cache = {}
             return
         _positions: Dict[str, Any] = {}
         if self._get_spatial_query:
@@ -148,6 +151,9 @@ class NpcDialogueSubscriber:
             _gate[_nid] = self._avatar_service.get_name_display(
                 _campaign_id, _nid, _tname, _rent.get("status") == "confirmed"
             )
+        # DEF-KNOW (RM): снимок name_gate для подписей журнала —
+        # on_npc_spoke не имеет scene_state и читает последний drain-снимок.
+        self._name_gate_cache = dict(_gate)
 
     def drain_pending_recognition(self, scene_state: dict) -> None:
         """M17 этап 2: применение pending tentative-записей в drain-границе
@@ -204,6 +210,20 @@ class NpcDialogueSubscriber:
         topic = payload.get("topic", "")
         # V8-SOC-11 FIX: Распознаём русскую заглушку "[Заглушка]" как ambient
         is_canonical = "Stub LLM" not in text and "[Заглушка]" not in text and text != ""
+        # STUB-JOURNAL (RM): болванка детерминированной материализации
+        # (dialogue_executor S199.2, машинный формат с topic-словом) —
+        # НЕ прямая речь. В журнал игрока не пишем: эпистемика (Claim)
+        # живёт в COMMUNICATION_CLAIM и от этого флага не зависит.
+        # Fail-open: без поля (легаси-издатели, dict-события тестов) —
+        # прежнее поведение.
+        _is_stub_text = str(payload.get("text_source", "") or "") == "deterministic"
+        if _is_stub_text:
+            logger.info(
+                "[STUB-JOURNAL] deterministic stub: journal suppressed, speaker=%s target=%s intent=%s",
+                speaker,
+                listener,
+                payload.get("intent_type", "?"),
+            )
 
         if not speaker or not listener or listener == "all":
             return
@@ -303,7 +323,27 @@ class NpcDialogueSubscriber:
                     logger.warning(
                         f"[NPC_DIALOGUE_SUB] journal SKIP (stale SQ, B4): cur_tick={_cur_tick} SQ.tick_id={_sq_tick} event_tick={_event_tick} speaker={speaker!r} dist={_dist_to_player}"
                     )
-                elif _dist_to_player < _journal_threshold and is_canonical:
+                elif (
+                    (listener == "player" or _dist_to_player < _journal_threshold)
+                    and is_canonical
+                    and not _is_stub_text
+                ):  # STUB-JOURNAL: болванка — не прямая речь (RM)
+                    # DEF-KNOW (RM-JOURNAL-DIRECT): прямая реплика игроку
+                    # пишется в журнал БЕЗ SQ-телеметрии — та же семантика,
+                    # что у FACE-оси M17 (:252-258): «разговор состоялся по
+                    # определению канала», dist её отрицать не может.
+                    # Прежний гейт молча ронял ответы НПС в async-пути
+                    # player_reply (дефект player_distances 999.0 + DEF-1
+                    # fallback SQ чужой локации; прогон 2026-12-05: реплика
+                    # Торнина «услышана» по логу, но dist=999 -> SKIP без
+                    # следа). Свидетель-лог — чтобы потери больше не были
+                    # молчаливыми.
+                    if listener == "player" and not (_dist_to_player < _journal_threshold):
+                        logger.info(
+                            "[JOURNAL-DIRECT] direct reply journaled, SQ dist bypass (M17): speaker=%s dist=%s",
+                            speaker,
+                            _dist_to_player,
+                        )
                     # INV-NPC-NAME: журнал игрока хранит наблюдаемое имя, не machine-id.
                     # Резолв через SSOT имён (npc_positions["name"], CAUSAL CONTRACT §2.1).
                     # Источник — тот же _spatial_query, что и для дистанции (прецедент
@@ -316,7 +356,15 @@ class NpcDialogueSubscriber:
                     # имя остаётся speaker ( INV-NPC-NAME drift логируется ниже ).
                     _resolved = None
                     _npc_positions = getattr(_spatial_query, "_npc_positions", None) or {}
-                    if speaker in _npc_positions:
+                    # DEF-KNOW (RM-JOURNAL): подпись говорящего — через книгу
+                    # имён игрока (name_gate, ADR-O-409): Незнакомец / Имя (?)
+                    # / Имя. Прямое обращение подтверждает ЛИЦО, но не имя
+                    # (вердикт Мастера). Пустой кеш (флаг off / до первого
+                    # drain) — прежнее поведение (паритет).
+                    _rm_gate = getattr(self, "_name_gate_cache", {}) or {}
+                    if _rm_gate:
+                        _speaker_name = str(_rm_gate.get(speaker) or "Незнакомец")
+                    elif speaker in _npc_positions:
                         _sp_data = _npc_positions[speaker]
                         _resolved = (
                             _sp_data.get("name") if isinstance(_sp_data, dict) else getattr(_sp_data, "name", None)

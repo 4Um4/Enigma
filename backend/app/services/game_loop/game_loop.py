@@ -2186,6 +2186,22 @@ class GameLoop:
                     )
                     logger.warning("[DIAG-RUNTURN] player_replies=%d", len(_player_reply_entries))
                     self._get_task_scheduler().execute_pending(_auth_scene, req.campaign_id)
+                    # DEF-KNOW (RM-SYNC): лица и книга имён ездят ПАРОЙ.
+                    # Drain пишет name_gate/player_recognition в авторитетную
+                    # сцену (_tick_scenes), а снапшот ответа собирается из
+                    # shared_context.scene_state — без синхронизации снапшот
+                    # видел лицо без имени и срывался в настоящее имя мира
+                    # (утечка «имя над головой»). Возвращаем оба ключа в копию.
+                    try:
+                        if _auth_scene is not None and state.shared_context is not None and state.shared_context.scene_state is not None:
+                            _rm_ng = _auth_scene.get("name_gate")
+                            if _rm_ng is not None:
+                                state.shared_context.scene_state["name_gate"] = dict(_rm_ng)
+                            _rm_rg = _auth_scene.get("player_recognition")
+                            if _rm_rg is not None:
+                                state.shared_context.scene_state["player_recognition"] = dict(_rm_rg)
+                    except Exception as _rm_sync_e:
+                        logger.warning("[RM-SYNC] name_gate/player_recognition sync failed: %s", _rm_sync_e)
                 # NPC_SPEECH_SILENCE ROOT FIX: _direct_reply_target_id может быть None
                 # (intent projection не содержит target). Прежний код пропускал все
                 # entries в _append_direct_reply_reactions (speaker_id != None → skip).
@@ -2225,15 +2241,15 @@ class GameLoop:
                     _txt = str(_entry.get("text") or "").strip()
                     if _spk_id and _txt:
                         _npc_name = _reply_roster_names.get(_spk_id) or _direct_reply_target_name or _spk_id
-                        if _spk_id != "player" and _npc_name and _npc_name != _spk_id:
-                            self.avatar_service.note_name_linked(req.campaign_id, _spk_id, _npc_name)
-                        self.avatar_service.append_journal(
-                            campaign_id=req.campaign_id,
-                            speaker=_npc_name,
-                            text=_txt,
-                            channel="direct",
-                            tick=int(_auth_scene.get("tick", 0) or 0),
-                        )
+                        # DEF-KNOW (RM-LINK): note_name_linked (M17) УДАЛЁН.
+                        # Прямое обращение подтверждает ЛИЦО (M17 drain ->
+                        # player_recognition), но НЕ имя (вердикт Мастера).
+                        # Имя в книгу игрока — только SELF_INTRO (subscriber),
+                        # доска (routes link-эндпоинт) или услышанное (heard).
+                        # JOURNAL-SSOT (DEF-1): append_journal отсюда удалён — единственный
+                        # писатель NPC-реплик в журнал — npc_dialogue_subscriber (NPC_SPOKE,
+                        # event_id-провенанс, channel direct/overheard по слушателю).
+                        # Дублирование direct-записей устранено; note_name_linked удалён (RM-LINK).
                 # S203.4 (ADR-O-365, D-2): безусловный дренаж outbox до unlock (F24),
                 # терминалы прошлого цикла применяются даже при пустой очереди.
                 self._get_task_scheduler().drain_commitment_outbox(_auth_scene)

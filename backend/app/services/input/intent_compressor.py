@@ -1056,11 +1056,11 @@ class IntentCompressor:
                             "NOSE": "HEAD",
                         }
                         if val and str(val).upper() in _tz_syn:
-                            return TargetZone[_tz_syn[str(val).upper()]]
-                        return TargetZone.UNDEFINED
+                            return TargetZone[_tz_syn[str(val).upper()]]  # type: ignore
+                        return TargetZone.UNDEFINED  # type: ignore
                     if enum_cls is SocialIntent:
                         if val == "clarify":
-                            return SocialIntent.NEUTRAL
+                            return SocialIntent.NEUTRAL  # type: ignore
                     return default
 
             _prop_data = llm_response.get("proposition")

@@ -295,14 +295,30 @@ class WorldSnapshotBuilder:
             # легаси-fallback. tentative = предположение (обращение краем уха).
             _recog_status = _recog_data.get("status", "")
             logger.debug(f"[SNAPSHOT_RECOG] npc={npc_id} confidence={_confidence} status={_recog_status}")
-            if _recog_status == "confirmed" or _confidence >= 0.9:
-                # ADR-O-409 (шаг 6): над головой show_name =
-                # recognition ∧ name. Гейт-поле пишет subscriber-drain
-                # (runtime-мост); builder остаётся чистой проекцией.
-                # Нет ключа / OFF = прежнее поведение (паритет).
-                _display_name = scene_state.get("name_gate", {}).get(npc_id, _real_name)
-            elif _recog_status == "tentative" or _confidence >= 0.6:
-                _display_name = f"{_real_name} (?)"
+            # DEF-KNOW (RM-SNAPSHOT): над головой — ТОЛЬКО книга имён
+            # (name_gate). Настоящее имя мира никогда не фолбэчится
+            # игроку (закон «не знает — значит не знает»): лицо ≠ имя.
+            # Нет npc в гейте = «Незнакомец», даже если лицо подтверждено.
+            # Легаси-паритет — только когда гейт выключен (ключа нет).
+            _rm_gate = scene_state.get("name_gate")
+            if _rm_gate is None:
+                if _recog_status == "confirmed" or _confidence >= 0.9:
+                    _display_name = _real_name
+                elif _recog_status == "tentative" or _confidence >= 0.6:
+                    _display_name = f"{_real_name} (?)"
+            else:
+                _rm_gate = _rm_gate or {}
+                if _recog_status == "confirmed" or _confidence >= 0.9:
+                    _rm_val = _rm_gate.get(npc_id)
+                    if _rm_val:
+                        _display_name = str(_rm_val)
+                    else:
+                        logger.info(
+                            "[SNAPSHOT-NAME] confirmed-face, gate miss -> Незнакомец: npc=%s", npc_id
+                        )
+                        _display_name = "Незнакомец"
+                elif _recog_status == "tentative" or _confidence >= 0.6:
+                    _display_name = str(_rm_gate.get(npc_id) or "Незнакомец")
 
             result[npc_id] = NPCPositionDTO(
                 npc_id=npc_id,
