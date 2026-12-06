@@ -146,7 +146,7 @@ class SceneRenderer:
 
         # 3. Препятствия/объекты — только воспринимаемые
         self._draw_entities(scene.entities, cam_x, cam_y)
-        self._draw_obstacles(obstacles, cam_x, cam_y)
+        self._draw_obstacles(obstacles, cam_x, cam_y, bed_occupancy or {})
 
         # 4. NPC — только воспринимаемые (с Temporal Delay)
         _npc_coords = self._draw_npcs(
@@ -299,6 +299,7 @@ class SceneRenderer:
         obstacles: List[dict],
         cam_x: float,
         cam_y: float,
+        bed_occupancy: Dict[str, str],
     ) -> None:
         """Отрисовывает мебель и препятствия из spatial_obstacles (top-left координаты).
         Проходимые объекты (двери) рисуются полупрозрачными."""
@@ -354,6 +355,17 @@ class SceneRenderer:
                         (sx, sy, sw, sh),
                         border_radius=3,
                     )
+
+            # Подпись спящего: объект занят, игрок видит имя над кроватью/палаткой.
+            # Стиль имени тот же, что у NPC (name_style из верстака), чтобы
+            # подпись читалась как «имя персонажа», а не как служебная метка.
+            _sleeper = bed_occupancy.get(obj.get("id", ""))
+            if _sleeper:
+                _ns = getattr(self, "name_style", None)
+                _color = _ns.token("text_muted") if _ns is not None else COLOR_TEXT_DIM
+                _label = self.font_small.render(_sleeper, True, _color)
+                # Над верхним краем объекта, по центру (sx, sy — левый верх).
+                self.screen.blit(_label, (sx + sw // 2 - _label.get_width() // 2, sy - _label.get_height() - 2))
 
     def _draw_npcs(
         self,
