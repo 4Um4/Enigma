@@ -28,7 +28,6 @@ from constants import (  # noqa: E402
     COLOR_DEATH_TITLE,
     COLOR_MANIFEST_DEFAULT,
     COLOR_TEXT_DEFAULT,
-    COLOR_TEXT_SCALE_HIGHLIGHT,
 )
 
 # Спринт 31: Локальная физика и парсер интентов удалены. Фронтенд — честный интерполятор.
@@ -2353,8 +2352,7 @@ class GameScreen:
             # R6: индикатор активной симуляции + предупреждение
             self._draw_autonomous_indicator()
             self._draw_autonomous_warning()
-            # TIME-SCALE: HUD темпа мира (правый верхний угол)
-            self._draw_time_scale(self.renderer, _time_scale)
+
             # №9: End-Screen — терминальный слой, окна не накладываются
             # на статистику (раскладка не портится — рендер-гейт).
             if not self.show_end_screen:
@@ -2537,27 +2535,6 @@ class GameScreen:
                 _obs_lines.append(f"{_nname}{_manif_text}")
         return _obs_lines
 
-    def _draw_time_scale(
-        self,
-        renderer: "NarrativeRenderer",  # noqa: F821
-        time_scale: int = 1,
-    ) -> None:
-        """HUD темпа мира. M4: сохранён при съёме старых полос (beats +
-        system_log), функциональность темпа будет переделана отдельно.
-        Старые диалоговые полосы удалены по декрету: журнал = Workbench
-        (ADR-JOURNAL v2, J)."""
-
-        sw = self.screen.get_width()
-
-        scale_texts = {1: "▶ 1x", 2: "▶▶ 2x", 6: "▶▶▶ 6x", 12: "▶▶▶▶ 12x"}
-        scale_str = scale_texts.get(time_scale, f"▶ {time_scale}x")
-        sys_font = renderer.font_small
-        scale_surf = sys_font.render(scale_str, True, COLOR_TEXT_SCALE_HIGHLIGHT)
-        scale_bg = pygame.Surface((scale_surf.get_width() + 8, scale_surf.get_height() + 4), pygame.SRCALPHA)
-        scale_bg.fill((0, 0, 0, 150))
-        scale_x = sw - scale_surf.get_width() - 18
-        scale_bg.blit(scale_surf, (4, 2))
-        self.screen.blit(scale_bg, (scale_x, 10))
 
     def _sync_dialog_journal(self, entries: list) -> None:
         """B1.3-FIX sync + автофокус чата (решение Мастера M13): входящий
