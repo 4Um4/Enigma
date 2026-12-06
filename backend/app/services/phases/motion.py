@@ -114,6 +114,17 @@ def process_continuous_motion(ctx: Any, orchestrator: Any, _spatial_svc: Optiona
             dt=ETKE_IK_SUBSTEP_DT,
         )
 
+        # TIME-SCALE (перемотка мира): смещение за тик xN (кламп 1..50).
+        # Стёринг остаётся на dt=0.1 — растёт только пройденная дистанция.
+        # Паритет с M-1 (ProjectionEngine/SSM traversals); игрок — реальный темп.
+        _raw_ms = ctx.scene_state.get("time_scale", 1)
+        _ms = int(_raw_ms) if isinstance(_raw_ms, int) and 1 <= _raw_ms <= 50 else 1
+        if _ms > 1 and npc_id != "player":
+            new_pos = (
+                current_pos.get("x", 0.0) + (new_pos[0] - current_pos.get("x", 0.0)) * _ms,
+                current_pos.get("y", 0.0) + (new_pos[1] - current_pos.get("y", 0.0)) * _ms,
+            )
+
         new_exertion = MotionIntegrator.compute_exertion(
             velocity=new_vel, body=body, current_exertion=current_exertion, dt=0.1
         )
