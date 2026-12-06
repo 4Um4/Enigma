@@ -767,7 +767,7 @@ class GameScreen:
         # Backend использует как PRIMARY spatial input — вычисляет actual_chunk НЕЗАВИСИМО.
         # _last_world_pos инициализирован выше (перед try-блоком SpatialRegistry)
         _TELEGRAPH_COOLDOWN_MS = 30_000  # 30 сек между телеграфами
-        _time_scale = 1  # Множитель скорости симуляции (1, 4, 10, 50)
+        _time_scale = 1  # Множитель скорости симуляции (1, 2, 6, 12)
         self._workbench.hud_time_scale = "▶ 1x"  # M-HUD: канал мини-окна time_scale
         # Маппинг npc_id → имя для телеграфа
         _npc_name_map: dict[str, str] = {}
@@ -931,31 +931,40 @@ class GameScreen:
                     # P8: Переключение панели инвентаря — через бинды
                     elif not text_input.focused and event.key == get_key(load_keybinds(), "toggle_inventory"):
                         self._workbench.toggle_inventory()
-                    # Time Controls: ускорение симуляции — через бинды
+                    # TIME-SCALE (решение Мастера, Rimworld-style): 1/2/3/4 = 1x/2x/6x/12x.
+                    # Мир мотается быстрее: время и потребности xN на бэкенде (Патчи 3а/3б).
                     elif (
-                        event.key == get_key(load_keybinds(), "skip_time_short")
+                        event.key == get_key(load_keybinds(), "time_scale_1")
                         and not text_input.focused
                         and not _llm_ctrl.llm_paused  # COV-2/D61
                     ):
-                        threading.Thread(target=lambda: _do_skip_time(10), daemon=True).start()
+                        _time_scale = 1
+                        self._workbench.hud_time_scale = "▶ 1x"
+                        logger.info("[TIME_SCALE] 1x")
                     elif (
-                        event.key == get_key(load_keybinds(), "skip_time_long")
+                        event.key == get_key(load_keybinds(), "time_scale_2")
                         and not text_input.focused
                         and not _llm_ctrl.llm_paused  # COV-2/D61
                     ):
-                        threading.Thread(target=lambda: _do_skip_time(100), daemon=True).start()
+                        _time_scale = 2
+                        self._workbench.hud_time_scale = "▶▶ 2x"
+                        logger.info("[TIME_SCALE] 2x")
                     elif (
-                        event.key == get_key(load_keybinds(), "skip_time_500")
+                        event.key == get_key(load_keybinds(), "time_scale_6")
                         and not text_input.focused
                         and not _llm_ctrl.llm_paused  # COV-2/D61
                     ):
-                        threading.Thread(target=lambda: _do_skip_time(500), daemon=True).start()
+                        _time_scale = 6
+                        self._workbench.hud_time_scale = "▶▶▶ 6x"
+                        logger.info("[TIME_SCALE] 6x")
                     elif (
-                        event.key == get_key(load_keybinds(), "skip_time_2000")
+                        event.key == get_key(load_keybinds(), "time_scale_12")
                         and not text_input.focused
                         and not _llm_ctrl.llm_paused  # COV-2/D61
                     ):
-                        threading.Thread(target=lambda: _do_skip_time(2000), daemon=True).start()
+                        _time_scale = 12
+                        self._workbench.hud_time_scale = "⏩ 12x"
+                        logger.info("[TIME_SCALE] 12x")
                     elif not text_input.focused and (
                         event.key == get_key(load_keybinds(), "observations")
                         # Раскладочный алиас: физическая клавиша бинда на
@@ -1586,6 +1595,8 @@ class GameScreen:
                 # B1.4-FIX: убран contextlib.suppress(Exception), который маскировал
                 # AttributeError в HttpGameGateway (нет _bridge атрибута).
                 # Теперь: явная проверка типа gateway и вызов через интерфейс.
+                # TIME-SCALE: канал до бэкенда — сцена несёт множитель каждый тик
+                scene_state["time_scale"] = _time_scale
                 try:
                     _gateway.save_scene_state(campaign_folder, scene_state)
                 except Exception as e:
@@ -2342,6 +2353,8 @@ class GameScreen:
             # R6: индикатор активной симуляции + предупреждение
             self._draw_autonomous_indicator()
             self._draw_autonomous_warning()
+            # TIME-SCALE: HUD темпа мира (правый верхний угол)
+            self._draw_time_scale(self.renderer, _time_scale)
             # №9: End-Screen — терминальный слой, окна не накладываются
             # на статистику (раскладка не портится — рендер-гейт).
             if not self.show_end_screen:
@@ -2536,7 +2549,7 @@ class GameScreen:
 
         sw = self.screen.get_width()
 
-        scale_texts = {1: "▶ 1x", 4: "▶▶ 4x", 10: "▶▶▶ 10x", 50: "⏩ 50x"}
+        scale_texts = {1: "▶ 1x", 2: "▶▶ 2x", 6: "▶▶▶ 6x", 12: "⏩ 12x"}
         scale_str = scale_texts.get(time_scale, f"▶ {time_scale}x")
         sys_font = renderer.font_normal
         scale_surf = sys_font.render(scale_str, True, COLOR_TEXT_SCALE_HIGHLIGHT)
