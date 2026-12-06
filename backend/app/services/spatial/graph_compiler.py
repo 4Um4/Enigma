@@ -720,6 +720,9 @@ def _build_spatial_data(editor_data: Dict[str, Any]) -> Tuple[List[Dict[str, Any
         if w.get("x1") == 14.0 and w.get("x2") == 14.0 and w.get("y1") == 8.0 and w.get("y2") == 0.5:
             logger.debug(f"[DIAG_RETURN_BROKEN_WALL] {w}")
 
+    # Привязка спальных объектов к BED-узлам: нужна подписи спящего над кроватью.
+    _bed_bindings: Dict[str, str] = bind_sleep_objects_to_nodes(editor_data)
+
     # Препятствия с passability и blocks_los
     for obj in editor_data.get("objects", []):
         # S-01 FIX: Двери (type=door/door_transition) обрабатываются как проёмы в стенах выше.
@@ -735,18 +738,21 @@ def _build_spatial_data(editor_data: Dict[str, Any]) -> Tuple[List[Dict[str, Any
             # Это даёт NPC "зазор" для прохождения вплотную к мебели, не задевая её математически.
             _w = max(0.0, size.get("w", 0) - 0.2)
             _h = max(0.0, size.get("h", 0) - 0.2)
-            spatial_obstacles.append(
-                {
-                    "x": pos["x"] - _w / 2,
-                    "y": pos["y"] - _h / 2,
-                    "w": _w,
-                    "h": _h,
-                    "id": obj.get("id", ""),
-                    "type": obj.get("type", "decoration"),
-                    "blocks_los": obj.get("cover", 0) >= 0.8,
-                    "passability": obj.get("passability", {}),
-                }
-            )
+            _obstacle: Dict[str, Any] = {
+                "x": pos["x"] - _w / 2,
+                "y": pos["y"] - _h / 2,
+                "w": _w,
+                "h": _h,
+                "id": obj.get("id", ""),
+                "type": obj.get("type", "decoration"),
+                "blocks_los": obj.get("cover", 0) >= 0.8,
+                "passability": obj.get("passability", {}),
+            }
+            # Ключ добавляется только для спальных мест, остальные obstacles не меняются.
+            _bed_node = _bed_bindings.get(obj.get("id", ""))
+            if _bed_node:
+                _obstacle["bed_node"] = _bed_node
+            spatial_obstacles.append(_obstacle)
 
     return spatial_walls, spatial_obstacles
 
