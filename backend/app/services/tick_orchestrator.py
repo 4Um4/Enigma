@@ -2622,7 +2622,13 @@ class TickOrchestrator:
         # ADR-O-344: Оркестратор — единственный владелец инкремента тика.
         ctx.scene_state["tick"] = ctx.tick_number
 
-        new_seconds = Calendar.advance(current_seconds, GAME_TICK_INTERVAL_SECONDS)
+        # TIME-SCALE (решение Мастера, Rimworld-style): мир мотается быстрее —
+        # за тик проходит GAME_TICK_INTERVAL_SECONDS x N. Канал: фронт кладёт
+        # time_scale в scene_state (save_scene_state мержит dict целиком).
+        # Гвард: не-int/вне 1..50 -> 1. Монотонность INV-TIME-FREEZE сохранена.
+        _raw_scale = ctx.scene_state.get("time_scale", 1)
+        _time_scale = _raw_scale if isinstance(_raw_scale, int) and 1 <= _raw_scale <= 50 else 1
+        new_seconds = Calendar.advance(current_seconds, GAME_TICK_INTERVAL_SECONDS * _time_scale)
 
         # Обновляем оба источника данных
         if ctx.shared_context is not None and hasattr(ctx.shared_context, "game_time_seconds"):
