@@ -1689,8 +1689,8 @@ class WorkbenchScreen:
             screen.blit(title_surf, (rect.x + 8, rect.y + (_TITLE_H - title_surf.get_height()) // 2))
             return
         if manifest.data_source == "time_scale":
-            # Темп: DEBT-TS (визуально жив, функционально не работает) —
-            # переносим как есть, функцию не чиним. Значение — core-флаг.
+            # Темп: значение из канала hud_time_scale (пишет game_screen).
+            # Функционален: время xN (TIME-SCALE, Патч 4).
             _s = getattr(self._core, "hud_time_scale", "▶ 1x")
             title_surf = self._font_title.render(_s, True, self._ct(wid, "text_primary"))
             screen.blit(title_surf, (rect.x + 8, rect.y + (_TITLE_H - title_surf.get_height()) // 2))

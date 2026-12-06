@@ -55,5 +55,5 @@ TIME_SCALE_MANIFEST = WindowManifest(
     anchor="top_right",
     offset=(20, 40),
     size_policy=(0.10, 0.05),
-    min_size=(90, 26),
+    min_size=(150, 26),
 )
