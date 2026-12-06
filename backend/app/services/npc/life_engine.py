@@ -2230,48 +2230,25 @@ class LifeEngine:
         if _label_change is not None:
             changes.append(_label_change)
 
-        # VISIBILITY CONTRACT (мандат, k0t8yr): visible=False
-        # ⇔ is_sleeping(activity) И целевой узел — BED. Пробуждение
-        # (activity не-sleep) → immediate True. Никакого гистерезиса:
-        # пересчёт на КАЖДОЙ смене activity из authoritative state.
-        going_to_sleep = is_sleeping(new_activity)
-        # Н-4 (вердикт Мастера): контракт «целевой узел — BED» — это ФАКТ
-        # совпадения resolved BED-node с целевой позицией, а не факт
-        # существования sleep-affordance где-то в локации. _bed_ref.node_id
-        # каноничен с префиксом ("location_id:editor_id", NodeRef), а
-        # new_position приходит в обоих форматах (activity_map — голый,
-        # spatial-путь — с префиксом; см. нормализацию need-driven) —
-        # сравнение по каноническому хвосту корректно для обоих.
-        _bed_ref = (
-            self._spatial_service.resolve_affordance(  # noqa: ENIGMA001
-                affordance_type="sleep",
-                origin_xy=(
-                    npc.get("local_position", {}).get("x", 0.0),
-                    npc.get("local_position", {}).get("y", 0.0),
-                ),
-                origin_zone=npc.get("location_id"),
-                owner=npc_id,
+        # VISIBILITY CONTRACT (обновлён): расписание НЕ скрывает модель NPC.
+        # Скрытие — только ФАКТ сна (Фаза 0.6, SleepLifecycleService:
+        # onset → visible=False, wake → visible=True).
+        # Почему не здесь: этот блок срабатывает в момент ВЫХОДА к кровати,
+        # а не прибытия, и раньше полагался на resolve_affordance(owner=...) —
+        # тег owner отсутствует у всех кроватей, поэтому NPC не скрывался вовсе.
+        # Для активностей, не относящихся ко сну, видимость восстанавливается
+        # сразу (прежнее поведение без изменений).
+        if not is_sleeping(new_activity):
+            changes.append(
+                SceneChange(
+                    type=ChangeType.NPC_POSITION,
+                    target=npc_id,
+                    field="visible",
+                    value=True,
+                    cause="life_engine_schedule",
+                    tick=tick,
+                )
             )
-            if (going_to_sleep and self._spatial_service is not None)
-            else None
-        )
-
-        def _norm_node(s: str) -> str:
-            return s.split(":")[-1] if s else s
-
-        _on_bed = bool(
-            going_to_sleep and new_position and _bed_ref and _norm_node(_bed_ref.node_id) == _norm_node(new_position)
-        )
-        changes.append(
-            SceneChange(
-                type=ChangeType.NPC_POSITION,
-                target=npc_id,
-                field="visible",
-                value=not (going_to_sleep and _on_bed),
-                cause="life_engine_schedule",
-                tick=tick,
-            )
-        )
 
         # ADR-049: Запрещена генерация SceneChange для смены location.
         # Смена локации — физический процесс, реализуемый через MovementIntent → TraversalState.
