@@ -2406,6 +2406,45 @@ class LifeEngine:
             tick=tick,
         )
 
+    def get_scheduled_activity(self, npc: Dict[str, Any], scene_state: Optional[Dict[str, Any]] = None) -> str:
+        """SLEEP Шаг 9а-2: публичный контракт расписания для Фазы 0.6 (ТЗ :756-760).
+
+        Обёртка routine.schedule + _parse_game_time + _get_current_activity
+        с голод-сдвигом часов (вердикт Мастера, немонотонная формула):
+        сытость (часы -45 мин) и чрезмерный голод (-90) будят ПОЗЖЕ конца
+        сонного интервала, умеренный (+30) и сильный (+60) голод — РАНЬШЕ,
+        голод >= 0.98 — немедленно (гвард «вечной спячки», +721 мин).
+        Часы сдвигаются только пока расписание держит спящего: конец
+        интервала вычисляет само расписание, чужие интервалы не задеваются.
+        """
+        _routine = npc.get("routine", {})
+        _schedule: Dict[str, Any] = _routine.get("schedule", {}) if isinstance(_routine, dict) else {}
+        if not _schedule:
+            return ""
+        _current_time = _parse_game_time(scene_state)
+        _label = self._get_current_activity(_schedule, _current_time)
+        if _label != "sleeping":
+            return _label
+
+        _hunger = float((npc.get("needs") or {}).get("hunger", 0.0))
+        if _hunger >= 0.98:
+            _shift = 721
+        elif _hunger > 0.80:
+            _shift = -90
+        elif _hunger >= 0.55:
+            _shift = 60
+        elif _hunger >= 0.25:
+            _shift = 30
+        else:
+            _shift = -45
+        return self._get_current_activity(_schedule, self._shift_game_time(_current_time, _shift))
+
+    @staticmethod
+    def _shift_game_time(current_time: str, shift_minutes: int) -> str:
+        """Сдвиг игровых часов на N минут с суточным заворотом ("HH:MM")."""
+        _minutes = (_time_to_minutes(current_time) + shift_minutes) % 1440
+        return f"{_minutes // 60:02d}:{_minutes % 60:02d}"
+
     def _get_current_activity(self, schedule: Dict[str, Any], current_time: str) -> str:
         """
         Определяет текущую активность NPC по расписанию и времени.
