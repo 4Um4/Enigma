@@ -228,6 +228,10 @@ class WorldSnapshotDTO:
     )  # ADR-019, CEI-2: Dict[npc_id, data] — синхронно с scene_state
     avatar_state: Optional[AvatarStateDTO] = None  # ADR-035: Феноменологическая проекция
     ambient_phenomenology: Optional[Dict[str, float]] = None  # ADR-037: Средовое давление (температура, плотность)
+    # Занятость спальных мест: {object_id кровати/палатки: отображаемое имя спящего}.
+    # Имя уже прошло фильтр узнавания (может быть «Незнакомец»): настоящие
+    # имена через границу backend → frontend не пересекают.
+    bed_occupancy: Dict[str, str] = field(default_factory=dict)
     # Phase 8.2: Эпистемическая проекция убеждений игрока (UI DOCTRINE §IV, §XII)
     # Содержит только убеждения observer_id="player" для вкладки "Мои убеждения".
     player_beliefs: list[Any] = field(default_factory=list)
