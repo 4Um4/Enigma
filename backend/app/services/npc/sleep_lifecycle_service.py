@@ -60,12 +60,15 @@ class SleepLifecycleService:
         npc: Dict[str, Any],
         tick: int,
         eligibility: Optional["SleepOnsetEligibility"] = None,
+        scheduled_activity: Optional[str] = None,
     ) -> List[SceneChange]:
         """Основная точка входа Фазы 0.6. Обрабатывает состояние сна для одного NPC.
 
         Args:
             npc: Словарь состояния NPC (мутабельный).
             tick: Номер текущего тика.
+            scheduled_activity: Публичный лейбл расписания (Шаг 9а-2,
+                часы со сдвигом по голоду). None/"" = контракт недоступен.
 
         Returns:
             Список SceneChange, если произошёл переход (пробуждение). Пустой список, если изменений нет.
@@ -84,7 +87,11 @@ class SleepLifecycleService:
 
             # S2B6-B (В2/B3): решающий переход eligibility → ФАКТ
             # (condition ≠ state; писатель факта — только Phase 0.6).
-            if eligibility is not None and eligibility.eligible:
+            if (
+                eligibility is not None
+                and eligibility.eligible
+                and (scheduled_activity is None or scheduled_activity == "sleeping")
+            ):
                 _body["sleep_onset_tick"] = tick
                 _body["wake_duration"] = 0
                 # S313 (ADR-O-356 контракт): onset атомарен с coupling —
@@ -139,6 +146,30 @@ class SleepLifecycleService:
             self._update_coupling_profile(npc)
             # Интент сна снят (например, need-контур разбудил): возвращаем модель.
             return [self._visibility_change(npc.get("id", "unknown"), tick, True, "sleep_withdrawal")]
+
+        # SLEEP Шаг 9б: hunger-schedule wake. Публичный контракт расписания
+        # (Шаг 9а-2, часы со сдвигом по голоду) больше не держит спящего —
+        # пробуждаем по механике arousal-гейта. Тот же контракт в onset-гейте
+        # выше не даёт уложить NPC обратно (закрытие relapse-петли без маркера).
+        if scheduled_activity and scheduled_activity != "sleeping":
+            _nid = npc.get("id", "unknown")
+            _routine["current"] = ""
+            _routine.pop("_sleep_start_tick", None)
+            self._wake_from_sleep(npc, tick)
+            self._publish_sleep_event("sleep_end", npc, tick)
+            self._update_coupling_profile(npc)
+            logger.info(f"[SLEEP_HUNGER_WAKE] {_nid}: расписание (с голод-сдвигом) больше не спит")
+            return [
+                SceneChange(
+                    type=ChangeType.NPC_POSITION,
+                    target=_nid,
+                    field="activity",
+                    value="",
+                    cause="sleep_hunger_wake",
+                    tick=tick,
+                ),
+                self._visibility_change(_nid, tick, True, "sleep_lifecycle"),
+            ]
 
         # S189 ARCH-SLEEP Phase D: Динамическая аккумуляция arousal от стимулов (даже во сне).
         self._accumulate_arousal_from_stimuli(npc)
