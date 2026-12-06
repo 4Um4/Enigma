@@ -23,11 +23,11 @@ DEFAULT_KEYBINDS = {
     "console_escape": "escape",
     # AUDIT #12: ранее дёргались литералами клавиш мимо биндов
     "toggle_inventory": "i",
-    "skip_time_short": "1",
-    "skip_time_long": "2",
-    # D6: миграция прямых K_*-литералов из event-loop (конвенция AUDIT #12)
-    "skip_time_500": "3",
-    "skip_time_2000": "4",
+    # TIME-SCALE (решение Мастера: ускорение как в Rimworld — 1/2/3/4 = 1x/2x/6x/12x)
+    "time_scale_1": "1",
+    "time_scale_2": "2",
+    "time_scale_6": "3",
+    "time_scale_12": "4",
     "observations": "backquote",
 }
 
