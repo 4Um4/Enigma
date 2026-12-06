@@ -136,6 +136,14 @@ class ProjectionEngine:
                 import copy
 
                 _fields = copy.deepcopy(thick.traversal.fields)
+                # TIME-SCALE (перемотка мира): транзит длится /N тиков при xN
+                # (кламп 1..50; игрок — реальный темп; parity с SSM-рельсом).
+                _raw_ts = scene_state.get("time_scale", 1)
+                _ts = int(_raw_ts) if isinstance(_raw_ts, int) and 1 <= _raw_ts <= 50 else 1
+                if _ts > 1 and thick.target != "player":
+                    _fields["duration_ticks"] = max(
+                        1, round(float(_fields.get("duration_ticks", 1)) / _ts)
+                    )
                 _active_traversals = scene_state.setdefault("active_traversals", {})
                 _existing = _active_traversals.get(thick.target)
                 # SLEEP_FIX #1: НЕ перезаписывать in-flight транзит.

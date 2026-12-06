@@ -976,6 +976,14 @@ class SceneStateManager:
                                             # причина в записи traversal; без неё gate PROACTIVE_DEFER
                                             # слеп на legacy-рельсе (movement_engine:247: cause-поля нет).
                                             _traversal_dict["reason"] = change.cause
+                                            # TIME-SCALE (перемотка мира): parity с ProjectionEngine
+                                            # — та же формула деления duration_ticks.
+                                            _raw_ts = scene_state.get("time_scale", 1)
+                                            _ts = int(_raw_ts) if isinstance(_raw_ts, int) and 1 <= _raw_ts <= 50 else 1
+                                            if _ts > 1 and change.target != "player":
+                                                _traversal_dict["duration_ticks"] = max(
+                                                    1, round(float(_traversal_dict.get("duration_ticks", 1)) / _ts)
+                                                )
                                             _active_travs = scene_state.setdefault("active_traversals", {})
                                             _existing_trav = _active_travs.get(change.target)
                                             # SLEEP_FIX #1: НЕ перезаписывать in-flight транзит.
