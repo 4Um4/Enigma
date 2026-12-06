@@ -257,8 +257,13 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                                 if not _g_pred or not _g_cpred_v or _g_cpred_v == _g_pred:
                                     _g_experienced = True
                                     break
-                        except Exception:
-                            pass
+                        except Exception as _cg_err:
+                            logger.warning(
+                                "[CLAIM-GROUND] session-pair check failed: speaker=%s object=%s: %s",
+                                intent.speaker,
+                                _g_object,
+                                _cg_err,
+                            )
                         if not _g_experienced:
                             # DEF-GROUND (FIX-K5): слышал имя - не видел
                             # действие. Для угрозных предикатов опора обязана
@@ -276,8 +281,13 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                                         if not _g_lex or any(w in _g_sum for w in _g_lex):
                                             _g_experienced = True
                                             break
-                            except Exception:
-                                pass
+                            except Exception as _cg_err2:
+                                logger.warning(
+                                    "[CLAIM-GROUND] narrative check failed: speaker=%s pred=%s: %s",
+                                    intent.speaker,
+                                    _g_pred,
+                                    _cg_err2,
+                                )
                     if not (_g_self or _g_experienced):
                         logger.info(
                             "[CLAIM-GROUND] suppressed: no memory backing speaker=%s intent=%s prop=%s",
