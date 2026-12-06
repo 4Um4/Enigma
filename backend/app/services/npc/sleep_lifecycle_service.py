@@ -39,6 +39,22 @@ class SleepLifecycleService:
         self._event_bus = event_bus
         self._coupling_resolver = CouplingResolver()
 
+    @staticmethod
+    def _visibility_change(npc_id: str, tick: int, visible: bool, cause: str) -> SceneChange:
+        """SceneChange видимости модели NPC.
+
+        Единая точка создания: onset и все ветки пробуждения пишут видимость
+        одинаково, чтобы скрытие и возврат не разъезжались.
+        """
+        return SceneChange(
+            type=ChangeType.NPC_POSITION,
+            target=npc_id,
+            field="visible",
+            value=visible,
+            cause=cause,
+            tick=tick,
+        )
+
     def process_sleep_lifecycle(
         self,
         npc: Dict[str, Any],
@@ -89,7 +105,10 @@ class SleepLifecycleService:
                         value="sleeping",
                         cause="sleep_onset_projection",
                         tick=tick,
-                    )
+                    ),
+                    # Спящий ложится на кровать: модель скрывается, подпись над
+                    # кроватью строит WorldSnapshotBuilder из этого же факта.
+                    self._visibility_change(npc.get("id", "unknown"), tick, False, "sleep_onset_projection"),
                 ]
                 logger.info(
                     f"[SLEEP_ONSET] {npc.get('id', 'unknown')}: "
@@ -118,7 +137,8 @@ class SleepLifecycleService:
             self._wake_from_sleep(npc, tick)
             self._publish_sleep_event("sleep_end", npc, tick)
             self._update_coupling_profile(npc)
-            return []
+            # Интент сна снят (например, need-контур разбудил): возвращаем модель.
+            return [self._visibility_change(npc.get("id", "unknown"), tick, True, "sleep_withdrawal")]
 
         # S189 ARCH-SLEEP Phase D: Динамическая аккумуляция arousal от стимулов (даже во сне).
         self._accumulate_arousal_from_stimuli(npc)
@@ -242,7 +262,9 @@ class SleepLifecycleService:
                     field="activity",
                     value="",
                     cause="sleep_lifecycle",
-                )
+                ),
+                # Проснувшийся NPC снова виден; без этого скрытие необратимо.
+                self._visibility_change(npc_id, tick, True, "sleep_lifecycle"),
             ]
 
         return []
