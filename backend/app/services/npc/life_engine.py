@@ -1354,6 +1354,11 @@ class LifeEngine:
         # ── D6: сбор всех intent-ов с приоритетами ──
         candidates: list["MacroMovementGoal"] = []
 
+        # TIME-SCALE (решение Мастера, Rimworld-style): потребности растут xN.
+        # Гвард: не-число/вне 1..50 -> 1.0. Сонный голод ниже тоже xN.
+        _raw_scale = scene_state.get("time_scale", 1) if isinstance(scene_state, dict) else 1
+        _needs_scale = float(_raw_scale) if isinstance(_raw_scale, (int, float)) and 1 <= float(_raw_scale) <= 50 else 1.0
+
         # 1. Need-driven: только если ROUTINE жизнеспособен
         # Фикс A: Sleep schedule non-interruptible. Если по расписанию NPC должен спать,
         # потребности (shelter_urge, social_urge) его не прерывают.
@@ -1384,7 +1389,7 @@ class LifeEngine:
             _sleep_needs = self._ensure_needs_state(npc)
             _sleep_needs["hunger"] = min(
                 1.0,
-                _sleep_needs.get("hunger", 0.0) + _NEED_GROWTH_PER_TICK * _SLEEP_HUNGER_RATE,
+                _sleep_needs.get("hunger", 0.0) + _NEED_GROWTH_PER_TICK * _SLEEP_HUNGER_RATE * _needs_scale,
             )
 
         if (
@@ -1394,7 +1399,7 @@ class LifeEngine:
             and not _has_activity
             and npc_id != "player"
         ):
-            self._tick_needs(npc)
+            self._tick_needs(npc, time_scale=_needs_scale)
             need_intent, need_wake_changes = self._check_need_driven_movement(npc, tick)
             if need_intent:
                 need_intent.domain = IntentDomain.ROUTINE
@@ -1557,7 +1562,7 @@ class LifeEngine:
                 needs[need_name] = 0.0
         return needs
 
-    def _tick_needs(self, npc: Dict[str, Any]) -> None:
+    def _tick_needs(self, npc: Dict[str, Any], time_scale: float = 1.0) -> None:
         """
         Увеличивает потребности за тик.
 
@@ -1583,14 +1588,14 @@ class LifeEngine:
                 _act_state = npc.get("activity_state")
                 _busy = isinstance(_act_state, dict) and bool(_act_state)
                 if not _busy:
-                    needs[need_name] = min(1.0, needs[need_name] + _NEED_GROWTH_PER_TICK)
+                    needs[need_name] = min(1.0, needs[need_name] + _NEED_GROWTH_PER_TICK * time_scale)
             elif _label_satisfies_need(need_name, activity_name, current_activity):
                 # Легаси: ярлык обнуляет. FIX-2: сонные потребности гасятся и
                 # меткой going_to_sleep (до этого не сбрасывались никогда).
                 needs[need_name] = 0.0
             else:
                 # Потребность растёт (FIX-2: темп от игрового времени)
-                needs[need_name] = min(1.0, needs[need_name] + _NEED_GROWTH_PER_TICK)
+                needs[need_name] = min(1.0, needs[need_name] + _NEED_GROWTH_PER_TICK * time_scale)
 
     def _check_need_driven_movement(
         self,
