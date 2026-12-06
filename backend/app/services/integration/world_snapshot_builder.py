@@ -27,6 +27,7 @@ from app.models.economy import EconomicProfile
 from app.services.economy.need_presentation_mapper import NeedPresentationMapper
 from app.services.integration.avatar_status_builder import AvatarStatusBuilder
 from app.services.integration.legacy_dialogue_adapter import LegacyDialogueAdapter
+from app.services.npc.sleep_states import is_sleeping
 
 
 class WorldSnapshotBuilder:
@@ -65,6 +66,7 @@ class WorldSnapshotBuilder:
             return self._empty_snapshot(tick, recent_dialogues)
 
         npc_positions = self._extract_npc_positions(scene_state)
+        bed_occupancy = self._extract_bed_occupancy(scene_state)
 
         # INV-DEF: Проверка инвариантов WorldSnapshot
         from app.errors import SimulationIntegrityError
@@ -137,6 +139,7 @@ class WorldSnapshotBuilder:
             npc_beliefs_about_player=_npc_beliefs_about_player,  # G3-B
             player_position=player_pos,
             npc_positions=npc_positions,
+            bed_occupancy=bed_occupancy,
             avatar_state=self.avatar_state,  # ADR-035: Внедрение феноменологической проекции
             ambient_phenomenology=ambient_phenomenology,  # ADR-037: Средовое давление
             recent_dialogues=_legacy_dialogues,  # ADR-O-313: Проброс кэша реплик (через адаптер)
@@ -283,42 +286,7 @@ class WorldSnapshotBuilder:
 
             local = data.get("local_position", {})
             logger.info(f"[TRACE][SNAPSHOT] npc={npc_id} x={local.get('x') or 0.0} y={local.get('y') or 0.0}")
-            # ADR-O-319: RecognitionMemory projection.
-            # Читаем confidence из scene_state (персистится в SQLite).
-            _recog_map = scene_state.get("player_recognition", {})
-            _recog_data = _recog_map.get(npc_id, {})
-            _confidence = float(_recog_data.get("confidence", 0.0))
-            _real_name = data.get("name", npc_id)
-
-            _display_name = "Незнакомец"
-            # M17: status — семантический источник, пороги confidence —
-            # легаси-fallback. tentative = предположение (обращение краем уха).
-            _recog_status = _recog_data.get("status", "")
-            logger.debug(f"[SNAPSHOT_RECOG] npc={npc_id} confidence={_confidence} status={_recog_status}")
-            # DEF-KNOW (RM-SNAPSHOT): над головой — ТОЛЬКО книга имён
-            # (name_gate). Настоящее имя мира никогда не фолбэчится
-            # игроку (закон «не знает — значит не знает»): лицо ≠ имя.
-            # Нет npc в гейте = «Незнакомец», даже если лицо подтверждено.
-            # Легаси-паритет — только когда гейт выключен (ключа нет).
-            _rm_gate = scene_state.get("name_gate")
-            if _rm_gate is None:
-                if _recog_status == "confirmed" or _confidence >= 0.9:
-                    _display_name = _real_name
-                elif _recog_status == "tentative" or _confidence >= 0.6:
-                    _display_name = f"{_real_name} (?)"
-            else:
-                _rm_gate = _rm_gate or {}
-                if _recog_status == "confirmed" or _confidence >= 0.9:
-                    _rm_val = _rm_gate.get(npc_id)
-                    if _rm_val:
-                        _display_name = str(_rm_val)
-                    else:
-                        logger.info(
-                            "[SNAPSHOT-NAME] confirmed-face, gate miss -> Незнакомец: npc=%s", npc_id
-                        )
-                        _display_name = "Незнакомец"
-                elif _recog_status == "tentative" or _confidence >= 0.6:
-                    _display_name = str(_rm_gate.get(npc_id) or "Незнакомец")
+            _real_name, _display_name, _confidence = self._resolve_display_name(npc_id, data, scene_state)
 
             result[npc_id] = NPCPositionDTO(
                 npc_id=npc_id,
@@ -336,6 +304,93 @@ class WorldSnapshotBuilder:
                 exertion_level=data.get("exertion_level", 0.0),
             )
 
+        return result
+
+    def _resolve_display_name(
+        self,
+        npc_id: str,
+        data: Dict[str, Any],
+        scene_state: Dict,
+    ) -> Tuple[str, str, float]:
+        """Имя NPC для игрока по уровню узнавания.
+
+        Вход: npc_id, запись npc_positions, scene_state.
+        Выход: (настоящее имя, отображаемое имя, confidence).
+        Один метод для NPC в сцене и для подписи над кроватью: правила
+        узнавания не должны расходиться между двумя местами.
+        """
+        # ADR-O-319: RecognitionMemory projection (дословно из прежнего кода).
+        # Читаем confidence из scene_state (персистится в SQLite).
+        _recog_map = scene_state.get("player_recognition", {})
+        _recog_data = _recog_map.get(npc_id, {})
+        _confidence = float(_recog_data.get("confidence", 0.0))
+        _real_name = data.get("name", npc_id)
+
+        _display_name = "Незнакомец"
+        # M17: status — семантический источник, пороги confidence —
+        # легаси-fallback. tentative = предположение (обращение краем уха).
+        # TODO(S-КАУЗ): пороги 0.9/0.6 оставлены литералами по ТЗ; вынос
+        # в константы — отдельный шаг, не смешивать.
+        _recog_status = _recog_data.get("status", "")
+        logger.debug(f"[SNAPSHOT_RECOG] npc={npc_id} confidence={_confidence} status={_recog_status}")
+        # DEF-KNOW (RM-SNAPSHOT): над головой — ТОЛЬКО книга имён
+        # (name_gate). Настоящее имя мира никогда не фолбэчится
+        # игроку (закон «не знает — значит не знает»): лицо ≠ имя.
+        # Нет npc в гейте = «Незнакомец», даже если лицо подтверждено.
+        # Легаси-паритет — только когда гейт выключен (ключа нет).
+        _rm_gate = scene_state.get("name_gate")
+        if _rm_gate is None:
+            if _recog_status == "confirmed" or _confidence >= 0.9:
+                _display_name = _real_name
+            elif _recog_status == "tentative" or _confidence >= 0.6:
+                _display_name = f"{_real_name} (?)"
+        else:
+            _rm_gate = _rm_gate or {}
+            if _recog_status == "confirmed" or _confidence >= 0.9:
+                _rm_val = _rm_gate.get(npc_id)
+                if _rm_val:
+                    _display_name = str(_rm_val)
+                else:
+                    logger.info(
+                        "[SNAPSHOT-NAME] confirmed-face, gate miss -> Незнакомец: npc=%s", npc_id
+                    )
+                    _display_name = "Незнакомец"
+            elif _recog_status == "tentative" or _confidence >= 0.6:
+                _display_name = str(_rm_gate.get(npc_id) or "Незнакомец")
+        return _real_name, _display_name, _confidence
+
+    def _extract_bed_occupancy(self, scene_state: Dict) -> Dict[str, str]:
+        """Занятость спальных мест: {object_id: отображаемое имя спящего}.
+
+        Источник — проекция факта сна: NPC скрыт (visible=False), его
+        activity — «sleeping», а его узел привязан к объекту кровати
+        (obstacle.bed_node). Отдельного хранилища занятости нет.
+        """
+        node_to_object: Dict[str, str] = {
+            obs["bed_node"]: obs["id"]
+            for obs in scene_state.get("spatial_obstacles", [])
+            if obs.get("bed_node") and obs.get("id")
+        }
+        if not node_to_object:
+            return {}
+
+        current_location = scene_state.get("location_id", "")
+        result: Dict[str, str] = {}
+        for npc_id, data in scene_state.get("npc_positions", {}).items():
+            if npc_id == "player" or data.get("visible", True):
+                continue
+            if not is_sleeping(str(data.get("activity", ""))):
+                continue
+            npc_loc = data.get("location_id") or data.get("location", "")
+            if npc_loc and current_location and npc_loc != current_location:
+                continue
+            # Позиция приходит и голой, и с префиксом локации: берём хвост.
+            node_tail = str(data.get("position", "")).split(":")[-1]
+            object_id = node_to_object.get(node_tail)
+            if object_id is None:
+                continue
+            _, display_name, _ = self._resolve_display_name(npc_id, data, scene_state)
+            result[object_id] = display_name
         return result
 
     def _extract_visible_events(self, scene_state: Dict) -> List[VisibleEventDTO]:
