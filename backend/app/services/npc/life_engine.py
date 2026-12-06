@@ -118,6 +118,11 @@ from app.core.constants import GAME_TICK_INTERVAL_SECONDS as _GAME_TICK_SECONDS
 
 _NEED_GROWTH_PER_TICK: float = (1.0 / 57600.0) * _GAME_TICK_SECONDS
 
+# SLEEP-HUNGER (Шаг 9): доля обычного темпа роста голода во сне (вердикт
+# Мастера: сон не замораживает голод — энергосбережение; ~+0.1 за ночь
+# при GAME_TICK_INTERVAL_SECONDS=10).
+_SLEEP_HUNGER_RATE: float = 0.2
+
 
 def _living_activity_owns_needs() -> bool:
     """Living Activity (шаг 5): контур деятельностей владеет насыщением.
@@ -1367,6 +1372,21 @@ class LifeEngine:
         # S-КАУЗ FIX-3 (BUG-3): аватар (ADR-031) — не автономный NPC.
         # Физиология аватара принадлежит avatar/body-слою, не LifeEngine:
         # без гейта player рос до 1.0 и получал need-driven 'going_to_sleep'.
+        # SLEEP-HUNGER (Шаг 9): голод растёт и во сне, но очень медленно
+        # (энергосбережение, вердикт Мастера). Сонные потребности
+        # (shelter_urge, fatigue) заморожены; need-driven wake во сне
+        # по-прежнему запрещён (SLEEP-SLICE) — рост чисто физиологический.
+        if (
+            IntentDomain.ROUTINE in _viable
+            and npc_id != "player"
+            and (_physiologically_asleep or _scheduled_activity == "sleeping")
+        ):
+            _sleep_needs = self._ensure_needs_state(npc)
+            _sleep_needs["hunger"] = min(
+                1.0,
+                _sleep_needs.get("hunger", 0.0) + _NEED_GROWTH_PER_TICK * _SLEEP_HUNGER_RATE,
+            )
+
         if (
             IntentDomain.ROUTINE in _viable
             and _scheduled_activity != "sleeping"
