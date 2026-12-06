@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import json
 import logging
+import math
 from collections import deque
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -585,6 +586,61 @@ def _find_walls_for_door(editor_data: Dict[str, Any], door: Dict[str, Any]) -> L
             found_walls.append(wid)
 
     return found_walls
+
+
+# Роль узла-спальни в editor JSON (SSOT: поле role в locations/*.json).
+_SLEEP_NODE_ROLE: str = "bed"
+# Аффорданс спального объекта (выставляется в _extract_affordance_objects).
+_SLEEP_AFFORDANCE: str = "sleep"
+
+
+def bind_sleep_objects_to_nodes(editor_data: Dict[str, Any]) -> Dict[str, str]:
+    """Привязывает объекты-кровати/палатки к узлам BED один-к-одному.
+
+    Вход:  editor_data — editor JSON локации (ключи "nodes", "objects").
+    Выход: {object_id: editor_node_id}, например {"obj_57": "tent_2"}.
+    Ограничения: учитываются только узлы с ролью BED; узел или объект
+    участвует в привязке не более одного раза.
+
+    Почему не «ближайший узел любой роли»: «Палатка №2» (obj_57) ближе к
+    guard_post, чем к tent_2 — подпись спящего Гората оказалась бы на
+    чужом объекте. Жадное сопоставление по возрастанию расстояния среди
+    BED-узлов даёт однозначную пару для каждого места.
+    """
+    objects: List[Dict[str, Any]] = [
+        o
+        for o in _extract_affordance_objects(editor_data)
+        if _SLEEP_AFFORDANCE in o["affordances"] and not o.get("destroyed", False)
+    ]
+    nodes: Dict[str, Dict[str, Any]] = {
+        node_id: node
+        for node_id, node in (editor_data.get("nodes") or {}).items()
+        if node.get("role") == _SLEEP_NODE_ROLE
+    }
+    # Все пары (расстояние, объект, узел), ближайшие — первыми.
+    pairs = sorted(
+        (math.hypot(n["x"] - o["x"], n["y"] - o["y"]), o["object_id"], node_id)
+        for o in objects
+        for node_id, n in nodes.items()
+    )
+    bound_objects: Set[str] = set()
+    bound_nodes: Set[str] = set()
+    result: Dict[str, str] = {}
+    for _distance, object_id, node_id in pairs:
+        if object_id in bound_objects or node_id in bound_nodes:
+            continue
+        result[object_id] = node_id
+        bound_objects.add(object_id)
+        bound_nodes.add(node_id)
+
+    # Громкая диагностика: потерянная пара означает, что спящий не получит подпись.
+    for o in objects:
+        if o["object_id"] not in bound_objects:
+            logger.warning("[SLEEP_BIND] объект %s не получил BED-узел", o["object_id"])
+    for node_id in nodes:
+        if node_id not in bound_nodes:
+            logger.warning("[SLEEP_BIND] BED-узел %s не получил объект кровати", node_id)
+    return result
 
 
 def _build_spatial_data(editor_data: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
