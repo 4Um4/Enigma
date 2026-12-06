@@ -963,7 +963,7 @@ class GameScreen:
                         and not _llm_ctrl.llm_paused  # COV-2/D61
                     ):
                         _time_scale = 12
-                        self._workbench.hud_time_scale = "⏩ 12x"
+                        self._workbench.hud_time_scale = "▶▶▶▶ 12x"
                         logger.info("[TIME_SCALE] 12x")
                     elif not text_input.focused and (
                         event.key == get_key(load_keybinds(), "observations")
@@ -2549,7 +2549,7 @@ class GameScreen:
 
         sw = self.screen.get_width()
 
-        scale_texts = {1: "▶ 1x", 2: "▶▶ 2x", 6: "▶▶▶ 6x", 12: "⏩ 12x"}
+        scale_texts = {1: "▶ 1x", 2: "▶▶ 2x", 6: "▶▶▶ 6x", 12: "▶▶▶▶ 12x"}
         scale_str = scale_texts.get(time_scale, f"▶ {time_scale}x")
         sys_font = renderer.font_small
         scale_surf = sys_font.render(scale_str, True, COLOR_TEXT_SCALE_HIGHLIGHT)
