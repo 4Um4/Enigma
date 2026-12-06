@@ -1884,6 +1884,7 @@ class TickOrchestrator:
 
         _spatial = self._resolve_spatial_service(ctx)
         _active_traversals = ctx.scene_state.get("active_traversals", {})
+        _life_engine = self._get_life_engine()
 
         for _npc in ctx.all_npcs_raw or []:
             _bed_ok = False
@@ -1895,7 +1896,8 @@ class TickOrchestrator:
             _nid = _npc.get("npc_id") or _npc.get("id") or ""
             _settled = not (isinstance(_active_traversals, dict) and _nid in _active_traversals)
             _eligibility = SleepOnsetResolver.resolve(_npc, ctx.tick_number, bed_ok=_bed_ok, settled=_settled)
-            _changes = _svc.process_sleep_lifecycle(_npc, ctx.tick_number, _eligibility)
+            _scheduled_activity = _life_engine.get_scheduled_activity(_npc, ctx.scene_state)
+            _changes = _svc.process_sleep_lifecycle(_npc, ctx.tick_number, _eligibility, _scheduled_activity)
             if _changes:
                 # Применяем пробуждение через стандартный механизм SceneChange
                 self._apply_with_shadow_observation(ctx, _changes, "phase_0_6_sleep")
