@@ -103,6 +103,7 @@ class SceneRenderer:
         player_speech: Optional[dict] = None,  # ADR-SPEECH: Облачко над игроком
         mood_indicators: Optional[dict] = None,  # ADR-MANIFEST: Наблюдаемые физические проявления
         floor_rects: Optional[List[tuple]] = None,  # S80.3b: Multi-chunk floors [(ox,oy,w,h), ...]
+        bed_occupancy: Optional[Dict[str, str]] = None,  # SLEEP: занятость спальных мест {object_id: имя}
     ) -> None:
         """
         Отрисовывает полный кадр.

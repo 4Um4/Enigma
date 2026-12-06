@@ -1467,6 +1467,10 @@ class GameScreen:
                 if "avatar_state" in _ws:
                     scene_state["avatar_state"] = _ws["avatar_state"]
 
+                # Занятость кроватей: каждый снапшот несёт полную карту, поэтому
+                # перезаписываем целиком (иначе подпись пережила бы пробуждение).
+                scene_state["bed_occupancy"] = dict(_ws.get("bed_occupancy") or {})
+
                 if "player_perception" in _ws:
                     scene_state["player_perception"] = _ws["player_perception"]
 
@@ -1828,6 +1832,8 @@ class GameScreen:
                         # ADR-035: Обновление феноменологической проекции аватара при действии
                         if "avatar_state" in _action_ws:
                             scene_state["avatar_state"] = _action_ws["avatar_state"]
+
+                        scene_state["bed_occupancy"] = dict(_action_ws.get("bed_occupancy") or {})
                         if "player_body_topology" in _action_ws:
                             scene_state["player_body_topology"] = _action_ws["player_body_topology"]
                         if "embodied_status" in _action_ws:
@@ -2159,6 +2165,7 @@ class GameScreen:
                 dt=dt,
                 avatar_state=avatar_state,
                 ambient_state=scene_state.get("ambient_phenomenology"),
+                bed_occupancy=scene_state.get("bed_occupancy"),
                 floor_rects=_floor_rects,
             )
 
