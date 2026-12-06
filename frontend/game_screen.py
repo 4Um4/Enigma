@@ -2551,7 +2551,7 @@ class GameScreen:
 
         scale_texts = {1: "▶ 1x", 2: "▶▶ 2x", 6: "▶▶▶ 6x", 12: "⏩ 12x"}
         scale_str = scale_texts.get(time_scale, f"▶ {time_scale}x")
-        sys_font = renderer.font_normal
+        sys_font = renderer.font_small
         scale_surf = sys_font.render(scale_str, True, COLOR_TEXT_SCALE_HIGHLIGHT)
         scale_bg = pygame.Surface((scale_surf.get_width() + 8, scale_surf.get_height() + 4), pygame.SRCALPHA)
         scale_bg.fill((0, 0, 0, 150))
