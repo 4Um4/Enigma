@@ -1332,6 +1332,11 @@ class GameLoop:
                 del _scene["npc_positions"]["player"]
 
         _current.setdefault("npc_positions", {})["player"] = _copy.deepcopy(_player_entry)
+        # TIME-SCALE: санкционированный FE-ключ темпа мира — дополнение whitelist
+        # анти-writer контракта B1.4/R2-В. Всё прочее из payload игнорируется как раньше.
+        _raw_scale = scene_state.get("time_scale")
+        if isinstance(_raw_scale, int) and 1 <= _raw_scale <= 50:
+            _current["time_scale"] = int(_raw_scale)
         self.scene_manager.save_scene_state(campaign_id, _current)
 
     def find_starting_location(self, campaign_id: str) -> str:
