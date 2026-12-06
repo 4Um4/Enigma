@@ -1472,7 +1472,12 @@ def inv_pbt_traversal(world: TestWorld) -> InvariantResult:
 
 
 def inv_player_epistemic_closure(world: TestWorld) -> InvariantResult:
-    """INV-PLAYER-EPISTEMIC-CLOSURE: NPC_SPOKE -> EpistemicStore[player] update."""
+    """INV-PLAYER-EPISTEMIC-CLOSURE: verified-канал COMMUNICATION_CLAIM -> EpistemicStore[player].
+
+    Контракт DEF-KNOW (FIX-K2, закон Мастера «СЛОВА — НЕ ФАКТЫ»):
+    голый NPC_SPOKE (accuse) без proposition убеждений не рождает;
+    COMMUNICATION_CLAIM с verified proposition — рождает.
+    """
     from app.domain.events import EventDTO
     from app.services.events.event_types import EventType
 
@@ -1485,8 +1490,8 @@ def inv_player_epistemic_closure(world: TestWorld) -> InvariantResult:
 
     bus = world.game_loop._tick_orch._get_event_bus()
 
-    # Публикуем NPC_SPOKE с intent_type="accuse"
-    event = EventDTO.create(
+    # 1) Негатив: слова — не факты. NPC_SPOKE без proposition молчит.
+    spoke_event = EventDTO.create(
         event_type=EventType.NPC_SPOKE.value,
         source="guard_borko",
         payload={
@@ -1498,10 +1503,40 @@ def inv_player_epistemic_closure(world: TestWorld) -> InvariantResult:
             "topic": "theft",
         },
     )
-    bus.publish(event)
+    bus.publish(spoke_event)
 
     # Даём время обработать (EventBus синхронный, но ClaimEventSubscriber может быть в потоке)
     import time
+
+    time.sleep(0.1)
+
+    _after_spoke = _epistemic_store.get_all_for_agent("player")
+    if _after_spoke:
+        return InvariantResult(
+            "INV-PLAYER-EPISTEMIC-CLOSURE",
+            "CRITICAL",
+            False,
+            "NPC_SPOKE (accuse) без proposition породил убеждение — нарушен закон «СЛОВА — НЕ ФАКТЫ».",
+            ["backend/app/services/events/claim_event_subscriber.py"],
+        )
+
+    # 2) Позитив: verified-канал COMMUNICATION_CLAIM рождает убеждение.
+    claim_event = EventDTO.create(
+        event_type=EventType.COMMUNICATION_CLAIM.value,
+        source="guard_borko",
+        payload={
+            "target_id": "player",
+            "proposition": {
+                "subject_id": "thief_shadow",
+                "predicate": "stole",
+                "object_id": "unknown",
+                "polarity": True,
+            },
+            "speech_act": "assert",
+            "claim_id": "ipt-epistemic-closure",
+        },
+    )
+    bus.publish(claim_event)
 
     time.sleep(0.1)
 
@@ -1512,12 +1547,16 @@ def inv_player_epistemic_closure(world: TestWorld) -> InvariantResult:
             "INV-PLAYER-EPISTEMIC-CLOSURE",
             "CRITICAL",
             False,
-            "NPC_SPOKE (accuse) не породил убеждение в EpistemicStore[player]. Труба разорвана.",
-            ["backend/app/services/events/claim_event_subscriber.py", "backend/app/services/game_loop/__init__.py"],
+            "COMMUNICATION_CLAIM (verified) не породил убеждение в EpistemicStore[player]. Труба разорвана.",
+            ["backend/app/services/events/claim_event_subscriber.py", "backend/app/services/game_loop/game_loop.py"],
         )
 
     return InvariantResult(
-        "INV-PLAYER-EPISTEMIC-CLOSURE", "CRITICAL", True, "NPC_SPOKE -> EpistemicStore[player] работает.", []
+        "INV-PLAYER-EPISTEMIC-CLOSURE",
+        "CRITICAL",
+        True,
+        "COMMUNICATION_CLAIM -> EpistemicStore[player] работает (NPC_SPOKE молчит — закон «СЛОВА — НЕ ФАКТЫ»).",
+        [],
     )
 
 
