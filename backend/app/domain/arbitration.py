@@ -75,8 +75,10 @@ def _profile_from_intent(
             is_internal=False,
         )
 
-    # Атака (требует рук и остановки)
-    if _action in ("attack", "steal"):
+    # Атака/захват (требует рук и остановки).
+    # K26-S2g: sandbox_physical — класс dm_router для player_grapples;
+    # player_grapples — прямой путь. Захват = руки + стойка + близость.
+    if _action in ("attack", "steal", "player_grapples", "sandbox_physical"):
         return PhysicalEffectProfile(
             requires_movement=False,
             requires_stop=True,

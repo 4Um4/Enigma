@@ -10,6 +10,11 @@ from __future__ import annotations
 # S203.4 (Э6, Н-40): ключи scene_state для персистентности RAM-структур
 # оркестратора. Tuple-ключ (campaign_id, actor_id) → строковый для JSON.
 _KEY_WINDUP_REGISTRY = "windup_registry"
+
+# K24b: TTL кулдауна инициативных диалогов (тики). Report/threat-каналы
+# пере-эмэмят однотипные DialogueRequest каждый тик, пока живо убеждение
+# в EpistemicStore (у store нет распада записей) — K24: TALK-шторм.
+DIALOGUE_COOLDOWN_TICKS = 20
 _KEY_HELD_INTENTS = "windup_held_intents"  # НЕ "pending_tasks" — разные сущности
 
 
@@ -302,6 +307,25 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                             _intent_type = "approach"
                 except Exception as _cg_e:
                     logger.warning("[CLAIM-GROUND] ground-check failed: %s", _cg_e)
+
+            # K24b: кулдаун инициативных диалогов. Ключ — фактический тип
+            # (после CLAIM-GROUND демотации) и цель. player_reply не гейтится:
+            # ответы игроку — отдельный intent_type (intent_profiles).
+            if _target_id and _intent_type != "player_reply":
+                _cd_store = ctx.scene_state.setdefault("dialogue_cooldowns", {})
+                _cd_npc = _cd_store.setdefault(str(intent.speaker), {})
+                _cd_key = "%s:%s" % (_intent_type, _target_id)
+                _cd_last = int(_cd_npc.get(_cd_key, -(10**9)))
+                if ctx.tick_number - _cd_last < DIALOGUE_COOLDOWN_TICKS:
+                    logger.info(
+                        "[DIALOGUE_COOLDOWN] suppressed npc=%s intent=%s target=%s age=%d",
+                        intent.speaker,
+                        _intent_type,
+                        _target_id,
+                        ctx.tick_number - _cd_last,
+                    )
+                    continue
+                _cd_npc[_cd_key] = ctx.tick_number
 
             _req = DialogueRequest(
                 topic=intent.topic,

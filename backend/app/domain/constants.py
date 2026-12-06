@@ -17,6 +17,7 @@ ACTION_INTENSITY: dict[str, float] = {
     "player_steals": 0.6,
     "player_flees": 0.5,
     "player_insults": 0.65,
+    "player_grapples": 0.5,  # K26-S2e: телесный захват — ощутимее болтовни, слабее удара
     "player_interacts": 0.2,
     "dialogue": 0.2,
     "attack": 1.0,
@@ -38,6 +39,7 @@ ACTION_PERCEPTION_RADIUS: dict[str, float] = {
     "player_threatens": 10.0,  # громкая фраза
     "player_insults": 10.0,
     "player_flees": 8.0,  # топот
+    "player_grapples": 3.0,  # K26-S2e: физический контакт — слышат только рядом стоящие
     "player_interacts": 6.0,
     "dialogue": 6.0,  # разговорная громкость
     "move": 4.0,

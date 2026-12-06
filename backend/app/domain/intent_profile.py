@@ -25,6 +25,11 @@ class ActionType(str, Enum):
     STEAL = "STEAL"
     GIVE = "GIVE"
     DIALOGUE = "DIALOGUE"
+    # K26-S1b-2: семантический захват/обездвиживание (LLM-класс GRAPPLE).
+    # Это ВТОРОЙ enum ActionType — тип поля action в IntentSemanticField,
+    # его сверяет _safe_enum (intent_compressor:1089). Без значения здесь
+    # raw="GRAPPLE" деградировал в UNCERTAIN (прогон №2, тики 17/18).
+    GRAPPLE = "GRAPPLE"
     UNCERTAIN = "UNCERTAIN"
 
 

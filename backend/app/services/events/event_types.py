@@ -44,6 +44,8 @@ class EventType(str, Enum):
     PLAYER_SPOKE = "PLAYER_SPOKE"  # сохранено для совместимости со старыми строками
     PLAYER_USED_ITEM = "player_used_item"
     PLAYER_CAST_SPELL = "player_cast_spell"
+    # K26-S2: телесный захват/обездвиживание без удара (семантика GRAPPLE).
+    PLAYER_GRAPPLED = "player_grappled"
 
     # ── NPC ───────────────────────────────────────────────────────────────
     NPC_STATE_CHANGED = "npc_state_changed"

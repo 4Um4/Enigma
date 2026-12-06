@@ -481,6 +481,17 @@ class HttpGameGateway:
     def health(self) -> dict:
         return self._contract.health()
 
+    def get_llm_outage(self) -> dict:
+        # FIX-K21-8 (DIAG118/119/120): проброс K20-5 до contract. Без него
+        # hasattr(primary)=False -> ложный unconfirmed x2 -> D61-модалка
+        # при живом бэкенде (бой 18:15, "ллм не доступен").
+        return self._contract.get_llm_outage()
+
+    def restart_llm(self) -> dict:
+        # FIX-K21-8: проброс K20-6 (рестарт llama-server; прод-таймаут
+        # _LLM_RESTART_TIMEOUT_SEC уже живёт в contract).
+        return self._contract.restart_llm()
+
     def new_game(self, campaign_id: str, continuity_mode: str = "isolated", source_campaign_id: str = "") -> dict:
         """ADR-O-146: Сброс runtime мира к чистому static."""
         return self._contract.new_game(campaign_id, continuity_mode, source_campaign_id)
@@ -883,6 +894,27 @@ class FallbackGateway:
         if self._primary and hasattr(self._primary, "get_autonomous_simulation_status"):
             return self._primary.get_autonomous_simulation_status(campaign_id)
         return {"status": "unavailable", "is_running": False}
+
+    def get_llm_outage(self) -> dict:
+        """FIX-K20-5 (COV-2/D61): старт-гейт (game_screen:617) звал этот
+        метод у FallbackGateway → AttributeError → _d61_out=None →
+        гейт стартовал слепым (лог 16:57:13, [D61]). Прецедент:
+        skip_time (:861). Делегируем primary; без него — честное
+        unconfirmed (watcher доберёт пробой 2), не ложное online."""
+        if self._primary and hasattr(self._primary, "get_llm_outage"):
+            return self._primary.get_llm_outage()
+        logger.warning("[FALLBACK_GATEWAY] get_llm_outage not available, returning unconfirmed")
+        return {"status": "unconfirmed", "reason": "primary gateway offline (FallbackGateway)"}
+
+    def restart_llm(self) -> dict:
+        """FIX-K20-6 (COV-2/D61): кнопка рестарта модалки аварии звала
+        gateway.restart_llm() у FallbackGateway → AttributeError →
+        «транспортная ошибка рестарта» (бой 17:0x, скриншот Мастера).
+        Прецедент: board-методы S290 — честный BackendError, который
+        модалка уже умеет рисовать."""
+        if self._primary and hasattr(self._primary, "restart_llm"):
+            return self._primary.restart_llm()
+        raise BackendError("LLM-рестарт недоступен: primary gateway offline", status_code=None)
 
     # V8-FIX: Добавлены методы для End-Screen, чтобы избежать AttributeError
     def finalize_campaign(self, campaign_id: str) -> dict:

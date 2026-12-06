@@ -2081,7 +2081,9 @@ class LifeEngine:
             if _my_trav and _my_trav.get("status") == "MOVING":
                 _trav_reason = _my_trav.get("reason", "")
                 # Non-interruptible: flee, combat, reactive threats.
-                if "flee" in _trav_reason or "combat" in _trav_reason:
+                # K25a: симметрия FIX-8 — proactive-транзиты (2-3 тика)
+                # тоже не рвутся расписанием; очередь доиграется после.
+                if "flee" in _trav_reason or "combat" in _trav_reason or "proactive_" in _trav_reason:
                     logger.debug(
                         f"[LIFE_ENGINE] {npc_id}: Schedule bypassed — non-interruptible traversal ({_trav_reason})"
                     )

@@ -407,7 +407,7 @@ class BiographyDecomposer:
                 _grammar = _load_chronicle_grammar()
                 params = GenerationParams(
                     temperature=0.0,
-                    max_tokens=6144,  # CCH-14: было 4096, увеличено для п.15 Люси (1161 chars) + prior_context
+                    max_tokens=2048,  # FIX-K21-6a (DIAG122f): было 6144 - при ctx 8192 оставляло промпту 2048 ток. Реальные разборы 557-1161 chars (~400-600 ток); 2048 = 3-5x запас
                     response_format={
                         "type": "json_object"
                     },  # S371.3-pre: оставлен для совместимости (llama_cpp игнорирует)

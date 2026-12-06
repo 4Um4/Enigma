@@ -253,6 +253,7 @@ class DMRouter:
         _MAPPING: dict[str, str] = {
             "player_attacks": "COMBAT",
             "player_steals": "SANDBOX_PHYSICAL",
+            "player_grapples": "SANDBOX_PHYSICAL",
             "player_flees": "FLEE",
             "player_threatens": "SANDBOX_SOCIAL",
             "player_threatens_indirect": "SANDBOX_SOCIAL",

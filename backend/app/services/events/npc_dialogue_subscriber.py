@@ -217,6 +217,20 @@ class NpcDialogueSubscriber:
         # Fail-open: без поля (легаси-издатели, dict-события тестов) —
         # прежнее поведение.
         _is_stub_text = str(payload.get("text_source", "") or "") == "deterministic"
+        # FIX-K20-1 (ОДНО РЕШЕТО): rce_extracted — речь, ПЕРЕСКАЗАННАЯ
+        # Рассказчиком в прозе. Это не реплика NPC из executor'а: она не
+        # проходила ResponseValidator (sieve, направленность, повторы)
+        # и не попала в capture. Проза Рассказчика уже в журнале
+        # (channel="narrative") — прямая запись такого текста = дубль.
+        # Прецедент: STUB-JOURNAL (болванка — не прямая речь).
+        _is_rce_text = str(payload.get("text_source", "") or "") == "rce_extracted"
+        if _is_rce_text:
+            logger.info(
+                "[K20-RCE] narrated speech (RCE): journal suppressed as direct, speaker=%s listener=%s text=%r",
+                speaker,
+                listener,
+                str(text)[:60],
+            )
         if _is_stub_text:
             logger.info(
                 "[STUB-JOURNAL] deterministic stub: journal suppressed, speaker=%s target=%s intent=%s",
@@ -327,7 +341,10 @@ class NpcDialogueSubscriber:
                     (listener == "player" or _dist_to_player < _journal_threshold)
                     and is_canonical
                     and not _is_stub_text
+                    and not _is_rce_text
                 ):  # STUB-JOURNAL: болванка — не прямая речь (RM)
+                    # FIX-K20-1: rce_extracted — тоже не прямая речь:
+                    # проза Рассказчика уже в журнале, дубль не пишем.
                     # DEF-KNOW (RM-JOURNAL-DIRECT): прямая реплика игроку
                     # пишется в журнал БЕЗ SQ-телеметрии — та же семантика,
                     # что у FACE-оси M17 (:252-258): «разговор состоялся по

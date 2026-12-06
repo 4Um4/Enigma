@@ -434,7 +434,11 @@ class TurnPipeline:
             # нет данных для проверки → проверка честно пропускается.
             _wv_params = _resolution.original_intent.parameters if _resolution else None
             _wv_is_attack = "attack" in (shared_context.action_type or "")
-            if _wv_params and (_wv_is_attack or _wv_params.tool_reference):
+            # K26-S2f: захват — unarmed-класс физики, валидируется тем же WV:
+            # reach = BODY_REACH_M (effective_reach_m(None)); инструмент не
+            # требуется, но при tool_reference получает WV-3 честно.
+            _wv_is_grapple = "grapple" in (shared_context.action_type or "")
+            if _wv_params and (_wv_is_attack or _wv_is_grapple or _wv_params.tool_reference):
                 _wv_notes: list = []
                 # WV-3: инструмент (lower+lemma; семантическая подмена запрещена — Q3)
                 if _wv_params.tool_reference:
@@ -462,7 +466,7 @@ class TurnPipeline:
                             _wv_notes.append(
                                 {
                                     "valid": False,
-                                    "reason": f"атака {_wv_target}",
+                                    "reason": ("атака " if _wv_is_attack else "захват ") + str(_wv_target),
                                     "explanation": f"цель в {_wv_dist:.1f} м, досягаемость {_wv_reach:.1f} м",
                                     "alternative": "подойти ближе",
                                 }

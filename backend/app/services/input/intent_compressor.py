@@ -1087,6 +1087,15 @@ class IntentCompressor:
 
             _action_val = llm_response.get("action", llm_response.get("action_type", ActionType.UNCERTAIN))
             _action = _safe_enum(ActionType, _action_val, ActionType.UNCERTAIN)
+            import logging as _cmp_logging  # noqa: PLC0415
+
+            _cmp_logger = _cmp_logging.getLogger(__name__)
+            _cmp_logger.info(
+                f"[COMPRESSOR] action={getattr(_action, 'value', _action)} "
+                f"raw_action={_action_val} "
+                f"force={llm_response.get('physical_force')} "
+                f"target={llm_response.get('target')}"
+            )
 
             _tz_val = llm_response.get("target_zone", TargetZone.UNDEFINED.value)
             _target_zone = _safe_enum(TargetZone, _tz_val, TargetZone.UNDEFINED)

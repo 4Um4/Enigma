@@ -89,7 +89,11 @@ class Settings(BaseSettings):
     # Единый источник истины для API и LLM портов
     api_host: str = "127.0.0.1"
     api_port: int = 8000  # FastAPI / uvicorn
-    llama_cpp_server_url: str = "http://localhost:8181"
+    # FIX-K20-4: localhost на Windows резолвится в ::1 ПЕРВЫМ
+    # (замер D103a) — если llama-server слушает только IPv4,
+    # каждый запрос начинается с молчаливого таймаута IPv6.
+    # Явный 127.0.0.1 убирает неоднозначность навсегда.
+    llama_cpp_server_url: str = "http://127.0.0.1:8181"
     llama_cpp_port: int = 8181  # C2 FIX: Единый источник истины для порта LLM
     llm_host_port: int = 8182  # Этап 3: LLM Host broker management port (SSOT)
     llama_cpp_max_tokens: int = 1024
@@ -163,7 +167,10 @@ class Settings(BaseSettings):
     # ИТОГО:             ~7192 MB (88% VRAM)
     gpu_layers: int = 99  # Fallback по умолчанию, если профиль не найден
     threads: int = 8
-    ctx_size: int = 16384  # USL-2: промпт декомпозиции 8284 токена > 8192 (CCH-12+CCH-14+CCH-15+USL правки)
+    # FIX-K21-1 (DIAG110/111): 16384 раздувал KV-кэш сверх VRAM 8 ГБ —
+    # VMM молча разливал в shared memory, decode клинил с первого запроса
+    # (бои 16:57/17:18). 8192 = исторический рабочий контекст, лестница DIAG111.
+    ctx_size: int = 8192  # USL-2: промпт декомпозиции 8284 токена > 8192 (CCH-12+CCH-14+CCH-15+USL правки)
 
     # ─────────────────────────────────────────────────────────────────
     # ТЗ-v5 P2: Deterministic Inference (stddev <0.02 на ALL modules)

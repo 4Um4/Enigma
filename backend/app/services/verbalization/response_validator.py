@@ -94,7 +94,7 @@ class ResponseValidator:
         # словесный наказ гейт дублирует решетом на выходе (директива
         # работала через раз: тики 8 и 11 боя 14:42 проскочили мимо).
         if forbidden_stems:
-            _leak = self._leaks_secret(text, forbidden_stems)
+            _leak = self._leaks_secret(text, forbidden_stems, recent_text)
             if _leak:
                 return self._fallback(_leak)
 
@@ -186,7 +186,7 @@ class ResponseValidator:
         "интерфейс",
     ]
     _DELIVERY_MARKERS_RE = re.compile(
-        r"^\s*[\(\[\*]\s*(whisper|internal|thought|шёпот|мысль|шепчет)\s*[\)\]\*]\s*[:\-]?\s*",
+        r"^\s*[\(\[\*]\s*(whisper|internal|thought|шёпот|шепотом|шепчет|мысль|бормочет|тихо)\s*[\)\]\*]\s*[:\-]?\s*",
         re.IGNORECASE,
     )
     # BUG-P1-10: Word boundaries, чтобы не резать "игроков" или "системой"
@@ -246,7 +246,15 @@ class ResponseValidator:
             if not r_tok or not t_tok:
                 continue
             common = r_tok & t_tok
-            if len(common) >= 2 and len(common) / min(len(r_tok), len(t_tok)) >= 0.6:
+            # FIX-K22-2b (DIAG126a/124d): короткие строки журнала (2-4 токена)
+            # давали ratio >= 0.6 всего на 2 общих словах и хоронили живые
+            # ответы на смежную тему. Пол: минимум 5 токенов с короткой
+            # стороны; дословные повторы ловятся точным началом ниже.
+            if (
+                len(common) >= 2
+                and min(len(r_tok), len(t_tok)) >= 5
+                and len(common) / min(len(r_tok), len(t_tok)) >= 0.6
+            ):
                 return True
         return False
 
@@ -392,6 +400,10 @@ class ResponseValidator:
             _new = self._NOTATION_STAR_RE.sub(" ", _new)
             _new = self._NOTATION_TAG_RE.sub(" ", _new)
             _new = re.sub(r"^(?:[-—–]\s*)+", "", _new)
+            # FIX-K22-1 (DIAG124d/126c): ремарка "*шепотом*: Ах да..." после
+            # срезанной звёздочки оставляла висячее ": " - заноза в начале
+            # реплики (бой 18:2x, direct-канал).
+            _new = re.sub(r"^[\s:;,]+", "", _new)
             _new = re.sub(r"\s{2,}", " ", _new).strip()
             if _new == text:
                 break
@@ -443,7 +455,11 @@ class ResponseValidator:
         import re as _re_gr
 
         def _norm(s: str) -> str:
-            return _re_gr.sub(r"[\s\-—–*«».,!?;:]+", "", s.lower())[:24]
+            # FIX-K22-2a (DIAG126b/124d): 24 симв. браковали живые ответы,
+            # начинающиеся с адреса собеседника ("Дэв12... Так это вы?")
+            # при разном продолжении. 32 симв. всё ещё ловит колею
+            # "Ах да?" x3, но не душит вежливое открытие реплики.
+            return _re_gr.sub(r"[\s\-—–*«».,!?;:]+", "", s.lower())[:32]
 
         _head = _norm(text)
         if len(_head) < 8:
@@ -456,13 +472,21 @@ class ResponseValidator:
                 return True
         return False
 
-    def _leaks_secret(self, text: str, forbidden_stems) -> Optional[str]:
+    def _leaks_secret(self, text: str, forbidden_stems, recent_text: Optional[str] = None) -> Optional[str]:
         """FIX-K19-2: реплика содержит слово из запретных основ?"""
         import re as _re_ls
 
         _stems = {_w[:5] for _w in _re_ls.findall(r"[а-яёa-z0-9]{4,}", text.lower()) if len(_w) >= 5}
+        # FIX-K21-9 (DIAG128a): эхо-исключение. Если основа уже звучала в
+        # недавнем контексте разговора (игрок сам назвал тему), это эхо,
+        # а не утечка: НПС вправе отвечать на тему, поднятую гостем.
+        # Убитые реплики в STM не попадают (fallback -> "..."), поэтому
+        # самоподдерживающейся утечки нет.
+        _echo_stems = set()
+        if recent_text:
+            _echo_stems = {_w[:5] for _w in _re_ls.findall(r"[а-яёa-z0-9]{4,}", recent_text.lower()) if len(_w) >= 5}
         for _fs in forbidden_stems:
-            if _fs and _fs in _stems:
+            if _fs and _fs in _stems and _fs not in _echo_stems:
                 return "secret_leak:" + str(_fs)
         return None
 

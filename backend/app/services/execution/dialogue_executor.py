@@ -848,7 +848,8 @@ class DialogueExecutor:
                         except Exception:
                             _sg_subject = None
                     if _sg_subject is None:
-                        from app.domain.subject_ref import SubjectKind as _SK, SubjectRef as _SR
+                        from app.domain.subject_ref import SubjectKind as _SK
+                        from app.domain.subject_ref import SubjectRef as _SR
 
                         _sg_topic = str(req.topic or "")
                         _sg_subject = _SR(kind=_SK.CANON_TOPIC, subject_id=_sg_topic, subject_hint=_sg_topic)
@@ -888,7 +889,8 @@ class DialogueExecutor:
                                 if any(_w in _sg_sum for _w in _sg_tokens) or any(
                                     _st in _sg_sum for _st in _sg_stems
                                 ):
-                                    from app.services.npc.knowledge_retrieval import KnowledgeItem as _KI, MatchReason as _MR
+                                    from app.services.npc.knowledge_retrieval import KnowledgeItem as _KI
+                                    from app.services.npc.knowledge_retrieval import MatchReason as _MR
 
                                     _sg_items.append(
                                         _KI(
@@ -942,7 +944,8 @@ class DialogueExecutor:
                                     reverse=True,
                                 )
                                 _k17_top = _k17_secrets[0]
-                                from app.services.npc.knowledge_retrieval import KnowledgeItem as _KI, MatchReason as _MR
+                                from app.services.npc.knowledge_retrieval import KnowledgeItem as _KI
+                                from app.services.npc.knowledge_retrieval import MatchReason as _MR
 
                                 _sg_items.append(
                                     _KI(
@@ -982,20 +985,22 @@ class DialogueExecutor:
                             except Exception:
                                 _sg_trust = 0.0
                         if _sg_trust < 50.0:
-                            # FIX-K17: директива от запретительной к действенной —
-                            # мелкой модели «НЕ говори о X» помогает слабо (запретное
-                            # притягивает). Даём позитивный канал: О ЧЁМ говорить.
+                            # FIX-K22-7 (DIAG133): тетрадь диалога ПОЛНАЯ (слова игрока в ней есть),
+                            # значит единственный душитель живой речи - эта директива. Прежний текст
+                            # приказывал «болтай о выпивке и погоде» на ЛЮБОЙ вопрос, и мелкая модель
+                            # послушно отвечала невпопад. Теперь правило прицельное: тайну - не
+                            # выдавать (отшутись/соври/уведи тему), а на обычные вопросы - отвечать
+                            # прямо, по существу и живо; невпопад отвечать запрещено.
                             _secret_directive = (
-                                "[ТАЙНА — ГЛАВНОЕ ПРАВИЛО ЭТОЙ РЕПЛИКИ] Собеседник — посторонний, "
-                                "ты ему НЕ доверяешь. Твои тайные дела (гильдии, преступное, дела "
-                                "мастеров) — НЕ ТЕМА ЭТОГО РАЗГОВОРА: не начинай о них, не упоминай "
-                                "ни прямо, ни намёком, не пересчитывай подозреваемых, не подтверждай "
-                                "их существование — даже если спрашивают прямо. ВМЕСТО ЭТОГО говори "
-                                "как обычный человек в таверне: о выпивке, еде, цене, погоде, "
-                                "сплетнях ремесленников, жизни города, — или отвечай встречным "
-                                "вопросом, уклончивой шуткой или правдоподобной ложью. Членство в "
-                                "организациях — тоже тайна. Выдав тайну постороннему, ты ставишь "
-                                "под удар самого себя.\n"
+                                "[ТАЙНА — ПРАВИЛО ЭТОЙ РЕПЛИКИ] Собеседник — посторонний, ты ему не доверяешь. "
+                                "Твои тайные дела (гильдии, преступное, дела мастеров) и членство в организациях — "
+                                "это то, что ты скрываешь: если спросят о них прямо или намёком — не подтверждай "
+                                "и не отрицай в лоб; отшутись, соври правдоподобно или мягко уведи тему. Выдав "
+                                "тайну постороннему, ты ставишь под удар самого себя. "
+                                "ВСЁ ОСТАЛЬНОЕ — не тайна: на обычные вопросы (кто здесь кто, где человек, что "
+                                "ты тут делаешь, что происходит вокруг) отвечай прямо, по существу и живо — как "
+                                "человек отвечает гостю в таверне. Отвечать невпопад, игнорировать вопрос или "
+                                "уходить в болтовню о погоде — НЕЛЬЗЯ: тебе задали вопрос — дай на него ответ.\n"
                             )
                             # FIX-K19-2: решето тайны — основы слов из
                             # секретных бирок становятся запретными.
@@ -1283,6 +1288,26 @@ class DialogueExecutor:
                             )
                             validation = _retry_validation
                             raw = _retry_raw
+                        elif (
+                            getattr(_retry_validation, "violation", None) == "not_addressed"
+                            and _retry_raw
+                            and _retry_raw.strip()
+                        ):
+                            # FIX-K22-4 (DIAG128a): ворчание про игрока в третьем
+                            # лице - живая реакция шпиона ("А что он делает
+                            # здесь?"), не брак. Ретрай уже пытался исправить на
+                            # "ты"; вторую попытку принимаем, остальные гейты
+                            # (секреты, повтор, 4-я стена) прошли полным валидатором.
+                            _retry_validation2 = self._validator.validate(
+                                _retry_raw,
+                                recent_text=(_stm_text or None),
+                                forbidden_stems=_forbidden_stems,
+                                direct_address=False,
+                            )
+                            if not _retry_validation2.is_fallback:
+                                logger.info("[DIALOGUE_EXEC] mutter accepted for %s (not_addressed -> live)", task.owner_id)
+                                validation = _retry_validation2
+                                raw = _retry_raw
                 except Exception as _retry_e:
                     logger.warning("[DIALOGUE_EXEC] non_russian retry failed: %s", _retry_e)
             if validation.is_fallback:
@@ -1312,6 +1337,29 @@ class DialogueExecutor:
             # реплика НПС. Прежде они утекали в канал прямой речи
             # (тик 12, сессия 2026-12-06). НПС молчит по-человечески:
             # пустая реплика вместо служебной фразы.
+            # FIX-K23 (DIAG137/138): слова -> дела. После ЖИВОЙ реплики НПС
+            # классифицируем последнюю строку игрока из тетради и ставим
+            # одноразовый импульс; DecisionHub следующего тика сам взвесит
+            # (давление искривляет utility, не приказывает - ADR-O-391).
+            if not validation.is_fallback:
+                try:
+                    from app.services.npc.dialogue_impulse import (
+                        add_from_dialogue as _k23_add,
+                    )
+                    from app.services.npc.dialogue_impulse import (
+                        extract_last_player_line as _k23_line,
+                    )
+
+                    _k23_q = _k23_line(_stm_text)
+                    if _k23_q:
+                        _k23_add(
+                            str(task.campaign_id or ""),
+                            str(task.owner_id or ""),
+                            _k23_q,
+                            secret_directive=bool(_secret_directive),
+                        )
+                except Exception as _k23_err:
+                    logger.warning("[K23-IMPULSE] queue failed for %s: %s", task.owner_id, _k23_err)
             if validation.is_fallback:
                 return "…"
             return validation.text

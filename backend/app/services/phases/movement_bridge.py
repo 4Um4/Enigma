@@ -20,6 +20,11 @@ logger = logging.getLogger(__name__)
 # self здесь вызывало NameError: name 'self' is not defined).
 _RESOLUTION_FAIL_SEEN: Dict[str, int] = {}
 
+# K24a: TTL пина цели бегства (тики). Закрепляет выбранную «дальнюю зону»,
+# пока угроза та же: без пина get_furthest(от угрозы) пересчитывается каждый
+# тик и NPC мечется между зонами вслед за каждым шагом игрока.
+FLEE_PIN_TTL_TICKS = 12
+
 
 def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator: Any) -> None:
     """Обрабатывает movement_intents через MovementEngine и применяет SceneChange.
@@ -54,7 +59,12 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
     if _spatial_svc:
         # ADR-O-330: Адаптер для SpatialTargetIntent (SA-2, SA-4, SA-5)
         from app.domain.movement import LocalSteeringGoal
-        from app.domain.spatial_target import SpatialResolutionMode, TargetResolutionStatus
+        from app.domain.spatial_target import (  # K24a: типы для гистерезиса flee
+            SpatialResolutionMode,
+            SpatialTargetIntent,
+            SpatialTargetType,
+            TargetResolutionStatus,
+        )
         from app.services.spatial.spatial_target_resolver import SpatialTargetResolver
 
         resolver = SpatialTargetResolver(_spatial_svc)
@@ -67,6 +77,26 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
 
         for intent in _merged_intents:
             if hasattr(intent, "target_intent") and intent.target_intent:
+                # K24a: гистерезис цели бегства. Свежий пин переводит re-эмиссию
+                # flee из REGION (пересчёт get_furthest) в ANCHOR того же узла.
+                if (
+                    getattr(intent, "reason", "") == "reactive:flee"
+                    and getattr(intent.target_intent, "target_type", None) == SpatialTargetType.REGION
+                ):
+                    _pin_store = ctx.scene_state.setdefault("flee_pins", {})
+                    _pin = _pin_store.get(intent.actor_id)
+                    if (
+                        _pin
+                        and _pin.get("threat_id") == intent.target_intent.context_ref
+                        and ctx.tick_number - int(_pin.get("tick", 0)) < FLEE_PIN_TTL_TICKS
+                    ):
+                        intent.target_intent = SpatialTargetIntent(
+                            target_type=SpatialTargetType.ANCHOR,
+                            target_id=_pin.get("node_id"),
+                            reason="flee",
+                            confidence=0.9,
+                            context_ref=_pin.get("threat_id"),
+                        )
                 resolved = resolver.resolve(
                     intent.target_intent,
                     npc_positions=_npc_positions,
@@ -100,6 +130,21 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
                 if resolved.mode == SpatialResolutionMode.NAV_NODE:
                     # Конвертируем в старый макро-интент
                     intent.target_node_id = resolved.anchor_node_id
+                    # K24a: пин пишется только при свежем REGION-резолве;
+                    # ANCHOR-проходы пин не продлевают (TTL тикает от первого).
+                    if (
+                        getattr(intent, "reason", "") == "reactive:flee"
+                        and getattr(intent.target_intent, "target_type", None) == SpatialTargetType.REGION
+                    ):
+                        ctx.scene_state.setdefault("flee_pins", {})[intent.actor_id] = {
+                            "node_id": resolved.anchor_node_id,
+                            "threat_id": getattr(intent.target_intent, "context_ref", None),
+                            "tick": ctx.tick_number,
+                        }
+                        logger.info(
+                            f"[FLEE_PIN] npc={intent.actor_id} node={resolved.anchor_node_id} "
+                            f"threat={intent.target_intent.context_ref} tick={ctx.tick_number}"
+                        )
                     if CommitmentArbiter.enforce_for_intent(ctx.scene_state, intent, ctx.tick_number):
                         _resolved_intents.append(intent)
                     else:

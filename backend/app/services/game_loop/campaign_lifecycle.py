@@ -552,4 +552,12 @@ class CampaignLifecycle:
                 raise CampaignResetError(campaign_id, "mvp_controller_init", str(e)) from e
 
         logger.info(f"[NEW_GAME] Campaign '{campaign_id}' fully reset. Removed: {removed}")
+        # FIX-K23-beta (DIAG141h): karmany impulssov proshloy bitvy ne dolzhny
+        # podtekat v novuyu kampaniyu (new_game bez perapuska backend).
+        try:
+            from app.services.npc.dialogue_impulse import get_dialogue_impulse_registry
+
+            get_dialogue_impulse_registry().clear_campaign(campaign_id)
+        except Exception as _k23_clear_err:
+            logger.warning("[K23-IMPULSE] clear_campaign failed for %s: %s", campaign_id, _k23_clear_err)
         return {"reset": True, "campaign_id": campaign_id, "files_removed": removed}

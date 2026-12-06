@@ -1161,6 +1161,25 @@ class NpcTickPipeline:
             except Exception as _mem_err:
                 logger.warning(f"[MEM-3] npc_memory_modifiers failed for {npc_id}: {_mem_err}")
 
+            # FIX-K23 (DIAG138a): одноразовые импульсы диалога -> utility.
+            # Прецедент MEM-3 выше: давление искривляет, не приказывает.
+            _k23_mods = None
+            try:
+                from app.services.npc.dialogue_impulse import get_dialogue_impulse_registry
+
+                _k23_mods = get_dialogue_impulse_registry().drain(state.campaign_id, npc_id)
+            except Exception as _k23_err:
+                logger.warning("[K23-IMPULSE] drain failed for %s: %s", npc_id, _k23_err)
+            if _k23_mods:
+                if _npc_memory_modifiers:
+                    _k23_merged = dict(_npc_memory_modifiers)
+                    for _k23_iv, _k23_w in _k23_mods.items():
+                        _k23_merged[_k23_iv] = round(_k23_merged.get(_k23_iv, 0.0) + _k23_w, 4)
+                    _npc_memory_modifiers = _k23_merged
+                else:
+                    _npc_memory_modifiers = _k23_mods
+                logger.info("[K23-IMPULSE] applied for %s: %s", npc_id, _k23_mods)
+
             decision = DecisionHub(rng=_rng).compute(
                 state=state_l2,
                 personality=profile_l0,
@@ -1395,9 +1414,13 @@ class NpcTickPipeline:
                                     )
                             except Exception as _e:
                                 logger.exception(f"[PROACTIVE_MOVE_ERROR] npc={npc_id} intent={_intent_value}: {_e}")
+                        elif _trav_blocks_proactive:
+                            logger.debug(
+                                f"[PROACTIVE_MOVE_SKIP] npc={npc_id} intent={_intent_value} reason=traversal_fix8_defer"
+                            )
                         else:
                             logger.warning(
-                                f"[PROACTIVE_MOVE_SKIP] npc={npc_id} intent={_intent_value} reason=spatial_query is None"
+                                f"[PROACTIVE_MOVE_SKIP] npc={npc_id} intent={_intent_value} reason=spatial_service is None"
                             )
                     if _movement:
                         movement_intents.append(_movement)

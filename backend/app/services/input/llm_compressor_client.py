@@ -367,9 +367,19 @@ class LlamaCppCompressorClient:
 Ввод: "Ты ведь слуга этого дома, да?" -> {{"action": "DIALOGUE", "semantic_acts": [{{"type": "CONFIRMATION_SEEKING", "params": {{"topic": "occupation", "target": "npc"}}}}], "speech_act": "question"}}
 Ввод: "ткни его ножом" -> {{"action": "ATTACK", "tool_reference": "нож", "physical_force": 0.9}}
 Ввод: "ударь его палкой" -> {{"action": "ATTACK", "tool_reference": "палка", "physical_force": 0.6}}
+Ввод: "ударь его" -> {{"action": "ATTACK", "physical_force": 0.7}}
+Ввод: "Схватить его за руки" -> {{"action": "GRAPPLE", "physical_force": 0.3}}
+Ввод: "скрутить его и связать" -> {{"action": "GRAPPLE", "physical_force": 0.7}}
+Ввод: "обезвредь его, не калечь" -> {{"action": "GRAPPLE", "physical_force": 0.8}}
+Ввод: "напрыгни на него и удержи" -> {{"action": "GRAPPLE", "physical_force": 0.6}}
+Ввод: "возьми его за плечо" -> {{"action": "GRAPPLE", "physical_force": 0.2}}
+Ввод: "Скрутить его и прижать к полу" -> {{"action": "GRAPPLE", "physical_force": 0.7}}
+Ввод: "повалить его и удерживать" -> {{"action": "GRAPPLE", "physical_force": 0.7}}
+Ввод: "связать его верёвкой" -> {{"action": "GRAPPLE", "physical_force": 0.6, "tool_reference": "верёвка"}}
+Ввод: "Скрути его" -> {{"action": "GRAPPLE", "physical_force": 0.6}}
 
 Извлеки:
-- action: канонический тип действия.
+- action: канонический тип действия (DIALOGUE, FLIRT, THREATEN, ATTACK, STEAL, MOVE, FLEE, GRAPPLE, UNCERTAIN). GRAPPLE — телесный захват/обездвиживание БЕЗ удара (схватить, скрутить, удержать, обезвредить, повалить, взять за руки): классифицируй по смыслу намерения, а не по конкретному слову. Если захват сопровождается ударом — ATTACK.
 - actor: КТО совершает действие. Если игрок говорит о себе ("я подойду") — "player". Если приказывает NPC ("Торнин, отойди" или "пусть Торнин уйдёт") — имя NPC (например, "Торнин"). Доступные имена NPC: {names_hint}.
 - target: к кому или к чему направлено действие (строка).
 - speech_act: тип речевого акта (Searle).

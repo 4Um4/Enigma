@@ -539,6 +539,8 @@ def publish_classified_player_event(
         "player_attacks": EventType.PLAYER_ATTACKED,
         "player_threatens": EventType.PLAYER_THREATENS,
         "player_insults": EventType.PLAYER_INSULTS,
+        # K26-S2: семантический захват (цель ADR-091 override player_grapples).
+        "player_grapples": EventType.PLAYER_GRAPPLED,
         "player_steals": EventType.THEFT,
         "theft": EventType.THEFT,
         "intimidation": EventType.INTIMIDATION,
@@ -614,6 +616,8 @@ def publish_classified_player_event(
             "STEAL": "player_steals",
             "MOVE": "move",
             "FLEE": "player_flees",  # BUG-DLG-004 FIX: Маппинг FLEE для IntentCompressor
+            # K26-S2: смысловой класс захвата из LLM-компрессора (не лексика).
+            "GRAPPLE": "player_grapples",
         }
         _ic_override = _IC_PRIORITY_MAP.get(_semantic_action)
         if _ic_override and _ic_override != _raw_type:
@@ -674,6 +678,13 @@ def publish_classified_player_event(
         logger.info(
             "[G3C] PLAYER_ATTACKED publication deferred to INPUT_MERGE combat pipe "
             f"(target={_payload.get('target_id')}, semantic={_payload.get('semantic_action')})"
+        )
+        return
+    # K26-S2f: попытка ≠ событие — захват, отклонённый WV, не публикуется.
+    if _resolved_type == EventType.PLAYER_GRAPPLED and getattr(shared_context, "action_rejected", False):
+        logger.warning(
+            f"[WV] player_grappled publication suppressed "
+            f"(action_rejected: {getattr(shared_context, 'rejection_reason', '')})"
         )
         return
     _game_evt = EventDTO.create(

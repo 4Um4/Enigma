@@ -204,14 +204,32 @@ def _spawn_llama_server() -> dict:
     # немедленный краш; безопасная обработка занятого порта (вердикт Мастера).
     _owner = _port_owner_pid(settings.llama_cpp_port)
     if _owner != "unknown":
-        return {
-            "started": False,
-            "reason": "port_busy_unknown_owner",
-            "detail": f"порт занят pid={_owner}",
-        }
+        # FIX-K21-2 (DIAG108/109): зомби llama-server на порту навсегда
+        # блокировал спавн — самолечения не было. Гасим ТОЛЬКО
+        # проверенного владельца (политика имён _stop_llama_server,
+        # прецедент инцидента 2026-08-30 уважен); чужак — честный отказ.
+        _stopped = _stop_llama_server()
+        if not _stopped.startswith("stopped") and not _stopped.startswith("not_found"):
+            return {
+                "started": False,
+                "reason": "port_busy_unknown_owner",
+                "detail": f"порт занят pid={_owner}: {_stopped}",
+            }
+        logger.info(f"[LLM_SPAWN] порт {settings.llama_cpp_port} занимал наш llama-server (pid={_owner}) — остановлен для переспавна")
     _cmd = _build_llama_cmd()
     _stderr_path = Path(__file__).resolve().parents[3] / "logs" / "llama_server_stderr.log"
     _stderr_path.parent.mkdir(parents=True, exist_ok=True)
+    # FIX-K21-4 (DIAG108c): лог жил без ротации (127 МБ, 1.45 млн строк),
+    # при спавне архиваем предыдущее поколение.
+    try:
+        if _stderr_path.exists() and _stderr_path.stat().st_size > 64 * 1024 * 1024:
+            _prev = _stderr_path.with_suffix(".prev.log")
+            if _prev.exists():
+                _prev.unlink()
+            _stderr_path.rename(_prev)
+            logger.info("[LLM_SPAWN] stderr-лог архивирован в %s" % _prev.name)
+    except Exception as _rot_e:
+        logger.debug(f"[LLM_SPAWN] ротация stderr не удалась: {_rot_e}")
     _stderr_file = open(_stderr_path, "a", encoding="utf-8")
     try:
         from app.services.llm.runtime._proc import silent_subprocess_kwargs
@@ -246,6 +264,28 @@ def _reset_backoff_if_pool() -> None:
         logger.warning(f"[LLM_RESTART] сброс backoff пула не удался: {e}")
 
 
+def _probe_generation() -> bool:
+    """FIX-K21-3 (DIAG110/111): микрогенерация как честная готовность.
+    VMM-разлив VRAM в shared memory даёт мгновенный /health 200 при
+    мёртвом decode — health про это лжёт, токен не соврёт."""
+    import json as _json
+    import urllib.request as _ur
+    try:
+        _req = _ur.Request(
+            f'{settings.llama_cpp_server_url}/v1/chat/completions',
+            data=_json.dumps({
+                'messages': [{'role': 'user', 'content': 'ping'}],
+                'max_tokens': 1,
+            }).encode('utf-8'),
+            headers={'Content-Type': 'application/json'},
+        )
+        with _ur.build_opener(_ur.ProxyHandler({})).open(_req, timeout=30) as _r:
+            return _r.status == 200
+    except Exception as e:
+        logger.debug(f'[LLM_READY] микрогенерация не прошла: {e}')
+        return False
+
+
 async def _await_llama_ready(proc: Any) -> dict:
     """Живость после спавна (1с) + поллинг HTTP-готовности модели.
 
@@ -265,6 +305,11 @@ async def _await_llama_ready(proc: Any) -> dict:
         try:
             with _opener.open(f"{settings.llama_cpp_server_url}/health", timeout=2) as _r:
                 if _r.status == 200:
+                    # FIX-K21-3 (DIAG110/111): VMM-разлив даёт мгновенный
+                    # health 200 при мёртвом decode — подтверждаем токеном.
+                    if not _probe_generation():
+                        logger.debug('[LLM_READY] health 200, но decode молчит (VRAM-разлив?) — ждём дальше')
+                        continue
                     _reset_backoff_if_pool()
                     _llama_state["restart_count"] += 1
                     _llama_state["last_restart_time"] = time.time()

@@ -20,6 +20,10 @@ class ActionType(str, Enum):
     PERSUADE = "PERSUADE"
     OBSERVE = "OBSERVE"
     INTERACT = "INTERACT"
+    # K26-S1b: семантический захват/обездвиживание без удара (схватить,
+    # скрутить, обезвредить — по смыслу намерения). Без enum-значения
+    # _safe_enum молча деградирует LLM-ответ "GRAPPLE" в UNCERTAIN.
+    GRAPPLE = "GRAPPLE"
     UNCERTAIN = "UNCERTAIN"
 
 
