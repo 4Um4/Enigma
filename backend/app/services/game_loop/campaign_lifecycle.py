@@ -500,6 +500,48 @@ class CampaignLifecycle:
             removed.append(f"sqlite:memories({_mem_reset['sqlite_rows']})")
             logger.info(f"[NEW_GAME] SQLite memories cleared: {_mem_reset['sqlite_rows']} rows")
 
+        # === 12b. ЗАЧИСТКА SESSION-MEMORY JSONL (DEF-NEWGAME FIX-K6) ===
+        # Закон Мастера: новая игра = чистое прошлое. Jsonl-файлы памяти
+        # (session_memory_{cid}.jsonl + legacy playthrough_{cid}.jsonl в
+        # data/ хранилища) переживали new_game: апрельские записи
+        # (player_attacks, «ударить Люсю») плыли в контекст нового мира
+        # через LayeredMemory.build_context (read_session_memory).
+        # Чистим у владельца (store.root) + инвалидируем read-cache.
+        try:
+            # FIX-K6b: SqliteMemoryStore не имеет .root — data-каталог ищем
+            # по живым якорям: store.root (если есть), <saves>/../backend/data
+            # (backend/data лежит рядом с saves) и CWD-относительный data/
+            # (прецедент JsonMemoryStore(root="data")). Дубликаты путей
+            # отсекаются, музейные апрельские файлы выносятся при new_game.
+            _sm_dirs = []
+            _lm_store = getattr(getattr(self.memory_manager, "_layered", None), "store", None)
+            _mem_root = getattr(_lm_store, "root", None)
+            if _mem_root is not None:
+                _sm_dirs.append(Path(_mem_root))
+            _sm_dirs.append(self._saves_dir.parent / "backend" / "data")
+            _sm_dirs.append(Path("data"))
+            _sm_removed = 0
+            _sm_seen = set()
+            for _sm_dir in _sm_dirs:
+                if _sm_dir is None or str(_sm_dir) in _sm_seen:
+                    continue
+                _sm_seen.add(str(_sm_dir))
+                for _sm_name in (f"session_memory_{campaign_id}.jsonl", f"playthrough_{campaign_id}.jsonl"):
+                    _sm_path = _sm_dir / _sm_name
+                    if _sm_path.exists():
+                        _sm_size = _sm_path.stat().st_size
+                        _sm_path.unlink()
+                        _sm_removed += 1
+                        removed.append(_sm_name)
+                        logger.info(f"[NEW_GAME] Removed legacy memory file: {_sm_path} ({_sm_size} bytes)")
+            _sm_cache = getattr(_lm_store, "_recent_cache", None)
+            if isinstance(_sm_cache, dict):
+                _sm_cache.clear()
+            logger.info(f"[NEW_GAME] session_memory cleanup done: {_sm_removed} files (dirs={sorted(_sm_seen)})")
+        except Exception as e:
+            logger.warning(f"[NEW_GAME] session_memory cleanup failed: {e}")
+            raise CampaignResetError(campaign_id, "session_memory_jsonl", str(e)) from e
+
         # P-MVP-1: Инициализация эпистемического фасада для новой кампании
         if self.mvp_controller:
             try:

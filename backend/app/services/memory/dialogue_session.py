@@ -169,7 +169,7 @@ class DialogueSession:
         if self.partner_id:
             lines.append(f"Партнёр: {self.partner_id}")
         if self.topic:
-            lines.append(f"Тема: {self.topic} (confidence: {self.topic_confidence:.2f})")
+            lines.append(f"Тема разговора: {self.topic}")
         lines.append("Последние реплики:")
         for turn in self.buffer[-5:]:
             target_marker = f" → {turn.target_id}" if turn.target_id else ""

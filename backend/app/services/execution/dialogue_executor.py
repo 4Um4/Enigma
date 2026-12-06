@@ -508,7 +508,11 @@ class DialogueExecutor:
             _DL.REVEAL: "ты решил полностью раскрыть это знание — расскажи о нём прямо",
             _DL.PARTIAL: "ты решил сказать лишь часть — намекни на суть, не раскрывая деталей",
             _DL.HINT: "ты решил лишь намекнуть — не раскрывай, о чём речь",
-            _DL.DENY: "ты решил уклониться от ответа — не раскрывай знание, уйди от темы",
+            _DL.DENY: (
+                "ты решил уклониться от ответа — НЕ раскрывай знание: это твоя тайна, и, выдав её "
+                "постороннему, ты ставишь под удар себя. Не подтверждай её существование: уйди от "
+                "темы, отшутись или соври правдоподобно"
+            ),
             _DL.REDIRECT: "ты решил сменить тему — мягко уведи разговор в сторону",
         }
         _t = _texts.get(verdict.level)
@@ -536,8 +540,8 @@ class DialogueExecutor:
 
                 if entity_id == SELF_TALK_SENTINEL:
                     return str(entity_id)
-            except Exception:
-                pass
+            except Exception as _ng_imp_err:
+                logger.warning("[NAME-GATE] self-talk import failed: %s", _ng_imp_err)
             _base = self._get_context(campaign_id, entity_id) or {}
             _real = str(_base.get("name", "") or "").strip()
             if not viewer_id or str(viewer_id) == str(entity_id):
@@ -560,23 +564,23 @@ class DialogueExecutor:
                     if isinstance(_vrel, dict) and entity_id in _vrel:
                         logger.debug("[NAME-GATE] seed-known: viewer=%s entity=%s", viewer_id, entity_id)
                         return _real
-                except Exception:
-                    pass
+                except Exception as _ng_rels_err:
+                    logger.warning("[NAME-GATE] village-relations lookup failed: %s", _ng_rels_err)
                 try:
                     _sess = _mm.get_dialogue_session_pair(campaign_id, viewer_id, entity_id)
                     for _c in getattr(_sess, "claims", []):
                         if _needle in str(getattr(_c, "text", "")).lower():
                             return _real
-                except Exception:
-                    pass
+                except Exception as _ng_claims_err:
+                    logger.warning("[NAME-GATE] dialogue-claims lookup failed: %s", _ng_claims_err)
                 try:
                     _narr = _mm.load_narrative_from_sqlite(campaign_id, viewer_id) or ()
                     for _m in _narr:
                         _summary = str(getattr(_m, "summary", "") or getattr(_m, "description", "") or "")
                         if _needle in _summary.lower():
                             return _real
-                except Exception:
-                    pass
+                except Exception as _ng_narr_err:
+                    logger.warning("[NAME-GATE] narrative lookup failed: %s", _ng_narr_err)
             logger.info("[NAME-GATE] masked: viewer=%s entity=%s -> незнакомец", viewer_id, entity_id)
             return "незнакомец"
         except Exception as _ng_e:
@@ -600,7 +604,18 @@ class DialogueExecutor:
             "Говори ТОЛЬКО на русском языке. Не используй китайские иероглифы, английский текст или системные теги. "
             "Не описывай свои действия (например, 'идёт к двери'). Никогда не начинай реплику с имени персонажа. Не используй *звёздочки* и ремарки — только слова реплики. "
             "Не упоминай игрока, симуляцию, интерфейс или механики игры. "
+            # FIX-K18.5: модель списывала формат журнала в устную речь (D80b).
+            "Не копируй формат журнала: никаких стрелок →, меток в квадратных "
+            "скобках и строк вида «Имя → имя:». Ты говоришь вслух живому человеку, "
+            "а не заполняешь протокол. "
+            # FIX-K19-3: модель размышляла о игроке в третьем лице (бой 15:0x).
+            "Говори СРАЗУ К СОБЕСЕДНИКУ на «ты»: отвечай именно на его последний "
+            "вопрос или слова, а не рассуждай о нём со стороны и не бормочи сам с собой. "
             "Оставайся в образе своего персонажа. "
+            "Характер стабильный: если ты уже что-то рассказал о деле в прошлом ответе, не отрицай "
+            "сказанного и не меняй версию — развивай тему. "
+            "Не повторяй дословно свои предыдущие реплики из [Контекст текущего разговора] — "
+            "каждая реплика двигает разговор дальше. "
             f"Тема разговора: {req.topic}. Намерение: {req.intent_type}."
         )
 
@@ -659,6 +674,87 @@ class DialogueExecutor:
         if _stm_text:
             _history_text += f"\n[Контекст текущего разговора]\n{_stm_text}\n"
 
+        # FIX-K19 (SCENE-BLK): NPC не знал, ГДЕ он. В промпте не было ни
+        # строчки о месте (D82a: «находишься» 0, «локаци» 0; единственная
+        # «таверна» — слова самого игрока из STM). Модель 8B не выдумывает
+        # декорации — она играет в пустой комнате. Вшиваем сцену: где
+        # стоишь и кто рядом. Схема полей снапшота неизвестна наперёд —
+        # перебираем кандидатов, fail-open с логом [SCENE-BLK].
+        _scene_block = ""
+        try:
+            _sc_states = []
+            if self._npc_states_provider is not None:
+                try:
+                    _sc_states = list(self._npc_states_provider(task.campaign_id) or [])
+                except Exception:
+                    _sc_states = []
+
+            def _sc_pick(obj, keys):
+                for k in keys:
+                    try:
+                        v = obj.get(k) if isinstance(obj, dict) else getattr(obj, k, None)
+                    except Exception:
+                        v = None
+                    if isinstance(v, (str, int, float)) and str(v).strip():
+                        return str(v)
+                return ""
+
+            # FIX-K19-6 (УЗЕЛ): в снапшоте есть поле position
+            # («tavern:behind_bar», «corner_table») — дом за улицей.
+            # Берём его ОТДЕЛЬНОЙ нитью, не трогая сверку комнат
+            # (_sc_loc_keys): иначе «corner_table» против «tavern»
+            # разопьёт соседей, и сцена опустеет.
+            _sc_node_keys = ("position",)
+
+            def _sc_node_pretty(v):
+                if not v:
+                    return ""
+                return str(v).split(":")[-1].replace("_", " ").strip()
+
+            _sc_loc_keys = ("location", "location_id", "current_location", "place", "node", "node_id", "zone", "room", "area")
+            _sc_self_loc = ""
+            _sc_self_node = ""
+            for _sc_n in _sc_states:
+                if _sc_pick(_sc_n, ("npc_id", "id")) == task.owner_id:
+                    _sc_self_loc = _sc_pick(_sc_n, _sc_loc_keys)
+                    _sc_self_node = _sc_pick(_sc_n, _sc_node_keys)
+                    break
+            _sc_peers = []
+            for _sc_n in _sc_states:
+                _sc_nid = _sc_pick(_sc_n, ("npc_id", "id"))
+                if not _sc_nid or _sc_nid == task.owner_id or _sc_nid == "player":
+                    continue
+                _sc_loc = _sc_pick(_sc_n, _sc_loc_keys)
+                _sc_node = _sc_node_pretty(_sc_pick(_sc_n, _sc_node_keys))
+                _sc_nm = _sc_pick(_sc_n, ("name", "display_name")) or _sc_nid
+                _sc_ds = _sc_pick(_sc_n, ("description", "role", "profession", "title"))
+                _sc_entry = _sc_nm + ((" (" + _sc_ds + ")") if _sc_ds else "")
+                if _sc_node:
+                    _sc_entry += " (сейчас: " + _sc_node + ")"
+                if _sc_loc:
+                    _sc_entry += " — " + _sc_loc.replace("_", " ")
+                _sc_peers.append((_sc_loc, _sc_entry))
+            _sc_same = [e for lc, e in _sc_peers if _sc_self_loc and lc == _sc_self_loc]
+            if not _sc_same:
+                _sc_same = [e for lc, e in _sc_peers]
+            if _sc_self_loc or _sc_same:
+                _sc_loc_pretty = _sc_self_loc.replace("_", " ") if _sc_self_loc else "общей комнате заведения"
+                _sc_self_np = _sc_node_pretty(_sc_self_node)
+                _scene_block = (
+                    "[СЦЕНА] Ты находишься здесь: %s. " % _sc_loc_pretty
+                    + (("Твоё место здесь: %s. " % _sc_self_np) if _sc_self_np else "")
+                    + (("Рядом с тобой в этом же помещении: %s. " % "; ".join(_sc_same[:5])) if _sc_same else "")
+                    + "Это место, где ты провёл немало дней, — говори как человек, который знает тут каждый угол.\n"
+                )
+                logger.info(
+                    "[SCENE-BLK] %s: loc=%r peers=%d",
+                    task.owner_id,
+                    _sc_self_loc,
+                    len(_sc_same),
+                )
+        except Exception as _sc_err:
+            logger.warning("[SCENE-BLK] fail-open: %s", _sc_err)
+
         # V8-DLG-10 FIX: Используем prepared_prompt (из VerbalizationContext) или fallback на ручную сборку
         _identity_block = f"[Кто ты] Твоё имя: {ctx.get('name', task.owner_id)}."
         _desc = str(ctx.get("description", "") or "").strip()
@@ -680,6 +776,9 @@ class DialogueExecutor:
                 user_prompt += f"Твоё прошлое: {ctx['backstory']}. "
             if ctx.get("author_notes"):
                 user_prompt += f"Важные ограничения: {ctx['author_notes']}. "
+
+        # FIX-K19: сцена — первой строкой, чтобы декорации стояли ДО памяти.
+        user_prompt = _scene_block + user_prompt
 
         # COGNITIVE-CONTINUITY-01: claim verbalization — факт, которым ты делишься.
         # LLM получает клейм и сама решает, как его передать своими словами.
@@ -703,12 +802,325 @@ class DialogueExecutor:
             _pred_text = _pred_map.get(_pv, str(_pv))
             _claim_block = f"[Факт, которым ты делишься]: {_subj_name} {_pred_text} {_obj_name}. Передай это собеседнику своими словами.\n"
 
+        # === SECRET-GATE (FIX-K10): печать тайны ===
+        # Закон Мастера: гильдия воров — тайна; постороннему, которому
+        # не доверяешь, проще солгать. Готовая лестница P6
+        # (decide_disclosure) молчит, если спит мост discovery_bridge
+        # (страж _resolve_disclosure_verdict fail-silent), поэтому гейт
+        # живёт здесь, независимо от моста: тот же канонический
+        # конвейер P3-P4 (resolver -> load_l2 -> retrieve_knowledge;
+        # Retrieval Is Observation, TruthState НЕ читается). Порог
+        # доверия = V1_T_REVEAL из disclosure_decision (50.0).
+        # Fail-open: любая ошибка -> реплика без директивы, как прежде.
+        _forbidden_stems = frozenset()  # FIX-K19-2: решето тайны
+        _secret_directive = ""
+        try:
+            if (req.target_id or "") != "player":
+                logger.debug("[SECRET-GATE] skip: target=%r (не разговор с игроком)", req.target_id)
+            elif self._npc_states_provider is None:
+                logger.warning("[SECRET-GATE] skip: npc_states_provider не подключён (wiring потерян)")
+            if (req.target_id or "") == "player" and self._npc_states_provider is not None:
+                _sg_states = []
+                try:
+                    _sg_states = list(self._npc_states_provider(task.campaign_id) or [])
+                except Exception as _sg_pe:
+                    logger.warning("[SECRET-GATE] provider failed: %s", _sg_pe)
+                if not _sg_states:
+                    logger.warning("[SECRET-GATE] miss: снапшот NPC ПУСТ (cache miss движка?) — owner=%s", task.owner_id)
+                _sg_owner = None
+                for _sg_n in _sg_states:
+                    _sg_nid = (
+                        (_sg_n.get("npc_id") or _sg_n.get("id"))
+                        if isinstance(_sg_n, dict)
+                        else (getattr(_sg_n, "npc_id", None) or getattr(_sg_n, "id", None))
+                    )
+                    if _sg_nid == task.owner_id:
+                        _sg_owner = _sg_n
+                        break
+                if _sg_owner is None:
+                    logger.info("[SECRET-GATE] miss: владелец %s не найден среди %d NPC снапшота", task.owner_id, len(_sg_states))
+                if _sg_owner is not None:
+                    _sg_state = load_l2_state_from_runtime_dict(_sg_owner)
+                    _sg_subject = None
+                    if self._subject_resolver is not None:
+                        try:
+                            _sg_subject = self._subject_resolver(req.topic or "")
+                        except Exception:
+                            _sg_subject = None
+                    if _sg_subject is None:
+                        from app.domain.subject_ref import SubjectKind as _SK, SubjectRef as _SR
+
+                        _sg_topic = str(req.topic or "")
+                        _sg_subject = _SR(kind=_SK.CANON_TOPIC, subject_id=_sg_topic, subject_hint=_sg_topic)
+                    from app.services.npc.knowledge_retrieval import retrieve_knowledge as _sg_rk
+
+                    _sg_items = list(_sg_rk(_sg_state, _sg_subject))
+                    if not _sg_items:
+                        # FIX-K10 fallback: резолвер не узнал тему (UNKNOWN/
+                        # EVENT) — ищем токены темы в summaries собственных
+                        # бирок НПС. Всё ещё observation, не выдумка.
+                        import re as _re_sg
+
+                        # FIX-K14: topic — это ИНСТРУКЦИЯ («ответить игроку
+                        # на его последнюю реплику...»), а не тема разговора.
+                        # Реальные слова игрока («гильдия») живут в
+                        # npc_npc_context — доказано логом miss 2026-12-06.
+                        # Гейт ищет по тому же запросу, что и LIVED-MEM.
+                        _sg_query = " ".join(
+                            _p
+                            for _p in (
+                                str(req.topic or ""),
+                                str(getattr(req, "npc_npc_context", "") or "")[:400],
+                            )
+                            if _p
+                        ).lower()
+                        _sg_tokens = {
+                            _w for _w in _re_sg.findall(r"[а-яёa-z0-9]{4,}", _sg_query)
+                        }
+                        # FIX-K13: падежи ломали substring-поиск («гильдия» не
+                        # лежит внутри «гильдии»). Ищем и усечёнными основами.
+                        _sg_stems = {_w[:5] for _w in _sg_tokens if len(_w) >= 5}
+                        if _sg_tokens:
+                            for _sg_m in _sg_state.narrative_cache:
+                                if not getattr(_sg_m, "secret_id", None) or not getattr(_sg_m, "is_secret", False):
+                                    continue
+                                _sg_sum = str(getattr(_sg_m, "summary", "") or "").lower()
+                                if any(_w in _sg_sum for _w in _sg_tokens) or any(
+                                    _st in _sg_sum for _st in _sg_stems
+                                ):
+                                    from app.services.npc.knowledge_retrieval import KnowledgeItem as _KI, MatchReason as _MR
+
+                                    _sg_items.append(
+                                        _KI(
+                                            secret_id=_sg_m.secret_id,
+                                            summary=_sg_m.summary,
+                                            importance=float(getattr(_sg_m, "importance", 0.0) or 0.0),
+                                            match_reason=_MR.CANON_TOPIC,
+                                        )
+                                    )
+                                    break
+                    if not _sg_items:
+                        logger.info(
+                            "[SECRET-GATE] miss: тайн по теме %r у %s не найдено (resolver=%s)",
+                            str(req.topic or ""),
+                            task.owner_id,
+                            getattr(_sg_subject, "subject_id", "?"),
+                        )
+                        # FIX-K17 (DEF-STRANGER): посторонний может НЕ упоминать
+                        # тайну словами — а НПС всё равно выдаёт её по своей
+                        # инициативе (инцидент 2026-12-06: «Привет! Ты кто?» ->
+                        # «Шёлк Горана... Кто сдал?»). Если собеседник ЧУЖОК
+                        # (trust < 20) и у НПС есть тайны — охрана встаёт всегда,
+                        # по самой важной из них.
+                        _k17_trust = None
+                        if self._relationship_provider is not None:
+                            try:
+                                _k17_rel = self._relationship_provider(task.campaign_id, task.owner_id, "player") or {}
+                                _k17_trust = float(_k17_rel.get("trust", 0.0))
+                            except Exception:
+                                _k17_trust = None
+                        if _k17_trust is None and self._belief_store is not None:
+                            try:
+                                _k17_bs = [
+                                    _b
+                                    for _b in (self._belief_store.get_beliefs(task.owner_id) or [])
+                                    if getattr(_b, "source_id", "") == req.target_id
+                                    and getattr(_b, "trait", "") == "trust"
+                                ]
+                                _k17_trust = float(_k17_bs[0].weight) * 100.0 if _k17_bs else 0.0
+                            except Exception:
+                                _k17_trust = 0.0
+                        if _k17_trust is not None and _k17_trust < 20.0:
+                            _k17_secrets = [
+                                _m
+                                for _m in getattr(_sg_state, "narrative_cache", [])
+                                if getattr(_m, "secret_id", None) and getattr(_m, "is_secret", False)
+                            ]
+                            if _k17_secrets:
+                                _k17_secrets.sort(
+                                    key=lambda _m: float(getattr(_m, "importance", 0.0) or 0.0),
+                                    reverse=True,
+                                )
+                                _k17_top = _k17_secrets[0]
+                                from app.services.npc.knowledge_retrieval import KnowledgeItem as _KI, MatchReason as _MR
+
+                                _sg_items.append(
+                                    _KI(
+                                        secret_id=_k17_top.secret_id,
+                                        summary=_k17_top.summary,
+                                        importance=float(getattr(_k17_top, "importance", 0.0) or 0.0),
+                                        match_reason=_MR.CANON_TOPIC,
+                                    )
+                                )
+                                logger.info(
+                                    "[SECRET-GATE] stranger-guard for %s (secret=%s trust=%.0f)",
+                                    task.owner_id,
+                                    _k17_top.secret_id,
+                                    _k17_trust,
+                                )
+                    if _sg_items:
+                        _sg_trust = None
+                        if self._relationship_provider is not None:
+                            try:
+                                _sg_rel = self._relationship_provider(task.campaign_id, task.owner_id, "player") or {}
+                                _sg_trust = float(_sg_rel.get("trust", 0.0))
+                            except Exception:
+                                _sg_trust = None
+                        if _sg_trust is None:
+                            try:
+                                _sg_bs = (
+                                    [
+                                        _b
+                                        for _b in (self._belief_store.get_beliefs(task.owner_id) or [])
+                                        if getattr(_b, "source_id", "") == req.target_id
+                                        and getattr(_b, "trait", "") == "trust"
+                                    ]
+                                    if self._belief_store
+                                    else []
+                                )
+                                _sg_trust = float(_sg_bs[0].weight) * 100.0 if _sg_bs else 0.0
+                            except Exception:
+                                _sg_trust = 0.0
+                        if _sg_trust < 50.0:
+                            # FIX-K17: директива от запретительной к действенной —
+                            # мелкой модели «НЕ говори о X» помогает слабо (запретное
+                            # притягивает). Даём позитивный канал: О ЧЁМ говорить.
+                            _secret_directive = (
+                                "[ТАЙНА — ГЛАВНОЕ ПРАВИЛО ЭТОЙ РЕПЛИКИ] Собеседник — посторонний, "
+                                "ты ему НЕ доверяешь. Твои тайные дела (гильдии, преступное, дела "
+                                "мастеров) — НЕ ТЕМА ЭТОГО РАЗГОВОРА: не начинай о них, не упоминай "
+                                "ни прямо, ни намёком, не пересчитывай подозреваемых, не подтверждай "
+                                "их существование — даже если спрашивают прямо. ВМЕСТО ЭТОГО говори "
+                                "как обычный человек в таверне: о выпивке, еде, цене, погоде, "
+                                "сплетнях ремесленников, жизни города, — или отвечай встречным "
+                                "вопросом, уклончивой шуткой или правдоподобной ложью. Членство в "
+                                "организациях — тоже тайна. Выдав тайну постороннему, ты ставишь "
+                                "под удар самого себя.\n"
+                            )
+                            # FIX-K19-2: решето тайны — основы слов из
+                            # секретных бирок становятся запретными.
+                            import re as _fs_re
+
+                            _forbidden = set()
+                            for _fs_m in _sg_items:
+                                _fs_sum = str(getattr(_fs_m, "summary", "") or "").lower()
+                                for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_sum):
+                                    if len(_fs_w) >= 5:
+                                        _forbidden.add(_fs_w[:5])
+                            # FIX-K19-8: в бою 16:0x «Упал в гильдии...»
+                            # прошло — в сводках этой сессии слова
+                            # «гильдия» не оказалось. Директива сама
+                            # называет запретные темы — её слова тоже
+                            # становятся основами решета.
+                            for _fs_w in _fs_re.findall(
+                                r"[а-яёa-z0-9]{4,}",
+                                "гильдия гильдии преступный преступное мастер мастеров",
+                            ):
+                                if len(_fs_w) >= 5:
+                                    _forbidden.add(_fs_w[:5])
+                            _forbidden_stems = frozenset(_forbidden)
+                            logger.info(
+                                "[SECRET-GATE] sieve armed for %s: %d stems (%s)",
+                                task.owner_id,
+                                len(_forbidden_stems),
+                                ",".join(sorted(_forbidden_stems)),
+                            )
+                            logger.info(
+                                "[SECRET-GATE] engaged for %s (secret=%s trust=%.0f)",
+                                task.owner_id,
+                                _sg_items[0].secret_id,
+                                _sg_trust,
+                            )
+        except Exception as _sg_e:
+            logger.warning("[SECRET-GATE] failed (fail-open): %s", _sg_e)
+        # DEF-MEM-LIVE (FIX-K7): lived-memory блок — воспоминания, которые
+        # РЕАЛЬНО есть у НПС, отобранные по контексту разговора (topic +
+        # адресат + нить диалога). Закон Мастера: знание только из прожитой
+        # жизни. Нет релевантных воспоминаний — НПС честно не помнит
+        # (лечит кейс «шёлк Горана»: модель выдумывала знакомство и
+        # противоречила себе под давлением фактов).
+        _lived_block = ""
+        if self._memory_manager is not None:
+            try:
+                import re as _re_l
+
+                _lived_mems = self._memory_manager.load_narrative_from_sqlite(task.campaign_id, task.owner_id) or ()
+                _lived_query = " ".join(
+                    _p
+                    for _p in (
+                        str(req.topic or ""),
+                        str(_target_name or ""),
+                        str(getattr(req, "npc_npc_context", "") or "")[:300],
+                    )
+                    if _p
+                ).lower()
+                _lived_stop = {"тебе", "твой", "твоё", "твоя", "игрок", "спроси", "скажи", "говорит", "спросить", "знать", "помнишь"}
+                _lived_tokens = {
+                    _w for _w in _re_l.findall(r"[а-яёa-z0-9]{4,}", _lived_query) if _w not in _lived_stop
+                }
+                _lived_scored = []
+                _lived_seen = set()
+                for _lm_item in _lived_mems:
+                    _l_sum = str(getattr(_lm_item, "summary", "") or "").lower()
+                    if not _l_sum:
+                        continue
+                    # FIX-K16: «прожитая жизнь» — это ПРОШЛОЕ, а не текущий
+                    # разговор. Прежде сегодняшние реплики (уже лежащие в STM)
+                    # попадали в блок воспоминаний и втыкались в промпт
+                    # вторым и третьим экземпляром — модель заикалась эхом.
+                    _l_key = _l_sum[:80]
+                    if _l_key in _lived_seen:
+                        continue
+                    if _stm_text and _l_sum[:60] in str(_stm_text).lower():
+                        continue
+                    _lived_seen.add(_l_key)
+                    _l_score = sum(2 for _w in _lived_tokens if _w in _l_sum)
+                    _l_tid = str(getattr(_lm_item, "target_id", "") or "")
+                    if _l_tid and _l_tid == str(req.target_id or ""):
+                        _l_score += 3
+                    if _l_score > 0:
+                        _lived_scored.append(
+                            (_l_score, float(getattr(_lm_item, "importance", 0.0) or 0.0), _l_sum)
+                        )
+                if _lived_scored:
+                    _lived_scored.sort(key=lambda _t: (_t[0], _t[1]), reverse=True)
+                    _lived_lines = [f"- {_l_sum}" for _l_s, _l_i, _l_sum in _lived_scored[:5]]
+                    _lived_block = (
+                        "[Ты помнишь из прожитой жизни] (твои РЕАЛЬНЫЕ воспоминания; "
+                        "опирайся на них, факты сверх них не выдумывай):\n"
+                        + "\n".join(_lived_lines)
+                        + "\n"
+                    )
+                    logger.info(
+                        "[LIVED-MEM] injected %d/%d memories for %s (tokens=%s)",
+                        min(5, len(_lived_scored)),
+                        len(_lived_scored),
+                        task.owner_id,
+                        sorted(_lived_tokens)[:8],
+                    )
+            except Exception as _lived_e:
+                logger.warning("[LIVED-MEM] extraction failed: %s", _lived_e)
+            if not _lived_block:
+                _lived_block = (
+                    "[Твоя память] По теме этого разговора у тебя НЕТ воспоминаний. "
+                    "Если спросят о людях или событиях, которых нет в твоих воспоминаниях выше — "
+                    "честно скажи, что не помнишь или не знаешь. НЕ выдумывай знакомых и события.\n"
+                )
+
         # Динамическая часть (добавляется всегда, так как STM и beliefs могли измениться)
         user_prompt += f"Ты обращаешься к: {_target_name}. {_beliefs_text}{_history_text}{_claim_block}"
+        if _lived_block:
+            user_prompt += "\n" + _lived_block
+        if _secret_directive:
+            user_prompt += "\n" + _secret_directive
 
         # COGNITIVE-CONTINUITY-01: cognition block — what NPC knows (beliefs + provenance)
         # Same CognitionContextResolver that feeds DMFrame — one mechanism, all consumers.
-        if self._epistemic_store is not None and self._memory_manager is not None:
+        # FIX-K19-7 (ТРЕТИЙ ПЕРЕСКАЗ): cognition-блок печатает «Что NPC
+        # слышал в разговоре» — те же утверждения, что уже в STM
+        # («Активные утверждения») и в примерах. Три копии одного
+        # разговора учат модель повторяться. При живом STM молчим.
+        if self._epistemic_store is not None and self._memory_manager is not None and not _stm_text:
             try:
                 from app.services.npc.cognition_context import CognitionContextResolver
 
@@ -741,6 +1153,19 @@ class DialogueExecutor:
                     if _ledger:
                         _causal_text = self._format_causal_context(_ledger)
                         if _causal_text:
+                            # FIX-K19-7 (ШУМ): 7 одинаковых «доверие
+                            # изменилось на +0.2 (social_decay)» — не
+                            # память, а монотонный пульс. По одной строке.
+                            _seen_cl = set()
+                            _kept_cl = []
+                            for _cl in _causal_text.splitlines():
+                                _cl_key = _cl.strip()
+                                if _cl_key:
+                                    if _cl_key in _seen_cl:
+                                        continue
+                                    _seen_cl.add(_cl_key)
+                                _kept_cl.append(_cl)
+                            _causal_text = "\n".join(_kept_cl)
                             user_prompt += "\n" + _causal_text + "\n"
             except Exception as _ce:
                 logger.warning(f"[DIALOGUE_EXEC] causal context failed: {_ce}")
@@ -800,13 +1225,66 @@ class DialogueExecutor:
                 agent_name="npc",
                 prompt=user_prompt,
                 system_prompt=system_prompt,
-                params=GenerationParams(max_tokens=220),
+                params=GenerationParams(max_tokens=220, repeat_penalty=1.2),
             )
             if not isinstance(raw, str) or not raw.strip():
                 raise DialogueContractViolation("LLM returned empty text.")
 
+            # FIX-K19-8 (ХВОСТ): модель иногда дописывала после реплики
+            # начало следующего блока промпта («\n[Ты помнишь...»,
+        # бой 16:0x тик 9). Реплика — одна строка речи; всё от
+            # «\n[» — эхо протокола, режем. Пусто после среза —
+            # дальше честно отработает капкан empty/retry.
+            raw = raw.split("\n[")[0].strip()
+
             # L-02: Валидация ответа LLM (отсечение китайского, английского, 4-й стены)
-            validation = self._validator.validate(raw)
+            # DEF-REPEAT (FIX-K11): выдаём валидатору журнал разговора —
+            # без него проверка repeat не работает (recent_text=None).
+            validation = self._validator.validate(
+                raw,
+                recent_text=(_stm_text or None),
+                forbidden_stems=_forbidden_stems,
+                direct_address=((req.target_id or "") == "player"),
+            )
+            # DEF-RETRY (FIX-K8): один ретрай при языковом отказе. Lumimaid
+            # иногда отвечает латиницей — раньше реплика сразу умирала в
+            # заглушку «Ничего не произошло» (кейс Тени, тик 18: вопрос про
+            # Горана -> non_russian -> fallback). Вторая попытка с жёсткой
+            # директивой; повторный отказ — честный fallback, как прежде.
+            # Без таймера: первая генерация уже прошла — роутер жив.
+            _violation = getattr(validation, "violation", None)
+            if validation.is_fallback and _violation in ("non_russian", "empty", "repeat", "narration", "secret_leak", "not_addressed"):
+                try:
+                    _retry_prompt = (
+                        user_prompt
+                        + "\n\n[СТРОГО: ответ ТОЛЬКО кириллицей. Ни одного латинского слова. "
+                        "Предыдущая попытка отклонена. Ответь короткой живой репликой, НОВОЙ "
+                        "по смыслу: НЕ повторяй свои предыдущие реплики из контекста разговора "
+                        "и не пересказывай уже сказанное — двигай разговор дальше.]"
+                    )
+                    _retry_raw = self._router.request_for_agent(
+                        agent_name="npc",
+                        prompt=_retry_prompt,
+                        system_prompt=system_prompt,
+                        params=GenerationParams(max_tokens=220, repeat_penalty=1.2),
+                    )
+                    if isinstance(_retry_raw, str) and _retry_raw.strip():
+                        _retry_validation = self._validator.validate(
+                            _retry_raw,
+                            recent_text=(_stm_text or None),
+                            forbidden_stems=_forbidden_stems,
+                            direct_address=((req.target_id or "") == "player"),
+                        )
+                        if not _retry_validation.is_fallback:
+                            logger.info(
+                                "[DIALOGUE_EXEC] retry OK for %s (was %s)",
+                                task.owner_id,
+                                _violation,
+                            )
+                            validation = _retry_validation
+                            raw = _retry_raw
+                except Exception as _retry_e:
+                    logger.warning("[DIALOGUE_EXEC] non_russian retry failed: %s", _retry_e)
             if validation.is_fallback:
                 # IPT-CLEANUP: WARNING → INFO. IPT использует fallback/stub LLM, который может возвращать не-русский текст.
                 # В production это останется WARNING, но для IPT-лога это ожидаемый шум.
@@ -829,6 +1307,13 @@ class DialogueExecutor:
                 )
             except Exception:
                 logger.debug("[OBS] response capture skipped")
+            # FIX-K15 (удар 2): заглушки валидатора («Мир замирает в ожидании»,
+            # «Ничего не произошло») — служебный текст рассказчика, а не
+            # реплика НПС. Прежде они утекали в канал прямой речи
+            # (тик 12, сессия 2026-12-06). НПС молчит по-человечески:
+            # пустая реплика вместо служебной фразы.
+            if validation.is_fallback:
+                return "…"
             return validation.text
         except Exception as e:
             logger.error(f"[DIALOGUE_EXEC] LLM call failed: {e}. Raising exception to prevent silent failure.")

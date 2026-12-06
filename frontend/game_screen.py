@@ -502,6 +502,7 @@ class GameScreen:
         # Раньше: self.dialog_journal = [] → двойное хранение, рассинхрон на Continue.
         # Теперь: читаем из _ws["dialog_journal"] при каждом sync.
         self._dialog_journal_backend: list = []  # cache из backend
+        self._journal_seen_keys: dict = {}  # FIX-K19-5: ключи увиденных записей журнала
         self.npc_speech_bubbles = {}  # ADR-SPEECH: Речевые облачка над NPC {name: {text, tick}}
         self.player_speech_bubble = None  # ADR-SPEECH: Облачко над головой игрока
         self.npc_manifest_indicators = {}  # ADR-MANIFEST: Наблюдаемые физические проявления
@@ -595,6 +596,7 @@ class GameScreen:
         """Запускает игровой экран для выбранной кампании"""
         message_log: list = []  # Cinematic Layer: Только NarrativeBeat
         self._dialog_journal_backend = []  # B1.3-FIX: Сброс кэша журнала при новой сессии
+        self._journal_seen_keys = {}  # FIX-K19-5: сброс ключей при новой сессии
         self.npc_speech_bubbles = {}  # ADR-SPEECH: Сброс облачек при новой сессии
         self.player_speech_bubble = None  # ADR-SPEECH: Сброс облачка игрока
         self.npc_manifest_indicators = {}  # ADR-MANIFEST: Сброс проявлений
@@ -2550,22 +2552,40 @@ class GameScreen:
         раскрывает журнал на вкладке «Диалог» из любого состояния окна.
         Прочие каналы — только обновление данных, без навязчивости."""
 
-        for _dj in entries[len(self._dialog_journal_backend) :]:
+        # FIX-K19-5: identity-diff вместо count-диффа. После паузы backend
+        # пересобирает список записей — index-срез зажигал старые записи
+        # заново (бой 15:1x: тики 5-8 отрисовались в журнале дважды).
+        # Считаем вхождения по ключу (tick, channel, speaker, text[:50]):
+        # новыми считаются только записи, чьих вхождений стало больше.
+        def _jkey(_e):
+            return (
+                str(_e.get("tick", "")),
+                str(_e.get("channel", "")),
+                str(_e.get("speaker", "")),
+                str(_e.get("text", ""))[:50],
+            )
+
+        if len(entries) < len(self._dialog_journal_backend):
+            self._journal_seen_keys = {}  # backend сбросил журнал (новая сессия)
+        _tally: dict = {}
+        new_entries: list = []
+        for _e in entries:
+            _k = _jkey(_e)
+            _tally[_k] = _tally.get(_k, 0) + 1
+            if _tally[_k] > self._journal_seen_keys.get(_k, 0):
+                new_entries.append(_e)
+        self._journal_seen_keys = _tally
+        for _dj in new_entries:
             print(
                 f"[DIAG_JC2] speaker={_dj.get('speaker', '')!r} channel={_dj.get('channel', '')!r} tick={_dj.get('tick', '')!r} text={_dj.get('text', '')[:45]!r}"
             )
-        old_count = len(self._dialog_journal_backend)
         self._dialog_journal_backend = entries
         # идея-7: нечитанное = записи, пришедшие при свёрнутом журнале.
         # direct уже разворачивает журнал ниже (авто-фокус m13) — копят
         # только narrative/overheard. счётчик сессионный: сессия = живое
         # чтение, fifo-журнал не помечает прочитанность в сейве.
         if self._workbench.registry.state("journal") != WindowState.FULL:
-            self._workbench.journal_unread += max(0, len(entries) - old_count)
-        if len(entries) >= old_count:
-            new_entries = entries[old_count:]
-        else:
-            new_entries = entries  # backend сбросил журнал (новая сессия)
+            self._workbench.journal_unread += len(new_entries)
         if any(e.get("channel") == "direct" for e in new_entries):
             self._workbench.open_journal_dialog_tab()
             # M20: прямое обращение NPC — диалог начался, ввод открыт

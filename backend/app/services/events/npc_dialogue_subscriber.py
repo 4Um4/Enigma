@@ -732,8 +732,15 @@ class NpcDialogueSubscriber:
             # (BUG-DLG-007 FIX: симметричный ключ означает, что listener и speaker делят одну сессию)
             if _update:
                 _session = self.memory.get_dialogue_session(_campaign_id, listener, partner_id=speaker)
-                if _update.topic:
-                    _session.topic = _update.topic
+                # FIX-K16: санитария темы. Саммаризатор иногда возвращает
+                # СХЕМУ JSON вместо значения («string», «string|null») —
+                # раньше она записывалась в память как тема (46 «Тема: string»
+                # в промптах, D79b). Артефакт не записывается вовсе.
+                _k16_topic = str(_update.topic or "").strip()
+                if _k16_topic.lower() in ("", "string", "string|null", "null", "none", "str") or "string" in _k16_topic.lower():
+                    _k16_topic = ""
+                if _k16_topic:
+                    _session.topic = _k16_topic
                     _session.topic_confidence = _update.topic_confidence
                 for claim in _update.new_claims or []:
                     # Claim Bridge: claims наследуют сквозной event.id

@@ -24,8 +24,15 @@ sys.path.insert(0, os.path.join(_ROOT, "frontend", "map_editor"))
 sys.path.insert(0, os.path.join(_ROOT, "frontend"))
 sys.path.insert(0, os.path.join(_ROOT, "backend"))
 
-import data.runtime_ports  # noqa: E402,F401  прогрев бэкенд-пакета data
-import data as _backend_data  # noqa: E402,F401
+# [OBS-FULL-RUN-FIX] Полный прогон: test_game_launcher.py (алфавитно раньше)
+# уже мог связать имя «data» с map_editor/data по цепочке game_launcher.py:49
+# -> game_screen.py:46 -> scene_renderer.py:43 -> map_editor/sprite_registry.py:30.
+# Кэш sys.modules старее порядка sys.path: сбрасываем ТОЛЬКО пакет «data»
+# и прогреваем его как бэкенд-пакет (backend в sys.path[0] — строками выше).
+# data.runtime_ports НЕ импортируем: DEPRECATED (Этап 6), Устав §19.1.4
+# («data/runtime_ports в новых файлах запрещён»); прогреву достаточно пакета.
+sys.modules.pop("data", None)
+import data as _backend_data  # noqa: E402,F401  прогрев бэкенд-пакета data
 
 # map_editor npc_data: файловая загрузка под каноническим именем (шим verify-скрипта)
 _npc_spec = importlib.util.spec_from_file_location(

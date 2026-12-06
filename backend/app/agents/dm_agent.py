@@ -278,7 +278,16 @@ class DmAgent:
                 # ТЗ-v4 P3: save resolved display name для ResponseValidator.addressee wiring.
                 # Только resolved name (не ID fallback) — иначе false positive:
                 # ID ("tavern_keeper_ustin") не в text → wrong_addressee на каждый валидный ответ.
-                self._last_target_name = _target_name if _target_name != _target_id else None
+                # FIX-K15 (2026-12-06): маска «Незнакомец» — ярлык ДЛЯ ИГРОКА,
+                # не имя для нарратива. Модель в рассказе пишет реальное имя
+                # («Тень хмурится...») — проверка addressee по маске резала
+                # живой нарратив (wrong_addressee x5 за сессию). Адресат
+                # ставится ТОЛЬКО когда name_gate реально разрешил имя.
+                self._last_target_name = (
+                    _target_name
+                    if _rm_gate_t.get(_target_id) and _target_name != _target_id
+                    else None
+                )
                 builder.add_custom_block(
                     "Обращение игрока",
                     f"Игрок обращается напрямую к {_target_name}. {_target_name} ОБЯЗАН ответить — реплика в кавычках. Это диалог, NPC говорит. Остальные NPC — наблюдатели (могут отреагировать мимикой или жестом, но молчат).",

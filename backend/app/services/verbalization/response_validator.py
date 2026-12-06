@@ -59,6 +59,8 @@ class ResponseValidator:
         recent_text: Optional[str] = None,
         allowed_moving_npcs: Optional[set] = None,
         addressee: Optional[str] = None,
+        forbidden_stems: Optional[frozenset] = None,
+        direct_address: bool = False,
     ) -> ValidationResult:
         """Основной метод валидации."""
         text = raw_response.strip() if raw_response else ""
@@ -70,6 +72,48 @@ class ResponseValidator:
         # 2. Не-русский текст (китайские иероглифы, мусор)
         if self._contains_non_russian(text):
             return self._fallback("non_russian")
+
+        # FIX-K18 (DEF-NOTATION): модель 8B списывает формат журнала
+        # («Игрок → thief_shadow [dialogue]:», «- Торнин Серебряная Луна →
+        # незнакомец: Выпейте чая...», D80b). Нотация вырезается ДО прочих
+        # проверок: она и в речь просачивалась, и SELF_INTRO (RM-INTRO-MATCH)
+        # по полному имени из нотации подтверждала знакомство — журнал
+        # показывал «Торнин Серебряная Луна» игроку, который имени не знал.
+        text = self._strip_journal_notation(text)
+        if not text:
+            return self._fallback("empty")
+
+        # FIX-K18 (DEF-NARRATION): авторская ремарка в канале прямой речи
+        # («Что ждешь? - тихо произнёс я и посмотрел в его глаза», D80b).
+        # Гейт только для прямой речи: executor зовёт validate БЕЗ addressee,
+        # Рассказчик (dm_agent) передаёт addressee — его третье лицо не трогаем.
+        if addressee is None and self._contains_narration(text):
+            return self._fallback("narration")
+
+        # FIX-K19-2 (РЕШЕТО): запретные основы слов из секретных бирок —
+        # словесный наказ гейт дублирует решетом на выходе (директива
+        # работала через раз: тики 8 и 11 боя 14:42 проскочили мимо).
+        if forbidden_stems:
+            _leak = self._leaks_secret(text, forbidden_stems)
+            if _leak:
+                return self._fallback(_leak)
+
+        # FIX-K19-3 (НАПРАВЛЕННОСТЬ): прямой ответ игроку — речь К кому-то,
+        # а не размышления о нём в третьем лице («С чего бы ОН решил подойти
+        # к моему столу?», бой 15:0x).
+        # FIX-K19-9: капкан ослаблен — бьём только когда нет «ты/вы» И есть
+        # третьеличное указание (он/она/незнакомец/гость). Философская
+        # «Кто знает... Многое в жизни непонятно...» без «ты» — легитимная
+        # речь (бой 16:1x: 4 живых ответа ушли в «…» по старому правилу).
+        if direct_address and not self._DIRECT_ADDR_RE.search(text):
+            if self._THIRD_PERSON_RE.search(text):
+                return self._fallback("not_addressed")
+
+        # FIX-K19-2 (КОЛЕЯ): «Ах да?» трижды подряд — не дословный repeat,
+        # а застрявшее начало. Сравниваем нормализованное начало реплики
+        # с началами строк недавнего контекста.
+        if recent_text and self._is_groove(text, recent_text):
+            return self._fallback("repeat")
 
         # 3. Повтор недавнего текста
         if recent_text and self._is_repeat(text, recent_text):
@@ -179,10 +223,32 @@ class ResponseValidator:
         return False
 
     def _is_repeat(self, text: str, recent: str) -> bool:
-        """Простая проверка повтора (нормализация + совпадение начала)."""
-        norm_text = text.lower()[:50]
-        norm_recent = recent.lower()[:50]
-        return norm_text == norm_recent
+        """DEF-REPEAT (FIX-K11): повтор = высокая схожесть с любой из
+        недавних реплик. Прежний код сравнивал только первые 50 символов
+        и получал на вход пустоту (executor звал validate без recent_text)
+        — класс repeat был мёртв в диалоговом пути. Теперь: точное начало
+        ИЛИ переслово (токены >=4 букв) с порогом 0.6 и минимум 2 общих
+        слова. Ловит и дословный повтор, и эхо чужих слов."""
+        import re as _re_rep
+
+        def _tok(s: str) -> set:
+            return {w for w in _re_rep.findall(r"[а-яёa-z0-9]{4,}", s.lower())}
+
+        t_first = text.lower().strip()[:50]
+        t_tok = _tok(text)
+        for line in recent.splitlines():
+            line = line.strip()
+            if not line or line.startswith("["):
+                continue
+            if line.lower()[:50] == t_first:
+                return True
+            r_tok = _tok(line)
+            if not r_tok or not t_tok:
+                continue
+            common = r_tok & t_tok
+            if len(common) >= 2 and len(common) / min(len(r_tok), len(t_tok)) >= 0.6:
+                return True
+        return False
 
     def _truncate(self, text: str) -> str:
         """Обрезает до лимита предложений."""
@@ -303,10 +369,133 @@ class ResponseValidator:
                 return True
         return False
 
+    # FIX-K18: журнальная нотация, которую модель копирует в речь.
+    # FIX-K19-4: терминатор [.:] — модель писала «Тень → Игрок.» с точкой
+    # и просачивалась мимо двоеточия (бой тик 6-7, 15:1x).
+    _NOTATION_PREFIX_RE = re.compile(r"^\s*[-—–]?\s*[^→:\n]{0,80}→[^:.\n]{0,60}[.:]\s*")
+    _NOTATION_TAG_RE = re.compile(r"\s*\[[a-z_]+\]\s*")
+    _NOTATION_STAR_RE = re.compile(r"\*[^*\n]{0,60}\*")
+    # FIX-K19-3: признаки обращения К собеседнику (не О нём).
+    _DIRECT_ADDR_RE = re.compile(r"\b(?:ты|тебя|тебе|тобой|тво[йяё]|вы|вас|вам|вами|ваш[аи]?)\b", re.IGNORECASE)
+    # FIX-K19-9: третьеличное указание на собеседника — для
+    # ослабленного капкана направленности (бить только когда
+    # нет «ты/вы» И модель говорит О собеседнике со стороны).
+    _THIRD_PERSON_RE = re.compile(r"\b(?:он|она|незнаком\w+|гость|гостья)\b", re.IGNORECASE)
+
+    def _strip_journal_notation(self, text: str) -> str:
+        """FIX-K18: срезает журнальную нотацию с реплики (до 3 слоёв префикса).
+        «- Торнин Серебряная Луна → незнакомец: Выпейте чая...» → «Выпейте чая...»."""
+        for _ in range(3):
+            _new = self._NOTATION_PREFIX_RE.sub("", text, count=1)
+            # FIX-K19-2: звёздочные ремарки (*смотрю на тебя*) и стопка
+            # дефисов («- - - Итак...») — тетрадные огрызки, в речь не идут.
+            _new = self._NOTATION_STAR_RE.sub(" ", _new)
+            _new = self._NOTATION_TAG_RE.sub(" ", _new)
+            _new = re.sub(r"^(?:[-—–]\s*)+", "", _new)
+            _new = re.sub(r"\s{2,}", " ", _new).strip()
+            if _new == text:
+                break
+            text = _new
+        return text
+
+    # FIX-K18: авторская ремарка в прямой речи — реплика должна быть
+    # только словами NPC, без «- тихо произнёс я и посмотрел в его глаза».
+    _NARRATION_PATTERNS = (
+        "произнёс я",
+        "произнес я",
+        "промолвил я",
+        "молвил я",
+        "сказал я",
+        "спросил я",
+        "ответил я",
+        "произнёс он",
+        "произнёс она",
+        "промолвил он",
+        "промолвила она",
+        "сказал он",
+        "сказала она",
+    )
+
+    def _contains_narration(self, text: str) -> bool:
+        """FIX-K18: реплика содержит авторскую ремарку вместо чистой речи?"""
+        import re as _re_nar
+
+        _low = text.lower()
+        if any(p in _low for p in self._NARRATION_PATTERNS):
+            return True
+        # FIX-K19-7 (УЧЕБНИК): «- переспрашивает незнакомец... Я молча
+        # поднимаю бровь» (бой 15:2x) просочился, вмуровался в примеры
+        # и кормил модель — она продолжала рассказывать. Ловим класс:
+        # дефисная ремарка с глаголом речи, действие от первого лица,
+        # рассказ про незнакомца.
+        if _re_nar.search(r"[-—–]\s*(?:переспрашивает|переспросил|кивает|хмыкает|отвечает)\b", _low):
+            return True
+        if _re_nar.search(r"\bя\s+(?:молча|поднимаю|пожимаю|киваю|хмурюсь)\b", _low):
+            return True
+        if _re_nar.search(r"\bнезнакомец\w*\s+(?:кивает|молчит|смотрит|переспрашивает)\b", _low):
+            return True
+        return False
+
+    def _is_groove(self, text: str, recent_text: str) -> bool:
+        """FIX-K19-2: застрявшая колея — начало новой реплики совпадает
+        с началом недавней (24 нормализованных символа). Ловит «Ах да?» x3
+        при разных продолжениях (бой 14:51-14:56)."""
+        import re as _re_gr
+
+        def _norm(s: str) -> str:
+            return _re_gr.sub(r"[\s\-—–*«».,!?;:]+", "", s.lower())[:24]
+
+        _head = _norm(text)
+        if len(_head) < 8:
+            return False
+        for _ln in recent_text.splitlines():
+            _ln_n = _norm(_ln)
+            if len(_ln_n) < 8:
+                continue
+            if _ln_n.startswith(_head) or _head.startswith(_ln_n):
+                return True
+        return False
+
+    def _leaks_secret(self, text: str, forbidden_stems) -> Optional[str]:
+        """FIX-K19-2: реплика содержит слово из запретных основ?"""
+        import re as _re_ls
+
+        _stems = {_w[:5] for _w in _re_ls.findall(r"[а-яёa-z0-9]{4,}", text.lower()) if len(_w) >= 5}
+        for _fs in forbidden_stems:
+            if _fs and _fs in _stems:
+                return "secret_leak:" + str(_fs)
+        return None
+
     def _addressee_present(self, text: str, addressee: str) -> bool:
         """TZ priority 3: если игрок адресовал NPC, этот NPC должен присутствовать в ответе.
-        DLG-01: игрок адресовал Устина, ответил Торнин — violation."""
-        return addressee.lower() in text.lower()
+        DLG-01: игрок адресовал Устина, ответил Торнин — violation.
+        FIX-K13: нарратив легально склоняет и сокращает имя («Борко» вместо
+        «Стражник Борко», «тени» вместо «тень»). Прежняя проверка требовала
+        точную подстроку полного имени — живые ответы Рассказчика резались
+        (wrong_addressee x4, сессия 2026-12-06 -> «Ничего не произошло» в
+        нарративе). Теперь: полное имя ИЛИ совпадение усечённых основ
+        (последние 2 буквы-флексии отбрасываются) любого слова имени."""
+        _low = text.lower()
+        _add = (addressee or "").lower().strip()
+        if not _add:
+            return True
+        # FIX-K18.7: маска незнания — не имя. «Незнакомец» это ярлык того,
+        # что ИГРОК не знает спикера; требовать его в реплике = отклонять
+        # живые ответы (5 wrong_addressee за бой 14:42-14:46, D82b).
+        if _add in ("незнакомец", "незнакомка", "незнакомцы", "stranger", "unknown"):
+            return True
+        if _add in _low:
+            return True
+        import re as _re_ad
+
+        def _stem(_w: str) -> str:
+            return _w[: max(3, len(_w) - 2)]
+
+        _text_stems = {_stem(_t) for _t in _re_ad.findall(r"[а-яёa-z]{4,}", _low)}
+        for _tok in _re_ad.findall(r"[а-яёa-z]{4,}", _add):
+            if _stem(_tok) in _text_stems:
+                return True
+        return False
 
     def _check_player_action_result(self, text: str) -> Optional[str]:
         """TZ priority 3: DM не определяет результат действий игрока.
@@ -350,5 +539,6 @@ class ResponseValidator:
             "unauthorized_movement_only": "Ничего не произошло.",
             "question_to_player": "Ничего не произошло.",
             "wrong_addressee": "Ничего не произошло.",
+            "narration": "Ничего не произошло.",
         }
         return _FALLBACK_MAP.get(reason, "Ничего не произошло.")

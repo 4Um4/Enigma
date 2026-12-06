@@ -311,8 +311,12 @@ class IntelligenceQueue:
                 task.listener,
             )
             return
-        if getattr(update, "topic", None):  # noqa: ENIGMA002
-            session.topic = update.topic
+        # FIX-K16: та же санитария темы — схемные артефакты не пишутся.
+        _k16_topic = str(getattr(update, "topic", None) or "").strip()
+        if _k16_topic.lower() in ("", "string", "string|null", "null", "none", "str") or "string" in _k16_topic.lower():
+            _k16_topic = ""
+        if _k16_topic:  # noqa: ENIGMA002
+            session.topic = _k16_topic
             session.topic_confidence = getattr(update, "topic_confidence", 0.0)
         for claim in update.new_claims or []:
             session.add_claim(

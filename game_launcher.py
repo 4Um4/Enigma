@@ -460,7 +460,14 @@ def _ensure_servers_running() -> tuple:
         screen = pygame.display.set_mode((800, 600))
         pygame.display.set_caption("Загрузка Bloodloom...")
 
-    _llm_ok = llm_proc is None  # Если LLM не запущен нами (уже шел или ошибка), не ждем его
+    # FIX-K12 (DEF-WARM): ждём РЕАЛЬНОЙ готовности LLM независимо от того,
+    # кто заспавнил сервер. ИНЦИДЕНТ 2026-12-06: брокерский сервер считался
+    # готовым сразу; запросы игры прилетали в модель, читающую 4.9 ГБ с
+    # диска (--no-mmap) — каскад 30с-таймаутов, dm превышал лимит 35с.
+    # llama-server держит /health=503 во время загрузки — по переходу на
+    # 200 и ждём. Дедлайн fail-open: 900с, потом предупреждение и старт.
+    _llm_ok = False
+    _llm_deadline = time.monotonic() + 900
     _backend_failed = False
 
     # LLM can take minutes when VRAM is busy, so it remains independently
@@ -558,7 +565,8 @@ def _ensure_servers_running() -> tuple:
             )
             _backend_failed = True
 
-        if not _llm_ok and llm_proc is not None:
+        # FIX-K12: ждём всех — и брокерских серверов тоже (см. инцидент выше).
+        if not _llm_ok:
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{_llm_port}/health", timeout=0.3) as resp:
                     if resp.status == 200:
@@ -567,6 +575,11 @@ def _ensure_servers_running() -> tuple:
                         _dt("llm health OK")
             except Exception:
                 pass
+            if not _llm_ok and time.monotonic() >= _llm_deadline:
+                print("\n  ! LLM не готова за 900с — продолжаем без ожидания (fail-open).")
+                _LLM_DIAG["reason"] = _LLM_DIAG.get("reason") or "warmup_timeout"
+                _LLM_DIAG["detail"] = "/health не вернул 200 за 900с (холодная загрузка или занятый порт)"
+                _llm_ok = True
 
         if _backend_failed or (_backend_ok and _llm_ok):
             break
