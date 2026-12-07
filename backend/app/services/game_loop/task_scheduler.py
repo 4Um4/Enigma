@@ -204,6 +204,36 @@ class TaskScheduler:
                 return bool(_n.get("intent") == "flee")
         return False
 
+    def _owner_cannot_speak(self, campaign_id: str, owner_id: str) -> bool:
+        """EMB-1 E1.1 (SPEAK-GATE): True только при доказанной неспособности
+        тела говорить (derive_can_speak по живому состоянию владельца —
+        тот же npc-дикт, из которого executor строит NPCState через
+        load_l2_state_from_runtime_dict). Зеркало _owner_is_dead/
+        _owner_intent_flees; fail-open (нет провайдера / не найден /
+        ошибка → False → исполнение; dispatch-флаг закрывает обычный
+        случай, здесь — только расхождение). Чтение — мир не мутируется."""
+        if not self._npc_states_provider or not owner_id:
+            return False
+        try:
+            _states = self._npc_states_provider(campaign_id) or []
+        except Exception as _prov_err:
+            logger.warning(f"[TASK_SCHED] speak-gate provider failed: {_prov_err}")
+            return False
+        for _n in _states:
+            if not isinstance(_n, dict):
+                continue
+            if _n.get("npc_id") == owner_id or _n.get("id") == owner_id:
+                try:
+                    from app.services.npc.npc_loader import load_l2_state_from_runtime_dict
+                    from app.services.verbalization.state_interpreter import StateInterpreter
+
+                    _state = load_l2_state_from_runtime_dict(_n)
+                    return not StateInterpreter().derive_can_speak(_state.posture, _state.conditions)
+                except Exception as _gate_err:
+                    logger.warning(f"[TASK_SCHED] speak-gate derive failed: {_gate_err}")
+                    return False
+        return False
+
     @staticmethod
     def _is_player_reply_task(task_dict: dict) -> bool:
         return bool(task_dict.get("payload", {}).get("intent_type") == "player_reply")
@@ -773,6 +803,24 @@ class TaskScheduler:
                     f"intent=flee → task INTERRUPTED (TASK_STALE_INTENT)"
                 )
                 continue
+            # EMB-1 E1.1 (SPEAK-GATE): worker-гейт — ТОЛЬКО расхождение
+            # (payload говорил can_speak=True, живое тело уже не может;
+            # семантика GC-INTERRUPT-01/B8). Обычный случай (флаг False при
+            # dispatch) уходит в executor-гейт → честное «…» в журнале.
+            # player_reply исключён (паритет flee-гейта). Терминал FAILED +
+            # fail_reason speak_gate_blocked (S203.4/D-6) через outbox.
+            _payload_can_speak = bool(task_dict.get("payload", {}).get("can_speak", True))
+            if (
+                _payload_can_speak
+                and not self._is_player_reply_task(task_dict)
+                and self._owner_cannot_speak(campaign_id, task_dict.get("owner_id", ""))
+            ):
+                self._record_task_outcome(task_dict.get("owner_id", ""), "FAILED", fail_reason="speak_gate_blocked")
+                logger.info(
+                    f"[TASK_SCHED] speak-gate (worker): owner={task_dict.get('owner_id', '')} "
+                    f"cannot speak → task FAILED (speak_gate_blocked)"
+                )
+                continue
             self.total_processed_tasks += 1
             task = self._reconstruct_task(task_dict)
             if task is None:
@@ -1032,6 +1080,9 @@ class TaskScheduler:
                     thread_id=payload_dict.get("thread_id", ""),
                     prepared_prompt=payload_dict.get("prepared_prompt", ""),
                     proposition=payload_dict.get("proposition"),
+                    # EMB-1 E1.1 (SPEAK-GATE): гейты тела переживают реконструкцию.
+                    can_speak=bool(payload_dict.get("can_speak", True)),
+                    can_move=bool(payload_dict.get("can_move", True)),
                 )
             except Exception as e:
                 logger.error(

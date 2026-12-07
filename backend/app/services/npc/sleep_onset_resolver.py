@@ -28,7 +28,6 @@ logger = logging.getLogger(__name__)
 # GAP9 (life_engine: спящий под угрозой/стрессом не засыпает) и
 # когнитивный паралич (_check_wake_up: init_sup > 0.7).
 _THREAT_BLOCK = 0.3
-_STRESS_BLOCK = 50.0
 _PARALYSIS_BLOCK = 0.7
 
 
@@ -81,12 +80,10 @@ class SleepOnsetResolver:
         else:
             _threat = 0.0
             _init_sup = 0.0
-        _stress = float((npc.get("psyche") or {}).get("stress", 0.0))
+
 
         if _threat > _THREAT_BLOCK:
             return SleepOnsetEligibility(eligible=False, tick=tick, reason="blocked_threat")
-        if _stress > _STRESS_BLOCK:
-            return SleepOnsetEligibility(eligible=False, tick=tick, reason="blocked_stress")
         if _init_sup > _PARALYSIS_BLOCK:
             return SleepOnsetEligibility(eligible=False, tick=tick, reason="blocked_paralysis")
 

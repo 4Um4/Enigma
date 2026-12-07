@@ -830,6 +830,8 @@ def main() -> None:
 
         _root_logger = logging.getLogger()
         _root_logger.setLevel(logging.INFO)
+        # DIAG (Шаг A): временный зонд — debug-маркеры action-мержа и рендера
+        logging.getLogger("game_screen").setLevel(logging.DEBUG)
         _root_logger.addHandler(_cds_handler)
 
         from diagnostics.causal_observer import CausalObserver

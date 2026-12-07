@@ -21,7 +21,7 @@ import time
 from typing import Any, Optional, cast
 
 from app.core.config import settings
-from app.domain.constants import BODY_REACH_M, WEAPON_REACH_M
+from app.domain.constants import BODY_PART_LEMMAS, BODY_REACH_M, WEAPON_REACH_M
 from app.models.schemas import ChatTurnResponse
 from app.services.game_loop.agent_runner import run_agent_safe
 from app.services.game_loop.dm_phase import run_dm_phase
@@ -441,7 +441,9 @@ class TurnPipeline:
             if _wv_params and (_wv_is_attack or _wv_is_grapple or _wv_params.tool_reference):
                 _wv_notes: list = []
                 # WV-3: инструмент (lower+lemma; семантическая подмена запрещена — Q3)
-                if _wv_params.tool_reference:
+                if _wv_params.tool_reference and _lemmatize(
+                    _wv_params.tool_reference.lower()
+                ) not in BODY_PART_LEMMAS:
                     _topo = scene_state.get("player_body_topology") or {}
                     if _topo.get("contents") is not None:
                         if not _tool_in_topology(_topo, _wv_params.tool_reference):

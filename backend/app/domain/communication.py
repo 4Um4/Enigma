@@ -102,6 +102,10 @@ class DialogueRequest:
     prepared_prompt: str = ""
     # S197: Эпистемический мост. Если реплика несёт утверждение (claim), оно передаётся сюда.
     proposition: Optional[Dict[str, Any]] = None  # claim-payload (S197)
+    # EMB-1 E1.1 (SPEAK-GATE): гейты тела из derive_can_speak/derive_can_move.
+    # Дефолт True = fail-open: легаси-payload без полей говорит как прежде.
+    can_speak: bool = True
+    can_move: bool = True
 
 
 @dataclass(frozen=True)

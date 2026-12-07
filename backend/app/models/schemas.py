@@ -87,6 +87,9 @@ class ChatTurnResponse(BaseModel):
     # UX-FB (Тай): ход деградировал (LLM не ответила) — фронт поднимает
     # модалку-предложение рестарта (D61), не жёсткую паузу
     llm_degraded: bool = False
+    # Шаг C (UX-FB): фидбек боя игроку — промах/вне досягаемости.
+    # Observation-only выжимка shared_context.combat_data; None = боя не было.
+    combat_feedback: Optional[Dict[str, Any]] = None
 
 
 # ADR-030: Avatar Creation Vector — Вектор Начальных Условий Гибридной Сущности

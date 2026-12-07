@@ -70,6 +70,8 @@ class GameActionResponse:
     # Раньше передавались в _map_action_response, но отсутствовали в dataclass → TypeError.
     scene_state: dict | None = None
     metadata: dict | None = None
+    # Шаг C (UX-FB): фидбек боя игроку — промах/вне досягаемости (ADR-075: поле есть всегда)
+    combat_feedback: dict | None = None
 
 
 # ═══════════════════════════════════════════════════════════════════════
@@ -444,6 +446,8 @@ class BackendContract:
             # S85: Проброс scene_state и metadata для инициализации UI
             scene_state=raw.get("scene_state", {}),
             metadata=raw.get("metadata", {}),
+            # Шаг C (UX-FB): фидбек боя игроку — промах/вне досягаемости
+            combat_feedback=raw.get("combat_feedback"),
             # S82: Backend подтверждает spatial truth. Frontend reconciles при расхождении.
             confirmed_location_id=raw.get("confirmed_location_id"),
         )

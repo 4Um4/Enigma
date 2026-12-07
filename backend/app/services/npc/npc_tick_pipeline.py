@@ -1386,8 +1386,8 @@ class NpcTickPipeline:
                         if _trav_blocks_proactive:
                             logger.debug(
                                 f"[PROACTIVE_DEFER] npc={npc_id} intent={_intent_value} "
-                                f"busy_target={_active_trav.get('target_node')} "
-                                f"busy_reason={_active_trav.get('reason', '')}"
+                                f"busy_target={(_active_trav or {}).get('target_node')} "
+                                f"busy_reason={(_active_trav or {}).get('reason', '')}"
                             )
                         if state.spatial_service and not _trav_blocks_proactive:
                             try:

@@ -1292,6 +1292,28 @@ class TickOrchestrator:
                         # (SC-4 PROBE_FAIL). Позиция префиксована старой
                         # локацией — переносится как есть, target-локация
                         # восстанавливает при материализации.
+                        # FIX-B (S186-RESTORE): исполнение обещания
+                        # «target-локация восстанавливает при материализации».
+                        # Позиция с чужим префиксом невалидна в целевой сцене:
+                        # SSM гасит её в '' -> призрак (pos='', routine
+                        # заморожен, stress=100 - probe4b t067-t105: orm/goran).
+                        # Восстанавливаем entry_node_hint целевой локации через
+                        # boundary-info via-узла (тот же канал, что
+                        # movement_engine walk-to-door; эталон borko:
+                        # tavern:exit_east -> city_gate:gate_arch).
+                        _fb_svc = self._resolve_spatial_service(ctx)
+                        _fb_hint = ""
+                        if _fb_svc is not None and _d_via:
+                            _fb_info = _fb_svc.get_boundary_info(_d_via) or {}
+                            _fb_hint = str(_fb_info.get("entry_node_hint") or "")
+                        if (
+                            _fb_hint
+                            and ":" in _fb_hint
+                            and _fb_hint.split(":")[0] == _d_neighbor
+                            and not str(_d_entry.get("position") or "").startswith(f"{_d_neighbor}:")
+                        ):
+                            # FIX-B: реконструкция, не мутация (§4.1 INV-POSITION-MUTATION)
+                            _d_entry = {**_d_entry, "position": _fb_hint}
                         _d_entry["location_id"] = _d_neighbor
                         self._pending_transfers.setdefault(_d_neighbor, {})[_d_id] = _d_entry
                         if not hasattr(self, "_npc_runtime_locations"):
@@ -1304,6 +1326,11 @@ class TickOrchestrator:
                             if _n.get("npc_id") == _d_id or _n.get("id") == _d_id:
                                 _n["location_id"] = _d_neighbor
                                 _n["location"] = _d_neighbor
+                                # FIX-B: зеркало SC-3 ghost-скана - чужие
+                                # пространственные поля npc-dict гасятся
+                                # (pop, не присваивание: INV-POSITION-MUTATION).
+                                _n["current_node"] = ""
+                                _n.pop("position", None)
                                 break
                     logger.info(f"[BOUNDARY_DWELL] npc={_d_id} dwell complete → atomic S186 transfer to {_d_neighbor}")
                     # FIX-6f: запись стирается ТОЛЬКО после фактического
@@ -1887,13 +1914,22 @@ class TickOrchestrator:
         _life_engine = self._get_life_engine()
 
         for _npc in ctx.all_npcs_raw or []:
+            _nid = _npc.get("npc_id") or _npc.get("id") or ""
             _bed_ok = False
             if _spatial is not None:
                 _pos = str(_npc.get("position", "") or "")
+                # FIX-D3 (DEF-D): all_npcs_raw общий для всех локаций тика
+                # (S113), а SC-3 (_rebuild_cluster_occupancy) сбрасывает
+                # position при префиксе чужой локации -> в тике своей
+                # локации позиция cross-loc NPC пуста. SSOT позиции в
+                # тикаемой локации - scene_state["npc_positions"].
+                if not _pos and _nid:
+                    _entry = (ctx.scene_state.get("npc_positions") or {}).get(_nid)
+                    if isinstance(_entry, dict):
+                        _pos = str(_entry.get("position") or "")
                 if _pos:
                     _node = _spatial.get_node(_pos)
                     _bed_ok = _node is not None and _node.role == NodeRole.BED
-            _nid = _npc.get("npc_id") or _npc.get("id") or ""
             _settled = not (isinstance(_active_traversals, dict) and _nid in _active_traversals)
             _eligibility = SleepOnsetResolver.resolve(_npc, ctx.tick_number, bed_ok=_bed_ok, settled=_settled)
             _scheduled_activity = _life_engine.get_scheduled_activity(_npc, ctx.scene_state)

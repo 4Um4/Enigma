@@ -374,6 +374,9 @@ def compile_graph(
     # ADR-O-324: возвращаем spatial_walls и spatial_obstacles 6-м и 7-м элементом
     spatial_walls, spatial_obstacles = _build_spatial_data(editor_data)
 
+    # FIX-D: BED-узлы выталкиваются из collision envelope своих спальных объектов
+    _normalize_bed_node_clearance(graph, spatial_obstacles, location_id)
+
     # S129 FIX: P4-02 — Геометрическая валидация графа. Ловим рёбра, проходящие сквозь стены.
     _validate_navigation_geometry(graph, connections, spatial_walls, spatial_obstacles, location_id)
 
@@ -642,6 +645,98 @@ def bind_sleep_objects_to_nodes(editor_data: Dict[str, Any]) -> Dict[str, str]:
             logger.warning("[SLEEP_BIND] BED-узел %s не получил объект кровати", node_id)
     return result
 
+
+# FIX-D: BED-узел обязан стоять вне collision envelope (AABB + body_radius)
+# своего спального объекта. Узел внутри envelope даёт сегмент пути с
+# clearance < 0 (deep penetration): TransitionTopologySolver не строит
+# кандидата, и план движения вечен PLAN_REJECTED
+# (TRANSITION_TOPOLOGY_UNRESOLVED). Компилятор графа — владелец
+# навигационной геометрии — нормализует координаты; editor JSON не меняется.
+_BED_NODE_CLEARANCE = 0.5  # целевой зазор; эталон — рабочий guard_bed (~0.49)
+_BED_BODY_RADIUS = 0.35  # BodyCapabilities.radius (contracts.py); порог срабатывания
+
+
+def _normalize_bed_node_clearance(
+    graph: Dict[str, NodeRef],
+    spatial_obstacles: List[Dict[str, Any]],
+    location_id: str,
+) -> None:
+    """FIX-D: выталкивает BED-узлы из collision envelope спальных объектов."""
+    for obs in spatial_obstacles:
+        bed_node = obs.get("bed_node")
+        if not bed_node:
+            continue
+        node = graph.get(f"{location_id}:{bed_node}")
+        if node is None:
+            continue
+        _push_bed_node_out_of_envelope(node, obs, graph, spatial_obstacles)
+
+
+def _push_bed_node_out_of_envelope(
+    node: NodeRef,
+    obs: Dict[str, Any],
+    graph: Dict[str, NodeRef],
+    spatial_obstacles: List[Dict[str, Any]],
+) -> None:
+    """FIX-D: ближайшая валидная позиция BED-узла вне envelope препятствия."""
+    import dataclasses
+
+    from app.services.spatial.geometry_kernel import point_in_expanded_rect
+
+    margin = _BED_NODE_CLEARANCE
+    radius = _BED_BODY_RADIUS
+    ox, oy = float(obs["x"]), float(obs["y"])
+    ow, oh = float(obs["w"]), float(obs["h"])
+
+    def dist_to_rect(px: float, py: float, rect: Dict[str, Any]) -> float:
+        rx, ry = float(rect["x"]), float(rect["y"])
+        rw, rh = float(rect["w"]), float(rect["h"])
+        dx = max(rx - px, 0.0, px - (rx + rw))
+        dy = max(ry - py, 0.0, py - (ry + rh))
+        return math.hypot(dx, dy)
+
+    # Семантика должна совпадать с solver'ом: point_in_expanded_rect —
+    # осевое расширение AABB (включая границу), а не евклидова дистанция.
+    # Узел в угловой зоне envelope тоже даёт deep penetration (FIX-D.2).
+    if not point_in_expanded_rect((node.x, node.y), ox, oy, ow, oh, radius):
+        return
+
+    clamped_x = min(max(node.x, ox), ox + ow)
+    clamped_y = min(max(node.y, oy), oy + oh)
+    candidates = [
+        (clamped_x, oy + oh + margin),
+        (clamped_x, oy - margin),
+        (ox + ow + margin, clamped_y),
+        (ox - margin, clamped_y),
+    ]
+    candidates.sort(key=lambda pt: (pt[0] - node.x) ** 2 + (pt[1] - node.y) ** 2)
+
+    others = [o for o in spatial_obstacles if o is not obs]
+    for cand_x, cand_y in candidates:
+        if any(dist_to_rect(cand_x, cand_y, o) < radius for o in others):
+            continue
+        old_x, old_y = node.x, node.y
+        try:
+            node.x = cand_x
+            node.y = cand_y
+        except AttributeError:
+            graph[node.node_id] = dataclasses.replace(node, x=cand_x, y=cand_y)
+        logger.info(
+            "[GRAPH_COMPILER][FIX-D] BED node %s pushed out of envelope of %s: "
+            "(%.2f,%.2f) -> (%.2f,%.2f)",
+            node.node_id,
+            obs.get("id", "?"),
+            old_x,
+            old_y,
+            cand_x,
+            cand_y,
+        )
+        return
+    logger.warning(
+        "[GRAPH_COMPILER][FIX-D] BED node %s: no valid position outside envelope of %s",
+        node.node_id,
+        obs.get("id", "?"),
+    )
 
 def _build_spatial_data(editor_data: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Извлекает spatial_walls и spatial_obstacles из editor JSON.

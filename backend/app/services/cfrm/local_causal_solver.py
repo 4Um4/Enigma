@@ -228,7 +228,7 @@ class LocalCausalSolver:
     """
 
     def __init__(self) -> None:
-        self._policies = {
+        self._policies: dict[CausalAxis, ProjectionPolicy] = {
             CausalAxis.PHYSICAL: PhysicalProjection(),
             CausalAxis.COGNITIVE: CognitiveProjection(),
             CausalAxis.SOCIAL: SocialProjection(),

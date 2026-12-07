@@ -167,6 +167,11 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
 
             # V8-DLG-10 FIX: Собираем prepared_prompt через VerbalizationContext
             _prepared_prompt = ""
+            # EMB-1 E1.1 (SPEAK-GATE): гейты тела сериализуются в задачу.
+            # Дефолт True = fail-open (паритет V8-DLG-10): не смогли вычислить —
+            # NPC говорит, как прежде.
+            _can_speak = True
+            _can_move = True
             if _svc and _svc.memory_manager:
                 try:
                     from app.services.npc.npc_loader import (
@@ -215,6 +220,10 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                             _prepared_prompt += f"Важные ограничения: {_v_ctx.author_notes}. "
                         if _v_ctx.emotional_nuance:
                             _prepared_prompt += f"Твоё текущее состояние: {_v_ctx.emotional_nuance}. "
+                        # EMB-1 E1.1 (SPEAK-GATE): забираем вычисленные гейты тела
+                        # (can_speak вычислялся здесь и терялся — R2 диагностики ТЗ).
+                        _can_speak = bool(_v_ctx.can_speak)
+                        _can_move = bool(_v_ctx.can_move)
                 except Exception as _e:
                     logger.warning(
                         f"[POST_DECISION] V8-DLG-10: Failed to build prepared_prompt for {intent.speaker}: {_e}"
@@ -337,6 +346,9 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                 thread_id=_thread_id,
                 prepared_prompt=_prepared_prompt,
                 proposition=_prop_data,
+                # EMB-1 E1.1 (SPEAK-GATE): тело едет с задачей (ТЗ E1.1 п.1).
+                can_speak=_can_speak,
+                can_move=_can_move,
             )
 
             # M-30 FIX: Добавляем counter в task_id для предотвращения коллизий
@@ -394,6 +406,11 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                     "thread_id": _req.thread_id,
                     "prepared_prompt": _req.prepared_prompt,  # V8-DLG-10 FIX
                     "proposition": _req.proposition,  # S197: Добавлено для сериализации
+                    # EMB-1 E1.1 (SPEAK-GATE): гейты тела переживают сериализацию
+                    # задачи (без этого флаг умирал здесь, реконструкция
+                    # дефолтила True — гейт молчал на async-пути).
+                    "can_speak": _req.can_speak,
+                    "can_move": _req.can_move,
                 },
                 "created_tick": _task.created_tick,
             }

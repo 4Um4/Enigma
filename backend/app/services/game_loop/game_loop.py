@@ -2440,6 +2440,13 @@ class GameLoop:
         except Exception as _dlg_log_err:  # noqa: ENIGMA002
             logger.warning(f"[DIALOGUE_LOG] hook failed: {_dlg_log_err}")
 
+        _combat_feedback = (
+            dict(state.shared_context.combat_data)
+            if (state.shared_context and state.shared_context.combat_data)
+            else None
+        )
+        if _combat_feedback:
+            logger.info(f"[COMBAT_FB] {_combat_feedback}")
         _final_response = ChatTurnResponse(
             dm_response=dm_result.get("dm_response", ""),
             npc_reactions=dm_result.get("npc_reactions", []),
@@ -2450,6 +2457,8 @@ class GameLoop:
             will_conflict_data=state.shared_context.will_conflict_data  # noqa: ENIGMA001
             if state.shared_context
             else None,
+            # Шаг C (UX-FB): фидбек боя игроку — промах/вне досягаемости
+            combat_feedback=_combat_feedback,
             # G1: проекция понимания интента (observation-only)
             player_intent_projection=_intent_projection,
             # Sprint P9: Проброс ObservedFactsBundle для UI и DM

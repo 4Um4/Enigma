@@ -127,11 +127,12 @@ class ResponseValidator:
         if len(text) > self._max_chars:
             text = self._truncate(text)
 
-        # 4. can_speak=False но есть диалог
-        if not can_speak and self._contains_dialog(text):
-            text = self._force_action(text)
-            if not text:
-                return self._fallback("cannot_speak")
+        # 4. EMB-1 E1.1 (SPEAK-GATE): тело не может говорить — ЛЮБАЯ реплика
+        # невалидна (ТЗ EMB-1 §6 E1.1 п.3): честное молчание вместо
+        # «превратить диалог в действие» (прецедент FIX-K15: слова не
+        # произносятся телом, которое молчит).
+        if not can_speak and text:
+            return self._fallback("cannot_speak")
 
         # 5. can_move=False но есть движение
         if not can_move and self._contains_movement(text):
@@ -472,7 +473,7 @@ class ResponseValidator:
                 return True
         return False
 
-    def _leaks_secret(self, text: str, forbidden_stems, recent_text: Optional[str] = None) -> Optional[str]:
+    def _leaks_secret(self, text: str, forbidden_stems: frozenset[str], recent_text: Optional[str] = None) -> Optional[str]:
         """FIX-K19-2: реплика содержит слово из запретных основ?"""
         import re as _re_ls
 

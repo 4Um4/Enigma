@@ -387,7 +387,7 @@ async def llm_outage() -> dict:
     _pool_status = _pool.pool_backoff_status() if _pool is not None else {"degraded": False, "models": {}}
     if _pool_status["degraded"]:
         _until = max(
-            (m["backoff_until"] for m in _pool_status["models"].values()),
+            (m["backoff_until"] for m in cast(dict[str, Any], _pool_status)["models"].values()),
             default=0.0,
         )
         return {
@@ -1127,6 +1127,8 @@ async def game_action(request: dict, game_loop: Any = Depends(get_game_loop)) ->
             # ADR-041: Проброс конфликта воли для Resistance Medium фронтенда
             # ADR-075: Строгий контракт. result — это Pydantic ChatTurnResponse.
             "will_conflict_data": result.will_conflict_data,
+            # Шаг C (UX-FB): фидбек боя игроку — промах/вне досягаемости
+            "combat_feedback": result.combat_feedback,
             # S82: Backend подтверждает spatial truth. Frontend reconciles при расхождении.
             "confirmed_location_id": confirmed_location_id,
         }

@@ -1706,6 +1706,31 @@ class GameScreen:
                     elif isinstance(result.response, dict) and result.response.get("world_snapshot"):
                         _action_ws = result.response.get("world_snapshot")
 
+                    # Шаг C (UX-FB): фидбек промаха — бэкенд подтвердил, атака не достигла цели
+                    if isinstance(result.response, dict):
+                        _combat_fb = result.response.get("combat_feedback")
+                    else:
+                        _combat_fb = result.response.combat_feedback
+                    if isinstance(_combat_fb, dict):
+                        for _fb_npc, _fb in _combat_fb.items():
+                            if isinstance(_fb, dict) and _fb.get("miss"):
+                                _fb_name = _fb.get("target_name") or _fb_npc
+                                message_log.append(
+                                    NarrativeBeat(
+                                        speaker="Рассказчик",
+                                        text=(
+                                            f"{_fb_name} вне досягаемости "
+                                            f"({_fb.get('distance', 0.0):.1f} м) — удар не достиг "
+                                            f"(радиус {_fb.get('max_range', 2.0):.1f} м)"
+                                        ),
+                                        is_player=False,
+                                        delivery=DeliveryType.NORMAL,
+                                        recognition=RecognitionLevel.KNOWN_NAME,
+                                        is_active=False,
+                                        creation_tick=pygame.time.get_ticks(),
+                                    )
+                                )
+
                     # Диагностика: что реально пришло в ответе?
                     if isinstance(result.response, dict):
                         logger.debug(

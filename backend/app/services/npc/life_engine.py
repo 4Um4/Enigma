@@ -2153,8 +2153,12 @@ class LifeEngine:
                 _heal = self._label_projection_change(scene_state, npc_id, _exp_display or new_activity, tick)
                 return ([_heal], None) if _heal is not None else ([], None)
 
-        # GAP9 FIX: Реалистичное Пробуждение. Если NPC напуган или в стрессе, он не может уснуть.
-        # Угроза (threat_gradient) и стресс — непрерывные скаляры, в отличие от сгорающей директивы.
+        # GAP9 FIX: Реалистичное Пробуждение. Если NPC напуган — он не может уснуть.
+        # FIX-C (анти-лайвлок): стресс-часть гейта снята (было: `or _stress > 50`).
+        # Лайвлок доказан (probe3c_v2/probe4b): стресс >50 → сон заблокирован, а
+        # единственный сток стресса — сам сон (STRESS_RECOVERY_SLEEPING=15.0/тик,
+        # sleep_lifecycle_service._apply_sleep_recovery) → вечный SLEEP BYPASSED.
+        # Сон сам лечит стресс.
         if is_sleeping(new_activity):
             _threat = (
                 _kernel.get("threat_gradient", 0.0)
@@ -2165,12 +2169,11 @@ class LifeEngine:
             )
             _stress = npc.get("psyche", {}).get("stress", 0.0)  # V8-PSY-10 FIX
             logger.debug(f"[DIAG_GAP9] {npc_id}: threat={_threat:.2f} stress={_stress:.2f}")
-            if _threat > 0.3 or _stress > 50:
+            if _threat > 0.3:
                 logger.debug(f"[DIAG_GAP9] {npc_id}: SLEEP BYPASSED!")
                 logger.debug(f"[LIFE_ENGINE] {npc_id}: Sleep bypassed — threat={_threat:.2f}, stress={_stress}")
                 # SLEEP-SLICE (вердикт Мастера): лейбл = проекция факта.
-                # Сон заблокирован (threat/stress) → «спит» писать нельзя —
-                # resolver на том же тике вернёт blocked_stress и лейбл
+                # Сон заблокирован (threat) → «спит» писать нельзя — лейбл
                 # будет лгать физиологии. DecisionHub-подавление и recovery
                 # остаются на существующих контурах (threat-driven домены,
                 # body_engine) — без лжелейбла.

@@ -14,6 +14,81 @@ from fastapi import APIRouter, Request
 router = APIRouter(prefix="/debug", tags=["debug"])
 
 
+@router.get("/positions/{campaign_id}")
+def debug_positions(campaign_id: str, location_id: str = "", request: Request | None = None) -> dict[str, Any]:
+    """DIAG (D-ИГРА-1): живой срез npc_positions сцены — игрок и NPC.
+
+    Измерительный зонд для боевых проверок: ловит рассинхрон визуальных
+    и бэкендовских позиций. Читает через game_loop.scene_manager —
+    настоящий менеджер с persistence (модульный синглтон в тике не
+    участвует и показывает замороженный спавн). Не для прод-UI."""
+    _gl = getattr(getattr(request, "app", None), "state", None) if request is not None else None
+    _gl = getattr(_gl, "game_loop", None) if _gl is not None else None
+    _mgr = getattr(_gl, "scene_manager", None)
+    if _mgr is None:
+        from app.services.scene_state_manager import get_scene_state_manager
+
+        _mgr = get_scene_state_manager()
+    _loc = location_id or _mgr.find_starting_location(campaign_id)
+    _scene = _mgr.get_scene_state(campaign_id, _loc) or {}
+    _pos = _scene.get("npc_positions", {})
+    _tick_scenes = getattr(_mgr, "_tick_scenes", None) or {}
+    _tick_snapshot: dict[str, Any] = {}
+    for _tick_loc, _tick_scene in _tick_scenes.items():
+        if not isinstance(_tick_scene, dict):
+            continue
+        _tick_snapshot[_tick_loc] = {
+            _npc_id: {
+                "local_position": (_e.get("local_position") if isinstance(_e, dict) else None),
+                "position": (_e.get("position") if isinstance(_e, dict) else None),
+            }
+            for _npc_id, _e in (_tick_scene.get("npc_positions", {}) or {}).items()
+        }
+    return {
+        "campaign_id": campaign_id,
+        "location_id": _loc,
+        "tick": _scene.get("tick"),
+        "positions": {
+            _npc_id: {
+                "local_position": (_entry.get("local_position") if isinstance(_entry, dict) else None),
+                "position": (_entry.get("position") if isinstance(_entry, dict) else None),
+                "location_id": (_entry.get("location_id") if isinstance(_entry, dict) else None),
+            }
+            for _npc_id, _entry in _pos.items()
+        },
+        "tick_scenes": _tick_snapshot,
+    }
+
+
+@router.get("/npc-states/{campaign_id}")
+def debug_npc_states(campaign_id: str) -> dict[str, Any]:
+    """DIAG (D-ИГРА-1): живой срез npc_states из LifeEngine — позиция и тело."""
+    from app.services.npc.life_engine import get_life_engine
+
+    _le = get_life_engine()
+    _states = _le.get_npc_states(campaign_id) or []
+    _out = []
+    for _n in _states:
+        if not isinstance(_n, dict):
+            continue
+        _bs = _n.get("body_state") or {}
+        _out.append(
+            {
+                "npc_id": _n.get("npc_id") or _n.get("id"),
+                "local_position": _n.get("local_position"),
+                "location_id": _n.get("location_id"),
+                "current_hp": _bs.get("current_hp"),
+                "pain": _bs.get("pain"),
+                "blood_loss": _bs.get("blood_loss"),
+                "consciousness": _bs.get("consciousness"),
+                "life_status": _bs.get("life_status"),
+                "injuries": _bs.get("injuries"),
+                "statuses": _bs.get("statuses"),
+            }
+        )
+    return {"campaign_id": campaign_id, "count": len(_out), "npcs": _out}
+
+
 @router.get("/health/agents")
 async def agent_health_dashboard() -> dict[str, Any]:
     """Per-agent status for dashboard (model/VRAM/last_error)."""

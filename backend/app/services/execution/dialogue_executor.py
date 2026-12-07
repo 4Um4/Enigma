@@ -135,6 +135,33 @@ class DialogueExecutor:
         _text_source = "deterministic"
         logger.debug(f"[DIALOGUE_EXEC] Executing task for {task.owner_id} -> {req.target_id} on topic '{req.topic}'")
 
+        # EMB-1 E1.1 (SPEAK-GATE): тело не способно говорить — слова не
+        # генерируются вовсе (экономия LLM, ТЗ EMB-1 §6 E1.1 п.2). Вместо
+        # реплики — телесное молчание: NPC_SPOKE с text="…" (контракт
+        # FIX-K15). Claim и disclosure-эмит не проходят: DISCOVERY IS
+        # DELIVERY — доставка не состоялась. Дефолт True = fail-open.
+        if not getattr(req, "can_speak", True):
+            logger.info(
+                f"[DIALOGUE_EXEC] speak-gate: {task.owner_id} cannot speak → silence '…' (no LLM)"
+            )
+            yield Artifact(
+                task_id=task.task_id,
+                success=True,
+                result_type="dialogue_line",
+                data={
+                    "speaker_id": task.owner_id,
+                    "target_id": req.target_id,
+                    "text": "…",
+                    "exposure": req.exposure.semantic,
+                    "topic": req.topic,
+                    "emotional_state": req.emotional_state,
+                    "proposition": None,
+                    "intent_type": req.intent_type,
+                    "text_source": "deterministic",
+                },
+            )
+            return
+
         # S197: Извлекаем Proposition на верхнем уровне, чтобы он был доступен во всех ветках
         _proposition = getattr(req, "proposition", None)  # noqa: ENIGMA002
 
@@ -689,7 +716,7 @@ class DialogueExecutor:
                 except Exception:
                     _sc_states = []
 
-            def _sc_pick(obj, keys):
+            def _sc_pick(obj: Any, keys: Iterable[str]) -> str:
                 for k in keys:
                     try:
                         v = obj.get(k) if isinstance(obj, dict) else getattr(obj, k, None)
@@ -706,7 +733,7 @@ class DialogueExecutor:
             # разопьёт соседей, и сцена опустеет.
             _sc_node_keys = ("position",)
 
-            def _sc_node_pretty(v):
+            def _sc_node_pretty(v: Any) -> str:
                 if not v:
                     return ""
                 return str(v).split(":")[-1].replace("_", " ").strip()
@@ -812,7 +839,7 @@ class DialogueExecutor:
         # Retrieval Is Observation, TruthState НЕ читается). Порог
         # доверия = V1_T_REVEAL из disclosure_decision (50.0).
         # Fail-open: любая ошибка -> реплика без директивы, как прежде.
-        _forbidden_stems = frozenset()  # FIX-K19-2: решето тайны
+        _forbidden_stems: frozenset[str] = frozenset()  # FIX-K19-2: решето тайны
         _secret_directive = ""
         try:
             if (req.target_id or "") != "player":
@@ -1250,6 +1277,8 @@ class DialogueExecutor:
                 recent_text=(_stm_text or None),
                 forbidden_stems=_forbidden_stems,
                 direct_address=((req.target_id or "") == "player"),
+                can_speak=getattr(req, "can_speak", True),
+                can_move=getattr(req, "can_move", True),
             )
             # DEF-RETRY (FIX-K8): один ретрай при языковом отказе. Lumimaid
             # иногда отвечает латиницей — раньше реплика сразу умирала в
@@ -1279,6 +1308,8 @@ class DialogueExecutor:
                             recent_text=(_stm_text or None),
                             forbidden_stems=_forbidden_stems,
                             direct_address=((req.target_id or "") == "player"),
+                            can_speak=getattr(req, "can_speak", True),
+                            can_move=getattr(req, "can_move", True),
                         )
                         if not _retry_validation.is_fallback:
                             logger.info(
@@ -1303,6 +1334,8 @@ class DialogueExecutor:
                                 recent_text=(_stm_text or None),
                                 forbidden_stems=_forbidden_stems,
                                 direct_address=False,
+                                can_speak=getattr(req, "can_speak", True),
+                                can_move=getattr(req, "can_move", True),
                             )
                             if not _retry_validation2.is_fallback:
                                 logger.info("[DIALOGUE_EXEC] mutter accepted for %s (not_addressed -> live)", task.owner_id)
