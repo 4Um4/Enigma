@@ -466,7 +466,7 @@
 **Поток:** `NPC_SPOKE` → `SocialSubscriber` → `RelationshipStore` → `FateTracker` → `EndScreenData`
 
 ### 📦 `CausalEmissionPacket` / `CausalPressureVector` (ADR-O-209/210) — ❌ УДАЛЕНО ИЗ PRODUCTION
-- 📁 `dom/causal_state_vector.py` — **ФАЙЛ УДАЛЁН из production** (в backend/app классов нет, греп 2026-12-08; локальные копии остались только в sandbox-тестах: backend\tests\sandbox\calibration\contracts.py, backend\tests\sandbox\calibration\isk.py, backend\tests\sandbox\micro\test_social_phase_transition.py — самодостаточные песочницы, не контракты; ADR-O-209/210 — исторические).
+- 📁 `dom/causal_state_vector.py` — **ФАЙЛ УДАЛЁН из production** (в backend/app классов нет, греп 2026-12-08; локальные копии остались только в sandbox-тестах: backend\tests\sandbox\calibration\contracts.py, backend\tests\sandbox\calibration\isk.py, backend\tests\sandbox\micro\test_social_phase_transition.py — задокументированный скелет калибровочной лаборатории (ADR-O-211, TZ Лаборатории Часть II), не production-контракты; ADR-O-209/210 — исторические).
 - **CFL излучение.** `npc_id`, `position`, `pressure_vector` (5D: fear, control, significance, desire, volatility), `decay_radius`, `signature_hash`.
 - 🚫 **ЗАПРЕТ:** Прямая интерференция метрик агентов; CFL как персистентное состояние.
 
