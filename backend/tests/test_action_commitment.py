@@ -1147,9 +1147,13 @@ class TestS2B6OnsetEligibility:
         _e = self._resolve(self._npc(perceptual_kernel={"threat_gradient": 0.4, "initiative_suppression": 0.0}))
         assert not _e.eligible and _e.reason == "blocked_threat"
 
-    def test_gap9_stress_blocks(self):
+    def test_gap9_stress_does_not_block(self):
+        # FIX-C: стресс-гейт сна снят (ночной цикл при time_scale>1;
+        # probe3m: orm/goran со стрессом 100.0 засыпают). Пороги
+        # остаются только у threat (blocked_threat) и paralysis
+        # (blocked_paralysis).
         _e = self._resolve(self._npc(psyche={"stress": 60.0}))
-        assert not _e.eligible and _e.reason == "blocked_stress"
+        assert _e.eligible and _e.reason == ""
 
     def test_paralysis_blocks(self):
         _e = self._resolve(self._npc(perceptual_kernel={"threat_gradient": 0.0, "initiative_suppression": 0.8}))

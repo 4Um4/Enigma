@@ -1898,6 +1898,39 @@ class TickOrchestrator:
             # Stale cleanup: старое намерение не остаётся актуальным
             voided_avatar_intents(ctx.scene_state, ctx.tick_number)
 
+    def _spatial_for_location(self, campaign_id: str, location_id: str) -> Optional["SpatialService"]:
+        """FIX-D4 (DEF-D): SpatialService строго по локации, кэш по location_id.
+
+        ADR-048-инъекция - сервис АКТИВНОЙ локации игрока (probe3l: в
+        city_gate-ctx приходит tavern-сервис), поэтому get_node чужого
+        префикса всегда None -> вечный no_bed. Для проверки BED-позиции
+        cross-loc NPC нужен граф локации позиции (прецедент:
+        CROSS_LOC_LOOKUP movement_engine, BUG-SPATIAL-035).
+        """
+        cache = getattr(self, "_spatial_by_location", None)
+        if cache is None:
+            cache = {}
+            self._spatial_by_location = cache
+        if location_id in cache:
+            return cache[location_id]
+        _svc = None
+        try:
+            from app.services.spatial.spatial_factory import SpatialFactory
+
+            _scene = None
+            _sm = getattr(self, "_scene_manager", None)
+            if _sm is not None:
+                _scene = _sm.get_scene_state(campaign_id, location_id)
+            _svc = SpatialFactory.build_for_campaign(
+                campaign_id=campaign_id,
+                location_id=location_id,
+                scene_state=_scene or {},
+            )
+        except Exception as e:
+            logger.warning(f"[PHASE0_6][FIX-D4] spatial build failed for {location_id}: {e}")
+        cache[location_id] = _svc
+        return _svc
+
     def _phase_0_6_sleep_lifecycle(self, ctx: _TickContext) -> None:
         """Фаза 0.6: Sleep lifecycle — обновление sleep depth, recovery, wake checks.
         Вынесено из LifeEngine для чистоты пайплайна и поддержки BUG-SLEEP-012.
@@ -1910,25 +1943,34 @@ class TickOrchestrator:
         from app.services.npc.sleep_onset_resolver import SleepOnsetResolver
 
         _spatial = self._resolve_spatial_service(ctx)
+        _active_loc = str(ctx.scene_state.get("location_id", "") or "") if ctx.scene_state else ""
         _active_traversals = ctx.scene_state.get("active_traversals", {})
         _life_engine = self._get_life_engine()
 
         for _npc in ctx.all_npcs_raw or []:
             _nid = _npc.get("npc_id") or _npc.get("id") or ""
             _bed_ok = False
-            if _spatial is not None:
-                _pos = str(_npc.get("position", "") or "")
-                # FIX-D3 (DEF-D): all_npcs_raw общий для всех локаций тика
-                # (S113), а SC-3 (_rebuild_cluster_occupancy) сбрасывает
-                # position при префиксе чужой локации -> в тике своей
-                # локации позиция cross-loc NPC пуста. SSOT позиции в
-                # тикаемой локации - scene_state["npc_positions"].
-                if not _pos and _nid:
-                    _entry = (ctx.scene_state.get("npc_positions") or {}).get(_nid)
-                    if isinstance(_entry, dict):
-                        _pos = str(_entry.get("position") or "")
-                if _pos:
-                    _node = _spatial.get_node(_pos)
+            _pos = str(_npc.get("position", "") or "")
+            # FIX-D3 (DEF-D): all_npcs_raw общий для всех локаций тика
+            # (S113), а SC-3 (_rebuild_cluster_occupancy) сбрасывает
+            # position при префиксе чужой локации -> в тике своей
+            # локации позиция cross-loc NPC пуста. SSOT позиции в
+            # тикаемой локации - scene_state["npc_positions"].
+            if not _pos and _nid:
+                _entry = (ctx.scene_state.get("npc_positions") or {}).get(_nid)
+                if isinstance(_entry, dict):
+                    _pos = str(_entry.get("position") or "")
+            if _pos:
+                # FIX-D4 (DEF-D): сервис строго по локации позиции
+                # (инъекция ADR-048 - сервис активной локации, см.
+                # _spatial_for_location).
+                _pos_loc = _pos.split(":")[0] if ":" in _pos else _active_loc
+                # FIX-D4.1: _bed_svc, ne _svc - nizhe po ciklu _svc uzhe
+                # zanyat SleepLifecycleService (_svc.process_sleep_lifecycle,
+    # tick_orchestrator:1975); kolliziya davala TICK_CRASH kazhdyj tick.
+                _bed_svc = self._spatial_for_location(ctx.campaign_id, _pos_loc) or _spatial
+                if _bed_svc is not None:
+                    _node = _bed_svc.get_node(_pos)
                     _bed_ok = _node is not None and _node.role == NodeRole.BED
             _settled = not (isinstance(_active_traversals, dict) and _nid in _active_traversals)
             _eligibility = SleepOnsetResolver.resolve(_npc, ctx.tick_number, bed_ok=_bed_ok, settled=_settled)
