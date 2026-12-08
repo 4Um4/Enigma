@@ -80,7 +80,7 @@
   - **§28 Workbench integration** — `frontend/ui_workbench/` — F12, layer-3/4 изоляция, реестр окон (journal/board/mini/debug), интеграция с CCH-4 Character Debugger.
   - **DLG-трек формальная регистрация (§3.6 → §9.3i):** DLG-GC-00/01/02/03 теперь зарегистрированы в closure-register; в §0.2 вставлена Ступень DLG.
   - **COV-12…16 (расширение §17):** COV-12 ADR-Net Infrastructure, COV-13 Probes Infrastructure, COV-14 Diagnostics Infrastructure, COV-15 Scripts Inventory & Hygiene, COV-16 Calibration Lab Assets.
-  - **Недостающие IMPACT-файлы ADR-O-427/428/429:** зарегистрированы в атласе, но физически отсутствуют в `docs/audits/` — задача на создание до закрытия v4.12.
+  - **Недостающие IMPACT-файлы ADR-O-427/428/429:** созданы 2026-12-08 (`ed90d78e`: O-427/O-429 заполнены из атласа и ROADMAP, O-428 — из ТЗ UX-UE-01 S358; заодно перезаписан битый O-442 и создан O-445) — задача закрыта.
   - **Ступень AUDIT-10H** — 10-часовой causal-chain аудит (read-only; prerequisite для MOT-9/GC-59); вставлена в §0.2 после Ступени MOT.
 
 ---
@@ -490,7 +490,7 @@
 | `docs/Почти Актуальные TZ/VZ/*.md` (7 файлов: §18, §19, MEMETIC 01–03, TZ-02, TEXTURES) | Будущие эпохи 7–10 |
 | `docs/Почти Актуальные TZ/TZ_Stage_2_5_Temporal_Causality_Predictive_Runtime_1.md` | Temporal causality / predictive runtime (Часть I; W-TRACK — его Часть II) |
 
-| `PSY-ARCH-01_Unified_Psychological_Dynamics.md`, `TZ_Laboratoria_Kalibrovki_ENIGMA.md`, `Plan_Razrabotki_Laboratorii.md` | Психологическая динамика и калибровочная лаборатория (M0-полигон ADR-O-367 жив) |
+| `PSY-ARCH-01_Unified_Psychological_Dynamics.md`, `TZ_Laboratoria_Kalibrovki_ENIGMA.md` (Plan_Razrabotki_Laboratorii.md слит в TZ как Часть II, 2026-12-08) | Психологическая динамика и калибровочная лаборатория (M0-полигон ADR-O-367 жив) |
 | `ENIGMA_MAP_EDITOR_SMART_VALIDATION.md`, `ENIGMA_TZ2_v2_Narrative_Frame_Onboarding.md`, `ТЗ ENIGMA WORLD-CENTRIC SPATIAL ARCHITECTURE.md`, `TZ-EKS…`, `ENIGMA_декомпозиция…`, `Living_Activity…` | Периферийные ТЗ — реестр и триггеры: §1.3 |
 | `docs/audits/ADR-*_IMPACT.md` (+ атлас `docs/ADR (Architecture Decision Records).md`) | Детальные аудиты решений; атлас — единый индекс (130+ файлов) |
 | `docs/audits/ADR-O-435-R5.6.md` (S404, Ветвь Б) | Avatar Agency & Body Action Arbitration — архитектурный контракт + археологический скрипт (8 блокаторов, корректировки R1-R6, MVP этапы 0-6 с гейтами). Утверждён Мастером с корректировками, GO на read-only археологию. Серия R5.1-R5.5 в /home/z/my-project/download/ (архитектурная история S399-S403). Принцип: «Player может управлять телом Avatar. Но управление телом не означает владение сознанием Avatar.» |
@@ -539,7 +539,7 @@
 | `TZ_Stage_2_5_Temporal_Causality_Predictive_Runtime_1.md` | §6.B Эп.7; Ступени 6–7 | Ступень 6 (MATH-2/3); EPOCH-часть закрыта S266–S269 |
 | `VZ/TZ_§19_Predictive_Perception_Dynamics.md` | §6.A.3; Ступень 7 | Ступень 7 (PP-1) |
 | `PSY-ARCH-01_Unified_Psychological_Dynamics.md` | §8.C; §6.A.2 | Ступень 7 (EM-1) — научная основа |
-| `TZ_Laboratoria_Kalibrovki_ENIGMA.md` + `Plan_Razrabotki_Laboratorii.md` | §8.Q; ADR-O-361/367/368 | Потребность калибровки (Q1/Q7); план M2–M5 |
+| `TZ_Laboratoria_Kalibrovki_ENIGMA.md` (Plan_Razrabotki_Laboratorii.md слит в него как Часть II, 2026-12-08) | §8.Q; ADR-O-361/367/368 | Потребность калибровки (Q1/Q7); план M2–M5 |
 | `ENIGMA_декомпозиция_трёх_бог-функций.md` | §8.P2; §7.5 | Следующий кодовый фронт god-file (P17 попутно) |
 | `ENIGMA_TZ_Arhitektoru_Visible_World_Living_Activity.md` | §8.E2–E4; ADR-O-384 | Ступень 2 (NEI-хвост) / §8.E |
 | `TZ-EKS_Mekhaniki_vne_korpusa_TZ_v1_0.md` | §8.T/§8.N (механики M1–M8) | Продуктовая очередь UI — решение Мастера; R-M2-6 ↔ ST-1 |
