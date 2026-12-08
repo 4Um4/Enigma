@@ -1,6 +1,6 @@
 # ENIGMA ADR MASTER INDEX (Canonical Laws)
 
-> **Статус:** ACTIVE | **Сессия:** S310 | **Инвариантов:** 49 (IPT 49/49)
+> **Статус:** ACTIVE | **Сессия:** S310 | **Инвариантов:** 59 (IPT 59/0, факт прогона 2026-12-08)
 > **Формат:** `L{N}: {Name}` = Immutable Law. Нарушение = архитектурный баг.
 > **Детальные импакт-аудиты:** `docs/audits/ADR-*_IMPACT.md`
 > **Path Alias Map:** `svc/`=backend/app/services/ | `dom/`=backend/app/domain/ | `mod/`=backend/app/models/
@@ -1253,3 +1253,29 @@ ADR-O-445 [ONTO] **Process-Oriented World Model — Process / WorldGraph / NPCKn
 ❌ Taboo: телепатия в Planner (план через источник, которого нет в NPCKnowledge); второй durable belief/knowledge store (§18 DOUBLE TRUTH); замена или байпас EventDTO/SceneChange/StateApplicator; мутация AffordanceVector или BeliefState-цепочки; enum-закрытие онтологии доменов/предикатов (открытая композиция); JSON-автоген из YAML; кэширование Plan дольше ревизии мира; новое StateDeltas-поле без декларации в causality_manifest.py; новый Intent для information_inquiry без археологии enum; конструкторный синтез снапшотов в тестах в обход фабрик (§13.4).
 Status: PROPOSED (S428 — пре-флайт §13 пройден: домены world_model/planner — новые, downstream = DecisionHub proactive-ветка + диалог-канал, бюджет = ленивый граф/BFS depth 5/≤10 планов, откат = новые файлы изолированы; реализация Спринты 1–4; тест-критерии: test_no_telepathy_in_planner, not npc_plans_through_unknown_source, npc_asks_for_information_when_no_known_path, npc_doesnt_use_capability_it_doesnt_know, rumor_chain_traceable_when_false)
 Files: backend/app/models/world/process.py, backend/app/models/world/affordance.py, backend/app/models/world/plan.py, backend/app/services/world_model/world_graph.py, backend/app/services/world_model/process_executor.py, backend/app/services/world_model/ontology_registry.py, backend/app/services/world_model/process_registry.py, backend/app/services/world_model/source_registry.py, backend/app/services/world_model/knowledge_registry.py, backend/app/services/planner/world_planner.py, config/world/ontology/domains.yaml, config/world/ontology/processes.yaml, config/world/sources/, config/world/archetypes/, backend/tests/test_causal_contract_sandboxes.py (test_no_telepathy_in_planner)
+
+ADR-O-428 [FIX] **UE-Kernel L1 Sibling-Leak Gate — readiness-гейт фиксации L1-хроники** (S358)
+Суть: sibling-утечка диффа A — player-директивы MOVE/THREATEN/PERSUADE/GIVE фиксировались в L1-хронику при intent_readiness=PARTIAL/FAILED (живой лог тик 41: `[L1_FIXATION] THREATEN` при PARTIAL). Лечение: readiness-гейт на единственном выходе фиксации (commit-блок npc_orchestration); контракт ADR-O-424 расширен на L1-границу; дефолт RESOLVED сохраняет поведение контекстов без intent_resolution; стрип мёртвого хелпера (вызовов 0).
+❌ Taboo: фиксация L1-директив при readiness ≠ RESOLVED; тихое подавление (warning обязателен); второй писатель readiness; изменения try-тела commit; фильтр по sem_action вместо readiness.
+Status: ACTIVE (7 инвариантов GREEN; UE 56/7xf; IPT 53/0; живая приёмка)
+Files: `backend/app/services/game_loop/npc_orchestration.py`, `backend/tests/sandbox/micro/test_ue_d4_l1_sibling_red.py` (IMPACT: `docs/audits/ADR-O-428_IMPACT.md`)
+
+ADR-O-429 [STANDARD] **R4/D2 Tick-Scene Abort Marker — контракт acquisition/release тик-сцены** (S372; ACCEPTED/CLOSED)
+Суть: mark_tick_aborted с guard владения в scene_state_manager; unlock_tick с `if not _tick_aborted` + finally; game_loop (skip_time/idle_tick/run_turn) обёрнуты в try/except/finally. PAT ×8: 37/37 PASS. Нюанс: atomic_commit_all из других компонентов до unlock_tick — отдельный вопрос о границах транзакции.
+Status: ACCEPTED/CLOSED (S372, вердикт Мастера 2026-10-25)
+Files: `backend/app/services/scene_state_manager.py`, `backend/app/services/game_loop.py` (IMPACT: `docs/audits/ADR-O-429_IMPACT.md`)
+
+ADR-O-444 [ONTO] **MEM-TRIPLE-DEBT-01: Life Transition Intent — вычисление vs запись** (2026-11-15; PROPOSED — направление APPROVED, реализация pending)
+Суть: 10 CRIT `INV-MEM-TRIPLE` в `life_project_resolver.py` — `LifeProjectResolver.resolve()` обходит writer-guard `NPCState.__setattr__` через `object.__setattr__`. Архитектурный контракт для будущей реализации; код закрыт до отдельного GO (основание — Мастер 2026-11-15, направление 2). Не является разрешением на код.
+Status: PROPOSED
+Files: `backend/app/services/npc/life_project_resolver.py`, `backend/app/models/npc_state.py` (IMPACT: `docs/audits/ADR-O-444_MEM-TRIPLE-DEBT-01_Life-Transition-Intent.md`)
+
+ADR-O-446 [STANDARD] **Recursive Belief Attribution & Theory-of-Mind Channel Separation** (EPISTEMIC-005-06/07; коммиты 4e45cc95, bcf55957)
+Суть: инфраструктура представления чужих убеждений: Epistemic Core `AttributedBelief` (рекурсивный узел) + `EpistemicRecord.attribution_chain`; проекция `BeliefSummary.is_attributed`, `EpistemicContext.attributed_beliefs` с маршрутизацией в `EpistemicContextResolver.resolve`; Decision — только defense-in-depth фильтр в target-aware scoring (контракт модификаторов не изменён). Граница этапа: социальное рассуждение на основе атрибуций — НЕ реализовано (EPISTEMIC-005-08).
+Status: IMPLEMENTED (инфраструктура представления; рассуждение — pending)
+Files: `backend/app/domain/epistemology.py`, `backend/app/services/npc/epistemic_store.py`, `backend/app/services/npc/epistemic_context_resolver.py`, `backend/app/services/npc/decision_hub.py` (IMPACT: `docs/audits/ADR-O-446_IMPACT.md`)
+
+ADR-O-447 [STANDARD] **S199-завершение: игрок в fallback-слушателях ClaimEvent** (INV-PLAYER-EPISTEMIC-CLOSURE погашен)
+Суть: `ClaimEventSubscriber.on_claim_event` — ровно три fallback-ветки (пути без активного пространственного контекста); в каждую после `_listeners.add(_primary_target)` добавлен `_listeners.add("player")` (сайты 259, 284, 290). Источник: красный инвариант IPT INV-PLAYER-EPISTEMIC-CLOSURE (погашен как RED-1; контрольный IPT 59/0/0). Прецедент симметрии слушателя: S198.
+Status: IMPLEMENTED (коммит 8d3802e4)
+Files: `backend/app/services/events/claim_event_subscriber.py`, `backend/tests/sandbox/micro/test_claim_guard.py` (IMPACT: `docs/audits/ADR-O-447_IMPACT.md`)
