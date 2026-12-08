@@ -1,0 +1,562 @@
+{
+  "experiment_id": "test_e0_shared",
+  "config": {
+    "seed": 42,
+    "campaign": "Open_road",
+    "target_npcs": [
+      "maid_lusya",
+      "tavern_keeper_tornin",
+      "blacksmith_orm"
+    ],
+    "n_ticks": 3
+  },
+  "pre_flight_static": {
+    "maid_lusya": {
+      "present": true,
+      "narrative_cache_count": 10,
+      "narrative_cache_target_ids": [
+        "",
+        "",
+        "",
+        "tavern_keeper_tornin",
+        "tavern_keeper_tornin",
+        "blacksmith_orm",
+        "blacksmith_orm",
+        "",
+        "",
+        ""
+      ],
+      "psyche_beliefs_keys": [
+        "danger"
+      ],
+      "affective_imprints_count": 2,
+      "relationship_cache": {
+        "tavern_keeper_tornin": {
+          "trust": -40.0,
+          "fear": 60.0
+        },
+        "thief_shadow": {
+          "trust": 30.0,
+          "fear": 0.0
+        },
+        "guard_borko": {
+          "trust": 30.0,
+          "fear": 0.0
+        },
+        "blacksmith_orm": {
+          "trust": 30.0,
+          "fear": 0.0
+        }
+      }
+    },
+    "tavern_keeper_tornin": {
+      "present": true,
+      "narrative_cache_count": 18,
+      "narrative_cache_target_ids": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "psyche_beliefs_keys": [
+        "danger"
+      ],
+      "affective_imprints_count": 1,
+      "relationship_cache": {
+        "maid_lusya": {
+          "trust": -40.0,
+          "fear": 0.0
+        },
+        "guard_borko": {
+          "trust": 20.0,
+          "fear": 0.0
+        },
+        "merchant_goran": {
+          "trust": 40.0,
+          "fear": 0.0
+        },
+        "thief_shadow": {
+          "trust": -20.0,
+          "fear": 0.0
+        }
+      }
+    },
+    "blacksmith_orm": {
+      "present": true,
+      "narrative_cache_count": 12,
+      "narrative_cache_target_ids": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "maid_lusya"
+      ],
+      "psyche_beliefs_keys": [],
+      "affective_imprints_count": 0,
+      "relationship_cache": {
+        "maid_lusya": {
+          "trust": 70.0,
+          "fear": 0.0
+        },
+        "tavern_keeper_tornin": {
+          "trust": -40.0,
+          "fear": 0.0
+        },
+        "merchant_goran": {
+          "trust": 10.0,
+          "fear": 0.0
+        }
+      }
+    }
+  },
+  "pre_flight_runtime": {
+    "maid_lusya": {
+      "present": false
+    },
+    "tavern_keeper_tornin": {
+      "present": false
+    },
+    "blacksmith_orm": {
+      "present": false
+    }
+  },
+  "ticks": [
+    {
+      "tick_id": 1,
+      "game_time": 68410,
+      "recent_dialogues": [
+        {
+          "speaker_id": "guard_borko",
+          "target_id": "maid_lusya",
+          "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
+          "speaker_id": "merchant_goran",
+          "target_id": "blacksmith_orm",
+          "text": "Мне нужно отдохнуть.",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
+          "speaker_id": "tavern_keeper_tornin",
+          "target_id": "merchant_goran",
+          "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        }
+      ],
+      "movement_intents": [
+        {
+          "tick": 1,
+          "npc_id": "guard_borko",
+          "intent": "?",
+          "target": "tavern:fireplace"
+        },
+        {
+          "tick": 1,
+          "npc_id": "merchant_goran",
+          "intent": "?",
+          "target": "tavern:fireplace"
+        },
+        {
+          "tick": 1,
+          "npc_id": "tavern_keeper_tornin",
+          "intent": "?",
+          "target": "tavern:right_table"
+        }
+      ],
+      "scene_changes": [
+        {
+          "tick": 1,
+          "target": "maid_lusya",
+          "field": "position",
+          "new_value": "",
+          "cause": "semantic_relocation:schedule:working"
+        },
+        {
+          "tick": 1,
+          "target": "maid_lusya",
+          "field": "body_heading",
+          "new_value": "",
+          "cause": "semantic_relocation_heading"
+        },
+        {
+          "tick": 1,
+          "target": "blacksmith_orm",
+          "field": "position",
+          "new_value": "",
+          "cause": "semantic_relocation:schedule:drinking"
+        },
+        {
+          "tick": 1,
+          "target": "blacksmith_orm",
+          "field": "body_heading",
+          "new_value": "",
+          "cause": "semantic_relocation_heading"
+        },
+        {
+          "tick": 1,
+          "target": "guard_borko",
+          "field": "position",
+          "new_value": "",
+          "cause": "semantic_relocation:proactive_spread_rumor"
+        },
+        {
+          "tick": 1,
+          "target": "guard_borko",
+          "field": "body_heading",
+          "new_value": "",
+          "cause": "semantic_relocation_heading"
+        },
+        {
+          "tick": 1,
+          "target": "merchant_goran",
+          "field": "position",
+          "new_value": "",
+          "cause": "semantic_relocation:proactive_offer_job"
+        },
+        {
+          "tick": 1,
+          "target": "merchant_goran",
+          "field": "body_heading",
+          "new_value": "",
+          "cause": "semantic_relocation_heading"
+        },
+        {
+          "tick": 1,
+          "target": "tavern_keeper_tornin",
+          "field": "position",
+          "new_value": "",
+          "cause": "semantic_relocation:proactive_spread_rumor"
+        },
+        {
+          "tick": 1,
+          "target": "tavern_keeper_tornin",
+          "field": "body_heading",
+          "new_value": "",
+          "cause": "semantic_relocation_heading"
+        }
+      ],
+      "errors": [],
+      "npc_positions": {
+        "maid_lusya": "{'x': 30.17376039089437, 'y': 0.5859398148148136, 'z': 0.0}",
+        "blacksmith_orm": "{'x': 32.758737242746236, 'y': 2.735438271604942, 'z': 0.0}",
+        "tavern_keeper_tornin": "{'x': 32.72543724274624, 'y': 1.6674382716049383}",
+        "merchant_goran": "{'x': 32.72543724274624, 'y': 1.6674382716049383}",
+        "guard_borko": "{'x': 36.254000514351176, 'y': 1.8015679012345682}",
+        "thief_shadow": "{'x': 33.758737242746236, 'y': 9.735438271604949}",
+        "player": "{'x': 30.46516857370314, 'y': 8.901086328638794}"
+      }
+    },
+    {
+      "tick_id": 2,
+      "game_time": 68420,
+      "recent_dialogues": [
+        {
+          "speaker_id": "guard_borko",
+          "target_id": "maid_lusya",
+          "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
+          "speaker_id": "merchant_goran",
+          "target_id": "blacksmith_orm",
+          "text": "Мне нужно отдохнуть.",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
+          "speaker_id": "tavern_keeper_tornin",
+          "target_id": "merchant_goran",
+          "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        }
+      ],
+      "movement_intents": [
+        {
+          "tick": 2,
+          "npc_id": "guard_borko",
+          "intent": "?",
+          "target": "tavern:corner_table"
+        },
+        {
+          "tick": 2,
+          "npc_id": "merchant_goran",
+          "intent": "?",
+          "target": "tavern:fireplace"
+        },
+        {
+          "tick": 2,
+          "npc_id": "thief_shadow",
+          "intent": "?",
+          "target": "tavern:node_16"
+        },
+        {
+          "tick": 2,
+          "npc_id": "tavern_keeper_tornin",
+          "intent": "?",
+          "target": "tavern:fireplace"
+        }
+      ],
+      "scene_changes": [
+        {
+          "tick": 2,
+          "target": "thief_shadow",
+          "field": "position",
+          "new_value": "",
+          "cause": "semantic_relocation:proactive_ambush"
+        },
+        {
+          "tick": 2,
+          "target": "thief_shadow",
+          "field": "body_heading",
+          "new_value": "",
+          "cause": "semantic_relocation_heading"
+        }
+      ],
+      "errors": [],
+      "npc_positions": {
+        "maid_lusya": "{'x': 31.69382042175857, 'y': 0.8898468364197523, 'z': 0.0}",
+        "blacksmith_orm": "{'x': 31.414303909412897, 'y': 3.2127716049382755, 'z': 0.0}",
+        "tavern_keeper_tornin": "{'x': 28.74763724274623, 'y': 1.3794382716049374, 'z': 0.0}",
+        "merchant_goran": "{'x': 32.542087242746234, 'y': 3.25143827160494, 'z': 0.0}",
+        "guard_borko": "{'x': 37.60636887854871, 'y': 2.156003086419754, 'z': 0.0}",
+        "thief_shadow": "{'x': 32.72543724274624, 'y': 5.167438271604943}",
+        "player": "{'x': 30.46516857370314, 'y': 8.901086328638794}"
+      }
+    },
+    {
+      "tick_id": 3,
+      "game_time": 68430,
+      "recent_dialogues": [
+        {
+          "speaker_id": "guard_borko",
+          "target_id": "maid_lusya",
+          "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
+          "speaker_id": "merchant_goran",
+          "target_id": "blacksmith_orm",
+          "text": "Мне нужно отдохнуть.",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
+          "speaker_id": "tavern_keeper_tornin",
+          "target_id": "merchant_goran",
+          "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
+          "speaker_id": "blacksmith_orm",
+          "target_id": "tavern_keeper_tornin",
+          "text": "Староста вчера вызвал кузнеца посреди ночи. Что-то серьёзное.",
+          "timestamp": 68420,
+          "thread_id": "",
+          "intent": ""
+        }
+      ],
+      "movement_intents": [
+        {
+          "tick": 3,
+          "npc_id": "guard_borko",
+          "intent": "?",
+          "target": "tavern:fireplace"
+        },
+        {
+          "tick": 3,
+          "npc_id": "merchant_goran",
+          "intent": "?",
+          "target": "tavern:fireplace"
+        },
+        {
+          "tick": 3,
+          "npc_id": "thief_shadow",
+          "intent": "?",
+          "target": "tavern:node_16"
+        },
+        {
+          "tick": 3,
+          "npc_id": "tavern_keeper_tornin",
+          "intent": "?",
+          "target": "tavern:fireplace"
+        }
+      ],
+      "scene_changes": [
+        {
+          "tick": 3,
+          "target": "guard_borko",
+          "field": "position",
+          "new_value": "",
+          "cause": "semantic_relocation:proactive_spread_rumor"
+        },
+        {
+          "tick": 3,
+          "target": "guard_borko",
+          "field": "body_heading",
+          "new_value": "",
+          "cause": "semantic_relocation_heading"
+        }
+      ],
+      "errors": [],
+      "npc_positions": {
+        "maid_lusya": "{'x': 33.213880452622774, 'y': 1.193753858024691, 'z': 0.0}",
+        "blacksmith_orm": "{'x': 30.069870576079563, 'y': 3.690104938271609, 'z': 0.0}",
+        "tavern_keeper_tornin": "{'x': 30.736537242746234, 'y': 1.5234382716049377, 'z': 0.0}",
+        "merchant_goran": "{'x': 32.72543724274624, 'y': 1.6674382716049383, 'z': 0.0}",
+        "guard_borko": "{'x': 32.72543724274624, 'y': 1.6674382716049383}",
+        "thief_shadow": "{'x': 33.4143039094129, 'y': 8.212771604938279, 'z': 0.0}",
+        "player": "{'x': 30.46516857370314, 'y': 8.901086328638794}"
+      }
+    }
+  ],
+  "post_flight_runtime": {
+    "maid_lusya": {
+      "present": true,
+      "narrative_cache_count": 10,
+      "narrative_cache_target_ids": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "tavern_keeper_tornin",
+        "tavern_keeper_tornin",
+        "blacksmith_orm"
+      ],
+      "psyche_beliefs_keys": [
+        "danger"
+      ],
+      "affective_imprints_count": 2,
+      "relationship_cache": {
+        "tavern_keeper_tornin": {
+          "trust": -40.0,
+          "fear": 60.0
+        },
+        "thief_shadow": {
+          "trust": 30.0,
+          "fear": 0.0
+        },
+        "guard_borko": {
+          "trust": 30.0,
+          "fear": 0.0
+        },
+        "blacksmith_orm": {
+          "trust": 30.0,
+          "fear": 0.0
+        }
+      }
+    },
+    "tavern_keeper_tornin": {
+      "present": true,
+      "narrative_cache_count": 10,
+      "narrative_cache_target_ids": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "psyche_beliefs_keys": [
+        "danger"
+      ],
+      "affective_imprints_count": 1,
+      "relationship_cache": {
+        "maid_lusya": {
+          "trust": -40.0,
+          "fear": 0.0
+        },
+        "guard_borko": {
+          "trust": 20.0,
+          "fear": 0.0
+        },
+        "merchant_goran": {
+          "trust": 40.0,
+          "fear": 0.0
+        },
+        "thief_shadow": {
+          "trust": -20.0,
+          "fear": 0.0
+        }
+      }
+    },
+    "blacksmith_orm": {
+      "present": true,
+      "narrative_cache_count": 10,
+      "narrative_cache_target_ids": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "psyche_beliefs_keys": [],
+      "affective_imprints_count": 0,
+      "relationship_cache": {
+        "maid_lusya": {
+          "trust": 70.0,
+          "fear": 0.0
+        },
+        "tavern_keeper_tornin": {
+          "trust": -40.0,
+          "fear": 0.0
+        },
+        "merchant_goran": {
+          "trust": 10.0,
+          "fear": 0.0
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 0.42,
+  "errors": []
+}

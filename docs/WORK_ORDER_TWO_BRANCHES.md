@@ -5,6 +5,37 @@
 > Авторитет: живое дерево Мастера. Статусы — из снапшота V.0.5.4.6.2_ЛЛМ_2; сверить блоком входа.
 > Не дублирует контракты: ADR и ТЗ остаются источником истины, этот файл маршрутизирует (§R.6.5).
 > Ветви назначает Мастер (§R.1.3). Разделение ниже — предложение.
+> **Синхронизация 2026-12-08 (срез V.0.5.4.7.8, MUTATIONS до S427):** после 2026-11-11 закрыты: D-A01/D-A02 (тесты в `backend/tests/`), А3 BC-2 INFRA (S425, 2026-11-13), А16/А17/А18 (2026-11-14/15), Lumimaid production + multi-run (S424/S426), P0-X2 + D1-фикс тишины NPC (S427); **RE-D2 deadlock починен Variant Б 2026-11-18** (`task_scheduler.py:440`) — верификация SUPERBOX-прогоном и P4-миграция модели — открытые хвосты (ТЗ_NEXT_SESSION_LLM_v6). А6/D-A05 — scoring BLOCKED (ROADMAP §10, 2026-11-15). Оригинал не тронут; это предложение по чистке, вердикт — за Мастером.
+
+
+---
+
+## МАЯК — ПОРЯДОК РАБОТЫ (добавлено 2026-12-08, ревизия 2: «сначала экран, потом органы»)
+
+> **Принцип:** петля проекции разомкнута — idle-события уходят как `"events": []` (game_loop), телеграф до клиента (routes.py) — no-op, PLAYER_ASKS_WHY недостижим. Пока экран мёртв, любой новый контент (CCH-02, редактор миров, магия) игрок не увидит. Порядок: включить экран → починить физику присутствия → закрыть класс «доставлено, но не используется» → только потом контент и редактор.
+> Детализация каждого хвоста — `download/ЕДИНЫЙ_РЕЕСТР_ОТКРЫТЫХ_ХВОСТОВ.md`; сверка с кодом — `download/АУДИТ_docs_ENIGMA_2026-12-08.md` §10-2. Правило проекта: исполненный ТЗ = удалённый файл (ROADMAP §1.3); docs/audits/ не трогать.
+
+**СЕЙЧАС — строки 1–2. Дальше — строго по порядку, не перескакивать.**
+
+| # | Файл (дать сессии) | Задача | Когда файл удалить |
+|---|---|---|---|
+| 1 | docs/Тесты причинности ТЗ/Задачи сегодняшнего дня/ТЗ_NEXT_SESSION_LLM (Z.ai)_v6.md | Верификация RE-D2 SUPERBOX-прогоном «Привет Торнин» (НЕ чинить — применён 2026-11-18, task_scheduler.py:440) → P4-миграция Qwen3.5-9B (3 прогона, stddev<0.02) | после P4 + вердикта по ROOT FIX v2 (P3) — v6 исполнен |
+| 2 | docs/Почти Актуальные TZ/«Замыкание игровой петли» (Loop Closure).md | **LC-IMPL-1**: idle-проекция `"events": []` → `{cause,target,value}` + диф-тест «молчит → говорит»; **LC-IMPL-2**: телеграф до клиента; затем LC-IMPL-4 (VerbalizationContext/PLAYER_ASKS_WHY) | после LC-IMPL-1…6 + гейты LC-01…LC-10 |
+| 3 | docs/Тесты причинности ТЗ/Задачи сегодняшнего дня/каузальная цепочка/enigma_npc_bugfix_instructions.md | FIX-4: `movement_speed` 2.0→1.2 (contracts.py:17, бег — только FLEE/combat); FIX-7: рассинхрон времени сцен (19:00 → 12:00) | сразу после применения патчей (пробы probes/ остаются для регрессий) |
+| 4 | docs/Тесты причинности ТЗ/Задачи сегодняшнего дня/Слип/DISTANCE_FIX_INSTRUCTION.md | DISTANCE-фикс (0/7: spatial_runtime.py возвращает голые 999.0) | применён → удалить |
+| 5 | docs/Тесты причинности ТЗ/BUTTERFLY-01_GUIDE_UPDATE_v3.md | порог crit7: 0.25→~0.21 или вердикт «норма» + диф-прогон B4 | сразу после вердикта |
+| 6 | docs/Тесты причинности ТЗ/Задачи сегодняшнего дня/ИНСТРУКЦИЯ_ФИКС_ДИАЛОГОВАЯ_СИСТЕМА.md | F3 (мембрана слышимости) → F4 (event_id) → F9 (TTL/буст) → F5/F6/F10 | после закрытия F3–F10 + запись в MUTATIONS |
+| 7 | docs/Тесты причинности ТЗ/USL — Universal Semantic Layer.md | SEEDED 11/59: 3 RED-разрыва у владельцев CCH → COGNITIVE/USED | после USL-2…5 (живое ТЗ — не скоро) |
+| 8 | docs/ENIGMA_ROADMAP_v4_12_WPS.md §0.2 | GO на CCH-02 (биографии уже в autobiographies/) + UX-хвосты Ступени 0 | ROADMAP жив — не удаляется |
+| 9 | docs/Почти Актуальные TZ/ТЗ_RE-01_Relationship_Engine_v1.9.md + ТЗ_RE-01_ПЕРЕДАЧА_преемнику_Р18.md | Р18 «Адаптация» + диф-тест О-2 + Полигон M | КАТЕГОРИЧЕСКИ НЕТ — канон |
+| 10 | этот файл (D-реестр) | D-A05 → D-A03/A04/A06/A08/A09 → D-B02/B03 → D-B01/B04 + бог-функции (D-B05) | живая навигация — не удаляется |
+| 11 | docs/Тесты причинности ТЗ/Задачи сегодняшнего дня/ENIGMA_ROADMAP_восстановление_редактора_мира_runtime.md | Фазы 5–10, первый шаг P5-01 (`Pers/…` → `текстуры/Pers/…`) | после закрытия фаз 5–10 |
+| 12 | docs/Почти Актуальные TZ/Редактор кампаний/ENIGMA_MAP_EDITOR_ROADMAP_v1_4.md | ME-1.8…1.12 → Этапы 03–06 | после этапов |
+| 13 | docs/Почти Актуальные TZ/TZ_Laboratoria_Kalibrovki_ENIGMA.md + Plan_Razrabotki_Laboratorii.md | слить в один файл (двойной SSOT) → M2–M5 | исходники — сразу после слияния; итог — после M5 |
+
+**Параллельно (бумага, без кода, любой день):** удалить 15 мусорных файлов (аудит §5) + 9 категории А (реестр §3) — руками Мастера; вернуть из Архива 2 файла (аудит §4); ROADMAP шапка/§1.1/§1.3/§25; атлас ADR (создать O-428/O-445, переписать O-442); DTO Registry (5 путей).
+
+**Вердикты Мастера одним пакетом:** судьба строк H–L ME-2.1 (G-серия закрыта S397–S407 — GO не нужен) · closeout TZ_AUDIT-01 · радиус патча B′ (Behavior MASK) · ROOT FIX v2 (после верификации RE-D2) · CCH-02 (после USL-вердиктов строки 7) · порог crit7 (строка 5).
 
 ---
 
@@ -40,7 +71,7 @@
 | 6 | …/Редактор кампаний/BLUEPRINT_FORMAT_SPEC_v1.md, ME-2.1-G_Architecture_Review.md, MISSING_TEXTURES.md | Б |
 | 7 | docs/audits/ADR-303_map_editor.md, docs/Почти Актуальные TZ/ENIGMA_MAP_EDITOR_SMART_VALIDATION.md | Б |
 | 8 | ROADMAP v4.12 §2 RE, §3 AG1, §5 Body, §12 NL, §13/§14 CCH, §16 MEM, §18 MOT | А |
-| 9 | docs/Тесты причинности ТЗ/Задачи сегодняшнего дня/ТЗ_ЛЛМ_и_мозг_НПС.md, ТЗ_Мозг_НПС.md | обе (§9) |
+| 9 | docs/Тесты причинности ТЗ/Задачи сегодняшнего дня/ТЗ_ЛЛМ_и_мозг_НПС.md, ТЗ_Мозг_НПС.md | обе (§9) | — ⚠ закрыты кодом (S424–S427/v6); чтение опционально
 | 10 | docs/Почти Актуальные TZ/ENIGMA_декомпозиция_трёх_бог-функций.md | обе (§7) |
 | 11 | docs/audits/DEGOD_PHASE0_MAP_SSM.md, DEGOD_PHASE0_MAP_game_loop.md, DEGOD_S3_ITER1_DOSSIER.md | обе; anchors устарели |
 | 12 | docs/MUTATIONS.md (хвост), docs/ЗАВЕЩАНИЕ_АРХИТЕКТОРОВ.md, docs/Правила Фикса БАГОВ.md | обе |
@@ -56,8 +87,7 @@ CRIT закрывается раньше очереди (§0.2 правило 3)
 
 | ID | Файл | Огрех | Следствие | Класс | Гейт закрытия |
 |---|---|---|---|---|---|
-- [x] **D-A01 (CRIT)** — RCE fallback ложной памяти удалён. `extract_speech_events` больше не приписывает нарратив без кавычек целевому NPC как речь. Тест `test_rce_blocks_narrative_without_quotes` добавлен. IPT 54/0. (Ветвь А)
-| D-A02 [x] **CRIT** | services/npc/decision_hub.py | compute() READ ONLY + WARA §12.2 — **CLOSED** 2026-11-12: мутации `:880`/`:916` перенесены в `StateDeltas.pressure_accumulator_update` (спец-поле по образцу intent); WARA §12.2 восстановлен (`to_persistence_dict:1013` + `from_legacy:1333` — по `causality_manifest:141` DEBT/terminal=decision обязателен) | скрытая мутация входа ломала temporal isolation/replay; WARA-разрыв = гистерезис давления мёртв в проде (accumulated обнулялся каждым тиком) | **CRIT** (был HIGH) | ✅ D-A02 unit 6/6 (`test_d_a02_read_only_and_roundtrip.py`); IPT 54/54 · 0 CRITICAL; BC-1 6/6; регресс 40/40 (intent/contracts/decision) |
+- [x] D-A01/D-A02 — ЗАКРЫТЫ 2026-11-12 (тесты `test_rce_normalizer.py`, `test_d_a02_read_only_and_roundtrip.py`; MUTATIONS S423). Строки реестра сняты — чистка 2026-12-08.
 | D-A03 | services/memory/memory_manager.py | object.__setattr__(npc_state, "narrative_cache", …) | обход frozen-контракта; второй писатель NPCState | MED | единый write-path + ADR о владельце |
 | D-A04 | services/memory/memory_manager.py | _mem_id = event.id:npc_id:md5(summary) | одинаковый текст в разных контекстах схлопывается | MED | две одинаковые реплики в разных тиках = две записи |
 | D-A05 | services/npc/npc_tick_pipeline.py | causal slices: except → warning → no-op; allies=0 захардкожен | документированная ≠ живая причинность; слой молча мёртв | HIGH | ablation: убери слой → поведение изменилось; fail-loud |
@@ -117,42 +147,13 @@ CRIT закрывается раньше очереди (§0.2 правило 3)
 | А13 | MOT (§18), досье Р18 «Адаптация», RE-01 K removal-test | — | §9.10 |
 | А14 | D-A09 совместный ADR о единственном писателе | Б | ADR + гейт |
 | А15 | ТЗ модели: Этапы 1, 2, 3 | — | docs/research/* → передача Б |
-| А16 [x] | NPC Conversation Lifecycle: автономное целеполагание диалога (R4). EpistemicContext хранит source_id автора реплики, DecisionHub использует его для 	alk/warn/spread_rumor | Epistemic Store, D-A02 | ✅ unit 4/4; A→B→A цикл доказан; self-targeting заблокирован |
-| А17 [x] | Social Propagation (Rumor Chain): целеполагание для spread_rumor (R5). Фильтр по HEARING_RADIUS и 	rust > 0, выбор только при единственном кандидате, иначе degrade в OBSERVE | DecisionHub, RelationshipStore | ✅ unit 5/5; исключён произвольный выбор; цепочка A→B→C архитектурно возможна |
+| А16 [x] | NPC Conversation Lifecycle: автономное целеполагание диалога (R4). EpistemicContext хранит source_id автора реплики, DecisionHub использует его для         alk/warn/spread_rumor | Epistemic Store, D-A02 | ✅ unit 4/4; A→B→A цикл доказан; self-targeting заблокирован |
+| А17 [x] | Social Propagation (Rumor Chain): целеполагание для spread_rumor (R5). Фильтр по HEARING_RADIUS и   rust > 0, выбор только при единственном кандидате, иначе degrade в OBSERVE | DecisionHub, RelationshipStore | ✅ unit 5/5; исключён произвольный выбор; цепочка A→B→C архитектурно возможна |
 | А18 [x] | Rumor Chain Integration: интеграционный тест полного цикла A→B→C. Доказано: B усваивает слух, самостоятельно выбирает C (единственный с trust>0), C получает слух с сохранением original_source_id=A | EpistemicStore, BeliefRevisionEngine | ✅ integration 1/1; multi-hop provenance работает; детерминизм подтверждён |
 
-**А3 `[x] INFRA` · BC-2 — INFRASTRUCTURE CLOSED / formation → А3.1 (2026-11-13, вердикт Master: вариант D)**
+**А3 [x] INFRA · BC-2 — INFRASTRUCTURE CLOSED (2026-11-13, вердикт Master: вариант D — APPROVED).**
 
-Сделано:
-- 4 новых файла: `domain/expectations.py`, `services/npc/expectation_store.py`,
-  `services/npc/expectation_bridge.py`, `services/memory/expectation_runtime.py`.
-- Wiring: `tick_orchestrator.py` (3 точки: `__init__`, pre-commit, Phase 9 wrapper)
-  + `game_loop.py` (1 точка: restore). Симметрично BC-1, всё под `if bc2_enabled()`.
-- `BC2_ENABLED` зарегистрирован в `architecture/flags.yaml` (ROLLOUT-PENDING, default OFF).
-- IPT 55/0/0 · 0 CRITICAL · BC-2 unit 14/14 · BC-1 regress 6/6 (A/B/C/D/E/OFF).
-
-PENDING:
-1. **SUPERBOX полного цикла** (HANDOFF BC2-2 §11) — не написан.
-2. **Прод-formation заблокирован signal-gap**: `MAY_CAUSE_PHYSICAL_HARM` требует
-   `physical_strength` в `NPCState`; `MAY_USE_FORCE_IN_CONFLICT` требует aggression
-   taxonomy в `L1Chronicle`. Bridge корректно возвращает `[]` (Master §4 HANDOFF:
-   «не подменять отсутствие информации выдуманным сценарием»).
-3. **BC-3 LOCKED by Master** — входит в формулировку А3, но заморожен.
-
-Relay для MUTATIONS при закрытии серии:
-- IPT recursion в `load_npcs_merged` — единичный флейк (нет прямых/обратных
-  импортов BC-2 → `npc_loader`). Не BC-2.
-- Незакоммиченная чужая WIP в `conclusion_gate.py` (-143/+73) и
-  `conclusion_store.py` (-87/+87) — не моя, не трогаю. Master разводит при merge.
-- Pre-existing `SC-4` spatial coherence (maid_lusya pos far from fireplace) —
-  известный дефект зоны Б, исключён Master из BC-2 scope.
-
-**Вердикт Master (2026-11-13): вариант D — APPROVED.**
-- A3 INFRASTRUCTURE CLOSED: DTO/Store/Bridge/Runtime/wiring. Подтверждено: unit 14/14; IPT 55/0/0 (0 CRITICAL, re-verified e9762397); wiring под `if bc2_enabled()`.
-- Formation (реальные контекстные сигналы) → **А3.1** (автономная задача; см. ROADMAP §0.2 Ступень 4, пункт BC-2.1).
-- `BC2_ENABLED` остаётся ROLLOUT-PENDING, default OFF. BC-2 функционально НЕ закрыт.
-- `ADR-O-XXX` для BC-2 — разрешить при closeout А3.1; произвольный номер не назначать.
-- Cross-branch на 4 точки в zone Б: остаётся в силе (симметрично BC-1).
+Сводка: 4 новых файла (domain/expectations.py, expectation_store.py, expectation_bridge.py, expectation_runtime.py) + wiring (tick_orchestrator ×3, game_loop ×1) под `if bc2_enabled()`; IPT 55/0/0 · 0 CRITICAL · BC-2 unit 14/14. `BC2_ENABLED` = ROLLOUT-PENDING/OFF — BC-2 функционально НЕ закрыт; formation (реальные контекстные сигналы) → А3.1; ADR-O-XXX — при closeout. SUPERBOX полного цикла и прод-formation заблокированы signal-gap (physical_strength / aggression taxonomy). Полный нарратив — ROADMAP §0.2 Ступень 4 (BC-2/BC-2.1) и MUTATIONS S425.
 
 ---
 

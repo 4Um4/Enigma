@@ -1,0 +1,31 @@
+00:32:05 {"ts": "2026-12-09T00:32:05", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "guard_borko", "field": "position", "value": "city_gate:exit_west", "cause": "traversal_complete", "tick": 88, "target_lo
+00:37:33 {"ts": "2026-12-09T00:37:33", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "blacksmith_orm", "field": "position", "value": "city_gate:exit_west", "cause": "traversal_complete", "tick": 403, "targe
+00:38:09 {"ts": "2026-12-09T00:38:09", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "merchant_goran", "field": "position", "value": "city_gate:exit_west", "cause": "traversal_complete", "tick": 474, "targe
+00:40:46 {"ts": "2026-12-09T00:40:46", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "thief_shadow", "field": "position", "value": "city_gate:exit_west", "cause": "traversal_complete", "tick": 785, "target_
+vsego exit_west-zapisey v okne: 4
+
+srez orm 00:36:50-00:38:30 (22):
+  00:37:21 {"ts": "2026-12-09T00:37:21", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "blacksmith_orm", "field": "body_heading", "value": 2.679831270375938, "cause": "semantic_r
+  00:37:23 {"ts": "2026-12-09T00:37:23", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "blacksmith_orm", "field": "position", "value": "city_gate:gate_arch", "cause": "traversal_
+  00:37:23 {"ts": "2026-12-09T00:37:23", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "blacksmith_orm", "field": "local_position", "value": {"x": 56.23450891903266, "y": 8.56466
+  00:37:24 {"ts": "2026-12-09T00:37:24", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "blacksmith_orm", "field": "body_heading", "value": -3.123942785774438, "cause": "semantic_
+  00:37:32 {"ts": "2026-12-09T00:37:32", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "blacksmith_orm", "field": "position", "value": "city_gate:gate_road", "cause": "traversal_
+  00:37:32 {"ts": "2026-12-09T00:37:32", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "blacksmith_orm", "field": "local_position", "value": {"x": 48.208842252366, "y": 8.4229981
+  00:37:33 {"ts": "2026-12-09T00:37:33", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "blacksmith_orm", "field": "position", "value": "city_gate:exit_west", "cause": "traversal_
+  00:37:33 {"ts": "2026-12-09T00:37:33", "campaign_id": "Open_road", "applied": true, "type": "npc_position", "target": "blacksmith_orm", "field": "local_position", "value": {"x": 48.208842252366, "y": 8.4229981
+  00:37:43 {"ts": "2026-12-09T00:37:43", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "stress_delta", "value": 10, "cause": "life_engine_argument", "tick
+  00:37:43 {"ts": "2026-12-09T00:37:43", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "stress_delta", "value": 10, "cause": "life_engine_argument", "tick
+  00:37:45 {"ts": "2026-12-09T00:37:45", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "psyche_state", "value": "alert", "cause": "life_engine_random", "t
+  00:37:45 {"ts": "2026-12-09T00:37:45", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "psyche_state", "value": "alert", "cause": "life_engine_random", "t
+  00:37:50 {"ts": "2026-12-09T00:37:50", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "stress_delta", "value": 10, "cause": "life_engine_argument", "tick
+  00:37:50 {"ts": "2026-12-09T00:37:50", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "stress_delta", "value": 10, "cause": "life_engine_argument", "tick
+  00:37:54 {"ts": "2026-12-09T00:37:54", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "psyche_state", "value": "alert", "cause": "life_engine_random", "t
+  00:37:54 {"ts": "2026-12-09T00:37:54", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "psyche_state", "value": "alert", "cause": "life_engine_random", "t
+  00:38:08 {"ts": "2026-12-09T00:38:08", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "psyche_state", "value": "alert", "cause": "life_engine_random", "t
+  00:38:08 {"ts": "2026-12-09T00:38:08", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "psyche_state", "value": "alert", "cause": "life_engine_random", "t
+  00:38:09 {"ts": "2026-12-09T00:38:09", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "stress_delta", "value": 10, "cause": "life_engine_argument", "tick
+  00:38:09 {"ts": "2026-12-09T00:38:09", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "stress_delta", "value": 10, "cause": "life_engine_argument", "tick
+  00:38:30 {"ts": "2026-12-09T00:38:30", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "psyche_state", "value": "alert", "cause": "life_engine_random", "t
+  00:38:30 {"ts": "2026-12-09T00:38:30", "campaign_id": "Open_road", "applied": true, "type": "npc_state", "target": "blacksmith_orm", "field": "psyche_state", "value": "alert", "cause": "life_engine_random", "t
+
+DUMP65-REPORT-OK

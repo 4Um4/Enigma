@@ -42,6 +42,12 @@ sys.path.insert(0, _FRONTEND_DIR)
 sys.path.insert(0, os.path.join(_FRONTEND_DIR, "map_editor"))
 sys.path.insert(0, _ROOT)  # нужен для импорта пакета diagnostics/ из корня
 
+# FIX-G-DIAG (DEF-G): vremennyj file-log frontend — TICK-GATE/IDLE_TICK/D61
+logging.basicConfig(
+    level=logging.DEBUG,
+    filename=os.path.join(_BACKEND_DIR, "data", "logs", "frontend_diag.log"),
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)
 import pygame  # noqa: E402
 from campaign_select import CampaignSelectScreen  # type: ignore  # noqa: E402
 from character_select import CharacterSelectScreen  # type: ignore  # noqa: E402
@@ -830,8 +836,7 @@ def main() -> None:
 
         _root_logger = logging.getLogger()
         _root_logger.setLevel(logging.INFO)
-        # DIAG (Шаг A): временный зонд — debug-маркеры action-мержа и рендера
-        logging.getLogger("game_screen").setLevel(logging.DEBUG)
+
         _root_logger.addHandler(_cds_handler)
 
         from diagnostics.causal_observer import CausalObserver

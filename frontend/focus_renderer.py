@@ -149,6 +149,45 @@ class FocusRenderer:
 
                 screen.blit(_icon_surf, (_sx - 8, _sy - 8))
 
+    def _wrap_bubble_text(self, text: str, max_w: int, max_lines: int) -> list:
+        """Единый перенос текста пузыря по ширине; на лимите строк — многоточие по границе предложения."""
+        _words = text.split(" ")
+        _lines = []
+        _cur = ""
+        for _w in _words:
+            _test = (_cur + " " + _w).strip()
+            if self.font_small.size(_test)[0] <= max_w:
+                _cur = _test
+            else:
+                if _cur:
+                    _lines.append(_cur)
+                _cur = _w
+        if _cur:
+            _lines.append(_cur)
+        if len(_lines) > max_lines:
+            _combined = " ".join(_lines[:max_lines])
+            _last_sent = max(
+                _combined.rfind("."), _combined.rfind("!"), _combined.rfind("?"), _combined.rfind("—")
+            )
+            if _last_sent > len(_combined) // 2:
+                _words2 = _combined[: _last_sent + 1].split(" ")
+                _lines = []
+                _cur2 = ""
+                for _w2 in _words2:
+                    _test2 = (_cur2 + " " + _w2).strip()
+                    if self.font_small.size(_test2)[0] <= max_w:
+                        _cur2 = _test2
+                    else:
+                        if _cur2:
+                            _lines.append(_cur2)
+                        _cur2 = _w2
+                if _cur2:
+                    _lines.append(_cur2)
+            else:
+                _lines = _lines[:max_lines]
+                _lines[-1] = _lines[-1].rstrip(" ,—") + "…"
+        return _lines
+
     def draw_bubbles(
         self,
         screen: pygame.Surface,
@@ -177,41 +216,7 @@ class FocusRenderer:
                         _max_w = 180
                         _max_lines = 10
                         _line_h = self.font_small.get_height() + 2
-                        _words = _btxt.split(" ")
-                        _lines = []
-                        _cur = ""
-                        for _w in _words:
-                            _test = (_cur + " " + _w).strip()
-                            if self.font_small.size(_test)[0] <= _max_w:
-                                _cur = _test
-                            else:
-                                if _cur:
-                                    _lines.append(_cur)
-                                _cur = _w
-                        if _cur:
-                            _lines.append(_cur)
-                        if len(_lines) > _max_lines:
-                            _combined = " ".join(_lines[:_max_lines])
-                            _last_sent = max(
-                                _combined.rfind("."), _combined.rfind("!"), _combined.rfind("?"), _combined.rfind("—")
-                            )
-                            if _last_sent > len(_combined) // 2:
-                                _words2 = _combined[: _last_sent + 1].split(" ")
-                                _lines = []
-                                _cur2 = ""
-                                for _w2 in _words2:
-                                    _test2 = (_cur2 + " " + _w2).strip()
-                                    if self.font_small.size(_test2)[0] <= _max_w:
-                                        _cur2 = _test2
-                                    else:
-                                        if _cur2:
-                                            _lines.append(_cur2)
-                                        _cur2 = _w2
-                                if _cur2:
-                                    _lines.append(_cur2)
-                            else:
-                                _lines = _lines[:_max_lines]
-                                _lines[-1] = _lines[-1].rstrip(" ,—") + "…"
+                        _lines = self._wrap_bubble_text(_btxt, _max_w, _max_lines)
                         _bub_h = len(_lines) * _line_h + 10
                         _bub_w = max(self.font_small.size(line)[0] for line in _lines) + 14 if _lines else 40
                         _bub_x = coords["sx"] - _bub_w // 2
@@ -250,41 +255,7 @@ class FocusRenderer:
                 _max_w = 180
                 _max_lines = 2
                 _line_h = self.font_small.get_height() + 2
-                _words = _btxt.split(" ")
-                _lines = []
-                _cur = ""
-                for _w in _words:
-                    _test = (_cur + " " + _w).strip()
-                    if self.font_small.size(_test)[0] <= _max_w:
-                        _cur = _test
-                    else:
-                        if _cur:
-                            _lines.append(_cur)
-                        _cur = _w
-                if _cur:
-                    _lines.append(_cur)
-                if len(_lines) > _max_lines:
-                    _combined = " ".join(_lines[:_max_lines])
-                    _last_sent = max(
-                        _combined.rfind("."), _combined.rfind("!"), _combined.rfind("?"), _combined.rfind("—")
-                    )
-                    if _last_sent > len(_combined) // 2:
-                        _words2 = _combined[: _last_sent + 1].split(" ")
-                        _lines = []
-                        _cur2 = ""
-                        for _w2 in _words2:
-                            _test2 = (_cur2 + " " + _w2).strip()
-                            if self.font_small.size(_test2)[0] <= _max_w:
-                                _cur2 = _test2
-                            else:
-                                if _cur2:
-                                    _lines.append(_cur2)
-                                _cur2 = _w2
-                        if _cur2:
-                            _lines.append(_cur2)
-                    else:
-                        _lines = _lines[:_max_lines]
-                        _lines[-1] = _lines[-1].rstrip(" ,—") + "…"
+                _lines = self._wrap_bubble_text(_btxt, _max_w, _max_lines)
                 _bub_h = len(_lines) * _line_h + 10
                 _bub_w = max(self.font_small.size(line)[0] for line in _lines) + 14 if _lines else 40
                 _bub_x = player_coords["sx"] - _bub_w // 2

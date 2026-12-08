@@ -63,6 +63,7 @@ class ClaimEventSubscriber:
         # COMMUNICATION_CLAIM (verified) и само-референтных актах
         # (insult/assert) в on_player_spoke. Хвост метода ниже недостижим
         # (мёртвый код — убрать при уборке DEF-KNOW).
+        return
 
         intent_type = payload.get("intent_type", "talk")
         target_id = payload.get("target_id")

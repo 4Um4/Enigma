@@ -15,7 +15,7 @@ router = APIRouter(prefix="/debug", tags=["debug"])
 
 
 @router.get("/positions/{campaign_id}")
-def debug_positions(campaign_id: str, location_id: str = "", request: Request | None = None) -> dict[str, Any]:
+def debug_positions(campaign_id: str, request: Request, location_id: str = "") -> dict[str, Any]:
     """DIAG (D-ИГРА-1): живой срез npc_positions сцены — игрок и NPC.
 
     Измерительный зонд для боевых проверок: ловит рассинхрон визуальных

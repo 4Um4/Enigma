@@ -227,7 +227,7 @@ def filter_perceiving_npcs(
             _dist = _npc_distance(npc_id, spatial_query)
             logger.debug(f"[PERCEPTION_SKIP] {npc_id}: dist={_dist:.1f}m (not visible)")
 
-    logger.debug(f"[PERCEPTION_FILTER] {event_type}: {len(perceiving)}/{len(npc_ids)} NPC воспринимают событие")
+    logger.info(f"[PERCEPTION_FILTER] {len(perceiving)}/{len(npc_ids)} NPC: {perceiving} ({event_type})")
     return perceiving
 
 

@@ -676,6 +676,16 @@ class TickOrchestrator:
         for _loc_id, _scene in _all_scenes.items():
             _is_active = (_loc_id == active_location_id) if active_location_id else True
 
+            # Ошибка №1 (PLAYER-GHOST): player живёт ровно в одной локации.
+            # Стаб-запись в неактивной сцене (пережила FE-экскурсию в
+            # персистенции) не должна переживать тик: удаляем ДО ctx/commit —
+            # чистый scene_state уходит и в pipeline, и в persistence.
+            if not _is_active:
+                _pp = _scene.get("npc_positions")
+                if isinstance(_pp, dict) and "player" in _pp:
+                    del _pp["player"]
+                    logger.info(f"[PLAYER_GHOST_PURGE] loc={_loc_id} active={active_location_id}")
+
             ctx = create_tick_context(
                 campaign_id=campaign_id,
                 scene_state=_scene,

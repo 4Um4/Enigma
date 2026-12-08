@@ -1,0 +1,74 @@
+SESSION: start=2026-12-08T23:29:35.444609 stamp=20261208_232935 pid=19212
+
+=== scene_changes.jsonl: vsego_strok=656579, v_okne_sessii=1299 ===
+gruppy (top-20):
+  life_engine_schedule: 729
+  traversal_complete: 334
+  semantic_relocation_heading: 169
+  life_engine_random: 30
+  life_engine_argument: 28
+  sleep_onset_projection: 8
+  dm_phase: 1
+unikalnyh NPC v okne: 7
+  blacksmith_orm, guard_borko, maid_lusya, merchant_goran, tavern, tavern_keeper_tornin, thief_shadow
+sobytiya target-NPC (1298, poslednie 40):
+  23:35:58 tick=30 maid_lusya body_heading -> -3.1035984129867558
+  23:35:58 tick=470 merchant_goran visible -> True
+  23:35:58 tick=31 guard_borko position -> tavern:fireplace
+  23:35:58 tick=31 guard_borko local_position -> {'x': 32.72543724274624, 'y': 1.6674382716049383}
+  23:35:58 tick=31 guard_borko body_heading -> 1.5707963267948966
+  23:35:59 tick=36 blacksmith_orm position -> tavern:fireplace
+  23:35:59 tick=36 blacksmith_orm local_position -> {'x': 32.72543724274624, 'y': 1.6674382716049383}
+  23:35:59 tick=36 thief_shadow position -> tavern:fireplace
+  23:35:59 tick=36 thief_shadow local_position -> {'x': 32.72543724274624, 'y': 1.6674382716049383}
+  23:35:59 tick=36 blacksmith_orm body_heading -> 0.03799424060303765
+  23:35:59 tick=36 thief_shadow body_heading -> 1.5707963267948966
+  23:35:59 tick=37 tavern_keeper_tornin position -> tavern:node_16
+  23:35:59 tick=37 tavern_keeper_tornin local_position -> {'x': 36.254000514351176, 'y': 1.8015679012345682}
+  23:35:59 tick=37 tavern_keeper_tornin body_heading -> -3.1035984129867558
+  23:35:59 tick=38 maid_lusya position -> tavern:fireplace
+  23:35:59 tick=38 maid_lusya local_position -> {'x': 32.72543724274624, 'y': 1.6674382716049383}
+  23:35:59 tick=38 maid_lusya body_heading -> 0.03799424060303765
+  23:35:59 tick=39 guard_borko position -> tavern:right_table
+  23:35:59 tick=39 guard_borko local_position -> {'x': 32.72543724274624, 'y': 5.167438271604943}
+  23:35:59 tick=39 guard_borko body_heading -> -1.5707963267948966
+  23:35:59 tick=40 merchant_goran position -> tavern:main_hall
+  23:35:59 tick=40 merchant_goran local_position -> {'x': 28.725437242746224, 'y': 4.167438271604943}
+  23:35:59 tick=40 merchant_goran body_heading -> 0.2449786631268633
+  23:35:59 tick=44 blacksmith_orm position -> tavern:node_16
+  23:35:59 tick=44 blacksmith_orm local_position -> {'x': 36.254000514351176, 'y': 1.8015679012345682}
+  23:35:59 tick=44 thief_shadow position -> tavern:right_table
+  23:35:59 tick=44 thief_shadow local_position -> {'x': 32.72543724274624, 'y': 5.167438271604943}
+  23:35:59 tick=44 blacksmith_orm body_heading -> -3.1035984129867558
+  23:35:59 tick=44 thief_shadow body_heading -> -1.5707963267948966
+  23:35:59 tick=485 tavern_keeper_tornin psyche_state -> alert
+  23:35:59 tick=45 tavern_keeper_tornin position -> tavern:fireplace
+  23:35:59 tick=45 tavern_keeper_tornin local_position -> {'x': 32.72543724274624, 'y': 1.6674382716049383}
+  23:35:59 tick=45 tavern_keeper_tornin body_heading -> 1.5707963267948966
+  23:35:59 tick=485 tavern_keeper_tornin psyche_state -> alert
+  23:36:03 tick=46 maid_lusya position -> tavern:node_16
+  23:36:03 tick=46 maid_lusya local_position -> {'x': 36.254000514351176, 'y': 1.8015679012345682}
+  23:36:03 tick=46 maid_lusya body_heading -> -3.1035984129867558
+  23:36:08 tick=47 guard_borko position -> tavern:fireplace
+  23:36:08 tick=47 guard_borko local_position -> {'x': 32.72543724274624, 'y': 1.6674382716049383}
+  23:36:08 tick=47 guard_borko body_heading -> 1.5707963267948966
+
+=== enigma_audit.jsonl: vsego_strok=188993, v_okne_sessii=0 ===
+
+=== enigma_20261208.jsonl: vsego_strok=24, v_okne_sessii=2 ===
+
+=== enigma_20261209.jsonl: OTSUTSTVUET ===
+
+=== combat_log.jsonl: vsego_strok=677, v_okne_sessii=3 ===
+gruppy (top-20):
+  roll: 2
+  attack: 1
+
+=== world_tick.json (tekuschee) ===
+{
+  "sim_tick": 480,
+  "updated_at": "2026-12-08T23:35:59.480879",
+  "created_at": "2026-12-08T23:29:53.684636"
+}
+
+LIVE-CHECK-REPORT-OK

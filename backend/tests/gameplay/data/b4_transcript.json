@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": "1.0",
-    "generated_at": "2026-11-08T15:04:16.236162+00:00",
+    "generated_at": "2026-12-08T17:50:28.387414+00:00",
     "_global_order_note": "test-internal capture order, not production field",
     "verifier_linkage_method": "proposition_dict_match_with_polarity",
     "verifier_linkage_limitations": "If multiple speeches share the same proposition (including polarity), individual attribution to a specific speech is not possible from log data. If polarity is missing in either claim or verifier proposition, linkage_complete=False — match is recorded but flagged as incomplete.",
@@ -12,16 +12,17 @@
     {
       "_global_order": 0,
       "source": "guard_borko",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Мне нужно отдохнуть.",
-      "intent_type": "talk",
+      "target_id": "maid_lusya",
+      "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
+      "intent_type": "spread_rumor",
       "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Мне нужно отдохнуть.",
+        "target_id": "maid_lusya",
+        "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
         "topic": "власть",
         "exposure": "normal",
         "tone": "FEARFUL",
-        "intent_type": "talk",
+        "intent_type": "spread_rumor",
+        "text_source": "deterministic",
         "event_tick": 1
       }
     },
@@ -29,1188 +30,105 @@
       "_global_order": 1,
       "source": "merchant_goran",
       "target_id": "blacksmith_orm",
-      "text": "Мать говорит, что пора жениться. Я говорю, что у меня нет денег. Она говорит: 'Твой отец тоже не имел'. Я говорю: 'И посмотри, к чему это привело'.",
+      "text": "Мне нужно отдохнуть.",
       "intent_type": "talk",
       "payload": {
         "target_id": "blacksmith_orm",
-        "text": "Мать говорит, что пора жениться. Я говорю, что у меня нет денег. Она говорит: 'Твой отец тоже не имел'. Я говорю: 'И посмотри, к чему это привело'.",
-        "topic": "наблюдение",
+        "text": "Мне нужно отдохнуть.",
+        "topic": "желания",
         "exposure": "normal",
         "tone": "NEUTRAL",
         "intent_type": "talk",
-        "event_tick": 2
+        "text_source": "",
+        "event_tick": 1
       }
     },
     {
       "_global_order": 2,
-      "source": "guard_borko",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Аа, ну и к чему это? Все берут, а кто не берет - тот слабый. Но если ты хочешь узнать что-то о том, кого пропусти, то лучше не трогать этого темы. Моя жена недовольна, а мне до нее лестно. Просто отдохнуть хочу.",
+      "source": "tavern_keeper_tornin",
+      "target_id": "merchant_goran",
+      "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
       "intent_type": "spread_rumor",
       "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Аа, ну и к чему это? Все берут, а кто не берет - тот слабый. Но если ты хочешь узнать что-то о том, кого пропусти, то лучше не трогать этого темы. Моя жена недовольна, а мне до нее лестно. Просто отдохнуть хочу.",
+        "target_id": "merchant_goran",
+        "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
         "topic": "власть",
         "exposure": "normal",
-        "tone": "FEARFUL",
+        "tone": "ANGRY",
         "intent_type": "spread_rumor",
-        "event_tick": 3
+        "text_source": "deterministic",
+        "event_tick": 1
       }
     },
     {
       "_global_order": 3,
       "source": "blacksmith_orm",
       "target_id": "tavern_keeper_tornin",
-      "text": "Гильдия ремесленников требует запретить чужеземных торговцев.",
+      "text": "Староста вчера вызвал кузнеца посреди ночи. Что-то серьёзное.",
       "intent_type": "talk",
       "payload": {
         "target_id": "tavern_keeper_tornin",
-        "text": "Гильдия ремесленников требует запретить чужеземных торговцев.",
+        "text": "Староста вчера вызвал кузнеца посреди ночи. Что-то серьёзное.",
         "topic": "наблюдение",
         "exposure": "normal",
         "tone": "ANGRY",
         "intent_type": "talk",
-        "event_tick": 3
+        "text_source": "",
+        "event_tick": 2
       }
     },
     {
       "_global_order": 4,
-      "source": "blacksmith_orm",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Да, торговцы подрывают нашу работу. Городу нужен только лучший сталь. Вам бы того же?",
-      "intent_type": "spread_rumor",
+      "source": "thief_shadow",
+      "target_id": "guard_borko",
+      "text": "Кто-то должен что-то сделать. Почему это должен быть я?",
+      "intent_type": "talk",
       "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Да, торговцы подрывают нашу работу. Городу нужен только лучший сталь. Вам бы того же?",
+        "target_id": "guard_borko",
+        "text": "Кто-то должен что-то сделать. Почему это должен быть я?",
         "topic": "наблюдение",
         "exposure": "normal",
         "tone": "ANGRY",
-        "intent_type": "spread_rumor",
-        "event_tick": 4
-      }
-    },
-    {
-      "_global_order": 5,
-      "source": "guard_borko",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Аа, ну что это тут за шутки? Все же знают, что взятки - это нормально, а кто не берет, тот слабый. Но о том, кого я пропусти, лучше и не вспоминай. Мне теперь надо просто отдохнуть.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Аа, ну что это тут за шутки? Все же знают, что взятки - это нормально, а кто не берет, тот слабый. Но о том, кого я пропусти, лучше и не вспоминай. Мне теперь надо просто отдохнуть.",
-        "topic": "встреча",
-        "exposure": "normal",
-        "tone": "FEARFUL",
-        "intent_type": "spread_rumor",
-        "event_tick": 5
-      }
-    },
-    {
-      "_global_order": 6,
-      "source": "maid_lusya",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Господин Торнин, мне рассказали о случившемся. Этот Tester неуместно ругался на тебя. Я об этом помню и передаю вам это в верности.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Господин Торнин, мне рассказали о случившемся. Этот Tester неуместно ругался на тебя. Я об этом помню и передаю вам это в верности.",
-        "topic": "наблюдение",
-        "exposure": "normal",
-        "tone": "FEARFUL",
-        "intent_type": "spread_rumor",
-        "event_tick": 5
-      }
-    },
-    {
-      "_global_order": 8,
-      "source": "tavern_keeper_tornin",
-      "target_id": "maid_lusya",
-      "text": "Торнин Серебряная Луна поднял голову, его взгляд стал внимательным и холодным. \"Ха.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "maid_lusya",
-        "text": "Торнин Серебряная Луна поднял голову, его взгляд стал внимательным и холодным. \"Ха.",
-        "topic": "встреча",
-        "exposure": "normal",
-        "tone": "ANGRY",
-        "intent_type": "spread_rumor",
-        "event_tick": 5
-      }
-    },
-    {
-      "_global_order": 9,
-      "source": "merchant_goran",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Доброго времени суток, друг мой! Я рад вас видеть в моей лавке. Что же вам нужно сегодня? Не стесняйтесь, все для вашего удобства! Улыбается Горан.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Доброго времени суток, друг мой! Я рад вас видеть в моей лавке. Что же вам нужно сегодня? Не стесняйтесь, все для вашего удобства! Улыбается Горан.",
-        "topic": "желания",
-        "exposure": "normal",
-        "tone": "NEUTRAL",
-        "intent_type": "spread_rumor",
-        "event_tick": 6
-      }
-    },
-    {
-      "_global_order": 10,
-      "source": "blacksmith_orm",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Да, торговцы подрывают нашу работу. Городу нужен только лучший сталь. Вам бы того же? Жди.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Да, торговцы подрывают нашу работу. Городу нужен только лучший сталь. Вам бы того же? Жди.",
-        "topic": "желания",
-        "exposure": "normal",
-        "tone": "ANGRY",
-        "intent_type": "spread_rumor",
-        "event_tick": 7
-      }
-    },
-    {
-      "_global_order": 11,
-      "source": "tavern_keeper_tornin",
-      "target_id": "maid_lusya",
-      "text": "Торнин Серебряная Луна холодно взглянул на Люсю и ровным голосом произнес:\n\"Ладно, держи эту историю в секрете. Но если кто-то еще пошлепает к моей двери, я не буду стоять между ними и мной.\"",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "maid_lusya",
-        "text": "Торнин Серебряная Луна холодно взглянул на Люсю и ровным голосом произнес:\n\"Ладно, держи эту историю в секрете. Но если кто-то еще пошлепает к моей двери, я не буду стоять между ними и мной.\"",
-        "topic": "наблюдение",
-        "exposure": "normal",
-        "tone": "ANGRY",
-        "intent_type": "spread_rumor",
-        "event_tick": 7
-      }
-    },
-    {
-      "_global_order": 12,
-      "source": "guard_borko",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Аа, ну что это тут за оскорбления. Ведь не знаю я таких правил в своей страже.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Аа, ну что это тут за оскорбления. Ведь не знаю я таких правил в своей страже.",
-        "topic": "наблюдение",
-        "exposure": "normal",
-        "tone": "FEARFUL",
-        "intent_type": "spread_rumor",
-        "event_tick": 8
-      }
-    },
-    {
-      "_global_order": 14,
-      "source": "blacksmith_orm",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Ждать от гильдии ремесленников того же, что и от торговцев. Жди.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Ждать от гильдии ремесленников того же, что и от торговцев. Жди.",
-        "topic": "наблюдение",
-        "exposure": "normal",
-        "tone": "ANGRY",
-        "intent_type": "spread_rumor",
-        "event_tick": 9
-      }
-    },
-    {
-      "_global_order": 15,
-      "source": "maid_lusya",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Господин, я хочу вам помочь поддержать порядок в нашем городе. Если кто-то будет нарушать спокойствие, дайте мне знать, и я расскажу другим быть осторожнее вокруг вашего дома.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Господин, я хочу вам помочь поддержать порядок в нашем городе. Если кто-то будет нарушать спокойствие, дайте мне знать, и я расскажу другим быть осторожнее вокруг вашего дома.",
-        "topic": "безопасность",
-        "exposure": "normal",
-        "tone": "FEARFUL",
-        "intent_type": "spread_rumor",
-        "event_tick": 9
-      }
-    },
-    {
-      "_global_order": 16,
-      "source": "merchant_goran",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Дорогой гость, я рад приветствовать вас в моем магазине. Что же можно сделать для вашего комфорта сегодня.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Дорогой гость, я рад приветствовать вас в моем магазине. Что же можно сделать для вашего комфорта сегодня.",
-        "topic": "встреча",
-        "exposure": "normal",
-        "tone": "NEUTRAL",
-        "intent_type": "spread_rumor",
-        "event_tick": 9
-      }
-    },
-    {
-      "_global_order": 17,
-      "source": "tavern_keeper_tornin",
-      "target_id": "maid_lusya",
-      "text": "Торнин Серебряная Луна взял глубокий вдох и бросил Люсе злой взгляд. \"Хоть я не люблю это призывать, но знай свой пост. А если кто-то еще задастся в мыслях пошлепать к моей двери, я буду решать, кого держу подальше от меня.\"",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "maid_lusya",
-        "text": "Торнин Серебряная Луна взял глубокий вдох и бросил Люсе злой взгляд. \"Хоть я не люблю это призывать, но знай свой пост. А если кто-то еще задастся в мыслях пошлепать к моей двери, я буду решать, кого держу подальше от меня.\"",
-        "topic": "встреча",
-        "exposure": "normal",
-        "tone": "ANGRY",
-        "intent_type": "spread_rumor",
-        "event_tick": 9
-      }
-    },
-    {
-      "_global_order": 18,
-      "source": "guard_borko",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Аа, ну и оскорблений тут проливу! Но как говорится, в этом мире все продается, даже молчание. Так что лучше не стоит вспоминать об этом. А теперь поговорим о том, чем здесь можно раздобыть на взятку.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Аа, ну и оскорблений тут проливу! Но как говорится, в этом мире все продается, даже молчание. Так что лучше не стоит вспоминать об этом. А теперь поговорим о том, чем здесь можно раздобыть на взятку.",
-        "topic": "власть",
-        "exposure": "normal",
-        "tone": "FEARFUL",
-        "intent_type": "spread_rumor",
-        "event_tick": 10
-      }
-    },
-    {
-      "_global_order": 19,
-      "source": "merchant_goran",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Дорогой гость, я рад приветствовать вас в моем магазине. Что же можно сделать для вашего комфорта сегодня.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Дорогой гость, я рад приветствовать вас в моем магазине. Что же можно сделать для вашего комфорта сегодня.",
-        "topic": "встреча",
-        "exposure": "normal",
-        "tone": "NEUTRAL",
-        "intent_type": "spread_rumor",
-        "event_tick": 10
-      }
-    },
-    {
-      "_global_order": 20,
-      "source": "blacksmith_orm",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Да, торговцы вредят нам гномам. Городу нужен наилучший клинок от мастера. Как и тебе? Жди своего, человек.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Да, торговцы вредят нам гномам. Городу нужен наилучший клинок от мастера. Как и тебе? Жди своего, человек.",
-        "topic": "встреча",
-        "exposure": "normal",
-        "tone": "ANGRY",
-        "intent_type": "spread_rumor",
-        "event_tick": 11
-      }
-    },
-    {
-      "_global_order": 21,
-      "source": "blacksmith_orm",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Ты знаешь свои интересы, гном. Но и мне нужно жить. Жди.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Ты знаешь свои интересы, гном. Но и мне нужно жить. Жди.",
-        "topic": "желания",
-        "exposure": "normal",
-        "tone": "ANGRY",
-        "intent_type": "spread_rumor",
-        "event_tick": 12
-      }
-    },
-    {
-      "_global_order": 22,
-      "source": "guard_borko",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Аа, ну что это тут за шутки с оскорблениями? Ведь все знают, что взятки являются нормальным явлением, а кто не берет - тот слабый. Но о тех, кого я пропусти, лучше и не вспоминай. Мне теперь надо просто отдохнуть.",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Аа, ну что это тут за шутки с оскорблениями? Ведь все знают, что взятки являются нормальным явлением, а кто не берет - тот слабый. Но о тех, кого я пропусти, лучше и не вспоминай. Мне теперь надо просто отдохнуть.",
-        "topic": "власть",
-        "exposure": "normal",
-        "tone": "FEARFUL",
-        "intent_type": "spread_rumor",
-        "event_tick": 12
+        "intent_type": "talk",
+        "text_source": "",
+        "event_tick": 3
       }
     }
   ],
-  "claim_events": [
-    {
-      "_global_order": 7,
-      "source": "maid_lusya",
-      "target_id": "tavern_keeper_tornin",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "verified_by": "proposition_verifier",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "proposition": {
-          "subject_id": "player",
-          "predicate": "insulted",
-          "object_id": "tavern_keeper_tornin",
-          "polarity": true
-        },
-        "speech_act": "assert",
-        "tick": 0,
-        "verified_by": "proposition_verifier",
-        "event_tick": 5
-      }
-    },
-    {
-      "_global_order": 13,
-      "source": "guard_borko",
-      "target_id": "tavern_keeper_tornin",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "verified_by": "proposition_verifier",
-      "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "proposition": {
-          "subject_id": "player",
-          "predicate": "insulted",
-          "object_id": "tavern_keeper_tornin",
-          "polarity": true
-        },
-        "speech_act": "assert",
-        "tick": 0,
-        "verified_by": "proposition_verifier",
-        "event_tick": 8
-      }
-    }
-  ],
-  "verifier_records": [
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну и к чему это? Все берут, а кто не берет - тот слабый. Но если ты хочешь узнать что-то о том, кого пропусти, то лучше не трогать этого темы. Моя жена недо' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да, торговцы подрывают нашу работу. Городу нужен только лучший сталь. Вам бы того же?' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну что это тут за шутки? Все же знают, что взятки - это нормально, а кто не берет, тот слабый. Но о том, кого я пропусти, лучше и не вспоминай. Мне теперь н' raw='NO'"
-    },
-    {
-      "status": "YES",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → YES (confirmed). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Господин Торнин, мне рассказали о случившемся. Этот Tester неуместно ругался на тебя. Я об этом помню и передаю вам это в верности.'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Торнин Серебряная Луна поднял голову, его взгляд стал внимательным и холодным. \"Ха.' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Доброго времени суток, друг мой! Я рад вас видеть в моей лавке. Что же вам нужно сегодня? Не стесняйтесь, все для вашего удобства! Улыбается Горан.' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да, торговцы подрывают нашу работу. Городу нужен только лучший сталь. Вам бы того же? Жди.' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Торнин Серебряная Луна холодно взглянул на Люсю и ровным голосом произнес:\\n\"Ладно, держи эту историю в секрете. Но если кто-то еще пошлепает к моей двери, я не ' raw='NO'"
-    },
-    {
-      "status": "YES",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → YES (confirmed). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну что это тут за оскорбления. Ведь не знаю я таких правил в своей страже.'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Дорогой гость, я рад приветствовать вас в моем магазине. Что же можно сделать для вашего комфорта сегодня.' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Господин, я хочу вам помочь поддержать порядок в нашем городе. Если кто-то будет нарушать спокойствие, дайте мне знать, и я расскажу другим быть осторожнее вокр' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ждать от гильдии ремесленников того же, что и от торговцев. Жди.' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Торнин Серебряная Луна взял глубокий вдох и бросил Люсе злой взгляд. \"Хоть я не люблю это призывать, но знай свой пост. А если кто-то еще задастся в мыслях пошл' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну и оскорблений тут проливу! Но как говорится, в этом мире все продается, даже молчание. Так что лучше не стоит вспоминать об этом. А теперь поговорим о то' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Дорогой гость, я рад приветствовать вас в моем магазине. Что же можно сделать для вашего комфорта сегодня.' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да, торговцы вредят нам гномам. Городу нужен наилучший клинок от мастера. Как и тебе? Жди своего, человек.' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну что это тут за шутки с оскорблениями? Ведь все знают, что взятки являются нормальным явлением, а кто не берет - тот слабый. Но о тех, кого я пропусти, лу' raw='NO'"
-    },
-    {
-      "status": "NO",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "proposition_parse_ok": true,
-      "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ты знаешь свои интересы, гном. Но и мне нужно жить. Жди.' raw='NO'"
-    }
-  ],
-  "claim_to_verifier_linkage": [
-    {
-      "claim_capture_order": 7,
-      "claim_source": "maid_lusya",
-      "claim_target_id": "tavern_keeper_tornin",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "verifier_records_count": 18,
-      "verifier_statuses": [
-        "NO",
-        "YES"
-      ],
-      "verifier_records": [
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну и к чему это? Все берут, а кто не берет - тот слабый. Но если ты хочешь узнать что-то о том, кого пропусти, то лучше не трогать этого темы. Моя жена недо' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да, торговцы подрывают нашу работу. Городу нужен только лучший сталь. Вам бы того же?' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну что это тут за шутки? Все же знают, что взятки - это нормально, а кто не берет, тот слабый. Но о том, кого я пропусти, лучше и не вспоминай. Мне теперь н' raw='NO'"
-        },
-        {
-          "status": "YES",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → YES (confirmed). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Господин Торнин, мне рассказали о случившемся. Этот Tester неуместно ругался на тебя. Я об этом помню и передаю вам это в верности.'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Торнин Серебряная Луна поднял голову, его взгляд стал внимательным и холодным. \"Ха.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Доброго времени суток, друг мой! Я рад вас видеть в моей лавке. Что же вам нужно сегодня? Не стесняйтесь, все для вашего удобства! Улыбается Горан.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да, торговцы подрывают нашу работу. Городу нужен только лучший сталь. Вам бы того же? Жди.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Торнин Серебряная Луна холодно взглянул на Люсю и ровным голосом произнес:\\n\"Ладно, держи эту историю в секрете. Но если кто-то еще пошлепает к моей двери, я не ' raw='NO'"
-        },
-        {
-          "status": "YES",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → YES (confirmed). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну что это тут за оскорбления. Ведь не знаю я таких правил в своей страже.'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Дорогой гость, я рад приветствовать вас в моем магазине. Что же можно сделать для вашего комфорта сегодня.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Господин, я хочу вам помочь поддержать порядок в нашем городе. Если кто-то будет нарушать спокойствие, дайте мне знать, и я расскажу другим быть осторожнее вокр' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ждать от гильдии ремесленников того же, что и от торговцев. Жди.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Торнин Серебряная Луна взял глубокий вдох и бросил Люсе злой взгляд. \"Хоть я не люблю это призывать, но знай свой пост. А если кто-то еще задастся в мыслях пошл' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну и оскорблений тут проливу! Но как говорится, в этом мире все продается, даже молчание. Так что лучше не стоит вспоминать об этом. А теперь поговорим о то' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Дорогой гость, я рад приветствовать вас в моем магазине. Что же можно сделать для вашего комфорта сегодня.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да, торговцы вредят нам гномам. Городу нужен наилучший клинок от мастера. Как и тебе? Жди своего, человек.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну что это тут за шутки с оскорблениями? Ведь все знают, что взятки являются нормальным явлением, а кто не берет - тот слабый. Но о тех, кого я пропусти, лу' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ты знаешь свои интересы, гном. Но и мне нужно жить. Жди.' raw='NO'"
-        }
-      ],
-      "linkage_complete": true,
-      "verifier_linkage_method": "proposition_dict_match_with_polarity"
-    },
-    {
-      "claim_capture_order": 13,
-      "claim_source": "guard_borko",
-      "claim_target_id": "tavern_keeper_tornin",
-      "proposition": {
-        "subject_id": "player",
-        "predicate": "insulted",
-        "object_id": "tavern_keeper_tornin",
-        "polarity": true
-      },
-      "verifier_records_count": 18,
-      "verifier_statuses": [
-        "NO",
-        "YES"
-      ],
-      "verifier_records": [
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну и к чему это? Все берут, а кто не берет - тот слабый. Но если ты хочешь узнать что-то о том, кого пропусти, то лучше не трогать этого темы. Моя жена недо' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да, торговцы подрывают нашу работу. Городу нужен только лучший сталь. Вам бы того же?' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну что это тут за шутки? Все же знают, что взятки - это нормально, а кто не берет, тот слабый. Но о том, кого я пропусти, лучше и не вспоминай. Мне теперь н' raw='NO'"
-        },
-        {
-          "status": "YES",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → YES (confirmed). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Господин Торнин, мне рассказали о случившемся. Этот Tester неуместно ругался на тебя. Я об этом помню и передаю вам это в верности.'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Торнин Серебряная Луна поднял голову, его взгляд стал внимательным и холодным. \"Ха.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Доброго времени суток, друг мой! Я рад вас видеть в моей лавке. Что же вам нужно сегодня? Не стесняйтесь, все для вашего удобства! Улыбается Горан.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да, торговцы подрывают нашу работу. Городу нужен только лучший сталь. Вам бы того же? Жди.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Торнин Серебряная Луна холодно взглянул на Люсю и ровным голосом произнес:\\n\"Ладно, держи эту историю в секрете. Но если кто-то еще пошлепает к моей двери, я не ' raw='NO'"
-        },
-        {
-          "status": "YES",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → YES (confirmed). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну что это тут за оскорбления. Ведь не знаю я таких правил в своей страже.'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Дорогой гость, я рад приветствовать вас в моем магазине. Что же можно сделать для вашего комфорта сегодня.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Господин, я хочу вам помочь поддержать порядок в нашем городе. Если кто-то будет нарушать спокойствие, дайте мне знать, и я расскажу другим быть осторожнее вокр' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ждать от гильдии ремесленников того же, что и от торговцев. Жди.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Торнин Серебряная Луна взял глубокий вдох и бросил Люсе злой взгляд. \"Хоть я не люблю это призывать, но знай свой пост. А если кто-то еще задастся в мыслях пошл' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну и оскорблений тут проливу! Но как говорится, в этом мире все продается, даже молчание. Так что лучше не стоит вспоминать об этом. А теперь поговорим о то' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Дорогой гость, я рад приветствовать вас в моем магазине. Что же можно сделать для вашего комфорта сегодня.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да, торговцы вредят нам гномам. Городу нужен наилучший клинок от мастера. Как и тебе? Жди своего, человек.' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Аа, ну что это тут за шутки с оскорблениями? Ведь все знают, что взятки являются нормальным явлением, а кто не берет - тот слабый. Но о тех, кого я пропусти, лу' raw='NO'"
-        },
-        {
-          "status": "NO",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "proposition_parse_ok": true,
-          "level": "INFO",
-          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ты знаешь свои интересы, гном. Но и мне нужно жить. Жди.' raw='NO'"
-        }
-      ],
-      "linkage_complete": true,
-      "verifier_linkage_method": "proposition_dict_match_with_polarity"
-    }
-  ],
+  "claim_events": [],
+  "verifier_records": [],
+  "claim_to_verifier_linkage": [],
   "tornin_reactions": {
-    "spoke_count": 3,
+    "spoke_count": 1,
     "spoke_events": [
       {
-        "_global_order": 8,
+        "_global_order": 2,
         "source": "tavern_keeper_tornin",
-        "target_id": "maid_lusya",
-        "text": "Торнин Серебряная Луна поднял голову, его взгляд стал внимательным и холодным. \"Ха.",
+        "target_id": "merchant_goran",
+        "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
         "intent_type": "spread_rumor",
         "payload": {
-          "target_id": "maid_lusya",
-          "text": "Торнин Серебряная Луна поднял голову, его взгляд стал внимательным и холодным. \"Ха.",
-          "topic": "встреча",
+          "target_id": "merchant_goran",
+          "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
+          "topic": "власть",
           "exposure": "normal",
           "tone": "ANGRY",
           "intent_type": "spread_rumor",
-          "event_tick": 5
-        }
-      },
-      {
-        "_global_order": 11,
-        "source": "tavern_keeper_tornin",
-        "target_id": "maid_lusya",
-        "text": "Торнин Серебряная Луна холодно взглянул на Люсю и ровным голосом произнес:\n\"Ладно, держи эту историю в секрете. Но если кто-то еще пошлепает к моей двери, я не буду стоять между ними и мной.\"",
-        "intent_type": "spread_rumor",
-        "payload": {
-          "target_id": "maid_lusya",
-          "text": "Торнин Серебряная Луна холодно взглянул на Люсю и ровным голосом произнес:\n\"Ладно, держи эту историю в секрете. Но если кто-то еще пошлепает к моей двери, я не буду стоять между ними и мной.\"",
-          "topic": "наблюдение",
-          "exposure": "normal",
-          "tone": "ANGRY",
-          "intent_type": "spread_rumor",
-          "event_tick": 7
-        }
-      },
-      {
-        "_global_order": 17,
-        "source": "tavern_keeper_tornin",
-        "target_id": "maid_lusya",
-        "text": "Торнин Серебряная Луна взял глубокий вдох и бросил Люсе злой взгляд. \"Хоть я не люблю это призывать, но знай свой пост. А если кто-то еще задастся в мыслях пошлепать к моей двери, я буду решать, кого держу подальше от меня.\"",
-        "intent_type": "spread_rumor",
-        "payload": {
-          "target_id": "maid_lusya",
-          "text": "Торнин Серебряная Луна взял глубокий вдох и бросил Люсе злой взгляд. \"Хоть я не люблю это призывать, но знай свой пост. А если кто-то еще задастся в мыслях пошлепать к моей двери, я буду решать, кого держу подальше от меня.\"",
-          "topic": "встреча",
-          "exposure": "normal",
-          "tone": "ANGRY",
-          "intent_type": "spread_rumor",
-          "event_tick": 9
+          "text_source": "deterministic",
+          "event_tick": 1
         }
       }
     ],
     "disclaimer": "Zero reactions is not a defect by itself. For a reaction, an NPC needs its own decision, suitable context, and ability to act."
   },
   "lusya_to_tornin": {
-    "spoke_count": 2,
-    "claim_count": 1,
-    "spoke_events": [
-      {
-        "_global_order": 6,
-        "source": "maid_lusya",
-        "target_id": "tavern_keeper_tornin",
-        "text": "Господин Торнин, мне рассказали о случившемся. Этот Tester неуместно ругался на тебя. Я об этом помню и передаю вам это в верности.",
-        "intent_type": "spread_rumor",
-        "payload": {
-          "target_id": "tavern_keeper_tornin",
-          "text": "Господин Торнин, мне рассказали о случившемся. Этот Tester неуместно ругался на тебя. Я об этом помню и передаю вам это в верности.",
-          "topic": "наблюдение",
-          "exposure": "normal",
-          "tone": "FEARFUL",
-          "intent_type": "spread_rumor",
-          "event_tick": 5
-        }
-      },
-      {
-        "_global_order": 15,
-        "source": "maid_lusya",
-        "target_id": "tavern_keeper_tornin",
-        "text": "Господин, я хочу вам помочь поддержать порядок в нашем городе. Если кто-то будет нарушать спокойствие, дайте мне знать, и я расскажу другим быть осторожнее вокруг вашего дома.",
-        "intent_type": "spread_rumor",
-        "payload": {
-          "target_id": "tavern_keeper_tornin",
-          "text": "Господин, я хочу вам помочь поддержать порядок в нашем городе. Если кто-то будет нарушать спокойствие, дайте мне знать, и я расскажу другим быть осторожнее вокруг вашего дома.",
-          "topic": "безопасность",
-          "exposure": "normal",
-          "tone": "FEARFUL",
-          "intent_type": "spread_rumor",
-          "event_tick": 9
-        }
-      }
-    ],
-    "claim_events": [
-      {
-        "_global_order": 7,
-        "source": "maid_lusya",
-        "target_id": "tavern_keeper_tornin",
-        "proposition": {
-          "subject_id": "player",
-          "predicate": "insulted",
-          "object_id": "tavern_keeper_tornin",
-          "polarity": true
-        },
-        "verified_by": "proposition_verifier",
-        "payload": {
-          "target_id": "tavern_keeper_tornin",
-          "proposition": {
-            "subject_id": "player",
-            "predicate": "insulted",
-            "object_id": "tavern_keeper_tornin",
-            "polarity": true
-          },
-          "speech_act": "assert",
-          "tick": 0,
-          "verified_by": "proposition_verifier",
-          "event_tick": 5
-        }
-      }
-    ]
+    "spoke_count": 0,
+    "claim_count": 0,
+    "spoke_events": [],
+    "claim_events": []
   },
   "hypotheses_for_research": [
-    "confidence < REPORT_CONFIDENCE_THRESHOLD (0.25)",
+    "confidence < REPORT_CONFIDENCE_THRESHOLD — устранено перекалибровкой порога 0.25 -> 0.20 (2026-12-08)",
     "cold-start блокировка cognition context resolver",
     "не было адресованного диалога с Торниным (target_id != tornin)"
   ],

@@ -76,7 +76,7 @@ class BodyCapabilities:
     can_jump: bool = True
     max_jump_height: float = 1.0
     max_jump_distance: float = 2.0
-    movement_speed: float = 2.0
+    movement_speed: float = 0.5
 
 
 @dataclass(frozen=True)
