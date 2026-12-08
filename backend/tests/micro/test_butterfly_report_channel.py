@@ -79,12 +79,14 @@ def test_below_threshold_no_report():
     assert ctx.report_proposition is None
 
 
-def test_stole_does_not_enter_report():
-    """STOLE-запись не попадает в report (разделение каналов сохранено)."""
+def test_stole_enters_report_and_threat():
+    """A21.2 (bee87a5c): STOLE третьего лица попадает в report (слух о краже)
+    и остаётся в threat-канале — разделение каналов сохранено."""
     store = EpistemicStore()
     store.upsert(_record("maid_lusya", "guard_borko", Predicate.STOLE, "merchant_goran", conf=0.7))
     resolver = EpistemicContextResolver(store)
 
     ctx = resolver.resolve("maid_lusya")
-    assert ctx.report_proposition is None
+    assert ctx.report_proposition is not None
+    assert ctx.report_proposition.predicate == Predicate.STOLE
     assert "guard_borko" in ctx.perceived_threats
