@@ -558,7 +558,7 @@ def _read_epistemic_for_agent(harness, agent_id) -> List[dict]:
 def _resolve_cognition_context(harness, agent_id) -> dict:
     """Resolve EpistemicContext for agent — check if proposition is available."""
     try:
-        _resolver = getattr(harness.game_loop._tick_orch, "_epistemic_resolver", None)
+        _resolver = getattr(harness.game_loop._tick_orch, "_epistemic_context_resolver", None)
         if _resolver is None:
             return {}
         _ctx = _resolver.resolve(agent_id)
