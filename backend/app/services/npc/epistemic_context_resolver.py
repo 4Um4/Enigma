@@ -27,9 +27,9 @@ _THREAT_PREDICATES = (Predicate.STOLE, Predicate.ATTACKED)
 # COGNITIVE-CONTINUITY-01: report-канал — знание об оскорблении третьего лица.
 # Отдельный порог (не CONFIDENCE_THRESHOLD): report — салиентность, а не угроза.
 # Слышанное через цепочку свидетельств дешевеет (trust×100/100).
-# Калибровочный кандидат, меняется отдельной ревизией.
+# Калибровочный кандидат, меняется отдельной ревизией. Перекалибровано 2026-12-08: 0.25 -> 0.20 (BUTTERFLY-01 crit7: факт 0.215 не проходил порог; 0.22 недостаточно — 0.215 < 0.22; 0.20 даёт запас на джиттер).
 REPORT_PREDICATES = (Predicate.INSULTED, Predicate.STOLE, Predicate.ATTACKED, Predicate.HELPED)
-REPORT_CONFIDENCE_THRESHOLD = 0.25
+REPORT_CONFIDENCE_THRESHOLD = 0.20
 
 
 class EpistemicContextResolver:

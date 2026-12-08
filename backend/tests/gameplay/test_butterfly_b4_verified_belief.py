@@ -339,7 +339,7 @@ def _build_transcript(
             "claim_events": _lusya_to_tornin_claims,
         },
         "hypotheses_for_research": [
-            "confidence < REPORT_CONFIDENCE_THRESHOLD (0.25)",
+            "confidence < REPORT_CONFIDENCE_THRESHOLD — устранено перекалибровкой порога 0.25 -> 0.20 (2026-12-08)",
             "cold-start блокировка cognition context resolver",
             "не было адресованного диалога с Торниным (target_id != tornin)",
         ],
