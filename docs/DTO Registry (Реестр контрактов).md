@@ -52,7 +52,7 @@
 - **ADR-083:** `semantic_action` приоритетный. **ADR-125:** `target_id` DEPRECATED.
 
 ### 📦 `InterventionEvent`
-- 📁 `svc/contracts/interventions.py`
+- 📁 `backend/app/contracts/interventions.py`
 - **Внешнее вмешательство.** `source` (str), `payload` (Dict), `tick` (int). Factory: `from_player_action()`.
 - Ядро не знает 'player', 'dm_ctx' или 'world_scheduler'.
 
@@ -67,7 +67,7 @@
 - 🚫 **ЗАПРЕТ:** Восстановление ментальных полей через инференс.
 
 ### 📦 `IntentCompressor`
-- 📁 `svc/game_loop/input/intent_compressor.py`
+- 📁 `svc/input/intent_compressor.py`
 - **Async-компрессор.** `compress()` → `IntentSemanticField`. Slow-Path (LLM) / Fast-Path.
 - **S204:** Промпт LLM усилен 26 Few-Shot Examples (ADR-O-359).
 - 🚫 **ЗАПРЕТ:** LLM внутри `phase_1_input.py`; `IntentCompressor(llm_client=None)`. Хардкод keyword-matching для social_intent.
@@ -265,7 +265,7 @@
 - Сон = цепочка фактов: intent → SleepOnsetEligibility (BED+settled+alive) → факт → coupling-сон-семейство (без факта потолок DROWSY). Deliverability тел к кроватям — DEBT-SLEEP-DELIVERY (roadmap §5.3).
 
 ### 📦 `attack_roll` / `ImpactEngine`
-- 📁 `svc/combat/combat_math.py` / `svc/combat/impact_engine.py`
+- 📁 `svc/game/combat_math.py` / `svc/combat/impact_engine.py`
 - **D&D 5e контракт (ADR-164).** Возвращает `ContactLevel`: `MISS`, `GLANCING`, `PARTIAL`, `SOLID`, `PERFECT`.
 - 🚫 **ЗАПРЕТ:** Вычисление попадания вне `combat_math.py`.
 
@@ -361,7 +361,7 @@
 - 🚫 **ЗАПРЕТ:** Глобальный store (только per-agent); DELETE операции.
 
 ### 📦 `ConclusionPredicate` / `ConclusionProposal` / `ConclusionRecord` (S247, ADR-O-381)
-- 📁 `dom/conclusions.py`, `svc/npc/conclusion_{engine,gate,store,runtime}.py`
+- 📁 `dom/conclusions.py`, `svc/memory/conclusion_{engine,gate,runtime}.py` + `svc/npc/conclusion_store.py`
 - **EXPERIENCE → CONCLUSION (semantic leap):** машино-пригодный триплет (subject, predicate, object) + confidence [0..1] + evidence[event_ids → L1] + source=DIRECT_EXPERIENCE. Predicate-реестр ЗАКРЫТ (старт: IS_DANGEROUS; расширение = мини-ADR). ConclusionGate — мембрана по образу DeltaGate (Gate = аудит, не писатель; идемпотентность (trace_id, subject, predicate)); ConclusionStore.apply — единственный write-path; per-agent RAM + round-trip `scene_state["conclusions"]` (своя SQLite запрещена). NO-VACUUM: без нового опыта нет вывода. `BC1_ENABLED` default OFF (INV-BC1-NOOP); событие `CONCLUSION_FORMED` (observation-only).
 - 🚫 **ЗАПРЕТ:** conclusion как флаг поведения (avoid_*); фразы/текст в триплете; write мимо ConclusionGate; confidence = truth; CONCLUSION→EXPECTATION до BC-2 (мост закрыт ADR-O-381 F3а).
 
@@ -465,13 +465,13 @@
 
 **Поток:** `NPC_SPOKE` → `SocialSubscriber` → `RelationshipStore` → `FateTracker` → `EndScreenData`
 
-### 📦 `CausalEmissionPacket` / `CausalPressureVector` (ADR-O-209/210)
-- 📁 `dom/causal_state_vector.py`
+### 📦 `CausalEmissionPacket` / `CausalPressureVector` (ADR-O-209/210) — ❌ УДАЛЕНО ИЗ PRODUCTION
+- 📁 `dom/causal_state_vector.py` — **ФАЙЛ УДАЛЁН из production** (в backend/app классов нет, греп 2026-12-08; локальные копии остались только в sandbox-тестах: backend\tests\sandbox\calibration\contracts.py, backend\tests\sandbox\calibration\isk.py, backend\tests\sandbox\micro\test_social_phase_transition.py — самодостаточные песочницы, не контракты; ADR-O-209/210 — исторические).
 - **CFL излучение.** `npc_id`, `position`, `pressure_vector` (5D: fear, control, significance, desire, volatility), `decay_radius`, `signature_hash`.
 - 🚫 **ЗАПРЕТ:** Прямая интерференция метрик агентов; CFL как персистентное состояние.
 
 ### 📦 `FateTracker` / `FateOutcome` (S198)
-- 📁 `svc/social/mvp_tavern_controller.py`
+- 📁 `svc/social/fate_tracker.py`
 - **Отслеживание судеб NPC.** `FateOutcome`: `ALIVE`, `DEATH`, `ESCAPE`, `BROKEN` (5 тиков CRITICAL подряд, S199).
 - Поля: `stability` (связано со `stress`), `threat` (связано с `threat_gradient`).
 
@@ -481,7 +481,7 @@
 - Генерируется `EndScreenNarrator` из production-данных (без ручных инъекций).
 
 ### 📦 `SocialDelta` / `RelationshipUpdate`
-- 📁 `svc/social/relationship_store.py`
+- 📁 `svc/memory/relationship_store.py`
 - **SSOT отношений (0-100).** Детерминированные триггеры (S199): gossip (-2.0), accuse (+1.0 fear), praise (+1.5 trust).
 - 🚫 **ЗАПРЕТ:** `relationship_cache` в `NPCState`; Ручные инъекции.
 
