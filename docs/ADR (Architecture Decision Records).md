@@ -1279,3 +1279,7 @@ ADR-O-447 [STANDARD] **S199-завершение: игрок в fallback-слу�
 Суть: `ClaimEventSubscriber.on_claim_event` — ровно три fallback-ветки (пути без активного пространственного контекста); в каждую после `_listeners.add(_primary_target)` добавлен `_listeners.add("player")` (сайты 259, 284, 290). Источник: красный инвариант IPT INV-PLAYER-EPISTEMIC-CLOSURE (погашен как RED-1; контрольный IPT 59/0/0). Прецедент симметрии слушателя: S198.
 Status: IMPLEMENTED (коммит 8d3802e4)
 Files: `backend/app/services/events/claim_event_subscriber.py`, `backend/tests/sandbox/micro/test_claim_guard.py` (IMPACT: `docs/audits/ADR-O-447_IMPACT.md`)
+ADR-O-448 [FIX] **Калибровка REPORT_CONFIDENCE_THRESHOLD 0.25 -> 0.20** (report-канал эпистемии, BUTTERFLY-01 crit7)
+Суть: факт слуха conf 0.215 не проходил порог 0.25 — знание доставлялось, но не использовалось (report_proposition = None); 0.22 недостаточно (0.215 < 0.22); 0.20 — запас на джиттер; инвариант REPORT < CONFIDENCE (0.5) сохранён. Сопутствующий TEST-ФИКС 9f25422e (STOLE-тест догнан за A21.2 bee87a5c). Честная фиксация: live-приёмка B4 не состоялась — crit7 на HEAD блокируется отсутствием _epistemic_resolver на _tick_orch в контуре B4 (cognition {}); диф-прогон в чистом worktree: карты 0.25/0.20 идентичны — порог не виноват и не достаточен.
+Status: IMPLEMENTED (коммит 89636d2a; IPT 59/0 зелёный; micro report_channel 4 passed)
+Files: `backend/app/services/npc/epistemic_context_resolver.py`, `backend/tests/gameplay/test_butterfly_b4_verified_belief.py` (IMPACT: `docs/audits/ADR-O-448_IMPACT.md`)
