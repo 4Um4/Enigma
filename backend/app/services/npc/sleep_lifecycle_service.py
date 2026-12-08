@@ -113,9 +113,12 @@ class SleepLifecycleService:
                         cause="sleep_onset_projection",
                         tick=tick,
                     ),
-                    # Спящий ложится на кровать: модель скрывается, подпись над
-                    # кроватью строит WorldSnapshotBuilder из этого же факта.
-                    self._visibility_change(npc.get("id", "unknown"), tick, False, "sleep_onset_projection"),
+                    # FIX-E (вердикт Мастера): спящий остаётся видимым и
+                    # интерактивным — имя над кроватью/палаткой даёт сама
+                    # модель на BED-узле (модель сливается с постелью — это
+                    # норма). Скрытие при onset отменено; wake-ветки
+                    # visible=True остаются (идемпотентный True легален,
+                    # VISIBILITY CONTRACT V-2).
                 ]
                 logger.info(
                     f"[SLEEP_ONSET] {npc.get('id', 'unknown')}: "
