@@ -613,6 +613,36 @@ class GameLoop:
         if _active_entry is not None:
             return _active_entry[1]
 
+        # B4-WITNESS FIX: между тиками реестр пуст (release в finally после
+        # хода/idle), но события публикуются именно в этой паузе — подписчик
+        # получал None → мембрана claim-канала деградировала в fallback
+        # {target, player}: свидетели молча глохли (B4: insult в таверне —
+        # вера только у жертвы, у свидетелей src=NONE). Строим СВЕЖИЙ SQ из
+        # SSOT-сцены: между тиками overlay нет, scene_state — зафиксированная
+        # правда, это не «исторический снапшот» (контракт B5 не нарушен).
+        # Сборка — прецедент idle-пути (:1564-1568), локация — цепочка
+        # _current_loc → DEFAULT_LOCATION_ID (прецедент :1398-1400).
+        try:
+            from app.services.spatial.spatial_query_service import SpatialQueryService
+
+            from app.core.constants import DEFAULT_LOCATION_ID
+            _loc_now = _current_loc or DEFAULT_LOCATION_ID
+            _scene_now = self.scene_manager.get_scene_state(_provider_cid, _loc_now)
+            if _scene_now is not None:
+                _sq_now = SpatialQueryService(
+                    npc_positions=_scene_now.get("npc_positions", {}),
+                    scene_state=_scene_now,
+                    tick_id=int(_scene_now.get("tick") or 0),
+                )
+                logger.info(
+                    f"[SPATIAL-PROVIDER] между-тиковый SQ из SSOT-сцены: "
+                    f"campaign={_provider_cid} loc={_loc_now} "
+                    f"n={len(_scene_now.get('npc_positions', {}))}"
+                )
+                return _sq_now
+        except Exception as _sq_now_err:  # noqa: ENIGMA001
+            logger.warning(f"[SPATIAL-PROVIDER] между-тиковый SQ build failed: {_sq_now_err}")
+
         logger.error(
             f"[SPATIAL-PROVIDER] no active SQ for campaign={_provider_cid} — подписчик получает None (диагностируемый skip гейта)"
         )
