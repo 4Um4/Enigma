@@ -268,3 +268,73 @@ def test_non_boundary_traversal_emits_no_transition():
                 f"Non-boundary traversal не должен иметь target_location_id, "
                 f"а получил '{pos_change.target_location_id}'"
             )
+
+
+# ── Тест 5 (FIX-I, DEF-I): boundary resolvitsya v grafe tselevoy lokatsii ──
+
+
+def test_fix_i_boundary_resolution_uses_target_location_service():
+    """Nochnaya scena DEF-I: orchestrator._spatial_service — servis AKTIVNOY
+    lokatsii (tavern), traversal zavershaetsya na boundary-uzle CHUZOY lokatsii
+    (city_gate:exit_west). FIX-I: servis resolvitsya po prefiksu target_node,
+    boundary-fakt raspoznayotsya -> boundary_arrival + boundary_dwell.
+    Bez FIX-I tavern-servis ne znaet city_gate:exit_west -> generic zapis."""
+    from unittest.mock import patch as _patch
+
+    from app.services.spatial.spatial_factory import SpatialFactory
+    from app.services.tick_orchestrator import TickOrchestrator
+
+    orch = TickOrchestrator()
+    # Servis AKTIVNOY lokatsii (tavern): znaet tolko svoy exit_east.
+    orch._spatial_service = _make_spatial_service_mock()
+    captured_changes = []
+    mock_sm = MagicMock()
+    mock_sm.apply_changes = lambda cid, changes, ss: (captured_changes.extend(changes), len(changes))[1]
+    orch._scene_manager = mock_sm
+
+    # Servis CHUZOY lokatsii (city_gate): znaet city_gate:exit_west -> tavern.
+    cg_svc = _make_spatial_service_mock(
+        boundary_map={
+            "city_gate:exit_west": {
+                "direction": "west",
+                "neighbor_chunk": "tavern",
+                "entry_direction": "east",
+                "entry_node_hint": "tavern:gate_arch",
+            }
+        }
+    )
+    with _patch.object(SpatialFactory, "build_for_campaign", return_value=cg_svc):
+        trav = _make_traversal(target_node="city_gate:exit_west", from_node="city_gate:gate_arch")
+        scene_state = {
+            "location_id": "tavern",  # aktivnaya stsena — tavern (igrok tam)
+            "active_traversals": {"npc_lusya": trav},
+            "tick": 10,
+        }
+        ctx = MagicMock()
+        ctx.scene_state = scene_state
+        ctx.campaign_id = "test_campaign"
+        ctx.tick_number = 10
+        ctx.tick_snapshot = None
+
+        orch._process_traversals(ctx)
+
+    pos_changes = [c for c in captured_changes if getattr(c, "field", "") == "position"]
+    assert pos_changes, "boundary-zavershenie objazano emitit pozitsionny SceneChange"
+    ch = pos_changes[0]
+    assert getattr(ch, "cause", "") == "boundary_arrival:traversal_complete", (
+        f"cause={getattr(ch, 'cause', '')!r}"
+    )
+    # FIX-6c: NPC vstaet V dver — position = boundary-uzel tselevoy lokatsii,
+    # perenos delaet S186 po boundary_dwell (ne emitom).
+    assert ch.value == "city_gate:exit_west", f"value={ch.value!r} (ozhidaem boundary-uzel)"
+    # target_location_id pustoy PO KONTRAKTU: NPC esche v tekushchey lokatsii;
+    # sosed zapisan v boundary_dwell (neighbor/via), ne v SceneChange.
+    assert getattr(ch, "target_location_id", "") == "", (
+        f"target_location_id={getattr(ch, 'target_location_id', '')!r}"
+    )
+
+    dwell = (scene_state.get("boundary_dwell") or {}).get("npc_lusya")
+    assert dwell, "boundary_dwell ne sozdan"
+    assert dwell.get("neighbor") == "tavern", f"dwell.neighbor={dwell.get('neighbor')!r}"
+    assert dwell.get("via") == "city_gate:exit_west", f"dwell.via={dwell.get('via')!r}"
+    assert dwell.get("ready_tick") == 12, f"dwell.ready_tick={dwell.get('ready_tick')!r} (10+BOUNDARY_DWELL_TICKS)"
