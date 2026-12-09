@@ -76,15 +76,15 @@ def translate_kernel_to_context(
         # по прибытии. TRADE к конкретному объекту/персоне легален в пути
         # (человек может дойти и предложить сделку) — коллизия S189×ADR-O-412
         # (f1_trade) разрешена в пользу экономической петли.
+        # FIX-3 (вердикт Мастера 3а): движение и коммуникация сосуществуют
+        # (крик при бегстве, слух на ходу) — speech-семейство не запрещено транзитом.
         for action in [
             "AMBUSH",
             "BLOCK_PATH",
             "OFFER_JOB",
             "REQUEST_SERVICE",
-            "SPREAD_RUMOR",
             "CALL_FOR_HELP",
             "WARN",
-            "TALK",
             "APPROACH",
         ]:
             constraints[action] = 0.0
