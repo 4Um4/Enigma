@@ -142,6 +142,14 @@ class TemporalEngine:
         except OSError as e:
             logger.warning(f"[TEMPORAL] reset_campaign: unlink failed for {campaign_id}: {e}")
         self._tick_cache[campaign_id] = 0
+        # TZ WORLD-CENTRIC Etap 2, 6.5: new_game sbrosit i mirovoe sostoyanie kampanii.
+        try:
+            import shutil
+            _ws_dir = Path(self._sessions_dir).parent / "worlds" / campaign_id
+            if _ws_dir.exists():
+                shutil.rmtree(_ws_dir)
+        except OSError as _e:
+            logger.warning(f"[WORLD_STATE] reset: unlink failed for {campaign_id}: {_e}")
 
     def cleanup_all(self) -> None:
         """Очищает все RAM кэши тиков."""
@@ -177,6 +185,14 @@ class TemporalEngine:
     def _save_tick(self, campaign_id: str, tick: int) -> None:
         path = self._tick_file_path(campaign_id)
         path.parent.mkdir(parents=True, exist_ok=True)
+
+        # TZ WORLD-CENTRIC Etap 2, 6.5 (shadow): zerkalim sim_tick v World State (mir - istina).
+        try:
+            from app.services.world.world_state import WorldStateStore
+            _ws = WorldStateStore(worlds_dir=Path(self._sessions_dir).parent / "worlds")
+            _ws.set_world_time(campaign_id, tick, float(tick) * 10.0)  # 10s/tick (ocenka, ytochnitsya na enforcement)
+        except Exception as _e:  # shadow ne ronyaet tik
+            logger.warning(f"[WORLD_STATE] shadow mirror failed for {campaign_id}: {_e}")
 
         _existing = {}
         if path.exists():

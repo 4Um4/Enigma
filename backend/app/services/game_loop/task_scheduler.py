@@ -539,6 +539,14 @@ class TaskScheduler:
                 _tone = _payload.get("emotional_state", "neutral").upper()
                 _intent_type = _payload.get("intent_type", "")
                 _has_prop = bool(_payload.get("proposition"))
+                import os as _b4diag_os
+                if _b4diag_os.environ.get("B4_PROP_DIAG"):
+                    logger.info(
+                        "[B4_PROP] stage=scheduler_gate speaker=%s intent=%r has_prop=%s",
+                        speaker_id,
+                        _intent_type,
+                        _has_prop,
+                    )
 
                 # S216 FIX (027.1): Fast-path для задач, не требующих LLM (warn, spread_rumor, steal).
                 # Они исполняются синхронно, минуя DialogueQueue, чтобы не создавать backlog.

@@ -1,26 +1,29 @@
 ﻿# SESSION MEMORY — ТЗ Этап 2 World-Centric (перезаписывается на каждом шаге)
 
-Обновлён: ТЗ УТВЕРЖДЕНО (v1.2, замечания ревью внесены). Чистка docs: A+C исполнены. Следующий шаг: ПЕРВЫЙ БЛОК ИСПОЛНЕНИЯ world-centric (Ф3-подготовка: World State как НОВЫЕ файлы; Ф1 заблокирована чужими правками movement_engine.py).
-Файлы: ТЗ v1.2; РЕВЬЮ-КАРТА; этот файл.
+Обновлён: БАГ «таверна-панель» закрыт фиксами 1-3 (backend + frontend); ожидается игровая проверка Мастера.
+Следующий шаг: отчёт Мастера по проверке; потом Ф3 (мировая координата Agent в World State) / Ф4 (shadow-тик).
 
 ## Протокол
-Мозг = автор ТЗ + исполнитель; Мастер = ревьюер + руки (PS-блоки); специалист = техревьюер. Один шаг = один блок. locations/*.json — только чтение. Чужие незакоммиченные правки второй сессии НЕ трогать (snapshot.py, world_snapshot_builder.py, post_decision.py, dialogue_impulse.py, movement_engine.py, tick_orchestrator.py, spatial_coherence_probe.py, game_screen.py, game_types.py, focus_renderer.py, movement_health.py, Устав, test_e0_shared.json, npc_relationships.json, b4_transcript.json, LAST_SESSION.md; untracked: Устав_изменения.md, AUDIT-docs x2). НЕ коммитить без команды. HEAD 80c9facd; [WT]-якоря перепроверять.
+Мозг = автор ТЗ + исполнитель; Мастер = ревьюер + руки (PS-блоки); специалист = техревьюер. Один шаг = один блок. locations/*.json — только чтение. НЕ коммитить без команды. HEAD bb5df4bd (V.0.5.4.8.0); чужая сессия закоммитила, ограждение снято, чужие зоны трогаем осознанно.
 
-## Вердикт ревью (Мастер, одобрение + 5 замечаний)
-Разделение трёх задач одобрено: онтология / исполнение / познание — защита от "нового слоя поверх сценической модели".
-Внесены в ТЗ v1.2: (1) §5.4 переход=индекс только для чанков, двери/порталы остаются событиями; (2) §6.3 один писец = владелец права изменения (все 4 точки входа; ADR-O-407); (3) §8.4 три зоны — начальная модель, не догма, бюджеты пер-подсистемные; (4) §9.3 provenance записей, слои не взаимозаменяемы; (5) §10.2 enforcement не автоматический — критерии допуска + откат.
+## Вердикт ревью (одобрено, 5 замечаний в ТЗ v1.2)
+Онтология/исполнение/познание разделены; §5.4 индекс только для чанков; §6.3 один писец; §8.4 зоны не догма; §9.3 provenance; §10.2 enforcement не автоматический.
 
-## Чистка docs (исполнена TZM10/CLEAN1)
-- УДАЛЕНО: FIX-4 (Почти Актуальные TZ), БУДУЩЕЕ.md, SMART_VALIDATION (по wildcard).
-- АРХИВИРОВАНО (docs\Архив): TZ2_v2 Narrative Frame; Visible_World_Living_Activity; TZ_Stage_2_5.
-- TZ-EKS — ОСТАЁТСЯ (статус М1-М8 неизвестен).
-- B-лист (COUPLING_RATIFICATION, ROADMAP-AUDIT-01, Loop Closure, TRAIT-134 x3, ПРЕЕМНИКУ x3, UX-UE-01, Behaviour MASK) — скан имён напечатан блоком; перемещение в Архив/удаление после подтверждения имён (fuzzy-паттерны, осторожность). D-лист — не трогается.
+## Чистка docs (исполнена)
+УДАЛЕНО: FIX-4; БУДУЩЕЕ.md; ENIGMA_MAP_EDITOR_SMART_VALIDATION.md. АРХИВ: TZ2_v2; Visible_World; Stage_2_5; COUPLING_RATIFICATION; ROADMAP-AUDIT-01; Loop Closure; TRAIT-134 линейка; RE-01_ПЕРЕДАЧА; ПРЕЕМНИК TZ-02; UX-UE-01; Behaviour MASK; AUDIT-BM-01. TZ-EKS остаётся; D-лист не тронут.
 
-## План исполнения world-centric (по ТЗ v1.2, §10.4)
-Ф1 (мёртвый канал adjacency) — ЗАБЛОКИРОВАНА: потребители в movement_engine.py (чужие правки). Начинаем с Ф3-подготовки: World State как НОВЫЕ файлы (нет конфликта с чужой сессией): backend/app/services/world/world_state.py — хранилище data/worlds/<campaign_id>/world_state.json, атомарная запись (tmp+os.replace), agent_states/world_time, загрузка/сохранение, рестарт-безопасность; + unit-тест. Решение по делегированию: формат — один файл с версионированием (§6.1, открытая точка закрыта де-факто, ревью при необходимости). Потом: мировая координата Agent (Ф3), shadow-тик (Ф4) — только когда чужая сессия закоммитится.
+## Исполнение world-centric (лог)
+- WS1: backend/app/services/world/world_state.py (NEW; WorldStateStore, атомарная запись, agent_states/world_time/transitions) + тест — зелёный.
+- WS4: shadow-патч temporal_engine.py — _save_tick зеркалирует sim_tick в World State; reset_campaign сносит data/worlds/<cid>; чтение не изменено. PY-COMPILE-OK.
+- БАГ «вижу только NPC таверны при уходе в другой район» — ДИАГНОЗ: metadata.current_location обновляется только в action-пути (routes:1006); /npcs:1222 фильтрует по устаревшему кэшу; idle-Oracle вычислял верную локацию, но не persistировал; фронт слал world_x/world_y только в action.
+  - ФИКС-1 (routes.py /npcs): перед фильтром локация пересчитывается Spatial Oracle-ом из player_world_x/y (сцена — проекция мира, микропрецедент Ф3).
+  - ФИКС-2 (game_loop.py idle-Oracle): _oracle_loc persistируется в metadata.current_location.
+  - ФИКС-3: POST /game/idle_tick/{cid} принимает опциональный payload {world_x, world_y} и синхронизирует метаданные до тика; api_client: BackendContract формирует тело с координатами, HttpGameGateway/Direct/Fallback — pass-through; game_screen._do_idle_tick передаёт _last_world_pos. PY-COMPILE-OK на всех 4 файлах.
+  - Проверка Мастера: ходьба к вратам -> ближайший idle-тик -> панель NPC меняется БЕЗ действия игрока.
+- ДАЛЕЕ: Ф3 (мировая координата Agent в World State — обобщение player_world_x/y на всех NPC); Ф4 (shadow-тик поверх World State); Ф1 (мёртвый канал adjacency) — теперь доступна.
 
 ## Бэклаг
-Правило diagnostic fields — предложить Мастеру для Устава. Baseline Qwen 56.7% — к research. DEF-H — анти-flap ТЗ 7.6. Дубль memory-функций — ТЗ 9.6 (Ф8). Старые пункты без изменений (test_intent_withdrawal_wakes, LOD-проверка DEF-I, [CCH_SEED], test_spatial_unification_b, 5 красных P4, PROBE_FAIL INV-SC-1-8) — test_spatial_unification_b и 5 красных P4 закрыть ДО Ф2.
+Правило diagnostic fields — к Уставу. Baseline Qwen 56.7% — research. DEF-H — анти-flap. Дубль memory-функций — Ф8. test_spatial_unification_b и 5 красных P4 — до Ф2. Остальное без изменений.
 
 ## Точки внимания
-- [WT]-якоря — перепроверять на закоммиченном состоянии. Кириллица в grep нестабильна. Временные скрипты — в корень, удалять в том же блоке (try/finally). НОВЫЕ файлы реализации — не трогать чужие.
+- Кириллица в grep нестабильна; PS-паттерны ASCII. Временные скрипты — в корень, удалять в том же блоке. Ошибки .format на шаблонах с f-строками — использовать .replace.

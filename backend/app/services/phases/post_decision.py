@@ -54,6 +54,13 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
     # не отвлекаясь; EAT-диагноз: TALK конкурировал с eat-шагами →
     # hunger 0.67 при DESTROYED=2). Желание остаётся давлением — не задачей.
     _by_id = {str(n.get("npc_id") or n.get("id") or ""): n for n in (ctx.all_npcs_raw or [])}
+    import os as _b4diag_os
+    if _b4diag_os.environ.get("B4_PROP_DIAG"):
+        logger.info(
+            "[B4_PROP] stage=s264_pre count=%d %s",
+            len(ctx.communication_intents),
+            [(getattr(_i, "speaker", "?"), getattr(_i, "proposition", None) is not None) for _i in ctx.communication_intents],
+        )
     ctx.communication_intents = [
         _i
         for _i in ctx.communication_intents
@@ -65,6 +72,12 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
             )
         )
     ]
+    if _b4diag_os.environ.get("B4_PROP_DIAG"):
+        logger.info(
+            "[B4_PROP] stage=s264_post count=%d %s",
+            len(ctx.communication_intents),
+            [(getattr(_i, "speaker", "?"), getattr(_i, "proposition", None) is not None) for _i in ctx.communication_intents],
+        )
     if not ctx.communication_intents:
         return
 
@@ -453,6 +466,14 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                 "created_tick": _task.created_tick,
             }
             ctx.scene_state["pending_tasks"].append(_task_dict)
+            import os as _b4diag_os
+            if _b4diag_os.environ.get("B4_PROP_DIAG"):
+                logger.info(
+                    "[B4_PROP] stage=post_decision speaker=%s intent=%r prop=%r",
+                    intent.speaker,
+                    _intent_type,
+                    _task_dict["payload"].get("proposition"),
+                )
             # S203.4 (Ц1, D-8): canonical-класс = produces_claim ∨ proposition —
             # получает владельца; ambient — non-ownership Sims-слой (ADR-O-365).
             from app.domain.intent_profiles import produces_claim

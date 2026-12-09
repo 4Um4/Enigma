@@ -130,7 +130,7 @@ class GameGateway(Protocol):
         """
         ...
 
-    def idle_tick(self, campaign_id: str) -> dict:
+    def idle_tick(self, campaign_id: str, world_x: float | None = None, world_y: float | None = None) -> dict:
         """
         Тик мира без действия игрока.
         Pygame вызывает по таймеру пока игрок думает.
@@ -323,8 +323,12 @@ class BackendContract:
         result = self._t.get(f"/api/characters/{campaign_id}")
         return result.get("characters", [])
 
-    def idle_tick(self, campaign_id: str) -> dict:
-        return self._t.post(f"/api/game/idle_tick/{campaign_id}", {})
+    def idle_tick(self, campaign_id: str, world_x: float | None = None, world_y: float | None = None) -> dict:
+        _body: dict = {}
+        if world_x is not None and world_y is not None:
+            _body["world_x"] = float(world_x)
+            _body["world_y"] = float(world_y)
+        return self._t.post(f"/api/game/idle_tick/{campaign_id}", _body)
 
     def skip_time(self, campaign_id: str, ticks: int) -> dict:
         """Промотка времени (Time Skip)."""
@@ -519,8 +523,8 @@ class HttpGameGateway:
     def get_characters(self, campaign_id: str) -> list[dict]:
         return self._contract.get_characters(campaign_id)
 
-    def idle_tick(self, campaign_id: str) -> dict:
-        return self._contract.idle_tick(campaign_id)
+    def idle_tick(self, campaign_id: str, world_x: float | None = None, world_y: float | None = None) -> dict:
+        return self._contract.idle_tick(campaign_id, world_x, world_y)
 
     def skip_time(self, campaign_id: str, ticks: int) -> dict:
         """Промотка времени через HTTP."""
@@ -764,7 +768,7 @@ class DirectGameGateway:
             return []
         return self._bridge.get_characters(campaign_id)
 
-    def idle_tick(self, campaign_id: str) -> dict:
+    def idle_tick(self, campaign_id: str, world_x: float | None = None, world_y: float | None = None) -> dict:
         """Idle tick через TickOrchestrator (10 фаз, Устав §3).
 
         Делегирует в GameLoopBridge.idle_tick() → GameLoop → TickOrchestrator.
@@ -1132,12 +1136,12 @@ class FallbackGateway:
             self._primary_healthy = False
             return self._fallback.get_characters(campaign_id)
 
-    def idle_tick(self, campaign_id: str) -> dict:
+    def idle_tick(self, campaign_id: str, world_x: float | None = None, world_y: float | None = None) -> dict:
         # idle_tick некритичен — при ошибке молча игнорируем
         try:
             if self._primary_healthy is not False:
-                return self._primary.idle_tick(campaign_id)
-            return self._fallback.idle_tick(campaign_id)
+                return self._primary.idle_tick(campaign_id, world_x, world_y)
+            return self._fallback.idle_tick(campaign_id, world_x, world_y)
         except Exception:
             return {"status": "error"}
 

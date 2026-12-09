@@ -164,6 +164,14 @@ class DialogueExecutor:
 
         # S197: Извлекаем Proposition на верхнем уровне, чтобы он был доступен во всех ветках
         _proposition = getattr(req, "proposition", None)  # noqa: ENIGMA002
+        import os as _b4diag_os
+        if _b4diag_os.environ.get("B4_PROP_DIAG"):
+            logger.info(
+                "[B4_PROP] stage=executor speaker=%s intent=%r prop=%r",
+                task.owner_id,
+                req.intent_type,
+                _proposition,
+            )
 
         # P7-A: вердикт disclosure выносится ДО вербализации, РОВНО ОДИН
         # раз на реплику (инвариант Мастера). LLM вербализует, не решает.

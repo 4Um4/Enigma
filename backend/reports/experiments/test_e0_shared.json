@@ -147,6 +147,14 @@
       "game_time": 68410,
       "recent_dialogues": [
         {
+          "speaker_id": "blacksmith_orm",
+          "target_id": "maid_lusya",
+          "text": "[Intent.SPREAD_RUMOR] blacksmith_orm -> maid_lusya: наблюдение",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
           "speaker_id": "guard_borko",
           "target_id": "maid_lusya",
           "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
@@ -155,9 +163,17 @@
           "intent": ""
         },
         {
+          "speaker_id": "maid_lusya",
+          "target_id": "blacksmith_orm",
+          "text": "[Intent.SPREAD_RUMOR] maid_lusya -> blacksmith_orm: наблюдение",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
           "speaker_id": "merchant_goran",
           "target_id": "blacksmith_orm",
-          "text": "Мне нужно отдохнуть.",
+          "text": "Говорят, на севере началась война.",
           "timestamp": 68410,
           "thread_id": "",
           "intent": ""
@@ -279,6 +295,14 @@
       "game_time": 68420,
       "recent_dialogues": [
         {
+          "speaker_id": "blacksmith_orm",
+          "target_id": "maid_lusya",
+          "text": "[Intent.SPREAD_RUMOR] blacksmith_orm -> maid_lusya: наблюдение",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
           "speaker_id": "guard_borko",
           "target_id": "maid_lusya",
           "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
@@ -287,9 +311,17 @@
           "intent": ""
         },
         {
+          "speaker_id": "maid_lusya",
+          "target_id": "blacksmith_orm",
+          "text": "[Intent.SPREAD_RUMOR] maid_lusya -> blacksmith_orm: наблюдение",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
           "speaker_id": "merchant_goran",
           "target_id": "blacksmith_orm",
-          "text": "Мне нужно отдохнуть.",
+          "text": "Говорят, на севере началась война.",
           "timestamp": 68410,
           "thread_id": "",
           "intent": ""
@@ -301,6 +333,14 @@
           "timestamp": 68410,
           "thread_id": "",
           "intent": ""
+        },
+        {
+          "speaker_id": "maid_lusya",
+          "target_id": "guard_borko",
+          "text": "[Intent.SPREAD_RUMOR] maid_lusya -> guard_borko: наблюдение",
+          "timestamp": 68420,
+          "thread_id": "",
+          "intent": ""
         }
       ],
       "movement_intents": [
@@ -308,7 +348,7 @@
           "tick": 2,
           "npc_id": "guard_borko",
           "intent": "?",
-          "target": "tavern:corner_table"
+          "target": "tavern:fireplace"
         },
         {
           "tick": 2,
@@ -326,7 +366,7 @@
           "tick": 2,
           "npc_id": "tavern_keeper_tornin",
           "intent": "?",
-          "target": "tavern:fireplace"
+          "target": "tavern:right_table"
         }
       ],
       "scene_changes": [
@@ -361,6 +401,14 @@
       "game_time": 68430,
       "recent_dialogues": [
         {
+          "speaker_id": "blacksmith_orm",
+          "target_id": "maid_lusya",
+          "text": "[Intent.SPREAD_RUMOR] blacksmith_orm -> maid_lusya: наблюдение",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
           "speaker_id": "guard_borko",
           "target_id": "maid_lusya",
           "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
@@ -369,9 +417,17 @@
           "intent": ""
         },
         {
+          "speaker_id": "maid_lusya",
+          "target_id": "blacksmith_orm",
+          "text": "[Intent.SPREAD_RUMOR] maid_lusya -> blacksmith_orm: наблюдение",
+          "timestamp": 68410,
+          "thread_id": "",
+          "intent": ""
+        },
+        {
           "speaker_id": "merchant_goran",
           "target_id": "blacksmith_orm",
-          "text": "Мне нужно отдохнуть.",
+          "text": "Говорят, на севере началась война.",
           "timestamp": 68410,
           "thread_id": "",
           "intent": ""
@@ -385,9 +441,9 @@
           "intent": ""
         },
         {
-          "speaker_id": "blacksmith_orm",
-          "target_id": "tavern_keeper_tornin",
-          "text": "Староста вчера вызвал кузнеца посреди ночи. Что-то серьёзное.",
+          "speaker_id": "maid_lusya",
+          "target_id": "guard_borko",
+          "text": "[Intent.SPREAD_RUMOR] maid_lusya -> guard_borko: наблюдение",
           "timestamp": 68420,
           "thread_id": "",
           "intent": ""
@@ -398,7 +454,7 @@
           "tick": 3,
           "npc_id": "guard_borko",
           "intent": "?",
-          "target": "tavern:corner_table"
+          "target": "tavern:fireplace"
         },
         {
           "tick": 3,
@@ -408,15 +464,9 @@
         },
         {
           "tick": 3,
-          "npc_id": "thief_shadow",
-          "intent": "?",
-          "target": "tavern:kitchen"
-        },
-        {
-          "tick": 3,
           "npc_id": "tavern_keeper_tornin",
           "intent": "?",
-          "target": "tavern:fireplace"
+          "target": "tavern:right_table"
         }
       ],
       "scene_changes": [],
@@ -542,6 +592,6 @@
       }
     }
   },
-  "elapsed_seconds": 0.36,
+  "elapsed_seconds": 0.29,
   "errors": []
 }

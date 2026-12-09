@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": "1.0",
-    "generated_at": "2026-12-09T15:10:05.023195+00:00",
+    "generated_at": "2026-12-09T16:14:44.777564+00:00",
     "_global_order_note": "test-internal capture order, not production field",
     "verifier_linkage_method": "proposition_dict_match_with_polarity",
     "verifier_linkage_limitations": "If multiple speeches share the same proposition (including polarity), individual attribution to a specific speech is not possible from log data. If polarity is missing in either claim or verifier proposition, linkage_complete=False — match is recorded but flagged as incomplete.",
@@ -62,23 +62,6 @@
     },
     {
       "_global_order": 3,
-      "source": "merchant_goran",
-      "target_id": "blacksmith_orm",
-      "text": "Говорят, на севере началась война.",
-      "intent_type": "talk",
-      "payload": {
-        "target_id": "blacksmith_orm",
-        "text": "Говорят, на севере началась война.",
-        "topic": "желания",
-        "exposure": "normal",
-        "tone": "NEUTRAL",
-        "intent_type": "talk",
-        "text_source": "",
-        "event_tick": 1
-      }
-    },
-    {
-      "_global_order": 4,
       "source": "tavern_keeper_tornin",
       "target_id": "merchant_goran",
       "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
@@ -91,6 +74,23 @@
         "tone": "ANGRY",
         "intent_type": "spread_rumor",
         "text_source": "deterministic",
+        "event_tick": 1
+      }
+    },
+    {
+      "_global_order": 4,
+      "source": "merchant_goran",
+      "target_id": "blacksmith_orm",
+      "text": "Говорят, на севере началась война.",
+      "intent_type": "talk",
+      "payload": {
+        "target_id": "blacksmith_orm",
+        "text": "Говорят, на севере началась война.",
+        "topic": "желания",
+        "exposure": "normal",
+        "tone": "NEUTRAL",
+        "intent_type": "talk",
+        "text_source": "",
         "event_tick": 1
       }
     },
@@ -136,7 +136,7 @@
     "spoke_count": 2,
     "spoke_events": [
       {
-        "_global_order": 4,
+        "_global_order": 3,
         "source": "tavern_keeper_tornin",
         "target_id": "merchant_goran",
         "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",

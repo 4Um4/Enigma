@@ -424,6 +424,14 @@ class DecisionHub:
             )
         except Exception:
             logger.debug("[OBS] proposition_selection observability skipped (non-critical)")
+        import os as _b4diag_os
+        if _b4diag_os.environ.get("B4_PROP_DIAG"):
+            logger.info(
+                "[B4_PROP] stage=hub_return speaker=%s intent=%r prop=%r",
+                npc_id,
+                intent_value,
+                _proposition,
+            )
 
         return CommunicationIntent(
             speaker=npc_id,

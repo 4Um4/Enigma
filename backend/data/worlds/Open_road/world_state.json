@@ -1,0 +1,10 @@
+{
+  "agent_states": {},
+  "coord_frame_version": 1,
+  "schema_version": 1,
+  "transitions": {},
+  "world_time": {
+    "game_time_seconds": 3820.0,
+    "sim_tick": 382
+  }
+}

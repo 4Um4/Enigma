@@ -536,12 +536,25 @@ def skip_time(campaign_id: str, ticks: int = 10, game_loop: Any = Depends(get_ga
 
 
 @router.post("/game/idle_tick/{campaign_id}")
-def idle_tick(campaign_id: str, game_loop: Any = Depends(get_game_loop)) -> dict:
+def idle_tick(campaign_id: str, payload: dict | None = None, game_loop: Any = Depends(get_game_loop)) -> dict:
     """
     Тик мира без действия игрока — вызывается pygame по таймеру.
     Делегирует GameLoop.idle_tick() → TickOrchestrator (10 фаз, Устав §3).
     """
     try:
+        # TZ WORLD-CENTRIC FIX-3: svezhaya mirovaya poziciya igroka s idle-zaprosa (I-3: istina - mir).
+        if payload:
+            _wx = payload.get("world_x")
+            _wy = payload.get("world_y")
+            if _wx is not None and _wy is not None:
+                from app.services.campaign_state_service import get_campaign_state_service
+
+                _svc = get_campaign_state_service()
+                _cs_idle = _svc.get_campaign_state(campaign_id) if _svc else None
+                if _cs_idle is not None:
+                    _cs_idle.metadata["player_world_x"] = float(_wx)
+                    _cs_idle.metadata["player_world_y"] = float(_wy)
+                    _svc.save(campaign_id)
         _result = game_loop.idle_tick(campaign_id)
 
         # npc_positions из world_snapshot через конвертер (обратная совместимость)
@@ -1245,6 +1258,27 @@ def get_npcs(campaign_id: str, game_loop: Any = Depends(get_game_loop)) -> dict:
             logger.warning(f"[ROUTES] Ошибка чтения current_location: {e}")
 
         # Фильтруем по локации если она известна
+        # TZ WORLD-CENTRIC (I-3): istina - mirovaya poziciya, metadata - kesh.
+        # Pereschyityvaem lokaciyu igroka Spatial Oracle-om (S82) pered filтrom.
+        try:
+            from app.services.campaign_state_service import get_campaign_state_service
+
+            _svc = get_campaign_state_service()
+            _cs_npcs = _svc.get_campaign_state(campaign_id) if _svc else None
+            if _cs_npcs is not None:
+                _wx = _cs_npcs.metadata.get("player_world_x")
+                _wy = _cs_npcs.metadata.get("player_world_y")
+                if _wx is not None and _wy is not None:
+                    from app.services.spatial.spatial_registry import SpatialRegistry
+
+                    _reg = SpatialRegistry.get_or_load(campaign_id)
+                    if _reg is not None:
+                        _chunk = _reg.resolve_primary(float(_wx), float(_wy))
+                        if _chunk is not None:
+                            current_location = _chunk.location_id
+        except Exception as _oracle_err:
+            logger.warning(f"[NPCS] spatial oracle lookup failed: {_oracle_err}")
+
         if current_location:
             npcs = [npc for npc in npcs if npc.get("location_id") == current_location]
 

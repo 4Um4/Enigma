@@ -61,6 +61,15 @@ class SpatialCoherenceProbe(Probe):
                 continue
 
             if lp and curr_node_id:
+                # SC-4 carve-out (player): игрок — свободная ходьба; его
+                # current_node — якорь последнего взаимодействия, а не узел
+                # маршрута. Авторитет позиции игрока — Spatial Oracle +
+                # metadata.current_location (FIX-WALLS), не узловая сетка.
+                # Узловой радиус 10 м к игроку неприменим (13x пила при
+                # выходе за 10 м от corner_table, сессия 2026-12-09 22:54).
+                # Прецедент пропуска — SC-3-prefix skip выше.
+                if npc_id == "player":
+                    continue
                 # SC-3 FIX: Если curr_node_id содержит префикс другой локации, игнорируем его.
                 # NPC не активен в этой сцене, его позиция будет восстановлена оркестратором.
                 if ":" in curr_node_id:

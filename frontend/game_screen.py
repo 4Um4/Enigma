@@ -786,7 +786,7 @@ class GameScreen:
 
         def _do_idle_tick():
             try:
-                result = _gateway.idle_tick(campaign_folder)
+                result = _gateway.idle_tick(campaign_folder, _last_world_pos[0], _last_world_pos[1])
                 _idle_tick_result.clear()
                 _idle_tick_result.append(result)
             except Exception as e:

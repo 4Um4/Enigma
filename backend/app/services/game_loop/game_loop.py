@@ -1575,6 +1575,13 @@ class GameLoop:
                                 if _oracle_loc != _active_loc:
                                     _active_loc = _oracle_loc
                                     _scene["location_id"] = _oracle_loc
+
+                                    # TZ 6.8: mir - istina; persistuem avtoritetnuyu lokaciyu v metadata (kesh dlya /npcs i resume).
+                                    try:
+                                        _cs.metadata["current_location"] = _oracle_loc
+                                        _campaign_svc.save(campaign_id)
+                                    except Exception as _persist_err:
+                                        logger.warning(f"[SPATIAL_ORACLE_IDLE] metadata persist failed: {_persist_err}")
             except Exception as e:
                 logger.warning(f"[SPATIAL_ORACLE_IDLE] Oracle lookup failed: {e}")
             _sq_local = None  # SPATIAL-UNIFICATION (B6): локальный байндинг тика
