@@ -12,6 +12,7 @@ from typing import Optional
 
 import pygame
 from constants import COLOR_MANIFEST_DEFAULT
+from i18n import t  # noqa: E402  # M4: лейблы состояний
 
 
 class FocusRenderer:
@@ -88,6 +89,15 @@ class FocusRenderer:
             "eating": (200, 180, 100),
             "talking": (100, 180, 100),
             "walking": (150, 150, 200),
+            # M4-b: реальный словарь activity бэкенда (живой замер
+            # 2026-12-09: serving_tables/innkeeping/drinking/resting/
+            # observing) — без этих ключей S165-вспышки не работают.
+            # Иконки — существующие ветки, поведение таймера прежнее.
+            "serving_tables": (200, 180, 100),
+            "innkeeping": (180, 180, 180),
+            "drinking": (100, 180, 200),
+            "resting": (150, 160, 170),
+            "observing": (150, 150, 200),
             "idle": None,
         }
         _now = pygame.time.get_ticks()
@@ -98,6 +108,28 @@ class FocusRenderer:
 
             _coords = npc_coords.get(entity.entity_id)
             if not _coords:
+                continue
+
+            # M4: устойчивое состояние сна — постоянный текстовый лейбл,
+            # БЕЗ S165-таймера, до смены активности (аудит H.4: sleeping
+            # и going_to_sleep; перевод уже есть в i18n).
+            if getattr(entity, "activity", "idle") in ("sleeping", "going_to_sleep"):
+                _lbl = self.font_small.render(t("act:sleeping"), True, (150, 150, 200))
+                screen.blit(_lbl, (_coords["sx"] - _lbl.get_width() // 2, _coords["sy"] - _coords["radius"] - 32))
+                continue
+
+            # M3: устойчивое состояние — постоянный маркер БЕЗ S165-таймера.
+            # in_transition = NPC стоит в дверном проёме (boundary_dwell).
+            # Унификация с M4: устойчивые состояния — постоянные лейблы,
+            # моментальные — таймерные.
+            if getattr(entity, "in_transition", False):
+                _sx = _coords["sx"]
+                _sy = _coords["sy"] - _coords["radius"] - 32
+                _icon_surf = pygame.Surface((16, 16), pygame.SRCALPHA)
+                _phase = (_now % 800) / 800.0 * 2 * math.pi
+                _step = int(_phase / math.pi) % 2
+                pygame.draw.rect(_icon_surf, (150, 150, 200, 255), (4, 8, 4, 2) if _step == 0 else (10, 8, 4, 2))
+                screen.blit(_icon_surf, (_sx - 8, _sy - 8))
                 continue
 
             _activity = getattr(entity, "activity", "idle")

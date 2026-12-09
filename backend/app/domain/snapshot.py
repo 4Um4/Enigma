@@ -86,6 +86,7 @@ class NPCPositionDTO:
         0.0,
     )  # ETKE-IK: Вектор скорости для непрерывного рендера
     exertion_level: float = 0.0  # ETKE-IK: Уровень усталости (0.0-1.0)
+    in_transition: bool = False  # M3: NPC в boundary_dwell (стоит в двери) — рендер «идёт»
 
 
 @dataclass(frozen=True)

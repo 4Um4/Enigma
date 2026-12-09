@@ -87,7 +87,10 @@ class MovementHealthChecker:
     def __init__(self) -> None:
         self._report = MovementHealthReport()
 
+    _SKIP_NPC_STATE = NPCMovementState(npc_id="player")
     def _get_npc(self, npc_id: str) -> NPCMovementState:
+        if npc_id == "player":
+            return self._SKIP_NPC_STATE
         if npc_id not in self._report.npcs:
             self._report.npcs[npc_id] = NPCMovementState(npc_id=npc_id)
         return self._report.npcs[npc_id]

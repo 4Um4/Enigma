@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": "1.0",
-    "generated_at": "2026-12-08T17:50:28.387414+00:00",
+    "generated_at": "2026-12-09T15:10:05.023195+00:00",
     "_global_order_note": "test-internal capture order, not production field",
     "verifier_linkage_method": "proposition_dict_match_with_polarity",
     "verifier_linkage_limitations": "If multiple speeches share the same proposition (including polarity), individual attribution to a specific speech is not possible from log data. If polarity is missing in either claim or verifier proposition, linkage_complete=False — match is recorded but flagged as incomplete.",
@@ -11,6 +11,23 @@
   "spoke_events": [
     {
       "_global_order": 0,
+      "source": "blacksmith_orm",
+      "target_id": "maid_lusya",
+      "text": "[Intent.SPREAD_RUMOR] blacksmith_orm -> maid_lusya: наблюдение",
+      "intent_type": "spread_rumor",
+      "payload": {
+        "target_id": "maid_lusya",
+        "text": "[Intent.SPREAD_RUMOR] blacksmith_orm -> maid_lusya: наблюдение",
+        "topic": "наблюдение",
+        "exposure": "normal",
+        "tone": "ANGRY",
+        "intent_type": "spread_rumor",
+        "text_source": "deterministic",
+        "event_tick": 1
+      }
+    },
+    {
+      "_global_order": 1,
       "source": "guard_borko",
       "target_id": "maid_lusya",
       "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
@@ -27,14 +44,31 @@
       }
     },
     {
-      "_global_order": 1,
+      "_global_order": 2,
+      "source": "maid_lusya",
+      "target_id": "blacksmith_orm",
+      "text": "[Intent.SPREAD_RUMOR] maid_lusya -> blacksmith_orm: наблюдение",
+      "intent_type": "spread_rumor",
+      "payload": {
+        "target_id": "blacksmith_orm",
+        "text": "[Intent.SPREAD_RUMOR] maid_lusya -> blacksmith_orm: наблюдение",
+        "topic": "наблюдение",
+        "exposure": "normal",
+        "tone": "FEARFUL",
+        "intent_type": "spread_rumor",
+        "text_source": "deterministic",
+        "event_tick": 1
+      }
+    },
+    {
+      "_global_order": 3,
       "source": "merchant_goran",
       "target_id": "blacksmith_orm",
-      "text": "Мне нужно отдохнуть.",
+      "text": "Говорят, на севере началась война.",
       "intent_type": "talk",
       "payload": {
         "target_id": "blacksmith_orm",
-        "text": "Мне нужно отдохнуть.",
+        "text": "Говорят, на севере началась война.",
         "topic": "желания",
         "exposure": "normal",
         "tone": "NEUTRAL",
@@ -44,7 +78,7 @@
       }
     },
     {
-      "_global_order": 2,
+      "_global_order": 4,
       "source": "tavern_keeper_tornin",
       "target_id": "merchant_goran",
       "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
@@ -61,32 +95,32 @@
       }
     },
     {
-      "_global_order": 3,
-      "source": "blacksmith_orm",
-      "target_id": "tavern_keeper_tornin",
-      "text": "Староста вчера вызвал кузнеца посреди ночи. Что-то серьёзное.",
-      "intent_type": "talk",
+      "_global_order": 5,
+      "source": "maid_lusya",
+      "target_id": "guard_borko",
+      "text": "[Intent.SPREAD_RUMOR] maid_lusya -> guard_borko: наблюдение",
+      "intent_type": "spread_rumor",
       "payload": {
-        "target_id": "tavern_keeper_tornin",
-        "text": "Староста вчера вызвал кузнеца посреди ночи. Что-то серьёзное.",
+        "target_id": "guard_borko",
+        "text": "[Intent.SPREAD_RUMOR] maid_lusya -> guard_borko: наблюдение",
         "topic": "наблюдение",
         "exposure": "normal",
-        "tone": "ANGRY",
-        "intent_type": "talk",
-        "text_source": "",
+        "tone": "FEARFUL",
+        "intent_type": "spread_rumor",
+        "text_source": "deterministic",
         "event_tick": 2
       }
     },
     {
-      "_global_order": 4,
-      "source": "thief_shadow",
-      "target_id": "guard_borko",
-      "text": "Кто-то должен что-то сделать. Почему это должен быть я?",
+      "_global_order": 6,
+      "source": "tavern_keeper_tornin",
+      "target_id": "player",
+      "text": "Вампирша укусила мужика. Он превратился в вампира. Она сказала: 'Прости, я думала, ты девственник'. Он сказал: 'Я и есть. Вот в чём проблема'.",
       "intent_type": "talk",
       "payload": {
-        "target_id": "guard_borko",
-        "text": "Кто-то должен что-то сделать. Почему это должен быть я?",
-        "topic": "наблюдение",
+        "target_id": "player",
+        "text": "Вампирша укусила мужика. Он превратился в вампира. Она сказала: 'Прости, я думала, ты девственник'. Он сказал: 'Я и есть. Вот в чём проблема'.",
+        "topic": "власть",
         "exposure": "normal",
         "tone": "ANGRY",
         "intent_type": "talk",
@@ -99,10 +133,10 @@
   "verifier_records": [],
   "claim_to_verifier_linkage": [],
   "tornin_reactions": {
-    "spoke_count": 1,
+    "spoke_count": 2,
     "spoke_events": [
       {
-        "_global_order": 2,
+        "_global_order": 4,
         "source": "tavern_keeper_tornin",
         "target_id": "merchant_goran",
         "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
@@ -116,6 +150,23 @@
           "intent_type": "spread_rumor",
           "text_source": "deterministic",
           "event_tick": 1
+        }
+      },
+      {
+        "_global_order": 6,
+        "source": "tavern_keeper_tornin",
+        "target_id": "player",
+        "text": "Вампирша укусила мужика. Он превратился в вампира. Она сказала: 'Прости, я думала, ты девственник'. Он сказал: 'Я и есть. Вот в чём проблема'.",
+        "intent_type": "talk",
+        "payload": {
+          "target_id": "player",
+          "text": "Вампирша укусила мужика. Он превратился в вампира. Она сказала: 'Прости, я думала, ты девственник'. Он сказал: 'Я и есть. Вот в чём проблема'.",
+          "topic": "власть",
+          "exposure": "normal",
+          "tone": "ANGRY",
+          "intent_type": "talk",
+          "text_source": "",
+          "event_tick": 3
         }
       }
     ],

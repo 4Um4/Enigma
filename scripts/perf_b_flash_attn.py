@@ -73,8 +73,8 @@ def one_request(pl):
 def _log_dump(tag, lines_n=0):
     try:
         with open("scripts/_llama_bench_%s.log" % tag, encoding="utf-8", errors="replace") as f:
-            ls = [l.rstrip() for l in f]
-        hits = [l for l in ls if "flash" in l.lower()]
+            ls = [line.rstrip() for line in f]
+        hits = [line for line in ls if "flash" in line.lower()]
         print("[BENCH] %s flash-lines: %s" % (tag, hits[:3] if hits else "none"))
         if lines_n:
             print("[BENCH] %s tail: %s" % (tag, ls[-lines_n:]))

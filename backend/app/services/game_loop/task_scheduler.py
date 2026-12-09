@@ -184,6 +184,28 @@ class TaskScheduler:
                 return _bs.get("life_status") == "DEAD"
         return False
 
+    def _owner_is_sleeping(self, campaign_id: str, owner_id: str) -> bool:
+        """SLEEP-GUARD (ambient): True только при доказанном sleeping/resting
+        владельца задачи — предикат тот же, что SLEEP_GUARD pipeline_runner
+        (routine.current). Спящий не болтает: canned-реплики NpcConversation
+        «во сне» без адресата — дефект эпистемики канала. Fail-open по
+        S198-паритету: провайдер не задан / владелец не найден / ошибка →
+        False (задача исполняется). Чтение — мир не мутируется."""
+        if not self._npc_states_provider or not owner_id:
+            return False
+        try:
+            _states = self._npc_states_provider(campaign_id) or []
+        except Exception as _prov_err:
+            logger.warning(f"[TASK_SCHED] sleep-gate provider failed: {_prov_err}")
+            return False
+        for _n in _states:
+            if not isinstance(_n, dict):
+                continue
+            _nid = _n.get("npc_id") or _n.get("id")
+            if _nid == owner_id and str(_n.get("routine", {}).get("current", "")) in ("sleeping", "resting"):
+                return True
+        return False
+
     def _owner_intent_flees(self, campaign_id: str, owner_id: str) -> bool:
         """[GC-I01-E2] GC-INTERRUPT-01: True только при доказанном текущем
         intent='flee' владельца — воля владельца ушла из разговора
@@ -650,6 +672,20 @@ class TaskScheduler:
             # S196 FIX: task_type хранится на уровне объекта QueuedDialogue, не внутри payload.
             # Ранее всегда падало в "canonical", отправляя ambient-задачи в LLM (нарушение ADR-O-342).
             _task_type = getattr(_eligible, "task_type", "canonical")
+
+            # SLEEP-GUARD (ambient): спящий спикер не болтает. Дроп ambient-
+            # задачи ДО admit (не тратим pacing-слот). Ambient вне владения
+            # (D-8) — дроп безопасен ноу-оп; canonical не трогаем (свой
+            # жизненный цикл). Анатомия = прецедент liveness/flee-гейтов.
+            if _task_type == "ambient" and self._owner_is_sleeping(campaign_id, task_dict.get("owner_id", "")):
+                logger.info(
+                    f"[TASK_SCHED] sleep-gate (dequeue): owner={task_dict.get('owner_id', '')} "
+                    f"SLEEPING → ambient task dropped"
+                )
+                _sleep_intent = task_dict.get("payload", {}).get("intent_type", "")
+                if _sleep_intent:
+                    self._enqueued_keys.discard((task_dict.get("owner_id", ""), _sleep_intent))
+                continue
 
             # ADR-O-343: Narrative Arbitration после извлечения из очереди
             # IRON RIVER D-1/P0-2 (F2): admission на каузальной оси —

@@ -623,9 +623,8 @@ class GameLoop:
         # Сборка — прецедент idle-пути (:1564-1568), локация — цепочка
         # _current_loc → DEFAULT_LOCATION_ID (прецедент :1398-1400).
         try:
-            from app.services.spatial.spatial_query_service import SpatialQueryService
-
             from app.core.constants import DEFAULT_LOCATION_ID
+            from app.services.spatial.spatial_query_service import SpatialQueryService
             _loc_now = _current_loc or DEFAULT_LOCATION_ID
             _scene_now = self.scene_manager.get_scene_state(_provider_cid, _loc_now)
             if _scene_now is not None:

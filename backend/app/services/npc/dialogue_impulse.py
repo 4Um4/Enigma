@@ -127,6 +127,7 @@ class DialogueImpulseRegistry:
             try:
                 val = round(float(v), 4)
             except (TypeError, ValueError):
+                logger.warning(f"[K23-IMPULSE] нечисловой вес отклонён: npc={npc_id} {k}={v!r}")
                 continue
             if val > 0.0:
                 clean[str(k)] = min(val, _MAX_WEIGHT)

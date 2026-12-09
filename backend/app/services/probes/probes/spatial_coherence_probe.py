@@ -33,9 +33,26 @@ class SpatialCoherenceProbe(Probe):
                     details=f"SC-1 FAIL: NPC '{npc_id}' has local_position (0.0, 0.0) at tick {ctx.tick_id}",
                 )
 
-            # SC-2: local_position должен принадлежать текущей location_id.
-            # Если NPC находится в другой локации, он не активен в этой сцене — пропускаем его.
+            # SC-2 + M2-FIX (INV-ONE-OWNER): инвариант «ровно один владелец»
+            # (H.2(в) аудита переносов). Ghost-scan (tick_orchestrator,
+            # POST-9) обязан извлечь чужие записи ДО проб; чужая запись,
+            # дожившая до этой пробы, = разрыв владения (сцена держит NPC,
+            # чужой по location_id, вне очереди переноса). Carve-out S267:
+            # позиция с префиксом ТЕКУЩЕЙ сцены — мусорное location_id-поле,
+            # не призрак (см. ghost-скан) — пропускаем легитимно.
             if npc_loc_id != scene_loc_id:
+                _pos_str = str(pos_data.get("position") or "")
+                if not _pos_str.startswith(f"{scene_loc_id}:"):
+                    return ProbeResult(
+                        name=self.name,
+                        severity=self.severity,
+                        passed=False,
+                        details=(
+                            f"INV-ONE-OWNER FAIL: NPC '{npc_id}' claims location_id="
+                            f"'{npc_loc_id}' but sits in scene '{scene_loc_id}' with "
+                            f"position '{_pos_str}' post ghost-scan at tick {ctx.tick_id}"
+                        ),
+                    )
                 continue
 
             # SC-5: SpatialService должен быть собран (валиден) для текущей сцены.

@@ -302,6 +302,44 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                                     _g_pred,
                                     _cg_err2,
                                 )
+                    if not _g_experienced and _intent_type in ("spread_rumor", "report"):
+                        # B4-BELIEF-GROUND (вердикт Мастера, FIX-2): убеждение
+                        # спикера — легальная опора пересказа: услышанное =
+                        # прожитый опыт. Факт ≠ убеждение: клейм уходит as-is
+                        # с исходным provenance, истинность проверяет P5-B.
+                        try:
+                            from app.services.npc.epistemic_context_resolver import (
+                                REPORT_CONFIDENCE_THRESHOLD,
+                            )
+                            _g_store = getattr(orchestrator, "_epistemic_store", None)
+                            if _g_store is not None:
+                                for _g_rec in _g_store.get_all_for_agent(intent.speaker):
+                                    _g_rp = getattr(_g_rec, "proposition", None)
+                                    if _g_rp is None:
+                                        continue
+                                    _g_rsubj = str(getattr(_g_rp, "subject_id", "") or "")
+                                    _g_robj = str(getattr(_g_rp, "object_id", "") or "")
+                                    _g_rpred = str(
+                                        getattr(_g_rp.predicate, "value", getattr(_g_rp, "predicate", "")) or ""
+                                    )
+                                    _g_rpol = bool(getattr(_g_rp, "polarity", True))
+                                    _g_rconf = float(getattr(_g_rec, "confidence", 0.0) or 0.0)
+                                    if (
+                                        _g_rsubj == _g_subject
+                                        and _g_robj == _g_object
+                                        and _g_rpred == _g_pred
+                                        and _g_rpol == bool(_prop_data.get("polarity", True))
+                                        and _g_rconf >= REPORT_CONFIDENCE_THRESHOLD
+                                    ):
+                                        _g_experienced = True
+                                        break
+                        except Exception as _cg_err3:
+                            logger.warning(
+                                "[CLAIM-GROUND] belief check failed: speaker=%s pred=%s: %s",
+                                intent.speaker,
+                                _g_pred,
+                                _cg_err3,
+                            )
                     if not (_g_self or _g_experienced):
                         logger.info(
                             "[CLAIM-GROUND] suppressed: no memory backing speaker=%s intent=%s prop=%s",

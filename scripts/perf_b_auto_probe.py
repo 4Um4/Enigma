@@ -1,4 +1,8 @@
-import json, subprocess, sys, time, urllib.request
+import json
+import subprocess
+import sys
+import time
+import urllib.request
 
 BIN = r"C:\DDD\Codex\VSC_Enigma\Enigma\Models LLM\llama\llama-server.exe"
 MODEL = r"C:\DDD\Codex\VSC_Enigma\Enigma\Models LLM\Lumimaid-v0.2-8B-Q4_K_M-imat.gguf"

@@ -32,9 +32,9 @@ src = io.open(SUB, encoding="utf-8", newline="").read()
 sites = [i + 1 for i, ln in enumerate(src.splitlines()) if '_listeners.add("player")' in ln]
 assert len(sites) == 3, "ожидалось 3 сайта _listeners.add('player'), найдено %r — abort" % sites
 
-ins = [l for l in diff.splitlines() if l.startswith("+") and not l.startswith("+++")]
+ins = [line for line in diff.splitlines() if line.startswith("+") and not line.startswith("+++")]
 assert len(ins) == 7, "ожидалось 7 вставок в диффе подписчика, найдено %d — abort" % len(ins)
-assert sum(1 for l in ins if '_listeners.add("player")' in l) == 3, "в диффе не 3 S199-вставки — abort"
+assert sum(1 for line in ins if '_listeners.add("player")' in line) == 3, "в диффе не 3 S199-вставки — abort"
 
 assert "-    sub._engine.revise.assert_called_once()" in tdiff, "в диффе теста нет снятого assert_called_once — abort"
 assert '+    assert _heard == {"maid_lusya", "player"}' in tdiff, "в диффе теста нет нового _heard-набора — abort"

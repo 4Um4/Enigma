@@ -320,7 +320,7 @@
           "tick": 2,
           "npc_id": "thief_shadow",
           "intent": "?",
-          "target": "tavern:node_16"
+          "target": "tavern:kitchen"
         },
         {
           "tick": 2,
@@ -347,11 +347,11 @@
       ],
       "errors": [],
       "npc_positions": {
-        "maid_lusya": "{'x': 31.69382042175857, 'y': 0.8898468364197523, 'z': 0.0}",
-        "blacksmith_orm": "{'x': 31.414303909412897, 'y': 3.2127716049382755, 'z': 0.0}",
-        "tavern_keeper_tornin": "{'x': 28.74763724274623, 'y': 1.3794382716049374, 'z': 0.0}",
-        "merchant_goran": "{'x': 32.542087242746234, 'y': 3.25143827160494, 'z': 0.0}",
-        "guard_borko": "{'x': 37.60636887854871, 'y': 2.156003086419754, 'z': 0.0}",
+        "maid_lusya": "{'x': 30.641471169621816, 'y': 0.6794496676163332, 'z': 0.0}",
+        "blacksmith_orm": "{'x': 32.31059279830179, 'y': 2.894549382716053, 'z': 0.0}",
+        "tavern_keeper_tornin": "{'x': 27.255962242746225, 'y': 1.271438271604937, 'z': 0.0}",
+        "merchant_goran": "{'x': 32.41112295703194, 'y': 4.382866843033513, 'z': 0.0}",
+        "guard_borko": "{'x': 38.50794778801373, 'y': 2.392293209876544, 'z': 0.0}",
         "thief_shadow": "{'x': 32.72543724274624, 'y': 5.167438271604943}",
         "player": "{'x': 30.46516857370314, 'y': 8.901086328638794}"
       }
@@ -398,7 +398,7 @@
           "tick": 3,
           "npc_id": "guard_borko",
           "intent": "?",
-          "target": "tavern:fireplace"
+          "target": "tavern:corner_table"
         },
         {
           "tick": 3,
@@ -410,7 +410,7 @@
           "tick": 3,
           "npc_id": "thief_shadow",
           "intent": "?",
-          "target": "tavern:node_16"
+          "target": "tavern:kitchen"
         },
         {
           "tick": 3,
@@ -419,30 +419,15 @@
           "target": "tavern:fireplace"
         }
       ],
-      "scene_changes": [
-        {
-          "tick": 3,
-          "target": "guard_borko",
-          "field": "position",
-          "new_value": "",
-          "cause": "semantic_relocation:proactive_spread_rumor"
-        },
-        {
-          "tick": 3,
-          "target": "guard_borko",
-          "field": "body_heading",
-          "new_value": "",
-          "cause": "semantic_relocation_heading"
-        }
-      ],
+      "scene_changes": [],
       "errors": [],
       "npc_positions": {
-        "maid_lusya": "{'x': 33.213880452622774, 'y': 1.193753858024691, 'z': 0.0}",
-        "blacksmith_orm": "{'x': 30.069870576079563, 'y': 3.690104938271609, 'z': 0.0}",
-        "tavern_keeper_tornin": "{'x': 30.736537242746234, 'y': 1.5234382716049377, 'z': 0.0}",
-        "merchant_goran": "{'x': 32.72543724274624, 'y': 1.6674382716049383, 'z': 0.0}",
-        "guard_borko": "{'x': 32.72543724274624, 'y': 1.6674382716049383}",
-        "thief_shadow": "{'x': 33.4143039094129, 'y': 8.212771604938279, 'z': 0.0}",
+        "maid_lusya": "{'x': 31.109181948349264, 'y': 0.7729595204178528, 'z': 0.0}",
+        "blacksmith_orm": "{'x': 31.862448353857346, 'y': 3.0536604938271643, 'z': 0.0}",
+        "tavern_keeper_tornin": "{'x': 27.75318724274623, 'y': 1.3074382716049373, 'z': 0.0}",
+        "merchant_goran": "{'x': 32.46350867131766, 'y': 3.930295414462084, 'z': 0.0}",
+        "guard_borko": "{'x': 38.057158333281215, 'y': 2.274148148148149, 'z': 0.0}",
+        "thief_shadow": "{'x': 33.655407242746236, 'y': 9.278638271604947, 'z': 0.0}",
         "player": "{'x': 30.46516857370314, 'y': 8.901086328638794}"
       }
     }
@@ -557,6 +542,6 @@
       }
     }
   },
-  "elapsed_seconds": 0.42,
+  "elapsed_seconds": 0.36,
   "errors": []
 }

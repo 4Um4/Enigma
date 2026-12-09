@@ -1101,6 +1101,11 @@ class MovementEngine:
                         # без via transfer-ветка не пишет direct EXITS_TO
                         # (оплачено d3: borko crossing без знания)
                     }
+                    logger.info(
+                        f"[TRANSITION_DWELL_STARTED] npc={intent.actor_id} "
+                        f"from={scene_state.get('location_id', '') if scene_state else ''} "
+                        f"to={_materialize_target_loc} via={next_node.node_id} tick={tick}"
+                    )
                     # ADR-O-323 FIX-01: boundary_arrival — это завершение traversal
                     # (NPC дошёл до boundary-узла), не начало нового. Cause
                     # должен быть traversal_complete (whitelist SSM), что

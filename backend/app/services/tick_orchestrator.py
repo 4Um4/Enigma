@@ -907,6 +907,75 @@ class TickOrchestrator:
             _npc_positions = ctx.scene_state.setdefault("npc_positions", {})
             for _npc_id, _entry in _pending.items():
                 logger.info(f"[S186_INJECT] Importing NPC={_npc_id} into {_current_loc}")
+                logger.info(
+                    f"[TRANSFER_INJECTED] npc={_npc_id} from={str(_entry.get('position') or '').split(':')[0]} to={_current_loc} tick={ctx.tick_number}"
+                )
+                # M2-FIX (S186-INJECT-RESTORE): исполнение обещания BUG-13
+                # «target-локация восстанавливает при материализации».
+                # Позиция с чужим префиксом / '' невалидна в этой сцене:
+                # SSM гасит её в '' → лимбо (pos='', routine заморожен,
+                # stress=100; probe4b t067-t105: orm/goran). Канал —
+                # глобальное состояние локации (без via): центральный узел
+                # графа (get_central_node, ADR-048-сервис).
+                _inj_pos = str(_entry.get("position") or "")
+                if not _inj_pos.startswith(f"{_current_loc}:"):
+                    _inj_svc = self._resolve_spatial_service(ctx)
+                    _inj_node = _inj_svc.get_central_node() if _inj_svc is not None else None
+                    _inj_nid = str(getattr(_inj_node, "node_id", "") or "") if _inj_node is not None else ""
+                    if _inj_nid and ":" not in _inj_nid:
+                        _inj_nid = f"{_current_loc}:{_inj_nid}"
+                    if not _inj_nid:
+                        from app.errors import SimulationIntegrityError
+
+                        raise SimulationIntegrityError(
+                            invariant_id="INV-S186-INJECT-POSITION",
+                            message=(
+                                f"Inject of NPC '{_npc_id}' into '{_current_loc}': "
+                                f"unrestorable position {_inj_pos!r} (no central node)"
+                            ),
+                            suspect_files=["backend/app/services/tick_orchestrator.py"],
+                            file=__file__,
+                            line=909,
+                        )
+                    # реконструкция, не мутация (§4.1 INV-POSITION-MUTATION);
+                    # local_position тоже чужой (координаты старой сцены,
+                    # SSM при инжекте не снапит) — снапим к восстановленному
+                    # узлу, иначе SC-4 (радиус 10 м) горит каждый тик
+                    # (зафиксировано: 35x borko right_table после restore).
+                    _entry = {
+                        **_entry,
+                        "position": _inj_nid,
+                        "local_position": {
+                            "x": float(_inj_node.x),
+                            "y": float(_inj_node.y),
+                            "z": 0.0,
+                        },
+                    }
+                    logger.info(f"[S186_INJECT] npc={_npc_id} invalid position {_inj_pos!r} → restored to {_inj_nid}")
+                # M2-FIX (S186-INJECT-SNAP): инжект — всегда межсценовый
+                # перенос, local_position в entry — координаты старой сцены
+                # (FIX-B реконструирует только строку position). Снапим к
+                # узлу целевой сцены всегда, иначе SC-4 горит каждый тик
+                # (37x: gate_arch с координатами exit_west/exit_east).
+                _snap_pos = str(_entry.get("position") or "")
+                _snap_svc = self._resolve_spatial_service(ctx)
+                _snap_node = None
+                if _snap_svc is not None and _snap_pos:
+                    _snap_node = _snap_svc.get_node(_snap_pos.split(":")[-1]) or _snap_svc.get_node(_snap_pos)
+                if _snap_node is not None:
+                    _lp = _entry.get("local_position")
+                    _lp_ok = (
+                        isinstance(_lp, dict)
+                        and abs(float(_lp.get("x", 0.0)) - float(_snap_node.x)) < 0.01
+                        and abs(float(_lp.get("y", 0.0)) - float(_snap_node.y)) < 0.01
+                    )
+                    if not _lp_ok:
+                        # реконструкция, не мутация (§4.1 INV-POSITION-MUTATION)
+                        _entry = {
+                            **_entry,
+                            "local_position": {"x": float(_snap_node.x), "y": float(_snap_node.y), "z": 0.0},
+                        }
+                        logger.info(f"[S186_INJECT] npc={_npc_id} local_position snapped to {_snap_pos}")
                 _npc_positions[_npc_id] = _entry
                 self._npc_runtime_locations[_npc_id] = _current_loc
                 # FIX-EC-2 (защита): багаж из предыдущей сцены не пересекает
@@ -1207,17 +1276,31 @@ class TickOrchestrator:
         if isinstance(_dwell_map, dict) and _dwell_map:
             for _d_id, _d_info in list(_dwell_map.items()):
                 # FIX-6e: дедлайн — если 5+ тиков после ready_tick переноса
-                # нет (потерян S186-контур), переносим принудительно.
+                # нет (потерян S186-контур), форс через штатную атомарную ветку ниже.
                 _d_deadline = _d_info.get("ready_tick", 0) + 5
                 if ctx.tick_number >= _d_deadline:
                     logger.warning(
-                        f"[BOUNDARY_DWELL] npc={_d_id} deadline missed → forced transfer to {_d_info.get('neighbor')}"
+                        f"[BOUNDARY_DWELL] npc={_d_id} deadline missed → forced via standard atomic path"
                     )
-                    _d_entry_f = _npc_positions.get(_d_id)
-                    if _d_entry_f and _d_info.get("neighbor"):
-                        _d_entry_f["location_id"] = _d_info["neighbor"]
-                    _dwell_map.pop(_d_id, None)
-                    continue
+                    logger.warning(
+                        f"[TRANSFER_STUCK_DEADLINE] npc={_d_id} from={_current_loc} to={_d_info.get('neighbor', '')} via={_d_info.get('via', '')} tick={ctx.tick_number}"
+                    )
+                    if _d_id not in _npc_positions:
+                        # переносить нечего: записи в npc_positions нет,
+                        # владелец NPC — не эта сцена; dwell-запись устарела.
+                        logger.warning(
+                            f"[BOUNDARY_DWELL] npc={_d_id} dwell record stale (NPC absent) — dropped"
+                        )
+                        _dwell_map.pop(_d_id, None)
+                        continue
+                    # M2-FIX (FIX-6e-ATOMIC): полу-перенос убран. Мутация
+                    # location_id на месте рвала владение (запись сцены A с
+                    # location_id B) и ловилась ghost-сканом как призрак →
+                    # очередь без FIX-B → лимбо (H.2(а) аудита). Дедлайн
+                    # теперь только обнуляет ожидание: перенос выполняет
+                    # штатная атомарная ветка BUG-13/FIX-B ниже, в этом же
+                    # тике.
+                    _d_info["ready_tick"] = ctx.tick_number
                 if ctx.tick_number >= _d_info.get("ready_tick", 0):
                     _d_entry = _npc_positions.get(_d_id)
                     _d_neighbor = _d_info.get("neighbor", "")
@@ -1343,6 +1426,9 @@ class TickOrchestrator:
                                 _n.pop("position", None)
                                 break
                     logger.info(f"[BOUNDARY_DWELL] npc={_d_id} dwell complete → atomic S186 transfer to {_d_neighbor}")
+                    logger.info(
+                        f"[TRANSFER_QUEUED] npc={_d_id} from={_current_loc} to={_d_neighbor} via={_d_via} tick={ctx.tick_number}"
+                    )
                     # FIX-6f: запись стирается ТОЛЬКО после фактического
                     # переноса. Раньше pop стоял на уровне цикла и стирал
                     # dwell каждый тик до готовности → ready_tick бесконечно
@@ -1373,6 +1459,9 @@ class TickOrchestrator:
 
             logger.info(
                 f"[S186_TRANSFER] Extracting NPC={npc_id} from {_current_loc} to pending queue for {_target_loc}"
+            )
+            logger.info(
+                f"[TRANSFER_QUEUED] npc={npc_id} from={_current_loc} to={_target_loc} via= tick={ctx.tick_number}"
             )
 
             # 1. Кладём NPC в RAM-очередь оркестратора

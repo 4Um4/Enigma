@@ -302,6 +302,7 @@ class WorldSnapshotBuilder:
                 initiative_suppression=data.get("initiative_suppression", 0.0),
                 velocity=data.get("velocity", (0.0, 0.0)),
                 exertion_level=data.get("exertion_level", 0.0),
+                in_transition=npc_id in (scene_state.get("boundary_dwell") or {}),
             )
 
         return result
