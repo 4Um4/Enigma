@@ -55,7 +55,24 @@ def process_traversals(ctx: Any, orchestrator: Any) -> None:
             _entry_node = target_node
             _target_location_id = ""
 
+            # FIX-I (DEF-I): boundary-fakt resolvitsya v grafe TOY lokacii,
+            # gde lezhit target_node. orchestrator._spatial_service — servis
+            # AKTIVNOY sceny: pri igroke v tavern proverka
+            # is_boundary_node("city_gate:exit_west") brala boundary_map
+            # taverna i davala False -> boundary_arrival/dwell/S186 ne
+            # zapuskalis, target_location_id='' (4/4 zapisi DUMP66-E),
+            # NPC navsegda zastreval na exit_west.
             _svc = orchestrator._spatial_service
+            _active_loc = ctx.scene_state.get("location_id", "") if ctx.scene_state else ""
+            if target_node and ":" in target_node:
+                _node_loc = target_node.split(":", 1)[0]
+                if _node_loc and _node_loc != _active_loc:
+                    try:
+                        from app.services.spatial.spatial_factory import SpatialFactory
+
+                        _svc = SpatialFactory.build_for_campaign(ctx.campaign_id, _node_loc, ctx.scene_state) or _svc
+                    except Exception as _svc_e:  # noqa: ENIGMA001
+                        logger.warning(f"[TRAVERSAL_BOUNDARY] FIX-I: service resolve failed for {_node_loc}: {_svc_e}")
             if _svc and target_node and _svc.is_boundary_node(target_node):
                 _boundary_info = _svc.get_boundary_info(target_node)
                 if _boundary_info:
