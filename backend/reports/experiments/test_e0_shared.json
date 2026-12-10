@@ -147,41 +147,9 @@
       "game_time": 68410,
       "recent_dialogues": [
         {
-          "speaker_id": "blacksmith_orm",
-          "target_id": "maid_lusya",
-          "text": "[Intent.SPREAD_RUMOR] blacksmith_orm -> maid_lusya: наблюдение",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
-          "speaker_id": "guard_borko",
-          "target_id": "maid_lusya",
-          "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
-          "speaker_id": "maid_lusya",
-          "target_id": "blacksmith_orm",
-          "text": "[Intent.SPREAD_RUMOR] maid_lusya -> blacksmith_orm: наблюдение",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
           "speaker_id": "merchant_goran",
           "target_id": "blacksmith_orm",
-          "text": "Говорят, на севере началась война.",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
-          "speaker_id": "tavern_keeper_tornin",
-          "target_id": "merchant_goran",
-          "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
+          "text": "Мать говорит, что пора жениться. Я говорю, что у меня нет денег. Она говорит: 'Твой отец тоже не имел'. Я говорю: 'И посмотри, к чему это привело'.",
           "timestamp": 68410,
           "thread_id": "",
           "intent": ""
@@ -192,7 +160,7 @@
           "tick": 1,
           "npc_id": "guard_borko",
           "intent": "?",
-          "target": "tavern:fireplace"
+          "target": "tavern:behind_bar"
         },
         {
           "tick": 1,
@@ -202,9 +170,15 @@
         },
         {
           "tick": 1,
+          "npc_id": "thief_shadow",
+          "intent": "?",
+          "target": "tavern:kitchen"
+        },
+        {
+          "tick": 1,
           "npc_id": "tavern_keeper_tornin",
           "intent": "?",
-          "target": "tavern:right_table"
+          "target": "tavern:fireplace"
         }
       ],
       "scene_changes": [
@@ -241,7 +215,7 @@
           "target": "guard_borko",
           "field": "position",
           "new_value": "",
-          "cause": "semantic_relocation:proactive_spread_rumor"
+          "cause": "semantic_relocation:proactive_block_path"
         },
         {
           "tick": 1,
@@ -266,10 +240,24 @@
         },
         {
           "tick": 1,
+          "target": "thief_shadow",
+          "field": "position",
+          "new_value": "",
+          "cause": "semantic_relocation:proactive_ambush"
+        },
+        {
+          "tick": 1,
+          "target": "thief_shadow",
+          "field": "body_heading",
+          "new_value": "",
+          "cause": "semantic_relocation_heading"
+        },
+        {
+          "tick": 1,
           "target": "tavern_keeper_tornin",
           "field": "position",
           "new_value": "",
-          "cause": "semantic_relocation:proactive_spread_rumor"
+          "cause": "semantic_relocation:proactive_call_for_help"
         },
         {
           "tick": 1,
@@ -286,7 +274,7 @@
         "tavern_keeper_tornin": "{'x': 32.72543724274624, 'y': 1.6674382716049383}",
         "merchant_goran": "{'x': 32.72543724274624, 'y': 1.6674382716049383}",
         "guard_borko": "{'x': 36.254000514351176, 'y': 1.8015679012345682}",
-        "thief_shadow": "{'x': 33.758737242746236, 'y': 9.735438271604949}",
+        "thief_shadow": "{'x': 32.72543724274624, 'y': 5.167438271604943}",
         "player": "{'x': 30.46516857370314, 'y': 8.901086328638794}"
       }
     },
@@ -295,50 +283,10 @@
       "game_time": 68420,
       "recent_dialogues": [
         {
-          "speaker_id": "blacksmith_orm",
-          "target_id": "maid_lusya",
-          "text": "[Intent.SPREAD_RUMOR] blacksmith_orm -> maid_lusya: наблюдение",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
-          "speaker_id": "guard_borko",
-          "target_id": "maid_lusya",
-          "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
-          "speaker_id": "maid_lusya",
-          "target_id": "blacksmith_orm",
-          "text": "[Intent.SPREAD_RUMOR] maid_lusya -> blacksmith_orm: наблюдение",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
           "speaker_id": "merchant_goran",
           "target_id": "blacksmith_orm",
-          "text": "Говорят, на севере началась война.",
+          "text": "Мать говорит, что пора жениться. Я говорю, что у меня нет денег. Она говорит: 'Твой отец тоже не имел'. Я говорю: 'И посмотри, к чему это привело'.",
           "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
-          "speaker_id": "tavern_keeper_tornin",
-          "target_id": "merchant_goran",
-          "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
-          "speaker_id": "maid_lusya",
-          "target_id": "guard_borko",
-          "text": "[Intent.SPREAD_RUMOR] maid_lusya -> guard_borko: наблюдение",
-          "timestamp": 68420,
           "thread_id": "",
           "intent": ""
         }
@@ -348,7 +296,7 @@
           "tick": 2,
           "npc_id": "guard_borko",
           "intent": "?",
-          "target": "tavern:fireplace"
+          "target": "tavern:corner_table"
         },
         {
           "tick": 2,
@@ -361,30 +309,9 @@
           "npc_id": "thief_shadow",
           "intent": "?",
           "target": "tavern:kitchen"
-        },
-        {
-          "tick": 2,
-          "npc_id": "tavern_keeper_tornin",
-          "intent": "?",
-          "target": "tavern:right_table"
         }
       ],
-      "scene_changes": [
-        {
-          "tick": 2,
-          "target": "thief_shadow",
-          "field": "position",
-          "new_value": "",
-          "cause": "semantic_relocation:proactive_ambush"
-        },
-        {
-          "tick": 2,
-          "target": "thief_shadow",
-          "field": "body_heading",
-          "new_value": "",
-          "cause": "semantic_relocation_heading"
-        }
-      ],
+      "scene_changes": [],
       "errors": [],
       "npc_positions": {
         "maid_lusya": "{'x': 30.641471169621816, 'y': 0.6794496676163332, 'z': 0.0}",
@@ -392,7 +319,7 @@
         "tavern_keeper_tornin": "{'x': 27.255962242746225, 'y': 1.271438271604937, 'z': 0.0}",
         "merchant_goran": "{'x': 32.41112295703194, 'y': 4.382866843033513, 'z': 0.0}",
         "guard_borko": "{'x': 38.50794778801373, 'y': 2.392293209876544, 'z': 0.0}",
-        "thief_shadow": "{'x': 32.72543724274624, 'y': 5.167438271604943}",
+        "thief_shadow": "{'x': 33.655407242746236, 'y': 9.278638271604947, 'z': 0.0}",
         "player": "{'x': 30.46516857370314, 'y': 8.901086328638794}"
       }
     },
@@ -401,49 +328,17 @@
       "game_time": 68430,
       "recent_dialogues": [
         {
-          "speaker_id": "blacksmith_orm",
-          "target_id": "maid_lusya",
-          "text": "[Intent.SPREAD_RUMOR] blacksmith_orm -> maid_lusya: наблюдение",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
-          "speaker_id": "guard_borko",
-          "target_id": "maid_lusya",
-          "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
-          "speaker_id": "maid_lusya",
-          "target_id": "blacksmith_orm",
-          "text": "[Intent.SPREAD_RUMOR] maid_lusya -> blacksmith_orm: наблюдение",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
           "speaker_id": "merchant_goran",
           "target_id": "blacksmith_orm",
-          "text": "Говорят, на севере началась война.",
+          "text": "Мать говорит, что пора жениться. Я говорю, что у меня нет денег. Она говорит: 'Твой отец тоже не имел'. Я говорю: 'И посмотри, к чему это привело'.",
           "timestamp": 68410,
           "thread_id": "",
           "intent": ""
         },
         {
-          "speaker_id": "tavern_keeper_tornin",
-          "target_id": "merchant_goran",
-          "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
-          "timestamp": 68410,
-          "thread_id": "",
-          "intent": ""
-        },
-        {
-          "speaker_id": "maid_lusya",
-          "target_id": "guard_borko",
-          "text": "[Intent.SPREAD_RUMOR] maid_lusya -> guard_borko: наблюдение",
+          "speaker_id": "blacksmith_orm",
+          "target_id": "tavern_keeper_tornin",
+          "text": "Гильдия ремесленников требует запретить чужеземных торговцев.",
           "timestamp": 68420,
           "thread_id": "",
           "intent": ""
@@ -454,7 +349,7 @@
           "tick": 3,
           "npc_id": "guard_borko",
           "intent": "?",
-          "target": "tavern:fireplace"
+          "target": "tavern:corner_table"
         },
         {
           "tick": 3,
@@ -464,9 +359,9 @@
         },
         {
           "tick": 3,
-          "npc_id": "tavern_keeper_tornin",
+          "npc_id": "thief_shadow",
           "intent": "?",
-          "target": "tavern:right_table"
+          "target": "tavern:kitchen"
         }
       ],
       "scene_changes": [],
@@ -477,7 +372,7 @@
         "tavern_keeper_tornin": "{'x': 27.75318724274623, 'y': 1.3074382716049373, 'z': 0.0}",
         "merchant_goran": "{'x': 32.46350867131766, 'y': 3.930295414462084, 'z': 0.0}",
         "guard_borko": "{'x': 38.057158333281215, 'y': 2.274148148148149, 'z': 0.0}",
-        "thief_shadow": "{'x': 33.655407242746236, 'y': 9.278638271604947, 'z': 0.0}",
+        "thief_shadow": "{'x': 33.552077242746236, 'y': 8.821838271604948, 'z': 0.0}",
         "player": "{'x': 30.46516857370314, 'y': 8.901086328638794}"
       }
     }
@@ -592,6 +487,6 @@
       }
     }
   },
-  "elapsed_seconds": 0.29,
+  "elapsed_seconds": 0.39,
   "errors": []
 }

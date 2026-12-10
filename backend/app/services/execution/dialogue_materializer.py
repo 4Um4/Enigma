@@ -165,8 +165,14 @@ class DialogueMaterializer:
             )
             return False
 
+        # B4-P5B-NAMEMAP: карта имён спикера (опционально). Без карты —
+        # прежний вызов (обратная совместимость с test-verifier'ами P1-P4).
+        _name_map = data.get("name_map") if isinstance(data, dict) else None
         try:
-            confirmed = self._verifier.verify(proposition, text)
+            if _name_map:
+                confirmed = self._verifier.verify(proposition, text, name_map=_name_map)
+            else:
+                confirmed = self._verifier.verify(proposition, text)
         except Exception as exc:  # noqa: BLE001
             logger.error(
                 "P5-B: verifier.verify() raised — fail-closed suppression. speaker=%s target=%s prop=%s err=%s",
@@ -187,4 +193,4 @@ class DialogueMaterializer:
                 proposition,
                 text[:160],
             )
-        return confirmed
+        return bool(confirmed)

@@ -309,6 +309,8 @@ class SceneStateManager:
                         # Иначе rollback + .migrated навсегда скипают migrate_legacy:318.
                         if _commit_ok:
                             self._confirm_v2_migration(campaign_id)
+                    # TZ WORLD-CENTRIC FIX-6 (F3 shadow): mir uznaet pozicii agentov posle tika.
+                    self._mirror_agent_positions(campaign_id, _valid_scenes)
                     # Диагностика: round-trip проверка — пережил ли traversal save→load?
                     if self._persistence and self._tick_scenes:
                         # Проверяем первую попавшуюся сцену из кэша
@@ -413,8 +415,19 @@ class SceneStateManager:
             logger.warning(f"[SCENE_CONTRACT] get_scene_state_uncached: тип={type(scene).__name__}, ожидается dict")
             return None
         if location_id and scene.get("location_id") != location_id:
-            return None
+            # TZ WORLD-CENTRIC FIX-7: mismatch bolshe ne razrushitelen.
+            # Ranshe: return None -> ensure_scene_initialized peresobiral scenu
+            # iz editor JSON => NPC na spawn-defoltah (teleport pri
+            # Escape->menyu->nazad) + zamorozka (net drive_vector).
+            # Klyuch zaprosa — adresat: chinim payload, otdaem scenu.
+            logger.warning(
+                f"[FIX-7] scene payload location_id={scene.get('location_id')!r} "
+                f"!= requested {location_id!r} — doveryaem klyuchu zaprosa (heal)"
+            )
+            scene["location_id"] = location_id
         self._enrich_local_positions(campaign_id, scene)
+        # TZ WORLD-CENTRIC FIX-8 (F3-enforcement): mir starshe sceny — mir vyigryvaet.
+        self._enforce_world_positions(campaign_id, scene)
         self._enrich_spatial_data(campaign_id, scene)
         if "snapshot_tick" in scene:
             del scene["snapshot_tick"]
@@ -422,7 +435,7 @@ class SceneStateManager:
             if isinstance(pos_data, dict) and not pos_data.get("name"):
                 pos_data["name"] = _npc_id_to_display(npc_id)
         scene["campaign_id"] = campaign_id
-        return scene
+        return cast(dict | None, scene)
 
     # ─────────────────────────────────────────────────────────────────────────
     # Пути
@@ -529,7 +542,16 @@ class SceneStateManager:
             return None
         # Пустой location_id = без фильтра (для синхронизации позиции)
         if location_id and scene.get("location_id") != location_id:
-            return None
+            # TZ WORLD-CENTRIC FIX-7: mismatch bolshe ne razrushitelen.
+            # Ranshe: return None -> ensure_scene_initialized peresobiral scenu
+            # iz editor JSON => NPC na spawn-defoltah (teleport pri
+            # Escape->menyu->nazad) + zamorozka (net drive_vector).
+            # Klyuch zaprosa — adresat: chinim payload, otdaem scenu.
+            logger.warning(
+                f"[FIX-7] scene payload location_id={scene.get('location_id')!r} "
+                f"!= requested {location_id!r} — doveryaem klyuchu zaprosa (heal)"
+            )
+            scene["location_id"] = location_id
         # FIX-RC2-v2: оболочки не попадают в RAM при загрузке
         self._strip_husk_npcs(scene)
         # P1-04 (W5 ADR-O-439): одноразовая миграция local_position в мировой
@@ -539,6 +561,8 @@ class SceneStateManager:
         self._migrate_coord_frame_W5(campaign_id, scene)
         # Гарантируем актуальные local_position при каждой загрузке
         self._enrich_local_positions(campaign_id, scene)
+        # TZ WORLD-CENTRIC FIX-8 (F3-enforcement): mir starshe sceny — mir vyigryvaet.
+        self._enforce_world_positions(campaign_id, scene)
         # Обогащаем spatial_walls/obstacles из editor JSON, если их нет
         self._enrich_spatial_data(campaign_id, scene)
         # Миграция: удаляем legacy snapshot_tick (Устав §3 — тик через TemporalEngine)
@@ -563,7 +587,72 @@ class SceneStateManager:
                         pos_data["current_node"] = ""
         # ADR-102: Инжект campaign_id для SpatialService (замена мёртвого load_graph)
         scene["campaign_id"] = campaign_id
-        return scene
+        return cast(dict | None, scene)
+
+    def _enforce_world_positions(self, campaign_id: str, scene: dict) -> None:
+        """TZ WORLD-CENTRIC FIX-8 (F3-enforcement, utverzhdeno Masterom, TZ 10.2).
+        Mir starshe sceny — mir vyigryvaet pri vydache sceny (I-3: scena —
+        proekciya; istina poziciy — WorldStateStore, kuda pishut FIX-6
+        shadow-zerkalo i tick-komity). Pravila:
+        1) agent, kotorogo mir vidit V ETOY lokacii, poluchaet mirovye
+           position (node) i local_position {x,y} — vklyuchaya player;
+        2) agentov, kotorogo mir vidit v DRUGOY lokacii pri svezhem mire,
+           iz sceny ubiraem (split-brain prisutstvie); player ne ubiraem —
+           ego adresuet metadata.current_location;
+        3) MOVING (active_traversals) ne trogaem — koordinata proizvodnaya
+           TES (ADR-O-315);
+        4) scena svezhe mira (scene tick > last_tick) — ne otkatyvaem;
+        5) mir nedostupen ili pust — silent skip, vydachu sceny ne ronyaem.
+        """
+        try:
+            from app.services.world.world_state import WorldStateStore
+
+            _ws = WorldStateStore(worlds_dir=self.data_dir / "worlds")
+            _agents = _ws.all_agent_states(campaign_id)
+        except Exception as _e:
+            logger.warning(f"[FIX-8] world state unavailable for {campaign_id}: {_e}")
+            return
+        if not _agents:
+            return
+        _loc_id = scene.get("location_id", "")
+        _np = scene.get("npc_positions")
+        if not isinstance(_np, dict):
+            return
+        _trav = scene.get("active_traversals") or {}
+        _scene_tick = scene.get("tick", 0) or 0
+        _removed = []
+        _enforced = []
+        for _nid in list(_np.keys()):
+            _ws_entry = _agents.get(_nid)
+            if not isinstance(_ws_entry, dict):
+                continue
+            _wtick = _ws_entry.get("last_tick")
+            if isinstance(_wtick, (int, float)) and _wtick < _scene_tick:
+                continue  # pravilo 4: scena svezhe mira — ne otkatyvaem
+            _wloc = _ws_entry.get("location_id") or ""
+            if _wloc != _loc_id:
+                if _nid == "player":
+                    continue  # pravilo 2: player iz sceny ne ubiraem
+                _removed.append(_nid)
+                continue
+            if _nid in _trav and (_trav[_nid] or {}).get("status") == "MOVING":
+                continue  # pravilo 3: ADR-O-315, koordinata MOVING — u TES
+            _lx = _ws_entry.get("local_x")
+            _ly = _ws_entry.get("local_y")
+            if not isinstance(_lx, (int, float)) or not isinstance(_ly, (int, float)):
+                continue
+            _pd = _np[_nid]
+            if not isinstance(_pd, dict):
+                continue
+            _pd["position"] = _ws_entry.get("position", "") or _pd.get("position", "")
+            _pd["local_position"] = {"x": _lx, "y": _ly}
+            _enforced.append(_nid)
+        for _nid in _removed:
+            _np.pop(_nid, None)
+        if _enforced or _removed:
+            logger.info(
+                f"[FIX-8] enforcement {campaign_id}/{_loc_id}: enforced={_enforced} removed={_removed}"
+            )
 
     def _enrich_spatial_data(self, campaign_id: str, scene_state: dict) -> None:
         """Обогащает spatial_walls/obstacles из editor JSON.
@@ -625,6 +714,43 @@ class SceneStateManager:
                 _removed += 1
         return _removed
 
+    def _mirror_agent_positions(self, campaign_id: str, scenes: dict) -> None:
+        """TZ WORLD-CENTRIC FIX-6 (F3 shadow, TZ 10.2): zerkalim pozicii agentov
+        iz scen v WorldStateStore (I-3: scena — proekciya; I-8: odin pisets mira).
+        Povedenie igry NE menyaetsya (shadow): tolko zapis; chtenie poydet na
+        enforcement-faze posle utverzhdeniya Mastera. Batch: odin load + odin
+        atomarny save na nabor scen."""
+        try:
+            from app.services.world.world_state import WorldStateStore
+
+            _ws = WorldStateStore(worlds_dir=self.data_dir / "worlds")
+            _state = _ws.load(campaign_id)
+            _agents = _state.setdefault("agent_states", {})
+            for _loc_id, _scene in scenes.items():
+                if not isinstance(_scene, dict):
+                    continue
+                _tick = _scene.get("tick")
+                for _nid, _pd in (_scene.get("npc_positions") or {}).items():
+                    if not isinstance(_pd, dict):
+                        continue
+                    _lp = _pd.get("local_position") or {}
+                    _entry = dict(_agents.get(_nid) or {})
+                    _entry.update(
+                        {
+                            "location_id": _loc_id,
+                            "position": _pd.get("position", ""),
+                            "local_x": _lp.get("x"),
+                            "local_y": _lp.get("y"),
+                            "activity": _pd.get("activity", ""),
+                            "name": _pd.get("name", ""),
+                            "last_tick": _tick,
+                            "source": "scene_mirror",
+                        }
+                    )
+                    _agents[_nid] = _entry
+            _ws.save(campaign_id, _state)
+        except Exception as _e:  # shadow ne ronyaet sohranenie sceny
+            logger.warning(f"[WORLD_STATE] agent mirror failed for {campaign_id}: {_e}")
     def save_scene_state(self, campaign_id: str, scene_state: dict) -> None:
         """Сохраняет SceneState через PersistencePort (Устав 4.2.1).
         ADR-SCENE-LOCK: Если тик заблокирован, обновляет кэш вместо записи на диск.
@@ -637,6 +763,11 @@ class SceneStateManager:
 
         _loc_id = scene_state.get("location_id", "unknown")
         SpatialPersistenceAdapter.prepare_scene_for_save(scene_state, _loc_id)
+        # TZ WORLD-CENTRIC FIX-6 (F3 shadow): mir — istina; zerkalim agentov sceny.
+        self._mirror_agent_positions(
+            campaign_id,
+            {scene_state.get("location_id", "default"): scene_state},
+        )
         # TICK-SCOPED IDENTITY: Внутри тика обновляем кэш, НЕ пишем на диск.
         # Запись на диск происходит один раз в unlock_tick().
         if self._tick_locked and self._tick_campaign_id == campaign_id:

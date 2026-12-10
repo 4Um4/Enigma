@@ -69,6 +69,7 @@ class PerceivedEntity:
     recognition_confidence: float = 0.0
     activity: str = "idle"  # S163: Для отрисовки Action Markers
     in_transition: bool = False  # M3: NPC в boundary_dwell (стоит в двери) — рендер «идёт»
+    body_hidden: bool = False  # FEAT-01: тело спящего не рисуется (кровать + лейбл живут)
 
     # --- Manifestation Layer (S168: VisualDTO) ---
     pose_tense: float = 0.0

@@ -271,6 +271,26 @@ class WorldSnapshotBuilder:
             f"[TRACE][SNAPSHOT_BUILD] npc_count={len(npc_positions)} keys={list(npc_positions.keys())[:5]} location={current_location}"
         )
 
+        # FEAT-01 (фикс живого прогона): пока NPC в активном traversal —
+        # он ФИЗИЧЕСКИ идёт (позиция бэкенда уже target_xy, но рендер
+        # интерполирует) — тело НЕ прячем и лейбл сна не имеем права.
+        _trav_raw = scene_state.get("active_traversals", [])
+        if isinstance(_trav_raw, list):
+            _traversing = {t.get("npc_id") for t in _trav_raw if isinstance(t, dict)}
+        elif isinstance(_trav_raw, dict):
+            _traversing = set(_trav_raw.keys())
+        else:
+            _traversing = set()
+
+        # FEAT-01 (решение Мастера 2026-12-10): тело прячется на BED-узле
+        # «полюбому» — и в going_to_sleep, и в sleeping; возврат тела —
+        # уход с BED-узла (снапшот пересчитывается каждый тик).
+        _bed_nodes = {
+            obs.get("bed_node")
+            for obs in scene_state.get("spatial_obstacles", [])
+            if obs.get("bed_node")
+        }
+
         for npc_id, data in npc_positions.items():
             # ADR-048: player читается через _extract_player_position,
             # в npc_positions он не нужен — иначе фронтенд рисует его как NPC
@@ -288,6 +308,8 @@ class WorldSnapshotBuilder:
             logger.info(f"[TRACE][SNAPSHOT] npc={npc_id} x={local.get('x') or 0.0} y={local.get('y') or 0.0}")
             _real_name, _display_name, _confidence = self._resolve_display_name(npc_id, data, scene_state)
 
+            _node_tail = str(data.get("position", "")).split(":")[-1]
+            _body_hidden = (bool(data.get("body_hidden", False)) or (_node_tail in _bed_nodes)) and (npc_id not in _traversing)
             result[npc_id] = NPCPositionDTO(
                 npc_id=npc_id,
                 # S132.1: Передаем local_position с x, y, z
@@ -296,6 +318,7 @@ class WorldSnapshotBuilder:
                 facing=data.get("facing", "south"),
                 body_heading=data.get("body_heading", 1.5708),
                 activity=data.get("activity", "idle"),
+                body_hidden=_body_hidden,
                 name=_real_name,
                 display_name=_display_name,
                 recognition_confidence=_confidence,

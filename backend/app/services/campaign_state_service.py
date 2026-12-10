@@ -6,13 +6,15 @@ Storage: saves/{campaign_id}/campaign_meta.json
 """
 
 import json
+import logging
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, cast
 from uuid import uuid4
 
 from app.models.schemas import CampaignState, PlayerInfo, SessionSummary, WorldFact
 
+logger = logging.getLogger(__name__)
 
 class CampaignStateService:
     """
@@ -30,6 +32,10 @@ class CampaignStateService:
             root = settings.saves_dir
         self.root = Path(root)
         self.root.mkdir(parents=True, exist_ok=True)
+        # TZ WORLD-CENTRIC FIX-4a: in-memory cache — bez nego save() chital disk
+        # ponovom i teryal mutacii (pattern mutate-then-save byl myortv).
+        self._cache: dict[str, CampaignState] = {}
+        self._cache_mtime: dict[str, float] = {}
 
     def _campaign_dir(self, campaign_id: str) -> Path:
         """Получить директорию кампании."""
@@ -51,26 +57,37 @@ class CampaignStateService:
 
     def get_campaign_state(self, campaign_id: str) -> CampaignState:
         """
-        Загрузить полное состояние кампании.
-        Если файл не существует - создает новое пустое состояние.
+        Zagruzit sostoyanie kampanii; esli faila net — sozdat pustoe.
+
+        TZ WORLD-CENTRIC FIX-4a: in-memory cache. Ranee kazhdyi vyzov chital
+        disk ponovom, poetomu pattern 'mutate -> save()' teryal vse izmeneniya
+        (save() zanovo chital disk). Teper get vozvrashaet keshirovannyi
+        ekzemplyar; kesh invalidiruetsya po mtime (vneshnie zapisi / new_game).
         """
         path = self._state_file(campaign_id)
-
+        cached = self._cache.get(campaign_id)
+        if cached is not None and path.exists():
+            try:
+                if self._cache_mtime.get(campaign_id) == path.stat().st_mtime:
+                    return cached
+            except OSError as _e:
+                logger.debug(f"[CAMP_STATE] mtime stat failed (idempotent fallback): {_e}")
         if not path.exists():
-            # Создаем новое состояние
             state = CampaignState(campaign_id=campaign_id)
             self._save_to_file(path, state)
-            return state
-
+        else:
+            try:
+                data = json.loads(path.read_text(encoding="utf-8-sig"))
+                state = CampaignState.model_validate(data)
+            except (json.JSONDecodeError, ValueError):
+                state = CampaignState(campaign_id=campaign_id)
+                self._save_to_file(path, state)
+        self._cache[campaign_id] = state
         try:
-            data = json.loads(path.read_text(encoding="utf-8-sig"))
-            return CampaignState.model_validate(data)
-        except (json.JSONDecodeError, ValueError):
-            # Если файл поврежден - создаем новый
-            state = CampaignState(campaign_id=campaign_id)
-            self._save_to_file(path, state)
-            return state
-
+            self._cache_mtime[campaign_id] = path.stat().st_mtime
+        except OSError as _e:
+            logger.debug(f"[CAMP_STATE] mtime stat failed (idempotent fallback): {_e}")
+        return state
     def _save_to_file(self, path: Path, state: CampaignState) -> None:
         """Сохранить состояние в файл."""
         path.write_text(
@@ -79,10 +96,23 @@ class CampaignStateService:
         )
 
     def save(self, campaign_id: str) -> None:
-        """Сохранить текущее состояние (использует кэш в памяти)."""
+        """Sohranit tekushee sostoyanie (keshirovannyi ekzemplyar) na disk."""
         state = self.get_campaign_state(campaign_id)
-        self._save_to_file(self._state_file(campaign_id), state)
+        _path = self._state_file(campaign_id)
+        self._save_to_file(_path, state)
+        try:
+            self._cache_mtime[campaign_id] = _path.stat().st_mtime
+        except OSError as _e:
+            logger.debug(f"[CAMP_STATE] mtime stat failed (idempotent fallback): {_e}")
 
+    def invalidate(self, campaign_id: str | None = None) -> None:
+        """TZ WORLD-CENTRIC FIX-4a: sbros kesha (new_game / vneshnie izmeneniya)."""
+        if campaign_id is None:
+            self._cache.clear()
+            self._cache_mtime.clear()
+        else:
+            self._cache.pop(campaign_id, None)
+            self._cache_mtime.pop(campaign_id, None)
     # === Campaign Info ===
 
     def update_campaign_name(self, campaign_id: str, name: str) -> CampaignState:
@@ -142,7 +172,7 @@ class CampaignStateService:
     def get_players(self, campaign_id: str) -> list[PlayerInfo]:
         """Получить список всех игроков."""
         state = self.get_campaign_state(campaign_id)
-        return state.players
+        return cast(list[PlayerInfo], state.players)
 
     def get_player(self, campaign_id: str, name: str) -> Optional[PlayerInfo]:
         """Получить информацию о конкретном игроке."""
@@ -209,7 +239,7 @@ class CampaignStateService:
         if tags:
             facts = [f for f in facts if any(t in f.tags for t in tags)]
 
-        return facts
+        return cast(list[WorldFact], facts)
 
     def get_all_categories(self, campaign_id: str) -> list[str]:
         """Получить список всех категорий фактов."""

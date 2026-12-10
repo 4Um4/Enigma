@@ -365,6 +365,26 @@ class DialogueExecutor:
         # STRINGS. Писатель :109 — отдельным шагом ПОСЛЕ T8/T3.
         self._emit_dialogue_outcome(task, req, _verdict)
 
+        # B4-P5B-NAMEMAP: executor уже резолвит имена спикера — сохраняем
+        # соответствие в Artifact, чтобы верификатор видел ту же картину.
+        # Fail-open: ошибка резолва -> карта None -> верификация как прежде.
+        _name_map: dict[str, str] | None = None
+        if _proposition is not None:
+            try:
+                if isinstance(_proposition, dict):
+                    _nm_subj = _proposition.get("subject_id", "")
+                    _nm_obj = _proposition.get("object_id", "")
+                else:
+                    _nm_subj = _proposition.subject_id
+                    _nm_obj = _proposition.object_id
+                _name_map = {}
+                if _nm_subj:
+                    _name_map[_nm_subj] = self._resolve_name_for(task.campaign_id, task.owner_id, _nm_subj)
+                if _nm_obj:
+                    _name_map[_nm_obj] = self._resolve_name_for(task.campaign_id, task.owner_id, _nm_obj)
+            except Exception as _nm_err:
+                logger.warning("[B4-NAMEMAP] fail-open (без карты): %s", _nm_err)
+                _name_map = None
         yield Artifact(
             task_id=task.task_id,
             success=True,
@@ -377,6 +397,7 @@ class DialogueExecutor:
                 "topic": req.topic,
                 "emotional_state": req.emotional_state,
                 "proposition": _proposition,  # S198 FIX: Сохраняем эпистемическое утверждение для COMMUNICATION_CLAIM
+                "name_map": _name_map,  # B4-P5B-NAMEMAP: соответствие имён спикера для верификатора
                 "intent_type": req.intent_type,  # S201 FIX: Пробрасываем intent_type для ClaimEventSubscriber fallback
                 # STUB-JOURNAL (RM): провенанс текста — "llm" (живое перо) или
                 # "deterministic" (болванка S199.2: "[{intent}] owner -> target:

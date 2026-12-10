@@ -113,7 +113,8 @@ class FocusRenderer:
             # M4: устойчивое состояние сна — постоянный текстовый лейбл,
             # БЕЗ S165-таймера, до смены активности (аудит H.4: sleeping
             # и going_to_sleep; перевод уже есть в i18n).
-            if getattr(entity, "activity", "idle") in ("sleeping", "going_to_sleep"):
+            _trav_active = getattr(entity, "traversal_status", "IDLE") in ("PENDING", "MOVING")  # FEAT-01: лейбл сна не едет с интерполяцией
+            if getattr(entity, "activity", "idle") in ("sleeping", "going_to_sleep") and not _trav_active:
                 _lbl = self.font_small.render(t("act:sleeping"), True, (150, 150, 200))
                 screen.blit(_lbl, (_coords["sx"] - _lbl.get_width() // 2, _coords["sy"] - _coords["radius"] - 32))
                 continue

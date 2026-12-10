@@ -307,6 +307,34 @@ class DecisionHub:
         #    при отсутствии записи.
         return None
 
+    def _select_claim_proposition(
+        self,
+        intent_value: str,
+        epistemic_context: Optional[Any],
+    ) -> Optional[Any]:
+        """B4-GATE: единая точка выбора Proposition для claim-producing интентов.
+
+        Приоритет: trigger -> report -> claims_about_self (только spread_rumor +
+        INSULTED, вердикт Мастера Q1). Используется гейтом доступности
+        (_get_possible_intents: нет факта — нет импульса) и _build_communication
+        (привязка пропы к CommunicationIntent).
+        """
+        from app.domain.intent_profiles import produces_claim
+
+        if not epistemic_context or not produces_claim(intent_value):
+            return None
+        _proposition = None
+        if hasattr(epistemic_context, "trigger_proposition"):
+            _proposition = epistemic_context.trigger_proposition
+        if _proposition is None:
+            _proposition = getattr(epistemic_context, "report_proposition", None)
+        if _proposition is None and intent_value == "spread_rumor":
+            for _cl in getattr(epistemic_context, "claims_about_self", ()):
+                if _cl.predicate == Predicate.INSULTED:
+                    _proposition = _cl
+                    break
+        return _proposition
+
     def _build_communication(
         self,
         npc_id: str,
@@ -354,24 +382,9 @@ class DecisionHub:
         # но не сообщает. EpistemicContext остаётся доступен для DecisionHub
         # scoring (to_modifiers) и CognitionContextResolver (cog_block) —
         # развязка только коммуникации, не знания.
-        from app.domain.intent_profiles import produces_claim
-
-        if produces_claim(intent_value):
-            if epistemic_context and hasattr(epistemic_context, "trigger_proposition"):
-                _proposition = epistemic_context.trigger_proposition
-            # COGNITIVE-CONTINUITY-01: report-пропозиция — фолбэк, trigger (угроза) приоритетен.
-            if _proposition is None and epistemic_context is not None:
-                _proposition = getattr(epistemic_context, "report_proposition", None)
-            # Stage B: narrow fallback from claims_about_self (priority 3).
-            # Вердикт Мастера Q1: только spread_rumor + INSULTED predicate.
-            # Proposition передаётся as-is (без мутации polarity/confidence/source/provenance).
-            # claims_about_self отсортирован по confidence (desc) в Resolver (Change 1).
-            if _proposition is None and epistemic_context is not None and intent_value == "spread_rumor":
-                _claims = getattr(epistemic_context, "claims_about_self", ())
-                for _cl in _claims:
-                    if _cl.predicate == Predicate.INSULTED:
-                        _proposition = _cl
-                        break
+        # B4-GATE: выбор пропы вынесен в _select_claim_proposition —
+        # единая точка: гейт доступности и привязка используют одну логику.
+        _proposition = self._select_claim_proposition(intent_value, epistemic_context)
 
         # Stage B Observability (вердикт Мастера Q4): log proposition selection.
         # Расширение существующего jsonl_log mechanism (logging_tools.py:14).
@@ -567,6 +580,7 @@ class DecisionHub:
             opportunity,
             effective_drives=effective_drives,
             pending_response_target=pending_response_target,
+            epistemic_context=epistemic_context,  # B4-GATE
         )
         scores, components_trace = self._score_all(
             state,
@@ -1066,6 +1080,7 @@ class DecisionHub:
         opportunity: OpportunityResult,
         effective_drives: Optional["EffectiveDrives"] = None,
         pending_response_target: Optional[str] = None,
+        epistemic_context: Optional[Any] = None,  # B4-GATE: нет факта — нет импульса
     ) -> List[str]:
         from app.services.events.event_types import EventType
 
@@ -1086,6 +1101,16 @@ class DecisionHub:
                     pass  # не фильтровать — NPC отвечает игроку
                 else:
                     continue
+            # B4-GATE: нет факта — нет импульса (вердикт Мастера).
+            # spread_rumor без совместимой пропозиции не входит в список
+            # возможных намерений: NPC не «пересказывает» то, чего не знает.
+            # epistemic_context=None (legacy/юнит-тесты) — прежнее поведение.
+            if (
+                intent == Intent.SPREAD_RUMOR.value
+                and epistemic_context is not None
+                and self._select_claim_proposition(intent, epistemic_context) is None
+            ):
+                continue
             if self._is_intent_available(
                 intent,
                 state,

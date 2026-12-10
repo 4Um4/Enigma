@@ -673,6 +673,33 @@ class TestButterflyB4VerifiedBelief:
             with caplog.at_level(logging.DEBUG, logger="app.services.cognition.proposition_verifier"):
                 _t0 = time.monotonic()
                 _h.advance_ticks(10)
+                # B4 (вердикт Мастера): явное ожидание завершения async-пула.
+                # Барьер = submit-сентинел в тот же пул (max_workers=1, FIFO:
+                # сентинел выполняется ПОСЛЕ всех предыдущих задач). Затем
+                # доп. тик — drain публикует артефакты (ADR-O-399). Тишина
+                # засчитывается только ДВА цикла подряд (пул пуст И drain
+                # пуст), иначе артефакт последней in-flight реплики теряется.
+                _quiesce_deadline = time.monotonic() + 60.0
+                _quiet_cycles = 0
+                while time.monotonic() < _quiesce_deadline and _quiet_cycles < 2:
+                    _b4_sched = _h.game_loop._get_task_scheduler()
+                    _b4_pool = getattr(_b4_sched, "_executor_pool", None)
+                    if _b4_pool is not None:
+                        try:
+                            _b4_pool.submit(lambda: None).result(timeout=5.0)
+                        except Exception:
+                            pass  # вызов ещё в полёте — deadline остановит цикл
+                    _before_spy = (len(SPY_SPOKE), len(SPY_CLAIM))
+                    _h.advance_ticks(1)
+                    if _b4_pool is not None:
+                        try:
+                            _b4_pool.submit(lambda: None).result(timeout=5.0)
+                        except Exception:
+                            pass
+                    if (len(SPY_SPOKE), len(SPY_CLAIM)) == _before_spy:
+                        _quiet_cycles += 1
+                    else:
+                        _quiet_cycles = 0
                 _elapsed = time.monotonic() - _t0
             print(f"[B4] advance_ticks(10): {_elapsed:.1f}s")
 

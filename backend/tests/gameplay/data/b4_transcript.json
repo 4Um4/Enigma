@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": "1.0",
-    "generated_at": "2026-12-09T16:14:44.777564+00:00",
+    "generated_at": "2026-12-10T14:56:39.781902+00:00",
     "_global_order_note": "test-internal capture order, not production field",
     "verifier_linkage_method": "proposition_dict_match_with_polarity",
     "verifier_linkage_limitations": "If multiple speeches share the same proposition (including polarity), individual attribution to a specific speech is not possible from log data. If polarity is missing in either claim or verifier proposition, linkage_complete=False — match is recorded but flagged as incomplete.",
@@ -11,81 +11,13 @@
   "spoke_events": [
     {
       "_global_order": 0,
-      "source": "blacksmith_orm",
-      "target_id": "maid_lusya",
-      "text": "[Intent.SPREAD_RUMOR] blacksmith_orm -> maid_lusya: наблюдение",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "maid_lusya",
-        "text": "[Intent.SPREAD_RUMOR] blacksmith_orm -> maid_lusya: наблюдение",
-        "topic": "наблюдение",
-        "exposure": "normal",
-        "tone": "ANGRY",
-        "intent_type": "spread_rumor",
-        "text_source": "deterministic",
-        "event_tick": 1
-      }
-    },
-    {
-      "_global_order": 1,
-      "source": "guard_borko",
-      "target_id": "maid_lusya",
-      "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "maid_lusya",
-        "text": "[Intent.SPREAD_RUMOR] guard_borko -> maid_lusya: власть",
-        "topic": "власть",
-        "exposure": "normal",
-        "tone": "FEARFUL",
-        "intent_type": "spread_rumor",
-        "text_source": "deterministic",
-        "event_tick": 1
-      }
-    },
-    {
-      "_global_order": 2,
-      "source": "maid_lusya",
-      "target_id": "blacksmith_orm",
-      "text": "[Intent.SPREAD_RUMOR] maid_lusya -> blacksmith_orm: наблюдение",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "blacksmith_orm",
-        "text": "[Intent.SPREAD_RUMOR] maid_lusya -> blacksmith_orm: наблюдение",
-        "topic": "наблюдение",
-        "exposure": "normal",
-        "tone": "FEARFUL",
-        "intent_type": "spread_rumor",
-        "text_source": "deterministic",
-        "event_tick": 1
-      }
-    },
-    {
-      "_global_order": 3,
-      "source": "tavern_keeper_tornin",
-      "target_id": "merchant_goran",
-      "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
-      "intent_type": "spread_rumor",
-      "payload": {
-        "target_id": "merchant_goran",
-        "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
-        "topic": "власть",
-        "exposure": "normal",
-        "tone": "ANGRY",
-        "intent_type": "spread_rumor",
-        "text_source": "deterministic",
-        "event_tick": 1
-      }
-    },
-    {
-      "_global_order": 4,
       "source": "merchant_goran",
       "target_id": "blacksmith_orm",
-      "text": "Говорят, на севере началась война.",
+      "text": "Мать говорит, что пора жениться. Я говорю, что у меня нет денег. Она говорит: 'Твой отец тоже не имел'. Я говорю: 'И посмотри, к чему это привело'.",
       "intent_type": "talk",
       "payload": {
         "target_id": "blacksmith_orm",
-        "text": "Говорят, на севере началась война.",
+        "text": "Мать говорит, что пора жениться. Я говорю, что у меня нет денег. Она говорит: 'Твой отец тоже не имел'. Я говорю: 'И посмотри, к чему это привело'.",
         "topic": "желания",
         "exposure": "normal",
         "tone": "NEUTRAL",
@@ -95,78 +27,224 @@
       }
     },
     {
-      "_global_order": 5,
-      "source": "maid_lusya",
-      "target_id": "guard_borko",
-      "text": "[Intent.SPREAD_RUMOR] maid_lusya -> guard_borko: наблюдение",
-      "intent_type": "spread_rumor",
+      "_global_order": 1,
+      "source": "blacksmith_orm",
+      "target_id": "tavern_keeper_tornin",
+      "text": "Гильдия ремесленников требует запретить чужеземных торговцев.",
+      "intent_type": "talk",
       "payload": {
-        "target_id": "guard_borko",
-        "text": "[Intent.SPREAD_RUMOR] maid_lusya -> guard_borko: наблюдение",
+        "target_id": "tavern_keeper_tornin",
+        "text": "Гильдия ремесленников требует запретить чужеземных торговцев.",
         "topic": "наблюдение",
         "exposure": "normal",
-        "tone": "FEARFUL",
-        "intent_type": "spread_rumor",
-        "text_source": "deterministic",
+        "tone": "ANGRY",
+        "intent_type": "talk",
+        "text_source": "",
         "event_tick": 2
       }
     },
     {
-      "_global_order": 6,
+      "_global_order": 2,
+      "source": "guard_borko",
+      "target_id": "maid_lusya",
+      "text": "Ааа.. Кто-то здесь оскорбил незнакомца? Слушай... Я и так устал от этих мелких разборок в этой таверне. Хорошо бы было, если хотя бы кто-нибудь начитает пить, а не бранится! Меня зовут Борко - я стражник. Но как только увидю опозоренного малыша или услышу оскорбления на этих простых людей.. так он у меня тут знаешь куда... А теперь расскажи мне про эту историю по-доброму, а не через зубы!",
+      "intent_type": "spread_rumor",
+      "payload": {
+        "target_id": "maid_lusya",
+        "text": "Ааа.. Кто-то здесь оскорбил незнакомца? Слушай... Я и так устал от этих мелких разборок в этой таверне. Хорошо бы было, если хотя бы кто-нибудь начитает пить, а не бранится! Меня зовут Борко - я стражник. Но как только увидю опозоренного малыша или услышу оскорбления на этих простых людей.. так он у меня тут знаешь куда... А теперь расскажи мне про эту историю по-доброму, а не через зубы!",
+        "topic": "власть",
+        "exposure": "normal",
+        "tone": "FEARFUL",
+        "intent_type": "spread_rumor",
+        "text_source": "llm",
+        "event_tick": 3
+      }
+    },
+    {
+      "_global_order": 3,
+      "source": "maid_lusya",
+      "target_id": "guard_borko",
+      "text": "Я знала бы, если здесь оскорбят... Зря вы так говорите - это не хорошо для всех нас в этом доме. Каждый человек должен быть уважаемым и безопасным.",
+      "intent_type": "spread_rumor",
+      "payload": {
+        "target_id": "guard_borko",
+        "text": "Я знала бы, если здесь оскорбят... Зря вы так говорите - это не хорошо для всех нас в этом доме. Каждый человек должен быть уважаемым и безопасным.",
+        "topic": "безопасность",
+        "exposure": "normal",
+        "tone": "FEARFUL",
+        "intent_type": "spread_rumor",
+        "text_source": "llm",
+        "event_tick": 4
+      }
+    },
+    {
+      "_global_order": 4,
       "source": "tavern_keeper_tornin",
-      "target_id": "player",
-      "text": "Вампирша укусила мужика. Он превратился в вампира. Она сказала: 'Прости, я думала, ты девственник'. Он сказал: 'Я и есть. Вот в чём проблема'.",
+      "target_id": "maid_lusya",
+      "text": "Интересно, что будет дальше.",
       "intent_type": "talk",
       "payload": {
-        "target_id": "player",
-        "text": "Вампирша укусила мужика. Он превратился в вампира. Она сказала: 'Прости, я думала, ты девственник'. Он сказал: 'Я и есть. Вот в чём проблема'.",
+        "target_id": "maid_lusya",
+        "text": "Интересно, что будет дальше.",
         "topic": "власть",
         "exposure": "normal",
         "tone": "ANGRY",
         "intent_type": "talk",
         "text_source": "",
-        "event_tick": 3
+        "event_tick": 5
+      }
+    },
+    {
+      "_global_order": 5,
+      "source": "thief_shadow",
+      "target_id": "guard_borko",
+      "text": "Монахиня из аббатства убежала с наёмником. Аббатисса сказала: 'Она пошла служить Господу в полевых условиях'.",
+      "intent_type": "talk",
+      "payload": {
+        "target_id": "guard_borko",
+        "text": "Монахиня из аббатства убежала с наёмником. Аббатисса сказала: 'Она пошла служить Господу в полевых условиях'.",
+        "topic": "наблюдение",
+        "exposure": "normal",
+        "tone": "ANGRY",
+        "intent_type": "talk",
+        "text_source": "",
+        "event_tick": 6
+      }
+    },
+    {
+      "_global_order": 6,
+      "source": "blacksmith_orm",
+      "target_id": "maid_lusya",
+      "text": "Да? Я и так знал. Погляжу в глаза - виду и разумеешься. Мне больше дела нет до ваших перепалок. Если хотите - поживем как мы, а если не любите... Тогда смотрим друг друга стороной. Жди, да?",
+      "intent_type": "spread_rumor",
+      "payload": {
+        "target_id": "maid_lusya",
+        "text": "Да? Я и так знал. Погляжу в глаза - виду и разумеешься. Мне больше дела нет до ваших перепалок. Если хотите - поживем как мы, а если не любите... Тогда смотрим друг друга стороной. Жди, да?",
+        "topic": "желания",
+        "exposure": "normal",
+        "tone": "ANGRY",
+        "intent_type": "spread_rumor",
+        "text_source": "llm",
+        "event_tick": 14
+      }
+    },
+    {
+      "_global_order": 7,
+      "source": "merchant_goran",
+      "target_id": "tavern_keeper_tornin",
+      "text": "Дорогой гость! Вы замечали эту недавнюю ссору за барной стойкой? Ох, как злая язык может разжечь огонь в душе... Глядя на их перепалку, я чувствовал, что и мой старый пивный кувшин ожил бы от той горячей дискуссии. Такие столкновения - часто мимоходом проигнорируемая часть жизни, но они могут быть началом чего угодно...",
+      "intent_type": "spread_rumor",
+      "payload": {
+        "target_id": "tavern_keeper_tornin",
+        "text": "Дорогой гость! Вы замечали эту недавнюю ссору за барной стойкой? Ох, как злая язык может разжечь огонь в душе... Глядя на их перепалку, я чувствовал, что и мой старый пивный кувшин ожил бы от той горячей дискуссии. Такие столкновения - часто мимоходом проигнорируемая часть жизни, но они могут быть началом чего угодно...",
+        "topic": "желания",
+        "exposure": "normal",
+        "tone": "NEUTRAL",
+        "intent_type": "spread_rumor",
+        "text_source": "llm",
+        "event_tick": 15
+      }
+    },
+    {
+      "_global_order": 8,
+      "source": "maid_lusya",
+      "target_id": "blacksmith_orm",
+      "text": "Я не знала... Это случилось прямо перед моими глазами! Я работала здесь и видела всех гостей - никаких оскорблений я бы замечать точно. Но на самом деле все это было совсем в другом месте... Подвале этой самой таверны. А теперь, если хотите, скажу про эту историю по-доброму...",
+      "intent_type": "spread_rumor",
+      "payload": {
+        "target_id": "blacksmith_orm",
+        "text": "Я не знала... Это случилось прямо перед моими глазами! Я работала здесь и видела всех гостей - никаких оскорблений я бы замечать точно. Но на самом деле все это было совсем в другом месте... Подвале этой самой таверны. А теперь, если хотите, скажу про эту историю по-доброму...",
+        "topic": "наблюдение",
+        "exposure": "normal",
+        "tone": "FEARFUL",
+        "intent_type": "spread_rumor",
+        "text_source": "llm",
+        "event_tick": 16
       }
     }
   ],
   "claim_events": [],
-  "verifier_records": [],
+  "verifier_records": [
+    {
+      "status": "NO",
+      "proposition": {
+        "subject_id": "player",
+        "predicate": "insulted",
+        "object_id": "tavern_keeper_tornin",
+        "polarity": true
+      },
+      "proposition_parse_ok": true,
+      "level": "INFO",
+      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ааа.. Кто-то здесь оскорбил незнакомца? Слушай... Я и так устал от этих мелких разборок в этой таверне. Хорошо бы было, если хотя бы кто-нибудь начитает пить, а' raw='NO.\\n\\nРеплика NPC выражает'"
+    },
+    {
+      "status": "NO",
+      "proposition": {
+        "subject_id": "player",
+        "predicate": "insulted",
+        "object_id": "tavern_keeper_tornin",
+        "polarity": true
+      },
+      "proposition_parse_ok": true,
+      "level": "INFO",
+      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Я знала бы, если здесь оскорбят... Зря вы так говорите - это не хорошо для всех нас в этом доме. Каждый человек должен быть уважаемым и безопасным.' raw='NO.\\n\\nПричина: реплика NPC'"
+    },
+    {
+      "status": "NO",
+      "proposition": {
+        "subject_id": "player",
+        "predicate": "insulted",
+        "object_id": "tavern_keeper_tornin",
+        "polarity": true
+      },
+      "proposition_parse_ok": true,
+      "level": "INFO",
+      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да? Я и так знал. Погляжу в глаза - виду и разумеешься. Мне больше дела нет до ваших перепалок. Если хотите - поживем как мы, а если не любите... Тогда смотрим ' raw='NO'"
+    },
+    {
+      "status": "NO",
+      "proposition": {
+        "subject_id": "player",
+        "predicate": "insulted",
+        "object_id": "tavern_keeper_tornin",
+        "polarity": true
+      },
+      "proposition_parse_ok": true,
+      "level": "INFO",
+      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Дорогой гость! Вы замечали эту недавнюю ссору за барной стойкой? Ох, как злая язык может разжечь огонь в душе... Глядя на их перепалку, я чувствовал, что и мой ' raw='NO. \\n\\nРеплика NPC говорит'"
+    },
+    {
+      "status": "NO",
+      "proposition": {
+        "subject_id": "player",
+        "predicate": "insulted",
+        "object_id": "tavern_keeper_tornin",
+        "polarity": true
+      },
+      "proposition_parse_ok": true,
+      "level": "INFO",
+      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Я не знала... Это случилось прямо перед моими глазами! Я работала здесь и видела всех гостей - никаких оскорблений я бы замечать точно. Но на самом деле все это' raw='NO'"
+    }
+  ],
   "claim_to_verifier_linkage": [],
   "tornin_reactions": {
-    "spoke_count": 2,
+    "spoke_count": 1,
     "spoke_events": [
       {
-        "_global_order": 3,
+        "_global_order": 4,
         "source": "tavern_keeper_tornin",
-        "target_id": "merchant_goran",
-        "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
-        "intent_type": "spread_rumor",
-        "payload": {
-          "target_id": "merchant_goran",
-          "text": "[Intent.SPREAD_RUMOR] tavern_keeper_tornin -> merchant_goran: власть",
-          "topic": "власть",
-          "exposure": "normal",
-          "tone": "ANGRY",
-          "intent_type": "spread_rumor",
-          "text_source": "deterministic",
-          "event_tick": 1
-        }
-      },
-      {
-        "_global_order": 6,
-        "source": "tavern_keeper_tornin",
-        "target_id": "player",
-        "text": "Вампирша укусила мужика. Он превратился в вампира. Она сказала: 'Прости, я думала, ты девственник'. Он сказал: 'Я и есть. Вот в чём проблема'.",
+        "target_id": "maid_lusya",
+        "text": "Интересно, что будет дальше.",
         "intent_type": "talk",
         "payload": {
-          "target_id": "player",
-          "text": "Вампирша укусила мужика. Он превратился в вампира. Она сказала: 'Прости, я думала, ты девственник'. Он сказал: 'Я и есть. Вот в чём проблема'.",
+          "target_id": "maid_lusya",
+          "text": "Интересно, что будет дальше.",
           "topic": "власть",
           "exposure": "normal",
           "tone": "ANGRY",
           "intent_type": "talk",
           "text_source": "",
-          "event_tick": 3
+          "event_tick": 5
         }
       }
     ],

@@ -532,6 +532,18 @@ class SceneRenderer:
             # S176 FIX: Базовый размер NPC уменьшен на 20% для баланса
             npc_size = 90 if is_focused else 76
             radius = npc_size // 2
+            # FEAT-01 (решение Мастера 2026-12-10): тело спящего не рисуется —
+            # игрок видит кровать + лейбл «Имя — спит» (M4/focus_renderer) и
+            # может фокусироваться/кликать как по NPC. Спрайт/heading/gaze
+            # пропускаются, координаты регистрируются штатно (лейблы/фокус).
+            if getattr(entity, "body_hidden", False):
+                # FEAT-01 (доп. решение Мастера): белый контур выделения — и по скрытому телу
+                if is_focused:
+                    pygame.draw.circle(
+                        self.screen, (255, 255, 255), (sx, sy), npc_size // 2 + 2, 2
+                    )
+                _npc_coords[entity.entity_id] = {"sx": sx, "sy": sy, "radius": radius}
+                continue
 
             # NEW-SPATIAL-003 FIX: LERP сглаживание для body_heading (убирает дёрганье спрайтов)
             _target_heading = getattr(entity, "body_heading", 1.5708)

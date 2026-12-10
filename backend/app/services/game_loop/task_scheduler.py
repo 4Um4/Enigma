@@ -516,7 +516,8 @@ class TaskScheduler:
         # autonomous tasks; includes any synchronous player reply above.
         self.drain_task_worker_outbox(scene_state)
         self.drain_commitment_outbox(scene_state)
-        if not pending:
+        _queue_pending = self._dialogue_queue.pending_count() if hasattr(self._dialogue_queue, "pending_count") else 0
+        if not pending and _queue_pending == 0:
             return []
 
         # ADR-O-343: SpeechScheduler Arbitration инициализируется здесь
@@ -597,10 +598,10 @@ class TaskScheduler:
                 # экономическими и социальными интентами без proposition.
                 if _has_prop or produces_claim(_intent_type):
                     _task_type = "canonical"
-                    _priority = 1  # Высокий приоритет (heapq min-heap)
+                    _priority = 8  # Высокий приоритет по контракту DialogueQueue (выше = важнее)
                 else:
                     _task_type = "ambient"
-                    _priority = 5  # Низкий приоритет
+                    _priority = 3  # Низкий приоритет
 
                 # S262 (очередной затор): enqueue-дедуп спикер+интент —
                 # постоянные интенты (TRADE/CALL_FOR_HELP/OFFER_JOB каждый

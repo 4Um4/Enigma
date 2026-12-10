@@ -43,7 +43,7 @@ class LLMClientProtocol(Protocol):
 class _VerifierProtocol(Protocol):
     """Внутренний контракт любого верификатора (real или test-passthrough)."""
 
-    def verify(self, proposition: dict[str, Any], text: str) -> bool: ...
+    def verify(self, proposition: dict[str, Any], text: str, *, name_map: dict[str, str] | None = None) -> bool: ...
 
 
 class PassthroughVerifier:
@@ -58,7 +58,13 @@ class PassthroughVerifier:
     Любая production-инсталляция с этим классом — misconfiguration.
     """
 
-    def verify(self, proposition: dict[str, Any], text: str) -> bool:  # noqa: ARG002
+    def verify(  # noqa: ARG002
+        self,
+        proposition: dict[str, Any],
+        text: str,
+        *,
+        name_map: dict[str, str] | None = None,
+    ) -> bool:
         return True
 
 
@@ -81,13 +87,19 @@ class PropositionVerifier:
         llm: LLMClientProtocol,
         *,
         timeout: float = 5.0,
-        max_tokens: int = 3,
+        max_tokens: int = 32,  # B4: 3->32 — видеть причину отказа модели (вердикт Мастера)
     ):
         self._llm = llm
         self._timeout = timeout
         self._max_tokens = max_tokens
 
-    def verify(self, proposition: dict[str, Any], text: str) -> bool:
+    def verify(
+        self,
+        proposition: dict[str, Any],
+        text: str,
+        *,
+        name_map: dict[str, str] | None = None,
+    ) -> bool:
         if not text or not text.strip():
             logger.debug(
                 "verify: empty text → False (silence case). prop=%s",
@@ -97,7 +109,7 @@ class PropositionVerifier:
         if not proposition:
             return False
 
-        prompt = self._build_prompt(proposition, text)
+        prompt = self._build_prompt(proposition, text, name_map)
         try:
             raw = self._llm.complete(
                 prompt,
@@ -146,12 +158,30 @@ class PropositionVerifier:
         return confirmed
 
     @staticmethod
-    def _build_prompt(proposition: dict[str, Any], text: str) -> str:
+    def _build_prompt(proposition: dict[str, Any], text: str, name_map: dict[str, str] | None = None) -> str:
         subject = proposition.get("subject_id") or proposition.get("subject") or "?"
         predicate = proposition.get("predicate", "?")
         obj = proposition.get("object_id") or proposition.get("object") or "?"
         polarity = proposition.get("polarity", True)
         polarity_hint = "положительное" if polarity else "отрицательное (утверждение-отрицание)"
+        # B4-P5B-NAMEMAP (вердикт Мастера «маскировка — для игрока, не для игры»):
+        # верификатор получает эпистемическую картину СПИКЕРА: как он мог назвать
+        # субъекта/объект. Нет карты — блок пуст, промпт как прежде.
+        _name_map_block = ""
+        if name_map:
+            _pairs = [
+                f"  - в реплике «{v}» = {k} (тот же персонаж)"
+                for k, v in name_map.items()
+                if v and v != k
+            ]
+            if _pairs:
+                _name_map_block = (
+                    "Соответствие имён (эпистемика спикера; игра знает identity):\n"
+                    + "\n".join(_pairs)
+                    + "\n"
+                    "  Если реплика называет персонажа именем из соответствия — это\n"
+                    "  ТОТ ЖЕ персонаж, что и в утверждении, а не искажение.\n\n"
+                )
         return (
             "Ты — семантический верификатор реплик NPC в ролевой симуляции.\n"
             "Проверь, выражает ли данная реплика NPC следующее утверждение.\n\n"
@@ -159,7 +189,8 @@ class PropositionVerifier:
             f"  субъект:  {subject}\n"
             f"  предикат: {predicate}\n"
             f"  объект:   {obj}\n\n"
-            f"Реплика NPC (финальный сгенерированный текст):\n"
+            + _name_map_block
+            + f"Реплика NPC (финальный сгенерированный текст):\n"
             f'"""\n{text}\n"""\n\n'
             "Критерии вердикта:\n"
             "  - Прямое высказывание или осмысленный парафраз → YES\n"

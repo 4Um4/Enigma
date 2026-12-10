@@ -306,6 +306,15 @@ class SqlitePersistenceAdapter(PersistencePort):
             conn = self._get_conn()
             try:
                 for _loc_id, scene_state in all_scenes.items():
+                    # TZ WORLD-CENTRIC FIX-7: klyuch — adresat istiny. Esli payload
+                    # neset chuzhoy location_id (split-brain _tick_scenes),
+                    # shtampuem klyuch v payload: pisets ne vosproizvodit rassinhron.
+                    if isinstance(scene_state, dict) and scene_state.get("location_id") != _loc_id:
+                        logger.warning(
+                            f"[FIX-7] scene key/payload mismatch: key={_loc_id} "
+                            f"payload={scene_state.get('location_id')!r} — shtampuem klyuch"
+                        )
+                        scene_state["location_id"] = _loc_id
                     self._upsert(f"scene:{campaign_id}:{_loc_id}", scene_state)
                 if npc_states is not None:
                     self._upsert(f"runtime:{campaign_id}", npc_states)

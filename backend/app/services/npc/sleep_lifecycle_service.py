@@ -55,6 +55,23 @@ class SleepLifecycleService:
             tick=tick,
         )
 
+    @staticmethod
+    def _body_hidden_change(npc_id: str, tick: int, hidden: bool, cause: str) -> SceneChange:
+        """FEAT-01: скрытие/возврат ТЕЛА спящего без снятия видимости.
+
+        visible остаётся True (иначе world_snapshot_builder :279-280
+        выбросит NPC из DTO-снапшота). body_hidden гасит на FE только
+        отрисовку спрайта; лейбл «спит» и фокус по кровати живут.
+        """
+        return SceneChange(
+            type=ChangeType.NPC_POSITION,
+            target=npc_id,
+            field="body_hidden",
+            value=hidden,
+            cause=cause,
+            tick=tick,
+        )
+
     def process_sleep_lifecycle(
         self,
         npc: Dict[str, Any],
@@ -113,6 +130,11 @@ class SleepLifecycleService:
                         cause="sleep_onset_projection",
                         tick=tick,
                     ),
+                    # FEAT-01 (решение Мастера 2026-12-10): тело спящего не рисуется —
+                    # игрок видит кровать + лейбл «Имя — спит» и взаимодействует
+                    # с ней как с NPC (фокус/обращение). visible НЕ трогаем:
+                    # иначе снапшот-билдер выбросит NPC из DTO (:279-280).
+                    self._body_hidden_change(npc.get("id", "unknown"), tick, True, "sleep_onset_projection"),
                     # FIX-E (вердикт Мастера): спящий остаётся видимым и
                     # интерактивным — имя над кроватью/палаткой даёт сама
                     # модель на BED-узле (модель сливается с постелью — это
@@ -148,7 +170,10 @@ class SleepLifecycleService:
             self._publish_sleep_event("sleep_end", npc, tick)
             self._update_coupling_profile(npc)
             # Интент сна снят (например, need-контур разбудил): возвращаем модель.
-            return [self._visibility_change(npc.get("id", "unknown"), tick, True, "sleep_withdrawal")]
+            return [
+                self._visibility_change(npc.get("id", "unknown"), tick, True, "sleep_withdrawal"),
+                self._body_hidden_change(npc.get("id", "unknown"), tick, False, "sleep_withdrawal"),
+            ]
 
         # SLEEP Шаг 9б: hunger-schedule wake. Публичный контракт расписания
         # (Шаг 9а-2, часы со сдвигом по голоду) больше не держит спящего —
@@ -172,6 +197,7 @@ class SleepLifecycleService:
                     tick=tick,
                 ),
                 self._visibility_change(_nid, tick, True, "sleep_lifecycle"),
+                self._body_hidden_change(_nid, tick, False, "sleep_lifecycle"),
             ]
 
         # S189 ARCH-SLEEP Phase D: Динамическая аккумуляция arousal от стимулов (даже во сне).
@@ -299,6 +325,7 @@ class SleepLifecycleService:
                 ),
                 # Проснувшийся NPC снова виден; без этого скрытие необратимо.
                 self._visibility_change(npc_id, tick, True, "sleep_lifecycle"),
+                self._body_hidden_change(npc_id, tick, False, "sleep_lifecycle"),
             ]
 
         return []

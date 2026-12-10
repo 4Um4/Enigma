@@ -260,6 +260,14 @@ flags:
     verdict: KEEP-LOG
     adr: S274
     owner: master
+  B4_PROP_DIAG:
+    type: env
+    read_mode: call
+    default: "none"
+    verdict: KEEP-LOG
+    adr: "-"
+    owner: master
+    note: "Диагностический пропозишнл-зонд спринта B4: 7 сайтов чтения без fallback (dialogue_executor.py:168 — первый; task_scheduler:543; post_decision:58/75/470; npc_tick_pipeline:1262; decision_hub:428). Происхождение спринта B4 не восстановлено (решение владельца 2026-12-10) — помечено честно. Не прод-семантика."
   ENIGMA_DET_TRACE:
     type: env
     read_mode: call
