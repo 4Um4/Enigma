@@ -7,7 +7,7 @@
 
 
 Назначение: Чистые функции NPC пайплайна — без self, без побочных эффектов кроме логгирования
-Зависимости: logging, app.services.resolution, app.services.reaction, app.services.npc, app.services.verbalization, app.models
+Зависимости: logging, app.services.reaction, app.services.npc, app.services.verbalization, app.models
 Основные сущности: BASE_IMPORTANCE, apply_perception_memory, create_memory_event, build_verbalization_context, run_npc_pipeline
 """
 

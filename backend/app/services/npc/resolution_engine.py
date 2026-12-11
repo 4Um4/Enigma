@@ -17,6 +17,12 @@ ResolutionLayer — стохастическое разрешение намер
   - Нет 100% и 0%: clamp(0.05, 0.95)
   - Подготовка важнее броска: bias смещает, но не отменяет случайность
   - RNG не двойной: DecisionHub работает без noise при активном ResolutionEngine
+
+Тикет: P1.11 — слой спит: production-вызова нет (TODO npc_tick_pipeline,
+интеграция - Эпоха 7); state_applicator.resolution_outcome - спящее поле;
+жив только тест чистой математики test_r2_r5_math.py. Решение о подключении
+- при интеграции ResolutionEngine, НЕ удалять до неё.
+
 """
 
 
@@ -359,7 +365,8 @@ def apply_gap_learning(
     gap > 0 → неожиданный успех → уверенность, снижение тревоги
     gap ≈ 0 → стабильность → нет изменений
 
-    Возвращает dict с ключами для StateDeltas.
+    roadmap: P1.11 — не вызывается нигде (включая тесты); судьба решается
+    при подключении ResolutionEngine (см. тикет модуля).
     """
     gap = outcome.gap
 

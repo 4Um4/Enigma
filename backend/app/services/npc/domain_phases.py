@@ -9,7 +9,7 @@
 Каждая функция — отдельная фаза, вызываемая оркестратором.
 
 Назначение: Доменные фазы NPC тика (physical, conditions, economy)
-Зависимости: logging, app.services.resolution, app.services.npc, app.services.economy, app.models
+Зависимости: logging, app.services.npc, app.services.economy, app.models
 Основные сущности: resolve_physical_attack, tick_conditions, age_temporary_drives, compute_economy
 """
 
