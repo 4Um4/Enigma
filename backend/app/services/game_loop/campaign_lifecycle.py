@@ -250,7 +250,6 @@ class CampaignLifecycle:
                 _start_loc = self.scene_manager.find_starting_location(campaign_id)
                 if _start_loc:
                     # Читаем player_spawn из editor JSON стартовой локации
-                    from pathlib import Path
 
                     _editor_root = (
                         Path(__file__).resolve().parents[4]

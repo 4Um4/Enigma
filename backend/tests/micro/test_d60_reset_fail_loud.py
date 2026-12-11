@@ -194,6 +194,29 @@ class TestHappyPath:
         assert result["reset"] is True
         assert not [x for x in result["files_removed"] if str(x).startswith("sqlite:memories")]
 
+    def test_a1_empty_campaign_state_session_memory_cleanup(self, tmp_path, patch_session):
+        # A1 (ТЗ V.0.5.4.8.1): локальный `from pathlib import Path` в блоке 1.5
+        # затенял модульный Path — при пустом campaign_state (ветка 1.5
+        # пропускается) блок 12b падал UnboundLocalError на Path(_mem_root)/
+        # Path("data"). Регресс: сброс проходит, 12b реально чистит
+        # session_memory у корня store и инвалидирует read-cache.
+        calls = []
+        lc, sm, engine = _make_lifecycle(tmp_path, calls)
+        mem_root = tmp_path / "mem"
+        mem_root.mkdir()
+        legacy = mem_root / "session_memory_d60.jsonl"
+        legacy.write_text("x", encoding="utf-8")
+        lc.memory_manager = SimpleNamespace(
+            reset_campaign_state=lambda cid: (calls.append("memory_manager"), {"sqlite_rows": 0})[1],
+            _layered=SimpleNamespace(store=SimpleNamespace(root=str(mem_root), _recent_cache={"k": 1})),
+        )
+        patch_session(calls)
+        result = lc.reset_campaign("d60")
+        assert result["reset"] is True
+        assert not legacy.exists()
+        assert lc.memory_manager._layered.store._recent_cache == {}
+        assert "memory_manager" in calls
+
 
 class TestImmediateInterrupt:
     def test_sqlite_persistence(self, tmp_path):
