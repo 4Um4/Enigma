@@ -1525,6 +1525,64 @@ AppraisalVector имеет 13+ компонент. Как логировать, 
 
 ---
 
+## 17. Сверка с фактическим состоянием кода (аудит P1.10-P1.13, 2026-12-11)
+
+Раздел добавлен по результатам ревизии мёртвого кода (этап P1 ТЗ V0.5.4.8.1.1):
+предпосылки настоящей ТЗ проверены грепом и чтением живого пути.
+
+### 17.1 Верифицированные факты
+
+| Предпосылка ТЗ | Состояние кода |
+|---|---|
+| will.py - наивный threshold-слой (§7.4) | Подтверждено: `resolve_intent_pressure`/`compute_willpower` живы (phase_1_input.py:42, phases/input.py:94); таблица Intent→Pressure захардкожена (:58-104) |
+| `affect.py` - прототип персональной модуляции (§10.3 «РАСШИРИТЬ») | Подтверждено: `d_humiliation = base_pressure.humiliation` (affect.py:170), затем `x distortion_amp x (1 + humiliation_resonance)` (:189) - резонанс травматических импринтов (`humiliation_signature`, сидируется chronicle_seeder:348) уже реализован. Это работающий прототип уровня 3 |
+| `_REACTION_RULES` - цель замены (§10.4) | Подтверждено: reaction_subscriber.py жив (EMRL E2.0-b), правила event-specific. Попутно аудитом P1.10 удалён мёртвый контур services/reaction (reaction_resolver/reaction_rules/reaction_priority - ни одного production-вызова), что сужает поверхность миграции |
+| Семантика уровня 2 в контракте | Подтверждено: `IntentDTO.semantic_action` + `semantic_acts: List[Dict]` (domain/intent.py:20,42), `IntentSemanticField` с `Proposition`/`EmotionalVector`/`SemanticAmbiguity` (domain/intent_profile.py:106). Готовый вход для AppraisalEngine - но словаря appraisal-компонент там нет |
+| Тегирование событий | Работает в домене памяти: `EventSemanticTagger` ставит semantic tags на `EventMemory.tags` (evidence_mapper.py:9); потребители - memory_manager, promotion_engine, resonance_engine. Тегирование post-facto, интентов до исполнения - нет |
+
+### 17.2 Ответ на вопрос тикета P1.13 (compose_pressure_from_tags)
+
+`compose_pressure_from_tags` (will.py) - мёртвая заготовка модуляции базового
+давления словарём тегов {coercive, humiliating, moral, violent_threat}; ни одного
+вызова, статус PROPOSED/UNVERIFIED (тикет в docstring, коммит P1.13).
+Настоящая ТЗ закрывает его открытые вопросы:
+
+1. **Статус надбавок = ЗАМЕНА, не сложение.** §10.2: IntentPressureProfile
+   «фактически вычисляется из Appraisal» через адаптер `from_appraisal`.
+   Таблица тегов НЕ подключается - она решает проблему "hello = humiliation 0.4"
+   надстройкой над наивной таблицей, тогда как ТЗ устраняет саму наивную таблицу.
+2. **Двойной учёт подтверждён кодом:** надбавка, попавшая в base_pressure до
+   affect.py, повторно усиливается резонансом (affect.py:189) - тег x импринт.
+   Единственный чистый путь - appraisal как единственный источник давления (§10.5).
+3. **Судьба функции:** в Phase E удаляется вместе с `resolve_intent_pressure`
+   (DEPRECATE §10.3). До Phase E - не трогать (тикет остаётся).
+
+### 17.3 Карта источников семантики воздействия (уровень 2)
+
+| Источник | Момент | Формат | Судьба в PSY-ARCH-01 |
+|---|---|---|---|
+| IntentDTO.semantic_acts / IntentSemanticField | до исполнения | структурированный акт + Proposition | основной вход AppraisalEngine для intent-событий (ADR-035) |
+| EventSemanticTagger -> EventMemory.tags | после события | плоские теги | вход для novelty/norm_violation эвристик; НЕ замена appraisal |
+| LLMCompressor | при вводе | сжатое событие |上游 обоих (§12.1 п.4: LLM не в appraisal) |
+| compose_pressure_from_tags (will.py) | мёртвый | словарь из 4 тегов | DEPRECATE в Phase E, не подключать |
+
+### 17.4 Пересечение с EMRL E1.0 (ExperienceTrace, спит - тикет Ф8)
+
+Поля ExperienceTrace (meaning, valence, arousal, novelty, personal/social/
+identity/belief_relevance, confidence) структурно перекрываются с AppraisalVector.
+При реализации Phase B принять решение: трейс = проекция-лог appraisal
+(персистентная запись интерпретации) или независимый слой. НЕ допускать двух
+параллельных "слоёв интерпретации"; координация с эпиком MEM (Ф8) обязательна.
+
+### 17.5 Вывод для фазового плана
+
+Архитектурные предпосылки ТЗ соответствуют фактическому коду; прототип уровня 3
+(affect.py) подтверждает реализуемость. Уточнение: миграционная карта §10.3
+дополняется пунктом "compose_pressure_from_tags -> удалить в Phase E"
+(уже помечен тикетом P1.13 в коде).
+
+---
+
 **Документ подготовлен для архитектора ENIGMA Psychology.**
 **Формат: Markdown.**
 **Расположение: `/home/z/my-project/download/PSY-ARCH-01_Unified_Psychological_Dynamics.md`**.

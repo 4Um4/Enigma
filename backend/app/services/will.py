@@ -342,6 +342,9 @@ def compose_pressure_from_tags(base_pressure: IntentPressureProfile, tags: list[
     Торнина безобидна, для Люси унизительна) - вне компетенции таблицы
     тегов, она описывает семантику ВОЗДЕЙСТВИЯ, не переживание.
     Решение - после архитектурной разведки семантического слоя.
+    Разведка проведена (2026-12-11): см. PSY-ARCH-01 §17 (docs/Почти Актуальные
+    TZ) - судьба функции: DEPRECATE в Phase E вместе с resolve_intent_pressure
+    (замена адаптером IntentPressureProfile.from_appraisal, НЕ подключать).
     """
     _mod = {
         "coercive": {"identity_deviation": 0.3, "humiliation": 0.2},
