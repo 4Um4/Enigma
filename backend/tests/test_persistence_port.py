@@ -41,6 +41,80 @@ class TestSqlitePersistenceAdapter:
         assert loaded["location_id"] == "tavern"
 
 
+class TestSceneStateManagerCommit:
+    """Тесты commit boundary в SceneStateManager."""
+
+    def test_commit_without_persistence_returns_zero(self):
+        """commit() без порта возвращает 0 и не падает."""
+        manager = SceneStateManager()
+        result = manager.commit("test", {"location": "tavern"})
+        assert result == 0
+
+    def test_commit_calls_both_saves(self, tmp_path):
+        """commit() с портом делегирует в atomic_commit_all через unlock_tick.
+
+        _version инкрементируется при commit() — версионность состояния.
+        """
+        mock_port = MagicMock(spec=PersistencePort)
+        mock_port.atomic_commit.return_value = True
+        manager = SceneStateManager(tmp_path, persistence=mock_port)
+
+        scene = {"location_id": "tavern"}
+        npcs = [{"id": "npc1"}]
+
+        # S186: Эмулируем успешную блокировку тика и заполнение RAM-кэша.
+        manager._tick_locked = True
+        manager._tick_campaign_id = "camp-1"
+        manager._tick_scenes = {"tavern": scene}
+
+        result = manager.commit("camp-1", scene, npcs)
+        manager.unlock_tick("camp-1")
+
+        assert result == 2
+        mock_port.atomic_commit_all.assert_called_once()
+
+    def test_commit_scene_only(self, tmp_path):
+        """commit() без npc_dicts делегирует в atomic_commit с None.
+
+        _version инкрементируется при commit() — версионность состояния,
+        отдельно от тика (время = ось, состояние = срез).
+        """
+        mock_port = MagicMock(spec=PersistencePort)
+        mock_port.atomic_commit.return_value = True
+        manager = SceneStateManager(tmp_path, persistence=mock_port)
+
+        scene = {"location_id": "tavern"}
+
+        manager._tick_locked = True
+        manager._tick_campaign_id = "camp-1"
+        manager._tick_scenes = {"tavern": scene}
+
+        result = manager.commit("camp-1", scene)
+        manager.unlock_tick("camp-1")
+
+        assert result == 2
+        mock_port.atomic_commit_all.assert_called_once()
+
+    def test_commit_continues_on_scene_error(self, tmp_path):
+        """unlock_tick вызывает atomic_commit_all даже для невалидных сцен (fallback на 'default')."""
+        mock_port = MagicMock(spec=PersistencePort)
+        manager = SceneStateManager(tmp_path, persistence=mock_port)
+
+        scene = {"loc": "x"}  # Невалидная сцена (нет location_id)
+
+        manager._tick_locked = True
+        manager._tick_campaign_id = "camp-1"
+        manager._tick_scenes = {}
+
+        result = manager.commit("camp-1", scene, [{"id": "n1"}])
+        manager.unlock_tick("camp-1")
+
+        # S186: commit() всегда возвращает 2 (успех обновления RAM-кэша)
+        assert result == 2
+        # commit() добавил сцену в кэш под ключом "default", поэтому atomic_commit_all вызывается
+        mock_port.atomic_commit_all.assert_called_once()
+
+
 class TestSaveVersioningContract:
     """COV-D59 / ADR-O-426 Шаг 2 (вердикт В5): содержимое сейва и
     обратная совместимость v0-ридера — раздельные проверки, не подгонка.
