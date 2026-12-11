@@ -1,6 +1,9 @@
 # backend/app/services/memetic/linguistic_integrity_calculator.py
 """
 Вычисляет linguistic_integrity для NPC (L2.5 проекция).
+Тикет P2 (ТЗ V0.5.4.8.1.1, метка Т): не подключать и не удалять без
+вердикта Мастера. Формула каноническая — TZ_MEMETIC_01_Domain_Spec.md:886;
+направление меметики (VZ) живо.
 Формула: willpower * class_factor * age_factor * identity_attachment
 """
 
