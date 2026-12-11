@@ -17,7 +17,7 @@ path: scripts/lint_mem_anti_bond.py
 - B5: XOR adr / historical_basis; rationale обязателен.
 - B8: ORPHAN по точному AST ClassDef, не substring.
 - B9: production sanity KEYS_MISMATCH только при production=True
-       (allowlist is None на уровне run_lint).
+       (allowlist is None на уровне run_lint); замок - по записям legacy_baseline (approved-ключи вне замка, A5).
 - B10: baseline production = [] (пустой список целиком).
 """
 
@@ -56,6 +56,7 @@ ALLOWED_ROLES: frozenset[str] = frozenset(
         "chronicle",
         "world_object",
         "infra_replay",
+        "world_state",
     }
 )
 
@@ -80,7 +81,7 @@ LEGACY_BASELINE_KEYS: frozenset[tuple[str, str]] = frozenset(
 )
 
 
-# ---------- Baseline allowlist (11 legacy_baseline) ----------
+# ---------- Baseline allowlist (11 legacy_baseline + 1 approved: WorldStateStore, A5) ----------
 ALLOWLIST: dict[tuple[str, str], dict[str, str]] = {
     ("services/memory/sqlite_store.py", "SqliteMemoryStore"): {
         "role": "memory_backend_primary",
@@ -147,6 +148,12 @@ ALLOWLIST: dict[tuple[str, str], dict[str, str]] = {
         "status": "legacy_baseline",
         "historical_basis": "ADR-O-426",
         "rationale": "Replay infra (not NPC memory, but *Store with token)",
+    },
+    ("services/world/world_state.py", "WorldStateStore"): {
+        "role": "world_state",
+        "status": "approved",
+        "adr": "WORLD-CENTRIC Etap 2 §6 / I-8",
+        "rationale": "Single-writer world-state substrate (not NPC memory)",
     },
 }
 
@@ -311,7 +318,9 @@ def _check_allowlist(
 ) -> None:
     """B5/B8/B9: validate + KEYS_MISMATCH + ORPHAN."""
     if production:
-        actual = set(allowlist.keys())
+        # A5: approved-ключи (рельсы миграции) легальны вне baseline-замка;
+        # замок держит только записи со статусом legacy_baseline.
+        actual = {k for k, m in allowlist.items() if m.get("status") == "legacy_baseline"}
         expected = set(LEGACY_BASELINE_KEYS)
         if actual != expected:
             only_allow = actual - expected

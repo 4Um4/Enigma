@@ -271,6 +271,7 @@ def test_t31_allowlist_frozen_keys():
         ("services/chronicle/chronicle_store.py", "ChronicleStore"),
         ("services/world/world_object_store.py", "WorldObjectStore"),
         ("services/replay/replay_store.py", "ReplayStore"),
+        ("services/world/world_state.py", "WorldStateStore"),
     }
     assert set(lint_module.ALLOWLIST.keys()) == expected
 
@@ -288,6 +289,7 @@ def test_t32_allowlist_frozen_roles():
         ("services/chronicle/chronicle_store.py", "ChronicleStore"): "chronicle",
         ("services/world/world_object_store.py", "WorldObjectStore"): "world_object",
         ("services/replay/replay_store.py", "ReplayStore"): "infra_replay",
+        ("services/world/world_state.py", "WorldStateStore"): "world_state",
     }
     actual = {k: v["role"] for k, v in lint_module.ALLOWLIST.items()}
     assert actual == expected_roles
