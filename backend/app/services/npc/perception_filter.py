@@ -4,7 +4,7 @@ from __future__ import annotations
 backend/app/services/npc/perception_filter.py
 Phase 3B.3 — Perception Filter
 Принцип из roadmap v8.1:
-AFFORDANCE CHECK сначала (physics_validator — невозможное не публикуется)
+AFFORDANCE CHECK сначала (невозможное не публикуется)
 PERCEPTION FILTER потом — кто из NPC видит/слышит конкретный GameEvent
 NPC за стеной НЕ реагирует на тихое действие.
 NPC в соседней комнате НЕ видит что происходит здесь.
