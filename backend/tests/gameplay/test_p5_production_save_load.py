@@ -1,20 +1,20 @@
 # path: /project/backend/tests/gameplay/test_p5_production_save_load.py
-# Назначение: P5 — полноценный production save/load через JsonPersistenceAdapter.
+# Назначение: P5 — полноценный production save/load через SqlitePersistenceAdapter.
 #   EpistemicStore → scene_state → JSON file → load → restore → verify.
 #   + автономность Люси (canonical maid disposition).
-# Зависимости: app.services.state.json_persistence_adapter, app.services.npc.epistemic_store
+# Зависимости: app.services.state.sqlite_persistence_adapter, app.services.npc.epistemic_store
 # Запуск: cd backend; python -m pytest tests/gameplay/test_p5_production_save_load.py -v -s
 
 """
-P5: Production SQLite/JSON Save/Load — cognitive continuity after restart.
+P5: Production SQLite Save/Load — cognitive continuity after restart.
 
 Tests the REAL production persistence path:
   EpistemicStore.to_dict() → scene_state["epistemic_records"]
-  → JsonPersistenceAdapter.save_scene_at → JSON file
-  → JsonPersistenceAdapter.load_scene_at → loaded scene_state
+  → SqlitePersistenceAdapter.save_scene_at → SQLite
+  → SqlitePersistenceAdapter.load_scene_at → loaded scene_state
   → EpistemicStore.from_dict → restored store
 
-L1: data exists and is correctly saved (JSON file)
+L1: data exists and is correctly saved (SQLite DB)
 L2: new process restores data in correct NPC
 L3: CognitionContextResolver + DialogueExecutor receive restored data
 """
@@ -27,7 +27,7 @@ from app.domain.epistemology import EpistemicRecord, Predicate, Proposition
 from app.domain.epistemic_dispositions import EPISTEMIC_DISPOSITIONS
 from app.services.execution.dialogue_executor import DialogueExecutor
 from app.services.npc.epistemic_store import EpistemicStore
-from app.services.state.json_persistence_adapter import JsonPersistenceAdapter
+from app.services.state.sqlite_persistence_adapter import SqlitePersistenceAdapter
 
 
 def _rec(agent, subj, pred, obj, polarity=True, conf=0.5, source="maid_lusya"):
@@ -58,16 +58,16 @@ def _make_scene_state(store, npc_states=None):
 
 
 class TestP5ProductionSaveLoad:
-    """P5: Production save/load through JsonPersistenceAdapter."""
+    """P5: Production save/load through SqlitePersistenceAdapter."""
 
     def _setup_adapter(self):
-        """Create temp dir + JsonPersistenceAdapter."""
+        """Create temp dir + SqlitePersistenceAdapter."""
         tmpdir = Path(tempfile.mkdtemp(prefix="p5_"))
-        adapter = JsonPersistenceAdapter(data_dir=tmpdir, saves_dir=tmpdir / "saves")
+        adapter = SqlitePersistenceAdapter(tmpdir / "state.db")
         return adapter, tmpdir
 
-    def test_L1_L2_epistemic_store_survives_json_persistence(self) -> None:
-        """L1+L2: EpistemicStore → JSON → load → restore. Full production path."""
+    def test_L1_L2_epistemic_store_survives_sqlite_persistence(self) -> None:
+        """L1+L2: EpistemicStore → SQLite → load → restore. Full production path."""
         store = EpistemicStore()
         store.upsert(_rec("tavern_keeper_tornin", "player", Predicate.INSULTED, "tornin", polarity=True, conf=0.5))
         store.upsert(
@@ -82,13 +82,12 @@ class TestP5ProductionSaveLoad:
             )
         )
 
-        adapter, _ = self._setup_adapter()
+        adapter, tmpdir = self._setup_adapter()
         scene = _make_scene_state(store)
         adapter.save_scene_at("Open_road", "tavern", scene)
 
-        # Verify JSON file exists
-        campaign_file = adapter._saves_dir / "Open_road" / "campaign_state.json"
-        assert campaign_file.exists(), "JSON file not created"
+        # Verify SQLite DB exists
+        assert (tmpdir / "state.db").exists(), "SQLite DB not created"
 
         # Load
         loaded = adapter.load_scene_at("Open_road", "tavern")
@@ -106,8 +105,8 @@ class TestP5ProductionSaveLoad:
         assert neg.source_id == "guard_borko", f"source changed: {neg.source_id}"
         print("[L1+L2] EpistemicStore survived production save/load")
 
-    def test_L1_causal_ledger_survives_json_persistence(self) -> None:
-        """L1: causal_ledger in npc_states survives JSON persistence."""
+    def test_L1_causal_ledger_survives_sqlite_persistence(self) -> None:
+        """L1: causal_ledger in npc_states survives SQLite persistence."""
         npc_states = {
             "tavern_keeper_tornin": {
                 "npc_id": "tavern_keeper_tornin",
@@ -210,7 +209,7 @@ class TestP5ProductionSaveLoad:
         assert len(all_records) == 1, f"duplicates after load: {len(all_records)}"
 
     def test_C_contradiction_survives_production_save_load(self) -> None:
-        """C: polarity=False survives full JSON persistence (not just to_dict)."""
+        """C: polarity=False survives full SQLite persistence (not just to_dict)."""
         store = EpistemicStore()
         store.upsert(_rec("tornin", "player", Predicate.INSULTED, "tornin", polarity=True))
         store.upsert(
@@ -241,7 +240,7 @@ class TestP5ProductionSaveLoad:
         assert record is None, "unknown agent fabricated after load"
 
     def test_C_provenance_survives_production_save_load(self) -> None:
-        """C: source_type + original_source_id survive JSON persistence."""
+        """C: source_type + original_source_id survive SQLite persistence."""
         store = EpistemicStore()
         store.upsert(
             EpistemicRecord(
