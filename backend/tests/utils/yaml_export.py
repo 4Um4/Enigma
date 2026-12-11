@@ -1,5 +1,5 @@
 """
-Путь: backend/app/services/memory/yaml_export.py
+Путь: backend/tests/utils/yaml_export.py
 
 Назначение: Дамп EventMemory из SQLite в человекочитаемый YAML (Закон 4.2.2). Не пишет в MemoryProcessor — только читает из SQLite.
 Зависимости: yaml (pyyaml), app.services.memory.sqlite_store.SqliteMemoryStore, app.models.npc_state.EventMemory

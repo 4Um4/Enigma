@@ -38,7 +38,7 @@ from app.services.chronicle.origin_projection import (
     chronicle_to_origin_events,
     origin_events_to_chronicle,
 )
-from app.services.chronicle.white_spot_registry import WhiteSpotRegistry
+from tests.utils.white_spot_registry import WhiteSpotRegistry
 from app.services.npc.npc_loader import _convert_origin_events
 
 

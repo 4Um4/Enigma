@@ -1,5 +1,5 @@
 """
-path: backend/app/services/calibration/superbox_adapter.py
+path: backend/tests/calibration_lab/superbox_adapter.py
 Назначение: Прогон SUPERBOX-инвариантных сценариев под overlay констант
     пресета (M0-AC-005). Offline-subset: epistemic_*/modifier_*; LLM-
     зависимые (semantic_torture) исключаются с ЯВНЫМ логом (не молча).
@@ -21,7 +21,7 @@ from app.services.calibration.preset_io import Preset, load_preset
 
 logger = logging.getLogger(__name__)
 
-_REPO_ROOT = Path(__file__).resolve().parents[4]
+_REPO_ROOT = Path(__file__).resolve().parents[3]
 _SCENARIOS_DIR = _REPO_ROOT / "backend" / "tests" / "sandbox" / "SUPERBOX" / "scenarios"
 
 # LLM-зависимые сценарии: в offline-контуре дают ложно-красные результаты.

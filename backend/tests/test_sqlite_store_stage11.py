@@ -314,7 +314,7 @@ class TestYamlExport:
 
     def test_export_npc_returns_yaml_string(self, store: SqliteMemoryStore) -> None:
         self._seed_memories(store)
-        from app.services.memory.yaml_export import export_npc_memories_to_yaml
+        from tests.utils.yaml_export import export_npc_memories_to_yaml
 
         result = export_npc_memories_to_yaml(store, "camp_yaml", "npc_yaml")
         assert "воспоминаний: 3" in result
@@ -323,7 +323,7 @@ class TestYamlExport:
 
     def test_export_npc_writes_file(self, store: SqliteMemoryStore, tmp_path: Path) -> None:
         self._seed_memories(store)
-        from app.services.memory.yaml_export import export_npc_memories_to_yaml
+        from tests.utils.yaml_export import export_npc_memories_to_yaml
 
         out = tmp_path / "npc_yaml.yaml"
         export_npc_memories_to_yaml(store, "camp_yaml", "npc_yaml", out)
@@ -380,7 +380,7 @@ class TestYamlExport:
                 "compressed_from": (),
             },
         )
-        from app.services.memory.yaml_export import export_campaign_to_yaml
+        from tests.utils.yaml_export import export_campaign_to_yaml
 
         count = export_campaign_to_yaml(store, "camp_multi", tmp_path)
         assert count == 2
@@ -388,7 +388,7 @@ class TestYamlExport:
         assert (tmp_path / "npc_b.yaml").exists()
 
     def test_export_empty_returns_empty_string(self, store: SqliteMemoryStore) -> None:
-        from app.services.memory.yaml_export import export_npc_memories_to_yaml
+        from tests.utils.yaml_export import export_npc_memories_to_yaml
 
         result = export_npc_memories_to_yaml(store, "no_camp", "no_npc")
         assert result == ""
@@ -418,7 +418,7 @@ class TestYamlExport:
                 "compressed_from": (),
             },
         )
-        from app.services.memory.yaml_export import export_npc_memories_to_yaml
+        from tests.utils.yaml_export import export_npc_memories_to_yaml
 
         result = export_npc_memories_to_yaml(store, "camp_s", "npc_s")
         assert "секрет: true" in result

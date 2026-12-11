@@ -1,7 +1,7 @@
 """
 Реестр белых пятен — writer-guard (ADR-O-420, CCH-1).
 
-Файл: backend/app/services/chronicle/white_spot_registry.py
+Файл: backend/tests/utils/white_spot_registry.py
 Назначение: единственный канал резолюции WhiteSpot. Запрет 2 ADR-O-420:
             ни декомпозитор, ни сеялка, ни сервис не меняют resolution_state
             вне авторского действия. Тест ТЗ: попытка из не-UI-модуля →
