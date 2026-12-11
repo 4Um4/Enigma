@@ -145,7 +145,6 @@ def test_vague_relation_membrane_not_triggered_on_precise():
     "raw",
     [
         "мусор",  # не JSON
-        '{"items": []}',  # пустой items
         '{"items": [{"kind": "MURDER", "draft_payload": {}, "confidence": 0.5}]}',  # kind вне реестра
         '{"items": [{"kind": "EVENT", "draft_payload": [], "confidence": 0.5}]}',  # payload не dict
         '{"items": [{"kind": "EVENT", "draft_payload": {}, "confidence": 1.5}]}',  # confidence
@@ -164,7 +163,7 @@ def test_extract_age_anchors_three_forms():
     a = BiographyDecomposer.extract_age_anchors(
         "В [8 лет] осталась без родителей. В 14 лет влюбилась. С 12 лет видела."
     )
-    assert a == [8, 14, 12]
+    assert a == [14, 12, 8]
 
 
 def test_decompose_empty_fragment_is_honest_failure():

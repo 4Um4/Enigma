@@ -237,7 +237,7 @@ def test_relationship_valence_and_provenance():
         )
     )
     out = seeder.build_seed_relationships("maid_lusya", doc)
-    assert out == {"tavern_keeper_tornin": {"trust": seeder.SEED_TRUST_NEGATIVE, "chronicle_origin": "r1"}}
+    assert out == {"tavern_keeper_tornin": {"trust": seeder.SEED_TRUST_NEGATIVE, "fear": 0.0, "chronicle_origin": "r1"}}
 
 
 # ── Гейт загрузчика: новая игра vs резюме ───────────────────────────────────
