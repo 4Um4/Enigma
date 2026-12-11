@@ -5,8 +5,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
-from app.services.adr_net.adr_parser import _FILES_REGEX, parse_impact_audit
+from tools.adr.adr_parser import _FILES_REGEX, parse_impact_audit
 
 
 def _parse(tmp_path, body: str):

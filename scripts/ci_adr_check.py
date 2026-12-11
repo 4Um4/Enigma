@@ -3,7 +3,7 @@
 path: /project/scripts/ci_adr_check.py
 Назначение: CI/CD скрипт для проверки ADR-графа на циклические зависимости.
 Выход: code 0 (успех), code 1 (конфликт найден — коммит заблокирован).
-Зависимости: app.services.adr_net
+Зависимости: tools.adr
 """
 
 import os
@@ -16,10 +16,11 @@ def main():
     _root = Path(__file__).resolve().parents[1]
     _backend = _root / "backend"
     sys.path.insert(0, str(_backend))
+    sys.path.insert(0, str(_root))
     os.chdir(_root)
 
-    from app.services.adr_net.adr_conflict_detector import ADRConflictDetector
-    from app.services.adr_net.adr_graph import ADRGraphBuilder
+    from tools.adr.adr_conflict_detector import ADRConflictDetector
+    from tools.adr.adr_graph import ADRGraphBuilder
 
     print("[CI_ADR_CHECK] Building ADR graph...")
     builder = ADRGraphBuilder()

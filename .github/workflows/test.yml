@@ -27,6 +27,9 @@ jobs:
         pip install -r backend/requirements.txt
         pip install pymorphy3
         
+    - name: ADR graph check (cycles block commit)
+      run: python scripts/ci_adr_check.py
+
     - name: Run tests with pytest
       run: |
         cd backend

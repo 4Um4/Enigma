@@ -1,8 +1,8 @@
-# backend/app/services/adr_net/adr_cli.py
+# tools/adr/adr_cli.py
 """
-path: /project/backend/app/services/adr_net/adr_cli.py
+path: /project/tools/adr/adr_cli.py
 Назначение: CLI для запросов к ADR-Net (Этап 4.4).
-Зависимости: argparse, app.services.adr_net.adr_graph, app.services.adr_net.adr_conflict_detector
+Зависимости: argparse, tools.adr.adr_graph, tools.adr.adr_conflict_detector
 Основные сущности: CLI entry point
 """
 
@@ -35,11 +35,11 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(message)s")
 
     # Добавляем корень проекта в sys.path
-    sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-    from app.services.adr_net.adr_conflict_detector import ADRConflictDetector
-    from app.services.adr_net.adr_graph import ADRGraphBuilder
-    from app.services.adr_net.adr_visualizer import ADRVisualizer
+    from tools.adr.adr_conflict_detector import ADRConflictDetector
+    from tools.adr.adr_graph import ADRGraphBuilder
+    from tools.adr.adr_visualizer import ADRVisualizer
 
     builder = ADRGraphBuilder()
     graph = builder.build()

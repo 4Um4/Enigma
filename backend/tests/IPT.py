@@ -949,8 +949,8 @@ def inv_adr_net(world: TestWorld) -> InvariantResult:
         sys.path.insert(0, _backend_dir)
 
     try:
-        from app.services.adr_net.adr_conflict_detector import ADRConflictDetector
-        from app.services.adr_net.adr_graph import ADRGraphBuilder
+        from tools.adr.adr_conflict_detector import ADRConflictDetector
+        from tools.adr.adr_graph import ADRGraphBuilder
 
         _root_dir = str(Path(__file__).resolve().parents[2])
         _audits_dir = os.path.join(_root_dir, "docs", "audits")
@@ -997,7 +997,7 @@ def inv_adr_net(world: TestWorld) -> InvariantResult:
                 "CRITICAL",
                 False,
                 f"ADR-Net обнаружил циклические зависимости! Cycles: {len(cycles)}",
-                ["backend/app/services/adr_net/adr_conflict_detector.py"],
+                ["tools/adr/adr_conflict_detector.py"],
             )
 
         _msg = f"ADR-Net: {len(_adr_nodes)} nodes, {_with_files} with files."
@@ -1011,7 +1011,7 @@ def inv_adr_net(world: TestWorld) -> InvariantResult:
             "CRITICAL",
             False,
             f"Ошибка парсера ADR-Net: {e}",
-            ["backend/app/services/adr_net/adr_parser.py"],
+            ["tools/adr/adr_parser.py"],
         )
 
 

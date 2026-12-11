@@ -1,6 +1,6 @@
-# backend/app/services/adr_net/adr_visualizer.py
+# tools/adr/adr_visualizer.py
 """
-path: /project/backend/app/services/adr_net/adr_visualizer.py
+path: /project/tools/adr/adr_visualizer.py
 Назначение: Генерация Mermaid-визуализации графа ADR (Этап 4.5).
 Зависимости: networkx
 Основные сущности: ADRVisualizer

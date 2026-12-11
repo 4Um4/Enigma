@@ -1,6 +1,6 @@
-# backend/app/services/adr_net/adr_parser.py
+# tools/adr/adr_parser.py
 """
-path: backend/app/services/adr_net/adr_parser.py
+path: tools/adr/adr_parser.py
 Назначение: Парсинг ADR Impact Audits и Master Index в структурированный граф (Этап 4.1).
 Зависимости: re, os, dataclasses
 """
@@ -188,9 +188,9 @@ def _resolve_repo_path(path: str) -> str:
     if os.path.exists(path):
         return path
     repo_root = os.path.dirname(
-        os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+        os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     )
-    # adr_parser.py → adr_net → services → app → backend → ROOT
+    # tools/adr/adr_parser.py -> tools/adr -> tools -> ROOT
     candidate = os.path.join(repo_root, path)
     return candidate if os.path.exists(candidate) else path
 

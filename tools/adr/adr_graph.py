@@ -1,8 +1,8 @@
-# backend/app/services/adr_net/adr_graph.py
+# tools/adr/adr_graph.py
 """
-path: /project/backend/app/services/adr_net/adr_graph.py
+path: /project/tools/adr/adr_graph.py
 Назначение: Построение NetworkX MultiDiGraph на основе распарсенных ADR (Этап 4.2).
-Зависимости: networkx, app.services.adr_net.adr_parser
+Зависимости: networkx, tools.adr.adr_parser
 Основные сущности: ADRGraphBuilder
 
 Запуск:
@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import List, Optional
 
 import networkx as nx
-from app.services.adr_net.adr_parser import ADRNode, run_parser
+from tools.adr.adr_parser import ADRNode, run_parser
 
 logger = logging.getLogger(__name__)
 
@@ -22,8 +22,8 @@ class ADRGraphBuilder:
     """Строит направленный граф зависимостей ADR."""
 
     def __init__(self, audits_dir: Optional[str] = None, master_index: Optional[str] = None):
-        # Вычисляем корень проекта (на 4 уровня выше: adr_graph.py -> adr_net -> services -> app -> backend -> ROOT)
-        _root = Path(__file__).resolve().parents[4]
+        # Вычисляем корень проекта (на 2 уровня выше: adr_graph.py -> tools/adr -> tools -> ROOT)
+        _root = Path(__file__).resolve().parents[2]
         self.audits_dir = audits_dir or str(_root / "docs" / "audits")
         self.master_index = master_index or str(_root / "docs" / "ADR (Architecture Decision Records).md")
         self.graph = nx.MultiDiGraph()

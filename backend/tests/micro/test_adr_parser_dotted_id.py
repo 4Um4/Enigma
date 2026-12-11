@@ -1,11 +1,16 @@
 """
 path: /project/backend/tests/micro/test_adr_parser_dotted_id.py
 Назначение: Регрессия парсера ADR-Net: ID с точкой (ADR-310.1) не теряются.
-Зависимости: app.services.adr_net.adr_parser
+Зависимости: tools.adr.adr_parser
 Основные сущности: test_dotted_id_parsed, test_atlas_line_formats
 """
 
-from app.services.adr_net.adr_parser import _ADR_LINE_REGEX
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
+from tools.adr.adr_parser import _ADR_LINE_REGEX
 
 
 def test_dotted_id_parsed():

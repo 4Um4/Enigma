@@ -1,6 +1,6 @@
-# backend/app/services/adr_net/adr_conflict_detector.py
+# tools/adr/adr_conflict_detector.py
 """
-path: /project/backend/app/services/adr_net/adr_conflict_detector.py
+path: /project/tools/adr/adr_conflict_detector.py
 Назначение: Детектор циклических зависимостей и конфликтов в ADR-графе (Этап 4.3).
 Зависимости: networkx
 Основные сущности: ADRConflictDetector
