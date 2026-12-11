@@ -102,8 +102,9 @@ def execute_memory_phase(ctx: _TickContext, memory_manager: Any) -> int:
             processed += 1
 
     # ── Блок 4: V8-MEM-1 FIX — Decay & Resonance (L3 Identity cascade) ──
-    # Раньше run_decay_and_resonance никогда не вызывалась в production.
-    # run_decay_if_needed сам проверяет раз в N тиков, можно вызывать каждый тик.
+    # P1.6: run_decay_and_resonance (working_memory_tick) - мёртвая, не вызывается
+    # нигде; тикет Ф8 (реформа памяти §9). Живой путь затухания/резонанса -
+    # run_decay_if_needed (сам проверяет раз в N тиков) + detect_resonance ниже.
     _active_npc_ids = [n.get("id") for n in ctx.npc_states if n.get("id")]
     if _active_npc_ids:
         try:
@@ -118,7 +119,7 @@ def execute_memory_phase(ctx: _TickContext, memory_manager: Any) -> int:
                     memory_manager.apply_identity_weights(ctx.campaign_id, npc_id, _resonance)
         except Exception as e:
             logger.error(
-                f"[PHASE_3_MEMORY] run_decay_and_resonance failed: {e}. Пробрасываем исключение.", exc_info=True
+                f"[PHASE_3_MEMORY] decay/resonance (run_decay_if_needed) failed: {e}. Пробрасываем исключение.", exc_info=True
             )
             raise
 
