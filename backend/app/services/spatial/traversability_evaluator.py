@@ -1,5 +1,8 @@
 """
 Назначение: Pure function evaluator. Делегирует построение плана в LocalTraversalPlanner.
+Тикет P2 (ТЗ V0.5.4.8.1.1, метка Т): 0 живых потребителей; roadmap
+movement_traversal ⏸ (ENIGMA_ROADMAP_v4_12_WPS.md:2351). Удалить после
+переключения потребителей движения на У3 (Ф1–Ф2); до того не трогать.
 """
 
 from __future__ import annotations
