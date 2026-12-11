@@ -46,7 +46,6 @@ logger = logging.getLogger(__name__)
 
 # 021 Calibration candidates (behavior-identical extraction)
 _DIALOGUE_TTL: float = 180.0
-_UI_TTL_SEC: float = 7.0
 # IRON RIVER D-1 (F1b): TTL UI-кэша в ГЕЙМ-секундах (60 сек/тик × ~2 тика).
 # Прежний wall-clock TTL (7с) несовместим с game-time осью timestamp (F1a).
 # CALIBRATION_CANDIDATE: окно видимости реплики в UI при 60 сек/тик.
@@ -407,55 +406,6 @@ class TaskScheduler:
             ]
             return list(self._recent_dialogues)
 
-    def process_tasks(self, scene_state: dict, max_tasks_per_tick: int = 2) -> bool:
-        pending = scene_state.get("pending_tasks", [])
-        if not pending:
-            return True
-
-        logger.debug(f"[SCHEDULER] Found {len(pending)} pending tasks. Submitting to background pool.")
-
-        # Копируем задачи и очищаем список в scene_state, чтобы не запустить повторно
-        tasks_to_process = pending[:max_tasks_per_tick]
-        remaining_tasks = pending[max_tasks_per_tick:]
-        # B (пункт 10, решение Мастера; точка №3 — найдена прогоном №149):
-        # process_tasks — параллельный dispatcher (минуя DialogueQueue и оба
-        # гейта execute_pending): мёртвый владелец → EXPIRED по каноническому
-        # ADR-O-365 мэппингу ДО пула — «посмертные реплики через этот путь
-        # при зелёном dequeue-гейте» были последним разрывом пункта 10.
-        _camp = scene_state.get("campaign_id", "")
-        _alive = []
-        for _td in tasks_to_process:
-            _own = _td.get("owner_id", "")
-            if self._owner_is_dead(_camp, _own):
-                self._record_task_outcome(_own, "EXPIRED")
-                logger.info(
-                    f"[TASK_SCHED] liveness-gate (process_tasks): owner={_own} "
-                    f"DEAD → task EXPIRED (mid-generation interrupt)"
-                )
-                continue
-            # [GC-I01-E2] GC-INTERRUPT-01: flee-гейт (после death-check — смерть
-            # сильнее). Воля владельца ушла из разговора: реплика не
-            # материализуется, задача INTERRUPTED(TASK_STALE_INTENT).
-            from app.domain.action_commitment import INTERRUPT_TASK_STALE_INTENT  # noqa: ENIGMA002
-
-            if self._owner_intent_flees(_camp, _own) and not self._is_player_reply_task(_td):
-                self._record_task_outcome(_own, "INTERRUPTED", interrupt_reason=INTERRUPT_TASK_STALE_INTENT)
-                logger.info(
-                    f"[TASK_SCHED] stale-intent-gate (process_tasks): owner={_own} "
-                    f"intent=flee → task INTERRUPTED (TASK_STALE_INTENT)"
-                )
-                continue
-            _alive.append(_td)
-        tasks_to_process = _alive
-        scene_state["pending_tasks"] = remaining_tasks
-
-        # Запускаем фоновую обработку
-        self._executor_pool.submit(
-            self._process_tasks_async, scene_state, tasks_to_process, submit_tick=scene_state.get("tick", 0)
-        )
-
-        return True
-
     async def execute_player_replies_async(self, scene_state: dict, campaign_id: str) -> list[dict]:
         """Process player-reply dialogue tasks through the executor pool without blocking the event loop.
 
@@ -585,7 +535,7 @@ class TaskScheduler:
                         continue
                     # FIX (S271, предгейт P1): fast-path omitил submit_tick →
                     # дефолт 0 → _TaskArtifactRecord.submit_tick=0 → event_tick=0
-                    # в drain. Симметрично process_tasks:333 и dequeue-пути :556 —
+                    # в drain. Симметрично dequeue-пути —
                     # восстановление существующего контракта, не новая семантика.
                     self._process_tasks_async(
                         scene_state, [task_dict], campaign_id, "canonical", _game_time, scene_state.get("tick", 0)
