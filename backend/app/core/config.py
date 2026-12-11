@@ -356,25 +356,6 @@ class Settings(BaseSettings):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# ErrorInterpreter (legacy)
-# ─────────────────────────────────────────────────────────────────────────────
-class ErrorInterpreter:
-    def __init__(self) -> None:
-        self.log_file = Path("logs/startup_errors.jsonl")
-        self.log_file.parent.mkdir(exist_ok=True, parents=True)
-
-    def log_exception(self, exc: Exception) -> str:
-        human_msg = f"{type(exc).__name__}: {exc}"
-        with self.log_file.open("a", encoding="utf-8") as f:
-            f.write(human_msg + "\n")
-        return human_msg
-
-    def simulate_startup_error(self) -> None:
-        exc = RuntimeError("Simulated startup error")
-        self.log_exception(exc)
-        raise exc
-
-
 def _log_unknown_aidm_env(settings_instance: "Settings") -> None:
     """ADR-O-426 D70 / Вердикт В1: логирует неизвестные AIDM_ env vars.
 
