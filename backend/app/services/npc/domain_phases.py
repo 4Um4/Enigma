@@ -1,6 +1,6 @@
 # path: backend/app/services/npc/domain_phases.py
 """
-Доменные фазы NPC тика — физика, условия, экономика, реакции.
+Доменные фазы NPC тика — физика, условия, экономика.
 
 Вынесены из npc_tick_pipeline.py чтобы разделить cognition (чистые решения)
 и domain (физические последствия, условия, экономика).
@@ -8,9 +8,9 @@
 По Уставу §3: доменная логика не живёт внутри cognition loop.
 Каждая функция — отдельная фаза, вызываемая оркестратором.
 
-Назначение: Доменные фазы NPC тика (physical, conditions, economy, reactions)
-Зависимости: logging, app.services.resolution, app.services.reaction, app.services.npc, app.services.economy, app.models
-Основные сущности: resolve_physical_attack, tick_conditions, age_temporary_drives, compute_economy, resolve_reactions
+Назначение: Доменные фазы NPC тика (physical, conditions, economy)
+Зависимости: logging, app.services.resolution, app.services.npc, app.services.economy, app.models
+Основные сущности: resolve_physical_attack, tick_conditions, age_temporary_drives, compute_economy
 """
 
 import logging
@@ -27,17 +27,6 @@ PHYSICAL_EVENTS = frozenset(
         "player_grapples",
         "player_casts",
         "player_shoots",
-    }
-)
-
-HANDS_OCCUPIED_ACTIVITIES = frozenset(
-    {
-        "serving",
-        "working",
-        "crafting",
-        "cooking",
-        "serving_tables",
-        "cleaning_tables",
     }
 )
 
@@ -234,42 +223,3 @@ def compute_economy(
         logger.warning(f"[ECO] Error (non-blocking): {_eco_e}")
 
     return _result
-
-
-# ── Reaction resolver ────────────────────────────────────────────────────────
-
-
-def resolve_reactions(
-    decision: Any,
-    hub_event: Any,
-    state_for_llm: Any,
-    npc_dict_for_write: Dict[str, Any],
-    npc_id: str,
-) -> List[Any]:
-    """Reaction Layer: DecisionResult → MicroEvents.
-
-    Без этого DecisionHub говорит "испуган", но ничего не визуализируется.
-    """
-    try:
-        from app.services.reaction.reaction_resolver import ReactionResolver
-
-        _resolver = ReactionResolver()
-        _composure = 1.0 - state_for_llm.stress / 100.0
-        _current_activity = npc_dict_for_write.get("routine", {}).get("current", "")
-        _hands_occupied = _current_activity in HANDS_OCCUPIED_ACTIVITIES
-        _micro_events = _resolver.resolve(
-            decision=decision,
-            event=hub_event,
-            composure=_composure,
-            hands_occupied=_hands_occupied,
-            current_activity=_current_activity,
-        )
-        logger.warning(
-            f"[REACTION] {npc_id}: composure={_composure:.2f} "
-            f"hands={_hands_occupied} act='{_current_activity}' "
-            f"events={[e.event_type.value for e in _micro_events]}"
-        )
-        return _micro_events
-    except Exception as e:
-        logger.warning(f"[REACTION] Failed for {npc_id}: {e}")
-        return []

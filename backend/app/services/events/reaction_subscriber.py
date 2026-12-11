@@ -321,10 +321,9 @@ class ReactionSubscriber:
             trust_target_key = "social_target" if source_is_npc else "intent_target"
             trust_target_val = source if source_is_npc else "player"
 
-            # TODO (Фаза 2 / Эпоха 7): Интеграция ReactionPriority (Phase S.4.2).
-            # Здесь должна вызываться сортировка perceiving_ids через ReactionPriority.
-            # Это обеспечит детерминированный порядок реакций (стражник → трактирщик → служанка)
-            # на основе роли, расстояния и психики NPC, вместо случайного порядка итерации.
+            # P1.10: ReactionPriority (Phase S.4.2) удалён как мёртвый — ни одного
+            # production-вызова; порядок perceiving_ids = порядок итерации. Если
+            # детерминированная сортировка понадобится — писать заново (Эпоха 7).
 
             for npc_id in perceiving_ids:
                 # Источник события не реагирует на собственное действие
