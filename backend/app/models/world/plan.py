@@ -10,6 +10,11 @@ from __future__ import annotations
             WorldGraph (Спринт 2), не PlanStep.
 Зависимости: stdlib only (dataclasses, typing); app.models.world.process (Process, ProcessSource).
 Основные сущности: PlanStep, Plan, WorldSnapshotData
+
+Тикет: миграционный, этап P3.1 - ADR-O-445 PROPOSED (S428). Слой не подключён
+к production (потребители - только тесты). НЕ подключать до вердикта по ADR
+(реализация до утверждения запрещена), НЕ удалять; при отрицательном вердикте -
+удалить. См. docs/audits/ADR-O-445_IMPACT.md.
 """
 
 from dataclasses import dataclass

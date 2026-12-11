@@ -8,6 +8,11 @@ from __future__ import annotations
             process_id -> frozen Process.
 Зависимости: stdlib (pathlib, typing); yaml; app.models.world.process; app.models.world.world_predicate.
 Основные сущности: ProcessRegistry
+
+Тикет: миграционный, этап P3.1 - ADR-O-445 PROPOSED (S428). Слой не подключён
+к production (потребители - только тесты). НЕ подключать до вердикта по ADR
+(реализация до утверждения запрещена), НЕ удалять; при отрицательном вердикте -
+удалить. См. docs/audits/ADR-O-445_IMPACT.md.
 """
 
 from pathlib import Path

@@ -21,6 +21,11 @@ from __future__ import annotations
 Зависимости: stdlib (collections, logging, typing); app.models.world.plan; app.models.world.process;
             app.services.world_model.process_registry; app.services.world_model.source_registry.
 Основные сущности: WorldGraph
+
+Тикет: миграционный, этап P3.1 - ADR-O-445 PROPOSED (S428). Слой не подключён
+к production (потребители - только тесты). НЕ подключать до вердикта по ADR
+(реализация до утверждения запрещена), НЕ удалять; при отрицательном вердикте -
+удалить. См. docs/audits/ADR-O-445_IMPACT.md.
 """
 
 import logging
