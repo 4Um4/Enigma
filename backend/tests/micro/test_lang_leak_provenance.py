@@ -53,7 +53,7 @@ class _PassValidator:
         def __init__(self, text: str) -> None:
             self.text = text
 
-    def validate(self, raw: str):
+    def validate(self, raw: str, *args, **kwargs):
         return self._Result(raw)
 
 
