@@ -17,8 +17,7 @@ class PersistencePort(ABC):
     Порт сохранения состояния мира.
 
     Реализации:
-    - JsonPersistenceAdapter — JSON файлы (текущий MVP)
-    - (будущее) SqlitePersistenceAdapter — SQLite для Iron-Man режима
+    - SqlitePersistenceAdapter — SQLite, runtime truth (Устав 4.2.1)
     """
 
     # СТАРЫЙ API (deprecate, оставить как shim для перехода)
@@ -46,11 +45,6 @@ class PersistencePort(ABC):
     @abstractmethod
     def load_all_scenes(self, campaign_id: str) -> Dict[str, Dict[str, Any]]:
         """Загружает все локации кампании. Возвращает dict: location_id -> scene_state."""
-        ...
-
-    @abstractmethod
-    def save_npcs(self, npc_dicts: List[Dict[str, Any]]) -> None:
-        """Сохраняет состояния NPC в major_npcs.json. ЗАМЕЧЕНО: смешивает static/runtime."""
         ...
 
     @abstractmethod

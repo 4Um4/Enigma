@@ -14,7 +14,7 @@ SqlitePersistenceAdapter — SQLite реализация PersistencePort.
 JSON файлы = export для человека, не runtime truth.
 
 Принцип: key-value хранилище JSON blob'ов в SQLite.
-Ключи: scene:{campaign_id}, runtime:{session_id}, npcs:{campaign_id}
+Ключи: scene:{campaign_id}:{location_id}, runtime:{session_id}
 
 path: /backend/app/services/state/sqlite_persistence_adapter.py
 Назначение: SQLite реализация PersistencePort с атомарным коммитом (Устав 4.2.1)
@@ -145,19 +145,6 @@ class SqlitePersistenceAdapter(PersistencePort):
                 self._cache_gen += 1
             except sqlite3.Error as e:
                 logger.error(f"[SQLITE_PERSISTENCE] Error saving scene_at: {e}")
-                self._get_conn().rollback()
-
-    def save_npcs(self, npc_dicts: List[Dict[str, Any]]) -> None:
-        """Сохраняет NPC статические данные (legacy)."""
-        with self._lock:
-            try:
-                self._upsert("npcs:major", npc_dicts)
-                self._get_conn().commit()
-                # S268-ЭСКАЛАЦИЯ3: инвалидация read-кэша
-                self._cache_gen += 1
-                logger.debug(f"[SQLITE_PERSISTENCE] NPCs saved: {len(npc_dicts)} records")
-            except sqlite3.Error as e:
-                logger.error(f"[SQLITE_PERSISTENCE] Error saving NPCs: {e}")
                 self._get_conn().rollback()
 
     def save_npc_runtime(self, session_id: str, npc_dicts: List[Dict[str, Any]]) -> None:
