@@ -2,7 +2,10 @@
 """
 Протокол Clock для изоляции реального времени (N-02 FIX).
 LiveClock — для production (использует time.time / datetime.now).
-FakeClock — для replay (использует game_time_seconds).
+
+Вердикт P3.4 (2026-12-12): класс FakeClock удалён — 0 вызовов
+set_clock()/FakeClock() в репо; детерминизм replay обеспечивает
+time_freezer.frozen_time. Seam set_clock() оставлен (N-02 DI).
 """
 
 import datetime
@@ -22,20 +25,6 @@ class LiveClock:
 
     def timestamp(self) -> float:
         return time.time()
-
-
-class FakeClock:
-    def __init__(self, game_time_seconds: float = 0.0):
-        self._game_time = game_time_seconds
-
-    def set_time(self, game_time_seconds: float) -> None:
-        self._game_time = game_time_seconds
-
-    def now(self) -> datetime.datetime:
-        return datetime.datetime.utcfromtimestamp(self._game_time)
-
-    def timestamp(self) -> float:
-        return self._game_time
 
 
 # Глобальный синглтон часов

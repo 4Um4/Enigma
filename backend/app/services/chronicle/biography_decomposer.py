@@ -10,7 +10,7 @@
 - temperature=0.0; seed НЕ дублируется здесь — за ним llama_cpp_provider
   (_complete_via_server, KernelRNG salt=prompt) — тот же путь, что compressor;
 - retry ×1 при DecompositionError (FR-2.2: retry → «не разобрано»);
-- DEBT-CHRONICLE-REPLAY: replay-кэш промптов (llm_cache.LLMCache.record)
+- DEBT-CHRONICLE-REPLAY: replay-кэш промптов (ReplayStore.record_llm_call (llm_cache.compute_prompt_hash))
   не подключён — рекордер привязан к тик-сессии, редактор вне тика.
   Подключение — отдельная задача контура replay (маркер для владельца).
 """
