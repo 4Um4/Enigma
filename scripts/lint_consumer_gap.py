@@ -15,6 +15,10 @@ path: /project/scripts/lint_consumer_gap.py
 Зависимости: ast, pathlib, re; scripts/consumer_gap_debts.py (см. его шапку).
 Основные сущности: collect_schema_fields, scan_typed_usages, scan_container_usages, run_lint
 Запуск (из корня проекта): python scripts/lint_consumer_gap.py
+Вердикт P3.6 (ТЗ V0.5.4.8.1.1, решение Мастера): перенос в tools/ и удаление
+ОТКЛОНЕНЫ (метка Т) — живой CI-контур: ci.yml «Run IPT» -> IPT.inv_consumer_gap_orphan
+(CRITICAL) импортирует run_lint отсюда; пара с app/models/causality_manifest.py —
+двухслойный инвариант ADR-O-414 (Слой 1 скан + Слой 2 semantic SSOT).
 """
 
 import ast
