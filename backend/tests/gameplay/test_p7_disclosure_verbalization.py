@@ -87,6 +87,9 @@ class _FakeAvatar:
     def append_journal(self, campaign_id, speaker, text, channel=None, event_id="", tick=0, npc_id=None) -> None:
         self.entries.append((campaign_id, speaker, text))
 
+    def get_name_display(self, campaign_id, npc_id, true_name, recognition_confirmed) -> str:
+        return true_name
+
 
 class _FakeSpatial:
     def __init__(self, dist) -> None:
