@@ -19,7 +19,7 @@ from data_manager import DataManager
 def dm_with_tavern(tmp_path):
     """DataManager с реальной tavern.json (содержит H-16)."""
     dm = DataManager()
-    tavern_src = Path("frontend/map_editor/campaigns/Open_road/locations/tavern.json")
+    tavern_src = MAP_EDITOR_DIR / "campaigns" / "Open_road" / "locations" / "tavern.json"
     tavern_dst = tmp_path / "tavern.json"
     tavern_dst.write_text(tavern_src.read_text(encoding="utf-8"), encoding="utf-8")
     dm.set_base_dir(tmp_path)
