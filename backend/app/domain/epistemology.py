@@ -301,7 +301,7 @@ class EpistemicRecord:
             last_updated_tick=d["last_updated_tick"],
             source_type=d.get("source_type", ""),
             original_source_id=d.get("original_source_id", ""),
-            seen_claim_ids=tuple(d.get("seen_claim_ids", [])),
+            seen_claim_ids=tuple(d.get("seen_claim_ids") or ((d["source_claim_id"],) if d.get("source_claim_id") else ())),
             attribution_chain=attribution_chain,
         )
 

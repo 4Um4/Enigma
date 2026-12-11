@@ -149,7 +149,7 @@ class EpistemicStore:
                         last_updated_tick=item.get("last_updated_tick", 0),
                         source_type=item.get("source_type", ""),
                         original_source_id=item.get("original_source_id", ""),
-                        seen_claim_ids=tuple(item.get("seen_claim_ids", [])),
+                        seen_claim_ids=tuple(item.get("seen_claim_ids") or ((item["source_claim_id"],) if item.get("source_claim_id") else ())),
                     )
                     store.upsert(record)
                 except Exception as e2:
