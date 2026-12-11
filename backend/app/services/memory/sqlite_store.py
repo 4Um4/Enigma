@@ -588,10 +588,29 @@ class SqliteMemoryStore:
             # НЕ удалялись — накапливались между забегами (кейс: 38697+7994
             # строк вчерашних сессий просачивались в контекст чистого мира,
     # слух 'Дав12 напал' на тике 29 новой игры).
-            cur.execute("DELETE FROM l1_chronicle_events WHERE campaign_id = ?", (campaign_id,))
-            deleted_chronicle = cur.rowcount
-            cur.execute("DELETE FROM l1_chronicle_archive WHERE campaign_id = ?", (campaign_id,))
-            deleted_archive = cur.rowcount
+            # A2 (ТЗ V.0.5.4.8.1): l1_* — ленивые расширения, DDL принадлежит
+            # L1Chronicle (l1_chronicle.py). На свежей БД таблиц может не быть:
+            # отсутствующая таблица = 0 строк; CREATE здесь не навязываем
+            # (один владелец DDL, INV-SQLITE-REGISTRY).
+            existing = {
+                row[0]
+                for row in cur.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table' "
+                    "AND name IN ('l1_chronicle_events', 'l1_chronicle_archive')"
+                ).fetchall()
+            }
+            if "l1_chronicle_events" in existing:
+                cur.execute("DELETE FROM l1_chronicle_events WHERE campaign_id = ?", (campaign_id,))
+                deleted_chronicle = cur.rowcount
+            else:
+                deleted_chronicle = 0
+                logger.debug("[SQLITE] delete_campaign: l1_chronicle_events отсутствует (свежая БД) — пропущено")
+            if "l1_chronicle_archive" in existing:
+                cur.execute("DELETE FROM l1_chronicle_archive WHERE campaign_id = ?", (campaign_id,))
+                deleted_archive = cur.rowcount
+            else:
+                deleted_archive = 0
+                logger.debug("[SQLITE] delete_campaign: l1_chronicle_archive отсутствует (свежая БД) — пропущено")
             # P0-X2: точное совпадение коллекций (было LIKE %cid% — cross-campaign
             # deletion: 'campaign_canon_abc' убивал 'campaign_canon_abc_old',
             # 'campaign_canon_abcd', 'playthrough_X_abc_suffix' и т.п.).
