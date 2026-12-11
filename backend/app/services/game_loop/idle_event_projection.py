@@ -123,6 +123,7 @@ EXCLUDED_EVENT_TYPES: Dict[EventType, str] = {
     EventType.PLAYER_THREATENS: "авторство игрока",
     EventType.PLAYER_HELPERS: "авторство игрока",
     EventType.PLAYER_INTERACTS: "авторство игрока",
+    EventType.PLAYER_GRAPPLED: "авторство игрока",
     EventType.PLAYER_USED_ITEM: "авторство игрока",
     EventType.PLAYER_CAST_SPELL: "авторство игрока",
     EventType.PLAYER_ASKS_WHY: "авторство игрока (NL-D5)",
