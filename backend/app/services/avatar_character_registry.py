@@ -6,6 +6,9 @@ path: backend/app/services/avatar_character_registry.py
     Позволяет Avatar действовать автономно (AVATAR_INITIATIVE).
 Зависимости: typing
 Основные сущности: AvatarCharacterRegistry
+Тикет P2 (ТЗ V0.5.4.8.1.1, метка Т): рельса под Avatar Initiative
+(roadmap S399 / ADR-O-435-R5.1, ветвь Б) — НЕ удалять; подключение —
+в рамках фазы Avatar Initiative.
 """
 
 from __future__ import annotations
