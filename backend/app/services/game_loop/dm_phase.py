@@ -7,7 +7,7 @@
 обновляет STM и продвигает игровое время.
 
 Назначение: ФАЗА 1-3 — DM классификация, spatial events, EventBus publish, STM, продвижение времени
-Зависимости: phase_1_input, time_advance, spatial/player_target_pipeline, scene/scene_event_layer, npc/decision_hub
+Зависимости: phase_1_input, spatial/player_target_pipeline, scene/scene_event_layer, npc/decision_hub
 Основные сущности: run_dm_phase
 """
 
@@ -226,7 +226,6 @@ def run_dm_phase(
             if _new_loc and _old_loc and _new_loc != _old_loc:
                 deps.memory_manager.clear_all_dialogue_sessions(campaign_id)
         # V8-TICK-3 FIX: Убран двойной счётчик времени. Ядро (tick_orchestrator) уже сдвигает время на 60 сек в Фазе 0.5.
-        # advance_game_time(scene_state, _raw_type, raw_input, shared_context)
 
     # Scene Event Layer — всегда, даже если DM ошибся
     _scene_events = emit_and_accumulate_scene_events(
