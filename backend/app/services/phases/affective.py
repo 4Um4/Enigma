@@ -1,8 +1,8 @@
 """
 path: /project/backend/app/services/phases/affective.py
-Назначение: Инкапсуляция логики Фазы 9 (Affective Integration & Snapshot Assembly).
+Назначение: Аффективный аккумулятор (ADR-049). Сборка снапшота Фазы 9 живёт в phases/integration.py (run_phase_9_integration).
 Зависимости: app.services.affective, app.models.npc_state, app.services.perception
-Основные сущности: Phase9Deps, run_phase_9, run_affective_pipeline
+Основные сущности: Phase9Deps, run_affective_pipeline
 """
 
 from __future__ import annotations
@@ -30,21 +30,6 @@ class Phase9Deps:
     snapshot_builder: Any
     manifest_svc: Any
     project_svc: Any
-
-
-def run_phase_9(ctx: _TickContext, deps: Phase9Deps) -> None:
-    """ADR-049 / ADR-O-305: Аффективная интеграция, кристаллизация убеждений и сборка снапшота."""
-    # ADR-O-208: Смерть npc_raw["drives"].
-    # Котёл читает ТОЛЬКО эфемерную проекцию из DriveResolver (L0 + L1).
-    # ВНИМАНИЕ: блок перенесён ВЫШЕ compute_continuous_drift —
-    # TIFL требует _drives_projection и _psyche_raw на вход.
-    # (Оригинальный код _phase_9_integration перенесён сюда без изменений)
-
-    # Этот блок был вырезан из начала _phase_9_integration в предыдущем запросе,
-    # но мы знаем, что он обрабатывает perception_payloads.
-    # Для безопасности мы оставляем структуру вызова такой, какой она была.
-    # Полный код интеграции переносится сюда.
-    pass
 
 
 def run_affective_pipeline(ctx: _TickContext, deps: Phase9Deps) -> None:
