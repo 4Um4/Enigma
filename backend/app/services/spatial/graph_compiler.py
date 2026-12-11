@@ -716,11 +716,7 @@ def _push_bed_node_out_of_envelope(
         if any(dist_to_rect(cand_x, cand_y, o) < radius for o in others):
             continue
         old_x, old_y = node.x, node.y
-        try:
-            node.x = cand_x
-            node.y = cand_y
-        except AttributeError:
-            graph[node.node_id] = dataclasses.replace(node, x=cand_x, y=cand_y)
+        graph[node.node_id] = dataclasses.replace(node, x=cand_x, y=cand_y)
         logger.info(
             "[GRAPH_COMPILER][FIX-D] BED node %s pushed out of envelope of %s: "
             "(%.2f,%.2f) -> (%.2f,%.2f)",

@@ -4,8 +4,8 @@
 
 | NPC | Событий в L1 |
 |-----|--------------|
-| guard_borko | 7 |
-| merchant_goran | 7 |
+| guard_borko | 5 |
+| merchant_goran | 4 |
 | maid_lusya | 0 |
 | blacksmith_orm | 0 |
 | thief_shadow | 0 |
@@ -16,5 +16,5 @@
 
 | NPC | Источник | Трейт | Вес |
 |-----|----------|-------|-----|
-| guard_borko | merchant_goran | trust | 0.28 |
-| merchant_goran | thief_shadow | fear | 0.10 |
+| guard_borko | merchant_goran | trust | 0.60 |
+| merchant_goran | thief_shadow | fear | 0.06 |

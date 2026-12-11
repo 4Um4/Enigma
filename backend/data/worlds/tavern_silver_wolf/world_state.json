@@ -1,0 +1,21 @@
+{
+  "agent_states": {
+    "blacksmith_orm": {
+      "activity": "",
+      "last_tick": 243,
+      "local_x": 10.5,
+      "local_y": 5.0,
+      "location_id": "tavern",
+      "name": "Кузнец Орм",
+      "position": "tavern:fireplace",
+      "source": "scene_mirror"
+    }
+  },
+  "coord_frame_version": 1,
+  "schema_version": 1,
+  "transitions": {},
+  "world_time": {
+    "game_time_seconds": 0.0,
+    "sim_tick": 0
+  }
+}
