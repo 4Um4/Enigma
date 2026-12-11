@@ -173,7 +173,8 @@ def test_backend_becomes_ready_only_after_health_200(launcher_setup, monkeypatch
     assert backend_proc.poll() is None
     assert game_launcher._BACKEND_DIAG["ready"] is True
     assert game_launcher._BACKEND_DIAG["reason"] == ""
-    assert len(calls) == 2
+    # FIX-K12: 3 опроса = пре-чек "уже жив" + backend health + независимый LLM health
+    assert len(calls) == 3
 
 
 def test_each_backend_launch_gets_a_unique_preserved_log(launcher_setup, monkeypatch):
