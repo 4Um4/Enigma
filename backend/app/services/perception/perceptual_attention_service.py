@@ -4,6 +4,10 @@ from __future__ import annotations
 # Назначение: Фильтрация PerceptionEvent по бюджету и сборка PlayerPerceptionDTO.
 # ТЗ EMBODIED UI: Строгий attention_budget = 1.0.
 # Зависимости: app.domain.perception, app.domain.snapshot
+# Тикет P2 (ТЗ V0.5.4.8.1.1, метка Т): живых потребителей нет — материал
+# per-agent восприятия §5.7 (EMBODIED UI, PlayerPerceptionDTO). Не удалять
+# (защищено) и не подключать без вердикта; контекст интеграции — TODO
+# npc_tick_pipeline (Фаза 2 / Эпоха 7).
 from typing import List
 
 from app.domain.perception import PerceptionEvent
