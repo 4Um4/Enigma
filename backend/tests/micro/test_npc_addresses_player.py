@@ -159,6 +159,7 @@ def test_A2_event_fields_canonical(bus):
         "intent": "talk",
         "target_id": "player",
         "intent_formed_at": 100,
+        "event_tick": 100,
     }
 
 
