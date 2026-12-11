@@ -1,5 +1,5 @@
 """
-path: /backend/app/services/cognition/direct_llm_client.py
+path: /backend/tests/scripts/direct_llm_client.py
 Назначение: P5-B L4 test — прямой HTTP client к llama-server (localhost:8181).
 
 Обходит router capability mapping для verifier'а. Production wiring
