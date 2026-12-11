@@ -110,13 +110,6 @@ class CampaignLifecycle:
         self._campaign_diffs[campaign_id] = diff
         self.save_diff_to_disk(campaign_id, diff)
 
-    def get_diff(self, campaign_id: str) -> Optional["WorldStateDiff"]:
-        """Diff кампании: RAM → disk fallback."""
-        source_diff = self._campaign_diffs.get(campaign_id)
-        if not source_diff:
-            source_diff = self.load_diff_from_disk(campaign_id)
-        return source_diff
-
     def load_campaign(self, campaign_id: str, world_id: str) -> CampaignLoadResponse:
         # ADR-O-146: AdventureLoader удалён. Файлов world_lore/npc.json/locations.json не существует.
         loaded: dict = {"status": "not_found", "files": {}}
