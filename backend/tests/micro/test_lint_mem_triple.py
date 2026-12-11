@@ -422,16 +422,13 @@ def test_construction_snapshot_modules():
 # ============================================================
 # Baseline — MEM-TRIPLE-DEBT-01 (10 CRIT in life_project_resolver)
 # ============================================================
-def test_baseline_10_crit_in_life_project_resolver():
-    """Baseline on HEAD: exactly 10 CRIT in life_project_resolver (MEM-TRIPLE-DEBT-01).
+def test_baseline_crit_debt_closed():
+    """MEM-TRIPLE-DEBT-01 closed: 0 CRIT project-wide (was 10 in life_project_resolver).
 
-    This is REAL PRODUCTION DEBT per Master verdict, not allowlisted.
+    Debt retired in prod; this lock keeps the lint clean (Master verdict).
     """
     result = run_lint()
     crit = _crit(result)
     warn = _warn(result)
-    assert len(crit) == 10, f"expected 10 CRIT (MEM-TRIPLE-DEBT-01), got {len(crit)}: {crit[:5]}"
-    assert all("services/npc/life_project_resolver.py" in c for c in crit), (
-        f"all CRIT should be in life_project_resolver: {crit[:3]}"
-    )
+    assert len(crit) == 0, f"expected 0 CRIT (MEM-TRIPLE-DEBT-01 closed), got {len(crit)}: {crit[:5]}"
     assert len(warn) == 0, f"expected 0 WARN (narrowed), got {len(warn)}: {warn[:5]}"
