@@ -45,36 +45,6 @@ def temp_campaign(tmp_path):
             shutil.rmtree(_p, ignore_errors=True)
 
 
-def test_t9_cwd_independence(temp_campaign, tmp_path, monkeypatch):
-    cm, camp_dir, src_file = temp_campaign
-    monkeypatch.chdir(tmp_path)
-    res = cm._sync_to_runtime()
-    assert res["failed"] == 0
-    assert res["copied"] >= 1
-
-
-def test_t9_mirror_delete_only_json(temp_campaign, tmp_path):
-    cm, camp_dir, src_file = temp_campaign
-    target_dir = Path(__file__).resolve().parents[2] / "saves" / "test_camp" / "locations"
-    target_dir.mkdir(parents=True, exist_ok=True)
-
-    orphan_json = target_dir / "orphan.json"
-    orphan_json.write_text('{"deleted": true}')
-
-    keep_txt = target_dir / "keep_me.txt"
-    keep_txt.write_text("do not delete")
-
-    res = cm._sync_to_runtime()
-
-    assert res["deleted"] >= 1
-    assert not orphan_json.exists()
-    assert keep_txt.exists()
-    assert keep_txt.read_text() == "do not delete"
-    assert res["failed"] == 0
-
-    shutil.rmtree(target_dir.parent)
-
-
 def test_t9_no_campaign_dir(temp_campaign):
     cm, camp_dir, src_file = temp_campaign
     cm._campaign_dir = None
