@@ -1,5 +1,6 @@
 """
 Назначение: EMRL E1.2 — долговременный кристалл смысла; триплет + доверие + происхождение; распад confidence, не знания; retrieval_strength ≠ confidence
+Тикет: P1.9/Ф8 (эпик MEM) — слой спит (causality_manifest DEBT, NL-D4): персистентность save_crystal/load_crystals в production не подключена; решение — подключить или удалить — в Ф8.
 Зависимости: dataclasses, math
 Основные сущности: MemoryCrystal
 """

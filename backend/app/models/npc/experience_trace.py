@@ -1,5 +1,6 @@
 """
 Назначение: E1.0 контракта EMRL — единица интерпретации воспринятого события; вычисляемая проекция над EventMemory, не SSOT; provenance первого класса (source ≠ actor допустим для testimony)
+Тикет: P1.9/Ф8 (эпик MEM) — слой спит (causality_manifest DEBT, NL-D4): персистентность save_trace/load_traces в production не подключена; решение — подключить или удалить — в Ф8.
 Зависимости: dataclasses
 Основные сущности: ExperienceTrace, TraceSource
 """

@@ -278,7 +278,11 @@ class SqliteMemoryStore:
             return {}
 
     def save_trace(self, campaign_id: str, trace: Any) -> None:
-        """EMRL E1.0: upsert проекции трейса. PK стабилен (trace_id)."""
+        """EMRL E1.0: upsert проекции трейса. PK стабилен (trace_id).
+
+        roadmap: Ф8 (эпик MEM, ТЗ P1.9) - в production не вызывается
+        (только тесты); решение - подключить точку вызова или удалить - в Ф8.
+        """
         import json as _json
 
         try:
@@ -326,7 +330,10 @@ class SqliteMemoryStore:
                 self._conn.rollback()
 
     def load_traces(self, campaign_id: str, owner_id: str) -> List[Dict[str, Any]]:
-        """EMRL E1.0: все трейсы NPC кампании (проекции, не SSOT)."""
+        """EMRL E1.0: все трейсы NPC кампании (проекции, не SSOT).
+
+        roadmap: Ф8 (эпик MEM, ТЗ P1.9) - в production не вызывается.
+        """
         import json as _json
 
         try:
@@ -354,7 +361,11 @@ class SqliteMemoryStore:
             return []
 
     def save_crystal(self, campaign_id: str, crystal: Any) -> None:
-        """EMRL E1.2: upsert кристалла. PK стабилен (триплет+origin)."""
+        """EMRL E1.2: upsert кристалла. PK стабилен (триплет+origin).
+
+        roadmap: Ф8 (эпик MEM, ТЗ P1.9) - в production не вызывается
+        (только тесты); решение - подключить точку вызова или удалить - в Ф8.
+        """
         import json as _json
 
         try:
@@ -390,7 +401,10 @@ class SqliteMemoryStore:
                 self._conn.rollback()
 
     def load_crystals(self, campaign_id: str, owner_id: str) -> List[Dict[str, Any]]:
-        """EMRL E1.2: все кристаллы NPC кампании."""
+        """EMRL E1.2: все кристаллы NPC кампании.
+
+        roadmap: Ф8 (эпик MEM, ТЗ P1.9) - в production не вызывается.
+        """
         import json as _json
 
         try:
