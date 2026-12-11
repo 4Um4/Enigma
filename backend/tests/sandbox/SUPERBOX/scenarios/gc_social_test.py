@@ -184,7 +184,7 @@ def main() -> int:
         # player_event (production-публикатор фазы 1, читает вектор из
         # контекста). Эквивалентно живому DM до LLM-зова.
         try:
-            from app.models.intent_dto import IntentParametersDTO
+            from app.domain.intent import IntentParametersDTO
             from app.services.state.context_builder import build_context
 
             _shared2 = build_context()
