@@ -330,7 +330,19 @@ def _resolve_embodied_vector(pressure: IntentPressureProfile, state: WillState) 
 
 def compose_pressure_from_tags(base_pressure: IntentPressureProfile, tags: list[str]) -> IntentPressureProfile:
     """Накладывает семантические теги интента на базовое давление.
-    Решает проблему 'hello = humiliation 0.4'."""
+    Решает проблему 'hello = humiliation 0.4'.
+
+    Статус: PROPOSED/UNVERIFIED (P1.13) - не вызывается ни production, ни
+    тестами. НЕ удалять, НЕ подключать без разведки: (1) источник
+    семантических тегов в IntentDTO не установлен; (2) статус надбавок
+    не определён - уточнение базы vs независимый фактор vs замена
+    (риск двойного учёта: база уже может нести ту же семантику,
+    humiliation 0.4 + тег 0.6 = 1.0 не значит 'в 2.5 раза унизительнее');
+    (3) уровень 3 - субъективная интерпретация NPC (та же шутка для
+    Торнина безобидна, для Люси унизительна) - вне компетенции таблицы
+    тегов, она описывает семантику ВОЗДЕЙСТВИЯ, не переживание.
+    Решение - после архитектурной разведки семантического слоя.
+    """
     _mod = {
         "coercive": {"identity_deviation": 0.3, "humiliation": 0.2},
         "humiliating": {
