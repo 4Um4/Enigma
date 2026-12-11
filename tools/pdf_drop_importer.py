@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
-from app.services.knowledge_ingest import KnowledgeIngestService, KnowledgeKind
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "backend"))  # tools -> backend (запуск из корня)
+
+from app.services.knowledge_ingest import KnowledgeIngestService, KnowledgeKind  # noqa: E402
 
 
 @dataclass
