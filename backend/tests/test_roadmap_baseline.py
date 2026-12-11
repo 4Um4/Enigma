@@ -326,9 +326,9 @@ def test_t0_d_find_chunks_boundary(capsys):
 
     registry = SpatialRegistry(chunks, adjacency, world_bounds, campaign_id="Open_road")
 
-    # === Поиск чанков для точки (45.0333, 10.0) — ожидаемая граница ===
-    # x=45.0333 (4 знака) < cg_left (45.03333...24) → НЕ в city_gate
-    # x=45.0333 < tv_right (45.03333...32)? ДА → в tavern
+    # === Поиск чанков для точки (45.0333, 10.0) — внутри city_gate ===
+    # Базлайн обновлён: float gap исчез (cg_left == tv_right == 42.7076903...).
+    # x=45.0333 > tv_right → НЕ в tavern; x=45.0333 > cg_left → в city_gate
     result_at_rounded = registry.find_chunks(45.0333, 10.0)
     ids_rounded = [c.location_id for c in result_at_rounded]
 
@@ -359,38 +359,37 @@ def test_t0_d_find_chunks_boundary(capsys):
     print()
     print("  B-09 theoretical risk: if cg_left == tv_right (float-equal),")
     print("  result would be [city_gate, tavern] (artifact order).")
-    print("  Current reality: float gap → single-chunk everywhere.")
-    print("  P2-01 (D.2 rule) applies only when multi-chunk occurs.")
+    print("  Current reality: gap resolved — multi-chunk at exact boundary.")
+    print("  P2-01 (D.2 rule) now governs the boundary tie ([0]-selection).")
 
     # === КОНТРАКТ ТЕСТА: фиксация РЕАЛЬНОГО поведения ===
 
-    # (1) Float gap существует (cg_left > tv_right на микро-значение)
-    assert cg_chunk.origin_x > tv_right, (
-        f"Expected cg_left > tv_right (float gap, baseline). "
-        f"Got cg_left={cg_chunk.origin_x!r}, tv_right={tv_right!r}. "
-        f"If equal — float gap may have been resolved; revisit B-09 reproduction."
+    # (1) Float gap исчез: cg_left == tv_right (стык-в-стык, обновлённый базлайн)
+    assert cg_chunk.origin_x == tv_right, (
+        f"Expected cg_left == tv_right (float gap resolved). "
+        f"Got cg_left={cg_chunk.origin_x!r}, tv_right={tv_right!r}."
     )
 
-    # (2) На округлённой точке (45.0333) — только tavern (т.к. < cg_left)
-    assert ids_rounded == ["tavern"], (
-        f"Expected ['tavern'] at (45.0333, 10.0) — x < cg_left → not in city_gate. "
-        f"Got {ids_rounded}. P2-01 may have changed find_chunks semantics."
+    # (2) На точке (45.0333) — только city_gate (x > tv_right → не в tavern)
+    assert ids_rounded == ["city_gate"], (
+        f"Expected ['city_gate'] at (45.0333, 10.0) — x > cg_left. "
+        f"Got {ids_rounded}."
     )
 
-    # (3) На точном cg_left — только city_gate (т.к. cg_left > tv_right → not in tavern)
-    assert ids_at_cg_left == ["city_gate"], (
-        f"Expected ['city_gate'] at (cg_left, 10.0) — cg_left > tv_right → not in tavern. Got {ids_at_cg_left}."
+    # (3) На точном cg_left — multi-chunk (стык): артефакт-порядок [city_gate, tavern]
+    assert ids_at_cg_left == ["city_gate", "tavern"], (
+        f"Expected ['city_gate', 'tavern'] at (cg_left, 10.0) — D.2 [0]-selection order. Got {ids_at_cg_left}."
     )
 
-    # (4) На точном tv_right — только tavern (т.к. tv_right < cg_left → not in city_gate)
-    assert ids_at_tv_right == ["tavern"], (
-        f"Expected ['tavern'] at (tv_right, 10.0) — tv_right < cg_left → not in city_gate. Got {ids_at_tv_right}."
+    # (4) На точном tv_right — multi-chunk (тот же стык): [city_gate, tavern]
+    assert ids_at_tv_right == ["city_gate", "tavern"], (
+        f"Expected ['city_gate', 'tavern'] at (tv_right, 10.0). Got {ids_at_tv_right}."
     )
 
-    # (5) НИ ОДНА точка не даёт multi-chunk — это и есть baseline
+    # (5) B-09 воспроизведён: multi-chunk на точных стыках — обновлённый baseline
     multi_chunk_observed = any(len(ids) > 1 for ids in [ids_rounded, ids_at_cg_left, ids_at_tv_right])
-    assert not multi_chunk_observed, (
-        "Multi-chunk observed — B-09 reproduced. Update T0-d baseline to reflect new behavior."
+    assert multi_chunk_observed, (
+        "No multi-chunk observed — boundary geometry changed again; revisit T0-d baseline."
     )
 
     # (6) Порядок артефакта: [city_gate, market_square, tavern] (как в compiled JSON)
