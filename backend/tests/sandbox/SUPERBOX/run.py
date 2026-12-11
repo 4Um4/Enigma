@@ -34,7 +34,7 @@ def main() -> None:
     mode = args[1] if len(args) > 1 else "default"
 
     if tool == "npc":
-        from tests.sandbox.SUPERBOX.npc_sandbox import main as npc_main
+        from tests.sandbox.SUPERBOX.GLOBAL_Economix_Sandbox_test import main as npc_main
 
         # Передаём оставшиеся аргументы
         sys.argv = [sys.argv[0]] + args[1:]
@@ -73,7 +73,7 @@ def main() -> None:
 
     elif tool == "all":
         print("=== NPC Sandbox ===")
-        from tests.sandbox.SUPERBOX.npc_sandbox import main as npc_main
+        from tests.sandbox.SUPERBOX.GLOBAL_Economix_Sandbox_test import main as npc_main
 
         sys.argv = [sys.argv[0], "quick_debug"]
         npc_main()

@@ -111,7 +111,7 @@ class BeliefState:
         "app.services.npc.state_applicator",
         "app.services.memory.belief_aggregator",
         # Тестовые исключения (цензус E2.0-c):
-        "tests.sandbox.SUPERBOX.npc_sandbox",
+        "tests.sandbox.SUPERBOX.GLOBAL_Economix_Sandbox_test",
         "tests.sandbox.SUPERBOX.scenarios.epistemic_runtime_closure_test",
         "tests.sandbox.SUPERBOX.scenarios.epistemic_scheduler_closure_test",
     }

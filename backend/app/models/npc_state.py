@@ -577,7 +577,7 @@ class PerceptualKernel:
         # Тестовые исключения (цензус E2.0-c). ВНИМАНИЕ: causal_state_test
         # сюда НЕ вносить — его D2-атака обязана поднимать
         # ArchitecturalViolationError (замок экзамена).
-        "tests.sandbox.SUPERBOX.npc_sandbox": {"*"},
+        "tests.sandbox.SUPERBOX.GLOBAL_Economix_Sandbox_test": {"*"},
         "tests.sandbox.system.test_t06_belief_pipeline": {"*"},
         # sandbox-стресс-тесты эмулируют давление напрямую в ядре
         # (import как "sandbox.*" — без префикса "tests.", см. conftest)
@@ -676,6 +676,24 @@ class NPCState:
         # Узко, по полям; без "*" и без TODO — это постоянный контракт,
         # а не временная поблажка (см. ADR-запись сессии).
         "app.services.avatar_state_applicator": {"body_state", "stress", "emotion"},
+
+        # GEST (GLOBAL_Economix_Sandbox_test): автономная экономическая симуляция
+        # без pygame/LLM. Пишет только те дельты, которые в проде применяет
+        # StateApplicator (break-дельты BreakProgressEngine, аффективные load/memory
+        # интегратора, стресс, emotion, body_state-HP по ADR-HP-UNIFICATION).
+        # Узко по полям — постоянный контракт песочницы, НЕ "*" (прецедент
+        # avatar_state_applicator выше). Mini-ADR: этап 3 ТЗ V0.5.4.8.1.1, реорганизация
+        # npc_sandbox -> GEST; старый npc_sandbox против этого замка был мёртв.
+        "tests.sandbox.SUPERBOX.GLOBAL_Economix_Sandbox_test": {
+            "identity_integrity",
+            "pressure_resistance",
+            "recent_failures",
+            "affective_load",
+            "affective_memory",
+            "stress",
+            "emotion",
+            "body_state",
+        },
         # P5-03 smoke-тест: сцена сравнивает DecisionHub-скор с/без
         # жизненного проекта — запись поля-входа узко по полям.
         # Имя модуля без префикса "tests." — фактический __name__ под pytest.
