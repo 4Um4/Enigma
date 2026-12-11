@@ -150,6 +150,10 @@ def run_decay_and_resonance(
 ) -> None:
     """P0.3: decay + resonance для активных NPC.
 
+    roadmap: Ф8 (реформа памяти §9, ТЗ P1.6) - в production НЕ вызывается
+    (фаза 3 делает то же через run_decay_if_needed + detect_resonance);
+    не подключать одиночным PR, решение - подключить к тику или удалить - в Ф8.
+
     Decay запускается когда temporal.should_run_memory_decay == True.
     Decay → identity_weights → NPCIdentityL1 cache (РАЗРЫВ #2 закрыт).
     Resonance → identity_weights для каждого активного NPC.
