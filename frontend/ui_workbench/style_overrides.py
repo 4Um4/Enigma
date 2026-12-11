@@ -5,6 +5,9 @@ path: /project/frontend/ui_workbench/style_overrides.py
     style_overrides.json (версионированный, паттерн persistence.py).
 Зависимости: json, pathlib
 Основные сущности: StyleOverrides
+Тикет P2 (ТЗ V0.5.4.8.1.1, метка Т): Workbench зарегистрирован в roadmap
+§28 (v4.12, 11 окон). 0 импортов — вне ближайших фаз не подключать и
+не удалять без вердикта Мастера.
 """
 
 import json

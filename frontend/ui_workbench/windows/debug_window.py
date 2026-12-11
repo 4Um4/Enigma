@@ -8,6 +8,9 @@ path: /frontend/ui_workbench/windows/debug_window.py
     изоляция от HUD — не входит в WorldSnapshotDTO (запрет 7 ADR-O-420).
 Зависимости: ui_workbench.manifests, pygame (для K_F11)
 Основные сущности: DEBUG_MANIFEST, draw_debug_window
+Тикет P2 (ТЗ V0.5.4.8.1.1, метка Т): Workbench зарегистрирован в roadmap
+§28 (v4.12, 11 окон). 0 импортов — вне ближайших фаз не подключать и
+не удалять без вердикта Мастера.
 """
 
 import pygame
