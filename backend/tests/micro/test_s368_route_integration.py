@@ -163,6 +163,7 @@ def test_route_llm_age_priority_over_fallback(monkeypatch, tmp_path):
         npc_id="test_npc",
         fragment_ord=0,
         fragment="В 8 лет поступил.",
+        author_text_full="В 8 лет поступил.",
     )
     result = asyncio.run(rc.decompose_fragment("test_campaign", "test_npc", req))
 
@@ -197,6 +198,7 @@ def test_route_no_fallback_multiple_anchors(monkeypatch, tmp_path):
         npc_id="test_npc",
         fragment_ord=0,
         fragment="В 8 и в 16 лет.",
+        author_text_full="В 8 и в 16 лет.",
     )
     asyncio.run(rc.decompose_fragment("test_campaign", "test_npc", req))
 
@@ -240,6 +242,7 @@ def test_route_no_fallback_multiple_events(monkeypatch, tmp_path):
         npc_id="test_npc",
         fragment_ord=0,
         fragment="В 8 лет первое событие, а потом второе.",
+        author_text_full="В 8 лет первое событие, а потом второе.",
     )
     asyncio.run(rc.decompose_fragment("test_campaign", "test_npc", req))
 
