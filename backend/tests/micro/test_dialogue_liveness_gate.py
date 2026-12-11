@@ -9,6 +9,8 @@ owner DEAD → EXPIRED (ADR-O-365 terminal-mapping), посмертная реп
 Запуск: cd backend; python -m pytest tests/micro/test_dialogue_liveness_gate.py -v; cd ..
 """
 
+from unittest.mock import MagicMock
+
 from app.domain.execution import TaskKind, TaskPriority, TaskState
 from app.services.game_loop.task_scheduler import TaskScheduler
 
@@ -82,16 +84,15 @@ def test_liveness_gate_fail_open_without_provider():
     assert sched.total_processed_tasks == 1, "B: fail-open — без провайдера исполняется"
 
 
-def test_liveness_gate_process_tasks_dispatch():
-    # B (№149): process_tasks — параллельный dispatcher мимо DialogueQueue;
-    # гейт обязан стоять и здесь (посмертные реплики шли именно этим путём).
+def test_liveness_gate_dead_owner_no_dispatch():
+    # B (№149): параллельный dispatcher process_tasks удалён (P1.7); гейт
+    # точки №3 живёт на fast-path execute_pending: мёртвый владелец —
+    # EXPIRED до отправки воркеру, диспетчеризации нет.
     sched = TaskScheduler(npc_states_provider=lambda cid: _states("DEAD"))
-    sched.process_tasks(_scene(_task_dict("thief_shadow")))
-    assert _expired_entries(sched), "B: process_tasks-путь гейтится (точка №3)"
-    import time as _t
-
-    _t.sleep(0.3)
-    assert sched.total_processed_tasks == 0, "B: мёртвый не исполняется (process_tasks)"
+    sched._process_tasks_async = MagicMock()
+    sched.execute_pending(_scene(_task_dict("thief_shadow")), "test_campaign")
+    assert _expired_entries(sched), "B: fast-path гейтится до диспетчеризации (точка №3)"
+    sched._process_tasks_async.assert_not_called(), "B: мёртвый не диспетчеризуется"
 
 
 def test_liveness_gate_worker_in_flight():

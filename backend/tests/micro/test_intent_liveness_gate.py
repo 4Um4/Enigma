@@ -2,7 +2,7 @@
 path: /project/backend/tests/micro/test_intent_liveness_gate.py
 [GC-I01-E2] GC-INTERRUPT-01 micro: flee-гейт четырёх точек диспетчеризации.
 Юнит-уровень: хелпер (fail-open S198-паритет), outbox 4-кортеж + drain-форвард
-(обратная совместимость), process_tasks-гейт (терминал + недиспетчеризация),
+(обратная совместимость), fast-path-гейт execute_pending (терминал + недиспетчеризация),
 death-priority (смерть сильнее), scope (attack вне v1 — по приказу Мастера).
 Интеграционный контур третьего голоса — SUPERBOX gc_interrupt_test (следующий шаг).
 """
@@ -119,30 +119,39 @@ def test_drain_backward_compat_legacy_three_tuple(monkeypatch):
     assert calls == [("npc_a", "CANCELLED", None, None)]
 
 
-# ── process_tasks-гейт: терминал + недиспетчеризация + приоритет смерти ────
+# ── fast-path execute_pending: терминал + недиспетчеризация + приоритет смерти ────
+# P1.7: параллельный dispatcher process_tasks удалён; те же проверки гейтов
+# переехали на fast-path execute_pending (мок _process_tasks_async = «не диспетчеризуется»).
 
 
-def test_process_tasks_flee_owner_interrupted_not_dispatched():
+def test_fast_path_flee_owner_interrupted_not_dispatched():
     s = _scheduler(lambda cid: [_row(intent="flee")])
-    scene = {"campaign_id": "t", "pending_tasks": [_task()]}
-    s.process_tasks(scene)
-    args = s._executor_pool.submit.call_args
-    assert args is None or not args[0][2]  # пул получил пустой список задач
+    _td = _task()
+    _td["payload"]["intent_type"] = "warn"  # fast-path (не требует LLM)
+    scene = {"campaign_id": "t", "pending_tasks": [_td]}
+    s._process_tasks_async = MagicMock()
+    s.execute_pending(scene, "t")
+    assert s._process_tasks_async.call_count == 0  # воркер ничего не получил
     assert ("npc_a", "INTERRUPTED", None, "TASK_STALE_INTENT") in _outbox(s)
 
 
-def test_process_tasks_talk_owner_dispatched():
+def test_fast_path_talk_owner_dispatched():
+    # talk (requires LLM) живого владельца доходит до DialogueQueue; при
+    # game_time=0 dequeue держит на cooldown (№156) → задача ждёт в очереди.
     s = _scheduler(lambda cid: [_row(intent="talk")])
     scene = {"campaign_id": "t", "pending_tasks": [_task()]}
-    s.process_tasks(scene)
-    args = s._executor_pool.submit.call_args
-    assert args is not None and args[0][2]  # задача доехала до пула
+    s.execute_pending(scene, "t")
+    assert s._dialogue_queue.pending_count() == 1  # задача доехала до очереди
     assert not any(e[1] == "INTERRUPTED" for e in _outbox(s))
 
 
-def test_process_tasks_dead_beats_flee():
+def test_fast_path_dead_beats_flee():
+    # Смерть сильнее: DEAD + flee → EXPIRED (ADR-O-365), не INTERRUPTED.
     s = _scheduler(lambda cid: [_row(intent="flee", life="DEAD")])
-    scene = {"campaign_id": "t", "pending_tasks": [_task()]}
-    s.process_tasks(scene)
+    _td = _task()
+    _td["payload"]["intent_type"] = "warn"
+    scene = {"campaign_id": "t", "pending_tasks": [_td]}
+    s._process_tasks_async = MagicMock()
+    s.execute_pending(scene, "t")
     assert ("npc_a", "EXPIRED", None, None) in _outbox(s)
     assert not any(e[1] == "INTERRUPTED" for e in _outbox(s))
