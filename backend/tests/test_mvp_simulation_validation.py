@@ -105,9 +105,9 @@ class TestCausalChains:
 
     def test_insult_updates_relationships_and_chronicle(self, game_loop_factory):
         """
-        СЦЕНАРИЙ: NPC_A оскорбляет NPC_B (tone=ANGRY).
+        СЦЕНАРИЙ: guard_borko оскорбляет maid_lusya (tone=ANGRY).
         ОЖИДАНИЕ:
-            1. trust(NPC_B -> NPC_A) падает (NEW-2).
+            1. trust(maid_lusya -> guard_borko) падает (NEW-2).
             2. L1Chronicle получает TraitDriftEvent (NEW-3).
         ПРИМЕЧАНИЕ: P2-06 (избегание) заблокирован, поэтому поведение не проверяется.
         """
@@ -115,37 +115,64 @@ class TestCausalChains:
         campaign_id = "Open_road"
         loop.new_game(campaign_id)
 
-        # Явно привязываем L1Chronicle к кампании ДО эмуляции события,
-        # иначе событие запишется с пустым campaign_id и потеряется при reload.
+        _SPEAKER = "guard_borko"
+        _LISTENER = "maid_lusya"
+
+        # Явно привязываем L1Chronicle к кампании ДО тиков,
+        # иначе события запишутся с пустым campaign_id и потеряются при reload.
         if hasattr(loop, "_tick_orch") and hasattr(loop._tick_orch, "l1_chronicle"):
             loop._tick_orch.l1_chronicle.bind_campaign(campaign_id)
 
-        bus = get_event_bus()
+        # Прогрев: реестр акторов (LifeEngine.get_npc_states) наполняется
+        # тиком; без него fail-fast и F2-валидатор видели бы пустой список.
+        with suppress_output():
+            loop.idle_tick(campaign_id)
+
+        # Fail-fast (A6.3): оба актора обязаны быть в реестре NPC,
+        # иначе F2-валидатор молча пропустит событие (non-actor skip)
+        # и ассерты упадут загадочно.
+        if hasattr(loop, "_npc_dialogue_subscriber") and loop._npc_dialogue_subscriber:
+            _get_states = getattr(loop._npc_dialogue_subscriber, "_get_npc_state", None)
+            if _get_states:
+                _ids = {
+                    n.get("npc_id") or n.get("id")
+                    for n in (_get_states() or [])
+                    if isinstance(n, dict)
+                }
+                assert _SPEAKER in _ids, f"Актор {_SPEAKER} отсутствует в реестре: {sorted(_ids)}"
+                assert _LISTENER in _ids, f"Актор {_LISTENER} отсутствует в реестре: {sorted(_ids)}"
 
         event = EventDTO.create(
             event_type="NPC_SPOKE",
-            source="npc_a",
-            payload={"tone": "ANGRY", "text": "Ты грязный вор!", "target_id": "npc_b"},
+            source=_SPEAKER,
+            payload={"tone": "ANGRY", "text": "Ты грязный вор!", "target_id": _LISTENER},
         )
-        # FIX: Инициализируем mock spatial_query, так как подписчик вызывается до idle_tick
+        # FIX: Инициализируем mock spatial_query c реальными акторами:
+        # F2-гейт (S292) сверяет адресата с SQ-снимком и реестром акторов.
         from types import SimpleNamespace
 
-        loop._current_spatial_query = SimpleNamespace(player_distances=lambda ids: {id: 999.0 for id in ids})
+        loop._current_spatial_query = SimpleNamespace(
+            player_distances=lambda ids: {id: 999.0 for id in ids},
+            _npc_positions={
+                _SPEAKER: {"local_position": {"x": 0, "y": 0}},
+                _LISTENER: {"local_position": {"x": 1, "y": 0}},
+            },
+        )
 
         # Вызываем подписчика напрямую, чтобы изолировать проблему с шиной
         if hasattr(loop, "_npc_dialogue_subscriber") and loop._npc_dialogue_subscriber:
             loop._npc_dialogue_subscriber.on_npc_spoke(event)
         else:
-            bus.publish(event)
+            get_event_bus().publish(event)
 
         # 1. Проверяем немедленную реакцию (trust падает)
         rel_store = loop.memory_manager._relationships if hasattr(loop, "memory_manager") else None
         assert rel_store is not None, "RelationshipStore не найден"
 
-        # API: get_pair(campaign_id, source, target)
-        rel_b_to_a = rel_store.get_pair("Open_road", "npc_b", "npc_a")
-        assert rel_b_to_a is not None, "Запись об отношениях не создана"
-        assert rel_b_to_a.get("trust", 0.0) < 0.0, "Trust не упал после оскорбления!"
+        # API: get_pair(campaign_id, source, target); слушатель - первая сторона.
+        rel_listener_to_speaker = rel_store.get_pair(campaign_id, _LISTENER, _SPEAKER)
+        assert rel_listener_to_speaker is not None, "Запись об отношениях не создана"
+        assert rel_listener_to_speaker.get("trust", 0.0) < 0.0, "Trust не упал после оскорбления!"
 
         # 2. Проверяем запись в L1Chronicle (TraitDriftEvent)
         l1_chronicle = loop._tick_orch.l1_chronicle if hasattr(loop, "_tick_orch") else None
@@ -155,5 +182,51 @@ class TestCausalChains:
         with suppress_output():
             loop.idle_tick(campaign_id)
 
-        events = l1_chronicle.query_raw("npc_b")
+        events = l1_chronicle.query_raw(_LISTENER)
         assert len(events) > 0, "TraitDriftEvent не записан в L1Chronicle!"
+
+    def test_non_actor_listener_skipped(self, game_loop_factory):
+        """Негативный кейс (A6.4): адресат-не-актор (npc_b) пропускается
+        F2-валидатором (S292) - RelationshipStore запись не заводится.
+        Закрепляет контракт валидатора: слова не-актору не создают социальный слой."""
+        loop = game_loop_factory()
+        campaign_id = "Open_road"
+        loop.new_game(campaign_id)
+
+        # Прогрев: без тика реестр акторов пуст и кейс проходил бы вакуумно.
+        with suppress_output():
+            loop.idle_tick(campaign_id)
+
+        if hasattr(loop, "_npc_dialogue_subscriber") and loop._npc_dialogue_subscriber:
+            _get_states = getattr(loop._npc_dialogue_subscriber, "_get_npc_state", None)
+            if _get_states:
+                _ids = {
+                    n.get("npc_id") or n.get("id")
+                    for n in (_get_states() or [])
+                    if isinstance(n, dict)
+                }
+                assert _ids, "Реестр акторов пуст после прогрева - warm-up не сработал"
+                assert "npc_b" not in _ids, "npc_b не должен быть актором мира"
+
+        event = EventDTO.create(
+            event_type="NPC_SPOKE",
+            source="guard_borko",
+            payload={"tone": "ANGRY", "text": "Эй, ты, дверь!", "target_id": "npc_b"},
+        )
+        from types import SimpleNamespace
+
+        # Снимок непуст (иначе F2 fail-open) и заведомо без npc_b.
+        loop._current_spatial_query = SimpleNamespace(
+            player_distances=lambda ids: {id: 999.0 for id in ids},
+            _npc_positions={"guard_borko": {"local_position": {"x": 0, "y": 0}}},
+        )
+
+        if hasattr(loop, "_npc_dialogue_subscriber") and loop._npc_dialogue_subscriber:
+            loop._npc_dialogue_subscriber.on_npc_spoke(event)
+        else:
+            get_event_bus().publish(event)
+
+        rel_store = loop.memory_manager._relationships
+        _all = rel_store.get_all(campaign_id) or {}
+        _pair_keys = [k for k in _all if "npc_b" in k.split("->")]
+        assert not _pair_keys, f"Не-актор получил запись отношений - F2 нарушен: {_pair_keys}"
