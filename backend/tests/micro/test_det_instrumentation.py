@@ -7,7 +7,7 @@
     ENIGMA_DET_TRACE (default OFF — production-эффект нулевой);
     (3) менеджер llama-server честно маркирует REUSE (identity NOT verified)
     и PID-контракт свободного порта — 'unknown', не краш.
-Зависимости: app.services.input.llm_compressor_client, scripts.llm_server_manager
+Зависимости: app.services.input.llm_compressor_client, tools.llm_server_manager
 Основные сущности: LlamaCppCompressorClient._build_prompts, _port_owner_pid
 
 Запуск: cd backend; python -m pytest tests/micro/test_det_instrumentation.py -v; cd ..
@@ -50,7 +50,7 @@ def test_reuse_marker_and_port_pid_contract():
     """REUSE-маркировка менеджера + честный PID-контракт свободного порта."""
     import inspect
 
-    import scripts.llm_server_manager as mgr
+    import tools.llm_server_manager as mgr
 
     assert "REUSE — identity NOT verified" in inspect.getsource(mgr)
     # свободный порт: 'unknown' (честный ответ), не исключение и не ноль

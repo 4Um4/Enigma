@@ -58,11 +58,11 @@ _HERE = Path(__file__).resolve()
 _BACKEND = _HERE.parents[4]
 _REPO: Optional[Path] = None
 for _cand in _HERE.parents:
-    if (_cand / "scripts" / "llm_server_manager.py").is_file():
+    if (_cand / "tools" / "llm_server_manager.py").is_file():
         _REPO = _cand
         break
 if _REPO is None:
-    print("[RED] repo_root :: scripts/llm_server_manager.py не найден вверх по дереву")
+    print("[RED] repo_root :: tools/llm_server_manager.py не найден вверх по дереву")
     print("Итог: GREEN=0 RED=1")
     raise SystemExit(1)
 
@@ -358,7 +358,7 @@ class _OutageGateway:
 # ── G0: самоподъём сервера (chronic-прецедент) ────────────────────────────
 def g0_selfhost(gw) -> bool:
     if not _llm_alive():
-        from scripts.llm_server_manager import start_llama_server
+        from tools.llm_server_manager import start_llama_server
 
         print("[D61-SCENARIO] health refused -> поднимаю сервер менеджером проекта")
         if not start_llama_server():

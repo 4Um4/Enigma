@@ -5,7 +5,7 @@ path: backend/app/services/llm/runtime/client.py
     Клиенты не управляют процессами — получают URL через lease.
     ENIGMA_LLM_HOST=off → legacy llm_server_manager (осознанный переход).
 Зависимости: os, threading, time, urllib, psutil, app.core.config,
-    scripts.llm_server_manager (legacy fallback only)
+    tools.llm_server_manager (legacy fallback only)
 """
 
 import atexit
@@ -185,7 +185,7 @@ def ensure_llm(label: str = "", pinned: bool = False) -> str:
     # 2. ENIGMA_LLM_HOST=off → legacy fallback (conscious)
     if os.environ.get("ENIGMA_LLM_HOST", "").strip().lower() == "off":
         if not _legacy_mode:
-            from scripts.llm_server_manager import kill_llama_server, start_llama_server
+            from tools.llm_server_manager import kill_llama_server, start_llama_server
 
             start_llama_server()
             atexit.register(kill_llama_server)
