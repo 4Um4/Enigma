@@ -4,6 +4,13 @@ path: backend/app/services/offscreen/world_projection_buffer.py
 diff, generates WorldProjectionEvent[] как производный слой.
 НЕ мутирует первичную реальность (scene_state, npc_states).
 Зависимости: app.domain.world_projection
+Тикет P2 (ТЗ V0.5.4.8.1.1, решение Мастера): буфер OFF (AUDIT #10,
+_SHADOW_CAUSALITY_DISABLED, scene_state_manager) — не подключать; роль
+(объективный журнал вне сцены) в целевой архитектуре закрывает Event
+History Ф8. При Ф8 удалить буфер вместе с пер-тиковым зеркалированием в
+SSM (вкл. мёртвый консюмер get_last_committed_npcs, OBSERVATION-7 DEGOD;
+зона S16 — по вердикту, осторожно). Реактивация до Ф8 — только отдельное
+решение Мастера.
 """
 
 from __future__ import annotations

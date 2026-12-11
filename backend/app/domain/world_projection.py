@@ -3,6 +3,9 @@ path: backend/app/domain/world_projection.py
 Назначение: Контракты для WorldProjectionBuffer (shadow causality).
 Производный слой, генерирующий вторичные нарративные эффекты (слухи, репутация)
 из уже закоммиченного состояния мира. НЕ мутирует первичную реальность.
+Тикет P2 (ТЗ V0.5.4.8.1.1, метка Т): контракты спящего WorldProjectionBuffer
+(OFF, вердикт Мастера; судьба — Ф8, см. докстринг
+services/offscreen/world_projection_buffer.py).
 """
 
 from dataclasses import dataclass
