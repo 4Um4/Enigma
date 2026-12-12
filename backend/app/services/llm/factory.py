@@ -13,7 +13,6 @@ LLM Provider Factory
 
 from __future__ import annotations
 
-from app.core.config import settings
 from app.services.llm.llama_cpp_provider import create_llama_cpp_provider
 
 # C5-FIX: Удалены импорты мёртвых провайдеров
@@ -83,17 +82,6 @@ class ProviderFactory:
 
             case _:
                 raise ValueError(f"Unknown provider type: {provider_type}")
-
-    @staticmethod
-    def check_health_all() -> dict[str, bool]:
-        """
-        Проверить доступность всех LLM серверов для агентов.
-
-        Returns:
-            Словарь {agent_name: is_available}
-        """
-        return settings.check_llm_servers_health()
-
 
 def get_provider(provider_type: ProviderType = ProviderType.LLAMA_CPP) -> LlmProvider:
     """Получить провайдер по типу."""

@@ -275,18 +275,9 @@ class ModelRouter:
         return self._provider_manager
 
     @property
-    def model_pool(self) -> "ModelPool":
-        """Get the model pool."""
-        return self._get_model_pool()
-
-    @property
     def provider_manager(self) -> "ProviderManager":
         """Get the provider manager (legacy)."""
         return self._get_provider_manager()
-
-    def set_lazy_loading(self, enabled: bool) -> None:
-        """Включить/выключить ленивую загрузку."""
-        self._use_lazy_loading = enabled
 
     def set_replay_context(self, store: Any, session_id: str) -> None:
         """
@@ -1028,12 +1019,6 @@ class ModelRouter:
             f"Replay determinism broken: LLM stream cache miss in playback (agent={agent_name}, hash={_hash[:8]})"
         )
 
-    def set_capability_for_agent(self, agent_name: str, capability: Capability | str) -> None:
-        """Установить маппинг агент → capability."""
-        if isinstance(capability, str):
-            capability = Capability(capability)
-        self._capability_map[agent_name] = capability
-
     def get_model_for_agent(self, agent_name: str) -> str:
         """Получить ключ модели для агента."""
         capability = self._capability_map.get(agent_name, Capability.GENERAL)
@@ -1061,14 +1046,6 @@ class ModelRouter:
                     return model_provider.provider
 
         return None
-
-    def get_model_info(self, model_key: str) -> ModelConfig | None:
-        """Получить конфигурацию модели."""
-        return self._registry.get(model_key)
-
-    def list_capabilities(self) -> dict[str, Capability]:
-        """Список всех capability для агентов."""
-        return dict(self._capability_map)
 
     def list_models(self) -> dict[str, ModelConfig]:
         """Список всех моделей в реестре."""

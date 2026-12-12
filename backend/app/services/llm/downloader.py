@@ -275,14 +275,6 @@ def get_model_status() -> Dict:
     return status
 
 
-def _reporthook(block_num: int, block_size: int, total_size: int, model_key: str) -> None:
-    """Callback для urllib.urlretrieve для вычисления процентов."""
-    if total_size > 0:
-        downloaded = block_num * block_size
-        progress = min(100.0, (downloaded / total_size) * 100.0)
-        _DOWNLOAD_STATUS[model_key] = round(progress, 1)
-
-
 def _download_split_model(model_key: str, info: dict, target_path: Path, url: str, parts: int, force: bool) -> bool:
     """Скачивает все части сплит-модели (HF-канон {base}-0000N-of-0000M.gguf).
     Общий прогресс — по суммарным байтам. llama-server грузит сплиты нативно:

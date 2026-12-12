@@ -688,14 +688,6 @@ class LlamaCppProvider(StreamingLlmProvider):
     def get_provider_type(self) -> ProviderType:
         return ProviderType.LLAMA_CPP
 
-    def set_model(self, model_config: LlamaCppModelConfig) -> None:
-        self.model_config = model_config
-
-    def set_server_url(self, url: str) -> None:
-        self.server_url = url
-        self._use_server = bool(url)
-
-
 def create_llama_cpp_provider(
     model_path: str | None = None,
     model_name: str = "default",

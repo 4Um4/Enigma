@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from enum import Enum
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 from app.core.config import settings
 from app.services.error_interpreter import get_error_interpreter
@@ -36,7 +36,7 @@ from app.services.vram_monitor import get_vram_monitor
 
 logger = logging.getLogger(__name__)
 
-from app.services.llm.provider import CAPABILITY_MODEL_PREFERENCES, Capability, LlmProvider, ProviderInfo, ProviderType
+from app.services.llm.provider import LlmProvider, ProviderInfo, ProviderType
 
 
 class ProviderStatus(str, Enum):
@@ -325,12 +325,6 @@ class ModelPool:
             self._active_model = None
             self._active_key = None
 
-    async def unload_model(self, key: str) -> None:
-        async with self._switch_semaphore:
-            async with self._pool_lock:
-                if self._active_key == key:
-                    await asyncio.to_thread(self._unload_active_model)
-
     def unload_all(self) -> None:
         self._unload_active_model()
 
@@ -396,16 +390,8 @@ class ModelPool:
             _metrics.reset_errors()
         self._logger.info("[MODEL_POOL] backoff сброшен после подтверждённого рестарта")
 
-    def get_metrics(self, key: str) -> Optional[ModelMetrics]:
-        return self._metrics.get(key)
-
     def set_warm_model(self, key: str) -> None:
         self._warm_model_key = key
-
-    async def warm_up(self) -> bool:
-        if self._warm_model_key:
-            return (await self.get_model_async(self._warm_model_key)) is not None
-        return False
 
     async def get_status(self) -> dict:
         current_vram = await self.vram_monitor.get_vram_mb()
@@ -508,18 +494,6 @@ class ProviderManager:
                     return p
         return None
 
-    def get_provider_for_capability(
-        self, capability: str, preferred_keys: Optional[List[str]] = None
-    ) -> Optional[ModelProvider]:
-        cap_enum = Capability(capability) if capability in [c.value for c in Capability] else Capability.GENERAL
-        prefs = list(preferred_keys or CAPABILITY_MODEL_PREFERENCES.get(cap_enum, ["qwen_7b"]))
-        with self._providers_lock:
-            for key in prefs:
-                p = self._providers.get(key)
-                if p and p.is_available():
-                    return p
-            return self.get_any_available()
-
     def initialize_all(self) -> Dict[str, bool]:
         results: Dict[str, bool] = {}
         for key, model_config in settings.available_models.items():
@@ -598,10 +572,6 @@ def initialize_model_pool(warm_model_key: Optional[str] = None) -> Dict[str, boo
     return results
 
 
-def get_pool_manager() -> tuple[ModelPool, ProviderManager]:
-    return get_model_pool(), get_provider_manager()
-
-
 class ErrorInterpreter:
     def handle(
         self,
@@ -615,10 +585,3 @@ class ErrorInterpreter:
         human_msg = "".join(traceback.format_exception_only(type(exc), exc)).strip()
         return human_msg, "Check logs / restart / validate model pool"
 
-
-async def warm_up_all(pool: ModelPool) -> None:
-    for key in pool.list_model_configs().keys():
-        try:
-            await pool.get_model_async(key)
-        except Exception as e:
-            logger.warning(f"Warm-up failed for '{key}': {e}")
