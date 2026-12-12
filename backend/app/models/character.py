@@ -74,10 +74,6 @@ class ValueSet:
         """Безопасное получение веса ценности."""
         return self.weights.get(value_id, 0.0)
 
-    def has(self, value_id: str) -> bool:
-        """Проверка наличия ценности (вес > 0)."""
-        return self.weights.get(value_id, 0.0) > 0.0
-
     def conflict_score(self, action_values: Dict[str, float]) -> float:
         """
         Рассчитывает конфликт между действием и ценностями персонажа.

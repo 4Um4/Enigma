@@ -336,22 +336,6 @@ class ResponseValidator:
         "проверка не удалась",
     )
 
-    # RT-LLM-02 (ТЗ §2.A, _QUESTION_2A): вопрос ИГРОКУ = '?' + обращение к игроку.
-    _PLAYER_PRONOUN_RE = re.compile(
-        r"\b(?:тебя|тебе|тобой|твой|твоя|твоё|вы|вас|вам|вами|ваш|ваша)\b",
-        re.IGNORECASE,
-    )
-
-    def _contains_question_to_player(self, text: str) -> bool:
-        """TZ priority 3 (_QUESTION_2A): вопрос ИГРОКУ = '?' И обращение.
-        Вопрос в реплике NPC без обращения к игроку — легитимен."""
-        for sentence in re.split(r"(?<=[.!?])\s+", text):
-            if "?" not in sentence:
-                continue
-            if self._PLAYER_PRONOUN_RE.search(sentence):
-                return True
-        return False
-
     # FIX-K18: журнальная нотация, которую модель копирует в речь.
     # FIX-K19-4: терминатор [.:] — модель писала «Тень → Игрок.» с точкой
     # и просачивалась мимо двоеточия (бой тик 6-7, 15:1x).

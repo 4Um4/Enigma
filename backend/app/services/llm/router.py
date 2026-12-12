@@ -1052,20 +1052,6 @@ class ModelRouter:
 
     # === Legacy compatibility ===
 
-    def switch(self, selection: Any) -> None:
-        """Legacy: ручное переключение модели."""
-        if hasattr(selection, "model_name"):
-            self._current_model_key = selection.model_name
-
-    def describe(self) -> str:
-        """Legacy: описание текущей модели."""
-        if self._current_model_key:
-            config = self._registry.get(self._current_model_key)  # type: ignore[unreachable]  # S313: runtime-гвард (cast лжёт на мусоре)
-            if config:
-                return f"{config.provider_type.value}:{config.name}"
-        return "model: not selected"
-
-
 # Global singleton
 _router: Optional[ModelRouter] = None
 
