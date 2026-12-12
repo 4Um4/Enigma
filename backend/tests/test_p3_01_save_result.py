@@ -325,3 +325,4 @@ def test_t7_10_save_as_validates_and_folds():
     assert "_fold_for_save(" in src
     assert "_report_save(" in src
     assert "self.dm.locations[self.current_file]," not in src, "сырой payload запрещён"
+

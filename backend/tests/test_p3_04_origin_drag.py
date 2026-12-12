@@ -12,7 +12,7 @@ for p in (str(FRONTEND_DIR), str(MAP_EDITOR_DIR)):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from data_manager import DataManager
+from map_editor.data_manager import DataManager
 
 
 @pytest.fixture
@@ -199,3 +199,4 @@ def test_t19_geometry_invariance(dm_with_tavern):
         dist_after = ((room1_after[0] - room0_after[0]) ** 2 + (room1_after[1] - room0_after[1]) ** 2) ** 0.5
 
         assert abs(dist_after - dist_before) < 0.01, f"Distance changed: {dist_before} -> {dist_after}"
+

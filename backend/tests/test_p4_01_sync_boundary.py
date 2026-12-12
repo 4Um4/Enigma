@@ -13,7 +13,7 @@ if str(FRONTEND_DIR) not in sys.path:
     sys.path.insert(0, str(FRONTEND_DIR))
 
 from campaign_manager import CampaignManager
-from data_manager import DataManager
+from map_editor.data_manager import DataManager
 
 
 @pytest.fixture
@@ -50,3 +50,5 @@ def test_t9_no_campaign_dir(temp_campaign):
     cm._campaign_dir = None
     res = cm._sync_to_runtime()
     assert res["copied"] == 0 and res["deleted"] == 0 and res["failed"] == 0
+
+

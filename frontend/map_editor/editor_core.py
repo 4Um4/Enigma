@@ -49,7 +49,7 @@ MAX_ZOOM = 3.0
 ZOOM_STEP = 1.2
 
 # Инструменты
-from tools.constants import (
+from map_editor.tools.constants import (
     MODE_CHRONICLE,
     MODE_LAB,
     MODE_LOCAL,
@@ -192,7 +192,7 @@ class EditorCore:
 
         self.event_handler = EventHandler()
 
-        from tools.interaction import InteractionManager
+        from map_editor.tools.interaction import InteractionManager
 
         self.interaction_manager = InteractionManager()
 
@@ -2183,3 +2183,4 @@ class EditorCore:
 if __name__ == "__main__":
     app = EditorCore()
     app.run()
+

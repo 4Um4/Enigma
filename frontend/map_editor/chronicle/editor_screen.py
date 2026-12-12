@@ -24,7 +24,7 @@ for _p in (str(_FRONTEND), str(_MAP_EDITOR)):
 
 from chronicle_editor.api import ChronicleApi  # noqa: E402
 from chronicle_editor.chronicle_app import ChronicleEditorCore  # noqa: E402
-from tools.constants import MODE_WORLD  # noqa: E402
+from map_editor.tools.constants import MODE_WORLD  # noqa: E402
 
 
 class ChronicleScreen:
@@ -69,3 +69,4 @@ class ChronicleScreen:
 
     def draw(self, surface) -> None:
         self._editor.draw(surface)
+

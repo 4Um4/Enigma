@@ -9,7 +9,7 @@ import sys
 from typing import Optional
 
 import pygame
-from tools.constants import MODE_LOCAL
+from map_editor.tools.constants import MODE_LOCAL
 
 from ui.components import COLORS, Button
 from ui.graphs import BarChart, LineGraph
@@ -356,3 +356,4 @@ class LabScreen:
         self.screen.blit(will_surf, (stats_x, rect.y + 35))
         bp_surf = self.font_small.render(f"Порог: {breakpoint:.0f}", True, COLORS["text"])
         self.screen.blit(bp_surf, (stats_x, rect.y + 55))
+

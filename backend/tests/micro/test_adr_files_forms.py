@@ -7,6 +7,17 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
+import importlib.machinery as _adr_mach
+import importlib.util as _adr_util
+import sys as _adr_sys
+from pathlib import Path as _adr_path
+
+_ADR_ROOT = _adr_path(__file__).resolve().parents[3]
+_adr_spec = _adr_mach.PathFinder.find_spec("tools", [str(_ADR_ROOT)])
+if _adr_spec is None:
+    raise ImportError("root tools namespace not found: " + str(_ADR_ROOT))
+_adr_sys.modules["tools"] = _adr_util.module_from_spec(_adr_spec)
+
 from tools.adr.adr_parser import _FILES_REGEX, parse_impact_audit
 
 

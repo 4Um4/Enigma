@@ -27,7 +27,7 @@ from assets.resource_resolver import LegacyDirResolver, ResourceResolver
 
 # ME-D5: дома определений спрайтов (деривация ниже; цикла нет — data_manager
 # не импортирует sprite_registry, проверено S348 командой 91/92)
-from data.npc_data import NPC_SPRITE_MAP
+from map_editor.data.npc_data import NPC_SPRITE_MAP
 from data_manager import NPC_PRESETS, OBJECT_PRESETS
 
 # Базовая директория с палитрами (NEW-MVP-007 FIX: 2-Bit Pack не существует, используем pixels)
@@ -278,3 +278,4 @@ def get_entity_sprite(entity_type: str) -> Optional[pygame.Surface]:
 
 # Глобальный экземпляр реестра
 sprite_registry = SpriteRegistry()
+

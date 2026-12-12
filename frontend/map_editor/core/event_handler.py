@@ -4,7 +4,7 @@ map_editor/core/event_handler.py
 """
 
 import pygame
-from tools.constants import (
+from map_editor.tools.constants import (
     MODE_CHRONICLE,
     MODE_LAB,
     MODE_LOCAL,
@@ -563,3 +563,4 @@ class EventHandler:
             elif core.dragging_camera:
                 core.camera_x += event.rel[0]
                 core.camera_y += event.rel[1]
+

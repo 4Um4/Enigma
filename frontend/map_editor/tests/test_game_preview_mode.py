@@ -33,7 +33,7 @@ for p in [str(frontend_root), str(map_editor_root)]:
     if p not in sys.path:
         sys.path.insert(0, p)
 
-from tools.constants import MODE_LOCAL
+from map_editor.tools.constants import MODE_LOCAL
 
 SAMPLE_LOCATION = {
     "id": "test_loc",
@@ -315,3 +315,4 @@ class TestPreviewVsGameComparison:
             and abs(f[3] - sdl_floor[3]) < 0.01
             for f in sb_floors
         )
+

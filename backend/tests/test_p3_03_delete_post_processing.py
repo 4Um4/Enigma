@@ -12,7 +12,7 @@ FRONTEND_DIR = Path(__file__).resolve().parents[2] / "frontend" / "map_editor"
 if str(FRONTEND_DIR) not in sys.path:
     sys.path.insert(0, str(FRONTEND_DIR))
 
-from data_manager import DataManager
+from map_editor.data_manager import DataManager
 
 
 @pytest.fixture
@@ -95,3 +95,5 @@ def test_t12_t13_sync_error_handling_contract():
     sync_res_t13 = {"copied": 0, "deleted": 1, "failed": 0, "errors": ["Registry rebuild failed: ..."]}
     assert sync_res_t13.get("failed", 0) == 0  # failed == 0, но errors есть!
     assert sync_res_t13.get("errors")  # Поэтому условие `or sync_res.get("errors")` сработает
+
+

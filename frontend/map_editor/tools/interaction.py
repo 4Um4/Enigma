@@ -30,7 +30,7 @@ from data_manager import OBJECT_PRESETS, DataManager
 from ui.components import COLORS
 from ui.dialogs import ModalDialog
 
-from tools.constants import (
+from map_editor.tools.constants import (
     TOOL_DELETE,
     TOOL_LABEL,
     TOOL_NODE,
@@ -662,3 +662,4 @@ class InteractionManager:
                 core._show_toast(f"Комната удалена: {room['name']}")
                 core.selected_object = None
                 return
+

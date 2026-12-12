@@ -19,7 +19,7 @@ from assets.asset_store import AssetStore, AssetStoreError
 # M1/Phase1: Импортируем NPC-данные из нового модуля (фасад для обратной совместимости).
 # Полный re-export: все потребители (editor_core, property_builder, visual_casting_editor)
 # исторически импортируют NPC-функции отсюда. Не расширять выборочно — только весь блок.
-from data.npc_data import (  # noqa: F401 — re-export фасада
+from map_editor.data.npc_data import (  # noqa: F401 — re-export фасада
     load_npc_calibration,
     load_npc_individuals,
     load_npc_visual_casting,
@@ -2051,3 +2051,4 @@ class DataManager:
             "bounds": loc.get("size", {"w": 20, "h": 15}),
             "is_outdoor": loc.get("is_outdoor", False),
         }
+
