@@ -73,6 +73,16 @@ def update_npc_desires(npc: Dict[str, Any], tick: int) -> None:
 
     for need_name, (subject, target_class) in _NEED_TO_DESIRE.items():
         raw_value = needs.get(need_name)
+        # F1 (body->desire bridge): body_state.hunger (шкала 0-100,
+        # LEGACY-HUNGER) — живой факт тела; при ON-конвертере needs растёт
+        # 1/5760 за тик и отстаёт от тела на порядки, петля NEED->DESIRE
+        # умирает. Urgency = max(needs, body/100) — нормализация по
+        # прецеденту causal_slice_affection (:71).
+        if need_name == "hunger":
+            _bs = npc.get("body_state")
+            if isinstance(_bs, dict) and "hunger" in _bs:
+                _body_need = _clamp01(float(_bs.get("hunger", 0.0) or 0.0) / 100.0)
+                raw_value = _body_need if raw_value is None else max(float(raw_value), _body_need)
         if raw_value is None:
             continue
         urgency = round(_clamp01(raw_value), 4)
@@ -83,6 +93,14 @@ def update_npc_desires(npc: Dict[str, Any], tick: int) -> None:
             # born_tick / last_fulfilled / weight / provenance — история
             # (L-M1: born-структура причинности не перезаписывается)
             existing = desires_list[index[desire_id]]
+            # F1 latch: исполненное желание не воскрешается телом —
+            # _satisfy_buyer (ADR-O-391) гасит need-источник и ставит
+            # last_fulfilled_tick; без latch мост вернул бы urgency из
+            # body на след. тике (серийные покупки). После покупки голод
+            # живёт только в каноническом needs-канале (тело при
+            # settlement не трогается — ADR-O-412).
+            if need_name == "hunger" and int(existing.get("last_fulfilled_tick", -1) or -1) >= 0:
+                urgency = round(_clamp01(float(needs.get(need_name) or 0.0)), 4)
             existing["urgency"] = urgency
             existing["target_class"] = target_class
             continue
