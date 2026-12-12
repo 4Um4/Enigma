@@ -53,7 +53,7 @@ class TestNeedSatisfactionMode(unittest.TestCase):
         self._on()
         npc = _npc({"hunger": 0.4}, current="eating")
         self._le._tick_needs(npc)
-        self.assertAlmostEqual(npc["needs"]["hunger"], 0.48)  # рост, ярлык мёртв
+        self.assertGreater(npc["needs"]["hunger"], 0.4)  # рост, ярлык мёртв; темп по ADR-S96.3 (не легаси 0.08/тик)
 
     def test_suppression_only_for_catalogued_needs(self):
         self._on()
