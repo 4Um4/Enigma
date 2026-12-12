@@ -15,24 +15,6 @@ from app.domain.embodied_trace import EmbodiedTraceDTO
 logger = logging.getLogger(__name__)
 
 
-def _safe_get(d: Any, *keys: str, default: float = 0.0) -> float:
-    current = d
-    for key in keys:
-        if current is None:
-            return default
-        if isinstance(current, dict):
-            current = current.get(key, default)
-        else:
-            current = getattr(current, key, default)
-        if current is None:
-            return default
-    try:
-        return float(current)
-    except (TypeError, ValueError) as e:
-        logger.debug(f"[MANIFEST] Не удалось конвертировать значение '{current}' в float: {e}")
-        return default
-
-
 from dataclasses import dataclass
 
 

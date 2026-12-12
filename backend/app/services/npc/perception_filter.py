@@ -13,7 +13,6 @@ NPC в соседней комнате НЕ видит что происходи
 """
 
 import logging
-import math
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 if TYPE_CHECKING:
@@ -39,22 +38,6 @@ _LIGHT_LEVELS = {
     "natural": 3,
     "bright": 4,
 }
-
-
-def _get_position(entity_data: Dict[str, Any]) -> Optional[tuple[float, float]]:
-    """
-    Извлекает (x, y) из словаря позиции.
-    Возвращает None если координаты отсутствуют — для обратной совместимости.
-    """
-    x = entity_data.get("x")
-    y = entity_data.get("y")
-    # Sourcery: assign-if-exp для компактности
-    return (float(x), float(y)) if x is not None and y is not None else None  # noqa: ENIGMA001
-
-
-def _euclidean(a: tuple[float, float], b: tuple[float, float]) -> float:
-    """Евклидово расстояние между двумя точками (x, y)."""
-    return math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2)
 
 
 def calculate_clarity(
@@ -229,48 +212,6 @@ def filter_perceiving_npcs(
 
     logger.info(f"[PERCEPTION_FILTER] {len(perceiving)}/{len(npc_ids)} NPC: {perceiving} ({event_type})")
     return perceiving
-
-
-def build_perception_context(
-    npc_id: str,
-    npc_name: str,
-    event: Any,
-    scene_state: Dict[str, Any],
-    spatial_query: Optional["SpatialQueryService"] = None,
-) -> str:
-    """
-    Строит строку для промпта NPC описывающую что именно он воспринял.
-    Используется в npc_agent._build_phase3a_prompt() для реакций на события.
-
-    Примеры:
-      "Ты слышишь громкий треск — что-то сломали."
-      "Ты видишь как игрок атакует кого-то рядом."
-    """
-    if isinstance(event, EventDTO):
-        event_type = event.type
-        params = event.payload
-        actor = event.source or "кто-то"
-    elif isinstance(event, dict):
-        event_type = str(event.get("event_type", ""))
-        params = event.get("parameters", {})
-        actor = event.get("actor_id", "кто-то")
-    else:
-        return ""
-
-    distance = _npc_distance(npc_id, spatial_query)
-    dist_str = f"(~{distance:.0f} м)" if distance < 999 else ""
-
-    _TEMPLATES = {
-        "OBJECT_DESTROYED": f"Ты слышишь треск и грохот {dist_str} — что-то уничтожили.",
-        "OBJECT_CHANGED": f"Ты замечаешь что {params.get('target_name', 'объект')} изменился {dist_str}.",
-        "PLAYER_ATTACKED": f"Ты видишь как {actor} атакует кого-то {dist_str}. Угроза реальна.",
-        "SOUND_EMITTED": f"Ты слышишь {params.get('description', 'звук')} {dist_str}.",
-        "NPC_STATE_CHANGED": f"Ты замечаешь что с кем-то рядом что-то происходит {dist_str}.",
-        "PLAYER_SPOKE": f"{actor} обращается к кому-то {dist_str}.",
-        "LIGHT_CHANGED": "Освещение в помещении изменилось.",
-    }
-
-    return _TEMPLATES.get(event_type, f"Ты замечаешь событие: {event_type} {dist_str}.")
 
 
 def extract_scene_awareness(

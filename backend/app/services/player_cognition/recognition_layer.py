@@ -39,10 +39,6 @@ class EncounterHistory:
     def encounter_count(self, npc_id: str) -> int:
         return self._encounters.get(npc_id, 0)
 
-    def is_known(self, npc_id: str) -> bool:
-        return npc_id in self._known_ids
-
-
 # === Описания по visible_markers ===
 # Используются когда имя неизвестно
 _MARKER_DESCRIPTIONS: Dict[str, str] = {

@@ -4,7 +4,7 @@
 Зависимости: typing, app.models.player_belief, app.models.observation
 """
 
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 from app.models.observation import EvidenceLink, EvidencePolarity, Observation
 from app.models.player_belief import BeliefValue, PlayerBelief
@@ -114,6 +114,3 @@ class PlayerBeliefModel:
 
     def get_belief_for_secret(self, secret_id: str) -> Optional[PlayerBelief]:
         return self._beliefs.get(secret_id)
-
-    def get_all_beliefs(self) -> List[PlayerBelief]:
-        return list(self._beliefs.values())

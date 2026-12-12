@@ -270,20 +270,6 @@ class ResponseValidator:
         """A5-FIX: убрано ложное срабатывание на тире (DM-нарратив)."""
         return '"' in text or "«" in text
 
-    def _force_action(self, text: str) -> str:
-        """Убирает диалог, превращает в действие."""
-        # Убираем кавычки и прямую речь
-        result = text
-        for char in ['"', "«", "»"]:
-            result = result.replace(char, "")
-        # Убираем паттерн "— Слова"
-        if "—" in result[:15]:
-            result = result[result.index("—") + 1 :].strip()
-        # Если после очистки ничего нет — fallback
-        if len(result) < 10:
-            return ""
-        return result
-
     def _contains_movement(self, text: str) -> bool:
         """Проверяет наличие описания движения."""
         movement_words = (
@@ -332,18 +318,6 @@ class ResponseValidator:
             valid_sentences.append(sent)
 
         return " ".join(valid_sentences).strip()
-
-    def _force_static(self, text: str) -> str:
-        """B5-FIX: DEPRECATED. Убраны replacements — они ломают Инвариант 2.
-
-        Раньше: заменял 'подходит' → 'смотрит на', если can_move=False.
-        Проблема: DM-контракт содержит РЕАЛЬНЫЕ перемещения NPC (через SceneChange).
-        Замена маскировала реальное движение.
-
-        Теперь: no-op. Если NPC не может двигаться, SceneChange не создаётся,
-        и DM-контракт не содержит информации о движении.
-        """
-        return text
 
     # TZ priority 3: World-State Integrity checks (S424)
     _PLAYER_RESULT_PATTERNS = (

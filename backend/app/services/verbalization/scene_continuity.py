@@ -54,10 +54,6 @@ class SceneContinuity:
         if len(self.active_flags) > SCENE_MAX_ACTIVE_FLAGS:
             self.active_flags = set(list(self.active_flags)[-SCENE_MAX_ACTIVE_FLAGS:])
 
-    def has_flag(self, flag: str) -> bool:
-        """Проверить было ли событие."""
-        return flag in self.active_flags
-
     def add_event(self, event: str) -> None:
         """Добавить событие в recent (cap=5). Дедупликация."""
         if event in self.recent_events:
@@ -65,11 +61,6 @@ class SceneContinuity:
         self.recent_events.append(event)
         if len(self.recent_events) > SCENE_MAX_RECENT_EVENTS:
             self.recent_events = self.recent_events[-SCENE_MAX_RECENT_EVENTS:]
-
-    def add_fact(self, fact: str) -> None:
-        """Добавить факт сцены."""
-        if fact not in self.scene_facts:
-            self.scene_facts.append(fact)
 
     def update_tension(self, delta: float) -> None:
         """Обновить напряжение. Не может уйти ниже 0."""
@@ -114,20 +105,3 @@ class SceneContinuity:
             return ""
 
         return "СОСТОЯНИЕ СЦЕНЫ:\n" + "\n".join(lines)
-
-    def to_emotional_line(self) -> str:
-        """Компактная строка эмоционального вектора для DM prompt. Без чисел."""
-        _labels = {
-            "trust": ("доверие растёт", "доверие падает"),
-            "tension": ("напряжённость растёт", "напряжённость спадает"),
-            "confusion": ("замешательство растёт", "замешательство спадает"),
-        }
-        parts = []
-        for key, val in self.emotional_vector.items():
-            if abs(val) > 0.1:  # порог выше — не спамить незначительными
-                labels = _labels.get(key)
-                if labels:
-                    parts.append(labels[0] if val > 0 else labels[1])
-        if not parts:
-            return ""
-        return "эмоциональный фон: " + ", ".join(parts)

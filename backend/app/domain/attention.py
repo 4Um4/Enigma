@@ -277,16 +277,6 @@ def angular_diff(heading_a: float, heading_b: float) -> float:
     return diff
 
 
-def is_facing(
-    observer_heading: float,
-    target_bearing: float,
-    fov_rad: float = ATTENTION_DEFAULT_FOV_RAD,
-) -> bool:
-    """В поле зрения? FOV=90° симметрично (±45°) — соответствие формуле
-    player_target_pipeline:209 (_diff < pi/2), вынесено для общего пользования."""
-    return angular_diff(observer_heading, target_bearing) < fov_rad
-
-
 def with_phase(
     prev: AttentionState,
     phase: AttentionPhase,

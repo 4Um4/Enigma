@@ -6,9 +6,8 @@
 """
 
 import logging
-from typing import List, Optional
+from typing import Optional
 
-from app.domain.epistemology import Predicate, Proposition
 from app.models.observation import EvidencePolarity, ObservationSourceType
 from app.models.truth_state import TruthState
 from app.services.player_cognition.legacy_bridge import PropositionMatcher
@@ -31,56 +30,6 @@ class NpcConfessionParser:
         self._log = observation_log
         self._beliefs = belief_model
         self._matcher = PropositionMatcher(truth_state)
-
-    def parse_and_record(self, npc_id: str, reply_text: str, tick: int, target_id: str = "player") -> List[str]:
-        """Возвращает list of secret_ids, обнаруженных в ответе NPC."""
-        if not reply_text or not self._truth:
-            return []
-
-        discovered = []
-        reply_lower = reply_text.lower()
-
-        # S199: Используем PropositionMatcher вместо keyword overlap.
-        # Извлекаем Proposition из ответа (эвристически, пока LLM не возвращает Proposition напрямую).
-        # Если LLM-ответ содержит "я украл", "я ударил", "я помог", создаём Proposition.
-        _prop = None
-        if "украл" in reply_lower or "взял" in reply_lower:
-            _prop = Proposition(subject_id=npc_id, predicate=Predicate.STOLE, object_id="unknown", polarity=True)
-        elif "ударил" in reply_lower or "напал" in reply_lower:
-            _prop = Proposition(subject_id=npc_id, predicate=Predicate.ATTACKED, object_id="unknown", polarity=True)
-        elif "помог" in reply_lower or "спас" in reply_lower:
-            _prop = Proposition(subject_id=npc_id, predicate=Predicate.HELPED, object_id="unknown", polarity=True)
-
-        # Если Proposition найден, используем PropositionMatcher для поиска секрета
-        if _prop:
-            secret_id = self._matcher.match(_prop, npc_id)
-            if secret_id:
-                self._record_confession(npc_id, secret_id, reply_text, tick, target_id)
-                discovered.append(secret_id)
-                return discovered
-
-        # Fallback на старую логику keyword overlap (если Proposition не найден)
-        for secret_id, secret in self._truth.secrets.items():
-            participants = getattr(secret, "participants", [])
-            if npc_id not in participants:
-                continue
-
-            canonical = getattr(secret, "canonical_truth", "").lower()
-            confession_keywords = getattr(secret, "confession_keywords", [])
-
-            if confession_keywords:
-                if any(kw.lower() in reply_lower for kw in confession_keywords):
-                    self._record_confession(npc_id, secret_id, reply_text, tick, target_id)
-                    discovered.append(secret_id)
-            elif canonical and len(canonical) > 10:
-                canon_words = set(canonical.split()) - {"и", "в", "на", "не", "что", "это"}
-                reply_words = set(reply_lower.split())
-                overlap = len(canon_words & reply_words)
-                if overlap >= 3:
-                    self._record_confession(npc_id, secret_id, reply_text, tick, target_id)
-                    discovered.append(secret_id)
-
-        return discovered
 
     def _record_confession(self, npc_id: str, secret_id: str, reply_text: str, tick: int, target_id: str) -> None:
         if not self._truth:
