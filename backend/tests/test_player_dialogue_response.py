@@ -89,16 +89,22 @@ def test_unresolved_intent_clears_stale_hub_target():
     assert "target_id" not in projected.payload
 
 
-def test_explicit_player_dialogue_does_not_fabricate_reply_without_decision():
+def test_direct_player_address_forces_player_reply_intent():
+    """BN-SILENCE: явное словесное обращение к NPC без естественного интента
+    даёт принудительный player_reply; содержание/отказ словами решает LLM."""
     state = SimpleNamespace(
         hub_event=_event(),
         raw_input="Привет, Торнин!",
+        tick_id=1,
     )
     intents = []
 
     _ensure_direct_player_reply(state, _NPC_ID, SimpleNamespace(emotion="curious"), intents)
 
-    assert intents == []
+    assert len(intents) == 1
+    assert intents[0].speaker == _NPC_ID
+    assert intents[0].audience == "player"
+    assert intents[0].intent_type == "player_reply"
 
 
 def test_direct_player_dialogue_routes_npc_verbal_intent_to_player():
@@ -147,7 +153,9 @@ def test_explicit_player_dialogue_normalizes_decision_created_reply():
     assert reply.audience == "player"
     assert reply.target_id == "player"
     assert reply.intent_type == "player_reply"
-    assert reply.topic == "Привет, Торнин!"
+    # WORD-THEFT WT-D: сырые слова игрока не протекают в topic
+    # (content-free указатель; слова игрока доходят до LLM через STM)
+    assert "Привет, Торнин!" not in reply.topic
 
 
 @pytest.mark.parametrize(
