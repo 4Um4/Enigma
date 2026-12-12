@@ -283,7 +283,11 @@ def test_player_reply_is_materialized_and_delivered_to_player(monkeypatch, reply
         "pending_tasks": [task],
     }
 
-    delivered = scheduler.execute_pending(scene, "test_campaign")
+    # RE-D2 FIX: player_reply материализуется через execute_player_replies_async;
+    # execute_pending такие задачи пропускает (task_scheduler.py:486)
+    import asyncio
+
+    delivered = asyncio.run(scheduler.execute_player_replies_async(scene, "test_campaign"))
 
     assert len(delivered) == expected_count
     assert len(scene.get("recent_dialogues", [])) == expected_count
