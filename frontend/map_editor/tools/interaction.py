@@ -27,9 +27,6 @@ from core.commands import (
 )
 from core.geometry import Geometry
 from data_manager import OBJECT_PRESETS, DataManager
-from ui.components import COLORS
-from ui.dialogs import ModalDialog
-
 from map_editor.tools.constants import (
     TOOL_DELETE,
     TOOL_LABEL,
@@ -41,6 +38,8 @@ from map_editor.tools.constants import (
     TOOL_SPAWN,
     TOOL_WALL,
 )
+from ui.components import COLORS
+from ui.dialogs import ModalDialog
 
 SCALE = 20
 

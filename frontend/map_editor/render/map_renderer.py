@@ -7,10 +7,10 @@ import math
 from typing import Dict, List, Optional, Tuple
 
 import pygame
-from map_editor.data.npc_data import NPC_SPRITE_MAP
 from data_manager import OBJECT_PRESETS, DataManager
-from sprite_registry import sprite_registry
+from map_editor.data.npc_data import NPC_SPRITE_MAP
 from map_editor.tools.constants import MODE_LOCAL, TOOL_ROOM, TOOL_WALL
+from sprite_registry import sprite_registry
 from ui.components import COLORS
 
 # Цвета объектов для отрисовки
