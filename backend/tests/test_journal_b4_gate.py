@@ -127,11 +127,16 @@ class TestJournalB4Gate(unittest.TestCase):
         sub.on_npc_spoke(_event(event_tick=4))
         self.assertEqual(len(avatar.journal), 1)
 
-    def test_distance_membrane_unchanged(self):
-        """Свежий снимок, но реплика далеко — журнал по-прежнему молчит."""
+    def test_direct_reply_bypasses_distance_membrane(self):
+        """M17 (DEF-KNOW RM-JOURNAL-DIRECT): прямая реплика игроку пишется в журнал
+        без SQ-дистанции - разговор состоялся по определению канала
+        (npc_dialogue_subscriber:348-363); дефект player_distances 999.0 больше
+        не роняет ответы НПС молча. Bypass сопровождается [JOURNAL-DIRECT]."""
         sub, avatar = _subscriber(tick=10, sq=_SQ(tick_id=10, dist=20.0))
-        sub.on_npc_spoke(_event(event_tick=4))
-        self.assertEqual(avatar.journal, [])
+        with self.assertLogs("app.services.events.npc_dialogue_subscriber", level="INFO") as cm:
+            sub.on_npc_spoke(_event(event_tick=4))
+        self.assertEqual(len(avatar.journal), 1)
+        self.assertTrue(any("JOURNAL-DIRECT" in line for line in cm.output))
 
 
 if __name__ == "__main__":
