@@ -277,6 +277,7 @@ class SqliteMemoryStore:
             logger.error(f"[SQLITE] load_state from {collection} failed: {e}")
             return {}
 
+    # roadmap: P1.9 EMRL
     def save_trace(self, campaign_id: str, trace: Any) -> None:
         """EMRL E1.0: upsert проекции трейса. PK стабилен (trace_id).
 
@@ -329,6 +330,7 @@ class SqliteMemoryStore:
             with self._lock:
                 self._conn.rollback()
 
+    # roadmap: P1.9 EMRL
     def load_traces(self, campaign_id: str, owner_id: str) -> List[Dict[str, Any]]:
         """EMRL E1.0: все трейсы NPC кампании (проекции, не SSOT).
 
@@ -360,6 +362,7 @@ class SqliteMemoryStore:
             logger.error(f"[SQLITE] load_traces failed: {e}")
             return []
 
+    # roadmap: P1.9 EMRL
     def save_crystal(self, campaign_id: str, crystal: Any) -> None:
         """EMRL E1.2: upsert кристалла. PK стабилен (триплет+origin).
 
@@ -400,6 +403,7 @@ class SqliteMemoryStore:
             with self._lock:
                 self._conn.rollback()
 
+    # roadmap: P1.9 EMRL
     def load_crystals(self, campaign_id: str, owner_id: str) -> List[Dict[str, Any]]:
         """EMRL E1.2: все кристаллы NPC кампании.
 
@@ -425,6 +429,7 @@ class SqliteMemoryStore:
 
     # ── EventMemory — структурированное API ───────────────────────────
 
+    # roadmap: P1.9 EMRL
     def save_event_memory(
         self,
         mem_id: str,
@@ -521,6 +526,7 @@ class SqliteMemoryStore:
             logger.error(f"[SQLITE] load_event_memories failed: {e}")
             return []
 
+    # roadmap: P1.9 EMRL
     def save_event_memories_batch(
         self,
         campaign_id: str,

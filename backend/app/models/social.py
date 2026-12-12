@@ -47,11 +47,13 @@ class Relationship:
     def effective_affection(self) -> float:
         return max(-1.0, min(1.0, self.base_affection + self.runtime_affection_delta))
 
+    # roadmap: A6
     def adjust_trust(self, delta: float) -> None:
         """Безопасная мутация: пересчитывает delta чтобы effective остался в [-1..1]."""
         new_effective = max(-1.0, min(1.0, self.effective_trust + delta))
         self.runtime_trust_delta = new_effective - self.base_trust
 
+    # roadmap: A6
     def adjust_affection(self, delta: float) -> None:
         new_effective = max(-1.0, min(1.0, self.effective_affection + delta))
         self.runtime_affection_delta = new_effective - self.base_affection

@@ -56,5 +56,3 @@ class MovementTrace:
     failure: MovementFailure = MovementFailure.NONE
     reason: str = ""
 
-    def is_success(self) -> bool:
-        return self.failure == MovementFailure.NONE and self.traversal_created

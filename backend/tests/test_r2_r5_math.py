@@ -80,7 +80,6 @@ def test_r2_r5_core_math():
     print(f"Actual Success (вес полосы): {outcome.actual_success:.4f}")
     print(f"GAP (Actual - Expected): {outcome.gap:.4f}")
     print(f"Эмоция сюрприза: {outcome.surprise_emotion}")
-    print(f"Успех? {outcome.is_success}")
 
     # Проверки R5
     assert outcome.dice_roll >= 1 and outcome.dice_roll <= 20, "Бросок вне диапазона D20"

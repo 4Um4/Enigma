@@ -266,10 +266,6 @@ class ResponseValidator:
         truncated = ". ".join(s.strip() for s in sentences[:max_sent] if s.strip())
         return truncated + "." if not truncated.endswith(".") else truncated
 
-    def _contains_dialog(self, text: str) -> bool:
-        """A5-FIX: убрано ложное срабатывание на тире (DM-нарратив)."""
-        return '"' in text or "«" in text
-
     def _contains_movement(self, text: str) -> bool:
         """Проверяет наличие описания движения."""
         movement_words = (

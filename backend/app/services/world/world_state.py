@@ -61,6 +61,7 @@ class WorldStateStore:
 
     # ---- world_time ----
 
+    # roadmap: 6.5
     def get_world_time(self, campaign_id: str) -> Dict[str, Any]:
         return self.load(campaign_id)["world_time"]
 
@@ -71,9 +72,11 @@ class WorldStateStore:
 
     # ---- agent_states (mir - istina, scena - kesh, 6.8) ----
 
+    # roadmap: Ф3/Ф4
     def get_agent_state(self, campaign_id: str, npc_id: str) -> Optional[Dict[str, Any]]:
         return self.load(campaign_id)["agent_states"].get(npc_id)
 
+    # roadmap: Ф3/Ф4
     def set_agent_state(self, campaign_id: str, npc_id: str, data: Dict[str, Any]) -> None:
         st = self.load(campaign_id)
         entry = dict(st["agent_states"].get(npc_id) or {})
@@ -87,15 +90,18 @@ class WorldStateStore:
 
     # ---- transitions (budushchaya mishen S186/_pending_transfers, 6.2) ----
 
+    # roadmap: Ф6 (A5)
     def set_transition(self, campaign_id: str, npc_id: str, data: Dict[str, Any]) -> None:
         st = self.load(campaign_id)
         st["transitions"][npc_id] = dict(data)
         self.save(campaign_id, st)
 
+    # roadmap: Ф6 (A5)
     def clear_transition(self, campaign_id: str, npc_id: str) -> None:
         st = self.load(campaign_id)
         st["transitions"].pop(npc_id, None)
         self.save(campaign_id, st)
 
+    # roadmap: Ф6 (A5)
     def pending_transitions(self, campaign_id: str) -> Dict[str, Dict[str, Any]]:
         return self.load(campaign_id)["transitions"]

@@ -241,6 +241,7 @@ class SocialEngine:
 
     # ─── Persistence ───
 
+    # roadmap: Ф6
     def get_runtime_state(self) -> Dict[str, Dict]:
         """
         Runtime-часть графа для сохранения в saves/.
@@ -254,6 +255,7 @@ class SocialEngine:
                 runtime[key] = rd
         return runtime
 
+    # roadmap: Ф6
     def apply_runtime_state(self, data: Dict[str, Dict]) -> None:
         """Восстановление runtime из saves/ (не трогает base_*)."""
         for key, rd in data.items():

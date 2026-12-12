@@ -2137,6 +2137,7 @@ class TickOrchestrator:
 
         # Тело метода удалено. Логика перенесена в phases/validation.py
 
+    # roadmap: Ф8
     def collect_thick_changes(self) -> list:
         """CSSE Stage 2: возвращает и очищает буфер ThickSceneChange.
 

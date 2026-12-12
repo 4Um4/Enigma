@@ -22,7 +22,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
-from typing import Any, Dict, Optional, Tuple, cast
+from typing import Any, Dict, Optional, Tuple
 
 from app.models.thick_scene_change import (
     BoundaryResolution,
@@ -965,23 +965,6 @@ class EventCompiler:
         except Exception as exc:
             logger.warning(f"[SHADOW_COMPILER] wall_check failed: {exc}")
             return False
-
-    def _find_path(self, svc: Any, start_xy: Tuple[float, float], target_node: Any) -> Optional[list]:
-        """E12: Pathfinding через snapshot's SpatialService."""
-        try:
-            from app.services.spatial.spatial_service import Urgency
-
-            return cast(
-                Optional[list],
-                svc.find_path(
-                    start_xy=start_xy,
-                    target_node=target_node,
-                    urgency=Urgency.URGENT,
-                ),
-            )
-        except Exception as exc:
-            logger.warning(f"[SHADOW_COMPILER] find_path failed: {exc}")
-            return None
 
     # ADR-O-323: _get_source_node восстановлен, так как он нужен для проверки BUG_V_GUARD
     # и вычисления source_xy в Shadow-пайплайне.

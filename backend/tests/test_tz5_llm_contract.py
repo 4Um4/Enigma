@@ -26,14 +26,6 @@ class TestPatchA_NormalizerAndValidator:
         assert r.dm_text == "Тестовый ответ"
         assert r.schema_type == "dm_response"
 
-    def test_contains_dialog_no_dash(self):
-        from app.services.verbalization.dm_contract_builder import DMContractBuilder
-        from app.services.verbalization.response_validator import ResponseValidator
-
-        validator = ResponseValidator(DMContractBuilder().build())
-        assert validator._contains_dialog("— Это просто нарратив") == False
-        assert validator._contains_dialog('Он сказал: "Привет"') == True
-
     def test_non_russian_rejects_mock_and_cjk(self):
         from app.services.verbalization.dm_contract_builder import DMContractBuilder
         from app.services.verbalization.response_validator import ResponseValidator
