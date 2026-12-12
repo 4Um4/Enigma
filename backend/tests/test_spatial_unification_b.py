@@ -114,7 +114,7 @@ def _spoke_payload(event_tick=None):
 def test_register_active_roundtrip_and_empty_provider(caplog):
     gl = _bare_loop()
     sq = _SQStub(5)
-    token = gl._register_active_spatial_context("camp_test", sq)
+    token = gl._register_active_spatial_context("camp_test", "loc_test", sq)
     assert token is not None and token > 0
     assert gl._get_spatial_query_for_subscriber() is sq
     gl._release_active_spatial_context("camp_test", token)
@@ -126,8 +126,8 @@ def test_register_active_roundtrip_and_empty_provider(caplog):
 def test_register_idle_if_absent_respects_player_turn():
     gl = _bare_loop()
     sq_player = _SQStub(9)
-    token = gl._register_active_spatial_context("camp_test", sq_player)
-    assert gl._register_idle_spatial_context("camp_test", _SQStub(10)) is None
+    token = gl._register_active_spatial_context("camp_test", "loc_test", sq_player)
+    assert gl._register_idle_spatial_context("camp_test", "loc_test", _SQStub(10)) is None
     assert gl._get_spatial_query_for_subscriber() is sq_player
     gl._release_active_spatial_context("camp_test", token)
     assert gl._get_spatial_query_for_subscriber() is None
@@ -136,9 +136,9 @@ def test_register_idle_if_absent_respects_player_turn():
 def test_release_stale_token_protects_newer_context():
     gl = _bare_loop()
     sq1 = _SQStub(1)
-    tok1 = gl._register_active_spatial_context("camp_test", sq1)
+    tok1 = gl._register_active_spatial_context("camp_test", "loc_test", sq1)
     sq2 = _SQStub(2)
-    tok2 = gl._register_active_spatial_context("camp_test", sq2)
+    tok2 = gl._register_active_spatial_context("camp_test", "loc_test", sq2)
     assert tok2 > tok1
     gl._release_active_spatial_context("camp_test", tok1)
     assert gl._get_spatial_query_for_subscriber() is sq2
@@ -148,12 +148,12 @@ def test_release_stale_token_protects_newer_context():
 
 def test_cross_campaign_isolation():
     gl = _bare_loop()
-    ta = gl._register_active_spatial_context("camp_a", _SQStub(3))
-    tb = gl._register_active_spatial_context("camp_b", _SQStub(4))
+    ta = gl._register_active_spatial_context("camp_a", "loc_a", _SQStub(3))
+    tb = gl._register_active_spatial_context("camp_b", "loc_b", _SQStub(4))
     assert ta != tb
     gl._release_active_spatial_context("camp_a", ta)
     gl._current_campaign_id = "camp_b"
-    assert gl._active_turn_contexts["camp_b"][1].tick_id == 4
+    assert gl._active_turn_contexts["camp_b"]["loc_b"][1].tick_id == 4
     assert gl._active_turn_contexts.get("camp_a") is None
     assert gl._active_turn_contexts.get("camp_b") is not None
 
@@ -167,7 +167,7 @@ def test_register_idle_concurrent_single_winner():
 
     def worker():
         barrier.wait()
-        token = gl._register_idle_spatial_context("camp_test", sq)
+        token = gl._register_idle_spatial_context("camp_test", "loc_test", sq)
         with lock:
             results.append(token)
 
@@ -195,14 +195,14 @@ def test_gate_cross_tick_warns_and_skips(caplog):
 
 def test_gate_valid_event_tick_passes_to_journal():
     av = _Recorder()
-    sub = _make_sub(_SQStub(4), av)
-    sub.on_npc_spoke({"source": "npc_a", "payload": _spoke_payload(event_tick=4)})
+    sub = _make_sub(_SQStub(7), av)
+    sub.on_npc_spoke({"source": "npc_a", "payload": _spoke_payload(event_tick=7)})
     assert "append_journal" in av.calls
 
 
 def test_gate_legacy_payload_without_event_tick_fail_open():
     av = _Recorder()
-    sub = _make_sub(_SQStub(4), av)
+    sub = _make_sub(_SQStub(7), av)
     sub.on_npc_spoke({"source": "npc_a", "payload": _spoke_payload()})
     assert "append_journal" in av.calls
 
