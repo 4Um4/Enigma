@@ -123,7 +123,11 @@ class IntelligenceQueue:
         self._tick = tick_provider
         self._npc_states = npc_states_provider
         self._pool_provider = pool_provider
-        self._lock = threading.Lock()
+        # RLock (не Lock): submit зовётся под локом (строгий FIFO, контракт
+        # _submit_locked), sync-executor (тест-паттерн P5-B _SyncPool)
+        # реентерабельно исполняет задачу в том же потоке — Lock давал
+        # само-дедлок (_run_one повторно берёт лок). Условных переменных нет.
+        self._lock = threading.RLock()
         self._deque: deque = deque()
         self._lifecycle: Dict[str, str] = {}
         self._enqueued: Dict[str, None] = {}
