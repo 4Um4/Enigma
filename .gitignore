@@ -97,3 +97,4 @@ mypy_check_run.txt
 
 # P0-01: бэкапы вне git
 _backup/
+opencode2dsh/
