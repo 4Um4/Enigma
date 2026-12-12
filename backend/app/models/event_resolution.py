@@ -134,15 +134,3 @@ class EventResolutionResult:
     state_changes: List[StateChange] = field(default_factory=list)
     decision_signals: List[DecisionSignal] = field(default_factory=list)
     # scene_events: List[MicroEvent] — добавляется в game_loop из ReflexResolver
-
-    @property
-    def has_physical(self) -> bool:
-        return self.type == "physical" and self.physical_outcome is not None
-
-    @property
-    def has_constraints(self) -> bool:
-        return any(s.signal_type == "constraint" for s in self.decision_signals)
-
-    @property
-    def has_state_impact(self) -> bool:
-        return len(self.state_changes) > 0

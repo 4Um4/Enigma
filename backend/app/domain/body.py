@@ -183,50 +183,5 @@ class BodyTopology:
         return slots
 
     @property
-    def hands_occupied(self) -> int:
-        return sum(1 for s in self.hands.values() if self.contents.get(s.slot_id))
-
-    @property
     def total_weight(self) -> float:
         return sum(item.weight for slot in self.all_slots() for item in self.contents.get(slot.slot_id, ()))
-
-    @property
-    def total_bulk(self) -> int:
-        return sum(item.bulk for slot in self.all_slots() for item in self.contents.get(slot.slot_id, ()))
-
-    @property
-    def visible_items(self) -> List[Item]:
-        """Что видно окружающим — в руках, на поясе, надето."""
-        items: List[Item] = []
-        for slot in list(self.hands.values()) + self.belt + list(self.worn.values()):
-            items.extend(self.contents.get(slot.slot_id, ()))
-        return items
-
-    @property
-    def accessible_in_combat(self) -> List[Item]:
-        """Что можно достать за 1 ход — руки + пояс."""
-        items: List[Item] = []
-        for slot in list(self.hands.values()) + self.belt:
-            items.extend(self.contents.get(slot.slot_id, ()))
-        return items
-
-    @property
-    def carry_capacity(self) -> float:
-        """Максимальный вес (STR * 15)."""
-        return self.strength_score * 15.0
-
-    @property
-    def encumbrance_level(self) -> EncumbranceLevel:
-        """Текущий уровень перегрузки."""
-        w = self.total_weight
-        str_light = self.strength_score * 5.0
-        str_med = self.strength_score * 10.0
-        str_max = self.strength_score * 15.0
-
-        if w > str_max:
-            return EncumbranceLevel.HEAVY
-        elif w > str_med:
-            return EncumbranceLevel.MEDIUM
-        elif w > str_light:
-            return EncumbranceLevel.LIGHT
-        return EncumbranceLevel.NONE

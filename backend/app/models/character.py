@@ -158,10 +158,6 @@ class CharacterProfile:
     # Маска под давлением мира. Вычисляется FrontEngine, хранится здесь.
     front: Optional["FrontState"] = None
 
-    def get_constraint(self, constraint_id: str) -> float:
-        """Безопасное получение веса социального ограничения."""
-        return self.social_constraints.get(constraint_id, 0.0)
-
     def get_npc_trust(self, npc_id: str) -> float:
         """Возвращает доверие персонажа к конкретному NPC. Default=0 (нейтральное)."""
         return self.npc_trust.get(npc_id, 0.0)
@@ -197,54 +193,6 @@ class CharacterProfile:
         self.erosion_events.append(reason)
         if len(self.erosion_events) > 20:
             self.erosion_events = self.erosion_events[-20:]
-
-    def record_resist(self, tick: int) -> None:
-        """Записать тик RESIST-действия для накопительного эффекта (Фаза 5.2)."""
-        self.resist_ticks.append(tick)
-        # Храним только последние 20 записей
-        if len(self.resist_ticks) > 20:
-            self.resist_ticks = self.resist_ticks[-20:]
-
-    def get_resist_frequency(self, current_tick: int, window: int = 20) -> float:
-        """
-        Частота RESIST за последние window тиков.
-        Возвращает ∈ [0..1]: 0 = не подчинялся, 1 = подчинялся каждый тик.
-        """
-        recent = [t for t in self.resist_ticks if current_tick - t <= window]
-        return len(recent) / window if window > 0 else 0.0
-
-    def update_erosion_stage(self) -> str:
-        """
-        Обновляет стадию эрозии на основе self_integrity (Фаза 5.3).
-        Вызывается после каждого apply_erosion.
-        Возвращает описание для LLM (пустая строка если NORMAL).
-        """
-        integrity = self.self_integrity
-        old_stage = self.erosion_stage
-
-        if integrity > 0.7:
-            new_stage = ErosionStage.NORMAL
-        elif integrity > 0.4:
-            new_stage = ErosionStage.WEAKENED
-        elif integrity > 0.2:
-            new_stage = ErosionStage.FRACTURED
-        else:
-            new_stage = ErosionStage.COLLAPSED
-
-        self.erosion_stage = new_stage
-
-        if new_stage != old_stage:
-            logger.info(
-                f"[EROSION] {self.character_id}: {old_stage.value} → {new_stage.value} (integrity={integrity:.2f})"
-            )
-
-        # Описания для LLM (только если не NORMAL)
-        _descriptions = {
-            ErosionStage.WEAKENED: "персонаж теряет устойчивость, компромиссы даются всё легче",
-            ErosionStage.FRACTURED: "паттерны поведения ломаются, персонаж не узнаёт себя",
-            ErosionStage.COLLAPSED: "идентичность разрушена, персонаж действует автоматически",
-        }
-        return _descriptions.get(new_stage, "")
 
     def to_dict(self) -> Dict[str, Any]:
         """Сериализация для persistence."""

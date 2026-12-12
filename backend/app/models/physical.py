@@ -20,7 +20,7 @@ PhysicalOutcome → StateChanges → NPCState (через StateApplicator).
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List
 
 
 class DamageType(Enum):
@@ -75,20 +75,6 @@ class PhysicalOutcome:
         """Какие condition типы может вызвать этот урон."""
         return _DAMAGE_CONDITION_MAP.get(self.damage_type, [])
 
-    @property
-    def wound_severity(self) -> Optional[WoundSeverity]:
-        """Степень раны на основе урона (без контекста NPC — только дельта)."""
-        if self.damage <= 0:
-            return None
-        if self.damage >= 25:
-            return WoundSeverity.CRIPPLING
-        if self.damage >= 15:
-            return WoundSeverity.SEVERE
-        if self.damage >= 8:
-            return WoundSeverity.MODERATE
-        return WoundSeverity.MINOR
-
-
 class OutcomeBand(str, Enum):
     """
     Градиентная полоса исходов (Фаза R7).
@@ -134,49 +120,6 @@ class OutcomeResult:
     raw_roll: int = 0  # исходный бросок для трассировки
     target_ac: int = 0  # порог попадания для логов
     description: str = ""  # описание для SceneEvents/DM контекста
-
-    @property
-    def outcome_damage(self) -> int:
-        """Урон с учётом damage_modifier."""
-        return max(0, int(self.damage * self.damage_modifier))
-
-    @staticmethod
-    def from_physical(outcome: PhysicalOutcome, roll: int, target_ac: int = 0) -> "OutcomeResult":
-        """Создаёт OutcomeResult из PhysicalOutcome + броска."""
-        if outcome.critical:
-            band = OutcomeBand.CRITICAL_SUCCESS
-            modifier = 2.0
-            desc = "Критический успех — удар усилен"
-        elif roll == 1:
-            band = OutcomeBand.CRITICAL_FAIL
-            modifier = 0.0
-            desc = "Критический провал — катастрофа"
-        elif roll <= target_ac - SUCCESS_MARGIN:
-            band = OutcomeBand.FAIL
-            modifier = 0.5
-            desc = "Промах — действие не удалось"
-        elif roll < target_ac:
-            band = OutcomeBand.PARTIAL
-            modifier = 0.75
-            desc = "Частичный успех — действие выполнено частично"
-        else:
-            band = OutcomeBand.SUCCESS
-            modifier = 1.0
-            desc = "Успех — действие выполнено"
-
-        return OutcomeResult(
-            band=band,
-            hit=band in (OutcomeBand.SUCCESS, OutcomeBand.CRITICAL_SUCCESS),
-            damage=outcome.damage,
-            damage_modifier=modifier,
-            damage_type=outcome.damage_type,
-            critical=outcome.critical,
-            attacker_id=outcome.attacker_id,
-            raw_roll=roll,
-            target_ac=target_ac,
-            description=desc,
-        )
-
 
 @dataclass
 class Condition:
@@ -253,22 +196,6 @@ class Wound:
     persistent: bool = False  # True = навсегда
     heal_ticks: int = 0  # при persistent=False: через сколько заживёт (0 = не заживёт)
 
-    @property
-    def is_healing(self) -> bool:
-        """Рана в процессе заживления (не persistent и heal_ticks > 0)."""
-        return not self.persistent and self.heal_ticks > 0
-
-    @property
-    def capability_penalty(self) -> float:
-        """Штраф к способностям (0.0-1.0). DecisionHub читает это."""
-        base = {
-            WoundSeverity.MINOR: 0.0,
-            WoundSeverity.MODERATE: 0.05,
-            WoundSeverity.SEVERE: 0.15,
-            WoundSeverity.CRIPPLING: 0.4,
-        }
-        return base.get(self.severity, 0.0)
-
     def to_dict(self) -> Dict[str, Any]:
         return {
             "body_part": self.body_part,
@@ -308,13 +235,6 @@ class ThreatAccumulator:
     def total(self) -> float:
         return sum(self.sources.values())
 
-    @property
-    def primary_threat(self) -> tuple[str, float]:
-        """Кто самый опасный: (source_id, threat_level)."""
-        if not self.sources:
-            return ("", 0.0)
-        return max(self.sources.items(), key=lambda x: x[1])
-
     def add_threat(self, source_id: str, amount: float) -> None:
         """Добавить угрозу от источника."""
         if source_id not in self.sources:
@@ -341,9 +261,6 @@ class ThreatAccumulator:
             del self.sources[src]
 
         return deltas
-
-    def get_threat(self, source_id: str) -> float:
-        return self.sources.get(source_id, 0.0)
 
     def to_dict(self) -> Dict[str, Any]:
         return {

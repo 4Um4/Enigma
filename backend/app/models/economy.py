@@ -145,13 +145,6 @@ class Contract:
         return self.duration_ticks > 0 and self.ticks_elapsed >= self.duration_ticks
 
     @property
-    def ticks_remaining(self) -> int:
-        """Тиков до истечения."""
-        if self.duration_ticks <= 0:
-            return -1  # бессрочный
-        return max(0, self.duration_ticks - self.ticks_elapsed)
-
-    @property
     def next_payment_in(self) -> int:
         """Тиков до следующего платежа."""
         if self.payment_interval <= 0:
@@ -334,13 +327,6 @@ class EconomicProfile:
     contracts: List[Contract] = field(default_factory=list)
 
     @property
-    def net_income(self) -> float:
-        """Чистый доход за тик (доходы - расходы)."""
-        total_income = sum(self.income_sources.values())
-        total_expense = sum(self.expense_categories.values())
-        return total_income - total_expense
-
-    @property
     def wealth_level(self) -> float:
         """
         Уровень богатства ∈ [0..1].
@@ -372,10 +358,6 @@ class EconomicProfile:
         """Получает золото."""
         self.gold += amount
 
-    def add_good(self, good_id: str, amount: float) -> None:
-        """Добавляет предмет в инвентарь."""
-        self.goods[good_id] = self.goods.get(good_id, 0.0) + amount
-
     def remove_good(self, good_id: str, amount: float) -> bool:
         """Убирает предмет. Returns False если не хватает."""
         current = self.goods.get(good_id, 0.0)
@@ -403,76 +385,6 @@ class EconomicProfile:
         if self.stock_for_sale[good_id] <= 0:
             del self.stock_for_sale[good_id]
         return True
-
-    def can_afford_goods(self, goods: Dict[str, float]) -> bool:
-        """Проверяет наличие всех товаров в нужном количестве."""
-        for good_id, amount in goods.items():
-            if not self.has_good(good_id, amount):
-                return False
-        return True
-
-    def calculate_selling_price(
-        self,
-        good_id: str,
-        buyer_trust: float = 0.0,
-        urgency_modifier: float = 0.0,
-        global_inflation: float = 1.0,
-        local_modifier: float = 1.0,
-    ) -> float:
-        """
-        Рассчитывает цену продажи для конкретного покупателя.
-
-        Это НЕ TransactionEngine — это ЛОГИКА NPC (DecisionHub вызывает).
-
-        Факторы:
-        - base_price: рыночная цена из GOODS_BASE_PRICES (якорь)
-        - global_inflation: мировая инфляция (Фаза 6: WorldTick обновляет)
-        - local_modifier: локальный дефицит/изобилие (Фаза 3.1: LocationNode)
-        - buyer_trust: доверие к покупателю (>0.7 = скидка, <0.3 = наценка)
-        - urgency_modifier: срочная потребность в деньгах (>0.6 = скидка)
-
-        ФОРМУЛА: final = base × inflation × local × trust × urgency
-
-        Средневековая инфляция:
-        - Нормальная: ~0.3% в год (global_inflation = 1.003 за 8760 тиков)
-        - Кризис (неурожай/чума): 10-30% в год
-        - Драйверы: урожай, война, приток золота, чеканка монет
-        """
-        base = GOODS_BASE_PRICES.get(good_id, 1.0)
-
-        # Глобальная инфляция (Фаза 6: WorldTickEngine будет обновлять)
-        # Сейчас всегда 1.0, архитектурно готов
-        inflation_factor = global_inflation
-
-        # Локальный модификатор (Фаза 3.1: LocationNode.market_modifier)
-        # Пример: в осаждённом городе food × 2.0, в портовом iron_sword × 0.8
-        # Сейчас всегда 1.0, архитектурно готов
-        local_factor = local_modifier
-
-        # Доверие: высокий = скидка, низкий = наценка
-        trust_factor = 1.0
-        if buyer_trust > 0.7:
-            trust_factor = 0.9 - (buyer_trust - 0.7) * 0.3
-        elif buyer_trust < 0.3:
-            trust_factor = 1.0 + (0.3 - buyer_trust) * 0.5
-
-        # Срочность: высокая = скидка (нужны деньги любой ценой)
-        urgency_factor = 1.0
-        if urgency_modifier > 0.6:
-            urgency_factor = 1.0 - (urgency_modifier - 0.6) * 0.3
-
-        final_price = base * inflation_factor * local_factor * trust_factor * urgency_factor
-        return round(final_price, 2)
-
-    def record_transaction(self, tx: Transaction) -> None:
-        """Записывает транзакцию в историю (cap=20)."""
-        self.transactions.append(tx)
-        if len(self.transactions) > self.tx_history_cap:
-            self.transactions = self.transactions[-self.tx_history_cap :]
-
-    def get_urgent_needs(self, threshold: float = 0.6) -> List[Need]:
-        """Возвращает список срочных потребностей."""
-        return [n for n in self.base_needs if n.effective_urgency > threshold]
 
     def tick_needs(self) -> None:
         """Увеличивает neglect для всех потребностей (вызывается каждый мирный тик)."""
@@ -508,10 +420,6 @@ class EconomicProfile:
         """Возвращает просроченные обязательства."""
         return [o for o in self.obligations if o.is_overdue]
 
-    def get_urgent_obligations(self, threshold: float = 0.7) -> List[Obligation]:
-        """Возвращает срочные обязательства (ближайшие к дедлайну)."""
-        return [o for o in self.obligations if o.urgency > threshold]
-
     def tick_obligations(self) -> List[Obligation]:
         """
         Уменьшает due_in для всех обязательств.
@@ -534,41 +442,7 @@ class EconomicProfile:
                     just_overdue.append(new_obl)
         return just_overdue
 
-    def fulfill_obligation(self, obligation_type: str) -> bool:
-        """
-        Выполняет обязательство (списывает деньги).
-        Returns False если не хватает денег.
-        """
-        for i, obl in enumerate(self.obligations):
-            if obl.obligation_type == obligation_type and obl.is_overdue:
-                if self.can_afford(obl.amount):
-                    self.spend(obl.amount)
-                    self.obligations.pop(i)
-                    return True
-        return False
-
     # ── КОНТРАКТЫ ──
-
-    def add_contract(self, contract: Contract) -> None:
-        """Добавляет контракт."""
-        self.contracts.append(contract)
-
-    def get_active_contracts(self) -> List[Contract]:
-        """Возвращает активные (не истёкшие) контракты."""
-        return [c for c in self.contracts if not c.is_expired]
-
-    def tick_contracts(self) -> List[Contract]:
-        """
-        Обновляет все контракты.
-        Returns: список контрактов с наступившим платёжом.
-        """
-        payment_due = []
-        for contract in self.contracts:
-            if not contract.is_expired:
-                contract.tick()
-                if contract.is_payment_due:
-                    payment_due.append(contract)
-        return payment_due
 
     def to_dict(self) -> Dict[str, Any]:
         return {
