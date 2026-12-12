@@ -153,9 +153,3 @@ class Calendar:
     def advance(total_seconds: int, delta_seconds: int) -> int:
         """Прибавляет дельту в секундах, возвращает новый total_seconds."""
         return total_seconds + delta_seconds
-
-    @staticmethod
-    def is_night(total_seconds: int) -> bool:
-        """Ночь: 22:00–05:59 — влияет на свет в локациях."""
-        pt = Calendar.decompose(total_seconds)
-        return pt.hour >= 22 or pt.hour < 6

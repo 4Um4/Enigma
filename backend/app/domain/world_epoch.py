@@ -108,16 +108,6 @@ def _deep_seal(obj: Any) -> Any:
     return obj
 
 
-def _shallow_of_root(obj: Any) -> Any:
-    """S269 v2: root остаётся живым объектом вызывающего (move-semantics
-    S266), вложенные контейнеры запечатываются."""
-    if isinstance(obj, dict):
-        return {k: _deep_seal(v) for k, v in obj.items()}
-    if isinstance(obj, list):
-        return [_deep_seal(v) for v in obj]
-    return obj
-
-
 class WorldEpoch:
     """Immutable факт мира. READ-ONLY for eternity.
 
@@ -311,9 +301,6 @@ class TickOverlay(Dict[str, Any]):
         return self._log
 
     # ── READ: epoch-состояние, затем overlay поверх (shadow-read) ──
-
-    def _overlay_keys(self) -> Any:
-        return super().keys()
 
     def __getitem__(self, key: str) -> Any:
         if dict.__contains__(self, key):

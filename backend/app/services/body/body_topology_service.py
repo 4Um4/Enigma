@@ -6,7 +6,7 @@ path: /project/backend/app/services/body/body_topology_service.py
 """
 
 import os
-from typing import Dict, List, Optional
+from typing import Dict, Optional
 
 import yaml
 from app.domain.body import BodySlot, BodyTopology, Item
@@ -166,48 +166,6 @@ class BodyTopologyService:
                 topology.contents[slot_id] = new_items
                 return item
         return None
-
-    @staticmethod
-    def transfer_item(
-        source: BodyTopology, source_slot_id: str, target: BodyTopology, target_slot_id: str, item_id: str
-    ) -> bool:
-        """Перенос предмета между аватарами (торговля, кража)."""
-        item = BodyTopologyService.remove_item(source, source_slot_id, item_id)
-        if not item:
-            return False
-
-        if BodyTopologyService.add_item(target, target_slot_id, item):
-            return True
-        # Откат, если не удалось положить
-        BodyTopologyService.add_item(source, source_slot_id, item)
-        return False
-
-    @staticmethod
-    def inspect_slot(topology: BodyTopology, slot_id: str, inspection_skill: int = 0) -> List[Item]:
-        """
-        Осмотр слота. Возвращает видимые предметы.
-        Учитывает requires_inspection, lock_difficulty и concealment.
-        """
-        slot = next((s for s in topology.all_slots() if s.slot_id == slot_id), None)
-        if not slot:
-            return []
-
-        # Если слот требует осмотра и проверка провалена — пусто
-        if slot.requires_inspection:
-            if slot.is_locked and slot.lock_difficulty:
-                if inspection_skill < slot.lock_difficulty:
-                    return []
-            elif slot.visibility < 0.1 and inspection_skill < 10:
-                return []
-
-        items = list(topology.contents.get(slot_id, ()))
-
-        # Concealment (например, плащ) скрывает часть содержимого
-        if slot.concealment > 0:
-            visible_count = int(len(items) * (1.0 - slot.concealment))
-            return items[:visible_count]
-
-        return items
 
     @staticmethod
     def serialize(topology: BodyTopology) -> dict:

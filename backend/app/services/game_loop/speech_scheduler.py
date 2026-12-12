@@ -125,11 +125,3 @@ class SpeechScheduler:
         if pair_key in self._admitted_contexts:
             del self._admitted_contexts[pair_key]
             logger.debug(f"[SPEECH_SCHED] Reset context for {pair_key} due to execution failure.")
-
-    def cleanup_stale_contexts(self, game_time_seconds: float = 0.0) -> None:
-        """Очистка устаревших контекстов (каузальная ось, IRON RIVER F2)."""
-        self._admitted_contexts = {
-            k: v
-            for k, v in self._admitted_contexts.items()
-            if (game_time_seconds - v[1]) < self.DEDUP_CONTEXT_TTL_GAME_SEC
-        }

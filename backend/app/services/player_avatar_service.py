@@ -207,26 +207,6 @@ class PlayerAvatarService:
         # Пока заглушка, возвращающая корректный стейт. Полная логика будет в DecisionHub.
         return _default
 
-    def load_sheet(self, campaign_id: str, player_name: str) -> CharacterSheet:
-        """Загружает CharacterSheet аватара."""
-        avatar = self.load_avatar(campaign_id, player_name)
-        if avatar and avatar.get("sheet"):
-            try:
-                return CharacterSheet.model_validate(avatar["sheet"])
-            except Exception as e:
-                logger.debug(f"[AVATAR] Ошибка валидации листа персонажа: {e}")
-        return CharacterSheet(name=player_name)
-
-    def load_profile(self, campaign_id: str, player_name: str) -> CharacterProfile:
-        """Загружает CharacterProfile аватара."""
-        avatar = self.load_avatar(campaign_id, player_name)
-        if avatar and avatar.get("profile"):
-            try:
-                return CharacterProfile.from_dict(avatar["profile"])
-            except Exception as e:
-                logger.debug(f"[AVATAR] Ошибка валидации листа персонажа: {e}")
-        return CharacterProfile(character_id=player_name)
-
     # ── Сохранение ────────────────────────────────────────────────────
 
     def save_avatar(

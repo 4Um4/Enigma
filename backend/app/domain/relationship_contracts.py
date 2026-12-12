@@ -111,13 +111,6 @@ def _require_unit(value: Any, name: str) -> float:
     return v
 
 
-def _require_unit_default(value: Any, default: float, name: str) -> float:
-    """[0,1]-валидация с дефолтом для опциональных полей (None → default)."""
-    if value is None:
-        return default
-    return _require_unit(value, name)
-
-
 # ═══ Контракты §5.1 (поля и семантика — дословно ТЗ; комментарии вердиктов) ═══
 
 

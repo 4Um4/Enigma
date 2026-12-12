@@ -219,23 +219,5 @@ class PlayerSessionService:
             return True
         return False
 
-    def cleanup_expired_sessions(self) -> int:
-        """
-        Очистить истекшие сессии.
-        Возвращает количество удаленных сессий.
-        """
-        expired_keys = []
-
-        for campaign_id, session in self._sessions.items():
-            if not session.is_active(self.ttl_seconds):
-                expired_keys.append(campaign_id)
-                logger.debug(f"[PLAYER_SESSION_EXPIRED] Campaign: {campaign_id}, Player: {session.player_name}")
-
-        for campaign_id in expired_keys:
-            del self._sessions[campaign_id]
-
-        return len(expired_keys)
-
-
 # Глобальный экземпляр сервиса
 player_session_service = PlayerSessionService()

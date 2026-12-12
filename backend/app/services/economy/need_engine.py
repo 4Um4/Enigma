@@ -149,31 +149,6 @@ class NeedEngine:
 
         return drives
 
-    def _auto_satisfy(self, profile: EconomicProfile) -> List[NeedType]:
-        """
-        Авто-удовлетворение: если у NPC есть ресурс и потребность срочная.
-        Пример: есть food в инвентаре + FOOD urgent → списать 1 food, сбросить neglect.
-
-        Returns: список удовлетворённых потребностей.
-        """
-        satisfied: List[NeedType] = []
-
-        for need in profile.base_needs:
-            if not need.is_urgent:
-                continue
-
-            good_id = NEED_AUTO_GOODS.get(need.need_type)
-            if not good_id:
-                continue
-
-            if profile.has_good(good_id, amount=1.0):
-                profile.remove_good(good_id, amount=1.0)
-                profile.satisfy_need(need.need_type)
-                satisfied.append(need.need_type)
-                logger.debug(f"[NEED_ENGINE] {profile.npc_id}: auto-satisfied {need.need_type.value}")
-
-        return satisfied
-
     def get_wealth_stress(self, profile: EconomicProfile) -> float:
         """
         Рассчитывает стресс от бедности.

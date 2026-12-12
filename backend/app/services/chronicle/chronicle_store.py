@@ -428,9 +428,6 @@ class ChronicleStore:
     def draft_path(self, campaign_id: str, npc_id: str) -> Path:
         return self._drafts_root / campaign_id / "chronicle_drafts" / f"{npc_id}.json"
 
-    def has_canonical(self, npc_id: str) -> bool:
-        return self.canonical_path(npc_id).is_file()
-
     def _read(self, path: Path) -> Optional[ChronicleDocument]:
         if not path.is_file():
             return None  # «нет хроники» — легальный Vacuum (legacy-путь)

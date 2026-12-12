@@ -14,7 +14,6 @@ ObjectResolver — поиск объекта сцены по тексту дей
 """
 
 import logging
-import re
 from typing import Optional
 
 import pymorphy3 as pymorphy2
@@ -122,36 +121,3 @@ def resolve_object(
 
     return None
 
-
-def resolve_object_group(
-    action_text: str,
-    scene_state: Optional[dict],
-) -> list[str]:
-    """
-    Возвращает конкретный инстанс объекта с учётом номера из текста.
-    "ломаю стол №5" → ["tables_5"]
-    "ломаю стол" → ["tables_3"] (первый найденный)
-    """
-    if not scene_state:
-        return []
-
-    first_match = resolve_object(action_text, scene_state)
-    if not first_match:
-        return []
-
-    objects = scene_state.get("objects", {})
-    first_obj = objects.get(first_match, {})
-    base_group = first_obj.get("instance_of", first_match)
-
-    # Все инстансы группы
-    group = [obj_id for obj_id, obj_data in objects.items() if obj_data.get("instance_of", obj_id) == base_group]
-
-    # Ищем явный номер в тексте: "№5", "#5", "номер 5", "пятый"
-    number_match = re.search(r"[№#]\s*(\d+)|номер\s+(\d+)", action_text.lower())
-    if number_match:
-        n = int(number_match.group(1) or number_match.group(2))
-        specific = f"{base_group}_{n}"
-        if specific in objects:
-            return [specific]
-
-    return group[:1] if group else []

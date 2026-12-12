@@ -105,13 +105,6 @@ class ServiceFactory:
 
     # ── Economic Profiles ────────────────────────────────────────────────────
 
-    def get_economic_profile(self, npc_id: str) -> Optional[Any]:
-        """Возвращает EconomicProfile для NPC из кэша."""
-        for campaign_profiles in self._economic_profiles.values():
-            if npc_id in campaign_profiles:
-                return campaign_profiles[npc_id]
-        return None
-
     def get_or_create_economic_profiles(self, campaign_id: str) -> Dict[str, Any]:
         """Ленивая инициализация экономических профилей для кампании."""
         if campaign_id in self._economic_profiles:

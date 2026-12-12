@@ -1385,27 +1385,6 @@ class DecisionHub:
         Intent.EXPLAIN.value,
     }
 
-    def _removed_social_satiation_modifier(
-        self,
-        intent: str,
-        decision_ctx: Optional["DecisionContext"] = None,
-    ) -> float:
-        """Читает готовые модификаторы из DecisionContext.
-
-        DecisionHub не знает про social_satiation или gregariousness.
-        Он видит только число. Если decision_ctx не передан или
-        поля отсутствуют (legacy path) — возвращает 0.0.
-        """
-        if decision_ctx is None:
-            return 0.0
-        outgoing = getattr(decision_ctx, "social_outgoing", 0.0) or 0.0
-        incoming = getattr(decision_ctx, "social_incoming", 0.0) or 0.0
-        if intent in self._OUTGOING_SOCIAL:
-            return outgoing
-        if intent in self._INCOMING_SOCIAL:
-            return incoming
-        return 0.0
-
     def _score_components(
         self,
         intent: str,
@@ -1531,31 +1510,6 @@ class DecisionHub:
             "redirect": round(self._last_redirect, 4),
             # V8-FIX: _last_dominant_drive is str, removed from Dict[str, float] to satisfy Pylance
         }
-
-    def _score_one(
-        self,
-        intent: str,
-        state: NPCState,
-        personality: NPCProfileL0,
-        event: EventContext,
-        opportunity: OpportunityResult,
-        active_traits: Optional[Dict[str, float]] = None,
-        decision_ctx: Optional["DecisionContext"] = None,
-        effective_drives: Optional["EffectiveDrives"] = None,
-    ) -> float:
-        """Суммарный score без компонентов — для внутреннего использования."""
-        return sum(
-            self._score_components(
-                intent,
-                state,
-                personality,
-                event,
-                opportunity,
-                active_traits or {},
-                decision_ctx=decision_ctx,
-                effective_drives=effective_drives,
-            ).values()
-        )
 
     def _drive_relevance(
         self,

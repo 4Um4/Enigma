@@ -8,7 +8,7 @@
 ADR-XXX: Traversal Schema Canonization.
 """
 
-from typing import Any, Dict, List
+from typing import Any, Dict
 
 # Ключи, которые ОБЯЗАНЫ присутствовать в каждом traversal_dict
 TRAVERSAL_REQUIRED_KEYS: tuple[str, ...] = (
@@ -76,34 +76,6 @@ def transition_traversal(traversal_dict: Dict[str, Any], new_status: str) -> boo
 
     traversal_dict["status"] = new_status
     return True
-
-
-def validate_traversal_dict(data: Dict[str, Any]) -> List[str]:
-    """Валидирует traversal_dict против схемы. Возвращает список ошибок."""
-    errors = []
-    for key in TRAVERSAL_REQUIRED_KEYS:
-        if key not in data:
-            errors.append(f"missing required key: {key}")
-    if data.get("status") not in TRAVERSAL_STATUSES:
-        errors.append(f"invalid status: {data.get('status')}")
-    if not isinstance(data.get("path_waypoints"), list):
-        errors.append("path_waypoints must be list")
-
-    # S134.1: Кинематический инвариант (пустые массивы допустимы при 1 waypoint)
-    expected_segments = max(0, len(data.get("path_waypoints", [])) - 1)
-    seg_modes = data.get("segment_modes")
-    seg_arcs = data.get("segment_arc_heights")
-
-    if seg_modes is None or seg_arcs is None:
-        errors.append("missing segment_modes or segment_arc_heights")
-    elif not isinstance(seg_modes, list) or not isinstance(seg_arcs, list):
-        errors.append("segment_modes and segment_arc_heights must be lists")
-    elif len(seg_modes) != expected_segments:
-        errors.append(f"len(segment_modes) ({len(seg_modes)}) != expected ({expected_segments})")
-    elif len(seg_arcs) != expected_segments:
-        errors.append(f"len(segment_arc_heights) ({len(seg_arcs)}) != expected ({expected_segments})")
-
-    return errors
 
 
 from dataclasses import dataclass

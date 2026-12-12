@@ -60,33 +60,6 @@ class WorldSimulationAgent:
             logger.error(f"World Sim Agent error: {e}, using fallback")
             return self._fallback_simulate(location, actions, current_events)
 
-    def generate_event(
-        self,
-        location: str,
-        context: str,
-    ) -> str:
-        """Generate a world event for a location."""
-        prompt = f"""Локация: {location}
-Контекст: {context}
-
-Сгенерируй одно событие которое происходит в этой локации.
-Событие должно быть логичным для мира D&D 5e.
-Будь краток (1-2 предложения)."""
-
-        system_prompt = """Ты - симулятор мира D&D 5e.
-Генерируй события которые логично развивают мир.
-Учитывай текущую ситуацию и предыдущие события."""
-
-        try:
-            return self.router.request_for_agent(
-                agent_name="world",
-                prompt=prompt,
-                system_prompt=system_prompt,
-            )
-        except Exception as e:
-            logger.error(f"World event error: {e}")
-            return "Ничего особенного не происходит."
-
     def _build_prompt(
         self,
         location: str,

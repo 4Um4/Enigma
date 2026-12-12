@@ -51,11 +51,6 @@ class AvatarCharacterRegistry:
         with self._lock:
             return self._campaign_to_character.get(campaign_id)
 
-    def is_avatar(self, npc_id: str, campaign_id: str) -> bool:
-        """Check if npc_id is the Avatar body for this campaign."""
-        char_id = self.get_character_id(campaign_id)
-        return char_id is not None and char_id == npc_id
-
     def clear(self) -> None:
         """Clear all registrations (for testing)."""
         with self._lock:

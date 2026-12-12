@@ -22,7 +22,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import math
-from typing import Any, Dict, List, Optional, Tuple, cast
+from typing import Any, Dict, Optional, Tuple, cast
 
 from app.models.thick_scene_change import (
     BoundaryResolution,
@@ -989,29 +989,7 @@ class EventCompiler:
 
     # ADR-O-323: _get_source_node восстановлен, так как он нужен для проверки BUG_V_GUARD
     # и вычисления source_xy в Shadow-пайплайне.
-    def _get_source_node(self, snapshot: WorldSnapshot, change: SceneChange) -> Optional[str]:
-        """Извлекает source_node из SceneChange или snapshot."""
-        # Приоритет 1: TraversalProposal (если есть)
-        if hasattr(change, "traversal_proposal") and change.traversal_proposal:
-            return change.traversal_proposal.source_node
-        # Приоритет 2: Позиция NPC в snapshot (state_t)
-        npc_data = snapshot.npc_positions.get(change.target)
-        if npc_data:
-            _pos = npc_data.get("position", "")
-            return _pos if isinstance(_pos, str) else None  # noqa: ENIGMA001
-        return None
-
     @staticmethod
     def _euclidean_distance(a: Tuple[float, float], b: Tuple[float, float]) -> float:
         """Евклидово расстояние между двумя точками."""
         return float(((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5)
-
-    @staticmethod
-    def _path_distance(waypoints: List[List[float]]) -> float:
-        """E14: Дистанция по маршруту (сумма сегментов)."""
-        dist = 0.0
-        for i in range(len(waypoints) - 1):
-            dx = waypoints[i + 1][0] - waypoints[i][0]
-            dy = waypoints[i + 1][1] - waypoints[i][1]
-            dist += (dx * dx + dy * dy) ** 0.5
-        return dist

@@ -182,15 +182,3 @@ class PsychoEconomy:
             modifiers[need_type] = round(modifier, 3)
 
         return modifiers
-
-    def debug_profile(self) -> str:
-        """Отладочная строка с параметрами."""
-        lines = [
-            f"PsychoProfile: ctrl={self.profile.control:.2f} sig={self.profile.significance:.2f} "
-            f"fear={self.profile.fear:.2f} des={self.profile.desire:.2f}",
-            f"  Decay modifiers: {self._calculate_all_modifiers() if not self._modifiers else self._modifiers}",
-            f"  Ест каждые {self.get_consumption_frequency()} тиков",
-            f"  Склонность копить: {self.get_savings_tendency():.0%}",
-            f"  Толерантность к риску: {self.get_risk_tolerance():.0%}",
-        ]
-        return "\n".join(lines)

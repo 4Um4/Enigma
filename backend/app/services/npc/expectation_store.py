@@ -116,10 +116,6 @@ class ContextualExpectationStore:
             results.append(record)
         return results
 
-    def get_by_id(self, owner_id: str, expectation_id: str) -> Optional[ExpectationRecord]:
-        """Точная идентичность — избегает неоднозначности."""
-        return self._expectations.get(owner_id, {}).get(expectation_id)
-
     def get_for(self, owner_id: str) -> List[ExpectationRecord]:
         bucket = self._expectations.get(owner_id, {})
         return list(bucket.values())

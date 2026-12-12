@@ -485,28 +485,3 @@ class ReactionSubscriber:
             # reduction.py:254-260 (perceiving_npc_ids -> shared_context)
             perceiving_npc_ids=perceiving_ids,
         )
-
-    @staticmethod
-    def _get_perceiving_ids(ctx: Phase8Context) -> set[str]:
-        """Определяет список реагирующих NPC.
-
-        Использует perceiving_npcs из shared_context (установлен
-        PerceptionSubscriber в этом же тике) или fallback на всех NPC.
-        """
-        if ctx.shared_context is not None:
-            perceiving_list = getattr(ctx.shared_context, "perceiving_npcs", None)  # noqa: ENIGMA002
-            # §ENIGMA-003: [] ≠ None. [] = валидная проекция "никто не увидел". None = сбой сбора.
-            if perceiving_list is not None:
-                return set(perceiving_list)  # Пустой список вернёт пустой set()
-
-        # S210 (слой 2, DEBT-R2): fallback на всех NPC — телепатия. Легитимен
-        # ТОЛЬКО как страховка сбоя PerceptionSubscriber, поэтому наблюдаем:
-        # каждый срабатывания fallback'а — потенциальная утечка эпистемики.
-        logger.warning(
-            "[REACTION_SUB] perceiving_npcs=None (PerceptionSubscriber сбой?) — "
-            "fallback на ВСЕХ NPC: потенциальная телепатия. "
-            f"all_npcs_raw={len(ctx.all_npcs_raw) if ctx.all_npcs_raw else 0}"
-        )
-        return {
-            str(npc.get("id") or npc.get("npc_id")) for npc in ctx.all_npcs_raw if npc.get("id") or npc.get("npc_id")
-        }

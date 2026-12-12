@@ -15,7 +15,7 @@ path: /backend/app/services/economy/economy_tracker.py
 
 
 import logging
-from typing import Dict, List, Tuple
+from typing import Dict, Tuple
 
 from app.core.constants import DAILY_EXPENSES_MIN, TICKS_PER_DAY
 from app.models.economy import EconomicProfile, NeedType
@@ -127,50 +127,3 @@ class EconomyTracker:
     def get_daily_income(self, npc_id: str) -> float:
         """Текущий накопленный доход за день (для диагностики)."""
         return self._daily_income.get(npc_id, 0.0)
-
-    def get_ticks_since_talk(self, npc_id: str, current_tick: int) -> int:
-        """Тиков с последнего разговора (для диагностики)."""
-        last = self._last_talk_tick.get(npc_id, -999)
-        return current_tick - last
-
-    def get_snapshot(
-        self,
-        profiles: Dict[str, EconomicProfile],
-        npc_drives: Dict[str, Dict[str, float]],
-        tick: int,
-    ) -> List[Dict[str, object]]:
-        """
-        Снепшот экономического состояния всех NPC (для диагностики).
-        Не мутирует состояние — только чтение.
-        """
-        snapshot = []
-        for npc_id, ep in profiles.items():
-            if not ep:
-                continue
-            drives = npc_drives.get(npc_id)
-            savings = 0.5
-            if drives:
-                psycho = PsychoEconomy(
-                    PsychoProfile(
-                        control=drives.get("control", 0.25),
-                        significance=drives.get("significance", 0.25),
-                        fear=drives.get("fear", 0.25),
-                        desire=drives.get("desire", 0.25),
-                    )
-                )
-                savings = psycho.get_savings_tendency()
-
-            runway = ep.gold / DAILY_EXPENSES_MIN if DAILY_EXPENSES_MIN > 0 else float("inf")
-            needs_status = {need.need_type.value: f"{need.effective_urgency:.2f}" for need in ep.base_needs}
-
-            snapshot.append(
-                {
-                    "npc_id": npc_id,
-                    "gold": round(ep.gold, 2),
-                    "runway_days": round(min(runway, 999), 1),
-                    "savings_tendency": round(savings, 2),
-                    "daily_income": round(self._daily_income.get(npc_id, 0.0), 3),
-                    "needs": needs_status,
-                }
-            )
-        return snapshot

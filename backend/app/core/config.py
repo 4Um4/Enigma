@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Any, Dict, Optional
 if TYPE_CHECKING:
     from app.core.content_policy import ContentPolicy
 
-from pydantic import Field, model_validator
+from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # Железобетонное определение BASE_DIR независимо от того, откуда запущен Python
@@ -242,17 +242,6 @@ class Settings(BaseSettings):
         protected_namespaces=("settings_",),
     )
 
-    @model_validator(mode="after")
-    def ensure_log_dir(self) -> "Settings":
-        self.log_dir.mkdir(parents=True, exist_ok=True)
-        # ADR-O-426 D70 / Вердикт В1: диагностика неизвестных AIDM_ env vars.
-        # extra="ignore" глотает опечатки молча; мы логируем WARNING —
-        # НЕ блокирующий (legacy .env могут содержать устаревшие vars),
-        # но и не молчащий. Решение блокировать/нет принимает старт-гейт
-        # (app.core.startup_gate) — он же повторяет проверку для полноты.
-        _log_unknown_aidm_env(self)
-        return self
-
     def __init__(self, **kwargs: Any) -> None:
         super().__init__(**kwargs)
 
@@ -311,22 +300,6 @@ class Settings(BaseSettings):
 
             if not _Path(mcfg.path).exists():
                 _logger.error(f"[CONFIG] Модель '{key}' ({mcfg.display_name}) не найдена: {mcfg.path}")
-
-    def get_context_for_agent(self, agent_name: str) -> int:
-        """Бюджет контекста для агента (не больше ctx_size модели)."""
-        ctx_map: Dict[str, int] = {
-            "dm": 3072,  # DM: SceneState + python_engines + история
-            "npc": 1536,  # NPC: один персонаж, диалог
-            "rules": 1024,  # Rules: точность важнее длины
-            "memory": 1024,  # Memory: суммаризация
-            "world": 1024,  # World: краткие события
-        }
-        return ctx_map.get(agent_name.lower(), 1024)
-
-    def get_llm_server_url(self, agent_name: Optional[str] = None) -> str:
-        from .runtime_config import get_llm_url
-
-        return get_llm_url()
 
     def get_llm_server_config(self, agent_name: str) -> Dict[str, str]:
         from .runtime_config import get_llm_server_config

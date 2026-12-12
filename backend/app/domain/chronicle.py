@@ -112,18 +112,6 @@ class CauseKind(str, Enum):
 # 4 из 10 EntryKind имеют CauseKind. Остальные (LOCATION, EFFECT, BELIEF_SEED,
 # KNOWLEDGE_LINK, PORTRET, DESIRE_SEED) не имеют прямого CauseKind — для них
 # S366 не генерирует кандидата (зафиксировано как несовместимость контракта).
-def entry_kind_to_cause_kind(entry_kind: "EntryKind") -> "Optional[CauseKind]":
-    """Явное соответствие типа записи → типу основания (CauseRef.cause_kind).
-    Возвращает None для EntryKind без соответствующего CauseKind.
-    """
-    return {
-        EntryKind.EVENT: CauseKind.EVENT,
-        EntryKind.RELATIONSHIP: CauseKind.RELATIONSHIP,
-        EntryKind.TRAIT_SEED: CauseKind.TRAIT,
-        EntryKind.OBSERVATION: CauseKind.OBSERVATION,
-    }.get(entry_kind)
-
-
 class EntityRefKind(str, Enum):
     """Онтология ссылки на сущность хроники (§13.1 roadmap)."""
 

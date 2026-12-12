@@ -178,9 +178,5 @@ class DialogueQueue:
 
         return task
 
-    def mark_completed(self, task_id: str) -> None:
-        """Отметить задачу как выполненную."""
-        pass  # В текущей реализации не требуется, так как dequeue_next уже вытащил задачу
-
     def pending_count(self) -> int:
         return len(self._heap)
