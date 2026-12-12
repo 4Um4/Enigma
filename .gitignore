@@ -98,3 +98,8 @@ mypy_check_run.txt
 # P0-01: бэкапы вне git
 _backup/
 opencode2dsh/
+_ec_col*.txt
+_recon_*.py
+backend/data/worlds/camp-A/
+backend/tests/fixtures/campaign_open_road/
+backend/reports/experiments/wtd_probe_report.json
