@@ -140,11 +140,6 @@ class Contract:
     obligation_ids: List[str] = field(default_factory=list)  # ID связанных обязательств
 
     @property
-    def is_expired(self) -> bool:
-        """Контракт истёк."""
-        return self.duration_ticks > 0 and self.ticks_elapsed >= self.duration_ticks
-
-    @property
     def next_payment_in(self) -> int:
         """Тиков до следующего платежа."""
         if self.payment_interval <= 0:
@@ -154,11 +149,6 @@ class Contract:
         if remainder == 0 and self.ticks_elapsed > 0:
             return 0
         return self.payment_interval - remainder
-
-    @property
-    def is_payment_due(self) -> bool:
-        """Пора платить."""
-        return self.next_payment_in == 0
 
     def tick(self) -> None:
         """Увеличивает счётчик тиков."""

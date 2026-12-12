@@ -73,14 +73,3 @@ def apply_saturation(
     new_val = max(min_val, min(max_val, current + effective))
     return round(new_val, 4), round(new_val - current, 4)
 
-
-def normalize_to_unit(value: float, min_val: float, max_val: float) -> float:
-    """
-    Нормализует значение из [min_val, max_val] в [-1.0, 1.0].
-    Используется при передаче весов из RelationshipStore в DecisionHub.
-    """
-    if max_val == min_val:
-        return 0.0
-    mid = (max_val + min_val) / 2.0
-    half = (max_val - min_val) / 2.0
-    return round((value - mid) / half, 4)

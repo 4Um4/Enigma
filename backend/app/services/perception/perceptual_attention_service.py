@@ -33,12 +33,3 @@ class PerceptualAttentionService:
         "PERIPHERAL": 0.2,
         "RECONSTRUCTION": 0.8,
     }
-
-    def _seed_to_cue_key(self, semantic_seed: str) -> str:
-        if "замер" in semantic_seed:
-            return "FREEZE"
-        if "отворач" in semantic_seed:
-            return "AVOID_GAZE"
-        if "тороп" in semantic_seed:
-            return "HURRY"
-        return "GENERIC"

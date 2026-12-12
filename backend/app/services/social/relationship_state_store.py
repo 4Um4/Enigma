@@ -42,14 +42,10 @@ from app.domain.relationship_contracts import (
     RE_NEED_SLOTS,
     ContractValidationError,
     ExclusivityRequirement,
-    HardConstraint,
     NeedLevel,
-    PreferenceModel,
     exclusivity_requirement_from_dict,
-    hard_constraint_from_dict,
     need_level_from_dict,
     need_level_to_dict,
-    preference_from_dict,
 )
 from app.errors import ArchitecturalViolationError
 
@@ -146,35 +142,6 @@ class RelationshipStateStore:
         if need_id not in RE_NEED_SLOTS:
             raise ContractValidationError(f"get_need_level: need_id '{need_id}' вне закрытого реестра M1a")
         return RelationshipStateStore.get_need_levels(scene_state, npc_id)[need_id]
-
-    @staticmethod
-    def get_preferences(scene_state: Dict[str, Any], npc_id: str) -> Dict[str, PreferenceModel]:
-        """Предпочтения NPC → свежий Dict[pref_id, PreferenceModel(frozen)].
-
-        Закрытого реестра pref_id нет (§5.1): честное отсутствие → {}.
-        Писатели предпочтений — будущие фазы (обучение §6.17); в M1a пусто.
-        """
-        if not npc_id:
-            raise ContractValidationError("get_preferences: npc_id пуст")
-        npc_prefs = RelationshipStateStore._read_subtree(scene_state, _KEY_PREFERENCES).get(npc_id)
-        if npc_prefs is None:
-            return {}
-        npc_prefs = _require_dict(npc_prefs, f"preferences[{npc_id}]")
-        return {pid: preference_from_dict(raw) for pid, raw in npc_prefs.items()}
-
-    @staticmethod
-    def get_constraints(scene_state: Dict[str, Any], npc_id: str) -> Dict[str, HardConstraint]:
-        """Жёсткие ограничения NPC → свежий Dict[constraint_id, HardConstraint(frozen)].
-
-        Отсутствие → {} (честное отсутствие; применение — фазы K/L).
-        """
-        if not npc_id:
-            raise ContractValidationError("get_constraints: npc_id пуст")
-        npc_cons = RelationshipStateStore._read_subtree(scene_state, _KEY_CONSTRAINTS).get(npc_id)
-        if npc_cons is None:
-            return {}
-        npc_cons = _require_dict(npc_cons, f"constraints[{npc_id}]")
-        return {cid: hard_constraint_from_dict(raw) for cid, raw in npc_cons.items()}
 
     @staticmethod
     def get_exclusivity(scene_state: Dict[str, Any], npc_id: str, target_id: str) -> ExclusivityRequirement:

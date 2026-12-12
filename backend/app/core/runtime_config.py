@@ -11,13 +11,6 @@ if str(BACKEND_DIR) not in sys.path:
 from data.runtime_ports import get_runtime_ports
 
 
-def get_llm_url() -> str:
-    """DEPRECATED (Этап 6): Use settings.llama_cpp_server_url instead.
-    Get current LLM server URL."""
-    ports = get_runtime_ports()
-    return f"http://127.0.0.1:{ports['llm_port']}"
-
-
 def get_api_url() -> str:
     """Get current API server URL."""
     ports = get_runtime_ports()

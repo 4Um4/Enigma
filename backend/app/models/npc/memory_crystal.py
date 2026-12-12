@@ -114,7 +114,3 @@ class MemoryCrystal:
             owner_id=self.owner_id,
             campaign_id=self.campaign_id,
         )
-
-    def crystal_id(self) -> str:
-        """Идентичность кристалла: триплет + происхождение (без confidence!)."""
-        return f"{self.subject}:{self.predicate}:{self.origin_reference}"

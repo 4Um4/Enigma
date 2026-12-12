@@ -189,29 +189,3 @@ def overlay_active() -> bool:
     """Активен ли overlay (для runner'а и тестов)."""
     return _ACTIVE
 
-
-@contextmanager
-def overlay_module_attrs(
-    patches: Sequence[Tuple[str, str, Any]],
-    *,
-    require_loaded: Sequence[str] = (),
-) -> Iterator[None]:
-    """Direct module attribute patching для non-core/constants калибровок.
-    patches: [(module_path, attr_name, new_value), ...]
-    Verify на входе, полный откат с verify на выходе — как overlay_constants."""
-    missing = [p[0] for p in patches if p[0] not in sys.modules]
-    if missing:
-        raise CalibrationOverlayError(f"Модули не загружены: {missing}")
-    patch_log: List[_PatchEntry] = []
-    for module_path, attr_name, new_value in patches:
-        module = sys.modules[module_path]
-        original = getattr(module, attr_name)
-        patch_log.append((module, attr_name, original, new_value))
-        setattr(module, attr_name, new_value)
-    _verify_applied(patch_log)
-    try:
-        yield
-    finally:
-        _restore(patch_log)
-        _verify_restored(patch_log)
-

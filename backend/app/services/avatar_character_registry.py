@@ -46,11 +46,6 @@ class AvatarCharacterRegistry:
         with self._lock:
             self._campaign_to_character.pop(campaign_id, None)
 
-    def get_character_id(self, campaign_id: str) -> Optional[str]:
-        """Get Avatar character_id for campaign."""
-        with self._lock:
-            return self._campaign_to_character.get(campaign_id)
-
     def clear(self) -> None:
         """Clear all registrations (for testing)."""
         with self._lock:

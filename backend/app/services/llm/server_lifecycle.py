@@ -46,22 +46,6 @@ def _get_restart_lock() -> asyncio.Lock:
     return _restart_lock
 
 
-def _llama_server_reasons() -> dict:
-    """Классификация причин для UI (ключи стабильны как API-контракт).
-
-    Перенос словаря game_launcher._LLM_REASONS-стиля без изменения
-    game_launcher (вердикт Мастера)."""
-    return {
-        "not_needed": "Сервер уже запущен и готов.",
-        "exe_missing": "Не найден llama-server.exe — движок AI отсутствует.",
-        "model_missing": "Файл модели не найден или повреждён.",
-        "spawn_crashed": "llama-server упал сразу после запуска.",
-        "load_timeout": "Модель не загрузилась за отведённое время.",
-        "port_busy_unknown_owner": ("Порт занят процессом, не являющимся llama-server."),
-        "error": "Неожиданная ошибка перезапуска.",
-    }
-
-
 def _port_owner_pid(port: int) -> str:
     """PID владельца listening-порта (Windows): psutil → netstat → unknown.
 

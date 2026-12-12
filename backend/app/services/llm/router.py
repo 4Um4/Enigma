@@ -274,11 +274,6 @@ class ModelRouter:
             self._provider_manager = get_provider_manager()
         return self._provider_manager
 
-    @property
-    def provider_manager(self) -> "ProviderManager":
-        """Get the provider manager (legacy)."""
-        return self._get_provider_manager()
-
     def set_replay_context(self, store: Any, session_id: str) -> None:
         """
         Подсистема 2: Инъекция ReplayStore для кэширования LLM-вызовов (Этап 2.3).

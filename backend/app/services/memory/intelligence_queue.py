@@ -378,16 +378,6 @@ class IntelligenceQueue:
 
     # ── Насос/тест-путь (пул недоступен или smoke) ──
 
-    def pump_pending(self) -> int:
-        """Resubmit ENQUEUED-не-submitted (fallback после сбоя провайдера)."""
-        submitted = 0
-        with self._lock:
-            for t in list(self._deque):
-                if self._lifecycle.get(t.task_id) == ENQUEUED and t.task_id not in self._inflight:
-                    if self._submit_locked(t):
-                        submitted += 1
-        return submitted
-
     def execute_next(self) -> bool:
         """Синхронное исполнение левой ENQUEUED-задачи (smoke/тесты)."""
         with self._lock:

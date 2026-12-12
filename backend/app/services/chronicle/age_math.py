@@ -24,20 +24,6 @@ from app.core.constants import SECONDS_PER_DAY, SECONDS_PER_YEAR
 SENTINEL_DAY: int = -1000
 
 
-def birth_epoch_from_age(age_at_game_start: int, campaign_start_total_seconds: int) -> int:
-    """Абсолютный момент рождения на оси Calendar.total_seconds."""
-    if age_at_game_start < 0:
-        raise ValueError(f"age_at_game_start не может быть отрицательным: {age_at_game_start}")
-    return campaign_start_total_seconds - age_at_game_start * SECONDS_PER_YEAR
-
-
-def age_at(total_seconds: int, birth_epoch: int) -> int:
-    """Возраст (полных лет) в момент total_seconds. До рождения — ошибка данных."""
-    if total_seconds < birth_epoch:
-        raise ValueError("total_seconds раньше birth_epoch: событие до рождения")
-    return (total_seconds - birth_epoch) // SECONDS_PER_YEAR
-
-
 def historical_event_seconds(age_years: int, birth_epoch: int) -> int:
     """Абсолютный момент события «в N лет» (N ≥ 0; может быть < 0 на оси эпохи)."""
     if age_years < 0:

@@ -34,7 +34,3 @@ _current_clock: Clock = LiveClock()
 def get_clock() -> Clock:
     return _current_clock
 
-
-def set_clock(clock: Clock) -> None:
-    global _current_clock
-    _current_clock = clock

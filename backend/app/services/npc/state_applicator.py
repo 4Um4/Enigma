@@ -41,7 +41,6 @@ from app.models.delta_payloads import (
     SocialPayload,
     WillConflictPayload,
 )
-from app.models.event_resolution import StateChange
 
 # Целевая архитектура данных (L2)
 # Легаси-типы, используемые в логике (Enum'ы и контракты)
@@ -52,7 +51,6 @@ from app.models.npc_state import (
     WillState,
 )
 from app.models.physical import (
-    Condition,
     DamageType,
     PhysicalOutcome,
     Wound,
@@ -398,136 +396,6 @@ class StateApplicator:
             logger.error(
                 f"[STATE_APPLICATOR] Ошибка применения для '{state.npc_id}': {e}. Пробрасываем исключение.",
                 exc_info=True,
-            )
-            raise
-
-    def apply_physical(
-        self,
-        state: NPCState,
-        outcome: PhysicalOutcome,
-        current_tick: int = 0,
-        cause: Optional[Cause] = None,
-    ) -> tuple[NPCState, list[StateChange]]:
-        """
-        Применяет PhysicalOutcome к NPCState.
-        Вызывается ДО DecisionHub — NPC видит изменённый мир.
-
-        Returns:
-            (new_state, state_changes) — стейт и список изменений для логов
-        """
-
-        new_state = copy.deepcopy(state)
-        state_changes: list[StateChange] = []
-
-        if not outcome.hit:
-            return new_state, state_changes
-
-        try:
-            # 1. HP
-            # ADR-HP-UNIFICATION: пишем в body_state, не в deprecated hp поле.
-            old_hp = new_state.effective_hp
-            _max_hp = new_state.effective_max_hp
-            _new_hp = max(0.0, old_hp - outcome.damage)
-            if not new_state.body_state:
-                new_state.body_state = {"current_hp": _max_hp, "max_hp": _max_hp}
-            new_state.body_state["current_hp"] = min(_max_hp, _new_hp)
-            # Sync deprecated поле для обратной совместимости
-            # ADR-HP-UNIFICATION: Пишем напрямую в body_state (SSOT)
-            if new_state.body_state:
-                new_state.body_state["current_hp"] = int(_new_hp)
-            state_changes.append(
-                StateChange(
-                    target_id=new_state.npc_id,
-                    field="hp",
-                    delta=-outcome.damage,
-                    source=outcome.damage_type.value,
-                )
-            )
-
-            # 2. Threat accumulation
-            if outcome.attacker_id:
-                new_state.threat_accumulator.add_threat(outcome.attacker_id, float(outcome.damage))
-                state_changes.append(
-                    StateChange(
-                        target_id=new_state.npc_id,
-                        field=f"threat.{outcome.attacker_id}",
-                        delta=float(outcome.damage),
-                        source="attack",
-                    )
-                )
-
-            # 3. Conditions из damage type
-            for cond_type in outcome.potential_conditions:
-                # Не дублируем если уже есть
-                if cond_type not in new_state.conditions:
-                    severity = min(1.0, outcome.damage / 20.0)  # нормализация
-                    duration = 3 if cond_type in ("bleeding",) else 1
-                    decay = 0.05 if cond_type == "bleeding" else 0.1
-                    new_state.conditions[cond_type] = Condition(
-                        type=cond_type,
-                        severity=round(severity, 4),
-                        duration_ticks=duration,
-                        decay_per_tick=decay,
-                        tick_applied=current_tick,
-                    )
-                    state_changes.append(
-                        StateChange(
-                            target_id=new_state.npc_id,
-                            field=f"condition.{cond_type}",
-                            delta=severity,
-                            source=outcome.damage_type.value,
-                        )
-                    )
-
-            # 4. Wound check — при значительном уроне или крите
-            # KERNEL-ISOLATION: передаём deterministic rng.
-            from app.services.npc.kernel_rng import KernelRNG
-
-            _wound_rng = KernelRNG(tick=current_tick, npc_id=new_state.npc_id, salt="wound_gen")
-            wound = self._check_wound(outcome, new_state, current_tick, rng=_wound_rng)
-            if wound:
-                new_state.wounds.append(wound)
-                state_changes.append(
-                    StateChange(
-                        target_id=new_state.npc_id,
-                        field=f"wound.{wound.body_part}",
-                        delta=float(wound.severity.value),
-                        source=outcome.damage_type.value,
-                    )
-                )
-
-            # 5. Posture change при тяжёлом ударе
-            if outcome.damage >= 15 or (
-                new_state.effective_max_hp > 0 and new_state.effective_hp < new_state.effective_max_hp * 0.2
-            ):
-                new_state.posture = "prone"
-
-            # 6. CausalLedger
-            new_state.causal_ledger.append(
-                CausalEntry(
-                    npc_id=new_state.npc_id,
-                    field="hp",
-                    delta=-outcome.damage,
-                    source=f"{outcome.damage_type.value}_from_{outcome.attacker_id}",
-                    tick=current_tick,
-                    cause=cause,
-                )
-            )
-            if len(new_state.causal_ledger) > 20:
-                new_state.causal_ledger = new_state.causal_ledger[-20:]
-
-            logger.debug(
-                f"[PHYSICAL] {new_state.npc_id}: hp {old_hp}→{new_state.effective_hp} "
-                f"({outcome.damage_type.value}), threats={len(new_state.threat_accumulator.sources)}, "
-                f"wounds={len(new_state.wounds)}, conditions={list(new_state.conditions.keys())}"
-            )
-
-            return new_state, state_changes
-
-        except Exception as e:
-            # H-29 FIX: Не маскируем ошибку, пробрасываем выше (ADR-O-308).
-            logger.error(
-                f"[STATE_APPLICATOR] apply_physical ошибка для '{state.npc_id}': {e}. Пробрасываем исключение."
             )
             raise
 

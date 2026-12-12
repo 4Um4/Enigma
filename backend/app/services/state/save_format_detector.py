@@ -26,7 +26,7 @@ import json
 import logging
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, Optional
 
 logger = logging.getLogger(__name__)
 
@@ -113,20 +113,3 @@ def detect_save_format(state_file: Path) -> SaveFormatVerdict:
         return SaveFormatVerdict(UNMIGRABLE, reason=REASON_CORRUPT_JSON)
     return classify_parsed_save(data)
 
-
-def detect_legacy_saves(saves_dir: Path) -> List[str]:
-    """Inventory-API (вход D70/UI): campaign_id с сейвами, ожидающими миграции
-    (MIGRABLE). UNMIGRABLE сюда НЕ входит: отказ загрузки — отдельная проблема,
-    не «старый формат». Замена одноимённой функции эпохи «детект-и-удалить»."""
-    legacy: List[str] = []
-    if not saves_dir.exists():
-        return legacy
-    for campaign_dir in saves_dir.iterdir():
-        if not campaign_dir.is_dir():
-            continue
-        state_file = campaign_dir / "campaign_state.json"
-        if not state_file.exists():
-            continue
-        if detect_save_format(state_file).status == MIGRABLE:
-            legacy.append(campaign_dir.name)
-    return legacy

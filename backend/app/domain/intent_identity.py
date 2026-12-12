@@ -42,22 +42,6 @@ class IntentIdentity:
         )
 
     @classmethod
-    def for_player_input(cls, player_name: str, character_id: str) -> "IntentIdentity":
-        """Player commands Avatar body.
-
-        intent_owner = player_name (who decided)
-        actor_id = character_id (who executes in the world)
-        body_id = character_id (the body)
-        control_source = PLAYER_INPUT
-        """
-        return cls(
-            intent_owner=player_name,
-            actor_id=character_id,
-            body_id=character_id,
-            control_source=ControlSource.PLAYER_INPUT,
-        )
-
-    @classmethod
     def for_avatar_initiative(cls, character_id: str) -> "IntentIdentity":
         """Avatar acts autonomously (not Player command).
 

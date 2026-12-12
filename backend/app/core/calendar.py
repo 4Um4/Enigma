@@ -117,17 +117,6 @@ class Calendar:
         month_name = MONTH_NAMES_RU.get(pt.month, "???") if pt.month is not None else "???"
         return f"{pt.day_of_month}\u00a0{month_name}"
 
-    @staticmethod
-    def format_full(total_seconds: int) -> str:
-        """
-        Полная строка для HUD: '14:05 | 15 Марта, Год 1'
-        или '14:05 | Межсезонье 3, Год 1'.
-        """
-        time_str = Calendar.format_time(total_seconds)
-        date_str = Calendar.format_date(total_seconds)
-        pt = Calendar.decompose(total_seconds)
-        return f"{time_str} | {date_str}, Год {pt.year}"
-
     # ── Утилиты ───────────────────────────────────────────────────
 
     @staticmethod

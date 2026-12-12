@@ -74,7 +74,6 @@ MOTION_ROUTING_THRESHOLD = 5.0  # единиц координат (для loggin
 
 from app.core.constants import (
     DEFAULT_LOCATION_ID,
-    MACRO_SIM_THRESHOLD_SECONDS,
     MAX_CACHED_CAMPAIGNS,
     MINOR_TICK_INTERVAL,
     RANDOM_EVENT_CHANCE,
@@ -347,82 +346,6 @@ class LifeEngine:
         """
         self._persistence = persistence
         logger.info("[LIFE_ENGINE] PersistencePort инжектирован — SQLite read-back активен")
-
-    def macro_simulate(
-        self,
-        campaign_id: str,
-        scene_state: Optional[Dict[str, Any]] = None,
-        runtime_path: Optional[Path] = None,
-    ) -> tuple[list[SceneChange], list["MacroMovementGoal"]]:
-        """
-        Аппроксимация долгого отсутствия игрока.
-
-        Вместо: for _ in range(500): tick()
-        Делает: state(t+Δ) = f(state(t), Δ)
-
-        Что аппроксимирует:
-        - Расписание: прыгает к текущему слоту
-        - Стресс: нормализуется к baseline
-        - События: агрегированная вероятность
-        """
-        # ADR-O-302: get_idle_seconds удалён. Ретросимуляция запрещена.
-        # macro_simulate вырождена в tick() до полной ликвидации мёртвого кода.
-        idle_seconds = 0.0
-
-        if idle_seconds < MACRO_SIM_THRESHOLD_SECONDS:
-            # Короткое отсутствие — обычный тик (или несколько)
-            return self.tick(campaign_id, scene_state, runtime_path=runtime_path)
-
-        logger.info(f"[LIFE_ENGINE] macro_simulate для '{campaign_id}': idle={idle_seconds:.0f}s")
-
-        from app.services.npc.npc_loader import load_npcs_merged
-
-        npcs = load_npcs_merged(runtime_path=runtime_path)
-        all_changes: list[SceneChange] = []
-        current_time = _parse_game_time(scene_state)
-
-        for npc in npcs:
-            tier = npc.get("tier", "major")
-            npc_id = npc.get("id", "?")
-
-            if tier == "mass":
-                continue
-
-            try:
-                # 1. Расписание — прыгаем к текущему слоту
-                routine_changes, routine_intent = self.update_routine(npc, current_time)
-                all_changes.extend(routine_changes)
-                # 2. Стресс — нормализация к baseline
-                psyche = npc.setdefault("psyche", {})
-                current_stress = psyche.get("stress", 0)
-                if current_stress > 20:
-                    # Долгое отсутствие → стресс снижается к baseline
-                    # Формула: stress = baseline + (current - baseline) * decay
-                    baseline = 10  # нормальный фоновый стресс
-                    decay = 0.3  # за долгое отсутствие сбросить на 70%
-                    psyche["stress"] = round(baseline + (current_stress - baseline) * decay)
-
-                # 3. Агрегированные события — вероятность * время
-                # 5% за тик, но мы не считаем тики — используем эвристику
-                # KERNEL-ISOLATION: deterministic RNG вместо global random.
-                _tick = self.get_current_tick(campaign_id)
-                _rng = KernelRNG(tick=_tick, npc_id=npc_id, salt="life_engine_random_events")
-                if tier == "major" and _rng.random() < 0.4:  # 40% шанс, deterministic
-                    event_changes, _ = self.check_random_events(npc, _tick, rng=_rng)
-                    all_changes.extend(event_changes)
-
-            except Exception as e:
-                logger.error(f"[LIFE_ENGINE] macro_simulate error for '{npc_id}': {e}")
-
-        # Обновляем кэш и tick
-        self._npc_cache[campaign_id] = npcs
-        self._increment_tick(campaign_id)  # Один тик за всю макро-симуляцию
-
-        logger.info(f"[LIFE_ENGINE] macro_simulate завершена: {len(all_changes)} changes")
-        return (
-            all_changes,
-            [],
-        )  # ADR-049: macro_simulate не генерирует intents (только tick)
 
     # ─────────────────────────────────────────────────────────────────────────
     # LRU защита для HOT кэша

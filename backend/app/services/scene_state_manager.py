@@ -767,49 +767,6 @@ class SceneStateManager:
     # S.0 — update_player_target
     # ─────────────────────────────────────────────────────────────────────────
 
-    def update_player_target(
-        self,
-        campaign_id: str,
-        scene_state: dict,
-        target_npc_id: str | None,
-        target_npc_name: str | None,
-        target_object_id: str | None,
-        player_position: str | None = None,
-        player_distances: dict | None = None,
-    ) -> None:
-        """
-        Обновляет поля пространственного контекста игрока в SceneState.
-
-        Вызывается из orchestrator._run_python_engines() после
-        _extract_player_target(). Сохраняет на диск.
-
-        Аргументы:
-            target_npc_id    — id NPC к которому обращается игрок (или None)
-            target_npc_name  — читаемое имя NPC (для промпта)
-            target_object_id — id объекта с которым взаимодействует (или None)
-            player_position  — текущая позиция игрока ("стоит", "на коленях" и т.д.)
-            player_distances — {npc_id: float} расстояния до NPC в метрах
-            player_spatial   — spatial-контекст игрока:
-                               {location_id, position, local_position{x,y}}
-        """
-        scene_state["player_target_npc"] = target_npc_id
-        scene_state["player_target_npc_name"] = target_npc_name
-        scene_state["player_target_object"] = target_object_id
-
-        # ADR-048 Phase 3: Запись player_distances ЗАПРЕЩЕНА.
-        # SpatialQueryService является авторитетом. player_distances — derived projection.
-        # Narrative-позиция (player_position как строка "стоит") пока оставлена для DM контекста.
-        if player_position is not None:
-            scene_state["player_position"] = player_position
-
-        # if player_distances is not None:
-        #     scene_state["player_distances"] = player_distances
-
-        self.save_scene_state(campaign_id, scene_state)
-        logger.info(
-            f"[SCENE S.0] player_target → npc={target_npc_name!r} obj={target_object_id!r} pos={player_position!r}"
-        )
-
     # ─────────────────────────────────────────────────────────────────────────
     # S.0 — build_npc_context_block (пространственный блок для NPC промпта)
     # ─────────────────────────────────────────────────────────────────────────
@@ -918,13 +875,6 @@ class SceneStateManager:
             f"(время: {time_of_day}, объектов: {len(scene_state.get('objects', {}))}, NPC: {len(scene_state.get('npc_positions', {}))})"
         )
         return scene_state
-
-    @staticmethod
-    def _select_time_variant(template: dict, time_of_day: str) -> dict:
-        """DEGOD ITER4: делегат — тело в scene_state/scene_factory.py (внешний потребитель: time_advance.py:98)."""
-        from app.services.scene_state.scene_factory import select_time_variant
-
-        return select_time_variant(template, time_of_day)
 
     # ─────────────────────────────────────────────────────────────────────────
     # validate_change

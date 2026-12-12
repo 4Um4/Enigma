@@ -136,34 +136,6 @@ class _TickContext:
     # H-27 FIX: Кэш для RNG, чтобы несколько вызовов rng_for(npc_id) возвращали один поток
     _rng_cache: Dict[str, KernelRNG] = field(default_factory=dict, init=False, repr=False)
 
-    def rng_for(self, npc_id: str) -> KernelRNG:
-        """Возвращает deterministic KernelRNG для данного NPC на текущий тик.
-
-        Использование:
-            rng = ctx.rng_for("maid_lusya")
-            if rng.random() < 0.4:
-                ...
-        """
-        if npc_id in self._rng_cache:
-            return self._rng_cache[npc_id]
-
-        if self.rng_factory is None:
-            # Fallback для legacy тестов, где factory не задан.
-            # В production этого быть не должно.
-            import logging
-
-            logging.getLogger(__name__).warning(
-                f"[TICK_CONTEXT] rng_factory is None, creating ad-hoc KernelRNG "
-                f"for npc={npc_id} tick={self.tick_number}. "
-                f"This indicates incomplete initialization."
-            )
-            _rng = KernelRNG(tick=self.tick_number, npc_id=npc_id, salt="dto_fallback_rng")
-        else:
-            _rng = self.rng_factory(npc_id)
-
-        self._rng_cache[npc_id] = _rng
-        return _rng
-
     # Фаза 5: решения DecisionHub
     decision_events: list = field(default_factory=list)
     # SIL: S-слой (интерпретация). Визуализация читает отсюда (T+0), DecisionHub из M-слоя (T-1)

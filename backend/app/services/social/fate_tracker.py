@@ -84,6 +84,3 @@ class FateTracker:
 
     def get_all_states(self) -> List[FateState]:
         return list(self._states.values())
-
-    def get_all_events(self) -> List[FateEvent]:
-        return list(self._events)

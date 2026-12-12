@@ -8,7 +8,7 @@ backend/app/services/npc/perception_engine.py
 
 from __future__ import annotations
 
-from typing import Dict, List
+from typing import Dict
 
 # Маркеры → статус (сумма = воспринимаемый статус)
 MARKER_STATUS: Dict[str, int] = {
@@ -26,12 +26,4 @@ MARKER_STATUS: Dict[str, int] = {
     "blood_on_clothes": -10,
     "begging_bowl": -40,
 }
-
-
-def assess_status(visible_markers: List[str]) -> int:
-    """Вычисляет воспринимаемый статус игрока (0–100)."""
-    score = 50  # базовый нейтральный
-    for marker in visible_markers:
-        score += MARKER_STATUS.get(marker, 0)
-    return max(0, min(100, score))
 

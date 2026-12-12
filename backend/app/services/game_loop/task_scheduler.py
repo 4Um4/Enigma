@@ -281,10 +281,6 @@ class TaskScheduler:
             epistemic_store=epistemic_store,
         )
 
-    def set_spatial_query_service(self, sqs: Any) -> None:
-        """Инъекция SpatialQueryService для Social Target Resolver."""
-        self._spatial_query_service = sqs
-
     # ── S203.4 (ADR-O-365, D-2): outbox терминалов ──────────────────────
 
     def _record_task_outcome(

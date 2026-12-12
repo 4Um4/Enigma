@@ -487,13 +487,6 @@ class ProviderManager:
     def get_provider(self, key: str) -> Optional[ModelProvider]:
         return self._providers.get(key)
 
-    def get_any_available(self) -> Optional[ModelProvider]:
-        with self._providers_lock:
-            for p in self._providers.values():
-                if p.is_available():
-                    return p
-        return None
-
     def initialize_all(self) -> Dict[str, bool]:
         results: Dict[str, bool] = {}
         for key, model_config in settings.available_models.items():

@@ -203,23 +203,6 @@ class EventBus:
 
     # ── Phase 3B.4: очередь для world_tick ───────────────────────────────
 
-    def enqueue_for_tick(self, event: EventDTO) -> None:
-        """
-        Добавляет событие в очередь для обработки в world_tick().
-        НЕ вызывает обработчиков немедленно.
-        НЕ вызывает LLM — только Python-движки обработают при следующем тике.
-        Phase 3B.4: scheduler читает эту очередь каждые N минут.
-        """
-        # Event Identity: события tick-очереди финализируются на enqueue —
-        # flush_tick_queue не входит в publish, это единственная точка
-        event = self._finalize_identity(event)
-        self._tick_queue.append(event)
-
-    def flush_tick_queue(self) -> List[EventDTO]:
-        """Возвращает накопленные события и очищает очередь."""
-        events, self._tick_queue = self._tick_queue, []
-        return events
-
     # ── Утилиты ───────────────────────────────────────────────────────────
 
     def get_recent_events(self, limit: int = 20, campaign_id: str = "") -> List[EventDTO]:
