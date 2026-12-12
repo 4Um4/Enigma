@@ -1231,7 +1231,7 @@ class TestS2B6OnsetTransition:
             },
         )
         _res = _svc.process_sleep_lifecycle(_n, 10)
-        assert _res == []  # поведение уже у расписания; физиология только чистится
+        assert _res and all(getattr(_c, "cause", "") == "sleep_withdrawal" for _c in _res)  # svc :174-175: пробуждение возвращает видимость (S2B6-контракт)
         # Отсутствие факта = отсутствие ключа (pop; None-зомби нет).
         # dict[missing] бросает KeyError ДО or — старое выражение было багом теста.
         assert "sleep_onset_tick" not in _n["body_state"]
