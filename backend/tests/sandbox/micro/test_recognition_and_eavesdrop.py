@@ -102,11 +102,14 @@ def test_player_recognition_persists_in_run_turn():
     loop = GameLoop.__new__(GameLoop)
     loop.scene_manager = MagicMock()
     loop.scene_manager._tick_campaign_id = "test_camp"
+    loop.scene_manager._tick_scenes = {}  # ADR-SCENE-LOCK: .get() must return None -> fallback to real scene_state dict
     loop.avatar_service = MagicMock()
     loop._tick_orch = MagicMock()
     loop.system_requirements = MagicMock()
     loop.system_requirements.check.return_value = SimpleNamespace(meets=True, details={})
     loop._session_started_campaigns = set()
+    loop._player_turn_in_flight = set()  # reentrancy-guard run_turn; __new__-mok minuet __init__ (game_loop.py:458)
+    loop._spatial_pub_boxes = {}  # SQ-release pop v finally run_turn (game_loop.py:2369)
     loop.memory_manager = MagicMock()
     loop.memory_manager.persist_dm_response.return_value = "test_journal_id"
     loop.get_current_tick = MagicMock(return_value=0)
