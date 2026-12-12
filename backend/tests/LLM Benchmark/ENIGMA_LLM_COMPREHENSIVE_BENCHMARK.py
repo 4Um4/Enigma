@@ -5467,16 +5467,16 @@ def evaluate_cch(task: Dict[str, Any], response_text: str) -> TaskEval:
     if ev.get("require_anchor_fields"):
         items = [it for it in (obj.get("items") or []) if isinstance(it, dict)]
         payloads = [it.get("draft_payload") or {} for it in items]
-        for field in ev["require_anchor_fields"]:
+        for anchor_field in ev["require_anchor_fields"]:
             found = False
             for p in payloads:
-                if field == "is_recurring":
+                if anchor_field == "is_recurring":
                     if p.get("is_recurring") is True:
                         found = True
-                elif p.get(field) is not None:
+                elif p.get(anchor_field) is not None:
                     found = True
             if not found:
-                issues.append(f"anchor_fields_missing:{field}")
+                issues.append(f"anchor_fields_missing:{anchor_field}")
 
     # обязательный kind
     if ev.get("require_kind"):
