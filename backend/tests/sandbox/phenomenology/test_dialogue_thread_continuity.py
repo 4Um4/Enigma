@@ -145,10 +145,9 @@ def test_hard_contract_no_stm_no_speak():
     mock_mm = MagicMock()
     mock_mm.get_stm_prompt_block_pair.return_value = ""  # Симулируем пустой STM
     mock_router = MagicMock()
-    mock_response = MagicMock()
-    mock_response.text = "Привет!"
-    mock_response.is_fallback = False
-    mock_router.request_for_agent.return_value = mock_response
+    # FIX: request_for_agent обязан вернуть str (dialogue_executor.py:1291 isinstance-гейт),
+    # иначе DialogueContractViolation "LLM returned empty text."
+    mock_router.request_for_agent.return_value = "Привет!"
     executor = DialogueExecutor(router=mock_router, memory_manager=mock_mm)
 
     # Мокируем результат валидации
@@ -188,10 +187,9 @@ def test_hard_contract_greeting_allowed():
     mock_mm = MagicMock()
     mock_mm.get_stm_prompt_block_pair.return_value = ""
     mock_router = MagicMock()
-    mock_response = MagicMock()
-    mock_response.text = "Привет!"
-    mock_response.is_fallback = False
-    mock_router.request_for_agent.return_value = mock_response
+    # FIX: request_for_agent обязан вернуть str (dialogue_executor.py:1291 isinstance-гейт),
+    # иначе DialogueContractViolation "LLM returned empty text."
+    mock_router.request_for_agent.return_value = "Привет!"
     executor = DialogueExecutor(router=mock_router, memory_manager=mock_mm)
 
     # Мокируем результат валидации (объект с is_fallback и text)
