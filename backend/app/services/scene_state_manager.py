@@ -488,10 +488,6 @@ class SceneStateManager:
             logger.error(f"[SCENE] Ошибка чтения {path}: {e}")
             return {}
 
-    def _write_campaign_json(self, campaign_id: str, data: dict) -> None:
-        path = self._state_file(campaign_id)
-        path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
-
     # ─────────────────────────────────────────────────────────────────────────
     # get_scene_state
     # ─────────────────────────────────────────────────────────────────────────
@@ -670,26 +666,6 @@ class SceneStateManager:
     # ─────────────────────────────────────────────────────────────────────────
     # save_scene_state
     # ─────────────────────────────────────────────────────────────────────────
-
-    @staticmethod
-    def _strip_foreign_npcs(scene_state: dict) -> None:
-        """FIX-RC2: сцена не персистит чужих NPC (double presence).
-
-        Извлечение (S186) чистит RAM, но призрак успевал вернуться в коммит
-        (стале-порядок фаз / write-back) — NPC жил в двух сценах сразу
-        и вечно оставался видим в исходной локации. Владелец NPC — сцена
-        его location_id (S186_INJECT); чужие записи удаляются на границе
-        персистентности.
-        """
-        _loc = scene_state.get("location_id", "")
-        _positions = scene_state.get("npc_positions")
-        if not _loc or not isinstance(_positions, dict):
-            return
-        for _nid in list(_positions.keys()):
-            _entry = _positions.get(_nid)
-            _entry_loc = _entry.get("location_id") if isinstance(_entry, dict) else None  # noqa: ENIGMA001
-            if _entry_loc and _entry_loc != _loc:
-                del _positions[_nid]
 
     @staticmethod
     def _strip_husk_npcs(scene_state: dict) -> int:
@@ -1887,52 +1863,6 @@ class SceneStateManager:
                             f"[S-03_OBSTACLE_RECOVERY] NPC '{npc_id}' застрял внутри препятствия '{_stuck_obj_id}'. "
                             f"Перемещён на безопасный узел '{_safe_node.node_id}'."
                         )
-
-    def update_npc_position(
-        self,
-        campaign_id: str,
-        npc_id: str,
-        position: str,
-        activity: str,
-        scene_state: Optional[dict] = None,
-    ) -> None:
-        save_after = scene_state is None
-        if scene_state is None:
-            scene_state = self.get_scene_state(campaign_id, "")
-        if scene_state is None:
-            return
-
-        pos = scene_state.setdefault("npc_positions", {})
-        entry = pos.setdefault(npc_id, {})
-        entry["position"] = position
-        entry["activity"] = activity
-
-        # ADR-092: Синхронизация local_position через канонический SpatialService.
-        # Легаси load_graph() (Double Truth) удалён — он не знал про центроиды и ADR-091.
-        if location_id := scene_state.get("location_id", ""):
-            try:
-                from app.services.spatial.spatial_factory import SpatialFactory
-
-                svc = SpatialFactory.build_for_campaign(
-                    campaign_id=campaign_id,
-                    location_id=location_id,
-                    scene_state=scene_state,
-                )
-                if svc:
-                    node = svc.get_node(position) or svc.get_node(f"{location_id}:{position}")
-                    if node:
-                        entry["local_position"] = {"x": node.x, "y": node.y}
-                    else:
-                        logger.warning(
-                            f"[SPATIAL] Узел '{position}' не найден в SpatialService '{location_id}' "
-                            f"для NPC {npc_id} — local_position не обновлён"
-                        )
-            except (KeyError, ValueError, AttributeError) as exc:
-                logger.error(f"[SPATIAL] Ошибка SpatialService для NPC {npc_id}: {exc} — local_position не обновлён")
-                raise
-
-        if save_after:
-            self.save_scene_state(campaign_id, scene_state)
 
     # ─────────────────────────────────────────────────────────────────────────
     # get_scene_description — для DM промпта
