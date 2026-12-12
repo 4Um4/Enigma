@@ -15,6 +15,16 @@ if str(root) not in sys.path:
     sys.path.insert(0, str(root))
 if str(backend) not in sys.path:
     sys.path.insert(0, str(backend))
+# WARM-TESTS-NS: кэшируем 'tests' как backend-namespace ДО импорта любых
+# тест-модулей. Регулярный пакет frontend/map_editor/tests (его ставят
+# на sys.path test_obs_window_priority.py и p2/p3-родня) побеждает
+# namespace на ЛЮБОЙ позиции sys.path -> в кросс-файловых прогонах
+# ModuleNotFoundError 'tests.gameplay' (чанк 3 полного регресса).
+# Тот же приём, что data-прогрев в test_obs_window_priority.py.
+# Уровень модуля, НЕ внутри if-not-in-path: при `python -m pytest` из
+# backend cwd УЖЕ в sys.path и if-ветка мертва (прогрев не исполнялся).
+if "tests" not in sys.modules:
+    import tests as _tests_ns  # noqa: E402,F401
 
 # Теперь импорты from app... должны работать
 import shutil
