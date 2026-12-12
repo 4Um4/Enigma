@@ -101,8 +101,13 @@ def test_insulted_belief_round_trip():
 
 
 def test_repeated_insult_same_source_boost():
-    """Повторное оскорбление → та же запись, confidence растёт (same-source boost)."""
-    sub, store = _make_subscriber()
+    """Повторное оскорбление → confidence растёт относительно одиночного
+    (same-source boost). Абсолютный порог не используем: порядок обхода
+    fallback-слушателей (set + hash randomization) меняет damping
+    speaker_confidence (A21) между процессами — абсолютное значение
+    флипает 0.55/0.305, относительный рост инвариантен."""
+    sub1, store1 = _make_subscriber()
+    sub2, store2 = _make_subscriber()
     for i in range(2):
         event = MockEvent(
             id=f"test-insult-rep-{i}",
@@ -111,10 +116,21 @@ def test_repeated_insult_same_source_boost():
             payload={"target_id": "guard_borko", "content": "жлоб", "event_tick": i},
             radius=10.0,
         )
-        sub.on_player_spoke(event)
+        sub2.on_player_spoke(event)
+    base_event = MockEvent(
+        id="test-insult-rep-0",
+        type="player_insults",
+        source="player",
+        payload={"target_id": "guard_borko", "content": "жлоб", "event_tick": 0},
+        radius=10.0,
+    )
+    sub1.on_player_spoke(base_event)
 
-    record = store.get("guard_borko")
+    base = store1.get("guard_borko")
+    record = store2.get("guard_borko")
+    assert base is not None, "базовая запись не создана"
     assert record is not None
     assert record.proposition.predicate == Predicate.INSULTED
-    # Первая: 0.5*1.0=0.5. Вторая (same source): 0.5 + 0.5*0.2 = 0.6
-    assert record.confidence > 0.5, f"Confidence не вырос: {record.confidence}"
+    assert record.confidence > base.confidence, (
+        f"Confidence не вырос: repeat={record.confidence} base={base.confidence}"
+    )
