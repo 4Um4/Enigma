@@ -86,6 +86,7 @@ def test_trade_materialization_full_loop(world):
     _prof = gl._svc.get_or_create_economic_profiles(_CAMPAIGN)
     _gold_l0 = float(getattr(_prof.get(LUSYA), "gold", 0.0) or 0.0)
     _gold_t0 = float(getattr(_prof.get(TORNIN), "gold", 0.0) or 0.0)
+    _stock_t0 = float(getattr(_prof.get(TORNIN), "stock_for_sale", {}).get("food", 0.0))  # V1: стартовый сток продавца (канон food=10)
 
     _completed = None
     for _ in range(_MAX_TICKS):
@@ -101,8 +102,8 @@ def test_trade_materialization_full_loop(world):
             break
     assert _completed is not None, f"за {_MAX_TICKS} тиков сделка Люсьи не состоялась"
 
-    # V1/V3: сток продавца обнулён ровно на количество заказа
-    assert float(getattr(_prof.get(TORNIN), "stock_for_sale", {}).get("food", 0.0)) == 0.0
+    # V1/V3: сток продавца снят ровно на количество заказа
+    assert float(getattr(_prof.get(TORNIN), "stock_for_sale", {}).get("food", 0.0)) == _stock_t0 - 1.0
     # V2/V3: вещь у покупателя
     assert float(getattr(_prof.get(LUSYA), "goods", {}).get("food", 0.0)) == 1.0
     # V4: платёж синхронен
