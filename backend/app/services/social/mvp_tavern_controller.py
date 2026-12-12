@@ -131,6 +131,12 @@ class MvpTavernController:
         # P2 FIX: Инжектируем RelationshipStore и campaign_id в ActionCompiler
         self.action_compiler._relationship_store = self._relationship_store
         self.action_compiler._campaign_id = self._campaign_id
+        # FIX (re-wire): init_campaign пересоздаёт belief_model/social_fabric,
+        # но держатели ссылок продолжали писать в мёртвые инстансы
+        # (belief_conf=0.0 после process_action). Прецедент: :128-133.
+        self.action_compiler._beliefs = self.belief_model
+        self.action_compiler._fabric = self.social_fabric
+        self.confession_parser._beliefs = self.belief_model
 
         # V8-MVP-18 TODO: Дилеммы должны загружаться из отдельного канона (dilemmas.json)
         # или расширения TruthState, когда они будут добавлены в JSON.
