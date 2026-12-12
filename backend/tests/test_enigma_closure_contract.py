@@ -37,6 +37,7 @@ class TestForensicBridges:
         assert (
             '"target_id": ev.payload.get("target_id"' in content
             or '"target_id": ev.payload.get("target_id", "")' in content
+            or '"target_id": _speech_event.payload.get("target_id"' in content
         ), "NEW-1: target_id отсутствует в _dlg_entry! Bridge 7 producer мёртв."
 
     def test_new_2_bridge_5_tone_mapping_and_routing(self):
