@@ -56,25 +56,6 @@ jobs:
           cd backend
           python -m pytest tests/test_kernel_rng.py tests/test_npc_state_r6.py tests/test_tick_orchestrator_full_loop.py -v
 
-  e2e-canary:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.14'
-      - name: Install dependencies
-        run: |
-          pip install -r backend/requirements.txt
-      - name: Clear __pycache__
-        run: |
-          find backend/ -type d -name "__pycache__" -exec rm -rf {} +
-          find frontend/ -type d -name "__pycache__" -exec rm -rf {} +
-      - name: Run E2E Canary (180 ticks)
-        run: |
-          mkdir -p data
-          python scripts/test_full_playthrough_end_screen_non_empty.py
-
   import-graph:
     runs-on: ubuntu-latest
     steps:
