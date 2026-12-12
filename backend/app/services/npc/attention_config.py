@@ -27,11 +27,6 @@ ATTENTION_DETECT_RADIUS_M: float = 15.0
 # (ТЗ §5.2 «внезапное появление рядом»; Сценарий C остаётся честным).
 ATTENTION_PERIPHERAL_RADIUS_M: float = 3.0
 
-# P4+: graded-деградация зрения (DROWSY-диапазон). Сейчас НЕ используется:
-# TZ-OBS-5 — runtime-множитель инконсистентен (FULL_WAKE + 0.05), гейт
-# слепоты работает на canonical coupling_mode (SLEEP/DEEP_SLEEP/REM).
-ATTENTION_VISION_BLIND_MULT: float = 0.2
-
 # ── P3b (M4, вердикт Мастера): накопитель свидетельства ─────────────
 # E_{t+1} = clamp01(λ·E_t + e_t); e_t ∈ [−1, 1] — свидетельство ОДНОГО
 # наблюдения. Все значения калибруемые, не законы мира (§ENIGMA-001).
@@ -57,10 +52,6 @@ ATTENTION_PREDICT_SCALE_M: float = 0.8  # м/тик: отклонение = по
 # E-порог «probably approaching me» (belief наблюдателя, НЕ факт —
 # TRUTH ≠ BELIEF) и одновременно граница квадрантов ANTICIPATING/STARTLED.
 ATTENTION_EVIDENCE_THRESHOLD: float = 0.6
-# S-порог квадранта (источник S — существующий PE, P3c-2; ADR-O-206:
-# surprise — структурный разрыв, не тег).
-ATTENTION_SURPRISE_THRESHOLD: float = 0.5
-
 # Порог поворота: меньше — заглушить (анти-чирп: не писать heading ради 2°).
 ATTENTION_ORIENT_MIN_DELTA_RAD: float = 0.15
 

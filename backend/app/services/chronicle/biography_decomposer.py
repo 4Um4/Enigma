@@ -18,10 +18,9 @@
 from __future__ import annotations
 
 import logging
-import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Final, List, Optional
+from typing import Any, Dict, List, Optional
 
 from app.domain.chronicle import (
     BiographyDecomposition,
@@ -71,18 +70,6 @@ def _default_roster_provider() -> Dict[str, str]:
     from app.services.npc.npc_loader import get_display_names
 
     return get_display_names()
-
-
-# Детерминированный препарсинг возрастных якорей (FR-1.2/FR-2.x, Fast Path)
-_AGE_ANCHOR: Final[re.Pattern] = re.compile(
-    r"\[\s*(\d{1,3})\s*лет\s*\]|"  # [8 лет]
-    r"в\s+(\d{1,3})\s*лет|"  # в 14 лет
-    r"с\s+(\d{1,3})\s*лет|"  # с 12 лет
-    r"к\s+(\d{1,3})\s*годам|"  # к 23 годам (S365)
-    r"в\s+(\d{1,3})\s*год(а|у)?\b|"  # в 24 года / в 24 год / в 24 (S365)
-    r"\bв\s+(\d{1,3})\b(?=\s+(?:он|она|они|застал|пошёл|пошла|начал|начала))",  # «В 24 застал» (S365)
-    re.IGNORECASE,
-)
 
 
 @dataclass(frozen=True)

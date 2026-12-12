@@ -1367,24 +1367,6 @@ class DecisionHub:
 
         return round(mod, 4)
 
-    # Инициация контакта — social_outgoing модификатор
-    _OUTGOING_SOCIAL = {
-        Intent.TALK.value,
-        Intent.TRADE.value,
-        Intent.HELP.value,
-        Intent.REQUEST_SERVICE.value,
-        Intent.OFFER_JOB.value,
-        Intent.SPREAD_RUMOR.value,
-        Intent.CALL_FOR_HELP.value,
-        Intent.APPROACH.value,
-    }
-    # Реакция на контакт — social_incoming модификатор
-    _INCOMING_SOCIAL = {
-        Intent.WARN.value,
-        Intent.INTIMIDATE.value,
-        Intent.EXPLAIN.value,
-    }
-
     def _score_components(
         self,
         intent: str,

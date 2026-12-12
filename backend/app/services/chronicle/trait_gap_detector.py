@@ -26,16 +26,6 @@ _LEXICON_PATH: str = "config/ontology/character_lexicon.json"
 # всего подряд. statement используется ТОЛЬКО для соседей.
 
 _AUTHOR_OK = (EntryProvenance.AUTHOR_CONFIRMED, EntryProvenance.AUTHOR_AUTHORED)
-# Лампочка читает И черновики LLM (вердикт Мастера: карта = инструмент автора,
-# не канон; честная пометка статуса в отчёте), и PORTRET/TRAIT/BELIEF/DESIRE
-_GAP_KINDS = (
-    EntryKind.PORTRET,
-    EntryKind.TRAIT_SEED,
-    EntryKind.BELIEF_SEED,
-    EntryKind.DESIRE_SEED,
-)
-
-
 def _load_lexicon() -> Dict[str, Any]:
     from app.core.config import BASE_DIR
 

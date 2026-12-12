@@ -36,16 +36,9 @@ _KEY_NEED_ID: Final[str] = "need_id"
 _KEY_CURRENT_INTENSITY: Final[str] = "current_intensity"
 _KEY_SATIATION: Final[str] = "satiation"
 _KEY_FRUSTRATION: Final[str] = "frustration"
-_KEY_TARGET_PRESSURE: Final[str] = "target_pressure"
-_KEY_DEFICIT_THRESHOLD: Final[str] = "deficit_threshold"
 _KEY_IMPORTANCE: Final[str] = "importance"
 _KEY_RIGIDITY: Final[str] = "rigidity"
 _KEY_SUBSTITUTABILITY: Final[str] = "substitutability"
-_KEY_ADAPTABILITY: Final[str] = "adaptability"
-_KEY_SATIATION_CAPACITY: Final[str] = "satiation_capacity"
-_KEY_OBJECT_BINDING: Final[str] = "object_binding"
-_KEY_HOMEOSTATIC: Final[str] = "homeostatic"
-_KEY_CHANGE_RATE: Final[str] = "change_rate"
 _KEY_PREF_ID: Final[str] = "pref_id"
 _KEY_STRENGTH: Final[str] = "strength"
 _KEY_FLEXIBILITY: Final[str] = "flexibility"
@@ -55,13 +48,8 @@ _KEY_CONSTRAINT_ID: Final[str] = "constraint_id"
 _KEY_NECESSITY: Final[str] = "necessity"
 _KEY_VIOLATION_COST: Final[str] = "violation_cost"
 _KEY_NEGOTIABILITY: Final[str] = "negotiability"
-_KEY_HC_SUBSTITUTABILITY: Final[str] = (
-    "substitutability"  # HardConstraint (значение совпадает со слотом — ключ отдельный)
-)
 _KEY_SCOPE: Final[str] = "scope"
 _KEY_NEEDS: Final[str] = "needs"
-_KEY_PREFERENCES: Final[str] = "preferences"
-_KEY_CONSTRAINTS: Final[str] = "constraints"
 _KEY_EXCLUSIVITY: Final[str] = "exclusivity"
 
 # ═══ Константы домена (значения — ПЛЕЙСХОЛДЕРЫ, вердикт №2; калибровка — фаза M) ═══
@@ -71,12 +59,6 @@ NEED_ID_INTIMACY: Final[str] = "intimacy"
 
 _OBJECT_BINDINGS: Final[FrozenSet[str]] = frozenset({"any", "class", "specific"})
 _EXCLUSIVITY_SCOPES: Final[FrozenSet[str]] = frozenset({"none", "sexual", "emotional", "partial"})
-
-# Способ реализации (§6.3): минимум для M1a — читается будущей динамикой Р18+;
-# в M1a — справочник валидных значений, вычисления нет.
-_ADAPTATION_STRATEGIES: Final[FrozenSet[str]] = frozenset(
-    {"none", "expectation_shift", "substitution", "channel_transfer", "significance_drop", "learning", "renunciation"}
-)
 
 # Слоты M1a — закрытый реестр: расширение = вердикт GPT + ADR (запрет №17;
 # линтер ADR-O-369 держит канонические узлы). attachment отсутствует ДОБРОВОЛЬНО

@@ -142,8 +142,6 @@ class EventDTO:
 CONTRACT_TAG_PROMISE_GIVEN: str = "promise_given"
 CONTRACT_TAG_PROMISE_RECEIVED: str = "promise_received"
 CONTRACT_TAG_DEBT: str = "debt"
-CONTRACT_EVENT_FULFILLED: str = "promise_fulfilled"
-
 CONTRACT_TAGS: frozenset[str] = frozenset(
     {
         CONTRACT_TAG_PROMISE_GIVEN,

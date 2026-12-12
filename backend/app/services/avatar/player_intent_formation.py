@@ -23,10 +23,6 @@ from app.services.events.event_identity import (
 
 logger = logging.getLogger(__name__)
 
-# Player character_id (single-avatar MVP — "player")
-_PLAYER_CHARACTER_ID = "player"
-
-
 def store_player_intent(
     scene_state: Dict[str, Any],
     player_name: str,

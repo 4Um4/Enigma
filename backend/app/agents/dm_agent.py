@@ -48,7 +48,6 @@ _STOP_TOKENS = [
 # C3-FIX: MSG_ константы вынесены в app.core.constants
 from app.core.constants import MSG_LLM_UNAVAILABLE, MSG_MAX_REPLIES, MSG_NOTHING_HAPPENED
 
-MSG_ALREADY_SAID = "УЖЕ БЫЛО СКАЗАНО"
 MSG_REACTION_RULE = "ПРАВИЛО РЕАКЦИЙ"
 
 

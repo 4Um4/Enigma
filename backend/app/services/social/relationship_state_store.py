@@ -55,8 +55,6 @@ logger = logging.getLogger(__name__)
 
 _KEY_ROOT: Final[str] = "relationship_state"
 _KEY_NEEDS: Final[str] = "needs"
-_KEY_PREFERENCES: Final[str] = "preferences"
-_KEY_CONSTRAINTS: Final[str] = "constraints"
 _KEY_EXCLUSIVITY: Final[str] = "exclusivity"
 
 # ── M1b.1 (ADR-O-371): константы legacy-формата и v2-поддерева directed ──

@@ -26,8 +26,6 @@ class BodyTopologyService:
     """Сервис управления физической топологией тела."""
 
     _topology_template: Optional[Dict] = None
-    _encumbrance_rules: Optional[Dict] = None
-
     # Фикс CWD-зависимости: путь к YAML резолвится от корня репозитория
     # (backend/app/services/body/ → 4 уровня вверх), а не от рабочего
     # каталога процесса лаунчера.

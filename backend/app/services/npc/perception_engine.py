@@ -8,22 +8,3 @@ backend/app/services/npc/perception_engine.py
 
 from __future__ import annotations
 
-from typing import Dict
-
-# Маркеры → статус (сумма = воспринимаемый статус)
-MARKER_STATUS: Dict[str, int] = {
-    "royal_crown": +50,
-    "noble_clothes": +30,
-    "fine_armor": +20,
-    "guild_badge": +20,
-    "heavy_armor": +10,
-    "military_emblem": +15,
-    "merchant_clothes": +10,
-    "tunic": 0,
-    "rags": -30,
-    "slave_collar": -60,
-    "chains": -50,
-    "blood_on_clothes": -10,
-    "begging_bowl": -40,
-}
-

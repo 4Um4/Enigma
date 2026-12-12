@@ -33,9 +33,6 @@ class ConclusionPredicate(Enum):
 # TESTIMONY зарезервирован за BC-5 (передача вывода) и в этом срезе
 # запрещён (табу ADR-O-381 L14.6).
 CONCLUSION_SOURCE_DIRECT = "direct_experience"
-CONCLUSION_SOURCE_TESTIMONY = "testimony"
-
-
 @dataclass(frozen=True)
 class ConclusionProposal:
     """BC-1: предложение вывода — сырьё, НЕ команда (паттерн StateDeltaProposal).

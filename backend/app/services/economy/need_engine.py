@@ -55,13 +55,6 @@ NEED_TO_DRIVE: Dict[NeedType, DriveType] = {
     NeedType.INFORMATION: DriveType.SOCIAL_URGE,  # слухи → общение
 }
 
-# Ресурсы для авто-удовлетворения
-NEED_AUTO_GOODS: Dict[NeedType, str] = {
-    NeedType.FOOD: "food",
-    # Другие потребности не авто-удовлетворяются предметами
-}
-
-
 @dataclass
 class NeedDrive:
     """

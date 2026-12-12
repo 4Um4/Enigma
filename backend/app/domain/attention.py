@@ -44,12 +44,6 @@ _K_LAST_DISTANCE = "last_distance"
 _K_LAST_BEARING = "last_bearing"
 _K_EVIDENCE = "approach_evidence"
 _K_OBS_XY = "observer_xy"
-_K_TICK = "tick"
-_K_DISTANCE = "distance"
-_K_BEARING = "bearing"
-_K_SUBJECT_HEADING = "subject_heading"
-
-
 class AttentionPhase(str, Enum):
     """Фазы НАБЛЮДЕНИЯ (техническая модель восприятия, не социальный смысл).
 

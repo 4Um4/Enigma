@@ -53,9 +53,6 @@ KNOWN_TERMINALS = frozenset(
     }
 )
 
-VALID_MODES = frozenset({"CAUSAL", "PROJECTION", "INPUT", "DEBT"})
-
-
 @dataclass(frozen=True)
 class FieldCausality:
     mode: str  # ∈ VALID_MODES

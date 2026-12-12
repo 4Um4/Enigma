@@ -311,4 +311,3 @@ settings = Settings()
 
 # Константы для обратной совместимости
 DATA_DIR = Path(settings.data_dir)
-MODEL_PATH = Path(settings.model_qwen_7b_path)  # S380: = Hermes-3 (primary)

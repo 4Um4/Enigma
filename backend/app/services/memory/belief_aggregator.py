@@ -46,7 +46,3 @@ class CoherenceBeliefAggregator:
       support > MINIMUM_SUPPORT
       belief_strength > COHERENCE_THRESHOLD
     """
-
-    # Пороги (настраиваются, не архитектурный закон)
-    MINIMUM_SUPPORT: float = 1.5  # минимальная сумма весов поддержки
-    COHERENCE_THRESHOLD: float = 0.60  # минимальная согласованность

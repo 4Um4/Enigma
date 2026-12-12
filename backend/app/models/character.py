@@ -41,21 +41,6 @@ class ErosionStage(str, Enum):
     COLLAPSED = "collapsed"  # self_integrity < 0.2 — потеря самоидентификации
 
 
-# Стандартные ценности для справки (не constraint, а справочник)
-CORE_VALUE_IDS = frozenset(
-    {
-        "honour",  # честь — не предавать данный слово
-        "survival",  # выживание — любая ценой остаться в живых
-        "loyalty",  # верность — группе, фракции, человеку
-        "freedom",  # свобода — независимость от контроля
-        "compassion",  # сострадание — помощь слабым
-        "justice",  # справедливость — наказание виновных
-        "knowledge",  # знание — истина важнее комфорта
-        "power",  # власть — контроль над другими
-    }
-)
-
-
 @dataclass(frozen=True)
 class ValueSet:
     """

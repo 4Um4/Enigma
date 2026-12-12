@@ -17,20 +17,11 @@ from typing import Dict, Optional
 # Типы желаемых изменений (R4-5·1: типизация — не расширение, а
 # конкретизация; все 17 проверенных случаев ложатся на этот набор).
 STATE_TYPE_BEHAVIOR = "behavior"
-STATE_TYPE_POSITION = "position"
-STATE_TYPE_BELIEF = "belief"
-STATE_TYPE_EMOTION = "emotion"
-STATE_TYPE_RELATION = "relation"
 STATE_TYPE_RESOURCE = "resource"
-STATE_TYPE_SELF = "self"
-STATE_TYPE_SHARED = "shared_state"
-
 # Причины (R4-5·3: reason допускает неутилитарные источники).
 REASON_THREAT = "threat"
 REASON_NEED = "need"
-REASON_BELIEF = "belief"
 REASON_AFFECTION = "affection"
-REASON_EXPRESSION = "expression"
 REASON_GRIEVANCE = "grievance"  # R7/CS14: холодное последействие вреда
 
 

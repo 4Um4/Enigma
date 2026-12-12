@@ -37,7 +37,6 @@ logger = logging.getLogger(__name__)
 # Мастер Тай: разные физические процессы имеют разные постоянные времени
 
 PAIN_DECAY_LAMBDA: float = 0.05  # Боль затухает ~5% за тик
-FATIGUE_DECAY_LAMBDA: float = 0.03  # DORMANT (ADR-O-373): fatigue-восстановление — в BodyEngine
 BLOOD_LOSS_DECAY_LAMBDA: float = 0.01  # Кровопотеря ещё медленнее (свертывание)
 CONSCIOUSNESS_RECOVERY: float = 0.02  # Восстановление сознания
 SHOCK_DECAY_LAMBDA: float = 0.08  # Шок затухает быстрее боли (~8% за тик)

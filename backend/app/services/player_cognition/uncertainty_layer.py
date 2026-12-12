@@ -18,7 +18,6 @@ from app.services.player_cognition.types import PerceivedEntity
 # === Веса компонентов ===
 _CLARITY_WEIGHT = 0.30
 _RECOGNITION_WEIGHT = 0.20
-_DISTORTION_PENALTY_WEIGHT = 0.25  # искажение УМЕНЬШАЕТ уверенность
 _MEMORY_WEIGHT = 0.25
 
 

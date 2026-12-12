@@ -10,39 +10,6 @@ ADR-XXX: Traversal Schema Canonization.
 
 from typing import Any, Dict
 
-# Ключи, которые ОБЯЗАНЫ присутствовать в каждом traversal_dict
-TRAVERSAL_REQUIRED_KEYS: tuple[str, ...] = (
-    "npc_id",
-    "from_node",
-    "target_node",
-    "path_waypoints",  # List[List[float]] — нормализованный после JSON round-trip
-    "speed",
-    "started_tick",
-    "duration_ticks",
-    "locomotion",
-    "status",
-    "segment_modes",  # S134.1: Кинематический инвариант
-    "segment_arc_heights",  # S134.1: Кинематический инвариант
-)
-
-# Дефолтные значения для создания нового traversal_dict
-TRAVERSAL_DEFAULTS: dict[str, object] = {
-    "speed": 2.0,
-    "locomotion": "WALK",
-    "status": "MOVING",
-    "current_waypoint_idx": 0,  # Фронтенду нужен — добавляем в persistence
-    "segment_modes": ["WALK"],  # S132.1: Сохраняем семантику сегментов для Execution Kernel
-    "segment_arc_heights": [0.0],  # S132.1: Высота дуги для каждого сегмента
-}
-
-# Допустимые значения status (lifecycle state machine)
-TRAVERSAL_STATUSES: tuple[str, ...] = (
-    "PENDING",
-    "MOVING",
-    "COMPLETED",
-    "CANCELLED",
-)
-
 # Валидные переходы (from_status → set(to_status))
 TRAVERSAL_TRANSITIONS: dict[str, set[str]] = {
     "PENDING": {"MOVING"},

@@ -22,7 +22,6 @@ path: backend/app/domain/attention_inference.py
 """
 
 import math
-import os
 from dataclasses import dataclass
 from enum import Enum
 from typing import Final, Optional, Sequence, Tuple
@@ -348,15 +347,6 @@ def snapshot_to_dict(s: CognitionSnapshot) -> "dict[str, object]":
         _SNAP_SURPRISE: _f(s.surprise_used),
     }
 
-
-# ── S-ось v2 (вердикт Мастера): локальная prediction error ───────────
-# Диагностический гейт (Часть VIII.5-прецедент): env-флаг для снимков
-# S-оси в тестах, без постоянного шума в прод-логах.
-_S_DIAG: bool = os.environ.get("COGNITION_DIAG", "").strip().lower() in (
-    "1",
-    "true",
-    "yes",
-)
 
 # Прогноз строится по окну ДО текущего наблюдения (исключая его) —
 # контрольный №8 Мастера (запрет утечки текущего наблюдения в прогноз).

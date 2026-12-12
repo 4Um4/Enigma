@@ -29,12 +29,6 @@ logger = logging.getLogger(__name__)
 # WEAPON_ARCHETYPES/ADR-O-378: magic numbers запрещены; Lab — потом).
 THREAT_CONCLUSION_THRESHOLD = 0.5
 
-# Формат trace_id S115-паттерна (reaction_subscriber:253/:364):
-# "{event.id}:{owner}:{channel}" — канал player|witness. Средний сегмент
-# = owner пережитого опыта. Неузнаваемый формат → skip + warning (не crash).
-_TRACE_CHANNEL_PLAYER = "player"
-_TRACE_CHANNEL_WITNESS = "witness"
-
 # Источник угрозы в E2.0-b-проводке (THREATEN/ATTACK) — игрок. Это
 # политика правила v1, не npc_id-хардкод affinity (запрет S209 — про
 # affinity-таблицы; mechanical-источник задаётся проводкой реакции).

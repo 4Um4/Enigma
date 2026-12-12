@@ -90,17 +90,6 @@ class OutcomeBand(str, Enum):
     CRITICAL_SUCCESS = "critical_success"  # natural 20 — усиленный эффект
 
 
-# Пороги для d20 → OutcomeBand (конфигурируемы для R8 разных кубиков)
-OUTCOME_THRESHOLDS_D20: Dict[OutcomeBand, int] = {
-    OutcomeBand.CRITICAL_FAIL: 1,  # natural 1
-    OutcomeBand.FAIL: 10,  # ниже target_ac
-    OutcomeBand.PARTIAL: 10,  # target_ac (попадает в PARTIAL при = target_ac)
-    OutcomeBand.SUCCESS: 15,  # выше target_ac + margin
-    OutcomeBand.CRITICAL_SUCCESS: 20,  # natural 20
-}
-SUCCESS_MARGIN: int = 5  # сколько выше target_ac нужно для PARTIAL → SUCCESS
-
-
 @dataclass
 class OutcomeResult:
     """

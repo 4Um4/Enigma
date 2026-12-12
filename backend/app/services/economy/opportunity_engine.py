@@ -28,9 +28,6 @@ READ ONLY. Никаких мутаций.
 from dataclasses import dataclass, field
 from typing import Any, Dict, FrozenSet, Optional
 
-from app.models.behavior_mask import BehaviorMask
-from app.models.npc_state import Intent
-
 # ─────────────────────────────────────────────────────────────────────────────
 # Веса компонентов формулы (Слом.md)
 # ─────────────────────────────────────────────────────────────────────────────
@@ -57,25 +54,6 @@ MAX_ALLY_COUNT: int = 4  # больше 4 союзников — предел н
 # Таблица разблокированных интентов по типу маски (R6.4 prep)
 # Не используется в calculate() — подключается в DecisionHub
 # ─────────────────────────────────────────────────────────────────────────────
-
-_MASK_UNLOCKS: Dict[str, FrozenSet[str]] = {
-    BehaviorMask.FAKE_SUBMISSION.value: frozenset(
-        {
-            Intent.ATTACK.value,  # удар в спину когда игрок отвернулся
-            Intent.REPORT.value,  # донести пока игрок не видит
-            Intent.INTIMIDATE.value,  # попытка вернуть контроль
-        }
-    ),
-    BehaviorMask.BETRAYAL.value: frozenset(
-        {
-            Intent.REPORT.value,  # оповестить врага игрока
-            Intent.ATTACK.value,  # прямое предательство
-        }
-    ),
-    BehaviorMask.COLLAPSE.value: frozenset(),  # паралич — никаких действий
-    BehaviorMask.NONE.value: frozenset(),
-}
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # OpportunityContext — входные данные сцены

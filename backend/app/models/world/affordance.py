@@ -53,14 +53,7 @@ ALCOHOL_AVAILABLE = AffordancePredicate(
     value="present",
     props=frozenset({"consumable", "intoxicating"}),
 )
-WARM_AREA = AffordancePredicate(domain="environment", attribute="temperature", value="warm")
 CONCEALMENT = AffordancePredicate(domain="cover", attribute="visual", value="available", props=frozenset({"partial"}))
-CROWD_PRESENT = AffordancePredicate(domain="social", attribute="crowd_density", value="high")
-AUTHORITY_PRESENT = AffordancePredicate(
-    domain="authority", attribute="presence", value="armed", props=frozenset({"corruptible"})
-)
-
-
 def vector_to_predicates(vec: AffordanceVector) -> List[AffordancePredicate]:
     """Мост AffordanceVector -> AffordancePredicate (только для чтения).
 

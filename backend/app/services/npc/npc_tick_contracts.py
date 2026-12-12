@@ -19,19 +19,6 @@ if TYPE_CHECKING:
     from app.domain.identity_events import EffectiveDrives
     from app.services.npc.decision_hub import EventContext
 
-# Сопоставление intent → activity для scene_state
-_INTENT_TO_ACTIVITY = {
-    "COMBAT": "fighting",
-    "FLEE": "retreating",
-    "TALK": "talking",
-    "OBSERVE": "observing",
-    "HELP": "helping",
-    "INTIMIDATE": "intimidating",
-    "APPROACH": "approaching",
-    "IDLE": "",  # пустая строка → не перезаписываем дефолт
-}
-
-
 @dataclass(frozen=True)
 class NpcTickInput:
     """Данные для NPC фазы — только чтение."""

@@ -28,9 +28,6 @@ logger = logging.getLogger(__name__)
 _INPUT_SPEAK = 0.10  # активный выход
 _INPUT_LISTEN = 0.15  # пассивный вход (внимание к собеседнику)
 _INPUT_PRESENCE = 0.05  # фоновое присутствие
-_INPUT_INTERACT = 0.20  # целевое взаимодействие
-
-
 class SocialInputProjector:
     """Phase8Handler: сенсор социального входа.
 

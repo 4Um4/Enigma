@@ -101,11 +101,6 @@ INTERRUPT_SLEEP_VANISHED: str = "SLEEP_VANISHED"  # reconciliation: спящий
 FAIL_BLOCKED_TIMEOUT: str = "BLOCKED_TIMEOUT"  # BLOCKED дольше BLOCKED_TIMEOUT_TICKS (Ц5)
 FAIL_TASK_ERROR: str = "TASK_ERROR"  # task-исполнитель вернул error-artifact
 FAIL_TASK_CRASH: str = "TASK_CRASH"  # исключение в исполнении задачи
-# TZ Scenario C: pre-condition провален навсегда (цель уничтожена, путь
-# закрыт) — REPLAN-семантика; потребитель — Э5/C-сценарий гейта.
-FAIL_TASK_IMPOSSIBLE: str = "TASK_IMPOSSIBLE"
-
-
 def build_commitment_id(tick: int, npc_id: str, action: str, ordinal: int) -> str:
     """Детерминированная идентичность обязательства.
 

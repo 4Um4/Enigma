@@ -61,13 +61,6 @@ from app.services.spatial.movement_engine import MovementEngine
 
 logger = logging.getLogger(__name__)
 
-# ── Motion Routing: порог микро/макро перемещения ──
-# NPC и цель в одном узле графа → DriveVector (ETKE-IK, непрерывная кинематика).
-# NPC и цель в разных узлах → MovementIntent (Traversal FSM, дискретный граф).
-# Порог не влияет на маршрутизацию (решение = same_node vs different_node),
-# но используется для логирования и будущей адаптивной интенсивности.
-MOTION_ROUTING_THRESHOLD = 5.0  # единиц координат (для logging / future use)
-
 # ──────────────────────────────────────────────────────────────────────────────
 # Константы и маппинги
 # ──────────────────────────────────────────────────────────────────────────────

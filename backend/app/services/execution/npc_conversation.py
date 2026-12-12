@@ -182,15 +182,6 @@ _AMBIENT_PHRASES_GUARD = [
     "Рыбак поймал русалку. Она предложила ему три желания. Он пожелал, чтобы она замолчала. Теперь она его жена.",
 ]
 
-_AMBIENT_PHRASES = (
-    _AMBIENT_PHRASES_COMMON
-    + _AMBIENT_PHRASES_BLACKSMITH
-    + _AMBIENT_PHRASES_MERCHANT
-    + _AMBIENT_PHRASES_TAVERN_KEEPER
-    + _AMBIENT_PHRASES_GUARD
-)
-
-
 class NpcConversation:
     """
     Локальный генератор реплик для ambient-диалогов.

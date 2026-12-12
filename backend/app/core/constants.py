@@ -59,9 +59,6 @@ THREAT_AMPLIFICATION_FACTOR: Final[float] = 0.15  # базовый множит�
 RESENTMENT_BIAS_FACTOR: Final[float] = 0.20  # множитель обиды
 DISTRUST_STRESS_BOOST: Final[float] = 8.0  # порог стресса для активации недоверия
 DISTRUST_STRESS_THRESHOLD: Final[float] = -30.0  # trust < этого → +boost stress
-MAX_DISTORTION_STRESS: Final[float] = 30.0  # стресс, при котором искажение максимальное
-
-
 # ═══════════════════════════════════════════════════════════════════════
 # CONTINUITY — Лимиты кэша сцены
 # ═══════════════════════════════════════════════════════════════════════
@@ -90,8 +87,6 @@ TRAIT_ACTIVATION_RATE: Final[float] = 0.15  # Скорость накоплен�
 TRAIT_ACTIVATION_DECAY: Final[float] = 0.03  # Скорость затухания энергии активации за тик
 INTENT_EXHAUSTION_RATE: Final[float] = 0.08  # штраф за зависание сверх порога
 
-# Пороги выбора
-FEAR_FLEE_THRESHOLD: Final[float] = 0.65
 MIN_INTENT_SCORE: Final[float] = 0.15
 PROVOCATION_THREAT_THRESHOLD: Final[float] = 0.3  # суммарный threat_markers для разблокировки агрессии без event_type
 
@@ -134,15 +129,6 @@ GOODS_PRICES: Final[dict[str, float]] = {
     "torch": 0.1,  # факел
 }
 
-# Референсные дневные зарплаты (sandbox может переопределять через контракты)
-WAGES: Final[dict[str, float]] = {
-    "laborer": 1.0,  # Чернорабочий
-    "maid": 0.8,  # Служанка
-    "guard": 3.0,  # Стражник
-    "merchant": 10.0,  # Торговец
-    "tavern_keeper": 10.0,  # Трактирщик
-}
-
 # Минимальные дневные расходы NPC (базовое выживание)
 # 3 порции еды × 0.03G = 0.09G/день — без этого NPC умирает
 DAILY_EXPENSES_MIN: Final[float] = 0.09
@@ -158,9 +144,6 @@ DEFAULT_LOCATION_ID: Final[str] = "tavern"
 # REACTION — Пороги реагирования NPC (Phase S.4.2)
 # ═══════════════════════════════════════════════════════════════════════
 
-MAX_SPEAKERS_PER_TURN: Final[int] = 6  # максимум NPC говорят за один ход
-
-
 # ═══════════════════════════════════════════════════════════════════════
 # LIFE ENGINE — Тайминги и вероятности макро-симуляции
 # ═══════════════════════════════════════════════════════════════════════
@@ -171,9 +154,6 @@ STRESS_RECOVERY_SAFE: Final[float] = 5.0
 STRESS_RECOVERY_SLEEPING: Final[float] = 15.0
 TICK_SAVE_INTERVAL: Final[int] = 10
 DECAY_EVERY: Final[int] = 10  # memory decay запускается каждые N тиков
-# Сколько реальных секунд соответствует одному игровому тику
-# 300с = 5 минут реального времени = 1 тик мира
-TICK_REAL_SECONDS: Final[int] = 300
 TICKS_PER_DAY: Final[int] = 24  # 1 тик = 1 час игрового, 24 тика = 1 день
 
 # BUG-P3-07: Вынос хардкода окна подготовки атаки
@@ -187,22 +167,6 @@ STEAL_WINDUP_DURATION_TICKS = 2
 # Фаза 4 — Время продвигается от действий, не от реального времени
 # Все дельты в секундах игрового времени
 
-# Движение
-TIME_DELTA_WALK_INDOOR: int = 10  # шаг внутри помещения
-TIME_DELTA_WALK_OUTDOOR: int = 60  # шаг на улице (тройной от indoor)
-
-# TIME_DELTA_DIALOG удалён — заменён на TIME_DIALOG_BASE + TIME_DIALOG_PER_CHAR
-TIME_DIALOG_BASE: int = 5  # минимальное время за любой диалог (произнесение "привет")
-TIME_DIALOG_PER_CHAR: float = 0.5  # +0.5 сек за символ ввода (скорость речи ~10 симв/с)
-TIME_DIALOG_MAX: int = 30  # потолок (длинный монолог NPC)
-
-# Телеграф — NPC проявил инициативу
-TIME_DELTA_TELEGRAPH: int = 30
-
-# Явные запросы (используются в regex, не как константы)
-TIME_SECONDS_PER_HOUR: int = 3600
-TIME_SECONDS_PER_MINUTE: int = 60
-
 # Тик мира — привязан к игровому времени, не к реальному
 # 1 тик = 15 минут игрового. За вечер (3 часа) = 12 тиков.
 # Достаточно для LifeEngine, DecisionHub, NeedEngine.
@@ -214,21 +178,9 @@ ETKE_IK_SUBSTEP_DT: float = 0.1
 # ADR-O-302: Базовый коэффициент затухания аффективной памяти (per second).
 AFFECT_DECAY_BASE_RATE: float = 0.05
 
-# Давление для телеграфа — от реального молчания при открытом TAB
-# Игрок молчит → давление растёт → телеграф
-# Игрок пишет → давление НЕ растёт
-PRESSURE_IDLE_RATE: float = 0.05  # +0.05 за секунду реального молчания
-PRESSURE_THRESHOLD: float = 0.5  # порог для триггера телеграфа
-
-# Фаза 2.1 — DecisionHub в idle_tick
-IDLE_DECISION_SCORE_THRESHOLD: Final[float] = 0.15  # порог накопленного давления для триггера телеграфа (~6 тиков)
 IDLE_PRESSURE_ACCUM_RATE: Final[float] = 0.1  # 10% от score за тик
 IDLE_PRESSURE_DECAY_RATE: Final[float] = 0.05  # 5% decay за тик
 MAX_CACHED_CAMPAIGNS: Final[int] = 100
-CAMPAIGN_TTL_SECONDS: Final[int] = 3600
-MACRO_SIM_THRESHOLD_SECONDS: Final[int] = 3600
-
-
 # ═══════════════════════════════════════════════════════════════════════
 # GAME_TIME — Структура календаря и форматирование
 # ═══════════════════════════════════════════════════════════════════════
@@ -304,50 +256,24 @@ WORLD_TICK_EVERY_TURNS: Final[int] = 2
 MIN_PROACTIVE_SCORE: Final[float] = 0.3  # минимальный score для проактивного действия
 PROACTIVE_INTENT_PENALTY: Final[float] = 0.2  # штраф за проактивность (NPC не спамят)
 
-# ═══════════════════════════════════════════════════════════════════════
-# ТЗ-6 C1: Scene & UI rendering constants
-# ═══════════════════════════════════════════════════════════════════════
-SCENE_SCALE_PX_PER_M: int = 40
-NPC_RADIUS_FOCUSED: int = 10
-NPC_RADIUS_DEFAULT: int = 7
-NPC_INSTABILITY_AMP: int = 7
-MOVE_INTERVAL_SEC: float = 0.08
-WALK_STEP_METERS: float = 0.3
-PLAYER_COLLISION_RADIUS: float = 0.25
-TELEGRAPH_COOLDOWN_MS: int = 30_000
-NPC_SPEECH_BUBBLE_LIFETIME_MS: int = 6000
-PLAYER_SPEECH_BUBBLE_LIFETIME_MS: int = 4000
 VISIBILITY_RADIUS_M: float = 20.0
-LOS_FACING_PENALTY: float = 0.3
 LOS_THRESHOLD: float = 0.2
-COLLISION_RADIUS: float = 0.8
 FOCUS_NPC_CAP: int = 2
 SALIENCE_PROXIMITY_WEIGHT: float = 0.30
 SALIENCE_EMOTIONAL_WEIGHT: float = 0.30
 SALIENCE_RELEVANCE_WEIGHT: float = 0.25
 SALIENCE_TIER_WEIGHT: float = 0.15
 HIDDEN_DISTANCE: float = 15.0
-TEXT_INPUT_MAX_LENGTH: int = 500
-TEXT_INPUT_MAX_HISTORY: int = 100
-
 # ═══════════════════════════════════════════════════════════════════════
 # ТЗ-6 C3: DM messages
 # ═══════════════════════════════════════════════════════════════════════
 MSG_MAX_REPLIES: int = 3
 MSG_NOTHING_HAPPENED: str = "Ничего не произошло."
 MSG_LLM_UNAVAILABLE: str = "Движок не ответил — мир ждёт."
-# UX-FB (Тай): техдетали отказа — в dialogue_log, не игроку (UX-3).
-# Модалка D61 предложит «Перезапустить / Ждать» по флагу llm_degraded.
-MSG_INVALID_RESPONSE: str = "..."
-
 # S135: Social Trust Thresholds (Шкала RelationshipStore: -100..100, где 0.0 = neutral)
 SOCIAL_TRUST_NEUTRAL: float = 0.0
 SOCIAL_TRUST_HOSTILE_THRESHOLD: float = -50.0
 SOCIAL_TRUST_HIGH_THRESHOLD: float = 50.0
-
-# Порог координаты X для выхода из таверны (ТЗ Миниигра «Таверна Серебряный Волк»)
-EXIT_X_THRESHOLD: Final[float] = 18.0
-
 
 # ═══════════════════════════════════════════════════════════════════════
 # BREAK_STAGES — Коэффициенты стадий слома (R8)

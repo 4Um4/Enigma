@@ -56,9 +56,6 @@ _SKILL_BY_ACTION_TYPE: Dict[str, str] = {
     "EXPLORE": "Perception",
     "UNKNOWN": "Intelligence",
 }
-_NO_ROLL_TYPES = {"EXPLORE", "LIFE_CHOICE", "SANDBOX_MILD"}
-
-
 @dataclass(frozen=True)
 class RulesDelta:
     """Pure delta от RulesSubscriber. Применяется StateApplicator'ом, не здесь."""
@@ -95,7 +92,6 @@ class RulesSubscriber:
 
     # Эвристики для социальных действий (без LLM)
     _TRUST_POSITIVE_ACTIONS = {"комплимент", "сказать", "поговорить", "помочь"}
-    _ATTRACTION_ACTIONS = {"комплимент", "сказать"}
     _GIVE_MONEY_ACTIONS = {"деньги", "отдать", "заплатить"}
     _TRADE_ACTIONS = {"купить", "торгов", "сделка", "эль", "пиво"}
     # Priority 2: keyword → GOODS_PRICES key (good extraction for create_order)
