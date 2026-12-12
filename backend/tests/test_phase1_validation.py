@@ -46,7 +46,8 @@ class TestPhase1Implementation:
         )
         assert "ResponseValidator" in content, "L-02 FAILED: ResponseValidator не используется"
         assert "system_prompt = (" in content, "L-04 FAILED: system_prompt отсутствует"
-        assert "_target_name = _target_ctx.get" in content, "L-05 FAILED: target_id не резолвится в имя"
+        assert "self._get_context(task.campaign_id, req.target_id)" in content, "L-05 FAILED: контекст цели берётся не по req.target_id"
+        assert "_target_name = (" in content, "L-05 FAILED: target_id не резолвится в имя"
         assert "voice_profile" in content, "L-03 FAILED: voice_profile не передаётся"
         assert "npc_npc_context" in content, "T-04 FAILED: npc_npc_context не извлекается"
         print("\n[L-01..L-05, T-04] PASSED: DialogueExecutor настроен корректно.")
