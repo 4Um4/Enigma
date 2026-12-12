@@ -76,11 +76,17 @@ class SpeechScheduler:
             _cfg = None
         _latency = float(getattr(_cfg, "speech_pacing_latency_game_sec", self.MINIMUM_RESPONSE_LATENCY_GAME_SEC))
         _lat_amb = float(getattr(_cfg, "speech_pacing_ambient_latency_game_sec", self.AMBIENT_MIN_RESPONSE_LATENCY_GAME_SEC))
-        _is_ambient = False
+        # AMBIENT-CADENCE (исправление прокси, срез V.0.5.4.8.1): ambient =
+        # интент ВНЕ реестра INTENT_PROFILES (фон: greeting/наблюдения).
+        # Прежний прокси "не produces_claim" после S216 (027.1) относил к
+        # ambient живые диалоговые интенты (talk, player_reply,
+        # request_service, trade) - порог 600 game-сек душил диалоги
+        # (красные test_dialogue_cadence / test_duplicate_suppression).
+        # Зарегистрированные канонические интенты - общий порог 120.
         try:
-            from app.domain.intent_profiles import produces_claim as _produces_claim
+            from app.domain.intent_profiles import INTENT_PROFILES as _PROFILES
 
-            _is_ambient = not _produces_claim(payload.get("intent_type", "talk"))
+            _is_ambient = payload.get("intent_type", "talk") not in _PROFILES
         except Exception:
             _is_ambient = False
         if now - last_speech < (_lat_amb if _is_ambient else _latency):
