@@ -54,6 +54,15 @@ def _make_task(target_id="guard_borko", owner_id="maid_lusya"):
 
 def test_dialogue_executor_uses_voice_profile_and_resolves_target_name(mock_router, mock_context_provider):
     executor = DialogueExecutor(router=mock_router, context_provider=mock_context_provider)
+
+    # DEF-KNOW (FIX-K1-seed): имя цели даётся только если спикер её знает.
+    # Люся знает Борко с рождения (village_relations seed carrier).
+    mm = MagicMock()
+    mm.get_relationships.return_value = {"maid_lusya": {"guard_borko": {}}}
+    mm.get_dialogue_session_pair.return_value = None
+    mm.load_narrative_from_sqlite.return_value = ()
+    executor._memory_manager = mm
+
     task = _make_task()
 
     list(executor.execute(task))
@@ -68,4 +77,18 @@ def test_dialogue_executor_uses_voice_profile_and_resolves_target_name(mock_rout
 
     # L-05: target_id должен быть резолвлен в имя (Борко), не оставаться 'guard_borko'
     assert "Борко" in user_prompt, f"Имя цели не резолвнулось: {user_prompt}"
+    assert "guard_borko" not in user_prompt, f"ID цели утёк в промпт: {user_prompt}"
+
+
+def test_dialogue_executor_masks_unknown_target_name(mock_router, mock_context_provider):
+    """DEF-KNOW (FIX-K1): спикер не знает цель -> незнакомец, ID не утекает."""
+    executor = DialogueExecutor(router=mock_router, context_provider=mock_context_provider)
+    task = _make_task()
+
+    list(executor.execute(task))
+
+    args, kwargs = mock_router.request_for_agent.call_args
+    user_prompt = kwargs.get("prompt", "")
+    assert "незнакомец" in user_prompt, f"чужак не замаскирован: {user_prompt}"
+    assert "Борко" not in user_prompt, f"имя утекло без провенанса: {user_prompt}"
     assert "guard_borko" not in user_prompt, f"ID цели утёк в промпт: {user_prompt}"
