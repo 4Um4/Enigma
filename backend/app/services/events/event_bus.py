@@ -201,13 +201,6 @@ class EventBus:
 
         return results
 
-    def publish_many(self, events: List[EventDTO]) -> List[EventDTO]:
-        """Публикует несколько событий подряд. Возвращает все результаты (EventDTO)."""
-        all_results = []
-        for event in events:
-            all_results.extend(self.publish(event))
-        return all_results
-
     # ── Phase 3B.4: очередь для world_tick ───────────────────────────────
 
     def enqueue_for_tick(self, event: EventDTO) -> None:
@@ -237,9 +230,6 @@ class EventBus:
             filtered = [e for e in self._event_log if e.payload.get("campaign_id") == campaign_id]
             return filtered[-limit:]
         return self._event_log[-limit:]
-
-    def get_subscriber_count(self, event_type: EventType) -> int:
-        return len(self._handlers.get(event_type.value, []))
 
     def clear(self) -> None:
         """Сбрасывает все подписки и очереди. Для тестов."""

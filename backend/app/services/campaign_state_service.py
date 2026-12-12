@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any, Optional, cast
 from uuid import uuid4
 
-from app.models.schemas import CampaignState, PlayerInfo, SessionSummary, WorldFact
+from app.models.schemas import CampaignState, SessionSummary, WorldFact
 
 logger = logging.getLogger(__name__)
 
@@ -105,82 +105,9 @@ class CampaignStateService:
         except OSError as _e:
             logger.debug(f"[CAMP_STATE] mtime stat failed (idempotent fallback): {_e}")
 
-    def invalidate(self, campaign_id: str | None = None) -> None:
-        """TZ WORLD-CENTRIC FIX-4a: sbros kesha (new_game / vneshnie izmeneniya)."""
-        if campaign_id is None:
-            self._cache.clear()
-            self._cache_mtime.clear()
-        else:
-            self._cache.pop(campaign_id, None)
-            self._cache_mtime.pop(campaign_id, None)
     # === Campaign Info ===
 
-    def update_campaign_name(self, campaign_id: str, name: str) -> CampaignState:
-        """Обновить название кампании."""
-        state = self.get_campaign_state(campaign_id)
-        state.campaign_name = name
-        self._save_to_file(self._state_file(campaign_id), state)
-        return state
-
     # === Players ===
-
-    def add_player(
-        self,
-        campaign_id: str,
-        name: str,
-        race: str = "",
-        class_name: str = "",
-        level: int = 1,
-        notes: str = "",
-    ) -> PlayerInfo:
-        """Добавить или обновить игрока."""
-        state = self.get_campaign_state(campaign_id)
-
-        now = self._now_iso()
-
-        # Ищем существующего игрока
-        existing = None
-        for p in state.players:
-            if p.name.lower() == name.lower():
-                existing = p
-                break
-
-        if existing:
-            # Обновляем
-            existing.race = race or existing.race
-            existing.class_name = class_name or existing.class_name
-            existing.level = level or existing.level
-            existing.notes = notes or existing.notes
-            existing.updated_at = now
-            player = existing
-        else:
-            # Создаем нового
-            player = PlayerInfo(
-                name=name,
-                race=race,
-                class_name=class_name,
-                level=level,
-                notes=notes,
-                created_at=now,
-                updated_at=now,
-            )
-            state.players.append(player)
-
-        self._save_to_file(self._state_file(campaign_id), state)
-        return player
-
-    def get_players(self, campaign_id: str) -> list[PlayerInfo]:
-        """Получить список всех игроков."""
-        state = self.get_campaign_state(campaign_id)
-        return cast(list[PlayerInfo], state.players)
-
-    def get_player(self, campaign_id: str, name: str) -> Optional[PlayerInfo]:
-        """Получить информацию о конкретном игроке."""
-        state = self.get_campaign_state(campaign_id)
-        for p in state.players:
-            if p.name.lower() == name.lower():
-                return p
-        return None
 
     # === World Facts (RAG-enabled) ===
 
@@ -248,33 +175,6 @@ class CampaignStateService:
 
     # === Session Summaries ===
 
-    def add_session_summary(
-        self,
-        campaign_id: str,
-        summary: str,
-        date: Optional[str] = None,
-        location: str = "",
-        key_events: Optional[list[str]] = None,
-    ) -> SessionSummary:
-        """Добавить краткое описание сессии."""
-        state = self.get_campaign_state(campaign_id)
-
-        session_id = f"session_{uuid4().hex[:8]}"
-        now = self._now_iso()
-
-        session = SessionSummary(
-            id=session_id,
-            date=date or now[:10],  # YYYY-MM-DD
-            summary=summary,
-            location=location,
-            key_events=key_events or [],
-            created_at=now,
-        )
-
-        state.session_summaries.append(session)
-        self._save_to_file(self._state_file(campaign_id), state)
-        return session
-
     def get_session_summaries(self, campaign_id: str, limit: int = 10) -> list[SessionSummary]:
         """Получить последние описания сессий."""
         state = self.get_campaign_state(campaign_id)
@@ -294,52 +194,6 @@ class CampaignStateService:
             "sessions_count": len(state.session_summaries),
             "categories": self.get_all_categories(campaign_id),
         }
-
-    def auto_detect_category(self, text: str) -> str:
-        """
-        Автоматически определить категорию факта по тексту.
-        Простая эвристика для MVP.
-        """
-        text_lower = text.lower()
-
-        # Квесты
-        if any(word in text_lower for word in ["квест", "задание", "миссия", "цель"]):
-            return "quest"
-
-        # Локации
-        if any(
-            word in text_lower
-            for word in [
-                "таверна",
-                "город",
-                "деревня",
-                "замок",
-                "пещера",
-                "подземелье",
-                "лес",
-                "горы",
-            ]
-        ):
-            return "location"
-
-        # NPC
-        if any(
-            word in text_lower
-            for word in [
-                "торговец",
-                "хозяин",
-                "старик",
-                "женщина",
-                "мужчина",
-                "NPC",
-                "персонаж",
-            ]
-        ):
-            return "npc"
-
-        # По умолчанию - lore
-        return "lore"
-
 
 # === Singleton Instance ===
 _service: Optional[CampaignStateService] = None
