@@ -139,17 +139,6 @@ class Contract:
     job_type: Optional[str] = None  # Тип работы (для employment)
     obligation_ids: List[str] = field(default_factory=list)  # ID связанных обязательств
 
-    @property
-    def next_payment_in(self) -> int:
-        """Тиков до следующего платежа."""
-        if self.payment_interval <= 0:
-            return -1
-        remainder = self.ticks_elapsed % self.payment_interval
-        # Если ticks_elapsed кратно interval И уже прошёл хотя бы 1 тик — пора платить
-        if remainder == 0 and self.ticks_elapsed > 0:
-            return 0
-        return self.payment_interval - remainder
-
     def tick(self) -> None:
         """Увеличивает счётчик тиков."""
         self.ticks_elapsed += 1

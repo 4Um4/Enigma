@@ -8,7 +8,7 @@ path: backend/app/services/spatial/world_topology_provider.py
 
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, Tuple
+from typing import Dict, Optional, Tuple
 
 from app.domain.motion_core import AffordanceVector, DeformationRecord, TracePayload
 from app.services.spatial.spatial_service import SpatialService
@@ -163,13 +163,6 @@ class WorldTopologyProvider:
             base_affordance["drag_coefficient"] += traces["movement_density"] * 0.1
 
         return AffordanceVector(**base_affordance)
-
-    def query_cluster_trace(self, region: str) -> Dict[str, Any]:
-        """Запрашивает стигмергический след (SocialTraceField) для региона.
-
-        TODO: В будущем будет возвращать movement_density, safety_confidence и т.д.
-        """
-        return {}
 
     def apply_deformation(self, region: str, zone_id: str, record: DeformationRecord) -> None:
         """S91: Делегирует применение деформации в DynamicAffordanceField."""

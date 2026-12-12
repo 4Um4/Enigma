@@ -50,16 +50,9 @@ from app.models.npc_state import (
     TemporaryDrive,
     WillState,
 )
-from app.models.physical import (
-    DamageType,
-    PhysicalOutcome,
-    Wound,
-    WoundSeverity,
-)
 from app.models.psychological import CausalEntry, Cause
 from app.models.state_delta import DeltaDomain, StateDeltas
 from app.services.npc.decision_hub import DecisionResult
-from app.services.npc.kernel_rng import KernelRNG
 from app.services.npc.legacy_delta_adapter import LegacyStateDeltaAdapter
 from app.services.npc.math_utils import apply_saturation
 from app.services.social.relationship_state_store import RelationshipStateStore
@@ -398,64 +391,6 @@ class StateApplicator:
                 exc_info=True,
             )
             raise
-
-    def _check_wound(
-        self,
-        outcome: PhysicalOutcome,
-        state: NPCState,
-        tick: int,
-        rng: Optional[KernelRNG] = None,
-    ) -> Optional[Wound]:
-        """Проверяет необходимость создания wound.
-
-        KERNEL-ISOLATION: rng must be provided for replay determinism.
-        """
-        from app.services.npc.kernel_rng import KernelRNG
-
-        if rng is None:
-            rng = KernelRNG(tick=tick, npc_id=state.npc_id, salt="wound_gen")
-        if not outcome.hit or outcome.damage <= 0:
-            return None
-
-        # Критический удар → гарантированный wound
-        if outcome.critical:
-            severity = WoundSeverity.SEVERE
-        elif outcome.damage >= 20:
-            severity = WoundSeverity.SEVERE
-        elif outcome.damage >= 10:
-            severity = WoundSeverity.MODERATE
-        else:
-            severity = None
-
-        if severity is None:
-            return None
-
-        # Persistent при тяжёлых ранах
-        persistent = severity in (WoundSeverity.SEVERE, WoundSeverity.CRIPPLING)
-
-        # Выбор части тела (упрощённый рандом)
-        # KERNEL-ISOLATION: deterministic RNG вместо global random.
-        body_parts = ["head", "torso", "arm_left", "arm_right", "leg_left", "leg_right"]
-        # Бланжинг лучше попадает в торс
-        if outcome.damage_type == DamageType.BLUDGEONING:
-            weights = [1.0, 3.0, 2.0, 2.0, 1.0, 1.0]
-        elif outcome.damage_type == DamageType.PIERCING:
-            weights = [2.0, 2.0, 1.0, 1.0, 1.0, 1.0]
-        else:  # slashing
-            weights = [1.0, 2.0, 2.0, 2.0, 1.0, 1.0]
-
-        body_part = rng.choices(body_parts, weights=weights, k=1)[0]
-
-        heal_ticks = 0 if persistent else max(10, 50 - outcome.damage)
-
-        return Wound(
-            body_part=body_part,
-            severity=severity,
-            cause=f"{outcome.damage_type.value}_hit",
-            tick_received=tick,
-            persistent=persistent,
-            heal_ticks=heal_ticks,
-        )
 
     def apply_tick_recovery(
         self,

@@ -251,11 +251,6 @@ class WorldState:
             budget=budget,
         )
 
-    def clear_events(self) -> None:
-        """Сбрасывает буфер событий. Для тестов."""
-        self._recent_events.clear()
-
-
 # ── Singleton ──────────────────────────────────────────────────────────────
 
 _world_state: Optional[WorldState] = None

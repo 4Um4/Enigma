@@ -266,14 +266,6 @@ class ModelRouter:
             self._model_pool = get_model_pool()
         return self._model_pool
 
-    def _get_provider_manager(self) -> "ProviderManager":
-        """Lazy initialization of ProviderManager (legacy)."""
-        if self._provider_manager is None:
-            from app.services.llm.provider_manager import get_provider_manager
-
-            self._provider_manager = get_provider_manager()
-        return self._provider_manager
-
     def set_replay_context(self, store: Any, session_id: str) -> None:
         """
         Подсистема 2: Инъекция ReplayStore для кэширования LLM-вызовов (Этап 2.3).

@@ -2760,17 +2760,6 @@ class GameLoop:
             self._task_scheduler = _scheduler
         return self._task_scheduler
 
-    def _get_character_dict(self, campaign_id: str, player_name: str) -> dict:
-        """DEGOD Phase3B: тело возвращено из campaign_mgmt (файл расформирован)."""
-        try:
-            characters = self.character_service.list_characters(campaign_id)
-            for char in characters:
-                if char.name == player_name:
-                    return char.model_dump()
-        except Exception as e:
-            logger.warning(f"[GAME_LOOP] Персонаж '{player_name}' не найден: {e}")
-        return {}
-
     def _build_traces(self, state: _PipelineState, dm_result: dict, elapsed_ms: int) -> list:
         """DEGOD ITER5: делегат — тело в game_loop/pipeline_state.py."""
         return build_traces(state, dm_result, elapsed_ms)

@@ -146,17 +146,6 @@ def resolve_distance_between_entities(
     return round(base + math.dist(_local(a), _local(b)), 2)
 
 
-def _point_to_segment_dist(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:
-    """Минимальное расстояние от точки (px, py) до отрезка (x1,y1)-(x2,y2)."""
-    dx, dy = x2 - x1, y2 - y1
-    if dx == 0 and dy == 0:
-        return math.hypot(px - x1, py - y1)
-    t = max(0.0, min(1.0, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)))
-    proj_x = x1 + t * dx
-    proj_y = y1 + t * dy
-    return math.hypot(px - proj_x, py - proj_y)
-
-
 def is_blocked_by_wall(ax: float, ay: float, bx: float, by: float, scene_state: Dict[str, Any]) -> bool:
     """Проверяет, пересекает ли линия AB любую стену из spatial_walls."""
     scene_state = normalize_scene_state(scene_state)

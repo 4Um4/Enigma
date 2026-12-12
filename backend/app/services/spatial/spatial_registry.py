@@ -263,18 +263,6 @@ class SpatialRegistry:
         """Дополнение Б (п. Б.7.2): Возвращает ID всех локаций в кампании."""
         return list(self._chunks_by_id.keys())
 
-    def get_bounds(self, location_id: str) -> Optional[tuple]:
-        """(origin_x, origin_y, origin_x+width, origin_y+height) для чанка."""
-        chunk = self._chunks_by_id.get(location_id)
-        if chunk is None:
-            return None
-        return (
-            chunk.origin_x,
-            chunk.origin_y,
-            chunk.origin_x + chunk.width,
-            chunk.origin_y + chunk.height,
-        )
-
     # === Adjacency ===
 
     def get_neighbors(self, location_id: str) -> List[AdjacencyEntry]:
@@ -287,16 +275,6 @@ class SpatialRegistry:
     def world_bounds(self) -> WorldBounds:
         """Границы всего мира. Сдвигаются при расширении карты."""
         return self._world_bounds
-
-    def is_world_edge(self, world_x: float, world_y: float, margin: float = 2.0) -> bool:
-        """Находится ли точка у края мира (для Civilizational Horizon)."""
-        wb = self._world_bounds
-        return (
-            world_x <= wb.min_x + margin
-            or world_x >= wb.max_x - margin
-            or world_y <= wb.min_y + margin
-            or world_y >= wb.max_y - margin
-        )
 
     @property
     def campaign_id(self) -> str:

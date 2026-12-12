@@ -70,11 +70,6 @@ class PhysicalOutcome:
     critical: bool = False  # критический удар
     attacker_id: str = ""  # кто нанёс
 
-    @property
-    def potential_conditions(self) -> List[str]:
-        """Какие condition типы может вызвать этот урон."""
-        return _DAMAGE_CONDITION_MAP.get(self.damage_type, [])
-
 class OutcomeBand(str, Enum):
     """
     Градиентная полоса исходов (Фаза R7).
@@ -223,12 +218,6 @@ class ThreatAccumulator:
     @property
     def total(self) -> float:
         return sum(self.sources.values())
-
-    def add_threat(self, source_id: str, amount: float) -> None:
-        """Добавить угрозу от источника."""
-        if source_id not in self.sources:
-            self.sources[source_id] = 0.0
-        self.sources[source_id] = min(100.0, self.sources[source_id] + amount)
 
     def decay(self) -> Dict[str, float]:
         """

@@ -196,23 +196,6 @@ class SpatialService:
 
         return False
 
-    def is_near_wall(self, x: float, y: float, threshold: float = 0.5) -> bool:
-        """Проверяет, находится ли точка вблизи любой стены (в пределах threshold)."""
-        for wall in self._spatial_walls:
-            # Вычисляем расстояние от точки до отрезка стены
-            x1, y1 = wall["x1"], wall["y1"]
-            x2, y2 = wall["x2"], wall["y2"]
-            dx, dy = x2 - x1, y2 - y1
-            if dx == 0 and dy == 0:
-                dist = math.hypot(x - x1, y - y1)
-            else:
-                t = max(0, min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)))
-                px, py = x1 + t * dx, y1 + t * dy
-                dist = math.hypot(x - px, y - py)
-            if dist < threshold:
-                return True
-        return False
-
     # ── Overlay обновление ────────────────────────────────────────────
 
     def set_overlay(self, overlay: SpatialOverlay) -> None:
@@ -765,18 +748,6 @@ class SpatialService:
         return ClusterGraph(clusters=clusters)
 
     # ── Поиск по роли ─────────────────────────────────────────────────
-
-    def find_nodes_by_role(
-        self,
-        role: NodeRole,
-        zone_id: Optional[str] = None,
-    ) -> List[NodeRef]:
-        """Возвращает все узлы с указанной ролью (опционально в зоне)."""
-        results = [n for n in self._graph.values() if n.role == role]
-        if zone_id:
-            results = [n for n in results if n.zone_id == zone_id]
-        return results
-
 
 __all__ = [
     "SpatialService",

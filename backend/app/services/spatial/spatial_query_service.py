@@ -71,19 +71,6 @@ class SpatialQueryService:
         """Словарь дистанций от игрока до списка NPC."""
         return {nid: self.distance_player(nid) for nid in npc_ids}
 
-    def get_nearest_npc(self, source_id: str, npc_ids: List[str]) -> Optional[str]:
-        """Возвращает ID ближайшего NPC к source_id, исключая его самого."""
-        _min_dist = float("inf")
-        _nearest = None
-        for nid in npc_ids:
-            if nid == source_id:
-                continue
-            _d = self.distance(source_id, nid)
-            if _d < _min_dist:
-                _min_dist = _d
-                _nearest = nid
-        return _nearest
-
     def visibility(self, entity_a: str, entity_b: str) -> bool:
         """Проверка прямой видимости между двумя сущностями."""
         pos_a = self._npc_positions.get(entity_a, {})
@@ -95,17 +82,3 @@ class SpatialQueryService:
         _dist = euclidean_distance(pos_a, pos_b)
         return is_line_of_sight_clear(ax, ay, bx, by, self._scene_state)
 
-    def cluster_relation(self, entity_a: str, entity_b: str) -> Optional[str]:
-        """Отношение кластеров: 'same', 'adjacent', 'distant', None если данных нет."""
-        if not self._cluster_occupancy:
-            return None
-        cl_a = self._cluster_occupancy.get_cluster(entity_a)
-        cl_b = self._cluster_occupancy.get_cluster(entity_b)
-        if not cl_a or not cl_b:
-            return None
-        if cl_a == cl_b:
-            return "same"
-        # Соседство проверяем через граф кластеров
-        _neighbors = self._cluster_occupancy.cluster_to_entities.get(cl_a, set())
-        # Упрощённая эвристика: если есть хотя бы одна общая сущность в соседних кластерах
-        return "adjacent" if cl_b in self._cluster_occupancy.cluster_to_entities else "distant"

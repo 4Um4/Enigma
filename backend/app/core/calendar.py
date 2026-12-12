@@ -25,8 +25,6 @@ from app.core.constants import (
     DAYS_PER_MONTH,
     DAYS_PER_YEAR,
     DEFAULT_START_SECOND_ABS,
-    INTERCALARY_NAME_RU,
-    MONTH_NAMES_RU,
     REGULAR_DAYS_PER_YEAR,
     SECONDS_PER_DAY,
     SECONDS_PER_HOUR,
@@ -104,18 +102,6 @@ class Calendar:
         pt = Calendar.decompose(total_seconds)
         # ADR-FIX: Python 3.13 strict typing requires explicit int conversion for :d format
         return f"{int(pt.hour):02d}:{int(pt.minute):02d}"
-
-    @staticmethod
-    def format_date(total_seconds: int) -> str:
-        """
-        Формирует строку даты: '15 Марта' или 'Межсезонье 3'.
-        Неразрывный пробел между числом и месяцем для моноширинного шрифта.
-        """
-        pt = Calendar.decompose(total_seconds)
-        if pt.is_intercalary:
-            return f"{INTERCALARY_NAME_RU} {pt.day_of_month}"
-        month_name = MONTH_NAMES_RU.get(pt.month, "???") if pt.month is not None else "???"
-        return f"{pt.day_of_month}\u00a0{month_name}"
 
     # ── Утилиты ───────────────────────────────────────────────────
 

@@ -106,10 +106,6 @@ class ResolutionOutcome:
     trace: Dict[str, Any] = field(default_factory=dict)
 
     @property
-    def is_success(self) -> bool:
-        return self.outcome_band.success_weight >= 0.7
-
-    @property
     def is_critical(self) -> bool:
         return self.outcome_band.label in ("critical_success", "critical_failure")
 
