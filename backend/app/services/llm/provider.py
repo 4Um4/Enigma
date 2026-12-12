@@ -8,7 +8,7 @@ from __future__ import annotations
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Callable, Optional
+from typing import Optional
 
 
 class ProviderType(str, Enum):
@@ -110,16 +110,6 @@ class LlmProvider(ABC):
         """
         pass
 
-    @abstractmethod
-    def get_provider_type(self) -> ProviderType:
-        """
-        Возвращает тип провайдера.
-
-        Returns:
-            ProviderType enum
-        """
-        pass
-
     def health_check(self) -> bool:
         """Быстрая проверка здоровья провайдера."""
         return self.is_available()
@@ -129,32 +119,6 @@ class StreamingLlmProvider(LlmProvider):
     """
     Расширенный провайдер с поддержкой стриминга.
     """
-
-    def stream_complete(
-        self,
-        prompt: str,
-        params: GenerationParams | None = None,
-        system_prompt: str | None = None,
-        callback: Callable[[str], None] | None = None,  # callable that receives chunks
-    ) -> str:
-        """
-        Генерирует текст со стримингом.
-
-        Args:
-            prompt: Пользовательский промпт
-            params: Параметры генерации
-            system_prompt: Системный промпт
-            callback: Функция для обработки чанков
-
-        Returns:
-            Полный сгенерированный текст
-        """
-        # Default implementation calls complete
-        result = self.complete(prompt, params, system_prompt)
-        if callback:
-            callback(result)
-        return result
-
 
 # Типизация для создания провайдеров (D74-хвост: мёртвый алиас, тенящий
 # имя класса ProviderFactory из factory.py, удалён; потребителей нет)

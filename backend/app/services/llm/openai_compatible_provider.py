@@ -51,10 +51,6 @@ class OpenAICompatibleProvider(LlmProvider):
             is_available=self.is_available(),
         )
 
-    def get_provider_type(self) -> ProviderType:
-        """Тип провайдера (реализация абстракции LlmProvider)."""
-        return ProviderType.OPENAI
-
     def complete(
         self, prompt: str, params: Optional[GenerationParams] = None, system_prompt: Optional[str] = None
     ) -> str:

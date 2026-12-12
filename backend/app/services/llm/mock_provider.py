@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, field
-from typing import Callable, Iterator
+from typing import Iterator
 
 from app.services.llm.provider import (
     GenerationParams,
@@ -67,33 +67,6 @@ class MockProvider(StreamingLlmProvider):
         # Если в промпте есть ключевые слова — контекстный ответ
         response = self._pick_response(prompt)
         return response
-
-    def stream_complete(
-        self,
-        prompt: str,
-        params: GenerationParams | None = None,
-        system_prompt: str | None = None,
-        callback: Callable[[str], None] | None = None,
-    ) -> str:
-        response = self._pick_response(prompt)
-
-        if not self._config.simulate_streaming:
-            # Отдаём весь текст сразу
-            if callback:
-                callback(response)
-            return response
-
-        # Эмулируем по токенам (по словам)
-        full_text = ""
-        words = response.split(" ")
-        for word in words:
-            chunk = word + " "
-            full_text += chunk
-            time.sleep(self._config.response_delay_sec / len(words))
-            if callback:
-                callback(chunk)
-
-        return full_text.strip()
 
     def stream_tokens(
         self,
@@ -207,10 +180,6 @@ class MockProvider(StreamingLlmProvider):
             context_size=4096,
             vram_mb=0,
         )
-
-    def get_provider_type(self) -> ProviderType:
-        return ProviderType.MOCK
-
 
 # S269: модульный дефолт эндуранс-конфига. Лаборатория DriftLab задаёт
 # delay=0/streaming=False для endurance-режима. Поведение по умолчанию

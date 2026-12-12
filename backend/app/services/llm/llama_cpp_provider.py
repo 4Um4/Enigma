@@ -22,7 +22,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Generator, Optional, cast
+from typing import Generator, Optional, cast
 
 from app.core.config import settings
 from app.services.llm.provider import (
@@ -426,113 +426,6 @@ class LlamaCppProvider(StreamingLlmProvider):
     # Streaming
     # ──────────────────────────────────────────────────────────────────────────
 
-    def stream_complete(
-        self,
-        prompt: str,
-        params: GenerationParams | None = None,
-        system_prompt: str | None = None,
-        callback: Callable[[str], None] | None = None,
-    ) -> str:
-        if not self._use_server:
-            result = self.complete(prompt, params, system_prompt)
-            if callback:
-                callback(result)
-            return result
-
-        gen_params = params or GenerationParams()
-        full_prompt = self._build_chatml_prompt(prompt, system_prompt)
-        url = self.server_url.rstrip("/") + "/completion"
-
-        stop_tokens = list(DEFAULT_STOP_TOKENS)
-        if gen_params.stop:
-            stop_tokens.extend([t for t in gen_params.stop if t.isascii()])
-
-        payload = {
-            "prompt": full_prompt,
-            "n_predict": gen_params.max_tokens,
-            "stream": True,
-            "stop": stop_tokens,
-            "temperature": gen_params.temperature,
-            "top_p": gen_params.top_p,
-            "repeat_penalty": gen_params.repeat_penalty,
-            "min_p": gen_params.min_p,
-            "top_k": gen_params.top_k,
-            "n_keep": gen_params.n_keep,
-        }
-
-        data = json.dumps(payload).encode("utf-8")
-        req = urllib.request.Request(
-            url,
-            data=data,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-
-        full_content = ""
-
-        # ADR-113: Retry с exponential backoff + partial recovery при обрыве стрима
-        max_retries = 3
-        backoff_delays = [1.0, 2.0, 2.0]
-        last_error = None
-
-        for attempt in range(max_retries):
-            try:
-                # S97 FIX: Обход прокси (Throne)
-                _opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
-                with _opener.open(req, timeout=settings.llama_cpp_timeout_sec) as resp:
-                    while True:
-                        line = resp.readline()
-                        if not line:
-                            break
-                        line = line.decode("utf-8").strip()
-                        if not line:
-                            continue
-                        if line.startswith("data:"):
-                            data_str = line[5:].strip()
-                            if not data_str:
-                                continue
-                            try:
-                                chunk = json.loads(data_str)
-                                token = chunk.get("content", "")
-                                if token:
-                                    full_content += token
-                                    if callback:
-                                        callback(token)
-                                if chunk.get("stop"):
-                                    break
-                            except json.JSONDecodeError as e:
-                                logger.debug(f"JSONDecodeError in stream, skipping: {e}")
-                                continue
-                # Успешное завершение стрима
-                break
-            except (
-                urllib.error.URLError,
-                ConnectionResetError,
-                OSError,
-                TimeoutError,
-            ) as e:
-                last_error = e
-                # Partial recovery: если уже получили >20 символов — используем
-                if len(full_content) > 20:
-                    logger.warning(
-                        f"[LLM_RETRY] Stream broke after {len(full_content)} chars on attempt {attempt + 1}. Using partial content."
-                    )
-                    break
-                if attempt < max_retries - 1:
-                    delay = backoff_delays[attempt]
-                    logger.warning(
-                        f"[LLM_RETRY] attempt {attempt + 1}/{max_retries} failed: {type(e).__name__}: {e}. Retrying in {delay}s..."
-                    )
-                    time.sleep(delay)
-                else:
-                    logger.error(f"[LLM_RETRY] all {max_retries} attempts failed. Last error: {type(e).__name__}: {e}")
-                    raise RuntimeError(
-                        f"Не удалось подключиться к llama-server ({self.server_url}) после {max_retries} попыток. "
-                        f"Последняя ошибка: {type(last_error).__name__}: {last_error}"
-                    ) from last_error
-
-        return _strip_thinking(full_content)
-
     def stream_tokens(
         self,
         prompt: str,
@@ -684,9 +577,6 @@ class LlamaCppProvider(StreamingLlmProvider):
             context_size=self.model_config.context_size,
             vram_mb=self.model_config.vram_mb,
         )
-
-    def get_provider_type(self) -> ProviderType:
-        return ProviderType.LLAMA_CPP
 
 def create_llama_cpp_provider(
     model_path: str | None = None,
