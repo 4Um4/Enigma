@@ -406,9 +406,9 @@ def _resolve_visual_xy(npc_id: str, scene_state: dict) -> dict:
     trav = None
 
     if isinstance(traversals, list):
-        for t in traversals:
-            if t.get("npc_id") == npc_id:
-                trav = t
+        for _tr in traversals:
+            if _tr.get("npc_id") == npc_id:
+                trav = _tr
                 break
     elif isinstance(traversals, dict):
         trav = traversals.get(npc_id)
