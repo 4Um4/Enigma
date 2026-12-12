@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import List, Optional
 
 import networkx as nx
+
 from tools.adr.adr_parser import ADRNode, run_parser
 
 logger = logging.getLogger(__name__)

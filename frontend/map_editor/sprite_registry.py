@@ -24,11 +24,11 @@ import pygame
 # создания AssetStore; при смене кампании — set_resolver с новым resolver
 # (контракт R1: всегда clear_cache).
 from assets.resource_resolver import LegacyDirResolver, ResourceResolver
+from data_manager import NPC_PRESETS, OBJECT_PRESETS
 
 # ME-D5: дома определений спрайтов (деривация ниже; цикла нет — data_manager
 # не импортирует sprite_registry, проверено S348 командой 91/92)
-from data.npc_data import NPC_SPRITE_MAP
-from data_manager import NPC_PRESETS, OBJECT_PRESETS
+from map_editor.data.npc_data import NPC_SPRITE_MAP
 
 # Базовая директория с палитрами (NEW-MVP-007 FIX: 2-Bit Pack не существует, используем pixels)
 _BASE_DIR = os.path.join(os.path.dirname(__file__), "pixels")
@@ -278,3 +278,4 @@ def get_entity_sprite(entity_type: str) -> Optional[pygame.Surface]:
 
 # Глобальный экземпляр реестра
 sprite_registry = SpriteRegistry()
+

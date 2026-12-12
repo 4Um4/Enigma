@@ -1,7 +1,10 @@
 ﻿# -*- coding: utf-8 -*-
 """WATCH 2: zhivoy monitor WorldStateStore (agent_states + world_time). Zapusk: python watch_world_state.py"""
-import json, sys, time
+import json
+import sys
+import time
 from pathlib import Path
+
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = Path(__file__).resolve().parent
 WS = ROOT / "backend" / "data" / "worlds" / "Open_road" / "world_state.json"

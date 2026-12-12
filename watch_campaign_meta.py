@@ -1,7 +1,10 @@
 ﻿# -*- coding: utf-8 -*-
 """WATCH: zhivoy monitor metadata kampanii (retest FIX-4a). Zapusk: python watch_campaign_meta.py"""
-import json, sys, time
+import json
+import sys
+import time
 from pathlib import Path
+
 sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 ROOT = Path(__file__).resolve().parent
 META = ROOT / "saves" / "Open_road" / "campaign_meta.json"
