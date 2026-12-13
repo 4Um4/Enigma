@@ -1,7 +1,7 @@
 {
   "_meta": {
     "schema_version": "1.0",
-    "generated_at": "2026-12-10T14:56:39.781902+00:00",
+    "generated_at": "2026-12-13T12:08:34.343753+00:00",
     "_global_order_note": "test-internal capture order, not production field",
     "verifier_linkage_method": "proposition_dict_match_with_polarity",
     "verifier_linkage_limitations": "If multiple speeches share the same proposition (including polarity), individual attribution to a specific speech is not possible from log data. If polarity is missing in either claim or verifier proposition, linkage_complete=False — match is recorded but flagged as incomplete.",
@@ -47,11 +47,11 @@
       "_global_order": 2,
       "source": "guard_borko",
       "target_id": "maid_lusya",
-      "text": "Ааа.. Кто-то здесь оскорбил незнакомца? Слушай... Я и так устал от этих мелких разборок в этой таверне. Хорошо бы было, если хотя бы кто-нибудь начитает пить, а не бранится! Меня зовут Борко - я стражник. Но как только увидю опозоренного малыша или услышу оскорбления на этих простых людей.. так он у меня тут знаешь куда... А теперь расскажи мне про эту историю по-доброму, а не через зубы!",
+      "text": "Ааа.. выглядело бы так... что незнакомец оскорбил другого незнакомца. Так сказать - драка в зале или словесная потасовка? Ааа, все равно глупость на самом деле. Из-за пустяков начинается хаос.",
       "intent_type": "spread_rumor",
       "payload": {
         "target_id": "maid_lusya",
-        "text": "Ааа.. Кто-то здесь оскорбил незнакомца? Слушай... Я и так устал от этих мелких разборок в этой таверне. Хорошо бы было, если хотя бы кто-нибудь начитает пить, а не бранится! Меня зовут Борко - я стражник. Но как только увидю опозоренного малыша или услышу оскорбления на этих простых людей.. так он у меня тут знаешь куда... А теперь расскажи мне про эту историю по-доброму, а не через зубы!",
+        "text": "Ааа.. выглядело бы так... что незнакомец оскорбил другого незнакомца. Так сказать - драка в зале или словесная потасовка? Ааа, все равно глупость на самом деле. Из-за пустяков начинается хаос.",
         "topic": "власть",
         "exposure": "normal",
         "tone": "FEARFUL",
@@ -64,11 +64,11 @@
       "_global_order": 3,
       "source": "maid_lusya",
       "target_id": "guard_borko",
-      "text": "Я знала бы, если здесь оскорбят... Зря вы так говорите - это не хорошо для всех нас в этом доме. Каждый человек должен быть уважаемым и безопасным.",
+      "text": "Я заметила оскорбительный разговор незнакомцев - один назвал другого подлецом прямо в этом зале... Мы здесь не гости, а скорее друзья и соседки. Такого допуска нельзя позволять. Обычное поведение? Немного странно для места общения людей...",
       "intent_type": "spread_rumor",
       "payload": {
         "target_id": "guard_borko",
-        "text": "Я знала бы, если здесь оскорбят... Зря вы так говорите - это не хорошо для всех нас в этом доме. Каждый человек должен быть уважаемым и безопасным.",
+        "text": "Я заметила оскорбительный разговор незнакомцев - один назвал другого подлецом прямо в этом зале... Мы здесь не гости, а скорее друзья и соседки. Такого допуска нельзя позволять. Обычное поведение? Немного странно для места общения людей...",
         "topic": "безопасность",
         "exposure": "normal",
         "tone": "FEARFUL",
@@ -115,11 +115,11 @@
       "_global_order": 6,
       "source": "blacksmith_orm",
       "target_id": "maid_lusya",
-      "text": "Да? Я и так знал. Погляжу в глаза - виду и разумеешься. Мне больше дела нет до ваших перепалок. Если хотите - поживем как мы, а если не любите... Тогда смотрим друг друга стороной. Жди, да?",
+      "text": "Да? Молодой человек говорит что-то оскорбительное? Имхо - это плохая вещь. Гномы не любят такие глупости. Я продолжаю ковать сталь, как всегда.",
       "intent_type": "spread_rumor",
       "payload": {
         "target_id": "maid_lusya",
-        "text": "Да? Я и так знал. Погляжу в глаза - виду и разумеешься. Мне больше дела нет до ваших перепалок. Если хотите - поживем как мы, а если не любите... Тогда смотрим друг друга стороной. Жди, да?",
+        "text": "Да? Молодой человек говорит что-то оскорбительное? Имхо - это плохая вещь. Гномы не любят такие глупости. Я продолжаю ковать сталь, как всегда.",
         "topic": "желания",
         "exposure": "normal",
         "tone": "ANGRY",
@@ -132,11 +132,11 @@
       "_global_order": 7,
       "source": "merchant_goran",
       "target_id": "tavern_keeper_tornin",
-      "text": "Дорогой гость! Вы замечали эту недавнюю ссору за барной стойкой? Ох, как злая язык может разжечь огонь в душе... Глядя на их перепалку, я чувствовал, что и мой старый пивный кувшин ожил бы от той горячей дискуссии. Такие столкновения - часто мимоходом проигнорируемая часть жизни, но они могут быть началом чего угодно...",
+      "text": "Дорогой гость! Вы видимо не совсем в себе сегодня - оскорбили нашего незнакомца? Что ж, все мы иногда говорим что лишнее. Позвольте мне напоить вас на здоровье и помочь снять напряженное настроение...",
       "intent_type": "spread_rumor",
       "payload": {
         "target_id": "tavern_keeper_tornin",
-        "text": "Дорогой гость! Вы замечали эту недавнюю ссору за барной стойкой? Ох, как злая язык может разжечь огонь в душе... Глядя на их перепалку, я чувствовал, что и мой старый пивный кувшин ожил бы от той горячей дискуссии. Такие столкновения - часто мимоходом проигнорируемая часть жизни, но они могут быть началом чего угодно...",
+        "text": "Дорогой гость! Вы видимо не совсем в себе сегодня - оскорбили нашего незнакомца? Что ж, все мы иногда говорим что лишнее. Позвольте мне напоить вас на здоровье и помочь снять напряженное настроение...",
         "topic": "желания",
         "exposure": "normal",
         "tone": "NEUTRAL",
@@ -149,11 +149,11 @@
       "_global_order": 8,
       "source": "maid_lusya",
       "target_id": "blacksmith_orm",
-      "text": "Я не знала... Это случилось прямо перед моими глазами! Я работала здесь и видела всех гостей - никаких оскорблений я бы замечать точно. Но на самом деле все это было совсем в другом месте... Подвале этой самой таверны. А теперь, если хотите, скажу про эту историю по-доброму...",
+      "text": "Ааа.. я заметила оскорбительный разговор незнакомцев... один назвал другого подлецом прямо в этом зале! Мы здесь не гости, а скорее друзья и соседки. Такого допуска нельзя позволять - это слишком странно для места общения людей...",
       "intent_type": "spread_rumor",
       "payload": {
         "target_id": "blacksmith_orm",
-        "text": "Я не знала... Это случилось прямо перед моими глазами! Я работала здесь и видела всех гостей - никаких оскорблений я бы замечать точно. Но на самом деле все это было совсем в другом месте... Подвале этой самой таверны. А теперь, если хотите, скажу про эту историю по-доброму...",
+        "text": "Ааа.. я заметила оскорбительный разговор незнакомцев... один назвал другого подлецом прямо в этом зале! Мы здесь не гости, а скорее друзья и соседки. Такого допуска нельзя позволять - это слишком странно для места общения людей...",
         "topic": "наблюдение",
         "exposure": "normal",
         "tone": "FEARFUL",
@@ -163,7 +163,33 @@
       }
     }
   ],
-  "claim_events": [],
+  "claim_events": [
+    {
+      "_global_order": 9,
+      "source": "maid_lusya",
+      "target_id": "blacksmith_orm",
+      "proposition": {
+        "subject_id": "player",
+        "predicate": "insulted",
+        "object_id": "tavern_keeper_tornin",
+        "polarity": true
+      },
+      "verified_by": "proposition_verifier",
+      "payload": {
+        "target_id": "blacksmith_orm",
+        "proposition": {
+          "subject_id": "player",
+          "predicate": "insulted",
+          "object_id": "tavern_keeper_tornin",
+          "polarity": true
+        },
+        "speech_act": "assert",
+        "tick": 0,
+        "verified_by": "proposition_verifier",
+        "event_tick": 16
+      }
+    }
+  ],
   "verifier_records": [
     {
       "status": "NO",
@@ -175,7 +201,7 @@
       },
       "proposition_parse_ok": true,
       "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ааа.. Кто-то здесь оскорбил незнакомца? Слушай... Я и так устал от этих мелких разборок в этой таверне. Хорошо бы было, если хотя бы кто-нибудь начитает пить, а' raw='NO.\\n\\nРеплика NPC выражает'"
+      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ааа.. выглядело бы так... что незнакомец оскорбил другого незнакомца. Так сказать - драка в зале или словесная потасовка? Ааа, все равно глупость на самом деле.' raw='NO'"
     },
     {
       "status": "NO",
@@ -187,7 +213,7 @@
       },
       "proposition_parse_ok": true,
       "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Я знала бы, если здесь оскорбят... Зря вы так говорите - это не хорошо для всех нас в этом доме. Каждый человек должен быть уважаемым и безопасным.' raw='NO.\\n\\nПричина: реплика NPC'"
+      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Я заметила оскорбительный разговор незнакомцев - один назвал другого подлецом прямо в этом зале... Мы здесь не гости, а скорее друзья и соседки. Такого допуска ' raw='NO.\\n\\nНет, реплика NPC'"
     },
     {
       "status": "NO",
@@ -199,7 +225,7 @@
       },
       "proposition_parse_ok": true,
       "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да? Я и так знал. Погляжу в глаза - виду и разумеешься. Мне больше дела нет до ваших перепалок. Если хотите - поживем как мы, а если не любите... Тогда смотрим ' raw='NO'"
+      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да? Молодой человек говорит что-то оскорбительное? Имхо - это плохая вещь. Гномы не любят такие глупости. Я продолжаю ковать сталь, как всегда.' raw='NO.'"
     },
     {
       "status": "NO",
@@ -211,10 +237,10 @@
       },
       "proposition_parse_ok": true,
       "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Дорогой гость! Вы замечали эту недавнюю ссору за барной стойкой? Ох, как злая язык может разжечь огонь в душе... Глядя на их перепалку, я чувствовал, что и мой ' raw='NO. \\n\\nРеплика NPC говорит'"
+      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Дорогой гость! Вы видимо не совсем в себе сегодня - оскорбили нашего незнакомца? Что ж, все мы иногда говорим что лишнее. Позвольте мне напоить вас на здоровье ' raw='NO.\\n\\nПоскольку реплика NPC'"
     },
     {
-      "status": "NO",
+      "status": "YES",
       "proposition": {
         "subject_id": "player",
         "predicate": "insulted",
@@ -223,10 +249,91 @@
       },
       "proposition_parse_ok": true,
       "level": "INFO",
-      "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Я не знала... Это случилось прямо перед моими глазами! Я работала здесь и видела всех гостей - никаких оскорблений я бы замечать точно. Но на самом деле все это' raw='NO'"
+      "message": "verify → YES (confirmed). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ааа.. я заметила оскорбительный разговор незнакомцев... один назвал другого подлецом прямо в этом зале! Мы здесь не гости, а скорее друзья и соседки. Такого доп'"
     }
   ],
-  "claim_to_verifier_linkage": [],
+  "claim_to_verifier_linkage": [
+    {
+      "claim_capture_order": 9,
+      "claim_source": "maid_lusya",
+      "claim_target_id": "blacksmith_orm",
+      "proposition": {
+        "subject_id": "player",
+        "predicate": "insulted",
+        "object_id": "tavern_keeper_tornin",
+        "polarity": true
+      },
+      "verifier_records_count": 5,
+      "verifier_statuses": [
+        "NO",
+        "YES"
+      ],
+      "verifier_records": [
+        {
+          "status": "NO",
+          "proposition": {
+            "subject_id": "player",
+            "predicate": "insulted",
+            "object_id": "tavern_keeper_tornin",
+            "polarity": true
+          },
+          "proposition_parse_ok": true,
+          "level": "INFO",
+          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ааа.. выглядело бы так... что незнакомец оскорбил другого незнакомца. Так сказать - драка в зале или словесная потасовка? Ааа, все равно глупость на самом деле.' raw='NO'"
+        },
+        {
+          "status": "NO",
+          "proposition": {
+            "subject_id": "player",
+            "predicate": "insulted",
+            "object_id": "tavern_keeper_tornin",
+            "polarity": true
+          },
+          "proposition_parse_ok": true,
+          "level": "INFO",
+          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Я заметила оскорбительный разговор незнакомцев - один назвал другого подлецом прямо в этом зале... Мы здесь не гости, а скорее друзья и соседки. Такого допуска ' raw='NO.\\n\\nНет, реплика NPC'"
+        },
+        {
+          "status": "NO",
+          "proposition": {
+            "subject_id": "player",
+            "predicate": "insulted",
+            "object_id": "tavern_keeper_tornin",
+            "polarity": true
+          },
+          "proposition_parse_ok": true,
+          "level": "INFO",
+          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Да? Молодой человек говорит что-то оскорбительное? Имхо - это плохая вещь. Гномы не любят такие глупости. Я продолжаю ковать сталь, как всегда.' raw='NO.'"
+        },
+        {
+          "status": "NO",
+          "proposition": {
+            "subject_id": "player",
+            "predicate": "insulted",
+            "object_id": "tavern_keeper_tornin",
+            "polarity": true
+          },
+          "proposition_parse_ok": true,
+          "level": "INFO",
+          "message": "verify → NO (rejected). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Дорогой гость! Вы видимо не совсем в себе сегодня - оскорбили нашего незнакомца? Что ж, все мы иногда говорим что лишнее. Позвольте мне напоить вас на здоровье ' raw='NO.\\n\\nПоскольку реплика NPC'"
+        },
+        {
+          "status": "YES",
+          "proposition": {
+            "subject_id": "player",
+            "predicate": "insulted",
+            "object_id": "tavern_keeper_tornin",
+            "polarity": true
+          },
+          "proposition_parse_ok": true,
+          "level": "INFO",
+          "message": "verify → YES (confirmed). prop={'subject_id': 'player', 'predicate': 'insulted', 'object_id': 'tavern_keeper_tornin', 'polarity': True} text_head='Ааа.. я заметила оскорбительный разговор незнакомцев... один назвал другого подлецом прямо в этом зале! Мы здесь не гости, а скорее друзья и соседки. Такого доп'"
+        }
+      ],
+      "linkage_complete": true,
+      "verifier_linkage_method": "proposition_dict_match_with_polarity"
+    }
+  ],
   "tornin_reactions": {
     "spoke_count": 1,
     "spoke_events": [

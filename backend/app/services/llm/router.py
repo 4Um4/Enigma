@@ -546,7 +546,9 @@ class ModelRouter:
             Ответ от LLM
         """
         pool = self._get_model_pool()
-        _root_logger.info(f"[R4A_POOL] active_model={pool.active_model_key}")
+        _root_logger.info(
+            f"[R4A_POOL] active_model={pool.active_model_key} capability={getattr(capability, 'name', capability)}"
+        )
 
         # Try preferred keys in order
         for model_key in preferred_keys:

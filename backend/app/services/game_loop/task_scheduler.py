@@ -735,7 +735,7 @@ class TaskScheduler:
 
             # Запускаем в асинхронном пуле, чтобы не блокировать idle_tick.
             # Передаём _game_time явно, чтобы избежать гонки с мутирующим scene_state.
-            self._executor_pool.submit(
+            _fut = self._executor_pool.submit(
                 self._process_tasks_async,
                 scene_state,
                 [task_dict],
@@ -744,6 +744,18 @@ class TaskScheduler:
                 _game_time,
                 scene_state.get("tick", 0),
             )
+
+            def _witness_future(
+                f: Any, _tid: Any = task_dict.get("task_id", "?"), _spk: Any = task_dict.get("owner_id", "?")
+            ) -> None:
+                _exc = f.exception()
+                if _exc is not None:
+                    logger.error(
+                        f"[E2E-WITNESS] worker future FAILED task={_tid} speaker={_spk}: {_exc!r}",
+                        exc_info=_exc,
+                    )
+
+            _fut.add_done_callback(_witness_future)
             _processed_count += 1
         return []
 
@@ -788,6 +800,12 @@ class TaskScheduler:
             _talks_collected: list = []
             _dlg_entry = None
             _speech_reset = None
+            # [E2E-WITNESS-0] вход задачи в worker ДО всех гейтов (временный
+            # зонд тихой потери; убрать после закрытия INV-DIALOGUE-E2E-LLM).
+            logger.info(
+                f"[E2E-WITNESS-0] worker enter speaker={task_dict.get('owner_id')} "
+                f"type={_task_type} intent={task_dict.get('payload', {}).get('intent_type')}"
+            )
             # B8 (пункт 10, №149/№151-ретракция): worker-гейт — последняя
             # точка прерывания mid-generation. Dispatch-гейты не покрывают
             # in-flight: задача сабмичена ДО смерти (владелец жил — гейты
@@ -840,6 +858,13 @@ class TaskScheduler:
             if task is None:
                 # ENIGMA-ARCH-038: Реконструкция провалена. Задача уже отброшена с ERROR-логом.
                 continue
+            # [E2E-WITNESS] временный зонд тихой потери задач (убрать после
+            # закрытия INV-DIALOGUE-E2E-LLM): различает «worker получил задачу,
+            # executor вернул пусто/упал» от «задача не дошла до worker».
+            logger.info(
+                f"[E2E-WITNESS] worker picked task={task.task_id} "
+                f"speaker={task.owner_id} kind={task.kind} type={_task_type}"
+            )
 
             # Блокер 5: Маршрутизация ambient -> NpcConversation, canonical -> DialogueExecutor
             executor: Any  # S313: два несводимых типа исполнителей в одной переменной
@@ -919,7 +944,24 @@ class TaskScheduler:
                         )
                         task.payload = dc_replace(task.payload, intent_type="approach")
 
-            artifacts = executor.execute(task)
+            # F7-E2E (FIX тихая потеря): executor.execute — генератор; исключение
+            # до первого yield всплывает только при итерации, future пула его
+            # молча глотает — задача исчезает без следа (прогон 2026-12-13:
+            # canonical-задача admittена, LLM-вызов не состоялся, лог пуст).
+            # Честный терминал FAILED + witness-лог — прецедент F6
+            # (Materializer failed, единый терминал на задачу).
+            try:
+                artifacts = list(executor.execute(task))
+            except Exception as exec_exc:
+                logger.error(
+                    f"[SCHEDULER] Executor failed for task {task.task_id} "
+                    f"(speaker={task.owner_id}, type={_task_type}): {exec_exc}",
+                    exc_info=True,
+                )
+                task.state = TaskState.FAILED
+                if _task_type == "canonical":
+                    self._record_task_outcome(task.owner_id, "FAILED", fail_reason=f"executor: {exec_exc}")
+                continue
 
             try:
                 for artifact in artifacts:

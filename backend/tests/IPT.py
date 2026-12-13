@@ -2,7 +2,9 @@
 path: backend/tests/IPT.py
 Назначение: Invariant Probe Tests — быстрая проверка инвариантов симуляции.
             Запускается LLM-архитектором во время фикса (слой "ДО").
-            Не требует LLM-сервера, не требует сети, ~5 секунд.
+            Не требует LLM-сервера, не требует сети, ~5 секунд. Исключение —
+            INV-DIALOGUE-E2E-LLM: без LLM честный ПРОПУСК, с LLM +10–40 с.
+            Живой LLM-проб с печатью диалогов: backend/tests/sandbox/probes/dialogue_live_probe.py
 Зависимости: backend/app/* (минимальный bootstrap)
 Основные сущности: run_invariants, INVARIANTS
 
@@ -503,17 +505,231 @@ def inv_dialogue_stm(world: TestWorld) -> InvariantResult:
 
     if test_text in (stm_block or ""):
         return InvariantResult("INV-DIALOGUE-STM", "CRITICAL", True, "Каузальная цепь NPC_SPOKE -> STM работает.", [])
-    return InvariantResult(
-        "INV-DIALOGUE-STM",
-        "CRITICAL",
-        False,
-        f"Реплика '{test_text}' не найдена в STM блока NPC {target_npc}. NpcDialogueSubscriber не записал её.",
-        [
-            "backend/app/services/events/npc_dialogue_subscriber.py",
-            "backend/app/services/memory/memory_manager.py",
-            "backend/app/services/events/event_bus.py",
-        ],
-    )
+
+
+def _pin_e2e_positions(world) -> None:
+    """E2E (облака/мембрана/журнал): держим диалоговую тройку в радиусе
+    проекции пузырей. НПС дрейфуют по локации; NarrativeProjector режет
+    облака по дистанции до игрока (мембрана Шага 2.6)."""
+    _scene = world._get_scene()
+    _pos = _scene.setdefault("npc_positions", {})
+    for _nid, (_x, _y) in (
+        ("tavern_keeper_tornin", (29.0, 5.0)),
+        ("maid_lusya", (30.2, 5.4)),
+        ("player", (29.5, 6.5)),
+    ):
+        _d = _pos.get(_nid)
+        if isinstance(_d, dict):
+            _d["local_position"] = {"x": _x, "y": _y, "z": 0.0}
+
+
+def inv_dialogue_e2e_llm(world: TestWorld) -> InvariantResult:
+    """INV-DIALOGUE-E2E-LLM (FIX Д-ЖУРНАЛ/Д-ОБЛОКА/Д-СВЯЗНОСТЬ): сквозной контракт
+    LLM → реплика → журнал + облака, три связанные реплики.
+    Гейт: без LLM — честный SKIPPED (первое чтение _llm_ok в IPT)."""
+    if not _llm_ok:
+        return InvariantResult(
+            "INV-DIALOGUE-E2E-LLM", "CRITICAL", True,
+            "LLM недоступна (ensure_llm отказ) — проба честно пропущена.",
+            [], skipped=True,
+        )
+
+    import time as _time
+    import logging as _log
+    _diag_h = _log.FileHandler("backend/logs/ipt_e2e_diag.log", mode="w", encoding="utf-8")
+    _diag_h.setFormatter(_log.Formatter("%(asctime)s %(name)s %(levelname)s %(message)s"))
+    _root_log = _log.getLogger()
+    _root_log.addHandler(_diag_h)
+    _root_log.setLevel(_log.INFO)
+    _log.getLogger("app.services.game_loop.speech_scheduler").setLevel(_log.DEBUG)
+    _log.getLogger("app.services.game_loop.task_scheduler").setLevel(_log.DEBUG)
+
+    scheduler = getattr(world.game_loop, "_task_scheduler", None)
+    avatar = getattr(world.game_loop, "avatar_service", None)
+    projector = getattr(world.game_loop, "_narrative_projector", None)
+    if not (scheduler and avatar and projector):
+        return InvariantResult(
+            "INV-DIALOGUE-E2E-LLM", "CRITICAL", False,
+            "Нет TaskScheduler/AvatarService/NarrativeProjector — конвейер не собран.",
+            ["backend/app/services/game_loop_builder.py"],
+        )
+
+    # ── Шаг 1. Механизм вызова LLM: реальный запрос через роутер (слой теста,
+    #    не ядра — INV-LLM-EXILE не нарушен, тот же путь что у DialogueExecutor).
+    from app.services.llm import get_router
+    _t0 = _time.monotonic()
+    try:
+        _probe = get_router().request_for_agent(
+            "npc",
+            prompt="Ты — NPC в мире ENIGMA. Скажи одну короткую реплику на русском языке.",
+        )
+    except Exception as e:
+        return InvariantResult(
+            "INV-DIALOGUE-E2E-LLM", "CRITICAL", False,
+            f"Прямой вызов LLM (router.request_for_agent) упал: {e!r}",
+            ["backend/app/services/llm/router.py", "backend/app/services/llm/llama_cpp_provider.py"],
+        )
+    _probe_ms = (_time.monotonic() - _t0) * 1000.0
+    if not (isinstance(_probe, str) and _probe.strip()):
+        return InvariantResult(
+            "INV-DIALOGUE-E2E-LLM", "CRITICAL", False,
+            f"LLM вернула пустой ответ (probe={_probe!r}, {_probe_ms:.0f} мс).",
+            ["backend/app/services/llm/llama_cpp_provider.py"],
+        )
+
+    # ── Шаг 2. Три связанные реплики через ШТАТНЫЙ конвейер:
+    #    pending_tasks → DialogueQueue → SpeechScheduler → DialogueExecutor (LLM)
+    #    → DialogueMaterializer → drain → NPC_SPOKE → журнал + recent_dialogues.
+    _A, _B = "tavern_keeper_tornin", "maid_lusya"
+    _scene = world._get_scene()
+    _seq = [  # (speaker, target, intent, topic)
+        (_A, _B, "greeting", "познакомиться с собеседником"),
+        (_B, _A, "talk", "__REPLY_A__"),   # тема подставится после реплики A
+        (_A, _B, "talk", "__REPLY_B__"),   # тема подставится после реплики B
+    ]
+    _utterances = []  # (speaker, target, text)
+    _MAX_WAIT_TICKS = 90  # ~3 реплики × (латентность LLM + пейсинг 12 тиков)
+    for _turn_idx, (_spk, _tgt, _intent, _topic) in enumerate(_seq):
+        if _topic == "__REPLY_A__":
+            _topic = f"ответить: {_utterances[0][2][:200]}"
+        elif _topic == "__REPLY_B__":
+            _topic = f"ответить: {_utterances[1][2][:200]}"
+        _submit_gt = world.game_time_seconds  # F9a: считать только реплики, прибывшие ПОСЛЕ сабмита
+        # S262/DIAG-STREAM: get_scene_state МЕЖДУ тиками ре-гидратирует НОВЫЙ dict
+        # из persistence — pending_tasks там теряются, idle исполняет _tick_scenes.
+        # Канал сабмита — DialogueQueue напрямую (форма как у execute_pending :615-623).
+        scheduler._dialogue_queue.enqueue(
+            task_type="canonical",
+            payload={"speaker_id": _spk, "task_dict": {
+                # Корень KeyError('task_id') (E2E-WITNESS, 2026-12-13):
+                # _reconstruct_task читает task_dict["task_id"]/["tick"]
+                # напрямую — прямой сабмит обязан нести их сам.
+                "task_id": f"dlg-e2e-{_turn_idx}-{_spk}",
+                "tick": int(world._get_scene().get("tick", 0)),
+                "counter": 0,  # обязательный ключ QueuedTask (post_decision ставит из commitment-счётчика)
+                "kind": "dialogue",
+                "owner_id": _spk,
+                "campaign_id": world.campaign_id,
+                "payload": {
+                    "speaker_id": _spk, "target_id": _tgt,
+                    "intent_type": _intent, "topic": _topic,
+                    "emotional_state": "NEUTRAL",
+                    "exposure_semantic": "shout",  # радиус 15 — ключ контракта DialogueRequest (task_scheduler:1099), не "exposure"
+                },
+            }},
+            priority=8,
+            game_time_seconds=_submit_gt,
+        )
+        # Гоняем тики до появления реплики в кэше (дренаж + LLM-латентность).
+        _got = None
+        _wall_deadline = _time.monotonic() + 75.0  # главный лимит — wall: тики дешевле LLM-генерации
+        _ = 0
+        while _time.monotonic() < _wall_deadline:
+            _pin_e2e_positions(world)
+            world.idle_tick()
+            _ += 1
+            _scene = world._get_scene()
+            if _ % 30 == 29:
+                _q = getattr(scheduler, "_dialogue_queue", None)
+                _heap_view = ([(t.task_type, t.payload.get("speaker_id")) for t in list(_q._heap)[:12]]
+                              if _q is not None else [])
+                print(f"   [E2E-DIAG] ход {_turn_idx + 1}, тик {_ + 1}: "
+                      f"pending={_q.pending_count() if _q else '?'} heap={_heap_view}")
+            for _d in scheduler.get_recent_dialogues(world.game_time_seconds):
+                if _d.get("speaker_id") == _spk and _d.get("target_id") == _tgt \
+                        and _d.get("text") and not _got \
+                        and (_d.get("arrival_game_time") or 0.0) >= _submit_gt:
+                    if not any(u[2] == _d.get("text") for u in _utterances):
+                        _got = (_spk, _tgt, _d.get("text"))
+            if _got:
+                break
+        if not _got:
+            _q = getattr(scheduler, "_dialogue_queue", None)
+            _q_state = (
+                f"pending={_q.pending_count()} malformed={_q._malformed_dropped} "
+                f"recent_speak={ {k: round(world.game_time_seconds - v, 0) for k, v in list(_q._recent_npc_speak.items())[:8]} }"
+                if _q is not None else "очередь недоступна"
+            )
+            _heap_view = ([(t.task_type, t.payload.get("speaker_id")) for t in list(_q._heap)[:12]]
+                          if _q is not None else [])
+            print(f"   [E2E-DIAG] провал хода {_turn_idx + 1}: {_q_state} heap={_heap_view}")
+            return InvariantResult(
+                "INV-DIALOGUE-E2E-LLM", "CRITICAL", False,
+                f"Реплика #{_turn_idx + 1} ({_spk}→{_tgt}) не материализовалась "
+                f"за {_} тиков / 75 с wall (LLM probe ок, {_probe_ms:.0f} мс).",
+                ["backend/app/services/game_loop/task_scheduler.py",
+                 "backend/app/services/execution/dialogue_executor.py",
+                 "backend/app/services/game_loop/speech_scheduler.py"],
+            )
+        _utterances.append(_got)
+        # Пейсинг SpeechScheduler: 120 game-сек между репликами одного спикера
+        # (A говорит в #1 и #3) — прокрутить минимум 13 тиков.
+        if _turn_idx == 1:
+            for _ in range(13):
+                world.idle_tick()
+
+    # ── Шаг 3. Связность: тема ответа реально дошла до LLM (STM-блок содержит
+    #    предыдущую реплику — тот же метод, что в inv_dialogue_stm).
+    _mm = getattr(world.game_loop, "memory_manager", None)
+    _stm_ok = True
+    if _mm is not None:
+        try:
+            _stm_b = _mm.get_stm_prompt_block_pair(world.campaign_id, _utterances[1][0], _utterances[1][1])
+            _stm_ok = _utterances[0][2][:40] in _stm_b
+        except Exception:
+            _stm_ok = False
+
+    # ── Шаг 4. ЖУРНАЛ: все три реплики в avatar_service.get_journal.
+    # LLM иногда вклеивает шапку «Имя → адресат\n» перед речью — сравниваем
+    # последнюю строку (тело реплики), не весь текст.
+    def _speech_body(_t: str) -> str:
+        return _t.rstrip().splitlines()[-1] if "\n" in _t else _t
+
+    _journal = avatar.get_journal(world.campaign_id) or []
+    _j_texts = [_j.get("text", "") for _j in _journal]
+    _missing_journal = [u for u in _utterances if not any(_speech_body(u[2])[:60] in _t for _t in _j_texts)]
+
+    # ── Шаг 5. ОБЛАКА: NarrativeProjector даёт те же реплики (та же сборка,
+    #    что в GameLoop._inject_presentation_fields — game_loop.py:1689-1705).
+    # GIVEN (прецедент «INV-изоляция v4»): мембрана проекции читает переданный
+    # PerceptionContext — ставим управляемую spatial truth для диалоговой
+    # тройки (НПС дрейфуют, пузыри режутся по дистанции до игрока).
+    from app.domain.presentation import PerceptionContext
+    _npc_pos = _scene.get("npc_positions", {})
+    for _nid, (_x, _y) in (
+        ("tavern_keeper_tornin", (29.0, 5.0)),
+        ("maid_lusya", (30.2, 5.4)),
+        ("player", (29.5, 6.5)),
+    ):
+        _d = _npc_pos.get(_nid)
+        if isinstance(_d, dict):
+            _d = dict(_d)
+            _d["local_position"] = {"x": _x, "y": _y, "z": 0.0}
+            _npc_pos[_nid] = _d
+    _p = _npc_pos.get("player", {}).get("local_position", {})
+    _sp = {nid: (d.get("local_position", {}).get("x", 0.0), d.get("local_position", {}).get("y", 0.0))
+           for nid, d in _npc_pos.items() if nid != "player"}
+    _recent = scheduler.get_recent_dialogues(world.game_time_seconds)
+    _narratives = projector.project(_recent, PerceptionContext(
+        player_position=(_p.get("x", 0.0), _p.get("y", 0.0)), speaker_positions=_sp))
+    _bubble_pairs = {(n.speaker_id, n.visible_text) for n in _narratives}
+    _missing_bubbles = [u for u in _utterances
+                        if not any(u[0] == b_s and (_speech_body(u[2])[:40] in b_t) for b_s, b_t in _bubble_pairs)]
+
+    _suspects = []
+    if _missing_journal:
+        _suspects.append("backend/app/services/events/npc_dialogue_subscriber.py")  # тик-гейт/мембрана (F1)
+    if _missing_bubbles:
+        _suspects.append("backend/app/services/perception/narrative_projector.py")  # мембрана облаков (F3)
+    if not _stm_ok:
+        _suspects.append("backend/app/services/memory/memory_manager.py")
+
+    _ok = not (_missing_journal or _missing_bubbles)
+    _msg = (f"LLM-probe: {_probe_ms:.0f} мс; цепочка 3 реплик собрана; "
+            f"журнал: {'OK' if not _missing_journal else 'нет ' + str(len(_missing_journal))}; "
+            f"облака: {'OK' if not _missing_bubbles else 'нет ' + str(len(_missing_bubbles))}; "
+            f"STM-связность: {'OK' if _stm_ok else 'разорвана'}")
+    return InvariantResult("INV-DIALOGUE-E2E-LLM", "CRITICAL", _ok, _msg, _suspects)
 
 
 def inv_death_lock(world: TestWorld) -> InvariantResult:
@@ -2899,6 +3115,7 @@ INVARIANTS: List[Callable] = [
     inv_epistemic_trust_monotonicity,
     inv_epistemic_truth_immutability,
     inv_dialogue_stm,
+    inv_dialogue_e2e_llm,  # FIX Д-ЖУРНАЛ/Д-ОБЛОКА/Д-СВЯЗНОСТЬ: LLM → 3 реплики → журнал + облака
     inv_dialogue_scheduler_fail,
     inv_trav_zombie,
     inv_death_lock,
