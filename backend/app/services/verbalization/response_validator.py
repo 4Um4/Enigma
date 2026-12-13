@@ -533,11 +533,29 @@ class ResponseValidator:
         return None
 
     def _check_forbidden(self, text: str) -> Optional[str]:
-        """Проверяет forbidden actions из контракта."""
-        lower = text.lower()
+        """Проверяет forbidden actions из контракта.
+
+        Шаг 2.5 ТЗ Ориентир-1 (хвост F8): прежний код матчит целые фразы
+        («описывать действия за других») подстрокой — практически не
+        срабатывает. Теперь фраза токенизируется на слова с усечёнными
+        основами (прецедент _addressee_present, FIX-K13) и действует
+        фразовое правило: нарушение — если в реплике встретились основы
+        НЕ МЕНЕЕ двух слов одной фразы. Одиночное совпадение («действия»,
+        «других» в живой речи, «игра» про настольную игру) реплику не
+        бракует — четвёртую стену ловит отдельный fourth_wall-гейт.
+        """
+        import re as _re_fb
+
+        _text_stems = {
+            _w[: max(3, len(_w) - 2)] for _w in _re_fb.findall(r"[а-яёa-z]{4,}", text.lower())
+        }
         for forbidden in self._contract.forbidden_actions:
-            if forbidden in lower:
-                return forbidden
+            _phrase_stems = {
+                _w[: max(3, len(_w) - 2)]
+                for _w in _re_fb.findall(r"[а-яёa-z]{4,}", (forbidden or "").lower())
+            }
+            if len(_phrase_stems & _text_stems) >= 2:
+                return f"forbidden:{forbidden}"
         return None
 
     def _fallback(self, reason: str) -> ValidationResult:
