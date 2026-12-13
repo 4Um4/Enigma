@@ -593,6 +593,19 @@ class DecisionHub:
             effective_drives=effective_drives,
         )
 
+        # F9b (FIX Д-СВЯЗНОСТЬ / Ориентир-1): буст TALK при незакрытой реплике.
+        # pending_response_target установлен → у NPC есть причинный долг ответа
+        # (S129 Bridge 7: цель уже резолвится из него ниже, _resolve_target),
+        # но скоринг TALK не усиливался — адресат говорил «наблюдение» вместо
+        # ответа, даже когда окно реплики было живо (F9a). Пост-хок-буст —
+        # прецедент PHYSICS_OF_POWER (ADR-036, блок ниже); fear/trust/pain/
+        # will/memory не затрагиваются. Clamp _score_all (−2..3) не повторяем —
+        # как и соседние пост-хок-бусты.
+        if pending_response_target and Intent.TALK.value in scores:
+            scores[Intent.TALK.value] = round(scores[Intent.TALK.value] + 0.25, 4)
+            if Intent.TALK.value in components_trace:
+                components_trace[Intent.TALK.value]["response_boost"] = 0.25
+
         # ADR-036 + ADR-ACTION-BRIDGE: Физика Власти. Читаем семантику из EventContext.payload.
         # Мост action_to_intent гарантирует нормализацию ActionType.MOVE → Intent.APPROACH.
         from app.domain.action_intent_bridge import action_to_intent
