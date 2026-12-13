@@ -9,6 +9,7 @@ import logging
 import math
 from typing import Dict, List
 
+from app.domain.communication import exposure_radius
 from app.domain.presentation import PerceivedNarrativeDTO, PerceptionContext
 from app.services.perception.auditory_distortion_policy import AuditoryDistortionPolicy
 
@@ -54,10 +55,30 @@ class NarrativeProjector:
             text = d.get("text", "")
             event_id = d.get("event_id", "")  # Ожидаем event_id снаружи!
 
+            # F3 (FIX Д-ОБЛОКА, parity с журналом ADR-O-387 ось 3 / ADR-O-311):
+            # мембрана слышимости облаков = SSOT-лестница exposure
+            # (communication.exposure_radius), не собственные радиусы. Заглушки —
+            # не речь (тот же is_canonical-класс, что у журнала); спикер без
+            # позиции и речь за мембраной — честная тишина, не «*невнятно*»-мусор.
+            if not text or text.startswith("[Заглушка]") or "Stub LLM" in text:
+                continue
+            _semantic = d.get("exposure", "normal")
+            if _semantic == "private":
+                # private (radius 0) — внутренняя когниция, никогда не слышна
+                continue
+            _max_radius = exposure_radius(_semantic)
+
             dist = 999.0
             if speaker_id and speaker_id in context.speaker_positions:
                 s_x, s_y = context.speaker_positions[speaker_id]
                 dist = math.sqrt((p_x - s_x) ** 2 + (p_y - s_y) ** 2)
+            else:
+                # Наблюдаемость недоказуема — облако не строим
+                continue
+
+            if dist > _max_radius:
+                # За мембраной слышимости облака нет — parity с журналом
+                continue
 
             if dist <= PERCEPTION_CLEAR_RADIUS:
                 perception_certainty = 0.9 * stability

@@ -987,6 +987,11 @@ class TaskScheduler:
                                     # потребитель — NarrativeProjector (delivery_type для портретов).
                                     # Чинит потерю provenance в ручной сборке entry.
                                     "exposure": _speech_event.payload.get("exposure", "normal"),
+                                    # F4 (FIX Д-ОБЛОКА, ADR-O-404/409): проброс event_id —
+                                    # NarrativeProjector ожидает его снаружи, без него
+                                    # клик-облако → журнал (ADR-O-409) не работал.
+                                    # UUID детерминирован (md5-сид) — в канон-хеш легален.
+                                    "event_id": str(getattr(_speech_event, "event_id", "") or ""),
                                     # IRON RIVER D-1/P0-1 (F1a): timestamp — каузальная
                                     # ось game_time (значение уже в точке записи, :564),
                                     # детерминирован и входит в канон-хеш; real_ts —
