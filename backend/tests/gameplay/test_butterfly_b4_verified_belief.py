@@ -627,29 +627,7 @@ class TestButterflyB4VerifiedBelief:
             # OSError) — Host/SDK поднимает RuntimeError при невозможности lease.
             print(f"⚠️ B4: LLM auto-start failed ({_llm_err!r}). MVP продолжает без LLM.")
 
-        # KILLER_SPIRIT (санкция Мастера): убийца призрачных backend-связок
-        # Ланчер умирает, не убив детей (llama-server:8181 + uvicorn:8000).
-        # Каждый запуск B4 = гигиена проекта: осиротевшие связки убиваются ДО
-        # инвариантов. Деградация канала, не тика: любой отказ уборщика
-        # печатается громко и НЕ роняет B4 (L4: без тихих глотаний).
-        # Opt-out: env B4_NO_REAPER=1 (CI/спец-прогоны).
-        try:
-            if os.environ.get("B4_NO_REAPER", "").strip().lower() not in (
-                "1",
-                "true",
-                "yes",
-            ):
-                from scripts.ghost_reaper import reap as _reap
 
-                _reaper_pre = _reap(dry_run=False)
-                print(
-                    "[B4] KILLER_SPIRIT старт: убито="
-                    f"{len(_reaper_pre.get('killed', []))}, пощажено="
-                    f"{len(_reaper_pre.get('spared', []))}, отказов="
-                    f"{len(_reaper_pre.get('fault', []))}"
-                )
-        except Exception as _reaper_exc:  # noqa: BLE001 — канальный отказ, не тика
-            print(f"[B4] KILLER_SPIRIT FAULT (не критично): {_reaper_exc!r}")
 
         # PRE-FLIGHT
         if not _check_b4_approved():

@@ -44,29 +44,6 @@ except Exception as e:
     print(f"⚠️ Внимание: LLM недоступна ({e}). MVP продолжает работу без LLM.")
     _llm_ok = False
 
-# ── KILLER_SPIRIT (санкция Мастера): убийца призрачных backend-связок ──
-# Долг TZ-GHOST-1: ланчер умирает, не убив детей (llama-server:8181 +
-# uvicorn:8000). Каждый запуск IPT = гигиена проекта: осиротевшие связки
-# убиваются ДО инвариантов. Деградация канала, не тика: любой отказ
-# уборщика печатается громко и НЕ роняет IPT (L4: без тихих глотаний).
-# Opt-out: env IPT_NO_REAPER=1 (CI/спец-прогоны). psutil обязан быть в venv.
-try:
-    import os as _os_reaper
-
-    if _os_reaper.environ.get("IPT_NO_REAPER", "").strip().lower() not in ("1", "true", "yes"):
-        from scripts.ghost_reaper import reap as _reap
-
-        _reaper_pre = _reap(dry_run=False)
-        print(
-            "[IPT] KILLER_SPIRIT старт: убито="
-            f"{len(_reaper_pre.get('killed', []))}, пощажено="
-            f"{len(_reaper_pre.get('spared', []))}, отказов="
-            f"{len(_reaper_pre.get('fault', []))}"
-        )
-except Exception as _reaper_exc:  # noqa: BLE001 — канальный отказ, не тика
-    print(f"[IPT] KILLER_SPIRIT FAULT (не критично): {_reaper_exc!r}")
-    _llm_ok = False
-
 
 @dataclass
 class InvariantResult:
@@ -2997,32 +2974,7 @@ def run_invariants() -> int:
     failed = sum(1 for r in results if not r.passed)
     critical_failed = sum(1 for r in results if not r.passed and r.severity == "CRITICAL")
 
-    # KILLER_SPIRIT (финал): safety-net очистка после инвариантов.
-    # В новой модели (Host broker :8182) release_lease отпускает lease через
-    # atexit ВНУТРИ SDK (ensure_llm); Host broker и llama-server переживают
-    # shutdown управляющего процесса (вердикт Мастера). ghost_reaper здесь —
-    # добивает osиротевшие связки, если Host упал внезапно и оставил
-    # llama-server без владельца. Гонки смерти НЕ критичны (NoSuchProcess = победа).
-    try:
-        import os as _os_reaper2
-
-        if _os_reaper2.environ.get("IPT_NO_REAPER", "").strip().lower() not in ("1", "true", "yes"):
-            from scripts.ghost_reaper import reap as _reap2
-
-            _reaper_post = _reap2(dry_run=False)
-            print(
-                f"ИТОГО: {passed} passed / {skipped} skipped / {failed} failed "
-                f"({critical_failed} CRITICAL) | [KILLER_SPIRIT] убито="
-                f"{len(_reaper_post.get('killed', []))}, пощажено="
-                f"{len(_reaper_post.get('spared', []))}"
-            )
-        else:
-            print(f"ИТОГО: {passed} passed / {skipped} skipped / {failed} failed ({critical_failed} CRITICAL)")
-    except Exception as _reaper2_exc:  # noqa: BLE001 — канальный отказ
-        print(
-            f"ИТОГО: {passed} passed / {skipped} skipped / {failed} failed ({critical_failed} CRITICAL) "
-            f"| [KILLER_SPIRIT] FAULT: {_reaper2_exc!r}"
-        )
+    print(f"ИТОГО: {passed} passed / {skipped} skipped / {failed} failed ({critical_failed} CRITICAL)")
 
     # IPT-1.1 (ТЗ АУДИТ-01): поимённый перечень пропусков — печатается всегда,
     # чтобы «зелёный» итог не мог спрятать непроверенные инварианты.

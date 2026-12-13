@@ -128,7 +128,7 @@ import re
 import sys
 import time
 import unicodedata
-from dataclasses import dataclass, field, asdict
+from dataclasses import dataclass, asdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Protocol, Sequence, Tuple

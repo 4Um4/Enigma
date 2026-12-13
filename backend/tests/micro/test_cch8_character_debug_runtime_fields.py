@@ -39,14 +39,22 @@ from app.services.chronicle.chronicle_store import ChronicleStore
 # Поднимаем только если порт свободен; убиваем только если сами поднимали.
 # Чужие процессы (поднятые Мастером в отдельном окне) НЕ трогаем.
 import atexit
-import os
 import socket
 import subprocess
 import sys
 import time
 
 _BACKEND = Path(__file__).resolve().parents[2]  # .../backend
-_VENV_PY = _BACKEND.parent / ".venv" / "Scripts" / "python.exe"
+# venv-путь существует только на Windows-локалке; на CI (Linux) Popen с
+# несуществующим exe ронял коллекцию тестов до всяких проверок (Шаг 1.4 ТЗ).
+_VENV_PY = (
+    _BACKEND.parent / ".venv" / "Scripts" / "python.exe"
+    if sys.platform == "win32"
+    else _BACKEND.parent / ".venv" / "bin" / "python"
+)
+if not _VENV_PY.is_file():
+    # CI/нестандартная раскладка: текущий интерпретатор уже имеет зависимости.
+    _VENV_PY = Path(sys.executable)
 
 
 def _port_open(port: int) -> bool:
@@ -99,21 +107,7 @@ if not _port_open(8000):
             pass
 
 
-# (c) ghost_reaper — гигиена перед прогоном (как в IPT).
-# Opt-out: env IPT_NO_REAPER=1.
-try:
-    if os.environ.get("IPT_NO_REAPER", "").strip().lower() not in ("1", "true", "yes"):
-        from scripts.ghost_reaper import reap as _reap
 
-        _r = _reap(dry_run=False)
-        print(
-            f"[B1] KILLER_SPIRIT: killed={len(_r.get('killed', []))}, "
-            f"spared={len(_r.get('spared', []))}, "
-            f"fault={len(_r.get('fault', []))}",
-            file=sys.stderr,
-        )
-except Exception as _e:  # noqa: BLE001 — канальный отказ, не тика
-    print(f"[B1] KILLER_SPIRIT FAULT (не критично): {_e!r}", file=sys.stderr)
 
 
 @pytest.fixture(autouse=True)
