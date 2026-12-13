@@ -21,12 +21,13 @@ class SpeechScheduler:
     """
 
     # IRON RIVER D-1/P0-2 (F2): admission на каузальной оси game_time
-    # (1 тик = 60 game-сек). Прежние wall-секунды делали состав реплик
-    # функцией реального времени (единственный оставшийся P0-генератор
+    # (1 тик = GAME_TICK_INTERVAL_SECONDS = 10 game-сек,
+    # backend/app/core/constants.py:209). Прежние wall-секунды делали состав
+    # реплик функцией реального времени (единственный оставшийся P0-генератор
     # кросс-процессного MISMATCH). Отношение порогов 1:2 сохранено.
-    MINIMUM_RESPONSE_LATENCY_GAME_SEC = 120.0  # = 2 тика между репликами NPC
-    AMBIENT_MIN_RESPONSE_LATENCY_GAME_SEC = 600.0  # AMBIENT-CADENCE: 10 тиков для ambient-фона
-    DEDUP_CONTEXT_TTL_GAME_SEC = 240.0  # = 4 тика; LLM-failure → честный повтор
+    MINIMUM_RESPONSE_LATENCY_GAME_SEC = 120.0  # = 12 тиков между репликами NPC
+    AMBIENT_MIN_RESPONSE_LATENCY_GAME_SEC = 600.0  # AMBIENT-CADENCE: 60 тиков для ambient-фона
+    DEDUP_CONTEXT_TTL_GAME_SEC = 240.0  # = 24 тика; LLM-failure → честный повтор
 
     def __init__(self, memory_manager: Optional[Any] = None) -> None:
         self._memory_manager = memory_manager

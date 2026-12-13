@@ -360,6 +360,12 @@ class TaskScheduler:
                 if self._economy_tracker:
                     self._economy_tracker.record_talk(_npc, _tick)
             if _rec.dialogue_entry is not None:
+                # F9a (FIX Д-СВЯЗНОСТЬ): arrival_game_time — game-time точки дренажа
+                # (main thread). Единственная точка append в кэш — здесь, штамп
+                # ставится один раз, при поступлении реплики в кэш. Каузальная ось —
+                # game-time (IRON RIVER F1a); детерминирован (функция тика), в
+                # канон-хеш попадает легально — в отличие от real_ts (§15.2).
+                _rec.dialogue_entry["arrival_game_time"] = scene_state.get("game_time_seconds", 0.0)
                 with self._dialogue_lock:
                     self._recent_dialogues.append(_rec.dialogue_entry)
                 # ADR-O-313: зеркалирование в scene_state — только здесь, main thread
@@ -393,16 +399,29 @@ class TaskScheduler:
         """Возвращает активные реплики для WorldSnapshotDTO.
 
         IRON RIVER D-1/P0-1 (F1b): единая каузальная ось. Запись timestamp =
-        game_time (F1a); фильтр сравнивает game-time с game-time. Смешение осей
-        (wall-clock запись vs game-time аргумент у всех трёх caller'ов:
-        game_loop:1101/1414/1664, tick_orchestrator:1722) делало TTL-фильтр
-        всегда-просроченным — реплики выметались из UI-кэша. UI-staleness
-        переехал на real_ts (F1a) — отдельно, §15.2. TTL в game-секундах:
-        60 сек/тик × 2 тика (CALIBRATION_CANDIDATE 021-наследие).
+        game_time (F1a); фильтр сравнивает game-time с game-time. UI-staleness
+        переехал на real_ts (F1a) — отдельно, §15.2.
+
+        F9a (FIX Д-СВЯЗНОСТЬ): окно жизни реплики отсчитывается от arrival —
+        момента фактического поступления в кэш (drain), а не от сабмита.
+        `timestamp` = game-time сабмита, но запись попадает в кэш только в
+        дренаже через k тиков (латентность LLM-воркера), при этом Фаза 4
+        (TopicExtractor) читает кэш ДО дренажа текущего тика — при TTL от
+        сабмита тема «ответить: …» истекала до того, как адресат её читал.
+        Фильтр берёт max(timestamp, arrival_game_time): для fast-path сабмит и
+        дренаж совпадают, для LLM-путей окно продлевается легально; для записей
+        без штампа (тесты, legacy) arrival=0 → работает прежнее поведение.
+
+        Калибровка: 1 тик = GAME_TICK_INTERVAL_SECONDS = 10 game-сек
+        (backend/app/core/constants.py:209); TTL 120 game-сек = 12 тиков.
+        (Прежний комментарий «60 сек/тик × 2 тика» не соответствовал коду.)
         """
         with self._dialogue_lock:
             self._recent_dialogues = [
-                d for d in self._recent_dialogues if (current_time - d.get("timestamp", 0.0)) < _RECENT_TTL_GAME_SEC
+                d
+                for d in self._recent_dialogues
+                if (current_time - max(d.get("timestamp", 0.0), d.get("arrival_game_time", 0.0)))
+                < _RECENT_TTL_GAME_SEC
             ]
             return list(self._recent_dialogues)
 
