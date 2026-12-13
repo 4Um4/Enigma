@@ -924,13 +924,6 @@ class TaskScheduler:
             try:
                 for artifact in artifacts:
                     if artifact.success:
-                        task.state = TaskState.FINISHED
-                        if _task_type == "canonical":
-                            self._record_task_outcome(task.owner_id, "COMPLETED")
-                        logger.info(
-                            f"[TASK_SCHED] dialogue executed: speaker={task.owner_id} target={task.payload.target_id if hasattr(task.payload, 'target_id') else 'unknown'}"
-                        )
-
                         materializer = self._materializers.get(artifact.result_type)
                         if materializer:
                             try:
@@ -940,13 +933,30 @@ class TaskScheduler:
                                 for ev in events:
                                     _events_collected.append(ev)
                             except Exception as mat_exc:
+                                # F6 (FIX тихая потеря): материализатор упал —
+                                # применение не состоялось, артефакт не имеет права
+                                # числиться success. Честный терминал FAILED с
+                                # fail_reason; COMPLETED переносён ниже — единый
+                                # терминал на задачу (без COMPLETED→FAILED-пары).
                                 logger.error(
                                     f"[SCHEDULER] Materializer failed for task {task.task_id}: {mat_exc}", exc_info=True
                                 )
-                                events = []
+                                task.state = TaskState.FAILED
+                                if _task_type == "canonical":
+                                    self._record_task_outcome(
+                                        task.owner_id, "FAILED", fail_reason=f"materializer: {mat_exc}"
+                                    )
+                                continue
                         else:
                             logger.warning(f"[SCHEDULER] No materializer for result_type={artifact.result_type}")
                             events = []
+
+                        task.state = TaskState.FINISHED
+                        if _task_type == "canonical":
+                            self._record_task_outcome(task.owner_id, "COMPLETED")
+                        logger.info(
+                            f"[TASK_SCHED] dialogue executed: speaker={task.owner_id} target={task.payload.target_id if hasattr(task.payload, 'target_id') else 'unknown'}"
+                        )
 
                         # ADR-O-313: Кэшируем реплику для Speech Bubbles
                         if artifact.result_type == "dialogue_line" and events:

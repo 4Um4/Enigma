@@ -58,6 +58,9 @@ class DialogueQueue:
         self._recent_npc_speak: dict[str, float] = {}  # npc_id -> last_speak_game_time
         # ADR-O-399: монотонный ordering-counter для детерминированных task_id
         self._dlg_seq: int = 0
+        # F5 (FIX тихая потеря): счётчик мусорных задач (speaker_id не строка),
+        # снятых с кучи честно — с логом. INV-DIALOGUE-SCHEDULER-FAIL проверяет == 0.
+        self._malformed_dropped: int = 0
         if not (0.0 < backpressure_ratio <= 1.0):
             raise ValueError(f"backpressure_ratio must be in (0, 1], got {backpressure_ratio}")
         self._backpressure_ratio = backpressure_ratio
@@ -158,6 +161,14 @@ class DialogueQueue:
             candidate = heapq.heappop(self._heap)
             speaker_id = candidate.payload.get("speaker_id")
             if not isinstance(speaker_id, str):
+                # F5 (FIX тихая потеря): задача с не-строчным speaker_id — мусор
+                # по контракту очереди, но она не имеет права исчезать из кучи
+                # молча: честная потеря = лог + счётчик (L4, INV-SILENT-FAILURE).
+                self._malformed_dropped += 1
+                logger.warning(
+                    f"[DLG_QUEUE] malformed task dropped: task_id={candidate.task_id} "
+                    f"speaker_id={speaker_id!r} (не строка), total={self._malformed_dropped}"
+                )
                 continue
 
             if speaker_id:
