@@ -535,26 +535,25 @@ class ResponseValidator:
         return None
 
     def _check_forbidden(self, text: str) -> Optional[str]:
-        """Проверяет forbidden actions из контракта.
+        """Проверка forbidden-правил по violation_markers контракта.
 
-        Шаг 2.5 ТЗ Ориентир-1 (хвост F8): прежний код матчит целые фразы
-        («описывать действия за других») подстрокой — практически не
-        срабатывает. Теперь фраза токенизируется на слова с усечёнными
-        основами (прецедент _addressee_present, FIX-K13) и действует
-        фразовое правило: нарушение — если в реплике встретились основы
-        НЕ МЕНЕЕ двух слов одной фразы. Одиночное совпадение («действия»,
-        «других» в живой речи, «игра» про настольную игру) реплику не
-        бракует — четвёртую стену ловит отдельный fourth_wall-гейт.
-        """
+        Шаг 2.5 ТЗ Ориентир-1 (хвост F8): правила-инструкции живут только
+        в промпте; кодом проверяется только то, что контракт явно пометил
+        маркерами (что именно в реплике — нарушение). Правило без маркеров
+        кодом не проверяется. Основа маркера — усечение по прецеденту
+        _addressee_present (FIX-K13); маркер из нескольких слов требует
+        всех своих основ."""
         import re as _re_fb
 
         _text_stems = {_w[: max(3, len(_w) - 2)] for _w in _re_fb.findall(r"[а-яёa-z]{4,}", text.lower())}
-        for forbidden in self._contract.forbidden_actions:
-            _phrase_stems = {
-                _w[: max(3, len(_w) - 2)] for _w in _re_fb.findall(r"[а-яёa-z]{4,}", (forbidden or "").lower())
-            }
-            if len(_phrase_stems & _text_stems) >= 2:
-                return f"forbidden:{forbidden}"
+        for forbidden, markers in self._contract.violation_markers.items():
+            for _marker in markers:
+                _marker_stems = {
+                    _w[: max(3, len(_w) - 2)]
+                    for _w in _re_fb.findall(r"[а-яёa-z]{4,}", (_marker or "").lower())
+                }
+                if _marker_stems and _marker_stems <= _text_stems:
+                    return f"forbidden:{forbidden}"
         return None
 
     def _fallback(self, reason: str) -> ValidationResult:

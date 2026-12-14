@@ -66,6 +66,12 @@ class DMContract:
         """Protocol compatibility: Tuple[Any, ...] field → list property."""
         return list(self._forbidden_tuple)
 
+    @property
+    def violation_markers(self) -> dict[str, tuple[str, ...]]:
+        """Шаг 2.5: правила DM-контракта — инструкции для LLM (суждения о
+        событиях/намерениях кодом не верифицируются) — маркеров нет."""
+        return {}
+
 
 class DMContractBuilder:
     """

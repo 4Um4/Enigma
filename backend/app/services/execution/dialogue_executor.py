@@ -91,6 +91,21 @@ class DialogueExecutor:
             def forbidden_actions(self) -> list[str]:
                 return list(self._forbidden_tuple)
 
+            @property
+            def violation_markers(self) -> dict[str, tuple[str, ...]]:
+                """Шаг 2.5: кодом проверяется только четвертая стена.
+                «описывать действия за других» — инструкция, не признак
+                нарушения (без маркеров). «игру» в маркеры не включаем —
+                коллизия основ с «игрок/играть»."""
+                return {
+                    "упоминать игру, симуляцию, интерфейс": (
+                        "симуляци",
+                        "симулятор",
+                        "интерфейс",
+                        "видеоигр",
+                    ),
+                }
+
         self._validator = ResponseValidator(NpcContract())
 
     def set_epistemic_wiring(
