@@ -246,6 +246,57 @@ def _draw_llm_diag_screen(seconds: float = 10.0) -> None:
 # ─── конец LOG-GATE-UI ───────────────────────────────────────────────────────
 
 
+def _d61_refusal_modal(detail: str) -> str:
+    """Модаль D61 при отказе LLM на старте (шаг 2.2 ТЗ Ориентир-1, F7).
+
+    Доктрина D61: отказа без паузы не существует; два выбора —
+    «Перезапустить LLM» (retry ensure_llm) или «Выйти». Переиспользует
+    draw_outage_modal/LlmOutageController из frontend/llm_outage_ui.py
+    со стаб-гейтвеем (watcher не запускается). Возвращает 'restart'|'exit'.
+    """
+    import importlib
+    import pygame
+
+    _frontend = os.path.join(_ROOT, "frontend")
+    if _frontend not in sys.path:
+        sys.path.insert(0, _frontend)
+    _ui = importlib.import_module("llm_outage_ui")
+
+    if not pygame.get_init():
+        pygame.init()
+    screen = pygame.display.get_surface()
+    if screen is None:
+        screen = pygame.display.set_mode((1024, 640))
+    pygame.display.set_caption("ENIGMA — LLM недоступна")
+
+    class _StubGateway:
+        """Watcher не запускается: заглушка под контракт D61."""
+
+        def get_llm_outage(self) -> dict:
+            return {"status": "outage", "reason": "LLM-контур недоступен на старте"}
+
+        def restart_llm(self) -> dict:
+            return {"restarted": False, "reason": "рестарт выполняет лаунчер"}
+
+    ctrl = _ui.LlmOutageController(_StubGateway())
+    ctrl.llm_paused = True
+    ctrl.modal_state = _ui.M_OUTAGE
+    ctrl.modal_reason = f"Не удалось обеспечить LLM: {detail}"
+
+    _clock = pygame.time.Clock()
+    while True:
+        for _event in pygame.event.get():
+            if _event.type == pygame.QUIT:
+                return "exit"
+            if _event.type == pygame.KEYDOWN and _event.key == pygame.K_ESCAPE:
+                return "exit"
+        _action = _ui.draw_outage_modal(screen, ctrl)
+        pygame.display.flip()
+        if _action in ("restart", "exit"):
+            return _action
+        _clock.tick(30)
+
+
 def _ensure_llm_running() -> Optional[subprocess.Popen]:
     # None = легальные исходы: сервер уже запущен (reuse-lock), exe/модель
     # не найдены (_LLM_DIAG заполнен). Потребители обязаны проверять is None.
@@ -292,14 +343,26 @@ def _ensure_llm_running() -> Optional[subprocess.Popen]:
     # Этап 5: ensure_llm через Host broker SDK (pinned lease для game session).
     # Брокер владеет spawn + lock + health + log. Launcher отпускает lease при выходе
     # (release_lease регистрируется ВНУТРИ SDK via atexit).
-    try:
-        ensure_llm(label="game", pinned=True)
-        print("  ✓ LLM сервер обеспечен через Host broker (pinned lease)")
-    except Exception as e:
-        print(f"  ✗ LLM недоступна: {e}")
-        _LLM_DIAG["reason"] = "broker_error"
-        _LLM_DIAG["detail"] = str(e)
-    return None
+    _allow_no_llm = os.environ.get("ENIGMA_ALLOW_NO_LLM") == "1"
+    while True:
+        try:
+            ensure_llm(label="game", pinned=True)
+            print("  ✓ LLM сервер обеспечен через Host broker (pinned lease)")
+            return None
+        except Exception as e:
+            print(f"  ✗ LLM недоступна: {e}")
+            _LLM_DIAG["reason"] = "broker_error"
+            _LLM_DIAG["detail"] = str(e)
+            # Шаг 2.2 ТЗ Ориентир-1 (F7): тихий старт без LLM запрещён.
+            # Единственный легальный тихий исход — ENIGMA_ALLOW_NO_LLM=1.
+            if _allow_no_llm:
+                print("  ⚠ ENIGMA_ALLOW_NO_LLM=1 — легальный тихий старт без LLM")
+                return None
+            # Доктрина D61: отказа без паузы не существует — модаль
+            # «Перезапустить LLM» / «Выйти»; после «Перезапустить» — retry.
+            if _d61_refusal_modal(str(e)) == "exit":
+                print("  ✗ Выход по решению игрока: LLM недоступна (D61)")
+                sys.exit(1)
 
 
 def _record_backend_startup_failure(reason: str, detail: str, exit_code: int | None, log_path: str) -> None:
