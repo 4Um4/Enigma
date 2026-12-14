@@ -22,6 +22,25 @@ from app.services.memory.intelligence_queue import (
 )
 
 logger = logging.getLogger(__name__)
+# §1.2 Silent Failure Eradication (шаг 2.8 ТЗ Ориентир-1): getattr с
+# логированием первого вхождения отсутствующего атрибута. Поведение
+# идентично getattr(obj, name, default) — меняется только громкость.
+_LOUD_ATTR_SEEN: set = set()
+
+
+def _loud_getattr(obj, name, default):
+    try:
+        return getattr(obj, name)  # 2-arg getattr: сам не ENIGMA002
+    except AttributeError:
+        _key = (type(obj).__name__, name)
+        if _key not in _LOUD_ATTR_SEEN:
+            _LOUD_ATTR_SEEN.add(_key)
+            logger.warning(
+                "[SILENT-GATE] %s.%s отсутствует — взят дефолт (первое вхождение)",
+                type(obj).__name__, name,
+            )
+        return default
+
 
 # ADR-O-409: writer-gate имён журнала (default ON — вердикт Мастера:
 # ROLLOUT-ON, контур S306/S308 закрыт, включаем и смотрим живое поведение;
@@ -139,12 +158,12 @@ class NpcDialogueSubscriber:
         _positions: Dict[str, Any] = {}
         if self._get_spatial_query:
             _sq = self._get_spatial_query()
-            _positions = getattr(_sq, "_npc_positions", None) or {} if _sq else {}
+            _positions = _loud_getattr(_sq, "_npc_positions", None) or {} if _sq else {}
         _gate = scene_state.setdefault("name_gate", {})
         for _nid, _rent in _recog.items():
             _pdata = _positions.get(_nid)
             _tname = (
-                (_pdata.get("name") if isinstance(_pdata, dict) else getattr(_pdata, "name", None))
+                (_pdata.get("name") if isinstance(_pdata, dict) else _loud_getattr(_pdata, "name", None))
                 or self._avatar_service.get_known_name(_campaign_id, _nid)
                 or _nid
             )
@@ -248,8 +267,13 @@ class NpcDialogueSubscriber:
         # с ключом-дверью (мусор в соц-слое). player и сентинел — легальны.
         # Fail-open: без провайдера/позиций (dict-события тестов) — паритет.
         if listener != "player" and listener != SELF_TALK_SENTINEL:
-            _sq_f2 = self._get_spatial_query() if self._get_spatial_query else None
-            _pos_f2 = getattr(_sq_f2, "_npc_positions", None) or {}
+            if self._get_spatial_query is None:
+                # §1.1 (шаг 2.8): fail-open паритета остаётся, но громко
+                logger.warning("[SILENT-GATE] F2: провайдер SQ отсутствует — гейт слуха пропущен")
+                _sq_f2 = None
+            else:
+                _sq_f2 = self._get_spatial_query()
+            _pos_f2 = _loud_getattr(_sq_f2, "_npc_positions", None) or {}
             if _pos_f2 and listener not in _pos_f2:
                 # DEF-1 (NPC-NPC dialogue): SQ-снимок — НЕ SSOT акторов.
                 # SQ строится из снапшотов (idle: lock_for_tick-сцена), которые
@@ -304,7 +328,7 @@ class NpcDialogueSubscriber:
                             _player_pos.get("y", 0.0) - _speaker_pos.get("y", 0.0),
                         )
                 debug_print(
-                    f"[DIAG_SUB_READ] speaker={speaker!r} listener={listener!r} event_tick={_event_tick} sq_tick={getattr(_spatial_query, 'tick_id', None)} dist={_dist_to_player} radius={getattr(event, 'radius', None)} vis={getattr(event, 'visibility', None)} has_player={'player' in (getattr(_spatial_query, '_npc_positions', {}) or {})} keys={list((getattr(_spatial_query, '_npc_positions', {}) or {}).keys())[:12]}"
+                    f"[DIAG_SUB_READ] speaker={speaker!r} listener={listener!r} event_tick={_event_tick} sq_tick={_loud_getattr(_spatial_query, 'tick_id', None)} dist={_dist_to_player} radius={_loud_getattr(event, 'radius', None)} vis={_loud_getattr(event, 'visibility', None)} has_player={'player' in (_loud_getattr(_spatial_query, '_npc_positions', {}) or {})} keys={list((_loud_getattr(_spatial_query, '_npc_positions', {}) or {}).keys())[:12]}"
                 )
                 # Р-Г (GC-DIALOGUE-01): порог журнала игрока — из event.radius
                 # (SpeechExposure SSOT, Р-В): whisper 3 / normal 6 / loud 10 /
@@ -315,7 +339,7 @@ class NpcDialogueSubscriber:
                 # Локальный импорт — прецедент файла (math, PerceptualKernel).
                 from app.domain.communication import exposure_radius
 
-                _evt_radius = getattr(event, "radius", None)
+                _evt_radius = _loud_getattr(event, "radius", None)
                 _journal_threshold = 8.0  # легаси-порог S128 (fail-open)
                 if isinstance(_evt_radius, (int, float)) and 0.0 <= float(_evt_radius) <= exposure_radius("shout"):
                     _journal_threshold = float(_evt_radius)
@@ -371,7 +395,7 @@ class NpcDialogueSubscriber:
                     # когда спикера нет в npc_positions. Fail-open паритет: None →
                     # имя остаётся speaker ( INV-NPC-NAME drift логируется ниже ).
                     _resolved = None
-                    _npc_positions = getattr(_spatial_query, "_npc_positions", None) or {}
+                    _npc_positions = _loud_getattr(_spatial_query, "_npc_positions", None) or {}
                     # DEF-KNOW (RM-FIX-INTRO): _resolved обязан вычисляться
                     # ВСЕГДА, а не только в легаси-ветке (elif ниже выполняется
                     # лишь при ПУСТОМ name_gate-кеше). Прежде: при включённом
@@ -382,11 +406,11 @@ class NpcDialogueSubscriber:
                     if speaker in _npc_positions:
                         _sp_data0 = _npc_positions[speaker]
                         _resolved = (
-                            _sp_data0.get("name") if isinstance(_sp_data0, dict) else getattr(_sp_data0, "name", None)
+                            _sp_data0.get("name") if isinstance(_sp_data0, dict) else _loud_getattr(_sp_data0, "name", None)
                         ) or (
                             _sp_data0.get("display_name")
                             if isinstance(_sp_data0, dict)
-                            else getattr(_sp_data0, "display_name", None)
+                            else _loud_getattr(_sp_data0, "display_name", None)
                         )
                         if _resolved:
                             logger.info(
@@ -423,7 +447,7 @@ class NpcDialogueSubscriber:
                                         _ns_id = (
                                             (_ns_it.get("npc_id") or _ns_it.get("id"))
                                             if isinstance(_ns_it, dict)
-                                            else (getattr(_ns_it, "npc_id", None) or getattr(_ns_it, "id", None))
+                                            else (_loud_getattr(_ns_it, "npc_id", None) or _loud_getattr(_ns_it, "id", None))
                                         )
                                         if _ns_id == speaker:
                                             _ns = _ns_it
@@ -437,8 +461,8 @@ class NpcDialogueSubscriber:
                                 _ns_err,
                             )
                         if _ns is not None:
-                            _resolved = (_ns.get("name") if isinstance(_ns, dict) else getattr(_ns, "name", None)) or (
-                                _ns.get("display_name") if isinstance(_ns, dict) else getattr(_ns, "display_name", None)
+                            _resolved = (_ns.get("name") if isinstance(_ns, dict) else _loud_getattr(_ns, "name", None)) or (
+                                _ns.get("display_name") if isinstance(_ns, dict) else _loud_getattr(_ns, "display_name", None)
                             )
                         if _resolved:
                             logger.info(
@@ -457,17 +481,17 @@ class NpcDialogueSubscriber:
                     # / Имя. Прямое обращение подтверждает ЛИЦО, но не имя
                     # (вердикт Мастера). Пустой кеш (флаг off / до первого
                     # drain) — прежнее поведение (паритет).
-                    _rm_gate = getattr(self, "_name_gate_cache", {}) or {}
+                    _rm_gate = _loud_getattr(self, "_name_gate_cache", {}) or {}
                     if _rm_gate:
                         _speaker_name = str(_rm_gate.get(speaker) or "Незнакомец")
                     elif speaker in _npc_positions:
                         _sp_data = _npc_positions[speaker]
                         _resolved = (
-                            _sp_data.get("name") if isinstance(_sp_data, dict) else getattr(_sp_data, "name", None)
+                            _sp_data.get("name") if isinstance(_sp_data, dict) else _loud_getattr(_sp_data, "name", None)
                         ) or (
                             _sp_data.get("display_name")
                             if isinstance(_sp_data, dict)
-                            else getattr(_sp_data, "display_name", None)
+                            else _loud_getattr(_sp_data, "display_name", None)
                         )
                         if _resolved:
                             _speaker_name = _resolved
@@ -546,7 +570,7 @@ class NpcDialogueSubscriber:
                                 if _oid == speaker or _oid == "player":
                                     continue
                                 _oname = (
-                                    _odata.get("name") if isinstance(_odata, dict) else getattr(_odata, "name", None)
+                                    _odata.get("name") if isinstance(_odata, dict) else _loud_getattr(_odata, "name", None)
                                 )
                                 if _oname and _oname in text:
                                     self._avatar_service.note_name_heard(_campaign_id, _oid, _oname)
@@ -560,7 +584,7 @@ class NpcDialogueSubscriber:
                             speaker=_speaker_name,
                             text=text,
                             channel=_channel,
-                            event_id=str(getattr(event, "id", "") or ""),
+                            event_id=str(_loud_getattr(event, "id", "") or ""),
                             tick=int(_event_tick or tick or 0),
                             npc_id=speaker,  # ADR-O-409: провенанс (машина знает ≠ игрок знает)
                         )
@@ -586,7 +610,12 @@ class NpcDialogueSubscriber:
                     # mark_discovered недостижим вне Bridge (Р1).
                     if listener != "player" and speaker != "player":
                         try:
-                            _bridge = self._get_discovery_bridge() if self._get_discovery_bridge is not None else None
+                            if self._get_discovery_bridge is None:
+                                # §1.1 (шаг 2.8): отключение канала громко, поведение прежнее
+                                logger.warning("[SILENT-GATE] discovery_bridge отсутствует — EAVESDROP отключён")
+                                _bridge = None
+                            else:
+                                _bridge = self._get_discovery_bridge()
                             if _bridge is not None:
                                 # P7-B: метка по провенансу знания спикера
                                 _label = self._resolve_eavesdrop_label(speaker, topic, payload) or (None, None)
@@ -621,7 +650,7 @@ class NpcDialogueSubscriber:
         if hasattr(event, "visibility") and self._get_spatial_query:
             _sq_m = self._get_spatial_query()
             if _sq_m is not None and hasattr(_sq_m, "distance"):
-                _positions_m = getattr(_sq_m, "_npc_positions", {})
+                _positions_m = _loud_getattr(_sq_m, "_npc_positions", {})
                 if listener in _positions_m:
                     try:
                         _dist_m = _sq_m.distance(speaker, listener)
@@ -648,7 +677,7 @@ class NpcDialogueSubscriber:
                 # AG1-D8p Шаг 3.2 (ADR-O-382): event.id (UUID EventDTO) —
                 # ключ Q5-идемпотентности очереди; для dict-событий (тесты)
                 # пусто — _process_canonical возьмёт content-hash fallback.
-                _event_id = str(getattr(event, "id", "") or "")
+                _event_id = str(_loud_getattr(event, "id", "") or "")
                 self._process_canonical(
                     speaker,
                     listener,

@@ -25,6 +25,25 @@ from app.services.npc.knowledge_retrieval import retrieve_knowledge
 from app.services.npc.npc_loader import load_l2_state_from_runtime_dict
 
 logger = logging.getLogger(__name__)
+# §1.2 Silent Failure Eradication (шаг 2.8 ТЗ Ориентир-1): getattr с
+# логированием первого вхождения отсутствующего атрибута. Поведение
+# идентично getattr(obj, name, default) — меняется только громкость.
+_LOUD_ATTR_SEEN: set = set()
+
+
+def _loud_getattr(obj, name, default):
+    try:
+        return getattr(obj, name)  # 2-arg getattr: сам не ENIGMA002
+    except AttributeError:
+        _key = (type(obj).__name__, name)
+        if _key not in _LOUD_ATTR_SEEN:
+            _LOUD_ATTR_SEEN.add(_key)
+            logger.warning(
+                "[SILENT-GATE] %s.%s отсутствует — взят дефолт (первое вхождение)",
+                type(obj).__name__, name,
+            )
+        return default
+
 
 _L_TIMEOUT_SEC: float = 30.0  # 021 calibration (ARCH-022 timeout)
 
@@ -630,7 +649,12 @@ class DialogueExecutor:
                 # познакомится (data-driven, без хардкора).
                 try:
                     _rels = _mm.get_relationships(campaign_id) or {}
-                    _vrel = _rels.get(viewer_id) if isinstance(_rels, dict) else None
+                    if isinstance(_rels, dict):
+                        _vrel = _rels.get(viewer_id)
+                    else:
+                        # §1.1 (шаг 2.8): граф не dict — громко, поведение прежнее (None)
+                        logger.warning("[SILENT-GATE] village_relations не dict (%s) — граф считается пустым", type(_rels).__name__)
+                        _vrel = None
                     if isinstance(_vrel, dict) and entity_id in _vrel:
                         logger.debug("[NAME-GATE] seed-known: viewer=%s entity=%s", viewer_id, entity_id)
                         return _real
@@ -638,15 +662,15 @@ class DialogueExecutor:
                     logger.warning("[NAME-GATE] village-relations lookup failed: %s", _ng_rels_err)
                 try:
                     _sess = _mm.get_dialogue_session_pair(campaign_id, viewer_id, entity_id)
-                    for _c in getattr(_sess, "claims", []):
-                        if _needle in str(getattr(_c, "text", "")).lower():
+                    for _c in _loud_getattr(_sess, "claims", []):
+                        if _needle in str(_loud_getattr(_c, "text", "")).lower():
                             return _real
                 except Exception as _ng_claims_err:
                     logger.warning("[NAME-GATE] dialogue-claims lookup failed: %s", _ng_claims_err)
                 try:
                     _narr = _mm.load_narrative_from_sqlite(campaign_id, viewer_id) or ()
                     for _m in _narr:
-                        _summary = str(getattr(_m, "summary", "") or getattr(_m, "description", "") or "")
+                        _summary = str(_loud_getattr(_m, "summary", "") or _loud_getattr(_m, "description", "") or "")
                         if _needle in _summary.lower():
                             return _real
                 except Exception as _ng_narr_err:
@@ -729,7 +753,7 @@ class DialogueExecutor:
             not _stm_text
             and req.intent_type not in ("greeting", "approach")
             and requires_dialogue_context(req.intent_type)
-            and not getattr(req, "proposition", None)
+            and not _loud_getattr(req, "proposition", None)
         ):
             logger.warning(
                 f"[DIALOGUE_EXEC] No STM for {task.owner_id} -> {req.target_id}, "
@@ -760,7 +784,7 @@ class DialogueExecutor:
             def _sc_pick(obj: Any, keys: Iterable[str]) -> str:
                 for k in keys:
                     try:
-                        v = obj.get(k) if isinstance(obj, dict) else getattr(obj, k, None)
+                        v = obj.get(k) if isinstance(obj, dict) else _loud_getattr(obj, k, None)
                     except Exception:
                         v = None
                     if isinstance(v, (str, int, float)) and str(v).strip():
@@ -860,7 +884,7 @@ class DialogueExecutor:
 
         # COGNITIVE-CONTINUITY-01: claim verbalization — факт, которым ты делишься.
         # LLM получает клейм и сама решает, как его передать своими словами.
-        _proposition = getattr(req, "proposition", None)  # extract from DialogueRequest
+        _proposition = _loud_getattr(req, "proposition", None)  # extract from DialogueRequest
         _claim_block = ""
         if _proposition is not None:
             _pred_map = {"insulted": "оскорбил", "stole": "украл у", "attacked": "напал на", "helped": "помог"}
@@ -912,7 +936,7 @@ class DialogueExecutor:
                     _sg_nid = (
                         (_sg_n.get("npc_id") or _sg_n.get("id"))
                         if isinstance(_sg_n, dict)
-                        else (getattr(_sg_n, "npc_id", None) or getattr(_sg_n, "id", None))
+                        else (_loud_getattr(_sg_n, "npc_id", None) or _loud_getattr(_sg_n, "id", None))
                     )
                     if _sg_nid == task.owner_id:
                         _sg_owner = _sg_n
@@ -955,7 +979,7 @@ class DialogueExecutor:
                             _p
                             for _p in (
                                 str(req.topic or ""),
-                                str(getattr(req, "npc_npc_context", "") or "")[:400],
+                                str(_loud_getattr(req, "npc_npc_context", "") or "")[:400],
                             )
                             if _p
                         ).lower()
@@ -965,9 +989,9 @@ class DialogueExecutor:
                         _sg_stems = {_w[:5] for _w in _sg_tokens if len(_w) >= 5}
                         if _sg_tokens:
                             for _sg_m in _sg_state.narrative_cache:
-                                if not getattr(_sg_m, "secret_id", None) or not getattr(_sg_m, "is_secret", False):
+                                if not _loud_getattr(_sg_m, "secret_id", None) or not _loud_getattr(_sg_m, "is_secret", False):
                                     continue
-                                _sg_sum = str(getattr(_sg_m, "summary", "") or "").lower()
+                                _sg_sum = str(_loud_getattr(_sg_m, "summary", "") or "").lower()
                                 if any(_w in _sg_sum for _w in _sg_tokens) or any(_st in _sg_sum for _st in _sg_stems):
                                     from app.services.npc.knowledge_retrieval import KnowledgeItem as _KI
                                     from app.services.npc.knowledge_retrieval import MatchReason as _MR
@@ -1006,8 +1030,8 @@ class DialogueExecutor:
                                 _k17_bs = [
                                     _b
                                     for _b in (self._belief_store.get_beliefs(task.owner_id) or [])
-                                    if getattr(_b, "source_id", "") == req.target_id
-                                    and getattr(_b, "trait", "") == "trust"
+                                    if _loud_getattr(_b, "source_id", "") == req.target_id
+                                    and _loud_getattr(_b, "trait", "") == "trust"
                                 ]
                                 _k17_trust = float(_k17_bs[0].weight) * 100.0 if _k17_bs else 0.0
                             except Exception:
@@ -1015,8 +1039,8 @@ class DialogueExecutor:
                         if _k17_trust is not None and _k17_trust < 20.0:
                             _k17_secrets = [
                                 _m
-                                for _m in getattr(_sg_state, "narrative_cache", [])
-                                if getattr(_m, "secret_id", None) and getattr(_m, "is_secret", False)
+                                for _m in _loud_getattr(_sg_state, "narrative_cache", [])
+                                if _loud_getattr(_m, "secret_id", None) and _loud_getattr(_m, "is_secret", False)
                             ]
                             if _k17_secrets:
                                 _k17_secrets.sort(
@@ -1055,8 +1079,8 @@ class DialogueExecutor:
                                     [
                                         _b
                                         for _b in (self._belief_store.get_beliefs(task.owner_id) or [])
-                                        if getattr(_b, "source_id", "") == req.target_id
-                                        and getattr(_b, "trait", "") == "trust"
+                                        if _loud_getattr(_b, "source_id", "") == req.target_id
+                                        and _loud_getattr(_b, "trait", "") == "trust"
                                     ]
                                     if self._belief_store
                                     else []
@@ -1088,7 +1112,7 @@ class DialogueExecutor:
 
                             _forbidden = set()
                             for _fs_m in _sg_items:
-                                _fs_sum = str(getattr(_fs_m, "summary", "") or "").lower()
+                                _fs_sum = str(_loud_getattr(_fs_m, "summary", "") or "").lower()
                                 for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_sum):
                                     if len(_fs_w) >= 5:
                                         _forbidden.add(_fs_w[:5])
@@ -1135,7 +1159,7 @@ class DialogueExecutor:
                     for _p in (
                         str(req.topic or ""),
                         str(_target_name or ""),
-                        str(getattr(req, "npc_npc_context", "") or "")[:300],
+                        str(_loud_getattr(req, "npc_npc_context", "") or "")[:300],
                     )
                     if _p
                 ).lower()
@@ -1156,7 +1180,7 @@ class DialogueExecutor:
                 _lived_scored = []
                 _lived_seen = set()
                 for _lm_item in _lived_mems:
-                    _l_sum = str(getattr(_lm_item, "summary", "") or "").lower()
+                    _l_sum = str(_loud_getattr(_lm_item, "summary", "") or "").lower()
                     if not _l_sum:
                         continue
                     # FIX-K16: «прожитая жизнь» — это ПРОШЛОЕ, а не текущий
@@ -1170,7 +1194,7 @@ class DialogueExecutor:
                         continue
                     _lived_seen.add(_l_key)
                     _l_score = sum(2 for _w in _lived_tokens if _w in _l_sum)
-                    _l_tid = str(getattr(_lm_item, "target_id", "") or "")
+                    _l_tid = str(_loud_getattr(_lm_item, "target_id", "") or "")
                     if _l_tid and _l_tid == str(req.target_id or ""):
                         _l_score += 3
                     if _l_score > 0:
@@ -1291,12 +1315,12 @@ class DialogueExecutor:
                     "request_id": task.task_id,
                     "speaker_id": task.owner_id,
                     "agent_name": "npc",
-                    "tick": getattr(task, "tick", None),
+                    "tick": _loud_getattr(task, "tick", None),
                     "campaign_id": task.campaign_id,
                     "intent_type": req.intent_type,
                     "topic": req.topic,
                     "target_id": req.target_id,
-                    "proposition": getattr(req, "proposition", None),
+                    "proposition": _loud_getattr(req, "proposition", None),
                     "system_prompt": system_prompt,
                     "user_prompt": user_prompt,
                     "max_tokens": 220,
@@ -1345,7 +1369,7 @@ class DialogueExecutor:
             # Горана -> non_russian -> fallback). Вторая попытка с жёсткой
             # директивой; повторный отказ — честный fallback, как прежде.
             # Без таймера: первая генерация уже прошла — роутер жив.
-            _violation = getattr(validation, "violation", None)
+            _violation = _loud_getattr(validation, "violation", None)
             if validation.is_fallback and _violation in (
                 "non_russian",
                 "empty",
@@ -1385,7 +1409,7 @@ class DialogueExecutor:
                             validation = _retry_validation
                             raw = _retry_raw
                         elif (
-                            getattr(_retry_validation, "violation", None) == "not_addressed"
+                            _loud_getattr(_retry_validation, "violation", None) == "not_addressed"
                             and _retry_raw
                             and _retry_raw.strip()
                         ):
@@ -1427,7 +1451,7 @@ class DialogueExecutor:
                         "raw_response": raw,
                         "validated_text": validation.text,
                         "validation_fallback": validation.is_fallback,
-                        "validation_violation": getattr(validation, "violation", None),
+                        "validation_violation": _loud_getattr(validation, "violation", None),
                     }
                 )
             except Exception:
