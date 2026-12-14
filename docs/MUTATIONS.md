@@ -834,3 +834,23 @@ world_canon_{wid} — world-scoped, не трогается.
 **Гейты:** docs-only — ruff/pytest/IPT не затронуты.
 
 **Открытые хвосты (за владельцем):** микро-правка инструкции Ориентир-1 п.9 (указатель на WORK_ORDER ведёт в git — заменить на «одна ветка, §0.2 ROADMAP v5.0»); судьба `logs/update_canonical_md.py` (указывает на удалённый MIGRATION-LLM-SELECTION_v2.md — вне docs/, не трогали); §1.3-строки изъятых ТЗ сняты не построчно — действует примечание №8 протокола самоочистки.
+
+## S430 — Этап 2 инструкции Ориентир-1 закрыт: 2.9/2.5/2.2/2.8/2.10/2.11 (код, 2026-12-14)
+
+**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1_1.md (ревизия 2026-12-14), карта этапов: 2.9 → 2.5 → 2.2 → 2.8 → 2.10 → 2.11.
+**Срез:** V.0.5.4.8.3 (version.txt = 0.5.4.8.3, поднят в 1790f038).
+
+**Коммиты (в порядке исполнения):**
+- 1790f038 — вал Этапа 2: правки F9/F5/F6/F8/F3/F4 + E2E-облака + ruff F841 (decision_hub:1965); ruff 0, pytest collection 3941 без ошибок.
+- a34f45a5 + 242bb294 — 2.9: arrival_game_time в _REALTIME_META_KEYS (drift_laboratory:937); комментарий task_scheduler:363-367 исправлен — поле недетерминировано (латентность LLM). Гейт: drift quick_debug + replay_compare — MISMATCH нет.
+- b8d57341 + a94d10a7 — 2.5 (F8-хвост): кодовая проверка forbidden только по violation_markers контракта (contract_base + dm_contract_builder + dialogue_executor + response_validator; тест tests/micro/test_violation_markers.py — 2 PASSED). Сравнение маркеров — префикс основ (симуляци ⊂ симуляции).
+- 90351742 — 2.2 (F7): отказ ensure_llm на старте = модаль D61 (_d61_refusal_modal, переиспользование frontend/llm_outage_ui.py, стаб-гейтвей); тихий старт только при ENIGMA_ALLOW_NO_LLM=1; exe_missing/model_missing не тронуты; tests/test_game_launcher.py — 9 PASSED.
+- 2bbac5c6 — 2.8: 53 находки §1 в dialogue_executor.py/npc_dialogue_subscriber.py → громкие (_loud_getattr с логом первого вхождения; 3×ENIGMA001 — явные if/else с logger.warning); поведение не менялось. По двум файлам §1 = 0 (было 53; по проекту 253 → 200).
+- 9635b55d — 2.10: зонды [E2E-WITNESS]/[E2E-WITNESS-0] удалены (INV-DIALOGUE-E2E-LLM зелёный); callback падения future сохранён (метка [TASK_SCHEDULER]).
+- эта запись + EDINYJ_REESTR §5 — 2.11.
+
+**Гейты этапа:** ruff 0 находок; pytest -k task_scheduler — EXIT=0 (2 skipped: A6_INTEGRATION, легальные).
+
+**Хвосты (EDINYJ_REESTR §5):** тик прибытия реплики как вход реплея (из 2.9); fail-loud-кандидаты (решение владельца); 3 устаревших теста (красные и до Этапа 2).
+
+**Открытые хвосты (за владельцем):** §1.2-а реестр изъятых docs — проверить появление после S429; 15 файлов «Научная обоснованность» сверх вердикта (8) — хвост чистки не разобран.
