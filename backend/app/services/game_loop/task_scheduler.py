@@ -752,7 +752,7 @@ class TaskScheduler:
                 _exc = f.exception()
                 if _exc is not None:
                     logger.error(
-                        f"[E2E-WITNESS] worker future FAILED task={_tid} speaker={_spk}: {_exc!r}",
+                        f"[TASK_SCHEDULER] worker future FAILED task={_tid} speaker={_spk}: {_exc!r}",
                         exc_info=_exc,
                     )
 
@@ -801,12 +801,6 @@ class TaskScheduler:
             _talks_collected: list = []
             _dlg_entry = None
             _speech_reset = None
-            # [E2E-WITNESS-0] вход задачи в worker ДО всех гейтов (временный
-            # зонд тихой потери; убрать после закрытия INV-DIALOGUE-E2E-LLM).
-            logger.info(
-                f"[E2E-WITNESS-0] worker enter speaker={task_dict.get('owner_id')} "
-                f"type={_task_type} intent={task_dict.get('payload', {}).get('intent_type')}"
-            )
             # B8 (пункт 10, №149/№151-ретракция): worker-гейт — последняя
             # точка прерывания mid-generation. Dispatch-гейты не покрывают
             # in-flight: задача сабмичена ДО смерти (владелец жил — гейты
@@ -859,13 +853,6 @@ class TaskScheduler:
             if task is None:
                 # ENIGMA-ARCH-038: Реконструкция провалена. Задача уже отброшена с ERROR-логом.
                 continue
-            # [E2E-WITNESS] временный зонд тихой потери задач (убрать после
-            # закрытия INV-DIALOGUE-E2E-LLM): различает «worker получил задачу,
-            # executor вернул пусто/упал» от «задача не дошла до worker».
-            logger.info(
-                f"[E2E-WITNESS] worker picked task={task.task_id} "
-                f"speaker={task.owner_id} kind={task.kind} type={_task_type}"
-            )
 
             # Блокер 5: Маршрутизация ambient -> NpcConversation, canonical -> DialogueExecutor
             executor: Any  # S313: два несводимых типа исполнителей в одной переменной
