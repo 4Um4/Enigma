@@ -932,9 +932,10 @@ class DriftLaboratory:
         # туда exclude не доставал). Поле каузального смысла не несёт —
         # презентационная проекция Speech Bubbles (ADR-O-313), wall-clock
         # там легален по §15.2. Структурное доказательство: 88/88 реплик
-        # A/B совпадают попарно по всем каузальным полям, различие только
-        # в real_ts (drift_diff_scene.txt, калибровка v6).
-        _REALTIME_META_KEYS = {"real_ts"}
+        # A/B совпадают попарно по всем каузальным полям; вне хеша — мета
+        # времени (real_ts — стена; arrival_game_time — дренаж, зависит от
+        # латентности LLM, шаг 2.9 — не каузальное поле).
+        _REALTIME_META_KEYS = {"real_ts", "arrival_game_time"}
 
         def _strip_realtime_meta(obj: Any) -> None:
             if isinstance(obj, dict):
