@@ -363,8 +363,9 @@ class TaskScheduler:
                 # F9a (FIX Д-СВЯЗНОСТЬ): arrival_game_time — game-time точки дренажа
                 # (main thread). Единственная точка append в кэш — здесь, штамп
                 # ставится один раз, при поступлении реплики в кэш. Каузальная ось —
-                # game-time (IRON RIVER F1a); детерминирован (функция тика), в
-                # канон-хеш попадает легально — в отличие от real_ts (§15.2).
+                # game-time (IRON RIVER F1a). ВАЖНО (шаг 2.9): тик дренажа зависит
+                # от латентности LLM — поле НЕ детерминировано, в канон-хеш НЕ
+                # входит (исключение: drift_laboratory._REALTIME_META_KEYS).
                 _rec.dialogue_entry["arrival_game_time"] = scene_state.get("game_time_seconds", 0.0)
                 with self._dialogue_lock:
                     self._recent_dialogues.append(_rec.dialogue_entry)
