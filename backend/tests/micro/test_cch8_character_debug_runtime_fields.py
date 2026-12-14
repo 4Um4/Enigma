@@ -107,9 +107,6 @@ if not _port_open(8000):
             pass
 
 
-
-
-
 @pytest.fixture(autouse=True)
 def _reset_store_global():
     saved = getattr(routes_chronicle, "_store", None)

@@ -134,11 +134,7 @@ class TestCausalChains:
         if hasattr(loop, "_npc_dialogue_subscriber") and loop._npc_dialogue_subscriber:
             _get_states = getattr(loop._npc_dialogue_subscriber, "_get_npc_state", None)
             if _get_states:
-                _ids = {
-                    n.get("npc_id") or n.get("id")
-                    for n in (_get_states() or [])
-                    if isinstance(n, dict)
-                }
+                _ids = {n.get("npc_id") or n.get("id") for n in (_get_states() or []) if isinstance(n, dict)}
                 assert _SPEAKER in _ids, f"Актор {_SPEAKER} отсутствует в реестре: {sorted(_ids)}"
                 assert _LISTENER in _ids, f"Актор {_LISTENER} отсутствует в реестре: {sorted(_ids)}"
 
@@ -200,11 +196,7 @@ class TestCausalChains:
         if hasattr(loop, "_npc_dialogue_subscriber") and loop._npc_dialogue_subscriber:
             _get_states = getattr(loop._npc_dialogue_subscriber, "_get_npc_state", None)
             if _get_states:
-                _ids = {
-                    n.get("npc_id") or n.get("id")
-                    for n in (_get_states() or [])
-                    if isinstance(n, dict)
-                }
+                _ids = {n.get("npc_id") or n.get("id") for n in (_get_states() or []) if isinstance(n, dict)}
                 assert _ids, "Реестр акторов пуст после прогрева - warm-up не сработал"
                 assert "npc_b" not in _ids, "npc_b не должен быть актором мира"
 

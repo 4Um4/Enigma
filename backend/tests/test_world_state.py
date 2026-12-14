@@ -1,4 +1,5 @@
-﻿"""Testi WorldStateStore (TZ Etap 2, razdel 6): roundtrip, atomarnost, restart-bezopasnost."""
+"""Testi WorldStateStore (TZ Etap 2, razdel 6): roundtrip, atomarnost, restart-bezopasnost."""
+
 import importlib.util
 import tempfile
 from pathlib import Path

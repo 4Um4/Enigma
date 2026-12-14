@@ -141,9 +141,7 @@ class DialogueExecutor:
         # FIX-K15). Claim и disclosure-эмит не проходят: DISCOVERY IS
         # DELIVERY — доставка не состоялась. Дефолт True = fail-open.
         if not getattr(req, "can_speak", True):
-            logger.info(
-                f"[DIALOGUE_EXEC] speak-gate: {task.owner_id} cannot speak → silence '…' (no LLM)"
-            )
+            logger.info(f"[DIALOGUE_EXEC] speak-gate: {task.owner_id} cannot speak → silence '…' (no LLM)")
             yield Artifact(
                 task_id=task.task_id,
                 success=True,
@@ -165,6 +163,7 @@ class DialogueExecutor:
         # S197: Извлекаем Proposition на верхнем уровне, чтобы он был доступен во всех ветках
         _proposition = getattr(req, "proposition", None)  # noqa: ENIGMA002
         import os as _b4diag_os
+
         if _b4diag_os.environ.get("B4_PROP_DIAG"):
             logger.info(
                 "[B4_PROP] stage=executor speaker=%s intent=%r prop=%r",
@@ -650,9 +649,7 @@ class DialogueExecutor:
         # L-05 FIX: Резолвим target_id в имя для LLM, чтобы избежать утечки ID в реплики
         _target_ctx = self._get_context(task.campaign_id, req.target_id) if req.target_id else {}
         # DEF-KNOW (FIX-K1): имя цели — только если спикер её знает (провенанс)
-        _target_name = (
-            self._resolve_name_for(task.campaign_id, task.owner_id, req.target_id) if req.target_id else ""
-        )
+        _target_name = self._resolve_name_for(task.campaign_id, task.owner_id, req.target_id) if req.target_id else ""
 
         # L-04: Жёсткий system prompt с языковыми правилами
         system_prompt = (
@@ -767,7 +764,17 @@ class DialogueExecutor:
                     return ""
                 return str(v).split(":")[-1].replace("_", " ").strip()
 
-            _sc_loc_keys = ("location", "location_id", "current_location", "place", "node", "node_id", "zone", "room", "area")
+            _sc_loc_keys = (
+                "location",
+                "location_id",
+                "current_location",
+                "place",
+                "node",
+                "node_id",
+                "zone",
+                "room",
+                "area",
+            )
             _sc_self_loc = ""
             _sc_self_node = ""
             for _sc_n in _sc_states:
@@ -882,7 +889,9 @@ class DialogueExecutor:
                 except Exception as _sg_pe:
                     logger.warning("[SECRET-GATE] provider failed: %s", _sg_pe)
                 if not _sg_states:
-                    logger.warning("[SECRET-GATE] miss: снапшот NPC ПУСТ (cache miss движка?) — owner=%s", task.owner_id)
+                    logger.warning(
+                        "[SECRET-GATE] miss: снапшот NPC ПУСТ (cache miss движка?) — owner=%s", task.owner_id
+                    )
                 _sg_owner = None
                 for _sg_n in _sg_states:
                     _sg_nid = (
@@ -894,7 +903,11 @@ class DialogueExecutor:
                         _sg_owner = _sg_n
                         break
                 if _sg_owner is None:
-                    logger.info("[SECRET-GATE] miss: владелец %s не найден среди %d NPC снапшота", task.owner_id, len(_sg_states))
+                    logger.info(
+                        "[SECRET-GATE] miss: владелец %s не найден среди %d NPC снапшота",
+                        task.owner_id,
+                        len(_sg_states),
+                    )
                 if _sg_owner is not None:
                     _sg_state = load_l2_state_from_runtime_dict(_sg_owner)
                     _sg_subject = None
@@ -931,9 +944,7 @@ class DialogueExecutor:
                             )
                             if _p
                         ).lower()
-                        _sg_tokens = {
-                            _w for _w in _re_sg.findall(r"[а-яёa-z0-9]{4,}", _sg_query)
-                        }
+                        _sg_tokens = {_w for _w in _re_sg.findall(r"[а-яёa-z0-9]{4,}", _sg_query)}
                         # FIX-K13: падежи ломали substring-поиск («гильдия» не
                         # лежит внутри «гильдии»). Ищем и усечёнными основами.
                         _sg_stems = {_w[:5] for _w in _sg_tokens if len(_w) >= 5}
@@ -942,9 +953,7 @@ class DialogueExecutor:
                                 if not getattr(_sg_m, "secret_id", None) or not getattr(_sg_m, "is_secret", False):
                                     continue
                                 _sg_sum = str(getattr(_sg_m, "summary", "") or "").lower()
-                                if any(_w in _sg_sum for _w in _sg_tokens) or any(
-                                    _st in _sg_sum for _st in _sg_stems
-                                ):
+                                if any(_w in _sg_sum for _w in _sg_tokens) or any(_st in _sg_sum for _st in _sg_stems):
                                     from app.services.npc.knowledge_retrieval import KnowledgeItem as _KI
                                     from app.services.npc.knowledge_retrieval import MatchReason as _MR
 
@@ -1115,10 +1124,20 @@ class DialogueExecutor:
                     )
                     if _p
                 ).lower()
-                _lived_stop = {"тебе", "твой", "твоё", "твоя", "игрок", "спроси", "скажи", "говорит", "спросить", "знать", "помнишь"}
-                _lived_tokens = {
-                    _w for _w in _re_l.findall(r"[а-яёa-z0-9]{4,}", _lived_query) if _w not in _lived_stop
+                _lived_stop = {
+                    "тебе",
+                    "твой",
+                    "твоё",
+                    "твоя",
+                    "игрок",
+                    "спроси",
+                    "скажи",
+                    "говорит",
+                    "спросить",
+                    "знать",
+                    "помнишь",
                 }
+                _lived_tokens = {_w for _w in _re_l.findall(r"[а-яёa-z0-9]{4,}", _lived_query) if _w not in _lived_stop}
                 _lived_scored = []
                 _lived_seen = set()
                 for _lm_item in _lived_mems:
@@ -1140,17 +1159,13 @@ class DialogueExecutor:
                     if _l_tid and _l_tid == str(req.target_id or ""):
                         _l_score += 3
                     if _l_score > 0:
-                        _lived_scored.append(
-                            (_l_score, float(getattr(_lm_item, "importance", 0.0) or 0.0), _l_sum)
-                        )
+                        _lived_scored.append((_l_score, float(getattr(_lm_item, "importance", 0.0) or 0.0), _l_sum))
                 if _lived_scored:
                     _lived_scored.sort(key=lambda _t: (_t[0], _t[1]), reverse=True)
                     _lived_lines = [f"- {_l_sum}" for _l_s, _l_i, _l_sum in _lived_scored[:5]]
                     _lived_block = (
                         "[Ты помнишь из прожитой жизни] (твои РЕАЛЬНЫЕ воспоминания; "
-                        "опирайся на них, факты сверх них не выдумывай):\n"
-                        + "\n".join(_lived_lines)
-                        + "\n"
+                        "опирайся на них, факты сверх них не выдумывай):\n" + "\n".join(_lived_lines) + "\n"
                     )
                     logger.info(
                         "[LIVED-MEM] injected %d/%d memories for %s (tokens=%s)",
@@ -1293,7 +1308,7 @@ class DialogueExecutor:
 
             # FIX-K19-8 (ХВОСТ): модель иногда дописывала после реплики
             # начало следующего блока промпта («\n[Ты помнишь...»,
-        # бой 16:0x тик 9). Реплика — одна строка речи; всё от
+            # бой 16:0x тик 9). Реплика — одна строка речи; всё от
             # «\n[» — эхо протокола, режем. Пусто после среза —
             # дальше честно отработает капкан empty/retry.
             raw = raw.split("\n[")[0].strip()
@@ -1316,11 +1331,17 @@ class DialogueExecutor:
             # директивой; повторный отказ — честный fallback, как прежде.
             # Без таймера: первая генерация уже прошла — роутер жив.
             _violation = getattr(validation, "violation", None)
-            if validation.is_fallback and _violation in ("non_russian", "empty", "repeat", "narration", "secret_leak", "not_addressed"):
+            if validation.is_fallback and _violation in (
+                "non_russian",
+                "empty",
+                "repeat",
+                "narration",
+                "secret_leak",
+                "not_addressed",
+            ):
                 try:
                     _retry_prompt = (
-                        user_prompt
-                        + "\n\n[СТРОГО: ответ ТОЛЬКО кириллицей. Ни одного латинского слова. "
+                        user_prompt + "\n\n[СТРОГО: ответ ТОЛЬКО кириллицей. Ни одного латинского слова. "
                         "Предыдущая попытка отклонена. Ответь короткой живой репликой, НОВОЙ "
                         "по смыслу: НЕ повторяй свои предыдущие реплики из контекста разговора "
                         "и не пересказывай уже сказанное — двигай разговор дальше.]"
@@ -1367,7 +1388,9 @@ class DialogueExecutor:
                                 can_move=getattr(req, "can_move", True),
                             )
                             if not _retry_validation2.is_fallback:
-                                logger.info("[DIALOGUE_EXEC] mutter accepted for %s (not_addressed -> live)", task.owner_id)
+                                logger.info(
+                                    "[DIALOGUE_EXEC] mutter accepted for %s (not_addressed -> live)", task.owner_id
+                                )
                                 validation = _retry_validation2
                                 raw = _retry_raw
                 except Exception as _retry_e:

@@ -1,4 +1,4 @@
-﻿# path: /project/backend/tests/gameplay/test_gc05_testimony_belief_behavior.py
+# path: /project/backend/tests/gameplay/test_gc05_testimony_belief_behavior.py
 # Назначение: GC-05 v2 — эффект распространения свидетельства (вердикт Мастера).
 #   Люся пережила нападение игрока -> внутри тика транслирует убеждение через
 #   COMMUNICATION_CLAIM -> слушатели таверны формируют EpistemicRecord с разным
@@ -53,8 +53,8 @@ _PLAYER = "player"
 
 # Сидирование доверия слушателей к Люсе (крайности для градиента).
 _TRUST_SEEDS: Dict[str, float] = {
-    "tavern_keeper_tornin": 60.0,   # друг -> высокая reliability
-    "guard_borko": -50.0,           # враг -> низкая/отрицательная reliability
+    "tavern_keeper_tornin": 60.0,  # друг -> высокая reliability
+    "guard_borko": -50.0,  # враг -> низкая/отрицательная reliability
 }
 _SPREAD_TICKS = 20
 
@@ -131,12 +131,12 @@ def _install_sync_pool(harness: TavernGameplayHarness) -> None:
     if _dlg_executor is not None and hasattr(_dlg_executor, "_router"):
         _dlg_executor._router = None
     _sched._executor_pool = _SyncPool()
-    _sched._materializers["dialogue_line"] = DialogueMaterializer(
-        proposition_verifier=PassthroughVerifier()
-    )
+    _sched._materializers["dialogue_line"] = DialogueMaterializer(proposition_verifier=PassthroughVerifier())
 
 
-def _seed_belief(harness: TavernGameplayHarness, agent_id: str, subject_id: str, predicate: str, object_id: str, confidence: float) -> None:
+def _seed_belief(
+    harness: TavernGameplayHarness, agent_id: str, subject_id: str, predicate: str, object_id: str, confidence: float
+) -> None:
     """Fixture: upsert EpistemicRecord - "NPC пережила событие сама"."""
     from app.domain.epistemology import EpistemicRecord, Predicate, Proposition
 
@@ -184,11 +184,7 @@ def _roster(harness: TavernGameplayHarness) -> List[str]:
 
 def _is_target_belief(r: dict) -> bool:
     _p = r.get("proposition", {})
-    return (
-        _p.get("predicate") == "attacked"
-        and _p.get("subject_id") == _PLAYER
-        and r.get("source_id") == _WITNESS
-    )
+    return _p.get("predicate") == "attacked" and _p.get("subject_id") == _PLAYER and r.get("source_id") == _WITNESS
 
 
 def _run_spread_scenario() -> TavernGameplayHarness:
@@ -280,7 +276,9 @@ class TestGC05TestimonySpreadEffect:
             elif _friendly is not None and _hostile is None:
                 print("[SPREAD] Градиент: враг НЕ поверил, друг поверил (монотонность ОК)")
             else:
-                print(f"[SPREAD] Градиент не вычислим (friend={_friendly}, hostile={_hostile}) - механика доставки доказана, градиент в отчёт")
+                print(
+                    f"[SPREAD] Градиент не вычислим (friend={_friendly}, hostile={_hostile}) - механика доставки доказана, градиент в отчёт"
+                )
         finally:
             _h.dispose()
 

@@ -109,6 +109,7 @@ def _label_satisfies_need(need_name: str, activity_name: str, current_activity: 
         return any(s in current_activity for s in _SLEEPISH_LABELS)
     return activity_name in current_activity
 
+
 # Прирост за тик, если активность не удовлетворяет потребность
 _NEED_DECAY_PER_TICK: float = 0.08  # LEGACY-HUNGER (catch-up ниже по файлу) — не трогать (ADR-S96.3/S264)
 # S-КАУЗ FIX-2: рост потребностей привязан к игровому времени.
@@ -1357,7 +1358,9 @@ class LifeEngine:
         # TIME-SCALE (решение Мастера, Rimworld-style): потребности растут xN.
         # Гвард: не-число/вне 1..50 -> 1.0. Сонный голод ниже тоже xN.
         _raw_scale = scene_state.get("time_scale", 1) if isinstance(scene_state, dict) else 1
-        _needs_scale = float(_raw_scale) if isinstance(_raw_scale, (int, float)) and 1 <= float(_raw_scale) <= 50 else 1.0
+        _needs_scale = (
+            float(_raw_scale) if isinstance(_raw_scale, (int, float)) and 1 <= float(_raw_scale) <= 50 else 1.0
+        )
 
         # 1. Need-driven: только если ROUTINE жизнеспособен
         # Фикс A: Sleep schedule non-interruptible. Если по расписанию NPC должен спать,
@@ -1470,8 +1473,7 @@ class LifeEngine:
                 _movement_lock_active
                 and winner.reason.startswith("need_driven:")
                 and "+relocation" in winner.reason
-                and _my_trav.get("target_node", "").split(":")[-1]
-                == winner.target_node_id.split(":")[-1]
+                and _my_trav.get("target_node", "").split(":")[-1] == winner.target_node_id.split(":")[-1]
             ):
                 logger.debug(
                     f"[LIFE_ENGINE] {npc_id}: need-driven relocation dedup — traversal уже идёт к {_my_trav.get('target_node', '?')}"

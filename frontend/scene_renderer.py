@@ -539,9 +539,7 @@ class SceneRenderer:
             if getattr(entity, "body_hidden", False):
                 # FEAT-01 (доп. решение Мастера): белый контур выделения — и по скрытому телу
                 if is_focused:
-                    pygame.draw.circle(
-                        self.screen, (255, 255, 255), (sx, sy), npc_size // 2 + 2, 2
-                    )
+                    pygame.draw.circle(self.screen, (255, 255, 255), (sx, sy), npc_size // 2 + 2, 2)
                 _npc_coords[entity.entity_id] = {"sx": sx, "sy": sy, "radius": radius}
                 continue
 

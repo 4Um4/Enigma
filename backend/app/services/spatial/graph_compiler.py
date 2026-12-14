@@ -718,8 +718,7 @@ def _push_bed_node_out_of_envelope(
         old_x, old_y = node.x, node.y
         graph[node.node_id] = dataclasses.replace(node, x=cand_x, y=cand_y)
         logger.info(
-            "[GRAPH_COMPILER][FIX-D] BED node %s pushed out of envelope of %s: "
-            "(%.2f,%.2f) -> (%.2f,%.2f)",
+            "[GRAPH_COMPILER][FIX-D] BED node %s pushed out of envelope of %s: (%.2f,%.2f) -> (%.2f,%.2f)",
             node.node_id,
             obs.get("id", "?"),
             old_x,
@@ -733,6 +732,7 @@ def _push_bed_node_out_of_envelope(
         node.node_id,
         obs.get("id", "?"),
     )
+
 
 def _build_spatial_data(editor_data: Dict[str, Any]) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
     """Извлекает spatial_walls и spatial_obstacles из editor JSON.

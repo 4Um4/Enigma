@@ -22,9 +22,7 @@ def test_telepathy_barrier():
 
     # 2. Внутри мембраны shout (15.0), зона плохой слышимости (10 < dist <= 15):
     #    облако есть, но текст затемнён до «*невнятно*»
-    raw_shout = [
-        {"speaker_id": "npc_crier", "text": "Я так боюсь!", "event_id": "evt_002", "exposure": "shout"}
-    ]
+    raw_shout = [{"speaker_id": "npc_crier", "text": "Я так боюсь!", "event_id": "evt_002", "exposure": "shout"}]
     ctx_shout = PerceptionContext(player_position=(0.0, 0.0), speaker_positions={"npc_crier": (12.0, 0.0)})
     narratives = projector.project(raw_shout, ctx_shout)
     assert len(narratives) == 1

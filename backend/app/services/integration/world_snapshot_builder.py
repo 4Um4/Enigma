@@ -285,11 +285,7 @@ class WorldSnapshotBuilder:
         # FEAT-01 (решение Мастера 2026-12-10): тело прячется на BED-узле
         # «полюбому» — и в going_to_sleep, и в sleeping; возврат тела —
         # уход с BED-узла (снапшот пересчитывается каждый тик).
-        _bed_nodes = {
-            obs.get("bed_node")
-            for obs in scene_state.get("spatial_obstacles", [])
-            if obs.get("bed_node")
-        }
+        _bed_nodes = {obs.get("bed_node") for obs in scene_state.get("spatial_obstacles", []) if obs.get("bed_node")}
 
         for npc_id, data in npc_positions.items():
             # ADR-048: player читается через _extract_player_position,
@@ -309,7 +305,9 @@ class WorldSnapshotBuilder:
             _real_name, _display_name, _confidence = self._resolve_display_name(npc_id, data, scene_state)
 
             _node_tail = str(data.get("position", "")).split(":")[-1]
-            _body_hidden = (bool(data.get("body_hidden", False)) or (_node_tail in _bed_nodes)) and (npc_id not in _traversing)
+            _body_hidden = (bool(data.get("body_hidden", False)) or (_node_tail in _bed_nodes)) and (
+                npc_id not in _traversing
+            )
             result[npc_id] = NPCPositionDTO(
                 npc_id=npc_id,
                 # S132.1: Передаем local_position с x, y, z
@@ -375,9 +373,7 @@ class WorldSnapshotBuilder:
                 if _rm_val:
                     _display_name = str(_rm_val)
                 else:
-                    logger.info(
-                        "[SNAPSHOT-NAME] confirmed-face, gate miss -> Незнакомец: npc=%s", npc_id
-                    )
+                    logger.info("[SNAPSHOT-NAME] confirmed-face, gate miss -> Незнакомец: npc=%s", npc_id)
                     _display_name = "Незнакомец"
             elif _recog_status == "tentative" or _confidence >= 0.6:
                 _display_name = str(_rm_gate.get(npc_id) or "Незнакомец")

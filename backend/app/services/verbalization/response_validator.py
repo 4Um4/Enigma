@@ -473,7 +473,9 @@ class ResponseValidator:
                 return True
         return False
 
-    def _leaks_secret(self, text: str, forbidden_stems: frozenset[str], recent_text: Optional[str] = None) -> Optional[str]:
+    def _leaks_secret(
+        self, text: str, forbidden_stems: frozenset[str], recent_text: Optional[str] = None
+    ) -> Optional[str]:
         """FIX-K19-2: реплика содержит слово из запретных основ?"""
         import re as _re_ls
 
@@ -546,13 +548,10 @@ class ResponseValidator:
         """
         import re as _re_fb
 
-        _text_stems = {
-            _w[: max(3, len(_w) - 2)] for _w in _re_fb.findall(r"[а-яёa-z]{4,}", text.lower())
-        }
+        _text_stems = {_w[: max(3, len(_w) - 2)] for _w in _re_fb.findall(r"[а-яёa-z]{4,}", text.lower())}
         for forbidden in self._contract.forbidden_actions:
             _phrase_stems = {
-                _w[: max(3, len(_w) - 2)]
-                for _w in _re_fb.findall(r"[а-яёa-z]{4,}", (forbidden or "").lower())
+                _w[: max(3, len(_w) - 2)] for _w in _re_fb.findall(r"[а-яёa-z]{4,}", (forbidden or "").lower())
             }
             if len(_phrase_stems & _text_stems) >= 2:
                 return f"forbidden:{forbidden}"

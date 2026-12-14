@@ -215,7 +215,9 @@ def _spawn_llama_server() -> dict:
                 "reason": "port_busy_unknown_owner",
                 "detail": f"порт занят pid={_owner}: {_stopped}",
             }
-        logger.info(f"[LLM_SPAWN] порт {settings.llama_cpp_port} занимал наш llama-server (pid={_owner}) — остановлен для переспавна")
+        logger.info(
+            f"[LLM_SPAWN] порт {settings.llama_cpp_port} занимал наш llama-server (pid={_owner}) — остановлен для переспавна"
+        )
     _cmd = _build_llama_cmd()
     _stderr_path = Path(__file__).resolve().parents[3] / "logs" / "llama_server_stderr.log"
     _stderr_path.parent.mkdir(parents=True, exist_ok=True)
@@ -270,19 +272,22 @@ def _probe_generation() -> bool:
     мёртвом decode — health про это лжёт, токен не соврёт."""
     import json as _json
     import urllib.request as _ur
+
     try:
         _req = _ur.Request(
-            f'{settings.llama_cpp_server_url}/v1/chat/completions',
-            data=_json.dumps({
-                'messages': [{'role': 'user', 'content': 'ping'}],
-                'max_tokens': 1,
-            }).encode('utf-8'),
-            headers={'Content-Type': 'application/json'},
+            f"{settings.llama_cpp_server_url}/v1/chat/completions",
+            data=_json.dumps(
+                {
+                    "messages": [{"role": "user", "content": "ping"}],
+                    "max_tokens": 1,
+                }
+            ).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
         )
         with _ur.build_opener(_ur.ProxyHandler({})).open(_req, timeout=30) as _r:
             return _r.status == 200
     except Exception as e:
-        logger.debug(f'[LLM_READY] микрогенерация не прошла: {e}')
+        logger.debug(f"[LLM_READY] микрогенерация не прошла: {e}")
         return False
 
 
@@ -308,7 +313,7 @@ async def _await_llama_ready(proc: Any) -> dict:
                     # FIX-K21-3 (DIAG110/111): VMM-разлив даёт мгновенный
                     # health 200 при мёртвом decode — подтверждаем токеном.
                     if not _probe_generation():
-                        logger.debug('[LLM_READY] health 200, но decode молчит (VRAM-разлив?) — ждём дальше')
+                        logger.debug("[LLM_READY] health 200, но decode молчит (VRAM-разлив?) — ждём дальше")
                         continue
                     _reset_backoff_if_pool()
                     _llama_state["restart_count"] += 1

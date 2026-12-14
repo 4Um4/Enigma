@@ -262,8 +262,7 @@ class NpcDialogueSubscriber:
                 # решает реестр акторов, не пространственный снимок.
                 _states_f2 = self._get_npc_state() or []
                 _is_actor_f2 = any(
-                    isinstance(_n, dict) and listener in (_n.get("npc_id"), _n.get("id"))
-                    for _n in _states_f2
+                    isinstance(_n, dict) and listener in (_n.get("npc_id"), _n.get("id")) for _n in _states_f2
                 )
                 if not _is_actor_f2:
                     logger.info(
@@ -438,14 +437,8 @@ class NpcDialogueSubscriber:
                                 _ns_err,
                             )
                         if _ns is not None:
-                            _resolved = (
-                                _ns.get("name")
-                                if isinstance(_ns, dict)
-                                else getattr(_ns, "name", None)
-                            ) or (
-                                _ns.get("display_name")
-                                if isinstance(_ns, dict)
-                                else getattr(_ns, "display_name", None)
+                            _resolved = (_ns.get("name") if isinstance(_ns, dict) else getattr(_ns, "name", None)) or (
+                                _ns.get("display_name") if isinstance(_ns, dict) else getattr(_ns, "display_name", None)
                             )
                         if _resolved:
                             logger.info(
@@ -528,11 +521,7 @@ class NpcDialogueSubscriber:
                                         _resolved,
                                     )
                                 else:
-                                    _intro_tokens = [
-                                        _tk
-                                        for _tk in _resolved.split()
-                                        if len(_tk) >= 3 and _tk in text
-                                    ]
+                                    _intro_tokens = [_tk for _tk in _resolved.split() if len(_tk) >= 3 and _tk in text]
                                     if _intro_tokens:
                                         self._avatar_service.note_name_heard(_campaign_id, speaker, _resolved)
                                         logger.info(
@@ -754,7 +743,10 @@ class NpcDialogueSubscriber:
                 # раньше она записывалась в память как тема (46 «Тема: string»
                 # в промптах, D79b). Артефакт не записывается вовсе.
                 _k16_topic = str(_update.topic or "").strip()
-                if _k16_topic.lower() in ("", "string", "string|null", "null", "none", "str") or "string" in _k16_topic.lower():
+                if (
+                    _k16_topic.lower() in ("", "string", "string|null", "null", "none", "str")
+                    or "string" in _k16_topic.lower()
+                ):
                     _k16_topic = ""
                 if _k16_topic:
                     _session.topic = _k16_topic

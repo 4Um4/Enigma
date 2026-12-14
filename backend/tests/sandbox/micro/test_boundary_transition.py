@@ -321,17 +321,13 @@ def test_fix_i_boundary_resolution_uses_target_location_service():
     pos_changes = [c for c in captured_changes if getattr(c, "field", "") == "position"]
     assert pos_changes, "boundary-zavershenie objazano emitit pozitsionny SceneChange"
     ch = pos_changes[0]
-    assert getattr(ch, "cause", "") == "boundary_arrival:traversal_complete", (
-        f"cause={getattr(ch, 'cause', '')!r}"
-    )
+    assert getattr(ch, "cause", "") == "boundary_arrival:traversal_complete", f"cause={getattr(ch, 'cause', '')!r}"
     # FIX-6c: NPC vstaet V dver — position = boundary-uzel tselevoy lokatsii,
     # perenos delaet S186 po boundary_dwell (ne emitom).
     assert ch.value == "city_gate:exit_west", f"value={ch.value!r} (ozhidaem boundary-uzel)"
     # target_location_id pustoy PO KONTRAKTU: NPC esche v tekushchey lokatsii;
     # sosed zapisan v boundary_dwell (neighbor/via), ne v SceneChange.
-    assert getattr(ch, "target_location_id", "") == "", (
-        f"target_location_id={getattr(ch, 'target_location_id', '')!r}"
-    )
+    assert getattr(ch, "target_location_id", "") == "", f"target_location_id={getattr(ch, 'target_location_id', '')!r}"
 
     dwell = (scene_state.get("boundary_dwell") or {}).get("npc_lusya")
     assert dwell, "boundary_dwell ne sozdan"

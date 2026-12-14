@@ -278,4 +278,3 @@ def get_entity_sprite(entity_type: str) -> Optional[pygame.Surface]:
 
 # Глобальный экземпляр реестра
 sprite_registry = SpriteRegistry()
-

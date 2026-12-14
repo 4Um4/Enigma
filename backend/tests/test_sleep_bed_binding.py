@@ -1,4 +1,4 @@
-﻿# test_sleep_bed_binding.py — ТЗ «Тесты причинности»: привязка спальных мест (FIX-D).
+# test_sleep_bed_binding.py — ТЗ «Тесты причинности»: привязка спальных мест (FIX-D).
 # Канонический путь: load_editor_json -> compile_graph (с FIX-D-нормализацией
 # BED-узлов из envelope объектов) -> SpatialService.get_node -> NodeRole.BED.
 # Привязка obj->node в editor JSON ГЕОМЕТРИЧЕСКАЯ (объекты не содержат ссылки
@@ -105,7 +105,7 @@ def test_bed_object_binds_nearest_bed_node(location_id, obj_id, node_id):
     dists.sort(key=lambda t: t[1])
     nearest, best_d2 = dists[0]
     assert nearest == node_id, (
-        f"{obj_id}: ближайший BED-узел = {nearest} (d={best_d2 ** 0.5:.2f}), "
-        f"ожидается {node_id}; dists={[(n, round(d ** 0.5, 2)) for n, d in dists]}"
+        f"{obj_id}: ближайший BED-узел = {nearest} (d={best_d2**0.5:.2f}), "
+        f"ожидается {node_id}; dists={[(n, round(d**0.5, 2)) for n, d in dists]}"
     )
-    assert best_d2 <= 4.0 ** 2, f"{obj_id} -> {node_id}: слишком далеко ({best_d2 ** 0.5:.2f})"
+    assert best_d2 <= 4.0**2, f"{obj_id} -> {node_id}: слишком далеко ({best_d2**0.5:.2f})"

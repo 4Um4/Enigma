@@ -169,16 +169,10 @@ class PropositionVerifier:
         # субъекта/объект. Нет карты — блок пуст, промпт как прежде.
         _name_map_block = ""
         if name_map:
-            _pairs = [
-                f"  - в реплике «{v}» = {k} (тот же персонаж)"
-                for k, v in name_map.items()
-                if v and v != k
-            ]
+            _pairs = [f"  - в реплике «{v}» = {k} (тот же персонаж)" for k, v in name_map.items() if v and v != k]
             if _pairs:
                 _name_map_block = (
-                    "Соответствие имён (эпистемика спикера; игра знает identity):\n"
-                    + "\n".join(_pairs)
-                    + "\n"
+                    "Соответствие имён (эпистемика спикера; игра знает identity):\n" + "\n".join(_pairs) + "\n"
                     "  Если реплика называет персонажа именем из соответствия — это\n"
                     "  ТОТ ЖЕ персонаж, что и в утверждении, а не искажение.\n\n"
                 )
@@ -188,9 +182,7 @@ class PropositionVerifier:
             f"Утверждение (candidate proposition, {polarity_hint}):\n"
             f"  субъект:  {subject}\n"
             f"  предикат: {predicate}\n"
-            f"  объект:   {obj}\n\n"
-            + _name_map_block
-            + f"Реплика NPC (финальный сгенерированный текст):\n"
+            f"  объект:   {obj}\n\n" + _name_map_block + f"Реплика NPC (финальный сгенерированный текст):\n"
             f'"""\n{text}\n"""\n\n'
             "Критерии вердикта:\n"
             "  - Прямое высказывание или осмысленный парафраз → YES\n"

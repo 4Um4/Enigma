@@ -420,8 +420,7 @@ class TaskScheduler:
             self._recent_dialogues = [
                 d
                 for d in self._recent_dialogues
-                if (current_time - max(d.get("timestamp", 0.0), d.get("arrival_game_time", 0.0)))
-                < _RECENT_TTL_GAME_SEC
+                if (current_time - max(d.get("timestamp", 0.0), d.get("arrival_game_time", 0.0))) < _RECENT_TTL_GAME_SEC
             ]
             return list(self._recent_dialogues)
 
@@ -510,6 +509,7 @@ class TaskScheduler:
                 _intent_type = _payload.get("intent_type", "")
                 _has_prop = bool(_payload.get("proposition"))
                 import os as _b4diag_os
+
                 if _b4diag_os.environ.get("B4_PROP_DIAG"):
                     logger.info(
                         "[B4_PROP] stage=scheduler_gate speaker=%s intent=%r has_prop=%s",

@@ -76,7 +76,9 @@ class SpeechScheduler:
         except Exception:
             _cfg = None
         _latency = float(getattr(_cfg, "speech_pacing_latency_game_sec", self.MINIMUM_RESPONSE_LATENCY_GAME_SEC))
-        _lat_amb = float(getattr(_cfg, "speech_pacing_ambient_latency_game_sec", self.AMBIENT_MIN_RESPONSE_LATENCY_GAME_SEC))
+        _lat_amb = float(
+            getattr(_cfg, "speech_pacing_ambient_latency_game_sec", self.AMBIENT_MIN_RESPONSE_LATENCY_GAME_SEC)
+        )
         _is_ambient = False
         try:
             from app.domain.intent_profiles import produces_claim as _produces_claim

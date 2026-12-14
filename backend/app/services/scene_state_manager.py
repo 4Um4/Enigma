@@ -650,9 +650,7 @@ class SceneStateManager:
         for _nid in _removed:
             _np.pop(_nid, None)
         if _enforced or _removed:
-            logger.info(
-                f"[FIX-8] enforcement {campaign_id}/{_loc_id}: enforced={_enforced} removed={_removed}"
-            )
+            logger.info(f"[FIX-8] enforcement {campaign_id}/{_loc_id}: enforced={_enforced} removed={_removed}")
 
     def _enrich_spatial_data(self, campaign_id: str, scene_state: dict) -> None:
         """Обогащает spatial_walls/obstacles из editor JSON.
@@ -751,6 +749,7 @@ class SceneStateManager:
             _ws.save(campaign_id, _state)
         except Exception as _e:  # shadow ne ronyaet sohranenie sceny
             logger.warning(f"[WORLD_STATE] agent mirror failed for {campaign_id}: {_e}")
+
     def save_scene_state(self, campaign_id: str, scene_state: dict) -> None:
         """Сохраняет SceneState через PersistencePort (Устав 4.2.1).
         ADR-SCENE-LOCK: Если тик заблокирован, обновляет кэш вместо записи на диск.

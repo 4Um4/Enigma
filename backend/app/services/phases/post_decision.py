@@ -55,11 +55,15 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
     # hunger 0.67 при DESTROYED=2). Желание остаётся давлением — не задачей.
     _by_id = {str(n.get("npc_id") or n.get("id") or ""): n for n in (ctx.all_npcs_raw or [])}
     import os as _b4diag_os
+
     if _b4diag_os.environ.get("B4_PROP_DIAG"):
         logger.info(
             "[B4_PROP] stage=s264_pre count=%d %s",
             len(ctx.communication_intents),
-            [(getattr(_i, "speaker", "?"), getattr(_i, "proposition", None) is not None) for _i in ctx.communication_intents],
+            [
+                (getattr(_i, "speaker", "?"), getattr(_i, "proposition", None) is not None)
+                for _i in ctx.communication_intents
+            ],
         )
     ctx.communication_intents = [
         _i
@@ -76,7 +80,10 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
         logger.info(
             "[B4_PROP] stage=s264_post count=%d %s",
             len(ctx.communication_intents),
-            [(getattr(_i, "speaker", "?"), getattr(_i, "proposition", None) is not None) for _i in ctx.communication_intents],
+            [
+                (getattr(_i, "speaker", "?"), getattr(_i, "proposition", None) is not None)
+                for _i in ctx.communication_intents
+            ],
         )
     if not ctx.communication_intents:
         return
@@ -169,8 +176,7 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                         # («- »), иначе модель читает записи как одну кашу
                         # без атрибуции (прежнее поведение " ".join).
                         _history_text = "\n".join(
-                            f"- {getattr(_m, 'summary', getattr(_m, 'description', str(_m)))}"
-                            for _m in _memories[:3]
+                            f"- {getattr(_m, 'summary', getattr(_m, 'description', str(_m)))}" for _m in _memories[:3]
                         )
                 except Exception as _e:
                     logger.warning(f"[POST_DECISION] T-04: Failed to recall memory for {intent.speaker}: {_e}")
@@ -279,7 +285,11 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                             _g_sess = _memory_mgr.get_dialogue_session_pair(ctx.campaign_id, intent.speaker, _g_object)
                             for _g_c in list(getattr(_g_sess, "claims", []) or []):
                                 _g_cp = getattr(_g_c, "proposition", None)
-                                _g_cpred = getattr(_g_cp, "predicate", None) if _g_cp is not None else getattr(_g_c, "predicate", None)
+                                _g_cpred = (
+                                    getattr(_g_cp, "predicate", None)
+                                    if _g_cp is not None
+                                    else getattr(_g_c, "predicate", None)
+                                )
                                 _g_cpred_v = str(getattr(_g_cpred, "value", _g_cpred) or "")
                                 if not _g_pred or not _g_cpred_v or _g_cpred_v == _g_pred:
                                     _g_experienced = True
@@ -303,7 +313,9 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                                 _g_narr = _memory_mgr.load_narrative_from_sqlite(ctx.campaign_id, intent.speaker) or ()
                                 for _g_m in _g_narr:
                                     _g_tid = str(getattr(_g_m, "target_id", "") or "")
-                                    _g_sum = str(getattr(_g_m, "summary", "") or getattr(_g_m, "description", "") or "").lower()
+                                    _g_sum = str(
+                                        getattr(_g_m, "summary", "") or getattr(_g_m, "description", "") or ""
+                                    ).lower()
                                     if _g_tid in _g_ids or any(i.lower() in _g_sum for i in _g_ids):
                                         if not _g_lex or any(w in _g_sum for w in _g_lex):
                                             _g_experienced = True
@@ -324,6 +336,7 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                             from app.services.npc.epistemic_context_resolver import (
                                 REPORT_CONFIDENCE_THRESHOLD,
                             )
+
                             _g_store = getattr(orchestrator, "_epistemic_store", None)
                             if _g_store is not None:
                                 for _g_rec in _g_store.get_all_for_agent(intent.speaker):
@@ -467,6 +480,7 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
             }
             ctx.scene_state["pending_tasks"].append(_task_dict)
             import os as _b4diag_os
+
             if _b4diag_os.environ.get("B4_PROP_DIAG"):
                 logger.info(
                     "[B4_PROP] stage=post_decision speaker=%s intent=%r prop=%r",

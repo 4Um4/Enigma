@@ -441,9 +441,7 @@ class TurnPipeline:
             if _wv_params and (_wv_is_attack or _wv_is_grapple or _wv_params.tool_reference):
                 _wv_notes: list = []
                 # WV-3: инструмент (lower+lemma; семантическая подмена запрещена — Q3)
-                if _wv_params.tool_reference and _lemmatize(
-                    _wv_params.tool_reference.lower()
-                ) not in BODY_PART_LEMMAS:
+                if _wv_params.tool_reference and _lemmatize(_wv_params.tool_reference.lower()) not in BODY_PART_LEMMAS:
                     _topo = scene_state.get("player_body_topology") or {}
                     if _topo.get("contents") is not None:
                         if not _tool_in_topology(_topo, _wv_params.tool_reference):

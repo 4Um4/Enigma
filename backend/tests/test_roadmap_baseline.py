@@ -366,15 +366,11 @@ def test_t0_d_find_chunks_boundary(capsys):
 
     # (1) Float gap исчез: cg_left == tv_right (стык-в-стык, обновлённый базлайн)
     assert cg_chunk.origin_x == tv_right, (
-        f"Expected cg_left == tv_right (float gap resolved). "
-        f"Got cg_left={cg_chunk.origin_x!r}, tv_right={tv_right!r}."
+        f"Expected cg_left == tv_right (float gap resolved). Got cg_left={cg_chunk.origin_x!r}, tv_right={tv_right!r}."
     )
 
     # (2) На точке (45.0333) — только city_gate (x > tv_right → не в tavern)
-    assert ids_rounded == ["city_gate"], (
-        f"Expected ['city_gate'] at (45.0333, 10.0) — x > cg_left. "
-        f"Got {ids_rounded}."
-    )
+    assert ids_rounded == ["city_gate"], f"Expected ['city_gate'] at (45.0333, 10.0) — x > cg_left. Got {ids_rounded}."
 
     # (3) На точном cg_left — multi-chunk (стык): артефакт-порядок [city_gate, tavern]
     assert ids_at_cg_left == ["city_gate", "tavern"], (
@@ -388,9 +384,7 @@ def test_t0_d_find_chunks_boundary(capsys):
 
     # (5) B-09 воспроизведён: multi-chunk на точных стыках — обновлённый baseline
     multi_chunk_observed = any(len(ids) > 1 for ids in [ids_rounded, ids_at_cg_left, ids_at_tv_right])
-    assert multi_chunk_observed, (
-        "No multi-chunk observed — boundary geometry changed again; revisit T0-d baseline."
-    )
+    assert multi_chunk_observed, "No multi-chunk observed — boundary geometry changed again; revisit T0-d baseline."
 
     # (6) Порядок артефакта: [city_gate, market_square, tavern] (как в compiled JSON)
     artifact_order = [c.location_id for c in chunks]

@@ -145,6 +145,7 @@ class TemporalEngine:
         # TZ WORLD-CENTRIC Etap 2, 6.5: new_game sbrosit i mirovoe sostoyanie kampanii.
         try:
             import shutil
+
             _ws_dir = Path(self._sessions_dir).parent / "worlds" / campaign_id
             if _ws_dir.exists():
                 shutil.rmtree(_ws_dir)
@@ -189,6 +190,7 @@ class TemporalEngine:
         # TZ WORLD-CENTRIC Etap 2, 6.5 (shadow): zerkalim sim_tick v World State (mir - istina).
         try:
             from app.services.world.world_state import WorldStateStore
+
             _ws = WorldStateStore(worlds_dir=Path(self._sessions_dir).parent / "worlds")
             _ws.set_world_time(campaign_id, tick, float(tick) * 10.0)  # 10s/tick (ocenka, ytochnitsya na enforcement)
         except Exception as _e:  # shadow ne ronyaet tik

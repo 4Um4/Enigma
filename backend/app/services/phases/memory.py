@@ -119,7 +119,8 @@ def execute_memory_phase(ctx: _TickContext, memory_manager: Any) -> int:
                     memory_manager.apply_identity_weights(ctx.campaign_id, npc_id, _resonance)
         except Exception as e:
             logger.error(
-                f"[PHASE_3_MEMORY] decay/resonance (run_decay_if_needed) failed: {e}. Пробрасываем исключение.", exc_info=True
+                f"[PHASE_3_MEMORY] decay/resonance (run_decay_if_needed) failed: {e}. Пробрасываем исключение.",
+                exc_info=True,
             )
             raise
 

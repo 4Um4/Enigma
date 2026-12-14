@@ -187,10 +187,7 @@ def add_from_dialogue(
         return {}
     weights = classify_player_line(line)
     if secret_directive:
-        weights = {
-            k: round(min(v * _SECRET_AMPLIFIER, _MAX_WEIGHT), 4)
-            for k, v in weights.items()
-        }
+        weights = {k: round(min(v * _SECRET_AMPLIFIER, _MAX_WEIGHT), 4) for k, v in weights.items()}
     if not weights:
         return {}
     get_dialogue_impulse_registry().add(campaign_id, npc_id, weights)

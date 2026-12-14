@@ -1279,18 +1279,14 @@ class TickOrchestrator:
                 # нет (потерян S186-контур), форс через штатную атомарную ветку ниже.
                 _d_deadline = _d_info.get("ready_tick", 0) + 5
                 if ctx.tick_number >= _d_deadline:
-                    logger.warning(
-                        f"[BOUNDARY_DWELL] npc={_d_id} deadline missed → forced via standard atomic path"
-                    )
+                    logger.warning(f"[BOUNDARY_DWELL] npc={_d_id} deadline missed → forced via standard atomic path")
                     logger.warning(
                         f"[TRANSFER_STUCK_DEADLINE] npc={_d_id} from={_current_loc} to={_d_info.get('neighbor', '')} via={_d_info.get('via', '')} tick={ctx.tick_number}"
                     )
                     if _d_id not in _npc_positions:
                         # переносить нечего: записи в npc_positions нет,
                         # владелец NPC — не эта сцена; dwell-запись устарела.
-                        logger.warning(
-                            f"[BOUNDARY_DWELL] npc={_d_id} dwell record stale (NPC absent) — dropped"
-                        )
+                        logger.warning(f"[BOUNDARY_DWELL] npc={_d_id} dwell record stale (NPC absent) — dropped")
                         _dwell_map.pop(_d_id, None)
                         continue
                     # M2-FIX (FIX-6e-ATOMIC): полу-перенос убран. Мутация
@@ -2066,7 +2062,7 @@ class TickOrchestrator:
                 _pos_loc = _pos.split(":")[0] if ":" in _pos else _active_loc
                 # FIX-D4.1: _bed_svc, ne _svc - nizhe po ciklu _svc uzhe
                 # zanyat SleepLifecycleService (_svc.process_sleep_lifecycle,
-    # tick_orchestrator:1975); kolliziya davala TICK_CRASH kazhdyj tick.
+                # tick_orchestrator:1975); kolliziya davala TICK_CRASH kazhdyj tick.
                 _bed_svc = self._spatial_for_location(ctx.campaign_id, _pos_loc) or _spatial
                 if _bed_svc is not None:
                     _node = _bed_svc.get_node(_pos)
@@ -2349,9 +2345,7 @@ class TickOrchestrator:
                         from app.core.config import settings as _wt_cfg
 
                         topic = (
-                            f"ответить: {_text}"
-                            if _wt_cfg.dialogue_topic_raw_echo
-                            else "ответить в недавнем диалоге"
+                            f"ответить: {_text}" if _wt_cfg.dialogue_topic_raw_echo else "ответить в недавнем диалоге"
                         )
                         ctx.response_targets[npc_id] = _speaker
                         break

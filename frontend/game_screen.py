@@ -2551,7 +2551,6 @@ class GameScreen:
                 _obs_lines.append(f"{_nname}{_manif_text}")
         return _obs_lines
 
-
     def _sync_dialog_journal(self, entries: list) -> None:
         """B1.3-FIX sync + автофокус чата (решение Мастера M13): входящий
         direct-ответ NPC (реплика игроку / обращение к игроку) агрессивно

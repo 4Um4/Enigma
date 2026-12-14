@@ -1259,6 +1259,7 @@ class NpcTickPipeline:
             if decision.communication is not None:
                 communication_intents.append(decision.communication)
                 import os as _b4diag_os
+
                 if _b4diag_os.environ.get("B4_PROP_DIAG"):
                     logger.info(
                         "[B4_PROP] stage=pipeline_append speaker=%s prop=%r",

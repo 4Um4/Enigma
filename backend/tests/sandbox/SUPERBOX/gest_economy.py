@@ -33,6 +33,7 @@ if TYPE_CHECKING:
 
 # ── Трудовые контракты ──
 
+
 @dataclass
 class EmploymentContract:
     """Ежедневная выплата работодатель -> работник (без TransactionEngine)."""
@@ -61,9 +62,7 @@ def setup_employment_contracts(eco_profiles: Dict[str, "EconomicProfile"]) -> Li
         if not employer or not employee:
             print(f"[GEST] Пропуск контракта: {employer_id} → {employee_id} (нет профиля)")
             continue
-        contracts.append(
-            EmploymentContract(employer_id=employer_id, employee_id=employee_id, wage=daily_wage)
-        )
+        contracts.append(EmploymentContract(employer_id=employer_id, employee_id=employee_id, wage=daily_wage))
         print(f"[GEST] Контракт: {employer_id} → {employee_id} ({daily_wage}G/день)")
     return contracts
 
@@ -97,6 +96,7 @@ def tick_all_obligations(eco_profiles: Dict[str, "EconomicProfile"]) -> None:
 
 
 # ── Торговля (мин-версия) ──
+
 
 @dataclass
 class TradeOutcome:
@@ -178,7 +178,9 @@ def resolve_tick_trades(
                     best_good = good_id
                     best_amount = amount
         if best_good:
-            tr = _execute_purchase(eco_profiles, buyer_id, _find_seller(eco_profiles, best_good, buyer_id), best_good, 1.0, tracker)
+            tr = _execute_purchase(
+                eco_profiles, buyer_id, _find_seller(eco_profiles, best_good, buyer_id), best_good, 1.0, tracker
+            )
             if tr:
                 outcomes.append(tr)
                 goods_str = "+".join(f"{k}×{v:.0f}" for k, v in tr.goods.items())

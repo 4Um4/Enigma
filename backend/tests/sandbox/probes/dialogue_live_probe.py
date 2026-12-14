@@ -31,8 +31,8 @@ for _p in (str(_BACKEND), str(_ROOT), str(_TESTS_DIR)):
 
 import IPT  # noqa: E402  (импорт поднимает LLM через ensure_llm на уровне модуля)
 
-MAX_WAIT_TICKS = 90   # ~3 реплики × (латентность LLM + пейсинг 12 тиков)
-SETTLE_TICKS = 27     # между прогонами: 270 game-сек > DEDUP 240 (speech_scheduler)
+MAX_WAIT_TICKS = 90  # ~3 реплики × (латентность LLM + пейсинг 12 тиков)
+SETTLE_TICKS = 27  # между прогонами: 270 game-сек > DEDUP 240 (speech_scheduler)
 FALLBACK_TEXTS = {"...", "…"}
 PROGRESS_EVERY = 15
 
@@ -72,23 +72,28 @@ def _submit_dialogue(world, scheduler, speaker, target, intent, topic):
     # Backpressure (ambient дропается при 70% заполнения).
     scheduler._dialogue_queue.enqueue(
         task_type="canonical",
-        payload={"speaker_id": speaker, "task_dict": {
-            # Корень KeyError('task_id'): _reconstruct_task читает
-            # task_dict["task_id"]/["tick"] напрямую — прямой сабмит
-            # обязан нести их сам (E2E-WITNESS, 2026-12-13).
-            "task_id": f"dlg-probe-{speaker}-{time.time_ns()}",
-            "tick": int(world._get_scene().get("tick", 0)),
-            "counter": 0,  # обязательный ключ QueuedTask (task_scheduler:1173)
-            "kind": "dialogue",
-            "owner_id": speaker,
-            "campaign_id": world.campaign_id,
-            "payload": {
-                "speaker_id": speaker, "target_id": target,
-                "intent_type": intent, "topic": topic,
-                "emotional_state": "NEUTRAL",
-                "exposure_semantic": "shout",  # ключ контракта DialogueRequest (task_scheduler:1099), не "exposure"
+        payload={
+            "speaker_id": speaker,
+            "task_dict": {
+                # Корень KeyError('task_id'): _reconstruct_task читает
+                # task_dict["task_id"]/["tick"] напрямую — прямой сабмит
+                # обязан нести их сам (E2E-WITNESS, 2026-12-13).
+                "task_id": f"dlg-probe-{speaker}-{time.time_ns()}",
+                "tick": int(world._get_scene().get("tick", 0)),
+                "counter": 0,  # обязательный ключ QueuedTask (task_scheduler:1173)
+                "kind": "dialogue",
+                "owner_id": speaker,
+                "campaign_id": world.campaign_id,
+                "payload": {
+                    "speaker_id": speaker,
+                    "target_id": target,
+                    "intent_type": intent,
+                    "topic": topic,
+                    "emotional_state": "NEUTRAL",
+                    "exposure_semantic": "shout",  # ключ контракта DialogueRequest (task_scheduler:1099), не "exposure"
+                },
             },
-        }},
+        },
         priority=8,
         game_time_seconds=world.game_time_seconds,
     )
@@ -121,9 +126,13 @@ def _wait_utterance(world, scheduler, speaker, target, seen_texts, submit_gt):
             print(f"    ... тик {i} (game_time={world.game_time_seconds:.0f})")
         for d in scheduler.get_recent_dialogues(world.game_time_seconds):
             txt = d.get("text")
-            if (d.get("speaker_id") == speaker and d.get("target_id") == target
-                    and txt and txt not in seen_texts
-                    and (d.get("arrival_game_time") or 0.0) >= submit_gt):
+            if (
+                d.get("speaker_id") == speaker
+                and d.get("target_id") == target
+                and txt
+                and txt not in seen_texts
+                and (d.get("arrival_game_time") or 0.0) >= submit_gt
+            ):
                 return txt
     return None
 
@@ -157,21 +166,23 @@ def _cloud_pairs(world, scheduler, projector):
     # GIVEN (прецедент «INV-изоляция v4», IPT ~:455): мембрана проекции читает
     # переданный PerceptionContext — ставим управляемую spatial truth для
     # диалоговой тройки (НПС дрейфуют, пузыри режутся по дистанции).
-    for _nid, (_x, _y) in (("tavern_keeper_tornin", (29.0, 5.0)),
-                           ("maid_lusya", (30.2, 5.4)),
-                           ("player", (29.5, 6.5))):
+    for _nid, (_x, _y) in (("tavern_keeper_tornin", (29.0, 5.0)), ("maid_lusya", (30.2, 5.4)), ("player", (29.5, 6.5))):
         _d = npc_pos.get(_nid)
         if isinstance(_d, dict):
             _d = dict(_d)
             _d["local_position"] = {"x": _x, "y": _y, "z": 0.0}
             npc_pos[_nid] = _d
     p = npc_pos.get("player", {}).get("local_position", {})
-    sp = {nid: (d.get("local_position", {}).get("x", 0.0), d.get("local_position", {}).get("y", 0.0))
-          for nid, d in npc_pos.items() if nid != "player"}
+    sp = {
+        nid: (d.get("local_position", {}).get("x", 0.0), d.get("local_position", {}).get("y", 0.0))
+        for nid, d in npc_pos.items()
+        if nid != "player"
+    }
     recent = scheduler.get_recent_dialogues(world.game_time_seconds)
     try:
-        narratives = projector.project(recent, PerceptionContext(
-            player_position=(p.get("x", 0.0), p.get("y", 0.0)), speaker_positions=sp))
+        narratives = projector.project(
+            recent, PerceptionContext(player_position=(p.get("x", 0.0), p.get("y", 0.0)), speaker_positions=sp)
+        )
         return {(n.speaker_id, n.visible_text) for n in narratives}
     except Exception as e:
         print(f"    [probe] project() упал: {e!r}")
@@ -179,15 +190,17 @@ def _cloud_pairs(world, scheduler, projector):
 
 
 def run_scenario(world, scheduler, avatar, projector, scenario: Scenario, runs: int) -> bool:
-    print(f"\n{'=' * 70}\nСЦЕНАРИЙ {scenario.id}: {scenario.title}\n"
-          f"механика: {scenario.mechanic} | прогонов: {runs}\n{'=' * 70}")
+    print(
+        f"\n{'=' * 70}\nСЦЕНАРИЙ {scenario.id}: {scenario.title}\n"
+        f"механика: {scenario.mechanic} | прогонов: {runs}\n{'=' * 70}"
+    )
     passed_runs = 0
     for run_idx in range(runs):
         if run_idx > 0:
             for _ in range(SETTLE_TICKS):
                 world.idle_tick()
         print(f"\n--- прогон {run_idx + 1}/{runs} ---")
-        utterances = []   # (speaker, target, text)
+        utterances = []  # (speaker, target, text)
         turn_checks = []  # [(turn_no, {check: bool})]
 
         for turn_no, (spk, tgt, intent, topic) in enumerate(scenario.sequence, 1):
@@ -234,13 +247,18 @@ def run_scenario(world, scheduler, avatar, projector, scenario: Scenario, runs: 
             checks["в журнале игрока"] = any(_body[:60] in t for t in j_texts)
             checks["в облаке (проекция)"] = any(u[0] == s and _body[:40] in t for s, t in clouds)
             _pos = world._get_scene().get("npc_positions", {})
-            print(f"    позы: player={_pos.get('player', {}).get('local_position')} | "
-                  f"{u[0]}={_pos.get(u[0], {}).get('local_position')}")
+            print(
+                f"    позы: player={_pos.get('player', {}).get('local_position')} | "
+                f"{u[0]}={_pos.get(u[0], {}).get('local_position')}"
+            )
             marks = " ".join(("✓" if v else "✗") + k for k, v in checks.items())
             print(f"    ПРОВЕРКИ хода {turn_no}: {marks}")
 
-        run_ok = bool(utterances) and len(utterances) == len(scenario.sequence) and all(
-            all(c.values()) for _, c in turn_checks)
+        run_ok = (
+            bool(utterances)
+            and len(utterances) == len(scenario.sequence)
+            and all(all(c.values()) for _, c in turn_checks)
+        )
         passed_runs += run_ok
         print(f"\n  ПРОГОН {run_idx + 1}: {'✅ зелёный' if run_ok else '🔴 падение'}")
 
@@ -274,6 +292,7 @@ def main() -> int:
     t0 = time.monotonic()
     world = IPT._bootstrap_minimal_world()
     import logging as _log
+
     _sub_h = _log.StreamHandler(sys.stdout)
     _sub_h.setFormatter(_log.Formatter("%(message)s"))
     _sub_log = _log.getLogger("app.services.events.npc_dialogue_subscriber")

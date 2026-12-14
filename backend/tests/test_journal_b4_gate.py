@@ -8,6 +8,7 @@ queued-реплика дренится позже постановки на LLM-
 
 Запуск: cd backend; python -m pytest tests/test_journal_b4_gate.py -v
 """
+
 import unittest
 
 from app.services.events.npc_dialogue_subscriber import (

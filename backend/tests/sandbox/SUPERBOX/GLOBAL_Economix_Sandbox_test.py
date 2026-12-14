@@ -222,9 +222,7 @@ class GESTSandbox:
                 # Стресс от нищеты = потеря контроля (uncertainty)
                 if new_state.stress > 30.0:
                     _stress_norm = min(1.0, new_state.stress / 100.0)
-                    new_state.perceptual_kernel.uncertainty = max(
-                        new_state.perceptual_kernel.uncertainty, _stress_norm
-                    )
+                    new_state.perceptual_kernel.uncertainty = max(new_state.perceptual_kernel.uncertainty, _stress_norm)
 
                 # P8: Декей PerceptualKernel и affective_load (Фаза 0.5)
                 _pk = new_state.perceptual_kernel

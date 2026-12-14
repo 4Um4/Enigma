@@ -625,6 +625,7 @@ class GameLoop:
         try:
             from app.core.constants import DEFAULT_LOCATION_ID
             from app.services.spatial.spatial_query_service import SpatialQueryService
+
             _loc_now = _current_loc or DEFAULT_LOCATION_ID
             _scene_now = self.scene_manager.get_scene_state(_provider_cid, _loc_now)
             if _scene_now is not None:
@@ -2245,7 +2246,11 @@ class GameLoop:
                     # видел лицо без имени и срывался в настоящее имя мира
                     # (утечка «имя над головой»). Возвращаем оба ключа в копию.
                     try:
-                        if _auth_scene is not None and state.shared_context is not None and state.shared_context.scene_state is not None:
+                        if (
+                            _auth_scene is not None
+                            and state.shared_context is not None
+                            and state.shared_context.scene_state is not None
+                        ):
                             _rm_ng = _auth_scene.get("name_gate")
                             if _rm_ng is not None:
                                 state.shared_context.scene_state["name_gate"] = dict(_rm_ng)

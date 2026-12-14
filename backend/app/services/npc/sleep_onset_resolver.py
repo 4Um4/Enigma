@@ -81,7 +81,6 @@ class SleepOnsetResolver:
             _threat = 0.0
             _init_sup = 0.0
 
-
         if _threat > _THREAT_BLOCK:
             return SleepOnsetEligibility(eligible=False, tick=tick, reason="blocked_threat")
         if _init_sup > _PARALYSIS_BLOCK:

@@ -16,6 +16,7 @@ from app.models.schemas import CampaignState, PlayerInfo, SessionSummary, WorldF
 
 logger = logging.getLogger(__name__)
 
+
 class CampaignStateService:
     """
     Сервис для управления состоянием кампании.
@@ -88,6 +89,7 @@ class CampaignStateService:
         except OSError as _e:
             logger.debug(f"[CAMP_STATE] mtime stat failed (idempotent fallback): {_e}")
         return state
+
     def _save_to_file(self, path: Path, state: CampaignState) -> None:
         """Сохранить состояние в файл."""
         path.write_text(
@@ -113,6 +115,7 @@ class CampaignStateService:
         else:
             self._cache.pop(campaign_id, None)
             self._cache_mtime.pop(campaign_id, None)
+
     # === Campaign Info ===
 
     def update_campaign_name(self, campaign_id: str, name: str) -> CampaignState:

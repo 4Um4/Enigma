@@ -1,4 +1,4 @@
-﻿"""World State Store -- TZ WORLD-CENTRIC ARCHITECTURE, Etap 2, razdel 6.
+"""World State Store -- TZ WORLD-CENTRIC ARCHITECTURE, Etap 2, razdel 6.
 
 Edinstvennoe avtoritetnoe hranilische izmenyaemogo sostoyaniya mira.
 Invarianty: I-1 (sushchestvuet nezavisimo ot sceny), I-3 (scena -- proekciya),
@@ -6,6 +6,7 @@ I-4 (perehod -- sostoyanie mira), I-8 (odin pisets: vse mutacii cherez etot klas
 Zapis atomarnaya: tmp + os.replace (restarrt-bezopasnost, 6.4).
 Format: odin JSON-fayl na kampaniyu (reshenie 6.1, versiyonirovanie schema/coord_frame).
 """
+
 from __future__ import annotations
 
 import json

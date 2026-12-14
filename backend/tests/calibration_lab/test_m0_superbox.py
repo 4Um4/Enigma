@@ -26,6 +26,7 @@ class TestSuperboxOverlayDelta:
         # ADR-O-361: require_loaded требует собранный движок ДО overlay;
         # в изоляции теста никто за нас decision_hub не импортирует.
         import app.services.npc.decision_hub  # noqa: F401
+
         adapter = SuperboxAdapter()
         baseline = adapter.run_baseline([_SUSPECT])
         under = adapter.run_under_preset(_GOLDEN, extra_args=[_SUSPECT])

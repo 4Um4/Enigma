@@ -284,9 +284,7 @@ class DmAgent:
                 # живой нарратив (wrong_addressee x5 за сессию). Адресат
                 # ставится ТОЛЬКО когда name_gate реально разрешил имя.
                 self._last_target_name = (
-                    _target_name
-                    if _rm_gate_t.get(_target_id) and _target_name != _target_id
-                    else None
+                    _target_name if _rm_gate_t.get(_target_id) and _target_name != _target_id else None
                 )
                 builder.add_custom_block(
                     "Обращение игрока",

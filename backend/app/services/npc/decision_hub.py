@@ -438,6 +438,7 @@ class DecisionHub:
         except Exception:
             logger.debug("[OBS] proposition_selection observability skipped (non-critical)")
         import os as _b4diag_os
+
         if _b4diag_os.environ.get("B4_PROP_DIAG"):
             logger.info(
                 "[B4_PROP] stage=hub_return speaker=%s intent=%r prop=%r",
@@ -1311,7 +1312,7 @@ class DecisionHub:
             return 1.0
 
         # Интенсификация маски: чем глубже маска, тем сильнее эффект
-        intensity = state.behavior_mask.intensity
+        intensity = float(state.behavior_mask.intensity)
         # Constraint: минимум 0.1 (никогда не блокирует полностью)
         # При intensity=0 → 0.8, при intensity=1.0 → 0.1
         suppression = max(0.1, 0.8 - 0.7 * intensity)
@@ -1904,10 +1905,10 @@ class DecisionHub:
         if state.intent is None or state.intent == Intent.IDLE:
             return 0.0
 
-        duration = state.intent_duration
-        progress = min(state.intent_progress_ticks, duration)
-
         # Рост инерции — стандартный
+        duration = float(state.intent_duration)
+        progress = min(float(state.intent_progress_ticks), duration)
+
         ratio = min(duration / INTENT_INERTIA_MAX_TICKS, 1.0)
         base = ratio * INTENT_INERTIA_WEIGHT
 
@@ -1940,8 +1941,8 @@ class DecisionHub:
         if state.intent is None or state.intent == Intent.IDLE:
             return 0.0
 
-        duration = state.intent_duration
-        progress = min(state.intent_progress_ticks, duration)
+        duration = float(state.intent_duration)
+        progress = min(float(state.intent_progress_ticks), duration)
         effective_stall = duration - progress
 
         if effective_stall <= INTENT_SATURATION_TICKS:
@@ -1960,10 +1961,11 @@ class DecisionHub:
         if state.intent is None or state.intent == Intent.IDLE:
             return 0.0
 
-        ratio = min(state.intent_duration / INTENT_INERTIA_MAX_TICKS, 1.0)
+        duration = float(state.intent_duration)
+        ratio = min(duration / INTENT_INERTIA_MAX_TICKS, 1.0)
 
         # Decay при отсутствии прогресса — снижает commitment
-        effective_stall = state.intent_duration - min(state.intent_progress_ticks, state.intent_duration)
+        effective_stall = duration - min(float(state.intent_progress_ticks), duration)
         if effective_stall > INTENT_SATURATION_TICKS:
             excess = effective_stall - INTENT_SATURATION_TICKS
             decay = excess * INTENT_DECAY_RATE * 2  # агрессивнее чем у inertia bonus
@@ -2003,7 +2005,7 @@ class DecisionHub:
         age_cost = commitment * SWITCHING_COST_AGE_K
 
         # Ось 2: эмоциональная вовлечённость (высокий стресс = труднее переключиться)
-        emotion_cost = min(state.stress / 100.0, 1.0) * SWITCHING_COST_EMOTION_K
+        emotion_cost = min(float(state.stress) / 100.0, 1.0) * SWITCHING_COST_EMOTION_K
 
         # ПУТЬ А: Ось 3. Identity определяется текущей деформацией (L3), не архетипом (L0).
         # L0 оставлен как initial seed только для загрузки.

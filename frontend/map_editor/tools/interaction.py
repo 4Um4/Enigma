@@ -661,4 +661,3 @@ class InteractionManager:
                 core._show_toast(f"Комната удалена: {room['name']}")
                 core.selected_object = None
                 return
-
