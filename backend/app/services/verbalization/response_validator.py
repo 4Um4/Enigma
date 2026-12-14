@@ -545,14 +545,18 @@ class ResponseValidator:
         всех своих основ."""
         import re as _re_fb
 
-        _text_stems = {_w[: max(3, len(_w) - 2)] for _w in _re_fb.findall(r"[а-яёa-z]{4,}", text.lower())}
+        _words = _re_fb.findall(r"[а-яёa-z]{4,}", text.lower())
         for forbidden, markers in self._contract.violation_markers.items():
             for _marker in markers:
-                _marker_stems = {
-                    _w[: max(3, len(_w) - 2)]
-                    for _w in _re_fb.findall(r"[а-яёa-z]{4,}", (_marker or "").lower())
-                }
-                if _marker_stems and _marker_stems <= _text_stems:
+                _marker_words = _re_fb.findall(r"[а-яёa-z]{4,}", (_marker or "").lower())
+                if not _marker_words:
+                    continue
+                # Каждый маркер: все его слова должны найтись в реплике по
+                # префиксу основы (симуляци→симуля ⊂ симуляции→симуляц).
+                if all(
+                    any(_w.startswith(_mw[: max(3, len(_mw) - 2)]) for _w in _words)
+                    for _mw in _marker_words
+                ):
                     return f"forbidden:{forbidden}"
         return None
 
