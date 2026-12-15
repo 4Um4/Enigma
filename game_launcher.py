@@ -255,6 +255,7 @@ def _d61_refusal_modal(detail: str) -> str:
     со стаб-гейтвеем (watcher не запускается). Возвращает 'restart'|'exit'.
     """
     import importlib
+
     import pygame
 
     _frontend = os.path.join(_ROOT, "frontend")
@@ -316,12 +317,21 @@ def _ensure_llm_running() -> Optional[subprocess.Popen]:
     _llm_exe = os.path.join(_ROOT, "Models LLM", "llama", "llama-server.exe")
     if not os.path.exists(_llm_exe):
         _llm_exe = os.path.join(_ROOT, "Models LLM", "llama", "main.exe")
-        if not os.path.exists(_llm_exe):
-            print("  ✗ llama-server.exe не найден. LLM не будет запущен.")
-            # LOG-GATE-UI: показываем причину игроку на экране загрузки.
-            _LLM_DIAG["reason"] = "exe_missing"
-            _LLM_DIAG["detail"] = _llm_exe
+    # Шаг 2.13 ТЗ Ориентир-1: exe_missing — тоже D61 («отказа без паузы
+    # не существует»); тихий старт только при ENIGMA_ALLOW_NO_LLM=1.
+    _allow_no_llm = os.environ.get("ENIGMA_ALLOW_NO_LLM") == "1"
+    while not os.path.exists(_llm_exe):
+        print("  ✗ llama-server.exe не найден. LLM не будет запущен.")
+        # LOG-GATE-UI: показываем причину игроку на экране загрузки.
+        _LLM_DIAG["reason"] = "exe_missing"
+        _LLM_DIAG["detail"] = _llm_exe
+        if _allow_no_llm:
+            print("  ⚠ ENIGMA_ALLOW_NO_LLM=1 — легальный тихий старт без LLM")
             return None
+        if _d61_refusal_modal(f"llama-server.exe не найден: {_llm_exe}") == "exit":
+            print("  ✗ Выход по решению игрока: движок AI отсутствует (D61)")
+            sys.exit(1)
+        # «Перезапустить» = повторный поиск (игрок мог установить файл)
 
     # Берем путь к модели из настроек бэкенда
     _model_path = getattr(
