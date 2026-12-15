@@ -37,6 +37,7 @@ class _StubContract:
 
     max_sentences: int = 3
     forbidden_actions: list = field(default_factory=list)
+    violation_markers: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
 
 def _make_task(can_speak: bool = True) -> QueuedTask:

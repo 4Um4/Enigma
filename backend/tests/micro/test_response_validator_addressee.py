@@ -26,6 +26,7 @@ def _make_validator() -> ResponseValidator:
     contract = SimpleNamespace(
         max_sentences=10,
         forbidden_actions=[],
+        violation_markers={},
     )
     return ResponseValidator(contract)
 
