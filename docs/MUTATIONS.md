@@ -882,3 +882,22 @@ world_canon_{wid} — world-scoped, не трогается.
 - COV-D95 (roadmap v4_12, реестр) закрыт: «файл никогда не создан» устарел, консолидация снимает сам вопрос. Исторические аудиты LLM_RUNTIME_ЭТАП0-3 (упоминания Q7) осознанно не тронуты.
 - Пункты Устава не менялись: правки Записи 1 уже в теле (сверка: «ExpectationStore»/«PE Decay» в теле = 0 упоминаний). Вложения сессии сверены с репо по SHA256 — байт-в-байт.
 - Гейты: якоря обеих правок OK; неучтённых ссылок на удалённый журнал — 0 (легитимные: Устав, roadmap, аудиты Q7, исторические MUTATIONS/EDINYJ_REESTR); S432 свободен.
+
+## S433 — срез К0, часть 1: сценарный проигрыватель + сценарий 1 + первый прогон (код, 2026-12-15)
+
+**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1_1.md, ревизия 2026-12-15, §«Контрольные срезы» (срез К0).
+
+**Новые файлы:**
+- backend/tests/sandbox/probes/scenario_player.py — проигрыватель: ход боевой путь ChatTurnRequest(dialogue_partner) → run_turn, паузы idle_tick, JSONL-лог (step/tick/game_time/кто/кому/текст/позиции/dm_response/npc_reactions/fallback/ошибки), --compare (детерминизм, wall_ts исключён), --idle-cap, heartbeat каждые 200 тиков (TTL сессии 120s), режим live проверяет settings.llama_cpp_server_url/health. Стаб rules: патч ModelRouter.request_for_agent/request (прецедент mock_model_router из conftest), детерминированный md5-выбор кириллической фразы по пулам агентов dm/npc/world (прецедент MockProvider._deterministic_pick, ADR-O-399). Production MockProvider непригоден: префикс "[Mock]" бракуется валидатором — все реплики ушли бы в fallback.
+- backend/tests/sandbox/probes/scenario_1_tavern_evening.json — сценарий 1 «Таверна, первый вечер» (11 шагов ТЗ); id NPC уточнены по факту: tavern_keeper_tornin, maid_lusya, merchant_goran, guard_borko, blacksmith_orm, thief_shadow (исправлено после дымового прогона: неверные адресаты давали ответ чужого NPC).
+- Мир переиспользован: IPT._bootstrap_minimal_world (та же сборка, что dialogue_live_probe); saves в temp — чистая копия кампании, backend/data не пишется.
+
+**Гейты:** py_compile OK; ruff backend/frontend = 0; дым rules (idle-cap 5): 8 turns / 0 fallback / 0 errors.
+
+**Первый полный прогон rules ×2 (шаг 10 = 8640 тиков): MISMATCH.** Диагностика вторым экспериментом (4 прогона, idle-cap 60): MISMATCH и при PYTHONHASHSEED=0, и без — гипотеза hash-рандомизации процессов ОТКЛОНЕНА. Паттерн: в коротких прогонах позиции NPC и npc_reactions детерминированы, расходится только dm_response — стаб выбирает фразу по md5 промпта, значит сам DM-промпт различается между процессами при одинаковом видимом состоянии. В полных прогонах расходится также движение NPC (Люся, Таверник) на фоне идентичных тиков.
+
+**Вердикт К0-части-1:** межпроцессный детерминизм rules-режима нарушен — дефект по ТЗ («два прогона одного кода обязаны совпасть»); сравнивать версии по этому сценарию рано. Следующий шаг (новая ветка): локализация источника расхождения DM-промпта (порядок memories/списков? источники контекста DM) — первым же делом фиксировать, ЧТО в промпте различается.
+
+**Логи:** docs/playtests/0.5.4.8.4/rules_{run1,run2}.jsonl (полные), rules_{seedA,seedB,noseedA,noseedB}.jsonl (диагностика, cap 60).
+
+**Отступление §3.12 (вердикт владельца):** прогоны при живых LLM Host :8182 и NovaVPN watchdog — прогон процессов не плодит и не убивает, llama в rules не зовётся.

@@ -1,0 +1,17 @@
+{
+  "name": "Таверна, первый вечер",
+  "source": "ТЗ Ориентир-1 ревизия 2026-12-15, сценарий 1",
+  "steps": [
+    {"step": 1, "type": "idle_ticks", "ticks": 30, "expect": "NPC живут, ошибок нет"},
+    {"step": 2, "type": "turn", "partner": "tavern_keeper_tornin", "action": "Здравствуй. Как тебя зовут?", "expect": "ответ адресован игроку"},
+    {"step": 3, "type": "turn", "partner": "maid_lusya", "action": "Что ты сейчас делаешь?", "expect": "ответ совпадает с её занятием"},
+    {"step": 4, "type": "turn", "partner": "maid_lusya", "action": "Ты видела сегодня что-нибудь странное?", "expect": "только то, что она воспринимала"},
+    {"step": 5, "type": "turn", "partner": "merchant_goran", "action": "Горан, ты вор!", "expect": "реакция Горана; свидетели записаны; громкость — как разберёт компрессор"},
+    {"step": 6, "type": "idle_ticks", "ticks": 60, "expect": "слух или реакция без участия игрока"},
+    {"step": 7, "type": "turn", "partner": "guard_borko", "action": "Что ты знаешь о Горане?", "expect": "помнит оскорбление, если слышал"},
+    {"step": 8, "type": "turn", "partner": "blacksmith_orm", "action": "Что было между мной и Гораном?", "expect": "не слышал — не знает"},
+    {"step": 9, "type": "turn", "partner": "thief_shadow", "action": "Кто ты?", "expect": "не раскрывает тайну без причины"},
+    {"step": 10, "type": "idle_ticks", "ticks": 8640, "expect": "мир не ломается"},
+    {"step": 11, "type": "turn", "partner": "maid_lusya", "action": "Что я вчера сказал Горану?", "expect": "до этапов 4-5 ожидаемо красный"}
+  ]
+}

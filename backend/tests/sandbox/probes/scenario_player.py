@@ -1,0 +1,283 @@
+# path: backend/tests/sandbox/probes/scenario_player.py
+# Назначение: сценарный проигрыватель контрольных срезов (ТЗ Ориентир-1, ревизия
+#   2026-12-15, §«Контрольные срезы»). Ход игрока — боевым путём
+#   ChatTurnRequest -> game_loop.run_turn; паузы — idle_tick. Прямая постановка
+#   в DialogueQueue запрещена ТЗ (обходит путь игрока).
+# Зависимости: backend/tests/IPT.py (_bootstrap_minimal_world — сборка мира
+#   переиспользуется из dialogue_live_probe, не копируется),
+#   app.models.schemas, app.services.player_session_service.
+# Основные сущности: _install_rules_stub (фиксированная заглушка LLM),
+#   ScenarioRunner, compare_files (детерминизм rules), main().
+
+from __future__ import annotations
+
+import argparse
+import asyncio
+import hashlib
+import json
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+_BACKEND = Path(__file__).resolve().parents[3]
+for _p in (str(_BACKEND), str(_BACKEND / "tests")):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+# Fallback-тексты боевого контракта (диалог/DM): помечаются в логе как fallback.
+_FALLBACK_TEXTS = {"Ничего не произошло.", "…", "...", "*невнятно*"}
+
+# Пулы фраз rules-стаба. Выбор — md5 промпта: детерминизм между процессами
+# (прецедент MockProvider._deterministic_pick, ADR-O-399 Iter2). Кириллица и
+# без "[" — иначе валидатор режет ответ как не-русский / эхо протокола.
+_RULES_PHRASES: dict[str, list[str]] = {
+    "dm": [
+        "Таверна гудит негромко: эль, разговоры и запах жаркого.",
+        "Вокруг тебя обычный вечер Серебряного Волка, ничего не меняется.",
+        "Свет очага дрожит на стене, разговоры текут своим чередом.",
+        "Дверь скрипит, впуская холодный воздух с улицы.",
+    ],
+    "npc": [
+        "Я тебя слышу, путник.",
+        "Хм, что за вопрос посреди вечера?",
+        "Такое услышать не ожидал, но отвечу честно.",
+        "Не ко всему я готов ответить, но скажу как есть.",
+        "Хочешь правду? Она скучнее слухов.",
+    ],
+    "world": [
+        "В таверне идёт обычная вечерняя возня.",
+        "Кто-то стучит кружкой по столу, требуя добавки.",
+        "Трактирщик вытирает стойку и поглядывает на гостей.",
+    ],
+}
+_RULES_DEFAULT = ["Пусть будет так."]
+
+
+def _rules_reply(agent_name: str, prompt: str) -> str:
+    """Детерминированный ответ стаба: md5 промпта -> индекс в пуле фраз."""
+    pool = _RULES_PHRASES.get(agent_name, _RULES_DEFAULT)
+    idx = int(hashlib.md5(prompt.encode("utf-8")).hexdigest(), 16) % len(pool)
+    return pool[idx]
+
+
+def _install_rules_stub() -> None:
+    """Фиксированная заглушка LLM для режима rules (прецедент mock_model_router из conftest).
+
+    Production MockProvider не годится: его ответы с префиксом "[Mock]" валидатор
+    обязан отклонять как не-русскую речь — все реплики ушли бы в fallback-молчание.
+    """
+    from app.services.llm.router import ModelRouter
+
+    def _request_for_agent(
+        self: ModelRouter,
+        agent_name: str,
+        prompt: str,
+        params: Any = None,
+        system_prompt: str | None = None,
+        priority: str = "canonical",
+    ) -> str:
+        return _rules_reply(agent_name, prompt)
+
+    async def _request(
+        self: ModelRouter,
+        capability: str,
+        prompt: str,
+        params: Any = None,
+        system_prompt: str | None = None,
+    ) -> str:
+        # Биографии ждут JSON по GBNF-схеме: честный пустой объект ->
+        # DecompositionError -> громкий лог. Поведение детерминировано.
+        return "{}"
+
+    ModelRouter.request_for_agent = _request_for_agent  # type: ignore[method-assign]
+    ModelRouter.request = _request  # type: ignore[method-assign]
+
+
+class ScenarioRunner:
+    """Исполняет шаги сценария, пишет JSONL-лог (строка на событие, §ТЗ)."""
+
+    def __init__(self, world: Any, out_path: Path, player_name: str) -> None:
+        self._world = world
+        self._out = out_path.open("w", encoding="utf-8")
+        self._player_name = player_name
+        self._stats: dict[str, int] = {"turns": 0, "fallbacks": 0, "errors": 0, "idle_ticks": 0}
+
+    def _log(self, **fields: Any) -> None:
+        # wall_ts — §15.2-допустимая метка для человека; симуляцией не читается,
+        # из сравнения детерминизма исключается (--compare).
+        record = {"wall_ts": datetime.now(timezone.utc).isoformat(), **fields}
+        self._out.write(json.dumps(record, ensure_ascii=False) + "\n")
+        self._out.flush()
+
+    def _snapshot_positions(self) -> dict[str, Any]:
+        # Позиции через TestWorld (npc_position — тот же канал, что инварианты
+        # IPT): форма last_world_snapshot["npc_positions"] варьируется между
+        # фазами тика, прямой разбор дал пустой словарь в дымовом прогоне.
+        out: dict[str, Any] = {}
+        for nid in self._world.npc_ids:
+            try:
+                pos = self._world.npc_position(nid)
+            except Exception:
+                continue
+            if pos:
+                out[str(nid)] = pos
+        return out
+
+    async def do_turn(self, step_no: int, step: dict[str, Any]) -> None:
+        from app.models.schemas import ChatTurnRequest, PlayerAction
+        from app.services.player_session_service import player_session_service
+
+        campaign_id = self._world.campaign_id
+        player_session_service.heartbeat(campaign_id, self._player_name)
+        req = ChatTurnRequest(
+            campaign_id=campaign_id,
+            world_id="world_1",
+            location="tavern_silver_wolf",
+            actions=[PlayerAction(player_name=self._player_name, action=step["action"])],
+            dialogue_partner=step.get("partner"),
+        )
+        self._log(
+            step=step_no, kind="turn_submit", who="player", to=step.get("partner"),
+            text=step["action"], expect=step.get("expect"),
+            tick=self._world.tick, game_time=self._world.game_time_seconds,
+        )
+        try:
+            resp = await self._world.game_loop.run_turn(req)
+        except Exception as exc:  # честная строка ошибки в лог; прогон продолжается
+            self._stats["errors"] += 1
+            self._log(step=step_no, kind="turn_error", error=f"{type(exc).__name__}: {exc}")
+            return
+        self._stats["turns"] += 1
+        dm_text = str(getattr(resp, "dm_response", "") or "")
+        is_fallback = dm_text.strip() in _FALLBACK_TEXTS or bool(getattr(resp, "llm_degraded", False))
+        if is_fallback:
+            self._stats["fallbacks"] += 1
+        self._log(
+            step=step_no, kind="turn_result", tick=self._world.tick,
+            game_time=self._world.game_time_seconds, dm_response=dm_text,
+            npc_reactions=list(getattr(resp, "npc_reactions", []) or []),
+            world_changes=list(getattr(resp, "world_changes", []) or []),
+            llm_degraded=bool(getattr(resp, "llm_degraded", False)),
+            fallback=is_fallback, expect=step.get("expect"),
+            npc_positions=self._snapshot_positions(),
+        )
+
+    async def do_idle(self, step_no: int, ticks: int, cap: int) -> None:
+        from app.services.player_session_service import player_session_service
+
+        effective = min(ticks, cap) if cap else ticks
+        campaign_id = self._world.campaign_id
+        for done in range(1, effective + 1):
+            self._world.idle_tick()
+            self._stats["idle_ticks"] += 1
+            if done % 200 == 0:
+                # TTL сессии 120 wall-сек: долгий idle обязан продлевать heartbeat,
+                # иначе следующий ход получит 412 (routes.py:716).
+                player_session_service.heartbeat(campaign_id, self._player_name)
+                self._log(
+                    step=step_no, kind="idle_progress", done=done, of=effective,
+                    tick=self._world.tick, game_time=self._world.game_time_seconds,
+                    npc_positions=self._snapshot_positions(),
+                )
+        self._log(
+            step=step_no, kind="idle_done", requested=ticks, done=effective,
+            tick=self._world.tick, game_time=self._world.game_time_seconds,
+        )
+
+    async def run(self, steps: list[dict[str, Any]], idle_cap: int) -> dict[str, int]:
+        for step in steps:
+            step_no = int(step["step"])
+            kind = step["type"]
+            if kind == "idle_ticks":
+                await self.do_idle(step_no, int(step["ticks"]), idle_cap)
+            elif kind == "turn":
+                await self.do_turn(step_no, step)
+            else:
+                raise ValueError(f"Неизвестный тип шага: {kind}")
+        self._out.close()
+        return self._stats
+
+
+def compare_files(a: Path, b: Path, limit: int = 20) -> int:
+    """Сравнение двух прогонов rules: без wall_ts (единственное §15.2-поле)."""
+
+    def canon(path: Path) -> list[str]:
+        lines: list[str] = []
+        for line in path.read_text(encoding="utf-8").splitlines():
+            rec = json.loads(line)
+            rec.pop("wall_ts", None)
+            lines.append(json.dumps(rec, ensure_ascii=False, sort_keys=True))
+        return lines
+
+    la, lb = canon(a), canon(b)
+    diffs = 0
+    for i, (x, y) in enumerate(zip(la, lb)):
+        if x != y:
+            diffs += 1
+            if diffs <= limit:
+                print(f"DIFF #{diffs} строка {i + 1}:\n  A: {x}\n  B: {y}")
+    if len(la) != len(lb):
+        print(f"ДЛИНЫ РАЗНЫЕ: A={len(la)}, B={len(lb)}")
+        diffs += abs(len(la) - len(lb))
+    print("ИТОГО:", "MISMATCH" if diffs else "MATCH")
+    return 1 if diffs else 0
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Сценарный проигрыватель К0 (режимы rules/live)")
+    parser.add_argument("--scenario", required=True, help="JSON сценария")
+    parser.add_argument("--mode", choices=["rules", "live"], required=True)
+    parser.add_argument("--tag", default="run1", help="Суффикс файла лога")
+    parser.add_argument("--out-dir", default="docs/playtests/0.5.4.8.4")
+    parser.add_argument("--player-name", default="Tester")
+    parser.add_argument("--idle-cap", type=int, default=0, help="Ограничитель idle-тиков для дымового прогона (0 = без ограничения)")
+    parser.add_argument("--compare", nargs=2, metavar=("A", "B"), help="Сравнить два JSONL-лога (детерминизм rules)")
+    args = parser.parse_args()
+
+    if args.compare:
+        raise SystemExit(compare_files(Path(args.compare[0]), Path(args.compare[1])))
+
+    from app.core.config import settings
+
+    if args.mode == "live":
+        # §19.1.4: порт/URL — только из settings, хардкоды запрещены.
+        base = (settings.llama_cpp_server_url or "").rstrip("/")
+        if not base:
+            raise SystemExit("live: settings.llama_cpp_server_url пуст — серверный режим LLM не настроен")
+        try:
+            import urllib.request
+
+            with urllib.request.urlopen(f"{base}/health", timeout=5) as r:
+                alive = r.status == 200
+        except Exception:
+            alive = False
+        if not alive:
+            raise SystemExit(f"live: llama не отвечает на {base}/health — поднимите её llama_boot.py")
+    else:
+        _install_rules_stub()
+
+    # Чистая копия кампании: saves в темп, backend/data не пишем (§ТЗ).
+    settings.saves_dir = tempfile.mkdtemp(prefix="scenario_saves_")
+
+    import IPT  # noqa: PLC0415 — sys.path дополнен выше; сборка мира переиспользуется
+
+    world = IPT._bootstrap_minimal_world()
+
+    scenario = json.loads(Path(args.scenario).read_text(encoding="utf-8"))
+    steps = scenario["steps"] if isinstance(scenario, dict) else scenario
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    out_path = out_dir / f"{args.mode}_{args.tag}.jsonl"
+
+    from app.services.player_session_service import player_session_service
+
+    player_session_service.select_player(world.campaign_id, args.player_name)
+    print(f"[scenario_player] старт: mode={args.mode} tag={args.tag} campaign={world.campaign_id} лог={out_path}")
+    stats = asyncio.run(ScenarioRunner(world, out_path, args.player_name).run(steps, args.idle_cap))
+    print(f"[scenario_player] ИТОГО: {stats}")
+
+
+if __name__ == "__main__":
+    main()
