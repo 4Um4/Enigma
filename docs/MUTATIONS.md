@@ -854,3 +854,23 @@ world_canon_{wid} — world-scoped, не трогается.
 **Хвосты (EDINYJ_REESTR §5):** тик прибытия реплики как вход реплея (из 2.9); fail-loud-кандидаты (решение владельца); 3 устаревших теста (красные и до Этапа 2).
 
 **Открытые хвосты (за владельцем):** §1.2-а реестр изъятых docs — проверить появление после S429; 15 файлов «Научная обоснованность» сверх вердикта (8) — хвост чистки не разобран.
+
+## S431 — Этап 2 ревизии 2026-12-15 закрыт: 2.12/2.13/2.14 + финальные гейты (код, 2026-12-15)
+
+**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1_1.md, ревизия 2026-12-15 (срез V.0.5.4.8.4_Говорите_1 dc7c413a).
+**Ветка:** работа продолжена в main (= dc7c413a + коммиты сессии; origin/main не пушен).
+
+**Коммиты:**
+- 37c652c8 — 2.12: стаб-контракты тестов дополняют violation_markers (test_response_validator_addressee ×3 + test_emb1_speak_gate; правка лежала staged с прошлой сессии — закоммичена). Причина падений подтверждена трейсбеками и worktree-сравнением base/HEAD: 4 теста ломались именно шагом 2.5 (AttributeError на contract.violation_markers).
+- 0dd102a7 — 2.13: exe_missing в game_launcher — модаль D61 (_d61_refusal_modal, цикл с повторным поиском exe); тихий старт только при ENIGMA_ALLOW_NO_LLM=1. tests/test_game_launcher.py 9 PASSED.
+- 6cbfc57b — 2.14: единый loud_getattr в backend/app/core/loud_getattr.py; дубликаты из dialogue_executor/npc_dialogue_subscriber удалены (импорт as _loud_getattr — вызовы не менялись). py_compile/ruff/13 тестов зелёные.
+
+**Гейты этапа:**
+- ruff backend/frontend = 0.
+- IPT с LLM (llama health 200 после правок портов владельца — инфраструктура LLM штатна): 60 passed / 0 skipped / 0 failed, INV-DIALOGUE-E2E-LLM и INV-SQLITE-REGISTRY зелёные, лог backend/logs/ipt_s430.log.
+- Полный pytest: 47 failed + 3 errors — НОВЫХ от коммитов сессии НЕТ: 44 падения воспроизводятся на чистой базе 731da859 (worktree-сравнение, списки в %TEMP%\wt_base.fail.txt / wt_head.fail.txt), ещё 2 (gc11_compliment, butterfly_insult_proposition) тоже падают на чистой базе, 1 (memory_fixation::test_absurd_fixation) — флак порядка полного прогона (на базе и в дереве отдельно зелёный). Список старых падений — хвост реестра §5.3.
+- 3 ошибки adr_o323 — старые (на базе те же).
+
+**Хвосты (без изменений, EDINYJ_REESTR §5):** тик прибытия реплики как вход реплея; fail-loud-кандидаты; старые красные тесты (полный список — wt_base.fail.txt; у владельца дополнительно det2_state_checksum/mvp_simulation_validation — в нашей среде зелёные).
+
+**Следующий пункт очереди:** срез К0 — сценарный проигрыватель backend/tests/sandbox/probes/scenario_player.py (режим rules/live, лог JSONL, docs/playtests/<версия>/).
