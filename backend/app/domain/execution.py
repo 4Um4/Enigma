@@ -33,6 +33,7 @@ class TaskState(Enum):
     PENDING = "PENDING"
     PROCESSING = "PROCESSING"
     FINISHED = "FINISHED"
+    FAILED = "FAILED"
 
 
 class TaskPriority(Enum):

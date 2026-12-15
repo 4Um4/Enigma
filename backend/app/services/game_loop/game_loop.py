@@ -1342,7 +1342,7 @@ class GameLoop:
         import copy as _copy
 
         if not isinstance(scene_state, dict):
-            logger.warning(f"[B14-RECV] non-dict payload ({type(scene_state).__name__}) — ignored")  # type: ignore[unreachable]  # S313: runtime-гвард (cast лжёт на мусоре)
+            logger.warning(f"[B14-RECV] non-dict payload ({type(scene_state).__name__}) — ignored")  # S313: runtime-гвард (cast лжёт на мусоре)
             return
         _loc_id = scene_state.get("location_id", "")
         _npc_pos = scene_state.get("npc_positions")

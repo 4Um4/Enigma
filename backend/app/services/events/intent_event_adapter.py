@@ -3,6 +3,8 @@
 # Зависимости: domain.communication.CommunicationIntent, domain.events.EventDTO
 # Основные сущности: IntentEventAdapter
 
+from typing import Literal
+
 from app.domain.communication import CommunicationIntent
 from app.domain.events import EventDTO
 from app.services.events.event_types import EventType
@@ -45,7 +47,7 @@ class IntentEventAdapter:
           normal → "public"
           shout → "public" (с увеличенным radius)
         """
-        _visibility_map = {
+        _visibility_map: dict[str, Literal["public", "private", "whisper"]] = {
             # Р-В (SpeechExposure, D3): secret — "whisper" (адресат слышит вплотную),
             # НЕ "private" — иначе адресат не слышит собственный секрет.
             # loud (D2) → "public": громкая речь слышима, радиус — из лестницы.
@@ -83,6 +85,6 @@ class IntentEventAdapter:
                 "target_id": getattr(intent, "target_id", None),  # noqa: ENIGMA002
             },
             visibility=_visibility_map.get(intent.exposure_level.semantic, "public"),
-            radius=intent.exposure_level.physical_radius,
+            radius=float(intent.exposure_level.physical_radius or 0.0),
             persistence_level="working",
         )

@@ -145,19 +145,21 @@ def post_hypotheses(campaign_id: str, payload: HypOpPayload) -> dict:
         if payload.op == "create":
             if payload.text is None:
                 raise ValueError("[BOARD] CREATE без text запрещён")
+            text = payload.text
             _hyp_id = player_board_service.mutate(
                 campaign_id,
-                lambda b: create_hypothesis(b, payload.text),
+                lambda b: create_hypothesis(b, text),
             )
             return {"status": "ok", "hypothesis_id": _hyp_id}
         if payload.op == "edit":
             if not payload.hyp_id:
                 raise ValueError("[BOARD] EDIT без hyp_id запрещён")
+            hyp_id = payload.hyp_id
             player_board_service.mutate(
                 campaign_id,
                 lambda b: edit_hypothesis(
                     b,
-                    payload.hyp_id,
+                    hyp_id,
                     text=payload.text,
                     status=payload.status,
                 ),
@@ -166,9 +168,10 @@ def post_hypotheses(campaign_id: str, payload: HypOpPayload) -> dict:
         # delete
         if not payload.hyp_id:
             raise ValueError("[BOARD] DELETE без hyp_id запрещён")
+        hyp_id = payload.hyp_id
         player_board_service.mutate(
             campaign_id,
-            lambda b: delete_hypothesis(b, payload.hyp_id),
+            lambda b: delete_hypothesis(b, hyp_id),
         )
         return {"status": "ok"}
     except ValueError as _e:

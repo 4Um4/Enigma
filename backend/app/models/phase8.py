@@ -59,6 +59,7 @@ class Phase8Result:
     socially_affected_npc_ids: Optional[Set[str]] = None
     events_processed: int = 0
     prop_dirty: bool = False  # DEPRECATED после миграции на delta_buffer
+    missed_targets: List[Dict[str, Any]] = field(default_factory=list)
 
 
 @runtime_checkable

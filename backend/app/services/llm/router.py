@@ -1090,7 +1090,7 @@ class ModelRouter:
     def describe(self) -> str:
         """Legacy: описание текущей модели."""
         if self._current_model_key:
-            config = self._registry.get(self._current_model_key)  # type: ignore[unreachable]  # S313: runtime-гвард (cast лжёт на мусоре)
+            config = self._registry.get(self._current_model_key)  # S313: runtime-гвард (cast лжёт на мусоре)
             if config:
                 return f"{config.provider_type.value}:{config.name}"
         return "model: not selected"

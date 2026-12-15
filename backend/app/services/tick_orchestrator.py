@@ -937,6 +937,7 @@ class TickOrchestrator:
                             file=__file__,
                             line=909,
                         )
+                    assert _inj_node is not None
                     # реконструкция, не мутация (§4.1 INV-POSITION-MUTATION);
                     # local_position тоже чужой (координаты старой сцены,
                     # SSM при инжекте не снапит) — снапим к восстановленному

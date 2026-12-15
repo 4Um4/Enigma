@@ -22,7 +22,7 @@ path: /backend/app/services/execution/dialogue_materializer.py
 from __future__ import annotations
 
 import logging
-from typing import Any, Iterable
+from typing import Any, Iterable, Literal
 
 from app.domain.execution import Artifact
 from app.services.cognition.proposition_verifier import _VerifierProtocol
@@ -68,7 +68,7 @@ class DialogueMaterializer:
         from app.domain.events import EventDTO
 
         exposure_semantic = data.get("exposure", "normal")
-        visibility = "public"
+        visibility: Literal["public", "private", "whisper"] = "public"
         if exposure_semantic in ["secret", "whisper"]:
             visibility = "whisper"
         elif exposure_semantic == "private":

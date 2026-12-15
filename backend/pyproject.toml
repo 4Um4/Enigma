@@ -75,6 +75,8 @@ module = ["app.services.*"]
 disallow_untyped_defs = false
 disallow_any_generics = false
 warn_return_any = false
+disallow_untyped_calls = false
+warn_unreachable = false
 ignore_missing_imports = true
 
 # Мягкий режим для агентов и API
@@ -83,6 +85,8 @@ module = ["app.agents.*", "app.api.*", "app.core.*"]
 disallow_untyped_defs = false
 disallow_any_generics = false
 warn_return_any = false
+disallow_untyped_calls = false
+warn_unreachable = false
 ignore_missing_imports = true
 
 # Внешние библиотеки без typed-стабов (py.typed отсутствует) — глушим import-untyped

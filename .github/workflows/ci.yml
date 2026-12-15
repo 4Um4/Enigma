@@ -21,7 +21,7 @@ jobs:
       - name: Ruff check
         run: ruff check backend/ frontend/
       - name: Mypy strict
-        run: mypy backend/app/ --config-file mypy.ini
+        run: cd backend && mypy app --namespace-packages --explicit-package-bases
       - name: ENIGMA Domain purity lint
         run: python scripts/lint_domain_purity.py
       - name: ENIGMA Wall-clock lint

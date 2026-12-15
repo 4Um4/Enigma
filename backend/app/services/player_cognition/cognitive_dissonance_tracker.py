@@ -37,6 +37,7 @@ class CognitiveDissonanceTracker:
 
                 # Формируем ключ идемпотентности (сортировка ID, чтобы порядок не влиял)
                 pair_key = tuple(sorted((action_a.action_id, action_b.action_id)))
+                pair_key = (pair_key[0], pair_key[1])
                 if pair_key in self._processed_pairs:
                     continue
 

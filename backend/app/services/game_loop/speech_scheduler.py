@@ -70,6 +70,7 @@ class SpeechScheduler:
         # AMBIENT-CADENCE (DEF-1 санитизация): PACING-пороги data-driven из
         # config.py; ambient-интенты (не produces_claim) получают отдельный,
         # более редкий порог — живые НПС-диалоги не замедляются.
+        _cfg: Any = None
         try:
             # AMBIENT-CADENCE: SSOT настроек — модульный синглтон config.py
             from app.core.config import settings as _cfg  # noqa: F811
