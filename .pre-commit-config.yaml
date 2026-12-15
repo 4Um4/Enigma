@@ -1,6 +1,6 @@
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.5.0
+    rev: v0.17.7
     hooks:
       - id: ruff
         args: [--fix]
@@ -35,13 +35,15 @@ repos:
       - id: enigma-relationship-engine
         name: ENIGMA Relationship Engine (Phase A / ADR-O-369)
         entry: python scripts/lint_relationship_engine.py
-        language: system
+        language: python
+        additional_dependencies: [pyyaml==6.0.3]
         pass_filenames: false
 
       - id: enigma-flag-registry
         name: ENIGMA Flag Registry (COV-0 / COV-D73)
         entry: python scripts/lint_flags.py
-        language: system
+        language: python
+        additional_dependencies: [pyyaml==6.0.3]
         pass_filenames: false
 
       - id: enigma-ast-arch
@@ -53,11 +55,5 @@ repos:
       - id: enigma-sqlite-registry
         name: ENIGMA SQLite Registry (ADR-O-426 §9 / COV-1)
         entry: python scripts/lint_sqlite_registry.py
-        language: system
-        pass_filenames: false
-
-      - id: enigma-pycache-clean
-        name: ENIGMA __pycache__ clean
-        entry: bash -c 'find backend/ frontend/ -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null; true'
         language: system
         pass_filenames: false
