@@ -14,6 +14,7 @@ import logging
 from typing import Any, Dict, Optional, Tuple
 
 from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
+from app.core.loud_getattr import loud_getattr as _loud_getattr  # шаг 2.14: единый хелпер §1.2
 from app.domain.communication import SELF_TALK_SENTINEL
 from app.domain.player_epistemics import SurfaceEvent, SurfaceKind
 from app.services.memory.intelligence_queue import (
@@ -22,25 +23,6 @@ from app.services.memory.intelligence_queue import (
 )
 
 logger = logging.getLogger(__name__)
-# §1.2 Silent Failure Eradication (шаг 2.8 ТЗ Ориентир-1): getattr с
-# логированием первого вхождения отсутствующего атрибута. Поведение
-# идентично getattr(obj, name, default) — меняется только громкость.
-_LOUD_ATTR_SEEN: set = set()
-
-
-def _loud_getattr(obj, name, default):
-    try:
-        return getattr(obj, name)  # 2-arg getattr: сам не ENIGMA002
-    except AttributeError:
-        _key = (type(obj).__name__, name)
-        if _key not in _LOUD_ATTR_SEEN:
-            _LOUD_ATTR_SEEN.add(_key)
-            logger.warning(
-                "[SILENT-GATE] %s.%s отсутствует — взят дефолт (первое вхождение)",
-                type(obj).__name__, name,
-            )
-        return default
-
 
 # ADR-O-409: writer-gate имён журнала (default ON — вердикт Мастера:
 # ROLLOUT-ON, контур S306/S308 закрыт, включаем и смотрим живое поведение;

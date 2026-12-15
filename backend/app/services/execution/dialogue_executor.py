@@ -10,6 +10,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Callable, Iterable, Optional
 
+from app.core.loud_getattr import loud_getattr as _loud_getattr  # шаг 2.14: единый хелпер §1.2
 from app.domain.communication import DialogueRequest
 from app.domain.disclosure import (
     DisclosureContext,
@@ -25,25 +26,6 @@ from app.services.npc.knowledge_retrieval import retrieve_knowledge
 from app.services.npc.npc_loader import load_l2_state_from_runtime_dict
 
 logger = logging.getLogger(__name__)
-# §1.2 Silent Failure Eradication (шаг 2.8 ТЗ Ориентир-1): getattr с
-# логированием первого вхождения отсутствующего атрибута. Поведение
-# идентично getattr(obj, name, default) — меняется только громкость.
-_LOUD_ATTR_SEEN: set = set()
-
-
-def _loud_getattr(obj, name, default):
-    try:
-        return getattr(obj, name)  # 2-arg getattr: сам не ENIGMA002
-    except AttributeError:
-        _key = (type(obj).__name__, name)
-        if _key not in _LOUD_ATTR_SEEN:
-            _LOUD_ATTR_SEEN.add(_key)
-            logger.warning(
-                "[SILENT-GATE] %s.%s отсутствует — взят дефолт (первое вхождение)",
-                type(obj).__name__, name,
-            )
-        return default
-
 
 _L_TIMEOUT_SEC: float = 30.0  # 021 calibration (ARCH-022 timeout)
 
@@ -998,8 +980,8 @@ class DialogueExecutor:
 
                                     _sg_items.append(
                                         _KI(
-                                            secret_id=_sg_m.secret_id,
-                                            summary=_sg_m.summary,
+                                            secret_id=str(_loud_getattr(_sg_m, "secret_id", "")),
+                                            summary=str(_loud_getattr(_sg_m, "summary", "")),
                                             importance=float(getattr(_sg_m, "importance", 0.0) or 0.0),
                                             match_reason=_MR.CANON_TOPIC,
                                         )
@@ -1239,13 +1221,16 @@ class DialogueExecutor:
             try:
                 from app.services.npc.cognition_context import CognitionContextResolver
 
+                def _context_provider(npc_id: str) -> dict[str, Any]:
+                    return {
+                        **(self._get_context(task.campaign_id, npc_id) or {}),
+                        "name": self._resolve_name_for(task.campaign_id, task.owner_id, npc_id),
+                    }
+
                 _cog = CognitionContextResolver(
                     self._memory_manager,
                     epistemic_store=self._epistemic_store,
-                    context_provider=lambda _nid, _v=task.owner_id: {
-                        **(self._get_context(task.campaign_id, _nid) or {}),
-                        "name": self._resolve_name_for(task.campaign_id, _v, _nid),
-                    },
+                    context_provider=_context_provider,
                 )
                 _cog_block = _cog.resolve_block(task.owner_id, req.target_id or "player")
                 if _cog_block:
