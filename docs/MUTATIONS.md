@@ -933,3 +933,15 @@ world_canon_{wid} — world-scoped, не трогается.
 **TECH_DEBT_NOTE (вне скоупа):** (1) --compare в scenario_player требует --scenario/--mode до ветки compare (обход фиктивными значениями); (2) logger.info сервисов не настроен в rules-режиме — телеметрия ARCHAE_* глухая (без достоверной телеметрии детерминизм недоказуем — приоритет выше прочих); (3) PowerShell *> UTF-16 (инструментальный контур).
 
 **Следующий пункт очереди К0-б:** Этап C — миграция LifeEngine на авторитетный тик + приёмка протоколом s434.
+
+## S436 — К0-б Этап C шаг 1: LifeEngine переведён на авторитетный тик, приёмка MATCH (код, 2026-12-16)
+
+**ADR-O-449 Этап C.** Коммит d0d754bf: `life_engine.tick()` — `current_tick = int(scene_state["tick"])` (писатель — TickOrchestrator._advance_idle_time, ADR-O-344:2795; порядок фаз подтверждён: _advance_idle_time :656 до _phase_0_simulation :1106); отсутствие тика — ValueError [TIME-08][ADR-O-449] (fallback запрещён). `_increment_tick` остаётся техническим счётчиком персистенции, вне сида KernelRNG. Тот же паттерн в macro_simulate (ветка мёртвая: idle_seconds=0 всегда). Тесты: 7 вызовов test_life_engine.py + 1 causal_bridge получают явный «tick»: 0.
+
+**Приёмка s436:** два прогона rules (s436A/s436B, idle-cap 60, tick 158, 351 событий, 8 ходов, 0 fallback/0 errors) — **COMPARE MATCH**. Межпроцессный недетерминизм S435 устранён: сиды KernelRNG в LifeEngine больше не зависят от process-scoped счётчика TemporalEngine. Из 5 приёмочных проверок ADR §6 зелёная №1 («два прогона»); №2-5 (сдвиг счётчика, перестановка RNG, реплей, fail-loud) — шаги Этапа D.
+
+**Гейты:** py_compile ×3, ruff 0, pytest test_life_engine.py 26 passed, causal_bridge tick-тест 1 passed, хук OK.
+
+**Аномалия (не воспроизведена, наблюдать):** первый запуск s436B упал с кодом 1 на шаге 11 (turn_submit записан, turn_result нет) без traceback и без записи ошибки в JSONL; перезапуск с теми же параметрами — зелёный (лог и jsonl перезаписаны). Причина не установлена; на следующих прогонах — перехват вывода в файл (cmd /c + PYTHONIOENCODING=utf-8, обход UTF-16) и анализ.
+
+**Следующие шаги Этапа C (порядок):** (1) читатели фальшивых часов — world_routes.py:46, scene_init.py:199 (_check_economy_tracker), фасад tick_orchestrator.get_current_tick:252 → scene_state[«tick»], с проверкой рассинхрона; (2) Этап D — fail-loud в state_applicator.py:547-548, dto.py:160, fallback check_random_events:2656-2658; RandomKey/event_ordinal в DecisionHub.
