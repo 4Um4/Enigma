@@ -957,3 +957,38 @@ world_canon_{wid} — world-scoped, не трогается.
 **Уроки инструментария (Блок 68, откат+redo):** (1) срез-замена по индексам ДОЛЖНА пересчитывать индексы после каждой вставки — статический индекс call site после сдвига попал в чужую строку (искажение try/except, поймано ruff F841 + F821, откат `git checkout --` двух файлов — там был только битый патч); (2) VERIFY обязан проверять не только наличие новых маркеров, но и ОТСУТСТВИЕ старых строк (дубль `current_tick = get_life_engine()...` прошёл первый VERIFY); (3) опечатка в chained-сравнении (`a < b < b < c`) уронила PRE — вреда нет; (4) `world_routes.py` = LF, `scene_init.py` = CRLF — nl-детект per-file обязателен.
 
 **Статус Этапа C (ADR-O-449 §5): ЗАКРЫТ** (миграция LifeEngine + читатели world_routes/scene_init; приёмка протоколом s434 — MATCH в s436 и s437). **Следующий: Этап D** — фасады get_current_tick, fail-loud в state_applicator.py:547-548 / dto.py:160 / check_random_events fallback, RandomKey/world_id/event_ordinal в DecisionHub и KernelRNG-сайтах, реплей-контракт; приёмочные проверки ADR §6 №2-5.
+
+## S439 — К0-б Этап D шаги 1-2: фасады и fail-loud на авторитетном контракте (код, 2026-12-16)
+
+**Спецификация Этапа D** (коммит f528cf42, секция в ADR-O-449): три вердикта Мастера -
+world_id в seed KernelRNG; combat/world_tick_engine на авторитетный тик; полный RandomKey
+с occurrence_id (не event_ordinal), поэтапное подключение, массовый рефакторинг запрещён.
+
+**D-1** (коммит 882a3413): `tick_orchestrator.get_current_tick` - scene_state["tick"] через
+_scene_manager (делегация в фальшивые часы удалена); `game_loop.get_current_tick` - фасад
+сохранён (:658/:852 и мок теста), docstring на ADR-O-449; прямые чтения на :1067/:2135/:2724.
+Приёмка s438A/B - COMPARE MATCH (метрики = s436/s437).
+
+**D-2** (коммит cbc15cb7): (1) `check_random_events` - rng/tick обязательны, fallback
+KernelRNG удалён (все 3 прод-вызова передают явно; разведка: fallback-тел в life_engine
+больше нет, Optional-типизация _simulate_major/minor оставлена - fail-loud обеспечен
+ниже по стеку); (2) state_applicator - current_tick без дефолта в apply/apply_physical,
+_apply_physiology_deltas (параметр перенесён ПЕРЕД дефолтными energy/hydration/nutrition -
+Python запрещает non-default после default; прод :906 передаёт intent_formed_at с
+[S2B7-G-debt] Мастера); (3) `dto.rng_for` - fallback -> ValueError [TIME-05][ADR-O-449]
+(разведка: живых вызовов rng_for в backend НЕТ - метод с docstring-примером, фабрика
+задаётся в tick_utils:428). Тесты: явный current_tick=0 (9 вызовов в 3 файлах).
+Приёмка s439A/B - COMPARE MATCH (метрики идентичны s436-s438).
+
+**Уроки инструментария:** (1) substring-якорь ловит строки с хвостовым комментарием
+(:1057 `current_tick: int = 0,  # S2B.7-G...` дал счёт 3 при 2 точных) - для сигнатур
+якорь = строка+следующая; (2) параметр без дефолта после дефолтных - SyntaxError,
+py_compile в VERIFY поймал до приёмки; (3) съём "неиспользуемого" импорта по поиску
+только вызовов ломает аннотации (KernelRNG в Dict[str, KernelRNG]) - ruff F821; (4)
+арифметика ожидаемых счётчиков правок проверяется по факту файла, не по памяти (AC: 6,
+не 5).
+
+**Статус Этапа D: D-1, D-2 ЗАКРЫТЫ.** Следующий: **D-3** (оси RNG: combat_subscriber
+int(event.timestamp) -> авторитетный тик, world_tick_engine счётчик -> авторитетный тик,
+проверка источника snapshot["tick_number"] в rules_subscriber), затем **D-4** (RandomKey:
+world_id в KernelRNG + occurrence_id, подключение LifeEngine -> TaskScheduler).
