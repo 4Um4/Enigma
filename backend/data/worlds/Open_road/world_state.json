@@ -75,7 +75,7 @@
   "schema_version": 1,
   "transitions": {},
   "world_time": {
-    "game_time_seconds": 441500.0,
-    "sim_tick": 44150
+    "game_time_seconds": 480500.0,
+    "sim_tick": 48050
   }
 }
