@@ -901,3 +901,13 @@ world_canon_{wid} — world-scoped, не трогается.
 **Логи:** docs/playtests/0.5.4.8.4/rules_{run1,run2}.jsonl (полные), rules_{seedA,seedB,noseedA,noseedB}.jsonl (диагностика, cap 60).
 
 **Отступление §3.12 (вердикт владельца):** прогоны при живых LLM Host :8182 и NovaVPN watchdog — прогон процессов не плодит и не убивает, llama в rules не зовётся.
+
+
+## S434 — DOC-DRIFT-1: 12 документационных ссылок синхронизированы с кодом (док, 2026-12-16)
+
+- **Что:** закрыты 8 line-drift + 4 broken ссылки из `tools/validate_doc_refs.py` (7 файлов):
+  - ROADMAP: `npc_confession_parser.py:106`→`:96` (add_evidence/SUPPORTS), `object_fsms.py:334`→`:301` (закон damage>=1.0 в damage_object), голые `constants.py:174/167` → `backend/app/core/constants.py:168/161` (MINOR_TICK_INTERVAL, MAX_SPEAKERS_PER_TURN — валидатор молча резолвил голое имя в frontend/constants.py), `scripts/APS.py:16` → `tools/APS.py:16` (+ коррекция `:148-152`→`:146-150`);
+  - Ориентир-1:281, ИНСТРУКЦИЯ_ФИКС:168/363, EDINYJ_REESTR:129: `constants.py:173/209` → `backend/app/core/constants.py:209` (GAME_TICK_INTERVAL_SECONDS = 10);
+  - ADR-O-446/447_IMPACT, USL_FULL_SPEC_AUDIT: ссылки на удалённые файлы (reports/d60_close.py; interactive_language_adapter.py — USL-кластер удалён в P3.2, метка X) разэкранированы с пометкой об удалении, текст цитат не менялся.
+- **Вердикт:** `python tools/validate_doc_refs.py` → 312 refs / 0 drift / 0 broken, exit 0. Коммит 9eda6214.
+- **TECH_DEBT_NOTE (вне скоупа):** (1) ARC-A2 для tools/APS.py не реализован (ROOT относительный, артефакты в CWD, [SKIP] глотает ошибки разбора); (2) docstring tools/APS.py:2 всё ещё «python scripts/APS.py»; (3) валидатор резолвит голое имя файла по первому кандидату молча — кандидат на WARN при неоднозначности (нужен вердикт Мастера); (4) вердикт USL_FULL_SPEC_AUDIT §6.2, возможно, снят удалением USL-кластера — сверить отдельно.
