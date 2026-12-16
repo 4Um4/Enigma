@@ -945,3 +945,15 @@ world_canon_{wid} — world-scoped, не трогается.
 **Аномалия (не воспроизведена, наблюдать):** первый запуск s436B упал с кодом 1 на шаге 11 (turn_submit записан, turn_result нет) без traceback и без записи ошибки в JSONL; перезапуск с теми же параметрами — зелёный (лог и jsonl перезаписаны). Причина не установлена; на следующих прогонах — перехват вывода в файл (cmd /c + PYTHONIOENCODING=utf-8, обход UTF-16) и анализ.
 
 **Следующие шаги Этапа C (порядок):** (1) читатели фальшивых часов — world_routes.py:46, scene_init.py:199 (_check_economy_tracker), фасад tick_orchestrator.get_current_tick:252 → scene_state[«tick»], с проверкой рассинхрона; (2) Этап D — fail-loud в state_applicator.py:547-548, dto.py:160, fallback check_random_events:2656-2658; RandomKey/event_ordinal в DecisionHub.
+
+## S437 — К0-б Этап C шаг 2: читатели фальшивых часов переведены на scene_state["tick"], Этап C закрыт (код, 2026-12-16)
+
+**ADR-O-449 Этап C, шаг 2.** Коммит feac1f00: (1) `world_routes.py /world_state` — тик снапшота из `scene_state["tick"]`, ветка-фолбэк на LifeEngine удалена (до этого: `_game_loop.get_current_tick` → фасад → фальшивые часы TemporalEngine); (2) `scene_init._check_economy_tracker` — тик из scene_state (сигнатура + call site), импорт LifeEngine из функции убран. Побочный фикс: дневная граница Economy теперь выравнивается по игровым дням (tick % TICKS_PER_DAY по авторитетному тику), а не по фазе process-scoped счётчика (45801 % TICKS_PER_DAY).
+
+**Сознательно не тронуто:** фасады `game_loop/tick_orchestrator.get_current_tick` (6 вызовов: game_loop:658/852/933/1067/2135/2724 + мок `loop.get_current_tick` в test_recognition_and_eavesdrop:112) — распространение контракта = Этап D. Внутренний fallback `check_random_events:2656-2658` детерминирован (тик приходит авторитетным параметром), перевод на fail-loud — Этап D.
+
+**Приёмка s437:** два прогона rules (s437A/B, idle-cap 60) — 8 turns / 0 fallback / 0 errors / 351 событий, **COMPARE MATCH**. Гейты: py_compile ×2, ruff 0.
+
+**Уроки инструментария (Блок 68, откат+redo):** (1) срез-замена по индексам ДОЛЖНА пересчитывать индексы после каждой вставки — статический индекс call site после сдвига попал в чужую строку (искажение try/except, поймано ruff F841 + F821, откат `git checkout --` двух файлов — там был только битый патч); (2) VERIFY обязан проверять не только наличие новых маркеров, но и ОТСУТСТВИЕ старых строк (дубль `current_tick = get_life_engine()...` прошёл первый VERIFY); (3) опечатка в chained-сравнении (`a < b < b < c`) уронила PRE — вреда нет; (4) `world_routes.py` = LF, `scene_init.py` = CRLF — nl-детект per-file обязателен.
+
+**Статус Этапа C (ADR-O-449 §5): ЗАКРЫТ** (миграция LifeEngine + читатели world_routes/scene_init; приёмка протоколом s434 — MATCH в s436 и s437). **Следующий: Этап D** — фасады get_current_tick, fail-loud в state_applicator.py:547-548 / dto.py:160 / check_random_events fallback, RandomKey/world_id/event_ordinal в DecisionHub и KernelRNG-сайтах, реплей-контракт; приёмочные проверки ADR §6 №2-5.
