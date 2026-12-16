@@ -379,7 +379,7 @@ USED IN GAME (PARTIAL)
 | USL-документ §4.3 | «закрытый реестр USLPredicate, расширение = мини-ADR» |
 | `domain/usl.py` USLPredicate | 15 значений, **нет INSULTED** |
 | `domain/epistemology.py:37` Predicate | **INSULTED = "insulted"** (добавлен COGNITIVE-CONTINUITY-01) |
-| `interactive_language_adapter.py:38` _ACT_TYPE_TO_USL | `"INSULT": USLPredicate.ATTACKED` (fallback) |
+| interactive_language_adapter.py:38 (файл удалён в P3.2, метка X) _ACT_TYPE_TO_USL | `"INSULT": USLPredicate.ATTACKED` (fallback) |
 | `claim_event_subscriber.py:103-122` | Ветка PLAYER_INSULTS → `Predicate.INSULTED` |
 
 **Вердикт:** COGNITIVE-CONTINUITY-01 расширил `Predicate`, но не обновил `USLPredicate`. Маппинг INSULT → ATTACKED — reasonable fallback, но **нарушает USL-документ §4.3**. Нужно мини-ADR: добавить `USLPredicate.INSULTED` или явно зафиксировать fallback.

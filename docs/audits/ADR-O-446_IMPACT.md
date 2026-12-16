@@ -62,7 +62,7 @@ Files: backend/app/domain/epistemology.py, backend/app/services/npc/epistemic_st
 - Социальное рассуждение на основе `attributed_beliefs` НЕ реализовано: нет правил доверия к чужому мнению, нет намеренного использования мнения для воздействия на третьих лиц. Игровые правила не вводились.
 
 ## Проверка привязки (природа hook WARNING)
-`.githooks/pre-commit` (core.hooksPath=.githooks), строки 13-21: безусловный `git diff --cached --name-only | grep -E "backend/app/domain|backend/app/dto|backend/app/services"` -> печать `[WARNING] ADR IMPACT AUDIT REQUIRED`. Хук НЕ читает ADR и не имеет условия снятия. Предупреждение — advisory-напоминание, не блокирующее (exit 1 относится только к compile-check). Precedent трактовки: `reports/d60_close.py:161` («ожидаемо ... закрывается этим §10»). Закрытие = наличие настоящего аудита, а не тишина хука.
+`.githooks/pre-commit` (core.hooksPath=.githooks), строки 13-21: безусловный `git diff --cached --name-only | grep -E "backend/app/domain|backend/app/dto|backend/app/services"` -> печать `[WARNING] ADR IMPACT AUDIT REQUIRED`. Хук НЕ читает ADR и не имеет условия снятия. Предупреждение — advisory-напоминание, не блокирующее (exit 1 относится только к compile-check). Precedent трактовки: reports/d60_close.py:161 (файл удалён из рабочего дерева; формулировка прецедента — в git-истории, ветка V.0.5.4.7.7_Починяем_3) («ожидаемо ... закрывается этим §10»). Закрытие = наличие настоящего аудита, а не тишина хука.
 
 ## Rollback
 - Удалить `AttributedBelief`, поле `attribution_chain`, `is_attributed`, `attributed_beliefs`; вернуть ключ Store `(agent_id, proposition)`; снять фильтр в Resolver и guard в DecisionHub.

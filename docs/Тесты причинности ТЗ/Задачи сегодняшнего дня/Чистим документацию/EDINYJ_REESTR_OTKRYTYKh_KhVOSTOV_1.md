@@ -126,7 +126,7 @@
 - [ ] **F6. Отказ материализатора ≠ success** — `task_scheduler.py:874-888`: в `except` вместо `events=[]` — `self._record_task_outcome(..., "FAILED", fail_reason="materializer_crash")` + `continue`; симметрично ветке «No materializer».
 - [ ] **F9a. TTL кэша реплик — от прибытия, не сабмита** — `task_scheduler.py:923/311-315/354`: добавить `arrival_game_time` в дренаже; фильтр по `max(timestamp, arrival_game_time)`; канон-хеш не тронут.
 - [ ] **F9b. «ответить:»-буст в DecisionHub** — при `pending_response_target` и теме `ответить:` давать TALK буст +0.25 к utility (прецедент D8).
-- [ ] **F9c. Пороги-комментарии** — «1 тик = 60 game-сек» неверно (факт 10, `constants.py:209`); значения pacing/DEDUP/cooldown НЕ менять, поправить комментарии + регистрировать как кандидатов калибровки.
+- [ ] **F9c. Пороги-комментарии** — «1 тик = 60 game-сек» неверно (факт 10, `backend/app/core/constants.py:209`); значения pacing/DEDUP/cooldown НЕ менять, поправить комментарии + регистрировать как кандидатов калибровки.
 - [ ] **F10. Прочее** — мёртвый код `inv_dialogue_init` (IPT.py:410-458); `legacy_dialogue_adapter.py:29` timestamp=0.0; `game_loop.py:2253` `_event_log[-1]` → публичный API; docs-синхрон (производственная модель, O1/R-1, IPT-базлайн, битая ссылка LLM_RUNTIME_UNIFICATION_PROPOSAL, радиусная лестница в DTO Registry).
 
 **Судьба:** НЕ удалять — это патч-спека; удаление только после закрытия F3…F10 с фиксацией в MUTATIONS.

@@ -41,7 +41,7 @@ Files: backend/app/services/events/claim_event_subscriber.py, backend/tests/sand
 - Контрольный IPT: ИТОГО 59 passed / 0 skipped / 0 failed (0 CRITICAL); KILLER_SPIRIT убито=0, пощажено=1.
 
 ## Проверка привязки (природа hook WARNING)
-- `.githooks/pre-commit` печатает `[WARNING] ADR IMPACT AUDIT REQUIRED` на изменения `backend/app/services/**` — advisory, не блокирует. WIP задевает `claim_event_subscriber.py`: предупреждение ожидаемо; закрытие = наличие настоящего аудита (прецедент трактовки: `reports/d60_close.py:161`, как в ADR-O-446).
+- `.githooks/pre-commit` печатает `[WARNING] ADR IMPACT AUDIT REQUIRED` на изменения `backend/app/services/**` — advisory, не блокирует. WIP задевает `claim_event_subscriber.py`: предупреждение ожидаемо; закрытие = наличие настоящего аудита (прецедент трактовки: reports/d60_close.py:161 (файл удалён из рабочего дерева; см. ADR-O-446_IMPACT), как в ADR-O-446).
 
 ## Rollback
 - Удалить три вставки `_listeners.add("player")` (дифф ниже) и вернуть в микро-тесте `assert_called_once()`. SQ-ветки, guard и провайдер не менялись — откат бесследен для персистенции и контрактов.
