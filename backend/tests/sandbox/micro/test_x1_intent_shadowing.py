@@ -10,7 +10,8 @@ path: backend/tests/sandbox/micro/test_x1_intent_shadowing.py
 import ast
 from pathlib import Path
 
-_SRC = Path("app/services/npc/npc_tick_pipeline.py").read_text(encoding="utf-8")
+# Этап D-3 fix: путь от файла теста (запуск из корня репо ломал collection)
+_SRC = (Path(__file__).resolve().parents[3] / "app/services/npc/npc_tick_pipeline.py").read_text(encoding="utf-8")
 
 
 def _imports_of_intent():
