@@ -191,12 +191,15 @@ def _run_life_engine_tick(
     )
 
 
-def _check_economy_tracker(loop: Any, campaign_id: str) -> None:
+def _check_economy_tracker(loop: Any, campaign_id: str, scene_state: dict) -> None:
     """EconomyTracker: дневная проверка INCOME/SOCIAL (раз в TICKS_PER_DAY)."""
     from app.core.constants import TICKS_PER_DAY
-    from app.services.npc.life_engine import get_life_engine
 
-    current_tick = get_life_engine().get_current_tick(campaign_id)
+    # ADR-O-449 Этап C: авторитетный тик из scene_state (писатель — TickOrchestrator).
+    # 0 = сцена ещё не тикала (до первого коммита) — дневная проверка пропускается
+    # существующим гвардом current_tick <= 0.
+    current_tick = int(scene_state.get("tick", 0))
+
     if current_tick <= 0 or current_tick % TICKS_PER_DAY != 0:
         return
 
@@ -345,7 +348,7 @@ def init_scene_state(
 
     # 4. EconomyTracker: дневная проверка
     try:
-        _check_economy_tracker(loop, campaign_id)
+        _check_economy_tracker(loop, campaign_id, scene_state)
     except Exception as e:
         logger.warning(f"[ECO_TRACKER] Error (non-blocking): {e}")
 

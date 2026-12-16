@@ -36,14 +36,13 @@ def get_world_state(
     if not scene_state:
         raise HTTPException(status_code=404, detail=f"Campaign '{campaign_id}' not found")
 
-    # Единый источник тика — TemporalEngine, не scene_state (Устав §3)
+    # ADR-O-449 Этап C: авторитетный тик — scene_state["tick"] (писатель —
+    # TickOrchestrator._advance_idle_time, ADR-O-344). Фальшивые часы
+    # TemporalEngine/LifeEngine больше не читаются (TIME-02/05).
+    # 0 = сцена ещё не тикала (до первого коммита оркестратора).
     _game_loop = request.app.state.game_loop
-    if _game_loop:
-        current_tick = _game_loop.get_current_tick(campaign_id)
-    else:
-        from app.services.npc.life_engine import get_life_engine
+    current_tick = int(scene_state.get("tick", 0))
 
-        current_tick = get_life_engine().get_current_tick(campaign_id)
 
     # 304 Not Modified: frontend уже на этом тике
     if after_tick is not None and current_tick <= after_tick:
