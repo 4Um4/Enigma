@@ -406,7 +406,14 @@ class LifeEngine:
                 # 3. Агрегированные события — вероятность * время
                 # 5% за тик, но мы не считаем тики — используем эвристику
                 # KERNEL-ISOLATION: deterministic RNG вместо global random.
-                _tick = self.get_current_tick(campaign_id)
+                # ADR-O-449 Этап C: авторитетный тик вместо фальшивых часов
+                # (ветка macro-аппроксимации; сид RNG — только авторитетный тик).
+                if scene_state is None or "tick" not in scene_state:
+                    raise ValueError(
+                        f"[TIME-08][ADR-O-449] LifeEngine.macro_simulate({campaign_id}): scene_state['tick'] отсутствует"
+                    )
+                _tick = int(scene_state["tick"])
+
                 _rng = KernelRNG(tick=_tick, npc_id=npc_id, salt="life_engine_random_events")
                 if tier == "major" and _rng.random() < 0.4:  # 40% шанс, deterministic
                     event_changes, _ = self.check_random_events(npc, _tick, rng=_rng)
@@ -566,8 +573,18 @@ class LifeEngine:
         self._evict_stale()
         self._touch(campaign_id)
 
-        # Tick: инкремент с персистенцией
-        current_tick = self._increment_tick(campaign_id)
+        # ADR-O-449 Этап C: авторитетный тик — из scene_state (писатель —
+        # TickOrchestrator._advance_idle_time, ADR-O-344). Process-scoped
+        # счётчик TemporalEngine больше НЕ сидит KernelRNG (TIME-02/03/05):
+        # устранён корень межпроцессного недетерминизма S435.
+        if scene_state is None or "tick" not in scene_state:
+            raise ValueError(
+                f"[TIME-08][ADR-O-449] LifeEngine.tick({campaign_id}): scene_state['tick'] отсутствует — "
+                "авторитетный тик обязателен, локальный fallback запрещён"
+            )
+        current_tick = int(scene_state["tick"])
+        self._increment_tick(campaign_id)  # технический счётчик (персистенция), вне сида RNG
+
         current_time = _parse_game_time(scene_state)
 
         logger.info(f"[LIFE_ENGINE] Тик #{current_tick} для '{campaign_id}' (время: {current_time})")

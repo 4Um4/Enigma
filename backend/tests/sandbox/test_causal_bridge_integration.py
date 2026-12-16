@@ -309,7 +309,7 @@ def test_tick_decisions_returns_movement_intents():
     engine = LifeEngine()
     # Пустой кэш → должен вернуть ([], [], [])
     # BUG-CORE-016/017 FIX: tick_decisions удалён. Используем tick().
-    result = engine.tick("nonexistent_campaign", {})
+    result = engine.tick("nonexistent_campaign", {"tick": 0})
     assert len(result) == 2, f"tick() должен возвращать 2 значения (changes, intents), вернул {len(result)}"
     changes, intents = result
     assert isinstance(changes, list)

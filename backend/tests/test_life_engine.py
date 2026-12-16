@@ -349,7 +349,7 @@ class TestRecoverStress:
 class TestTick:
     def test_tick_returns_list(self, engine, scene_state_day):
         """tick() возвращает кортеж (изменения, интенты)."""
-        result = engine.tick("demo-campaign", scene_state_day)
+        result = engine.tick("demo-campaign", {**scene_state_day, "tick": 0})
         # ADR-049: tick() теперь возвращает tuple(list[SceneChange], list[MovementIntent])
         assert isinstance(result, tuple), "tick() должен возвращать кортеж"
         changes, intents = result
@@ -362,8 +362,8 @@ class TestTick:
 
     def test_tick_increments_counter(self, engine, scene_state_day):
         """Каждый вызов tick() инкрементирует счётчик."""
-        engine.tick("demo-campaign", scene_state_day)
-        engine.tick("demo-campaign", scene_state_day)
+        engine.tick("demo-campaign", {**scene_state_day, "tick": 0})
+        engine.tick("demo-campaign", {**scene_state_day, "tick": 0})
         assert engine.get_current_tick("demo-campaign") == 2
 
     def test_tick_at_night_tornin_goes_to_sleep(self, engine, scene_state_night):
@@ -382,7 +382,7 @@ class TestTick:
         engine._npc_cache["demo-campaign"] = npcs
 
         # Тик в 23:00
-        result = engine.tick("demo-campaign", scene_state_night)
+        result = engine.tick("demo-campaign", {**scene_state_night, "tick": 0})
         # ADR-049: tick() возвращает (list[list[SceneChange]], list[MovementIntent]).
         # Требуется распаковка и выравнивание.
         raw_changes = result[0] if isinstance(result, tuple) else result
@@ -410,7 +410,7 @@ class TestTick:
         if tornin:
             tornin["routine"]["current"] = "working"
 
-        result = engine.tick("demo-campaign", scene_state_night)
+        result = engine.tick("demo-campaign", {**scene_state_night, "tick": 0})
         raw_changes = result[0] if isinstance(result, tuple) else result
         changes = []
         for item in raw_changes:
@@ -427,7 +427,7 @@ class TestTick:
 
     def test_save_npcs(self, engine, scene_state_night, tmp_data_dir):
         """save_npcs() записывает обновлённые данные на диск."""
-        engine.tick("demo-campaign", scene_state_night)
+        engine.tick("demo-campaign", {**scene_state_night, "tick": 0})
         engine.save_npcs("demo-campaign")
 
         saved = json.loads((tmp_data_dir / "npcs" / "major_npcs.json").read_text(encoding="utf-8"))
@@ -484,7 +484,7 @@ class TestIntegration:
             "npc_positions": {"tavern_keeper_tornin": {"position": "behind_bar", "visible": True}},
         }
 
-        result = engine.tick("demo-campaign", scene_night)
+        result = engine.tick("demo-campaign", {**scene_night, "tick": 0})
         raw_changes = result[0] if isinstance(result, tuple) else result
         changes = []
         for item in raw_changes:
