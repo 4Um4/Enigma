@@ -157,6 +157,8 @@ class TurnPipeline:
             },
         )()
 
+        # Этап D-3 [ADR-O-449]: tick_number ниже — уже авторитетный shared_context.current_tick
+        # (фасад get_current_tick, D-1); rules-ось RNG правки не требует.
         _rules_snapshot = {
             "all_npcs_raw": _ctx.all_npcs_raw or [],
             "tick_number": shared_context.current_tick or 0,

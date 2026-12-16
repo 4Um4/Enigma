@@ -102,7 +102,16 @@ class WorldTickEngine:
             EventContext as HubEventContext,
         )
 
-        tick_num = self.get_tick_number(campaign_id)
+        # Этап D-3 [TIME-08][ADR-O-449]: ось RNG — авторитетный
+        # scene_state["tick"] (SSOT, Этап C); собственный счётчик _turn_counter
+        # остаётся только для частоты should_tick. Прод-путь world-tick закрыт
+        # (phase_2_world_tick — stub, Stage 0 Task 0.10); контракт на будущее
+        # подключение (вердикт Мастера, Этап D-3).
+        if "tick" not in scene_state:
+            raise ValueError(
+                "[TIME-08][ADR-O-449] world_tick_engine: scene_state['tick'] отсутствует"
+            )
+        tick_num = int(scene_state["tick"])
         decisions: List[ProactiveDecision] = []
         events: List[EventDTO] = []
 

@@ -20,6 +20,7 @@ TODO:
 """
 
 import pytest
+from types import SimpleNamespace
 from app.domain.identity_events import EffectiveDrives
 
 _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "fear": 0.5, "desire": 0.5})
@@ -82,7 +83,7 @@ def _make_ctx(
         all_npc_contexts=[],
         shared_context=None,
         campaign_id="test",
-        tick_ctx=None,
+        tick_ctx=SimpleNamespace(scene_state={"tick": 0}),
         physical_deltas_materialized=physical_deltas_materialized or (),
     )
 

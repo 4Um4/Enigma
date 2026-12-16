@@ -213,11 +213,19 @@ class CombatSubscriber:
             # IRON RIVER D-1/P0-3 (F3-2): боевой seed — KernelRNG-деривация
             # sha256(tick:actor:salt), не питоновский hash(uuid4): старый путь
             # был недетерминирован дважды (uuid4 + PYTHONHASHSEED-зависимый
-            # hash()). Каузальная ось тика — event.timestamp (game_time_seconds,
-            # пишется оркестратором) → целочисленный тик для деривации.
+            # hash()). Этап D-3 [TIME-08][ADR-O-449]: каузальная ось тика —
+            # АВТОРИТЕТНЫЙ scene_state["tick"] (SSOT, Этап C) через ctx.tick_ctx;
+            # event.timestamp (game_time_seconds) осью RNG больше не является
+            # (вердикт Мастера, Этап D-3).
             from app.services.npc.kernel_rng import KernelRNG
 
-            _combat_tick = int(getattr(event, "timestamp", 0.0) or 0.0)
+            _cs_scene = getattr(ctx.tick_ctx, "scene_state", None)
+            if not isinstance(_cs_scene, dict) or "tick" not in _cs_scene:
+                raise ValueError(
+                    "[TIME-08][ADR-O-449] combat_subscriber: авторитетный тик "
+                    "недоступен (ctx.tick_ctx.scene_state['tick'] отсутствует)"
+                )
+            _combat_tick = int(_cs_scene["tick"])
             _combat_rng = KernelRNG(tick=_combat_tick, npc_id=intent.actor_id, salt="combat")
             impact_deltas = resolve_physical_impact(
                 attacker=attacker_snapshot,

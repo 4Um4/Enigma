@@ -10,6 +10,7 @@
 
 import copy
 
+from types import SimpleNamespace
 from app.domain.events import EventDTO
 from app.models.phase8 import Phase8Context
 from app.services.body.body_engine import BodyEngine
@@ -109,6 +110,9 @@ def _find_survivable_leg_wound(sub: CombatSubscriber, ctx: Phase8Context):
     промах/касание честно возможны; смертельность силы тоже честна."""
     for _force in _FORCE_LADDER:
         for _t in _SEED_TICKS:
+            # Этап D-3: ось боевого RNG — авторитетный scene_state["tick"];
+            # event.timestamp больше не сид — лестницу сидов держим здесь.
+            ctx.tick_ctx.scene_state["tick"] = _t
             _res = sub.handle([_hit("leg_l", _force, float(_t))], ctx)
             for _d in _res.deltas:
                 if not any(i.functional_loss > 0.0 for i in _d.payload.add_injuries):
@@ -136,7 +140,7 @@ class TestS2B7InjuryChain:
             all_npc_contexts=[],
             shared_context=None,
             campaign_id="test_s2b7",
-            tick_ctx=None,
+            tick_ctx=SimpleNamespace(scene_state={"tick": 1}),
         )
         _wounded_raw, _p = _find_survivable_leg_wound(_sub, _ctx)
         _healthy_raw = _npc_raw()
