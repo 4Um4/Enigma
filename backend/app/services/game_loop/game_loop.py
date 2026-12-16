@@ -929,7 +929,7 @@ class GameLoop:
         return self._saves_dir
 
     def get_current_tick(self, campaign_id: str) -> int:
-        """Единый источник тика — через TemporalEngine (Устав §3)."""
+        """Единый источник тика — scene_state["tick"] через TickOrchestrator (ADR-O-449)."""
         return self._tick_orch.get_current_tick(campaign_id)
 
     # ────────────────────────────────────────────────────────────────────────────
@@ -1064,7 +1064,7 @@ class GameLoop:
         from app.services.perception.perception_projector import PerceptionProjector
 
         _projector = PerceptionProjector()
-        _tick = self.get_current_tick(campaign_id)
+        _tick = int(scene_state.get("tick", 0))  # ADR-O-449: авторитетный тик
         logger.debug(
             f"[ARCHAE_PROJECTOR] scene_state={bool(scene_state)} all_npcs_raw={len(all_npcs_raw) if all_npcs_raw else 0}"
         )
@@ -2132,7 +2132,7 @@ class GameLoop:
                 dm_text = dm_result.get("dm_response", "")
                 scene_state = state.shared_context.scene_state or {}
                 if dm_text and scene_state:
-                    current_tick = self.get_current_tick(req.campaign_id)
+                    current_tick = int(scene_state.get("tick", 0))  # ADR-O-449
                     extraction = get_extractor().extract(dm_text, scene_state, current_tick)
                     if extraction.new_objects or extraction.new_events or extraction.updated_states:
                         self.scene_manager.apply_narrative_extractions(req.campaign_id, scene_state, extraction)
@@ -2721,7 +2721,7 @@ class GameLoop:
             dm_full_text = "".join(dm_text_parts)
             scene_state = state.shared_context.scene_state or {}
             if dm_full_text and scene_state:
-                current_tick = self.get_current_tick(campaign_id)
+                current_tick = int(scene_state.get("tick", 0))  # ADR-O-449
                 extraction = get_extractor().extract(dm_full_text, scene_state, current_tick)
                 if extraction.new_objects or extraction.new_events or extraction.updated_states:
                     self.scene_manager.apply_narrative_extractions(campaign_id, scene_state, extraction)

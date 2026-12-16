@@ -245,11 +245,14 @@ class TickOrchestrator:
         return self._sleep_lifecycle_svc
 
     def get_current_tick(self, campaign_id: str) -> int:
-        """Единый источник тика — TemporalEngine (Устав §3).
+        """Единый источник тика — scene_state["tick"] (ADR-O-449, Этап D-1).
 
-        Публичный фасад для GameLoop и API routes.
+        Публичный фасад для GameLoop и API routes. Писатель тика —
+        TickOrchestrator._advance_idle_time (ADR-O-344); 0 = сцена ещё
+        не тикала (до первого коммита оркестратора).
         """
-        return self._get_life_engine().get_current_tick(campaign_id)
+        _scene = self._scene_manager.get_scene_state(campaign_id, location_id="")
+        return int((_scene or {}).get("tick", 0))
 
     def ack_addressing(self, campaign_id: str, event_id: str) -> bool:
         """C3-A2-ACK: Подтверждение получения NPC addressing event.
