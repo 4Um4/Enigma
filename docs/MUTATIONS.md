@@ -992,3 +992,44 @@ py_compile в VERIFY поймал до приёмки; (3) съём "неисп�
 int(event.timestamp) -> авторитетный тик, world_tick_engine счётчик -> авторитетный тик,
 проверка источника snapshot["tick_number"] в rules_subscriber), затем **D-4** (RandomKey:
 world_id в KernelRNG + occurrence_id, подключение LifeEngine -> TaskScheduler).
+
+## S440 — К0-б Этап D-3: оси RNG на авторитетный тик (код, 2026-12-16)
+
+**Спецификация D-3** (f528cf42): combat_subscriber (секунды) и world_tick_engine
+(собственный счётчик) → авторитетный scene tick; rules_subscriber — проверка
+источника snapshot["tick_number"].
+
+**Коммит 6cb83a5b:**
+(1) combat_subscriber.py:220 — seed KernelRNG("combat") из
+ctx.tick_ctx.scene_state["tick"] через Phase8Context (доставка без правки
+EventDTO/сигнатур — паттерн reaction_subscriber; в проде reduction.py кладёт
+живой _TickContext), fail-loud ValueError [TIME-08][ADR-O-449];
+event.timestamp (game_time_seconds) осью RNG больше не является.
+(2) world_tick_engine.py:105 — tick_num = int(scene_state["tick"]) fail-loud;
+_turn_counter/should_tick остаются (частота WORLD_TICK_EVERY_TURNS). Разведка:
+прод-путь world-tick закрыт (phase_2_world_tick — stub, Stage 0 Task 0.10),
+вызовов compute_proactive_decisions/should_tick в backend/app нет — правка
+контракт на будущее подключение.
+(3) turn_pipeline:160 — rules_snapshot["tick_number"] = shared_context.current_tick
+уже авторитетный (D-1); только пометка-комментарий.
+
+**Тесты:** test_combat_subscriber / test_combat_pipeline_e2e —
+tick_ctx=SimpleNamespace(scene_state={"tick": 0}) (сид прежний 0: события с
+дефолтным timestamp); test_s2b7 — tick=1 + лестница сидов _SEED_TICKS через
+ctx.tick_ctx.scene_state["tick"] (event.timestamp больше не сид); received_tick==5
+не зависит от оси (идёт из _apply_strike(current_tick=5)). pytest: 14 passed,
+1 skipped. Приёмка s440A/B — COMPARE MATCH (351/8, метрики = s436-s439).
+
+**Уроки инструментария:** (1) разведочные зоны печатать БЕЗ strip() — отступ
+якоря должен быть виден: _rules_snapshot оказался внутри метода (отступ 8),
+вставка комментариев без отступа сдедентила присваивание (IndentationError :177,
+поймал py_compile до приёмки); (2) git restore — точечный откат своей бракованной
+правки чистого файла + повторная вставка с автодетектом отступа от якоря;
+(3) grep недоступен в PATH python-скриптов на Windows — чистый python-поиск
+rglob; (4) перенос оси RNG меняет источник числа, не само число — сиды
+сохранились, MATCH без сдвига потоков; (5) якорь хвоста файла устаревает после
+каждой S-записи — для append-only секций якорить на "## SNNN" предыдущей записи.
+
+**Статус Этапа D: D-1, D-2, D-3 ЗАКРЫТЫ.** Следующий: **D-4** (RandomKey:
+world_id в KernelRNG + occurrence_id, детерминированная проверка уникальности,
+подключение LifeEngine → TaskScheduler, приёмочные проверки ADR §6 №2-5).
