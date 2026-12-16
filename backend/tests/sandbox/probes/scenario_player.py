@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import itertools
 import hashlib
 import json
 import sys
@@ -54,6 +55,9 @@ _RULES_PHRASES: dict[str, list[str]] = {
 }
 _RULES_DEFAULT = ["Пусть будет так."]
 
+# К0-б: журнал промптов стаба (диагностика недетерминизма md5-выбора).
+_PROMPT_LOG: Path | None = None
+
 
 def _rules_reply(agent_name: str, prompt: str) -> str:
     """Детерминированный ответ стаба: md5 промпта -> индекс в пуле фраз."""
@@ -78,7 +82,16 @@ def _install_rules_stub() -> None:
         system_prompt: str | None = None,
         priority: str = "canonical",
     ) -> str:
-        return _rules_reply(agent_name, prompt)
+        reply = _rules_reply(agent_name, prompt)
+        if _PROMPT_LOG is not None:
+            with _PROMPT_LOG.open("a", encoding="utf-8") as f:
+                f.write(
+                    "--- call ---" + chr(10)
+                    + f"md5={hashlib.md5(prompt.encode('utf-8')).hexdigest()}" + chr(10)
+                    + f"agent={agent_name}" + chr(10)
+                    + f"prompt={prompt!r}" + chr(10)
+                )
+        return reply
 
     async def _request(
         self: ModelRouter,
@@ -103,6 +116,17 @@ class ScenarioRunner:
         self._out = out_path.open("w", encoding="utf-8")
         self._player_name = player_name
         self._stats: dict[str, int] = {"turns": 0, "fallbacks": 0, "errors": 0, "idle_ticks": 0}
+        # К0-б шаг 1: read-only tap шины — тик обработки и порядковый номер
+        # каждого события. Наблюдение мир не мутирует (Закон XI); демонтаж в
+        # finally (прецедент ObservabilityTap ADR-O-361 / tap-окно ADR-O-421).
+        # seq — itertools.count(): события могут публиковаться из рабочего
+        # потока, += под GIL не атомарен.
+        self._seq = itertools.count()
+        self._current_step = 0
+        self._event_buffer: list[dict[str, Any]] = []
+        self._tap_handler: Any = None
+        self._tap_types: list[Any] = []
+        self._install_event_tap()
 
     def _log(self, **fields: Any) -> None:
         # wall_ts — §15.2-допустимая метка для человека; симуляцией не читается,
@@ -110,6 +134,50 @@ class ScenarioRunner:
         record = {"wall_ts": datetime.now(timezone.utc).isoformat(), **fields}
         self._out.write(json.dumps(record, ensure_ascii=False) + "\n")
         self._out.flush()
+
+    def _install_event_tap(self) -> None:
+        """Подписка на ВСЕ EventType: шапка события без payload-тел."""
+        from app.services.events.event_bus import get_event_bus
+        from app.services.events.event_types import EventType
+
+        def _on_event(event: Any) -> None:
+            payload = event.payload if isinstance(event.payload, dict) else {}
+            self._event_buffer.append(
+                {
+                    "seq": next(self._seq),
+                    "kind": "event",
+                    "type": str(event.type),
+                    "source": str(event.source),
+                    "target": str(payload.get("target_id", "") or ""),
+                    "step": self._current_step,
+                    "tick": self._world.tick,
+                    "event_tick": payload.get("event_tick"),
+                    "game_time": self._world.game_time_seconds,
+                }
+            )
+
+        self._tap_handler = _on_event
+        self._tap_types = list(EventType)
+        bus = get_event_bus()
+        for et in self._tap_types:
+            bus.subscribe(et, _on_event)
+
+    def _remove_event_tap(self) -> None:
+        from app.services.events.event_bus import get_event_bus
+
+        if self._tap_handler is None:
+            return
+        bus = get_event_bus()
+        for et in self._tap_types:
+            bus.unsubscribe(et, self._tap_handler)
+        self._tap_handler = None
+        self._tap_types = []
+
+    def _flush_events(self) -> None:
+        self._stats["events_logged"] = len(self._event_buffer)
+        for rec in self._event_buffer:
+            self._log(**rec)
+        self._event_buffer.clear()
 
     def _snapshot_positions(self) -> dict[str, Any]:
         # Позиции через TestWorld (npc_position — тот же канал, что инварианты
@@ -126,6 +194,7 @@ class ScenarioRunner:
         return out
 
     async def do_turn(self, step_no: int, step: dict[str, Any]) -> None:
+        self._current_step = step_no
         from app.models.schemas import ChatTurnRequest, PlayerAction
         from app.services.player_session_service import player_session_service
 
@@ -165,6 +234,7 @@ class ScenarioRunner:
         )
 
     async def do_idle(self, step_no: int, ticks: int, cap: int) -> None:
+        self._current_step = step_no
         from app.services.player_session_service import player_session_service
 
         effective = min(ticks, cap) if cap else ticks
@@ -187,16 +257,24 @@ class ScenarioRunner:
         )
 
     async def run(self, steps: list[dict[str, Any]], idle_cap: int) -> dict[str, int]:
-        for step in steps:
-            step_no = int(step["step"])
-            kind = step["type"]
-            if kind == "idle_ticks":
-                await self.do_idle(step_no, int(step["ticks"]), idle_cap)
-            elif kind == "turn":
-                await self.do_turn(step_no, step)
-            else:
-                raise ValueError(f"Неизвестный тип шага: {kind}")
-        self._out.close()
+        try:
+            for step in steps:
+                step_no = int(step["step"])
+                kind = step["type"]
+                if kind == "idle_ticks":
+                    await self.do_idle(step_no, int(step["ticks"]), idle_cap)
+                elif kind == "turn":
+                    await self.do_turn(step_no, step)
+                else:
+                    raise ValueError(f"Неизвестный тип шага: {kind}")
+        finally:
+            # События пишутся и при падении шага; демонтаж tap обязателен:
+            # singleton шины живёт дольше прогона.
+            try:
+                self._flush_events()
+            finally:
+                self._remove_event_tap()
+                self._out.close()
         return self._stats
 
 
@@ -257,6 +335,12 @@ def main() -> None:
             raise SystemExit(f"live: llama не отвечает на {base}/health — поднимите её llama_boot.py")
     else:
         _install_rules_stub()
+        # rules-режиму LLM не нужен: module-level ensure_llm в IPT шёл бы в
+        # Host broker (:8182) и подвешивал прогон на health-таймаутах, когда
+        # хост не поднят. Глушим ДО import IPT — IPT импортирует заглушку.
+        import app.services.llm.runtime.client as _llm_client
+
+        _llm_client.ensure_llm = lambda label="", pinned=False: ""
 
     # Чистая копия кампании: saves в темп, backend/data не пишем (§ТЗ).
     settings.saves_dir = tempfile.mkdtemp(prefix="scenario_saves_")
@@ -270,6 +354,8 @@ def main() -> None:
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     out_path = out_dir / f"{args.mode}_{args.tag}.jsonl"
+    global _PROMPT_LOG
+    _PROMPT_LOG = out_dir / f"{args.mode}_{args.tag}.prompts.txt"
 
     from app.services.player_session_service import player_session_service
 
