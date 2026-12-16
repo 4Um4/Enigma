@@ -1457,6 +1457,7 @@ class TestS2B1BodyEngine:
             [],
             0,
             energy_delta=_deltas[0].payload.energy_delta,
+            current_tick=0,
         )
         assert _state.body_state["energy"] == 99.9  # 100 - 0.1
 
@@ -1491,6 +1492,7 @@ class TestS2B1BodyEngine:
             [],
             0,
             energy_delta=-1.0,
+            current_tick=0,
         )
         assert _state.body_state["energy"] == 0.0  # clamped, not -0.5
 
@@ -1713,6 +1715,7 @@ class TestS2B4Nutrition:
             [],
             0,
             nutrition_delta=-1.0,
+            current_tick=0,
         )
         assert _state.body_state["nutrition"] == 0.0  # clamped, not -0.5
 
@@ -2120,8 +2123,8 @@ class TestS2B5Fatigue:
         }
         _applicator = object.__new__(StateApplicator)
         # слоты: (state, hp, pain, fatigue, blood, inj, add_st, rm_st, shock)
-        _applicator._apply_physiology_deltas(_state, 0, 0, 5.0, 0, [], [], [], 0)
-        _applicator._apply_physiology_deltas(_state, 0, 0, 0.215, 0, [], [], [], 0)
+        _applicator._apply_physiology_deltas(_state, 0, 0, 5.0, 0, [], [], [], 0, current_tick=0)
+        _applicator._apply_physiology_deltas(_state, 0, 0, 0.215, 0, [], [], [], 0, current_tick=0)
         assert _state.body_state["fatigue"] == 100.0  # 103.215 → clamp
 
         _state2 = _MockState()
@@ -2135,7 +2138,7 @@ class TestS2B5Fatigue:
             "modifiers": {},
             "statuses": [],
         }
-        _applicator._apply_physiology_deltas(_state2, 0, 0, -0.245, 0, [], [], [], 0)
+        _applicator._apply_physiology_deltas(_state2, 0, 0, -0.245, 0, [], [], [], 0, current_tick=0)
         assert _state2.body_state["fatigue"] == 0.0  # −0.145 → clamp
 
 

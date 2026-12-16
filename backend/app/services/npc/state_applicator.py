@@ -248,7 +248,7 @@ class StateApplicator:
         state: NPCState,
         result: DecisionResult,
         campaign_id: str,
-        current_tick: int = 0,
+        current_tick: int,
         resolution_outcome: Optional["ResolutionOutcome"] = None,
         cause: Optional[Cause] = None,
     ) -> NPCState:
@@ -405,7 +405,7 @@ class StateApplicator:
         self,
         state: NPCState,
         outcome: PhysicalOutcome,
-        current_tick: int = 0,
+        current_tick: int,
         cause: Optional[Cause] = None,
     ) -> tuple[NPCState, list[StateChange]]:
         """
@@ -1051,10 +1051,10 @@ class StateApplicator:
         add_statuses: list,
         remove_statuses: list,
         shock_impulse: float,
+        current_tick: int,  # S2B.7-G: тик эпизода раны (мост к S2B.8)
         energy_delta: float = 0.0,  # S2B.1: default 0.0 (backward compat)
         hydration_delta: float = 0.0,  # S2B.3: default 0.0
         nutrition_delta: float = 0.0,  # S2B.4: default 0.0
-        current_tick: int = 0,  # S2B.7-G: тик эпизода раны (мост к S2B.8)
     ) -> None:
         """Применяет дельты физиологии (HP, боль, шок) к body_state."""
         # Инициализация body_state при первом применении

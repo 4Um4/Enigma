@@ -2658,8 +2658,8 @@ class LifeEngine:
     def check_random_events(
         self,
         npc: Dict[str, Any],
-        tick: int = 0,
-        rng: Optional[KernelRNG] = None,
+        tick: int,
+        rng: KernelRNG,
     ) -> tuple[list[SceneChange], Optional["MacroMovementGoal"]]:
         """
         С вероятностью RANDOM_EVENT_CHANCE (5%) генерирует случайное событие.
@@ -2670,9 +2670,8 @@ class LifeEngine:
         KERNEL-ISOLATION: rng must be provided for replay determinism.
         """
         npc_id = npc.get("id", "unknown")
-        if rng is None:
-            # KERNEL-ISOLATION: Фоллбэк с salt="life_events" для изоляции потока.
-            rng = KernelRNG(tick=tick, npc_id=npc_id, salt="life_events")
+        # ADR-O-449 Этап D-2: fail-loud (TIME-05) — rng и tick обязательны.
+        # Фоллбэк KernelRNG удалён: забытый тик молча давал tick=0.
         activity = npc.get("routine", {}).get("current", "")
 
         if is_sleeping(activity):

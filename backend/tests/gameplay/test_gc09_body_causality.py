@@ -132,6 +132,7 @@ def test_gc09b_body_exhaustion_blocks_intents(harness):
         [],
         0.0,
         energy_delta=-90.0,
+        current_tick=0,
     )
     _b_body = _state_B.body_state or {}
     assert _b_body.get("fatigue", 0.0) > 50.0, "GC09-B guard: мутация не применилась"

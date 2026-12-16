@@ -50,6 +50,7 @@ def test_pipeline_stress_increases_in_dict():
         state=state,
         result=result,
         campaign_id="test_campaign",
+        current_tick=0,
     )
 
     # 4. Проверяем что stress увеличился
@@ -87,7 +88,7 @@ def test_pipeline_intent_written_to_dict():
     )
 
     applicator = StateApplicator(relationship_store=MagicMock())
-    new_state = applicator.apply(state=state, result=result, campaign_id="test")
+    new_state = applicator.apply(state=state, result=result, campaign_id="test", current_tick=0)
 
     # Intent должен быть установлен
     assert new_state.intent == Intent.FLEE

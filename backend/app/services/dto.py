@@ -148,18 +148,14 @@ class _TickContext:
             return self._rng_cache[npc_id]
 
         if self.rng_factory is None:
-            # Fallback для legacy тестов, где factory не задан.
-            # В production этого быть не должно.
-            import logging
-
-            logging.getLogger(__name__).warning(
-                f"[TICK_CONTEXT] rng_factory is None, creating ad-hoc KernelRNG "
-                f"for npc={npc_id} tick={self.tick_number}. "
-                f"This indicates incomplete initialization."
+            # ADR-O-449 Этап D-2: fail-loud (TIME-05). Живых вызовов rng_for
+            # в backend нет; фабрика задаётся в tick_utils:428. Молчаливый
+            # ad-hoc KernelRNG маскировал незарегистрированный контекст.
+            raise ValueError(
+                f"[TIME-05][ADR-O-449] rng_factory is None (npc={npc_id}, "
+                f"tick={self.tick_number}) - ad-hoc KernelRNG запрещён"
             )
-            _rng = KernelRNG(tick=self.tick_number, npc_id=npc_id, salt="dto_fallback_rng")
-        else:
-            _rng = self.rng_factory(npc_id)
+        _rng = self.rng_factory(npc_id)
 
         self._rng_cache[npc_id] = _rng
         return _rng
