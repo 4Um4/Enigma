@@ -108,6 +108,35 @@ def _install_rules_stub() -> None:
     ModelRouter.request = _request  # type: ignore[method-assign]
 
 
+def _install_sync_executor(world: Any) -> None:
+    """К0-б-Е (ТЗ ревизия 2026-12-17): детерминированная доставка реплик в rules.
+
+    Подменяет _executor_pool у TaskScheduler исполнителем, который выполняет
+    задачу СРАЗУ на вызывающем потоке и возвращает готовый Future - тик
+    прибытия реплики перестаёт зависеть от скорости рабочего потока
+    (находка проверки 2026-12-17: гонка тика доставки). Боевой
+    task_scheduler.py не меняется. Корректность: _process_tasks_async -
+    обычная def (task_scheduler.py:763); asyncio.wrap_future на уже
+    завершённом Future отдаёт результат без гонки.
+    """
+    from concurrent.futures import Future
+
+    class _SyncExecutor:
+        def submit(self, fn: Any, *args: Any, **kwargs: Any) -> Future:
+            fut: Future = Future()
+            try:
+                fut.set_result(fn(*args, **kwargs))
+            except BaseException as exc:  # noqa: BLE001 - контракт Future
+                fut.set_exception(exc)
+            return fut
+
+        def shutdown(self, wait: bool = True) -> None:
+            # Совместимость с ThreadPoolExecutor; живых вызовов нет (grep).
+            pass
+
+    world.game_loop._get_task_scheduler()._executor_pool = _SyncExecutor()
+
+
 class ScenarioRunner:
     """Исполняет шаги сценария, пишет JSONL-лог (строка на событие, §ТЗ)."""
 
@@ -348,6 +377,9 @@ def main() -> None:
     import IPT  # noqa: PLC0415 — sys.path дополнен выше; сборка мира переиспользуется
 
     world = IPT._bootstrap_minimal_world()
+    if args.mode == "rules":
+        # К0-б-Е: подмена только в rules - боевой пул потоков не трогаем.
+        _install_sync_executor(world)
 
     scenario = json.loads(Path(args.scenario).read_text(encoding="utf-8"))
     steps = scenario["steps"] if isinstance(scenario, dict) else scenario
