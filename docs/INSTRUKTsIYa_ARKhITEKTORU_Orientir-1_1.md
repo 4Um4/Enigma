@@ -275,7 +275,7 @@
 
 Проверено фактическим прогоном: `ruff check backend/ frontend/` даёт ровно 2 ошибки (обе — шаги 1.2–1.3). Но падают ещё две джобы:
 
-1. **`ci.yml`, джоба `e2e-canary`:** вызывается `python backend/tests/canary/test_full_playthrough.py` — **файла нет** (скрипт мигрирован в `backend/tests/canary/test_full_playthrough.py`, тест `test_full_playthrough_end_screen_non_empty(mvp_controller)` на строке 32). Обновить шаг воркфлоу на pytest-прогон canary-файла (см. прецедент `docs/Правила Фикса БАГОВ.md:598`).
+1. **`ci.yml`, джоба `e2e-canary`:** вызывается `python backend/tests/canary/test_full_playthrough.py` — **файла нет** (скрипт мигрирован в `backend/tests/canary/test_full_playthrough.py`, тест `test_full_playthrough_end_screen_non_empty(mvp_controller)` на строке 32). Обновить шаг воркфлоу на pytest-прогон canary-файла.
 2. **`test.yml` (полный pytest):** collection error в `backend/tests/micro/test_cch8_character_debug_runtime_fields.py:49` — захардкожен Windows-путь venv `_VENV_PY = _BACKEND.parent / ".venv" / "Scripts" / "python.exe"`, `subprocess.Popen` на Linux кидает `FileNotFoundError` ещё до строки 106. Фикс: OS-зависимый путь (`sys.executable` либо `.venv/Scripts/python.exe` на Windows / `.venv/bin/python` на POSIX) или гейт по `sys.platform`.
 
 ### Проверка этапа
