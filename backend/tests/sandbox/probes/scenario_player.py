@@ -334,14 +334,16 @@ def compare_files(a: Path, b: Path, limit: int = 20) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Сценарный проигрыватель К0 (режимы rules/live)")
-    parser.add_argument("--scenario", required=True, help="JSON сценария")
-    parser.add_argument("--mode", choices=["rules", "live"], required=True)
+    parser.add_argument("--scenario", help="JSON сценария (обязателен вне режима --compare)")
+    parser.add_argument("--mode", choices=["rules", "live"], help="Обязателен вне режима --compare")
     parser.add_argument("--tag", default="run1", help="Суффикс файла лога")
     parser.add_argument("--out-dir", default="docs/playtests/0.5.4.8.4")
     parser.add_argument("--player-name", default="Tester")
     parser.add_argument("--idle-cap", type=int, default=0, help="Ограничитель idle-тиков для дымового прогона (0 = без ограничения)")
     parser.add_argument("--compare", nargs=2, metavar=("A", "B"), help="Сравнить два JSONL-лога (детерминизм rules)")
     args = parser.parse_args()
+    if not args.compare and (not args.scenario or not args.mode):
+        parser.error("--scenario и --mode обязательны вне режима --compare")
 
     if args.compare:
         raise SystemExit(compare_files(Path(args.compare[0]), Path(args.compare[1])))
