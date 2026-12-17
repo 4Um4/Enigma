@@ -11,7 +11,7 @@
 """
 
 import logging
-from typing import Any, Optional
+from typing import Any, Optional, cast
 
 logger = logging.getLogger(__name__)
 
@@ -62,7 +62,7 @@ def apply_character_filter(
                 _result_dict = _filter_result.to_dict()
                 shared_context.character_filter = _result_dict
                 # DM увидит описание в prompt, NPC решения не нужны
-                return _result_dict
+                return cast('dict[Any, Any] | None', _result_dict)
     except Exception as _cfe:
         logger.warning(f"[CHAR_FILTER] Error (non-blocking): {_cfe}")
     return None

@@ -59,16 +59,18 @@ def test_dialogue_cadence():
     }
 
     # IRON RIVER F2: admit() требует каузальную ось game_time_seconds;
-    # при 0.0 даже первый admit ловит PACING (now-last=0 < latency).
+    # AMBIENT-CADENCE: talk/request_service — не produces_claim → ambient-порог
+    # 600 game-сек (12 тиков * 10 сек; 300 оси уже не хватает).
     # A->B->A на оси: семантика теста неизменна.
-    admitted, _ = scheduler.admit(task_a, game_time_seconds=300.0)
+    admitted, _ = scheduler.admit(task_a, game_time_seconds=700.0)
     assert admitted == True, "A should speak"
 
-    admitted, _ = scheduler.admit(task_b, game_time_seconds=300.0)
-    assert admitted == True, "B should respond"
-
-    admitted, _ = scheduler.admit(task_a, game_time_seconds=300.0)
+    # A->A внутри ambient-порога (300 < 600 от последней реплики A) — PACING.
+    admitted, _ = scheduler.admit(task_a, game_time_seconds=1000.0)
     assert admitted == False, "A should be denied (pacing)"
+
+    admitted, _ = scheduler.admit(task_b, game_time_seconds=1000.0)
+    assert admitted == True, "B should respond"
 
     print("✅ PASS: Dialogue Cadence A->B allowed, A->A denied.")
 
@@ -83,7 +85,8 @@ def test_duplicate_suppression():
         "payload": {"target_id": "Goran", "intent_type": "request_service", "topic": "молот"},
     }
 
-    admitted, _ = scheduler.admit(task, game_time_seconds=300.0)
+    # AMBIENT-CADENCE: request_service не produces_claim → ambient-порог 600.
+    admitted, _ = scheduler.admit(task, game_time_seconds=700.0)
     assert admitted == True, "First request should be admitted"
     admitted, _ = scheduler.admit(task, game_time_seconds=300.0)
     assert admitted == False, "Exact duplicate should be denied"

@@ -18,7 +18,7 @@ path: backend/app/services/social/reputation_decay_handler.py
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, List
+from typing import TYPE_CHECKING, Any, List, cast
 
 from app.models.idle_tick import NPCStateSnapshot
 from app.models.state_delta import StateDeltas
@@ -51,4 +51,4 @@ class ReputationDecayHandler:
         deltas = self._engine.compute_decay()
         if deltas:
             logger.debug(f"[REPUTATION_DECAY] {campaign_id} tick={current_tick}: {len(deltas)} faction drift deltas")
-        return deltas
+        return cast('list[Any]', deltas)

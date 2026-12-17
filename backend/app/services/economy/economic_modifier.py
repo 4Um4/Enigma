@@ -21,7 +21,7 @@ EconomicModifier — модификатор score для DecisionHub.
 
 import logging
 from dataclasses import dataclass
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, cast
 
 from app.models.economy import EconomicProfile
 from app.services.economy.need_engine import DriveType, NeedDrive
@@ -146,4 +146,4 @@ class EconomicModifier:
         wealth_level 1.0 = +1.0 (комфорт, меньше мотивации)
         wealth_level 0.0 = 0.0 (бедность, нет бонуса)
         """
-        return profile.wealth_level
+        return cast('float', profile.wealth_level)

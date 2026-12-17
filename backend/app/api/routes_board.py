@@ -13,7 +13,7 @@ path: /project/backend/app/api/routes_board.py
 
 from __future__ import annotations
 
-from typing import List, Literal, Optional, cast
+from typing import Any, List, Literal, Optional, cast
 
 from app.core.config import settings
 from app.services.player_board_service import (
@@ -80,7 +80,7 @@ def get_board(campaign_id: str) -> dict:
     """Состояние организации доски. Материал карточек НЕ резолвится:
     клиент джойнит ref_id против dialog_journal / player_beliefs (M7)."""
     _validate_campaign(campaign_id)
-    return player_board_service.load_board(campaign_id)
+    return cast('dict[Any, Any]', player_board_service.load_board(campaign_id))
 
 
 @board_router.post("/board/{campaign_id}/cards")

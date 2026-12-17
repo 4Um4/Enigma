@@ -25,7 +25,7 @@ import math
 import os
 from dataclasses import dataclass
 from enum import Enum
-from typing import Final, Optional, Sequence, Tuple
+from typing import Final, Optional, Sequence, Tuple, cast
 
 from app.domain.attention import (
     AttentionObservation,
@@ -149,7 +149,7 @@ def subject_turned_toward(window: Sequence[AttentionObservation], *, min_rad: fl
 
     def _gap(o: AttentionObservation) -> float:
         to_obs = math.atan2(-o.rel_dy, -o.rel_dx)
-        return angular_diff(o.subject_heading, to_obs)
+        return cast('float', angular_diff(o.subject_heading, to_obs))
 
     return _gap(window[-1]) <= _gap(window[-2]) - min_rad
 

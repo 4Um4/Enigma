@@ -20,7 +20,7 @@ import logging
 import time
 import urllib.request
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from app.core.config import settings
 
@@ -285,7 +285,7 @@ def _probe_generation() -> bool:
             headers={"Content-Type": "application/json"},
         )
         with _ur.build_opener(_ur.ProxyHandler({})).open(_req, timeout=30) as _r:
-            return _r.status == 200
+            return cast('bool', _r.status == 200)
     except Exception as e:
         logger.debug(f"[LLM_READY] микрогенерация не прошла: {e}")
         return False

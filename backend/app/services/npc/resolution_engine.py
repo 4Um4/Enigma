@@ -27,7 +27,7 @@ ResolutionLayer — стохастическое разрешение намер
 
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Dict, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, Optional, Tuple, cast
 
 if TYPE_CHECKING:
     from app.domain.identity_events import EffectiveDrives
@@ -281,7 +281,7 @@ class ResolutionEngine:
             control = personality.drives_base.get("control", 0.25)
             fear = personality.drives_base.get("fear", 0.25)
         # Оптимизм/пессимизм — разница двух доминирующих сил
-        return round((control - fear) * 0.3, 4)
+        return cast('float', round((control - fear) * 0.3, 4))
 
     def _npc_state_modifier(self, state: NPCState) -> float:
         """
@@ -297,7 +297,7 @@ class ResolutionEngine:
 
         # Нормальный стресс: снижает эффективность пропорционально
         stress_penalty = -(stress / 100.0) * 0.2
-        return round(stress_penalty, 4)
+        return cast('float', round(stress_penalty, 4))
 
     # ─────────────────────────────────────────────────────────────────────────
     # Surprise emotion

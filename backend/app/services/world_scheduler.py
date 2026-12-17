@@ -194,7 +194,8 @@ class WorldScheduler:
                     running = self._loop_running
                     for cid in campaign_ids:
                         if not running:
-                            break  # может измениться в другом потоке
+                            # может измениться в другом потоке
+                            break  # type: ignore
                         # idle_tick синхронный — оборачиваем в to_thread
                         # (не блокирует event loop; ADR-O-407 + _running_ticks
                         # защищают от конкурентного исполнения)

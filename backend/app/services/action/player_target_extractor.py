@@ -24,7 +24,7 @@ TODO: интегрировать с LifeEngine для получения реа�
 
 import logging
 import re
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 from app.services.spatial.spatial_runtime import euclidean_distance
 
@@ -919,7 +919,7 @@ class PlayerTargetExtractor:
                     b=player_data,
                 )
                 if spatial_distance < 999.0:
-                    return spatial_distance
+                    return cast('float', spatial_distance)
 
             # legacy R4.2 fallback for raw XY state
             player_pos = scene_state.get("player_position") or {}

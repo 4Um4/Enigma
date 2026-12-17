@@ -9,7 +9,7 @@ import json
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, Optional, cast
 from uuid import uuid4
 
 from app.models.schemas import CampaignState, PlayerInfo, SessionSummary, WorldFact
@@ -175,7 +175,7 @@ class CampaignStateService:
     def get_players(self, campaign_id: str) -> list[PlayerInfo]:
         """Получить список всех игроков."""
         state = self.get_campaign_state(campaign_id)
-        return state.players
+        return cast('list[Any]', state.players)
 
     def get_player(self, campaign_id: str, name: str) -> Optional[PlayerInfo]:
         """Получить информацию о конкретном игроке."""
@@ -242,7 +242,7 @@ class CampaignStateService:
         if tags:
             facts = [f for f in facts if any(t in f.tags for t in tags)]
 
-        return facts
+        return cast('list[Any]', facts)
 
     def get_all_categories(self, campaign_id: str) -> list[str]:
         """Получить список всех категорий фактов."""

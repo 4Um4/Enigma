@@ -86,6 +86,30 @@ LEG_RUNNER = {
 # mode="on": base *= mask_mod (применяется), mask_application_enabled=True
 # mode="off": base *= 1.0 (инъекция), mask_application_enabled=False
 # Якорь: 4-строчный блок в decision_hub.py _score_all (N5d, ~строки 1114-1117).
+
+# Снапшоты namespace пропатченных модулей (dotted name -> dict) для uninstall:
+# exec с фейковым co_filename подменяет классы/функции в модуле НАВСЕГДА;
+# без рестора последующие тесты видят патч (getsource-мусор, чужое поведение).
+_H1B_MODULE_SNAPSHOTS: dict = {}
+
+
+def uninstall_h1b_mini_capture() -> int:
+    """Восстанавливает namespace модулей, пропатченных install_h1b_mini_capture.
+
+    Рестор = ровно то состояние, что было на момент install (оригинальные
+    code-объекты с честным co_filename). Возвращает число восстановленных модулей.
+    """
+    restored = 0
+    for dotted, snapshot in list(_H1B_MODULE_SNAPSHOTS.items()):
+        mod = sys.modules.get(dotted)
+        if mod is not None:
+            mod.__dict__.clear()
+            mod.__dict__.update(snapshot)
+            restored += 1
+    _H1B_MODULE_SNAPSHOTS.clear()
+    return restored
+
+
 H1B_MINI_PATCH = {
     "enabled": True,
     "file": "backend/app/services/npc/decision_hub.py",
@@ -251,11 +275,15 @@ def install_h1b_mini_capture(mode: str) -> str:
     if str(REPO_ROOT) not in sys.path:
         sys.path.insert(0, str(REPO_ROOT))
     mod = importlib.import_module(dotted)
+    # Снапшот namespace ДО exec — для uninstall (pytest-прогон: тест зовётся
+    # напрямую, без main()-cleanup; без рестора патч живёт до конца сессии).
+    _H1B_MODULE_SNAPSHOTS[dotted] = dict(mod.__dict__)
     exec(compile(patched_src, f"{hub} (in-memory h1b-mini {mode})", "exec"), mod.__dict__)
 
     # H1b-mini3: применить патч к memory_manager.py
     mm_dotted = ".".join(mm_file.relative_to(REPO_ROOT / "backend").with_suffix("").parts)
     mm_mod = importlib.import_module(mm_dotted)
+    _H1B_MODULE_SNAPSHOTS[mm_dotted] = dict(mm_mod.__dict__)
     exec(compile(patched_mm_src, f"{mm_file} (in-memory h1b-mini3)", "exec"), mm_mod.__dict__)
 
     return (

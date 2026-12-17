@@ -30,7 +30,7 @@ from __future__ import annotations
 import hashlib
 import logging
 from dataclasses import dataclass
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple, cast
 
 from app.domain.exceptions import OntologyViolationError
 from app.domain.world_object import WorldObjectState
@@ -108,7 +108,7 @@ def _project_initial_state(archetype: str, properties: Dict[str, Any]) -> str:
         if properties.get("open", False):
             return "OPEN"
         return "CLOSED"
-    return WorldObjectState.INTACT.value
+    return cast('str', WorldObjectState.INTACT.value)
 
 
 class WorldObjectSpawner:

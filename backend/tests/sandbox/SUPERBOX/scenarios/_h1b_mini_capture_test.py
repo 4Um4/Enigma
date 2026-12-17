@@ -31,6 +31,18 @@ from app.models.npc_state import Intent, NPCState, NPCStateAdapter
 
 def test_h1b_capture_in_components_trace():
     """Минимальный тест: пропатченный _score_all возвращает _h1b_* поля."""
+    try:
+        return _h1b_capture_body()
+    finally:
+        # pytest зовёт тест напрямую (без main()-cleanup): патч обязан быть
+        # снят при любом исходе, иначе живёт до конца сессии (getsource-мусор
+        # в inspect-тестах, чужое поведение DecisionHub/memory_manager).
+        restored = bpf.uninstall_h1b_mini_capture()
+        print(f"--- Cleanup: h1b-mini uninstall, modules restored: {restored} ---")
+
+
+def _h1b_capture_body() -> int:
+    """Тело теста (вынос для try/finally в обёртке выше)."""
     print("=== H1b-mini capture test ===")
     print()
 

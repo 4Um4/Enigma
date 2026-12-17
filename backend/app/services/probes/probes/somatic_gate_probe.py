@@ -17,7 +17,8 @@ class SomaticGateProbe(Probe):
 
         for npc in ctx.all_npcs_raw:
             if not isinstance(npc, dict):
-                continue  # S313: runtime-гвард (cast лжёт на мусоре)
+                # S313: runtime-гвард (cast лжёт на мусоре)
+                continue  # type: ignore
             npc_id = npc.get("id") or npc.get("npc_id")
             if not npc_id:
                 continue

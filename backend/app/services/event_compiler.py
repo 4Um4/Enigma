@@ -959,13 +959,13 @@ class EventCompiler:
                 "spatial_walls": snapshot.spatial_walls or [],
                 "spatial_obstacles": snapshot.spatial_obstacles or [],
             }
-            return is_blocked_by_wall(
+            return cast('bool', is_blocked_by_wall(
                 source_xy[0],
                 source_xy[1],
                 target_xy[0],
                 target_xy[1],
                 _spatial_ctx,
-            )
+            ))
         except Exception as exc:
             logger.warning(f"[SHADOW_COMPILER] wall_check failed: {exc}")
             return False
@@ -993,7 +993,7 @@ class EventCompiler:
         """Извлекает source_node из SceneChange или snapshot."""
         # Приоритет 1: TraversalProposal (если есть)
         if hasattr(change, "traversal_proposal") and change.traversal_proposal:
-            return change.traversal_proposal.source_node
+            return cast('str | None', change.traversal_proposal.source_node)
         # Приоритет 2: Позиция NPC в snapshot (state_t)
         npc_data = snapshot.npc_positions.get(change.target)
         if npc_data:

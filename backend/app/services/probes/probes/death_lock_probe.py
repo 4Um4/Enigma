@@ -18,7 +18,8 @@ class DeathLockProbe(Probe):
 
         for npc in ctx.all_npcs_raw:
             if not isinstance(npc, dict):
-                continue  # S313: runtime-гвард (cast лжёт на мусоре)
+                # S313: runtime-гвард (cast лжёт на мусоре)
+                continue  # type: ignore
             nid = npc.get("npc_id") or npc.get("id")
             if not nid:
                 continue

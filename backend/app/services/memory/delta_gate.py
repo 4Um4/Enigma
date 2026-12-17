@@ -7,7 +7,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Callable, Dict, Optional, Tuple
+from typing import Callable, Dict, Optional, Tuple, cast
 
 from app.domain.state_delta_proposal import StateDeltaProposal
 
@@ -44,7 +44,7 @@ class DeltaGate:
         if key in self._applied:
             logger.info(f"[DELTA_GATE] идемпотентность: {key} уже применён — пропуск")
             return None
-        return clamped
+        return cast('float | None', clamped)
 
     def apply(
         self,

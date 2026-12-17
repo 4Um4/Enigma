@@ -6,7 +6,7 @@
 
 import logging
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 logger = logging.getLogger(__name__)
 from app.models.end_screen import EndScreenData
@@ -249,7 +249,7 @@ class MvpTavernController:
 
     def check_exit(self, scene_state: Dict[str, Any]) -> bool:
         """Проверяет, покинул ли игрок локацию."""
-        return self.exit_trigger.check_exit(scene_state)
+        return cast('bool', self.exit_trigger.check_exit(scene_state))
 
     def build_end_screen(self) -> EndScreenData:
         """Собирает данные для финального экрана."""

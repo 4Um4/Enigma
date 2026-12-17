@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import os
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, cast
 
 SCHEMA_VERSION = 1
 COORD_FRAME_VERSION = 1
@@ -49,7 +49,7 @@ class WorldStateStore:
         with p.open("r", encoding="utf-8") as f:
             state = json.load(f)
         # tochka modernizacii shemy: migracii po coord_frame_version (6.6)
-        return state
+        return cast('dict[str, Any]', state)
 
     def save(self, campaign_id: str, state: Dict[str, Any]) -> None:
         p = self.state_path(campaign_id)
@@ -63,7 +63,7 @@ class WorldStateStore:
     # ---- world_time ----
 
     def get_world_time(self, campaign_id: str) -> Dict[str, Any]:
-        return self.load(campaign_id)["world_time"]
+        return cast('dict[str, Any]', self.load(campaign_id)["world_time"])
 
     def set_world_time(self, campaign_id: str, sim_tick: int, game_time_seconds: float) -> None:
         st = self.load(campaign_id)
@@ -73,7 +73,7 @@ class WorldStateStore:
     # ---- agent_states (mir - istina, scena - kesh, 6.8) ----
 
     def get_agent_state(self, campaign_id: str, npc_id: str) -> Optional[Dict[str, Any]]:
-        return self.load(campaign_id)["agent_states"].get(npc_id)
+        return cast('dict[str, Any] | None', self.load(campaign_id)["agent_states"].get(npc_id))
 
     def set_agent_state(self, campaign_id: str, npc_id: str, data: Dict[str, Any]) -> None:
         st = self.load(campaign_id)
@@ -84,7 +84,7 @@ class WorldStateStore:
         self.save(campaign_id, st)
 
     def all_agent_states(self, campaign_id: str) -> Dict[str, Dict[str, Any]]:
-        return self.load(campaign_id)["agent_states"]
+        return cast('dict[str, dict[str, Any]]', self.load(campaign_id)["agent_states"])
 
     # ---- transitions (budushchaya mishen S186/_pending_transfers, 6.2) ----
 
@@ -99,4 +99,4 @@ class WorldStateStore:
         self.save(campaign_id, st)
 
     def pending_transitions(self, campaign_id: str) -> Dict[str, Dict[str, Any]]:
-        return self.load(campaign_id)["transitions"]
+        return cast('dict[str, dict[str, Any]]', self.load(campaign_id)["transitions"])

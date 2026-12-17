@@ -20,7 +20,7 @@ from __future__ import annotations
 import logging
 import os
 from dataclasses import dataclass
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, cast
 
 from app.domain.action_commitment import INTERRUPT_PRIORITY_SUPERSEDE
 from app.domain.action_priority import INTERRUPT_THRESHOLD
@@ -296,12 +296,12 @@ class CommitmentArbiter:
             # False = NOT_FOUND/ALREADY_TERMINAL (инкумбент без живого
             # traversal, окно COMMITTED): прервать нечем; кандидат блокируется
             # этим тиком — инкумбент уйдёт sweep'ом/суперсессией.
-            return interrupt_traversal(
+            return cast('bool', interrupt_traversal(
                 scene_state,
                 getattr(intent, "actor_id", ""),  # noqa: ENIGMA002
                 INTERRUPT_PRIORITY_SUPERSEDE,
                 tick,
-            )
+            ))
         if _result.verdict == VERDICT_PASS:
             return True
         # REJECT: verdict = REJECT всегда. Enforcement определяет применение.

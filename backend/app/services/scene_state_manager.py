@@ -847,7 +847,7 @@ class SceneStateManager:
         """DEGOD ITER3: делегат — тело в scene_state/dm_presentation.py."""
         from app.services.scene_state.dm_presentation import build_npc_context_block
 
-        return build_npc_context_block(scene_state, npc_id, npc_name, spatial_service)
+        return cast('str', build_npc_context_block(scene_state, npc_id, npc_name, spatial_service))
 
     # ─────────────────────────────────────────────────────────────────────────
     # Загрузка шаблонов
@@ -870,15 +870,15 @@ class SceneStateManager:
 
     def _find_editor_location(self, campaign_id: str, location_id: str) -> dict | None:
         """DEGOD ITER2: делегат — тело в scene_state/editor_locator.py."""
-        return _find_editor_location_impl(self.campaigns_dir, campaign_id, location_id)
+        return cast('dict[Any, Any] | None', _find_editor_location_impl(self.campaigns_dir, campaign_id, location_id))
 
     def _find_first_editor_location(self, campaign_id: str) -> dict | None:
         """DEGOD ITER2: делегат — тело в scene_state/editor_locator.py."""
-        return _find_first_editor_location_impl(self.campaigns_dir, campaign_id)
+        return cast('dict[Any, Any] | None', _find_first_editor_location_impl(self.campaigns_dir, campaign_id))
 
     def find_starting_location(self, campaign_id: str) -> str:
         """DEGOD ITER2: делегат — тело в scene_state/editor_locator.py."""
-        return _find_starting_location_impl(self.campaigns_dir, campaign_id)
+        return cast('str', _find_starting_location_impl(self.campaigns_dir, campaign_id))
 
     def get_editor_time_of_day(self, campaign_id: str, location_id: str) -> str | None:
         """S-КАУЗ FIX-1: стартовое время суток из editor JSON локации (None если не задано)."""
@@ -911,11 +911,11 @@ class SceneStateManager:
         """Делегирует построение spatial_data в graph_compiler (SSOT, P4-02)."""
         from app.services.spatial.graph_compiler import _build_spatial_data
 
-        return _build_spatial_data(editor_data)
+        return cast('tuple[list[dict[Any, Any]], list[dict[Any, Any]]]', _build_spatial_data(editor_data))
 
     def _nearest_node_to_xy(self, editor_data: dict, x: float, y: float) -> str:
         """DEGOD ITER2: делегат — тело в scene_state/editor_locator.py."""
-        return _nearest_node_to_xy_impl(editor_data, x, y)
+        return cast('str', _nearest_node_to_xy_impl(editor_data, x, y))
 
     # initialize_scene
     # ─────────────────────────────────────────────────────────────────────────
@@ -940,21 +940,21 @@ class SceneStateManager:
             f"[SCENE] Инициализирована сцена '{location_id}' "
             f"(время: {time_of_day}, объектов: {len(scene_state.get('objects', {}))}, NPC: {len(scene_state.get('npc_positions', {}))})"
         )
-        return scene_state
+        return cast('dict[Any, Any]', scene_state)
 
     @staticmethod
     def _select_time_variant(template: dict, time_of_day: str) -> dict:
         """DEGOD ITER4: делегат — тело в scene_state/scene_factory.py (внешний потребитель: time_advance.py:98)."""
         from app.services.scene_state.scene_factory import select_time_variant
 
-        return select_time_variant(template, time_of_day)
+        return cast('dict[Any, Any]', select_time_variant(template, time_of_day))
 
     # ─────────────────────────────────────────────────────────────────────────
     # validate_change
     # ─────────────────────────────────────────────────────────────────────────
 
     def validate_change(self, scene_state: dict, change: SceneChange) -> tuple[bool, str]:
-        return self.validator.validate(scene_state, change)
+        return cast('tuple[bool, str]', self.validator.validate(scene_state, change))
 
     # ─────────────────────────────────────────────────────────────────────────
     # apply_change
@@ -1497,7 +1497,7 @@ class SceneStateManager:
         """DEGOD ITER3: делегат — тело в scene_state/dm_presentation.py."""
         from app.services.scene_state.dm_presentation import get_scene_events_block
 
-        return get_scene_events_block(scene_state)
+        return cast('str', get_scene_events_block(scene_state))
 
     def prune_dynamic_objects(
         self,
@@ -1942,7 +1942,7 @@ class SceneStateManager:
         """DEGOD ITER3: делегат — тело в scene_state/dm_presentation.py."""
         from app.services.scene_state.dm_presentation import get_scene_description
 
-        return get_scene_description(scene_state)
+        return cast('str', get_scene_description(scene_state))
 
     def _sync_relationship_directed(self, scenes: Dict[str, Dict[str, Any]]) -> None:
         """M1b.4.2: копия directed-поддерева из сцены-источника во все сцены.

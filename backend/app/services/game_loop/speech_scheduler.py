@@ -73,7 +73,9 @@ class SpeechScheduler:
         _cfg: Any = None
         try:
             # AMBIENT-CADENCE: SSOT настроек — модульный синглтон config.py
-            from app.core.config import settings as _cfg  # noqa: F811
+            from app.core.config import settings as _settings_mod
+
+            _cfg = _settings_mod
         except Exception:
             _cfg = None
         _latency = float(getattr(_cfg, "speech_pacing_latency_game_sec", self.MINIMUM_RESPONSE_LATENCY_GAME_SEC))

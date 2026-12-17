@@ -8,6 +8,8 @@
 
 import pytest
 
+_MISSING = object()
+
 
 class _StubStore:
     """Минимальный replay-store: словарь (session, agent, hash) -> запись."""
@@ -152,6 +154,25 @@ from app.services.llm.router import (
     LlmQueueOverflowError,
     ModelRouter,
 )
+
+
+@pytest.fixture(autouse=True)
+def _restore_router_singleton():
+    """S443: ModelRouter — синглтон; тесты патчат _request_via_pool/
+    _abort_generation напрямую в экземпляре. Без рестора живой LLM-тест
+    дальше по сессии получает стабы «FIRST»/«LATER» вместо модели
+    (загрязнение memory_fixation и соседей). Рестор только этих двух
+    атрибутов: полный снапшот сносит ленивые прод-атрибуты при живых
+    daemon-потоках очереди."""
+    router = ModelRouter()
+    _saved_pool = vars(router).get("_request_via_pool", _MISSING)
+    _saved_abort = vars(router).get("_abort_generation", _MISSING)
+    yield
+    for _name, _saved in (("_request_via_pool", _saved_pool), ("_abort_generation", _saved_abort)):
+        if _saved is _MISSING:
+            vars(router).pop(_name, None)
+        else:
+            setattr(router, _name, _saved)
 
 
 def _q_reset(router):

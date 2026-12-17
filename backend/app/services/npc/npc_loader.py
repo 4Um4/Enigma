@@ -13,7 +13,7 @@ NPC Profile Loader (Config -> L0 Profile).
 import json
 import logging
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, cast
 
 if TYPE_CHECKING:
     from app.models.npc.beliefs import BeliefState
@@ -677,7 +677,7 @@ def _chronicle_seed_memories_for(npc_id: str) -> Optional[Tuple[Any, ...]]:
     _doc = _docs.get(npc_id)
     if _doc is None:
         return None
-    return _cseed.build_seed_memories(npc_id, _doc) + _cseed.build_seed_knowledge(npc_id, _docs)
+    return cast('tuple[Any, ...] | None', _cseed.build_seed_memories(npc_id, _doc) + _cseed.build_seed_knowledge(npc_id, _docs))
 
 
 def _apply_chronicle_seed_to_dict(raw_data: Dict[str, Any], psyche: Dict[str, Any]) -> None:
@@ -716,7 +716,8 @@ def _enrich_with_chronicle_relations(npcs: List[Dict[str, Any]]) -> None:
         return
     for _npc in npcs:
         if not isinstance(_npc, dict):
-            continue  # runtime-гвард: пайплайн загрузки может передать не-dict
+            # runtime-гвард: пайплайн загрузки может передать не-dict
+            continue  # type: ignore
         _src = _npc.get("npc_id") or _npc.get("id")
         if not _src:
             continue

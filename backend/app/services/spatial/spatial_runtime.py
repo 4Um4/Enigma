@@ -27,7 +27,7 @@ from __future__ import annotations
 
 import logging
 import math
-from typing import TYPE_CHECKING, Any, Dict, Iterable, Optional
+from typing import TYPE_CHECKING, Any, Dict, Iterable, Optional, cast
 
 if TYPE_CHECKING:
     from app.services.spatial.spatial_service import SpatialService
@@ -143,7 +143,7 @@ def resolve_distance_between_entities(
         return 999.0
 
     base = spatial_service.world_distance(node_ref_a.xy, node_ref_b.xy)
-    return round(base + math.dist(_local(a), _local(b)), 2)
+    return cast('float', round(base + math.dist(_local(a), _local(b)), 2))
 
 
 def _point_to_segment_dist(px: float, py: float, x1: float, y1: float, x2: float, y2: float) -> float:

@@ -10,7 +10,7 @@ path: backend/app/services/action/dm_orchestrator.py
 
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, cast
 
 from app.services.action.dm_router import DMRouter
 from app.services.action.dm_scene_builder import DMSceneBuilder, SceneContext
@@ -51,7 +51,7 @@ class DMOrchestrator:
         """Быстрая классификация действия (0 мс, чистый Python). Для SSE pre-response."""
         if not raw_input or not raw_input.strip():
             return "unknown"
-        return self._router._classify_action(raw_input)
+        return cast('str', self._router._classify_action(raw_input))
 
     def process_player_action(
         self,

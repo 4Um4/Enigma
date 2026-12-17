@@ -23,7 +23,7 @@ NeedEngine — движок потребностей NPC.
 import logging
 from dataclasses import dataclass
 from enum import Enum
-from typing import Dict, List
+from typing import Dict, List, cast
 
 from app.models.economy import EconomicProfile, NeedType
 
@@ -205,4 +205,4 @@ class NeedEngine:
 
         # Суммируем штрафы от всех просрочек
         total_penalty = sum(o.penalty_per_tick for o in overdue)
-        return min(total_penalty, 0.05)  # cap 0.05 за тик
+        return cast('float', min(total_penalty, 0.05))  # cap 0.05 за тик

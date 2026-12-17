@@ -17,7 +17,7 @@ from __future__ import annotations
 """
 
 from dataclasses import dataclass
-from typing import Any, FrozenSet, List
+from typing import Any, FrozenSet, List, cast
 
 from app.domain.motion_core import AffordanceVector
 from app.models.world.world_predicate import value_matches
@@ -42,7 +42,7 @@ class AffordancePredicate:
             return False
         if self.attribute != other.attribute:
             return False
-        return value_matches(self.value, other.value)
+        return cast('bool', value_matches(self.value, other.value))
 
 
 # Примеры предикатов (НЕ enum — просто именованные предикаты; словарь расширяется

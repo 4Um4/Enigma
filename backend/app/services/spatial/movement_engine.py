@@ -1202,4 +1202,4 @@ class MovementEngine:
     @staticmethod
     def _extract_location(intent: MovementIntent) -> str:
         """Берёт location_id напрямую из intent."""
-        return intent.location_id
+        return cast('str', intent.location_id)

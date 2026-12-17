@@ -44,7 +44,7 @@ import json
 import logging
 from collections import OrderedDict
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, cast
 
 if TYPE_CHECKING:
     pass
@@ -133,7 +133,7 @@ def _living_activity_owns_needs() -> bool:
             living_activity_owns_needs,
         )
 
-        return living_activity_owns_needs()
+        return cast('bool', living_activity_owns_needs())
     except ImportError as exc:
         # Модуль контура отсутствует → легаси-поведение; наблюдаемо (L4)
         logger.debug(f"[LIFE_ENGINE] activity module unavailable: {exc}")
@@ -147,7 +147,7 @@ def _legacy_suppressed(need_name: str) -> bool:
             legacy_need_suppressed,
         )
 
-        return legacy_need_suppressed(need_name)
+        return cast('bool', legacy_need_suppressed(need_name))
     except ImportError as exc:
         # Модуль контура отсутствует → легаси-поведение; наблюдаемо (L4)
         logger.debug(f"[LIFE_ENGINE] activity module unavailable: {exc}")
@@ -222,7 +222,7 @@ def _parse_game_time(scene_state: Optional[Dict[str, Any]]) -> str:
     if isinstance(gts, (int, float)) and gts > 0:
         from app.core.calendar import Calendar
 
-        return Calendar.format_time(int(gts))
+        return cast('str', Calendar.format_time(int(gts)))
     env = scene_state.get("environment", {})
     tod = env.get("time_of_day", "12:00")
     # Нормализуем: "вечер" → "20:00", "ночь" → "02:00" и т.д.
@@ -927,7 +927,7 @@ class LifeEngine:
         Возвращает новый tick.
         """
         ctx = self._temporal.advance_tick(campaign_id)
-        return ctx.current_tick
+        return cast('int', ctx.current_tick)
 
     def flush_ticks(self, campaign_id: Optional[str] = None) -> None:
         """Делегирует принудительную запись tick(s) в TemporalEngine."""
@@ -935,7 +935,7 @@ class LifeEngine:
 
     def get_current_tick(self, campaign_id: str) -> int:
         """Делегирует чтение текущего тика в TemporalEngine."""
-        return self._temporal.get_current_tick(campaign_id)
+        return cast('int', self._temporal.get_current_tick(campaign_id))
 
     def get_temporal_context(self, campaign_id: str) -> Any:
         """Возвращает TemporalContext для подсистем, которым нужно больше чем просто тик."""

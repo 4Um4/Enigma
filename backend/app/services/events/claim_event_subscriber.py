@@ -65,7 +65,7 @@ class ClaimEventSubscriber:
         # (мёртвый код — убрать при уборке DEF-KNOW).
         return
 
-        intent_type = payload.get("intent_type", "talk")
+        intent_type = payload.get("intent_type", "talk")  # type: ignore
         target_id = payload.get("target_id")
         speaker_id = event.source
 
@@ -299,7 +299,13 @@ class ClaimEventSubscriber:
                 # S199-завершение (RED-1): игрок не оглушается в degraded-режиме.
                 _listeners.add("player")
 
-            for _listener_id in _listeners:
+            # S443 (0.5.4.8.7, Детерминизм): итерация слушателей — строго
+            # отсортированная. set-итерация строк зависела от PYTHONHASHSEED:
+            # при выпавшем порядке "player" раньше цели его собственная запись
+            # (listener-копия, conf=0.5) успевала стать speaker_confidence для
+            # остальных слушателей и занижала входящий клейм (0.305 вместо 0.6
+            # в butterfly-тесте) — недетерминизм формулы доверия.
+            for _listener_id in sorted(_listeners):
                 # DEBT-R4 (S208): изоляция per-listener. Сбой ревизии одного
                 # слушателя не должен молча убивать убеждения остальных
                 # (класс инцидента S207: один битый элемент глушит хвост цикла).

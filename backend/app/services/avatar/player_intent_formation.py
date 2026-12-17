@@ -14,7 +14,7 @@ path: /project/backend/app/services/avatar/player_intent_formation.py
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, cast
 
 from app.services.events.event_identity import (
     intent_id_str,
@@ -118,7 +118,7 @@ def store_player_intent(
         f"source=player_input"
     )
 
-    return _intent_id
+    return cast('str | None', _intent_id)
 
 
 def get_active_player_intent(

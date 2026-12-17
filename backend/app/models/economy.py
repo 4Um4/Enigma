@@ -18,7 +18,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 from app.core.constants import GOODS_PRICES as GOODS_BASE_PRICES
 
@@ -355,7 +355,7 @@ class EconomicProfile:
         Используется для расчёта wealth_level и кредитоспособности.
         """
         goods_value = sum(count * GOODS_BASE_PRICES.get(good_id, 0.1) for good_id, count in self.goods.items())
-        return self.gold + goods_value
+        return cast('float', self.gold + goods_value)
 
     def can_afford(self, amount: float) -> bool:
         """Проверка: достаточно ли золота."""
@@ -462,7 +462,7 @@ class EconomicProfile:
             urgency_factor = 1.0 - (urgency_modifier - 0.6) * 0.3
 
         final_price = base * inflation_factor * local_factor * trust_factor * urgency_factor
-        return round(final_price, 2)
+        return cast('float', round(final_price, 2))
 
     def record_transaction(self, tx: Transaction) -> None:
         """Записывает транзакцию в историю (cap=20)."""

@@ -15,7 +15,7 @@ path: /project/backend/app/services/action/commitment_registry.py
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, cast
 
 from app.domain.action_commitment import (
     ACTIVE_COMMITMENT_STATUSES,
@@ -197,7 +197,7 @@ class CommitmentRegistry:
         logger.debug(
             f"[COMMITMENT] COMMIT npc={npc_id} action={action} cause={cause} ordinal={ordinal} parent={_parent}"
         )
-        return commitment
+        return cast('dict[str, Any] | None', commitment)
 
     @staticmethod
     def mark_executing(scene_state: Dict[str, Any], npc_id: str, tick: int) -> bool:
@@ -344,7 +344,7 @@ class CommitmentRegistry:
         logger.debug(
             f"[COMMITMENT] MIRROR-COMMIT npc={npc_id} action={action} executor={executor} executor_ref={executor_ref}"
         )
-        return commitment
+        return cast('dict[str, Any] | None', commitment)
 
     @staticmethod
     def mirror_task_committed(

@@ -20,6 +20,7 @@ from app.domain.identity_events import EffectiveDrives
 _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "fear": 0.5, "desire": 0.5})
 
 from app.domain.movement import IntentDomain, MacroMovementGoal
+from app.services.npc.kernel_rng import KernelRNG
 from app.services.npc.life_engine import MINOR_TICK_INTERVAL, LifeEngine
 
 # ── Фикстуры ──────────────────────────────────────────────────────────────
@@ -137,7 +138,12 @@ class TestViabilityPreGenerationGate:
     def test_calm_npc_generates_routine_intent(self, engine, npc_calm):
         """Без угрозы — расписание генерирует ROUTINE intent."""
         with patch.object(engine, "_resolve_position", return_value=("tavern_silver_wolf", "gate", "patrolling")):
-            changes, intents = engine._simulate_minor(npc_calm, current_time="08:00", tick=MINOR_TICK_INTERVAL + 1)
+            changes, intents = engine._simulate_minor(
+                npc_calm,
+                current_time="08:00",
+                tick=MINOR_TICK_INTERVAL + 1,
+                rng=KernelRNG(tick=MINOR_TICK_INTERVAL + 1, npc_id="npc_calm", salt="test"),
+            )
 
         assert len(intents) > 0, "БАГ: Спокойный NPC не сгенерировал ROUTINE intent"
         assert intents[0].domain == IntentDomain.ROUTINE, f"ОШИБКА: domain={intents[0].domain}, ожидается ROUTINE"
@@ -146,7 +152,10 @@ class TestViabilityPreGenerationGate:
         """Угроза > 0.3 — ROUTINE intent НЕ генерируется (pre-generation gate)."""
         with patch.object(engine, "_resolve_position", return_value=("tavern_silver_wolf", "gate", "patrolling")):
             changes, intents = engine._simulate_minor(
-                npc_threatened, current_time="08:00", tick=MINOR_TICK_INTERVAL + 1
+                npc_threatened,
+                current_time="08:00",
+                tick=MINOR_TICK_INTERVAL + 1,
+                rng=KernelRNG(tick=MINOR_TICK_INTERVAL + 1, npc_id="npc_threatened", salt="test"),
             )
 
         _routine_intents = [i for i in intents if getattr(i, "domain", None) == IntentDomain.ROUTINE]
@@ -158,7 +167,12 @@ class TestViabilityPreGenerationGate:
     def test_paralyzed_npc_no_intents_at_all(self, engine, npc_paralyzed):
         """Паралич воли — ни ROUTINE, ни EXPLORATION не генерируются."""
         with patch.object(engine, "_resolve_position", return_value=("tavern_silver_wolf", "gate", "patrolling")):
-            changes, intents = engine._simulate_minor(npc_paralyzed, current_time="08:00", tick=MINOR_TICK_INTERVAL + 1)
+            changes, intents = engine._simulate_minor(
+                npc_paralyzed,
+                current_time="08:00",
+                tick=MINOR_TICK_INTERVAL + 1,
+                rng=KernelRNG(tick=MINOR_TICK_INTERVAL + 1, npc_id="npc_paralyzed", salt="test"),
+            )
 
         assert len(intents) == 0, (
             f"БАГ: Парализованный NPC сгенерировал intents: {[(i.reason, getattr(i, 'domain', None)) for i in intents]}"
@@ -174,7 +188,12 @@ class TestIntentDomainTyping:
     def test_schedule_intent_is_routine(self, engine, npc_calm):
         """Schedule intent должен иметь domain=ROUTINE."""
         with patch.object(engine, "_resolve_position", return_value=("tavern_silver_wolf", "gate", "patrolling")):
-            changes, intents = engine._simulate_minor(npc_calm, current_time="08:00", tick=MINOR_TICK_INTERVAL + 1)
+            changes, intents = engine._simulate_minor(
+                npc_calm,
+                current_time="08:00",
+                tick=MINOR_TICK_INTERVAL + 1,
+                rng=KernelRNG(tick=MINOR_TICK_INTERVAL + 1, npc_id="npc_calm", salt="test"),
+            )
 
         _sched = [i for i in intents if "schedule" in i.reason]
         if _sched:

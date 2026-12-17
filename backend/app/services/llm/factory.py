@@ -13,6 +13,8 @@ LLM Provider Factory
 
 from __future__ import annotations
 
+from typing import cast
+
 from app.core.config import settings
 from app.services.llm.llama_cpp_provider import create_llama_cpp_provider
 
@@ -92,7 +94,7 @@ class ProviderFactory:
         Returns:
             Словарь {agent_name: is_available}
         """
-        return settings.check_llm_servers_health()
+        return cast('dict[str, bool]', settings.check_llm_servers_health())
 
 
 def get_provider(provider_type: ProviderType = ProviderType.LLAMA_CPP) -> LlmProvider:

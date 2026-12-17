@@ -8,7 +8,7 @@ path: /backend/app/services/execution/dialogue_executor.py
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Iterable, Optional
+from typing import Any, Callable, Iterable, Optional, cast
 
 from app.core.loud_getattr import loud_getattr as _loud_getattr  # шаг 2.14: единый хелпер §1.2
 from app.domain.communication import DialogueRequest
@@ -1471,7 +1471,7 @@ class DialogueExecutor:
                     logger.warning("[K23-IMPULSE] queue failed for %s: %s", task.owner_id, _k23_err)
             if validation.is_fallback:
                 return "…"
-            return validation.text
+            return cast('str', validation.text)
         except Exception as e:
             logger.error(f"[DIALOGUE_EXEC] LLM call failed: {e}. Raising exception to prevent silent failure.")
             raise

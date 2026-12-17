@@ -12,7 +12,7 @@
 
 import logging
 from difflib import get_close_matches
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Optional, cast
 
 # P1-07: Лемматизация для Fuzzy Matching (уменьшает ложные срабатывания падежей)
 try:
@@ -63,7 +63,7 @@ def _resolve_target_reference(field: IntentSemanticField, scene_context: Any) ->
                 _npc_ids.add(str(_npc["npc_id"]).lower())
         if _ref_raw in _npc_ids:
             logger.warning(f"[TARGET_RESOLVE] R14 exact-id hit: {_ref_raw}")
-            return _ref_raw
+            return cast('str', _ref_raw)
         # R14b: LLM иногда «вербализует» id английскими словами — сравниваем
         # с id, где '_' заменены пробелами (tavern_keeper_tornin ↔ 'tavern keeper tornin')
         _ref_norm = " ".join(_ref_raw.split())

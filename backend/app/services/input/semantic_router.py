@@ -20,7 +20,7 @@
 
 import json
 import os
-from typing import Dict, Tuple
+from typing import Any, Dict, Tuple, cast
 
 from app.services.input.semantic_library import SemanticModule, load_module
 
@@ -39,7 +39,7 @@ def select_modules(raw_text: str, csv_names: str) -> Tuple[SemanticModule, ...]:
         return _route_oracle(raw_text)
     from app.services.input.semantic_library import load_modules
 
-    return load_modules(csv_names)
+    return cast('tuple[Any, ...]', load_modules(csv_names))
 
 
 def _load_labels() -> Dict[str, str]:

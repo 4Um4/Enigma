@@ -5,6 +5,8 @@
 Запуск: cd backend; python -m pytest tests/micro/test_fastpath_submit_tick_stamp.py -v --tb=short 2>&1 | Select-Object -Last 10; cd ..
 """
 
+import concurrent.futures
+
 from app.services.events.event_bus import get_event_bus
 from app.services.game_loop.task_scheduler import TaskScheduler
 
@@ -101,7 +103,10 @@ def test_spread_rumor_with_proposition_uses_worker_pool(monkeypatch):
             self.calls = []
 
         def submit(self, fn, *args, **kwargs):
+            # Контракт пула: submit возвращает Future (task_scheduler вешает
+            # add_done_callback-witness, ADR-O-364).
             self.calls.append((fn, args, kwargs))
+            return concurrent.futures.Future()
 
     pool = _PoolSpy()
     monkeypatch.setattr(sched, "_process_tasks_async", _direct_execution)
@@ -130,7 +135,10 @@ def test_spread_rumor_without_proposition_keeps_fastpath(monkeypatch):
             self.calls = []
 
         def submit(self, fn, *args, **kwargs):
+            # Контракт пула: submit возвращает Future (task_scheduler вешает
+            # add_done_callback-witness, ADR-O-364).
             self.calls.append((fn, args, kwargs))
+            return concurrent.futures.Future()
 
     pool = _PoolSpy()
     monkeypatch.setattr(sched, "_process_tasks_async", _direct_execution)

@@ -9,7 +9,7 @@ path: backend/app/services/motion/motion_pipeline.py
 from __future__ import annotations
 
 import math
-from typing import TYPE_CHECKING, Dict, Optional, Tuple
+from typing import TYPE_CHECKING, Dict, Optional, Tuple, cast
 
 from app.core.constants import ETKE_IK_SUBSTEP_DT
 from app.domain.motion_core import AffordanceVector, BodySchema, DriveVector
@@ -254,7 +254,7 @@ class MotionIntegrator:
         if speed > 0.1:
             # Усталость растет пропорционально скорости
             exertion_delta = (speed / body.max_velocity) * 0.1 * dt
-            return min(1.0, current_exertion + exertion_delta)
+            return cast('float', min(1.0, current_exertion + exertion_delta))
         else:
             # Восстановление
             return max(0.0, current_exertion - 0.05 * dt)

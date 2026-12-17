@@ -1919,7 +1919,7 @@ class DecisionHub:
             decay = excess * INTENT_DECAY_RATE
             base = max(0.0, base - decay)
 
-        return base
+        return cast('float', base)
 
     def _intent_exhaustion(self, state: NPCState) -> float:
         """Активный штраф за зависание intent без прогресса.
@@ -1949,7 +1949,7 @@ class DecisionHub:
             return 0.0
 
         excess = effective_stall - INTENT_SATURATION_TICKS
-        return excess * INTENT_EXHAUSTION_RATE
+        return cast('float', excess * INTENT_EXHAUSTION_RATE)
 
     def _get_commitment(self, state: NPCState) -> float:
         """Нормализованная инерция intent ∈ [0..1].
@@ -1971,7 +1971,7 @@ class DecisionHub:
             decay = excess * INTENT_DECAY_RATE * 2  # агрессивнее чем у inertia bonus
             ratio = max(0.0, ratio - decay)
 
-        return round(ratio, 4)
+        return cast('float', round(ratio, 4))
 
     def _commitment_threshold(self, commitment: float) -> float:
         """Порог давления для смены intent.
@@ -1985,7 +1985,7 @@ class DecisionHub:
         - commitment=0.5 → threshold=0.34
         - commitment=1.0 → threshold=0.53 (очень трудно сменить)
         """
-        return COMMITMENT_BASE_THRESHOLD * (1 + (commitment**2) * COMMITMENT_K)
+        return cast('float', COMMITMENT_BASE_THRESHOLD * (1 + (commitment**2) * COMMITMENT_K))
 
     def _switching_cost(
         self,
@@ -2039,7 +2039,7 @@ class DecisionHub:
         aligned = current_intent_str in _DRIVE_INTENTS.get(current_drive, set())
         identity_cost = SWITCHING_COST_IDENTITY_K if aligned else 0.0
 
-        return round(SWITCHING_COST_BASE + age_cost + emotion_cost + identity_cost, 4)
+        return cast('float', round(SWITCHING_COST_BASE + age_cost + emotion_cost + identity_cost, 4))
 
     # ─────────────────────────────────────────────────────────────────────────
     # Вспомогательные методы
@@ -2226,7 +2226,7 @@ class DecisionHub:
                 campaign_id=_campaign_id,
             )
             if _target:
-                return _target
+                return cast('str | None', _target)
             # Fallback на актора, если резолвер ничего не нашёл
             return event.actor_id if event.actor_id != state.npc_id else None  # noqa: ENIGMA001
 
@@ -2249,12 +2249,12 @@ class DecisionHub:
         При нейтральных drives (0.25) результат идентичен старому коду.
         Исправлен баг: player_threatens объединял два перезаписанных блока.
         """
-        return self._social_delta_engine.process(
+        return cast('list[Any]', self._social_delta_engine.process(
             state=state,
             personality=personality,
             event=event,
             intent=intent,
-        )
+        ))
 
     def _explain_mode(
         self,

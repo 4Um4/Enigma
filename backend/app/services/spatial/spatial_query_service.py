@@ -10,7 +10,7 @@ path: backend/app/services/spatial/spatial_query_service.py
 
 from __future__ import annotations
 
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, cast
 
 from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
 from app.models.cfrm import ClusterOccupancy
@@ -61,7 +61,7 @@ class SpatialQueryService:
             debug_print(
                 f"[DIAG_SQ_999] a={entity_a} b={entity_b} tick={self.tick_id} a_keys={list(pos_a.keys())[:8]} b_keys={list(pos_b.keys())[:8]} a_local={pos_a.get('local_position')} b_local={pos_b.get('local_position')}"
             )
-        return _d
+        return cast('float', _d)
 
     def distance_player(self, npc_id: str) -> float:
         """Расстояние от NPC до игрока. ADR-048: игрок = entity 'player'."""
@@ -93,7 +93,7 @@ class SpatialQueryService:
         ax, ay = local_a.get("x", 0.0), local_a.get("y", 0.0)
         bx, by = local_b.get("x", 0.0), local_b.get("y", 0.0)
         _dist = euclidean_distance(pos_a, pos_b)
-        return is_line_of_sight_clear(ax, ay, bx, by, self._scene_state)
+        return cast('bool', is_line_of_sight_clear(ax, ay, bx, by, self._scene_state))
 
     def cluster_relation(self, entity_a: str, entity_b: str) -> Optional[str]:
         """Отношение кластеров: 'same', 'adjacent', 'distant', None если данных нет."""

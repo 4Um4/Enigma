@@ -18,7 +18,7 @@ R2-P1: Социальные дельты — как события меняют 
 """
 
 
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple, cast
 
 from app.models.npc_state import NPCState
 from app.models.state_delta import DeltaDomain, SocialPayload, StateDeltas
@@ -85,9 +85,9 @@ def _modulate_trust(base_trust: float, profile: RelationshipResponseProfile) -> 
     trust > 0 (рост)   → × trust_from_help (желание+значимость усиливают благодарность)
     """
     if base_trust < 0:
-        return base_trust * profile.trust_from_betrayal
+        return cast('float', base_trust * profile.trust_from_betrayal)
     elif base_trust > 0:
-        return base_trust * profile.trust_from_help
+        return cast('float', base_trust * profile.trust_from_help)
     return 0.0
 
 
@@ -99,12 +99,12 @@ def _modulate_fear(base_fear: float, fear_category: str, profile: RelationshipRe
     """
     if base_fear > 0:
         if fear_category == "aggression":
-            return base_fear * profile.fear_from_aggression
+            return cast('float', base_fear * profile.fear_from_aggression)
         elif fear_category == "threat":
-            return base_fear * profile.fear_from_threat
+            return cast('float', base_fear * profile.fear_from_threat)
         return base_fear  # неизвестная категория — без модуляции
     elif base_fear < 0:
-        return base_fear * profile.fear_relief_from_help
+        return cast('float', base_fear * profile.fear_relief_from_help)
     return 0.0
 
 

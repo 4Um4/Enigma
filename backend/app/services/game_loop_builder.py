@@ -72,7 +72,7 @@ def build_game_loop(data_dir: Path) -> GameLoop:
 
         loaded = load_npcs_merged(runtime_path)
         _cache["npcs"] = loaded
-        return loaded
+        return cast('list[Any]', loaded)
 
     # NPC загружаются из config/npc/ через npc_loader.load_npcs_merged()
     # Runtime персистируется через PersistencePort

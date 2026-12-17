@@ -11,7 +11,7 @@
 from __future__ import annotations
 
 import logging
-from typing import Callable, Optional
+from typing import Callable, Optional, cast
 
 from app.domain.conclusions import ConclusionProposal
 from app.services.npc.conclusion_store import ConclusionApplyResult
@@ -45,7 +45,7 @@ class ConclusionGate:
             logger.warning(f"[CONCLUSION_GATE] reject: пустой predicate (trace_id={proposal.trace_id})")
             return None
 
-        return max(0.0, min(1.0, proposal.confidence))
+        return cast('float | None', max(0.0, min(1.0, proposal.confidence)))
 
     def apply(
         self,

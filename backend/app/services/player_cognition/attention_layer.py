@@ -11,7 +11,7 @@ path: /backend/app/services/player_cognition/attention_layer.py
 """
 
 from dataclasses import dataclass
-from typing import List, Optional
+from typing import List, Optional, cast
 
 from app.services.player_cognition.types import PerceivedEntity
 
@@ -109,16 +109,16 @@ def _stochastic_roll(score: float) -> bool:
     _rng = KernelRNG(tick=0, npc_id="player_attention", salt=str(score))
 
     if score >= _HARD_ATTENTION_THRESHOLD:
-        return _rng.random() < 0.95
+        return cast('bool', _rng.random() < 0.95)
     elif score <= _SOFT_ATTENTION_THRESHOLD:
-        return _rng.random() < 0.05
+        return cast('bool', _rng.random() < 0.05)
     else:
         # Линейная интерполяция в зоне неопределённости
         # 0.3 → 5%, 0.7 → 95%
         probability = (
             0.05 + (score - _SOFT_ATTENTION_THRESHOLD) / (_HARD_ATTENTION_THRESHOLD - _SOFT_ATTENTION_THRESHOLD) * 0.90
         )
-        return _rng.random() < probability
+        return cast('bool', _rng.random() < probability)
 
 
 def apply_attention(

@@ -70,6 +70,14 @@ def test_eavesdrop_out_of_range():
     mock_avatar = MagicMock()
     mock_spatial = MagicMock()
     mock_spatial.player_distances.return_value = {"maid_lusya": 15.0}  # Игрок слишком далеко (>10м)
+    # F2-гейт: без явного _npc_positions MagicMock автогенерирует truthy
+    # атрибут без __contains__ → уходит в rescue-ветку реестра акторов.
+    # Явные позиции делают borko/maid_lusya акторами — как в тесте выше.
+    mock_spatial._npc_positions = {
+        "maid_lusya": {"name": "Люся", "local_position": {"x": 15.0, "y": 0.0}},
+        "borko": {"name": "Борко", "local_position": {"x": 10.0, "y": 0.0}},
+        "player": {"name": "ВВорг", "local_position": {"x": 0.0, "y": 0.0}},
+    }
 
     sub = NpcDialogueSubscriber(
         memory_manager=MagicMock(),
@@ -102,6 +110,16 @@ def test_player_recognition_persists_in_run_turn():
     loop = GameLoop.__new__(GameLoop)
     loop.scene_manager = MagicMock()
     loop.scene_manager._tick_campaign_id = "test_camp"
+    # RM-SYNC: run_turn берёт авторитетную сцену из _tick_scenes[loc].get();
+    # MagicMock.get() вернул бы truthy-мок, и dict(MagicMock) затёр бы
+    # player_recognition пустым словарём. Реальный пустой реестр →
+    # _auth_scene = сцена хода (легаси-фолбэк, паритет с продом).
+    loop.scene_manager._tick_scenes = {}
+    # ADR-O-407: run_turn ведёт in-flight-реестр кампаний (add/discard в finally).
+    loop._player_turn_in_flight = set()
+    # SPATIAL-UNIFICATION (B4): finally в run_turn освобождает активный
+    # SQ-контекст хода из этого реестра.
+    loop._spatial_pub_boxes = {}
     loop.avatar_service = MagicMock()
     loop._tick_orch = MagicMock()
     loop.system_requirements = MagicMock()
@@ -139,6 +157,9 @@ def test_player_recognition_persists_in_run_turn():
                         player_state={},
                         player_target_id="maid_lusya",
                         will_conflict_data=None,
+                        # M17: имя подтверждает только вербальное обращение;
+                        # тест — диалог с Люсей, action_type обязан быть verbal.
+                        action_type="dialogue",
                     ),
                     dm_result={"dm_response": "test"},
                     observed_facts=[],
@@ -157,6 +178,10 @@ def test_player_recognition_persists_in_run_turn():
     # Мокируем TaskScheduler, чтобы избежать ленивой инициализации с зависимостями
     loop._get_task_scheduler = MagicMock()
     loop._get_task_scheduler.return_value.get_recent_dialogues.return_value = []
+    # run_turn ждёт (await) execute_player_replies_async — нужен AsyncMock.
+    from unittest.mock import AsyncMock as _AsyncMock
+
+    loop._get_task_scheduler.return_value.execute_player_replies_async = _AsyncMock(return_value=[])
 
     req = ChatTurnRequest(
         campaign_id="test_camp",

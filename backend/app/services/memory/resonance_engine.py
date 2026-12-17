@@ -17,7 +17,7 @@ R5.5 — Personality Modulation: один паттерн → разный trait 
 
 
 from dataclasses import dataclass
-from typing import List, Optional, Sequence
+from typing import List, Optional, Sequence, cast
 
 from app.models.npc_state import EventMemory, MemoryStage, NPCPersonality
 
@@ -348,4 +348,4 @@ class ResonanceEngine:
 
         days = [e.day for e in events]
         span = max(days) - min(days)
-        return len(events) / (span + 1)
+        return cast('float', len(events) / (span + 1))

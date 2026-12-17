@@ -74,7 +74,7 @@ def _combat_response(state: Any) -> CombatStateResponse:
 def get_ports() -> dict:
     from data.runtime_ports import get_runtime_ports
 
-    return get_runtime_ports()
+    return cast('dict[Any, Any]', get_runtime_ports())
 
 
 from fastapi.responses import HTMLResponse
@@ -331,7 +331,7 @@ async def restart_llm_production() -> dict:
     from app.services.llm.server_lifecycle import restart_llama_server
 
     try:
-        return await restart_llama_server()
+        return cast('dict[Any, Any]', await restart_llama_server())
     except Exception as e:
         logger.error(f"[LLM_RESTART_ROUTE] failed: {e}")
         return {"restarted": False, "reason": "error", "detail": str(e)}
@@ -369,7 +369,7 @@ async def llm_status() -> dict:
     else:
         _status["error_reason"] = None
 
-    return _status
+    return cast('dict[Any, Any]', _status)
 
 
 @router.get("/llm/outage")
@@ -1389,7 +1389,7 @@ def player_heartbeat(request: HeartbeatRequest) -> HeartbeatResponse:
 
 @router.get("/player/active/{campaign_id}")
 def get_active_players(campaign_id: str) -> List[str]:
-    return player_session_service.get_all_active_players(campaign_id)
+    return cast('list[str]', player_session_service.get_all_active_players(campaign_id))
 
 
 @router.get("/player/session/{campaign_id}", response_model=PlayerSessionResponse)
@@ -1526,4 +1526,4 @@ async def probes_dashboard() -> dict:
     """Возвращает историю результатов runtime-проб за последние 100 тиков."""
     from app.services.probes.probe_alerts import probe_alerts
 
-    return probe_alerts.get_dashboard()
+    return cast('dict[Any, Any]', probe_alerts.get_dashboard())

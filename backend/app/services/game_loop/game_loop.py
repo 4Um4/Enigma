@@ -401,7 +401,7 @@ class GameLoop:
                 _scene = self.scene_manager.get_scene_state(_cid, "city_gate")
             if not _scene:
                 raise LookupError("no scene for event identity")
-            return next_event_identity(_scene, event_type, source)
+            return cast('tuple[Any, ...]', next_event_identity(_scene, event_type, source))
 
         _eb_module.get_event_bus().set_identity_provider(_event_identity_provider)
 
@@ -930,7 +930,7 @@ class GameLoop:
 
     def get_current_tick(self, campaign_id: str) -> int:
         """Единый источник тика — scene_state["tick"] через TickOrchestrator (ADR-O-449)."""
-        return self._tick_orch.get_current_tick(campaign_id)
+        return cast('int', self._tick_orch.get_current_tick(campaign_id))
 
     # ────────────────────────────────────────────────────────────────────────────
     # ПУБЛИЧНЫЙ API
@@ -949,7 +949,7 @@ class GameLoop:
         result = self._campaign_lifecycle.reset_campaign(campaign_id, continuity_mode, source_campaign_id)
         if hasattr(self, "_preserved_tick"):
             self._preserved_tick = None
-        return result
+        return cast('dict[Any, Any]', result)
 
     def reset_session_flag(self, campaign_id: str) -> None:
         """Сбрасывает флаг начала сессии — следующий ход будет session_start.
@@ -1051,13 +1051,13 @@ class GameLoop:
         """DEGOD ITER5: делегат — тело в game_loop/e1_wiring.py."""
         from app.services.game_loop.e1_wiring import e1_relationship_reader
 
-        return e1_relationship_reader(
+        return cast('dict[Any, Any]', e1_relationship_reader(
             self.memory_manager,
             self._resolve_npcs_snapshot,
             campaign_id,
             knower_id,
             recipient_id,
-        )
+        ))
 
     def _project_perception(self, campaign_id: str, scene_state: dict, all_npcs_raw: list) -> Any:
         """ADR-TZ08-8: Вызов PerceptionProjector вне ядра."""
@@ -1324,7 +1324,7 @@ class GameLoop:
         WOUNDS-TZ FIX: контракт зеркалит SceneStateManager.get_scene_state —
         сцены может не быть вовсе (None), а не только пустой словарь.
         """
-        return self.scene_manager.get_scene_state(campaign_id, location_id)
+        return cast('dict[Any, Any] | None', self.scene_manager.get_scene_state(campaign_id, location_id))
 
     def save_scene_state(self, campaign_id: str, scene_state: dict) -> None:
         """B1.4-RECEIVER (R2-В): единый семантический приёмник FE-канала.
@@ -1342,8 +1342,8 @@ class GameLoop:
         import copy as _copy
 
         if not isinstance(scene_state, dict):
-            logger.warning(f"[B14-RECV] non-dict payload ({type(scene_state).__name__}) — ignored")  # S313: runtime-гвард (cast лжёт на мусоре)
-            # type: ignore[unreachable]  # mypy: гвард честно проверяет runtime-мусор вопреки cast-аннотации
+            # S313: runtime-гвард (cast лжёт на мусоре)
+            logger.warning(f"[B14-RECV] non-dict payload ({type(scene_state).__name__}) — ignored")  # type: ignore
             return
         _loc_id = scene_state.get("location_id", "")
         _npc_pos = scene_state.get("npc_positions")
@@ -1372,11 +1372,11 @@ class GameLoop:
 
     def find_starting_location(self, campaign_id: str) -> str:
         """E.2: Инкапсуляция scene_manager.find_starting_location"""
-        return self.scene_manager.find_starting_location(campaign_id)
+        return cast('str', self.scene_manager.find_starting_location(campaign_id))
 
     def list_characters(self, campaign_id: str) -> list:
         """E.2: Инкапсуляция character_service.list_characters"""
-        return self.character_service.list_characters(campaign_id)
+        return cast('list[Any]', self.character_service.list_characters(campaign_id))
 
     def ack_addressing(self, campaign_id: str, event_id: str) -> bool:
         """C3-A2-ACK: Подтверждение получения NPC addressing event клиентом.
@@ -1384,7 +1384,7 @@ class GameLoop:
         Делегирует в TickOrchestrator.ack_addressing() (public API).
         Thread-safe, idempotent. Не меняет NPCState.
         """
-        return self._tick_orch.ack_addressing(campaign_id, event_id)
+        return cast('bool', self._tick_orch.ack_addressing(campaign_id, event_id))
 
     def idle_tick(
         self,
@@ -2772,14 +2772,14 @@ class GameLoop:
             characters = self.character_service.list_characters(campaign_id)
             for char in characters:
                 if char.name == player_name:
-                    return char.model_dump()
+                    return cast('dict[Any, Any]', char.model_dump())
         except Exception as e:
             logger.warning(f"[GAME_LOOP] Персонаж '{player_name}' не найден: {e}")
         return {}
 
     def _build_traces(self, state: _PipelineState, dm_result: dict, elapsed_ms: int) -> list:
         """DEGOD ITER5: делегат — тело в game_loop/pipeline_state.py."""
-        return build_traces(state, dm_result, elapsed_ms)
+        return cast('list[Any]', build_traces(state, dm_result, elapsed_ms))
 
     # ────────────────────────────────────────────────────────────────────────────────
     # УПРАВЛЕНИЕ КАМПАНИЕЙ + СИСТЕМНЫЕ ПРОВЕРКИ
@@ -2869,7 +2869,7 @@ class GameLoop:
 
     def _resolve_world_id(self, campaign_id: str) -> str:
         """Фасад CampaignLifecycle (DEGOD Phase3B)."""
-        return self._campaign_lifecycle.resolve_world_id(campaign_id)
+        return cast('str', self._campaign_lifecycle.resolve_world_id(campaign_id))
 
     def dispose(self) -> None:
         """Закрывает все ресурсы (SQLite connections, cached services).

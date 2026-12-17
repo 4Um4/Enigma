@@ -33,7 +33,7 @@ path: backend/app/services/world/world_object_store.py
 from __future__ import annotations
 
 import math
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Optional, Tuple, cast
 
 from app.domain.exceptions import OntologyViolationError
 from app.domain.object_fsms import (
@@ -187,11 +187,11 @@ def _parent_id(obj: WorldObject) -> Optional[str]:
     attachment — цепочка детерминирована. NPC-хост не резолвится:
     цепочка законно заканчивается."""
     if obj.container_id is not None:
-        return obj.container_id
+        return cast('str | None', obj.container_id)
     if obj.supported_by is not None:
-        return obj.supported_by
+        return cast('str | None', obj.supported_by)
     if obj.attachment is not None:
-        return obj.attachment[0]
+        return cast('str | None', obj.attachment[0])
     return None
 
 

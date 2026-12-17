@@ -20,7 +20,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional
+from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, cast
 
 from app.services.action.player_target_extractor import PlayerTargetExtractor
 
@@ -128,7 +128,7 @@ def detect_and_publish_spatial_transitions(
             )
             get_event_bus().publish(_ge)
 
-    return _spatial_events
+    return cast('list[Any]', _spatial_events)
 
 
 def build_spatial_data_for_dm(
