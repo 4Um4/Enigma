@@ -1063,3 +1063,14 @@ V.0.5.4.8.6_Детерминизм_1 (конвенция V.<версия>_<им�
 **Статус: К0-б Этап D: D-1..D-3 ЗАКРЫТЫ, приёмка s440 MATCH.** Следующий:
 D-4 (RandomKey: world_id в KernelRNG + occurrence_id, подключение
 LifeEngine → TaskScheduler, приёмочные ADR §6 №2-5) — отдельная сессия.
+
+**S442 (2026-12-17). К0-в: live-приёмка scenario_player 3/3 exit=0.** Артефакты:
+docs/playtests/0.5.4.8.6/ (rules_k0vRules + live_k0vLive1..3 + verdict.md).
+Механически PASS (turns=8, errors=0 во всех прогонах, lease чисто), содержательно RED
+по памяти/адресации до этапов 4-5. Дефекты D1-D14 в verdict.md; ключевые:
+RE-D2 дедлок убивает извлечение памяти диалогов в live (D1); двойная адресация
+структурный-партнёр/LLM-resolve конфликтует, вопрос про Горана слушает Люся (D2);
+fallback-ответ «…» вместо отказа (D3); Psyche {} в live (D6); DEF-1 fallback нормой (D10).
+Сетевой контекст дня: баг Receive Window Auto-Tuning Win 25H2 (26300) — сегменты TCP
+после первого на локальных соединениях; фикс netsh autotuninglevel=disabled + лекарь
+Fix_Localhost_TCP.exe (вне репо). zapret/ndisrd оправданы. Драйверы не виноваты.
