@@ -212,7 +212,11 @@ class ScenarioRunner:
                     "kind": "event",
                     "type": str(event.type),
                     "source": str(event.source),
-                    "target": str(payload.get("target_id", "") or ""),
+                    # 3.0 (D2): SOCIAL_ACTION публикует цель под ключом "target"
+        # (контракт SocialActionSubscriber), NPC-события — "target_id".
+        # Писатель читает оба, иначе live-журнал показывает пустой target
+        # при корректном роутинге.
+        "target": str(payload.get("target_id") or payload.get("target") or ""),
                     "step": self._current_step,
                     "tick": self._world.tick,
                     "event_tick": payload.get("event_tick"),
