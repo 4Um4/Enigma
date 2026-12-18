@@ -204,6 +204,9 @@ class NpcDialogueSubscriber:
         # arrival-тик — fail-open (прецедент Р-Б2/S198: dict-события тестов
         # без штампа сохраняют прежнее поведение).
         _event_tick = int(payload.get("event_tick", 0) or 0)
+        # 4.3/этап-5 (мост): линия утверждения переносится в память
+        # слушателя (related_claim_ids). В2: слой только переносит.
+        _claim_id = str(payload.get("claim_id") or "")
 
         listener = payload.get("target_id")
         text = payload.get("text", "")
@@ -669,6 +672,7 @@ class NpcDialogueSubscriber:
                     tick,
                     event_id=_event_id,
                     event_tick=_event_tick,
+                    claim_id=_claim_id,
                 )
             else:
                 self._process_ambient(speaker, listener, tone, topic, tick, event_tick=_event_tick)
@@ -685,6 +689,7 @@ class NpcDialogueSubscriber:
         tick: int,
         event_id: str = "",
         event_tick: int = 0,
+        claim_id: str = "",
     ) -> None:
         """Полная обработка canonical реплики (с текстом от LLM)."""
         _campaign_id = self._get_campaign_id()
@@ -819,9 +824,17 @@ class NpcDialogueSubscriber:
                     "tone": tone,
                     "speaker_id": speaker,
                     "scene_state": {},  # Пустой контекст, apply() использует дефолты
-                    # 4.3/этап-4: событийное время источника (ADR-O-399) —
-                    # иначе fail-loud apply отбросит отложенную запись.
-                    "event_tick": int(tick),
+                    # 4.3/этап-5 (исправление этапа-4): событийное время
+                    # ИСТОЧНИКА (ADR-O-399), не время обработки — fallback
+                    # исполняется позже, arrival-tick уже уехал от события.
+                    # Fail-open: без штампа источника — arrival-тик
+                    # (прецедент Р-Б2), иначе fail-loud apply отбросил бы
+                    # отложенную запись.
+                    "event_tick": int(event_tick or tick),
+                    # 4.3/этап-5 (мост): линия наследуется синтетикой —
+                    # отложенная запись памяти слушателя ссылается на ту
+                    # же линию, что и оригинал NPC_SPOKE.
+                    "claim_id": claim_id,
                     "npc_stress": 0.0,
                 },
                 visibility="public",

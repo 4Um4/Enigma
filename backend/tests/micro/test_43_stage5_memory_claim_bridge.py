@@ -1,0 +1,74 @@
+# path: /project/backend/tests/micro/test_43_stage5_memory_claim_bridge.py
+# Назначение: приёмка 4.3/ЭТАП-5 — мост память<->утверждения. ТЗ: память о
+#   разговоре НЕ свидетельство; EventMemory несёт ССЫЛКУ на линию claim_id
+#   из payload (В2: перенос метаданных), без выдумывания; выживание ссылки
+#   после загрузки = A14. Fallback-синтетика dialogue_line наследует линию.
+import inspect
+import tempfile
+from types import SimpleNamespace
+from unittest.mock import MagicMock
+
+from app.core.constants import TICKS_PER_DAY
+from app.domain.events import EventDTO
+from app.services.memory.memory_manager import MemoryManager
+from app.services.memory.sqlite_store import SqliteMemoryStore
+
+_NS = SimpleNamespace(narrative_cache=(), stress=0.0)
+
+
+def _mm():
+    sig = inspect.signature(MemoryManager.__init__)
+    return MemoryManager(**{n: MagicMock() for n in sig.parameters if n != "self"})
+
+
+def _apply(mm, etype, payload):
+    ev = EventDTO.create(event_type=etype, source="npc_a", payload=payload)
+    mm.apply(ev, _NS, campaign_id="camp")
+    return mm._layered.store.save_event_memory.call_args.kwargs["mem_data"]
+
+
+def test_apply_links_claim_line_from_payload():
+    mm = _mm()
+    mem = _apply(
+        mm, "npc_spoke",
+        {"npc_id": "npc_b", "text": "меч у вора", "claim_id": "claim-1", "event_tick": 2 * TICKS_PER_DAY + 5},
+    )
+    assert mem.related_claim_ids == ("claim-1",)
+    assert mem.provenance == "direct_dialogue"
+    assert mem.day == 2 and mem.tick == 2 * TICKS_PER_DAY + 5
+
+
+def test_apply_without_claim_links_nothing():
+    mm = _mm()
+    mem = _apply(mm, "npc_moved", {"npc_id": "npc_b", "event_tick": 10})
+    assert mem.related_claim_ids == ()  # выдумывать линию запрещено (ТЗ 4.3)
+
+
+def test_link_survives_load_roundtrip_a14():
+    mm = _mm()
+    mem = _apply(mm, "npc_spoke", {"npc_id": "npc_b", "text": "меч", "claim_id": "claim-9", "event_tick": 5})
+    store = SqliteMemoryStore(tempfile.mktemp(suffix=".sqlite"))
+    store.save_event_memory("mx", "camp", mem)
+    mm._layered.store = store
+    restored = mm.load_narrative_from_sqlite("camp", "npc_b")
+    assert restored is not None and len(restored) == 1
+    r = restored[0]
+    assert r.related_claim_ids == ("claim-9",)  # A14: ссылка выжила
+    assert r.provenance == "direct_dialogue" and r.tick == 5
+
+
+def test_fallback_synthetic_carries_claim_id():
+    from app.services.events.npc_dialogue_subscriber import NpcDialogueSubscriber
+
+    sig = inspect.signature(NpcDialogueSubscriber.__init__)
+    sub = NpcDialogueSubscriber(**{n: MagicMock() for n in sig.parameters if n != "self"})
+    sub.memory = MagicMock()
+    sub.memory.add_dialogue_turn.side_effect = RuntimeError("DL-06-test")
+    sub._process_canonical(
+        "npc_a", "npc_b", "меч у вора", "NEUTRAL", "тема", 5,
+        event_id="", event_tick=7, claim_id="claim-1",
+    )
+    ev = sub.memory.add_pending_dialogue_memory.call_args[0][0]
+    assert ev.payload["claim_id"] == "claim-1"  # линия доезжает до отложенной записи
+    assert ev.payload["event_tick"] == 7
+    assert ev.payload["npc_id"] == "npc_b"

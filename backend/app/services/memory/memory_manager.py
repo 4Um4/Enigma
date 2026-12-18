@@ -300,6 +300,14 @@ class MemoryManager:
         else:
             _provenance = "direct_observation"
 
+        # 4.3/ЭТАП-5 (мост): память о разговоре НЕ свидетельство о событии —
+        # EventMemory получает ССЫЛКУ на линию утверждения (claim_id из
+        # payload; В2: диалоговый слой только переносит метаданные).
+        # Нет линии — пусто: выдумывать claim запрещено (минт делает
+        # CLAIM-канал по event.id). Эпистемическое содержимое не копируется.
+        _claim_id = str(payload.get("claim_id") or "")
+        _related_claims = (_claim_id,) if _claim_id else ()
+
         # 1. Clarity восприятия (расстояние, свет, стресс NPC)
         scene_state = payload.get("scene_state", {})
         from app.services.npc.perception_filter import _npc_distance
@@ -366,6 +374,7 @@ class MemoryManager:
             day=_memory_day,
             tick=_event_time,
             provenance=_provenance,
+            related_claim_ids=_related_claims,
             importance=importance,
             clarity=clarity,
             confidence=0.95 if clarity > 0.7 else 0.75,
