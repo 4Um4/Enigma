@@ -29,6 +29,24 @@ logger = logging.getLogger(__name__)
 
 _L_TIMEOUT_SEC: float = 30.0  # 021 calibration (ARCH-022 timeout)
 
+# 2.20 (D3): детерминированные внутриролевые отказы вместо телесного
+# молчания при secret_leak — NPC человек, а не пустое место: отказ
+# словами, без раскрытия тайны. Выбор — md5 контекста реплики
+# (прецедент К0-б / ADR-O-399 Iter2): replay-детерминизм, без LLM.
+_D3_REFUSALS: tuple[str, ...] = (
+    "Об этом я говорить не стану.",
+    "Не для чужих ушей.",
+    "Спроси о чём-нибудь другом.",
+    "На такие вопросы я не отвечаю.",
+    "Эту тему лучше не трогать.",
+)
+
+
+def _d3_pick_refusal(key: str) -> str:
+    import hashlib
+
+    return _D3_REFUSALS[int(hashlib.md5(key.encode("utf-8")).hexdigest(), 16) % len(_D3_REFUSALS)]
+
 
 class DialogueContractViolation(Exception):
     """Нарушение контракта диалоговой системы (например, отсутствие STM)."""
@@ -1355,13 +1373,20 @@ class DialogueExecutor:
             # директивой; повторный отказ — честный fallback, как прежде.
             # Без таймера: первая генерация уже прошла — роутер жив.
             _violation = _loud_getattr(validation, "violation", None)
-            if validation.is_fallback and _violation in (
-                "non_russian",
-                "empty",
-                "repeat",
-                "narration",
-                "secret_leak",
-                "not_addressed",
+            # 2.20 (D3): утечка приходит с суффиксом основы
+            # ("secret_leak:<стем>", response_validator._leaks_secret) —
+            # точное вхождение в кортеж не ловило её, ретрай был мёртв.
+            if validation.is_fallback and (
+                _violation
+                in (
+                    "non_russian",
+                    "empty",
+                    "repeat",
+                    "narration",
+                    "secret_leak",
+                    "not_addressed",
+                )
+                or str(_violation or "").startswith("secret_leak")
             ):
                 try:
                     _retry_prompt = (
@@ -1370,6 +1395,13 @@ class DialogueExecutor:
                         "по смыслу: НЕ повторяй свои предыдущие реплики из контекста разговора "
                         "и не пересказывай уже сказанное — двигай разговор дальше.]"
                     )
+                    # 2.20 (D3): ретрай при утечке получает прицельную
+                    # директиву отказа (generic-кириллица тайну не спасает).
+                    if str(_violation or "").startswith("secret_leak"):
+                        _retry_prompt += (
+                            "\n[СТРОГО: предыдущая попытка раскрывала чужую тайну. НИ СЛОВА о запретной теме. "
+                            "Внутри роли откажись отвечать: короткий живой отказ, без подтверждения и отрицания.]"
+                        )
                     _retry_raw = self._router.request_for_agent(
                         agent_name="npc",
                         prompt=_retry_prompt,
@@ -1470,6 +1502,26 @@ class DialogueExecutor:
                 except Exception as _k23_err:
                     logger.warning("[K23-IMPULSE] queue failed for %s: %s", task.owner_id, _k23_err)
             if validation.is_fallback:
+                # 2.20 (D3): при secret_leak телесное молчание «…» заменено
+                # внутриролевым отказом (детерминированный пул _D3_REFUSALS).
+                # Остальные нарушения — прежний контракт молчания (FIX-K15).
+                _final_violation = str(_loud_getattr(validation, "violation", None) or "")
+                if _final_violation.startswith("secret_leak"):
+                    _refusal = _d3_pick_refusal(
+                        "{0}:{1}:{2}:{3}:{4}".format(
+                            task.campaign_id,
+                            task.owner_id,
+                            req.target_id,
+                            req.topic,
+                            _loud_getattr(task, "tick", 0),
+                        )
+                    )
+                    logger.info(
+                        "[D3-REFUSAL] %s: %s -> внутриролевой отказ (не «…»)",
+                        task.owner_id,
+                        _final_violation,
+                    )
+                    return _refusal
                 return "…"
             return cast('str', validation.text)
         except Exception as e:
