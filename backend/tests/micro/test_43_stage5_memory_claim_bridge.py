@@ -109,3 +109,24 @@ def test_bridge_without_mint_links_nothing():
     mm.apply(ev, _NS, campaign_id="camp")
     mem = mm._layered.store.save_event_memory.call_args.kwargs["mem_data"]
     assert mem.related_claim_ids == ()  # нет минта — нет линии (выдумывать запрещено)
+
+# 4.3/ЭТАП-5 live-fix: порядок диспатча — минт клейма раньше памяти.
+def test_bridge_mint_dispatched_before_memory_writer():
+    from app.services.events.event_bus import EventBus
+    from app.services.events.event_types import EventType
+
+    bus = EventBus()
+    order: list[str] = []
+
+    def _memory_writer(event: object) -> None:
+        order.append("memory")
+
+    def _mint(event: object) -> None:
+        order.append("mint")
+
+    bus.subscribe(EventType.PLAYER_SPOKE, _memory_writer)
+    bus.subscribe(EventType.PLAYER_SPOKE, _mint)
+    bus.prioritize(EventType.PLAYER_SPOKE, _mint)
+    ev = EventDTO.create(event_type="PLAYER_SPOKE", source="Игрок", payload={"content": "тест порядка"})
+    bus.publish(ev)
+    assert order == ["mint", "memory"]
