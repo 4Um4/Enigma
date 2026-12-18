@@ -245,6 +245,18 @@ class TurnPipeline:
             _avatar_dict = asdict(_avatar_state)
             _avatar_dict["npc_id"] = "player"
             _avatar_dict["id"] = "player"
+            # 2.21 (D10): игрок в raw-ростре с локацией и координатой
+            # (DEF-1 loc=None) — из SSOT npc_positions (узел уже с
+            # fallback-регистрацией из scene_init).
+            try:
+                _scene_for_player = getattr(_ctx, "scene_state", None) or getattr(shared_context, "scene_state", None) or {}
+                _player_node = (_scene_for_player.get("npc_positions", {}) or {}).get("player", {}) or {}
+                if _scene_for_player.get("location_id"):
+                    _avatar_dict.setdefault("location_id", _scene_for_player.get("location_id"))
+                if _player_node.get("local_position"):
+                    _avatar_dict["local_position"] = _player_node["local_position"]
+            except Exception:
+                pass
             if hasattr(_ctx, "all_npcs_raw") and _ctx.all_npcs_raw is not None:
                 _ctx.all_npcs_raw = [n for n in _ctx.all_npcs_raw if n.get("npc_id") != "player"]
                 _ctx.all_npcs_raw.append(_avatar_dict)
@@ -663,7 +675,7 @@ class TurnPipeline:
                 _update_player_position,
             )
 
-            _update_player_position(scene_state, player_position)
+            _update_player_position(scene_state, player_position, campaign_id=campaign_id, location=_loc_id)
             _sync_game_time(scene_state, shared_context)
 
         return cast(dict[str, Any], scene_state)

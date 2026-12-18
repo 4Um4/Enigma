@@ -7,6 +7,7 @@ path: backend/app/services/game_loop/scene_init.py
 
 import logging
 import time as _time
+from pathlib import Path
 from typing import Any, cast
 
 from app.core.calendar import Calendar
@@ -65,9 +66,73 @@ def _materialize_npc_inventory(loop: Any, scene_state: dict) -> None:
             logger.warning(f"[GAME_LOOP] Ошибка материализации инвентаря {npc_id}: {e}")
 
 
-def _update_player_position(scene_state: dict, player_position: tuple[float, float] | None) -> None:
-    """ADR-048 Phase 3: Позиция игрока пишется ТОЛЬКО в npc_positions.player."""
+def _resolve_player_position_fallback(
+    campaign_id: str | None,
+    location: str | None,
+    editor_root: Path | None = None,
+) -> tuple[float, float] | None:
+    """2.21 (D10): позиция игрока, когда фронт не прислал координату.
+
+    Детерминированные источники по приоритету:
+    1) campaign_meta.json metadata player_world_x/y — S85-NEW-GAME init
+       (campaign_lifecycle:263) и персист idle-оракула (game_loop:1551);
+    2) player_spawn из editor JSON локации (frontend/map_editor) — тот же
+       источник, что читает S85; фронт не требуется.
+    None = зарегистрировать не из чего (прежнее поведение + CRITICAL-лог).
+    """
+    if campaign_id:
+        try:
+            from app.services.campaign_state_service import get_campaign_state_service
+
+            _svc = get_campaign_state_service()
+            _cs = _svc.get_campaign_state(campaign_id) if _svc else None
+            if _cs is not None:
+                _wx = _cs.metadata.get("player_world_x")
+                _wy = _cs.metadata.get("player_world_y")
+                if _wx is not None and _wy is not None:
+                    return (float(_wx), float(_wy))
+        except Exception as _cs_err:
+            logger.debug(f"[SCENE_INIT] metadata spawn fallback failed: {_cs_err}")
+    if editor_root is None and campaign_id and location:
+        editor_root = (
+            Path(__file__).resolve().parents[4]
+            / "frontend"
+            / "map_editor"
+            / "campaigns"
+            / campaign_id
+            / "locations"
+        )
+    if editor_root is not None and location:
+        try:
+            import json as _json
+
+            _spawn_file = Path(editor_root) / f"{location}.json"
+            if _spawn_file.exists():
+                _spawn = _json.loads(_spawn_file.read_text(encoding="utf-8")).get("player_spawn")
+                if isinstance(_spawn, dict):
+                    return (float(_spawn.get("x", 0.0)), float(_spawn.get("y", 0.0)))
+        except Exception as _spawn_err:
+            logger.debug(f"[SCENE_INIT] editor spawn fallback failed: {_spawn_err}")
+    return None
+
+
+def _update_player_position(
+    scene_state: dict,
+    player_position: tuple[float, float] | None,
+    campaign_id: str | None = None,
+    location: str | None = None,
+    editor_root: Path | None = None,
+) -> None:
+    """ADR-048 Phase 3: Позиция игрока пишется ТОЛЬКО в npc_positions.player.
+
+    2.21 (D10): при player_position=None (фронт не прислал координату —
+    стенд/REST-клиенты) позиция резолвится детерминированным fallback'ом
+    (_resolve_player_position_fallback), чтобы игрок стал полноправным
+    узлом npc_positions — от этого зависят слышимость и адресация.
+    """
     node = scene_state.setdefault("npc_positions", {}).setdefault("player", {})
+    if player_position is None and not node.get("local_position"):
+        player_position = _resolve_player_position_fallback(campaign_id, location, editor_root)
     if player_position is None:
         # ENIGMA SELF-HEALING (Level 0): Логируем, если координат нет, но не крашим init (игрок может заспавниться позже).
         if not node.get("local_position"):
@@ -337,7 +402,7 @@ def init_scene_state(
         return {}
 
     # 2. Позиция игрока + синхронизация времени
-    _update_player_position(scene_state, player_position)
+    _update_player_position(scene_state, player_position, campaign_id=campaign_id, location=location)
     _sync_game_time(scene_state, shared_context)
 
     # 3. LifeEngine: согласование + тик расписания

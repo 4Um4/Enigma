@@ -138,10 +138,19 @@ class PlayerAvatarService:
             return None
         try:
             data = json.loads(path.read_text(encoding="utf-8-sig"))
-            # Проверка совпадения имени
-            if data.get("state", {}).get("npc_id") != player_name:
-                logger.warning(f"[AVATAR] имя не совпадает: {data.get('state', {}).get('npc_id')} != {player_name}")
-                return None
+            # Проверка совпадения имени.
+            # 2.21 (D7): journal-only файл (_persist_journal пишет
+            # dialog_journal + name_knowledge ДО первого save_state) не имеет
+            # ключа "state" — прежняя проверка трактовала отсутствие как
+            # npc_id=None и отбраковывала аватар («None != Tester»), каждый
+            # ход роняя живое состояние на дефолты памяти. Mismatch — только
+            # когда state ЕСТЬ, имя в нём непусто и чужое.
+            _state = data.get("state")
+            if isinstance(_state, dict):
+                _stored_name = _state.get("npc_id")
+                if _stored_name and _stored_name != player_name:
+                    logger.warning(f"[AVATAR] имя не совпадает: {_stored_name} != {player_name}")
+                    return None
             # B1.3-FIX + J-FIX: загрузка журнала — MERGE, не перезапись.
             # RAM может быть новее диска (append персистит, но между append
             # и save_state диск отстаёт). Приоритет — более полный список.
