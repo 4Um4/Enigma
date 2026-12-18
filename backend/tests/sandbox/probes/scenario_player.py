@@ -58,6 +58,27 @@ _RULES_DEFAULT = ["Пусть будет так."]
 # К0-б: журнал промптов стаба (диагностика недетерминизма md5-выбора).
 _PROMPT_LOG: Path | None = None
 
+_PROMPT_LOCK: Any = None
+
+
+def _log_prompt_call(agent_name: str, prompt: str) -> None:
+    """2.18 (D12): единая запись промпта в prompts.txt — и в rules, и в live."""
+    global _PROMPT_LOCK
+    if _PROMPT_LOG is None:
+        return
+    if _PROMPT_LOCK is None:
+        import threading
+
+        _PROMPT_LOCK = threading.Lock()
+    with _PROMPT_LOCK:
+        with _PROMPT_LOG.open("a", encoding="utf-8") as f:
+            f.write(
+                "--- call ---" + chr(10)
+                + f"md5={hashlib.md5(prompt.encode('utf-8')).hexdigest()}" + chr(10)
+                + f"agent={agent_name}" + chr(10)
+                + f"prompt={prompt!r}" + chr(10)
+            )
+
 
 def _rules_reply(agent_name: str, prompt: str) -> str:
     """Детерминированный ответ стаба: md5 промпта -> индекс в пуле фраз."""
@@ -82,16 +103,8 @@ def _install_rules_stub() -> None:
         system_prompt: str | None = None,
         priority: str = "canonical",
     ) -> str:
-        reply = _rules_reply(agent_name, prompt)
-        if _PROMPT_LOG is not None:
-            with _PROMPT_LOG.open("a", encoding="utf-8") as f:
-                f.write(
-                    "--- call ---" + chr(10)
-                    + f"md5={hashlib.md5(prompt.encode('utf-8')).hexdigest()}" + chr(10)
-                    + f"agent={agent_name}" + chr(10)
-                    + f"prompt={prompt!r}" + chr(10)
-                )
-        return reply
+        _log_prompt_call(agent_name, prompt)
+        return _rules_reply(agent_name, prompt)
 
     async def _request(
         self: ModelRouter,
@@ -106,6 +119,25 @@ def _install_rules_stub() -> None:
 
     ModelRouter.request_for_agent = _request_for_agent  # type: ignore[method-assign]
     ModelRouter.request = _request  # type: ignore[method-assign]
+
+
+def _install_live_prompt_log() -> None:
+    """2.18 (D12): в live тоже писать prompts.txt — без него отладка промптов слепая.
+
+    Обёртка над боевым ModelRouter.request_for_agent: поведение не меняется,
+    промпт логируется ДО запроса (виден даже при отказе RE-D2/таймауте).
+    """
+    from app.services.llm.router import ModelRouter
+
+    _original = ModelRouter.request_for_agent
+
+    def _logged_request_for_agent(self: Any, *args: Any, **kwargs: Any) -> str:
+        agent_name = args[0] if args else kwargs.get("agent_name", "?")
+        prompt = args[1] if len(args) > 1 else kwargs.get("prompt", "")
+        _log_prompt_call(str(agent_name), str(prompt))
+        return _original(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    ModelRouter.request_for_agent = _logged_request_for_agent  # type: ignore[method-assign]
 
 
 def _install_sync_executor(world: Any) -> None:
@@ -403,6 +435,7 @@ def main() -> None:
             alive = False
         if not alive:
             raise SystemExit(f"live: llama не отвечает на {base}/health — поднимите её llama_boot.py")
+        _install_live_prompt_log()
     else:
         _install_rules_stub()
         # rules-режиму LLM не нужен: module-level ensure_llm в IPT шёл бы в
