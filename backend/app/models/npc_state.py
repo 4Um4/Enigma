@@ -248,6 +248,13 @@ class EventMemory:
     # не состояние. Существование трейса — вопрос E2-резолвера.
 
     def __post_init__(self) -> None:
+        # 4.3/этап-7 (A6, словарь ТЗ): «compressed» — операционное значение
+        # provenance, легальное ТОЛЬКО у сжатых записей (is_compressed=True);
+        # иначе fail-loud — невосстановимое происхождение не маскируем.
+        if self.provenance == "compressed" and not self.is_compressed:
+            raise ValueError(
+                "EventMemory: provenance='compressed' без is_compressed — невалидно (A6)"
+            )
         # Защита от невалидных значений при загрузке из JSON
         object.__setattr__(self, "importance", max(0.0, min(1.0, self.importance)))
         object.__setattr__(self, "clarity", max(0.0, min(1.0, self.clarity)))
@@ -303,6 +310,12 @@ class EventMemory:
             contract_ref=self.contract_ref,
             is_compressed=self.is_compressed,
             compressed_from=self.compressed_from,
+            # 4.3/этап-7: событийное время/происхождение/линии утверждений
+            # переживают decay — иначе распад молча обнулял бы контракт
+            # этапа 4 (tick=0, provenance="unknown") и мост этапа 5.
+            tick=self.tick,
+            provenance=self.provenance,
+            related_claim_ids=self.related_claim_ids,
             actor_id=self.actor_id,
         )
 

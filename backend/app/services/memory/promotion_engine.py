@@ -137,6 +137,15 @@ class MemoryPromotionEngine:
 
             template = _resolve_template(batch[0].tags)
 
+            # 4.3/этап-7 (A6): сжатая абстракция честно наследует время и
+            # происхождение исходников — не дефолты tick=0/unknown. Словарь
+            # ТЗ: «compressed» — операционное значение provenance, легальное
+            # только у сжатых записей; исходные происхождения — через
+            # compressed_from, линии утверждений — union related_claim_ids.
+            _max_tick = max(getattr(e, "tick", 0) or 0 for e in batch)
+            _related: set = set()
+            for _e in batch:
+                _related.update(getattr(_e, "related_claim_ids", ()) or ())
             compressed = EventMemory(
                 event_type="compressed",
                 target_id=most_common_target,
@@ -151,6 +160,9 @@ class MemoryPromotionEngine:
                 npc_id=batch[0].npc_id,
                 tags=batch[0].tags,
                 is_compressed=True,
+                tick=_max_tick,
+                provenance="compressed",
+                related_claim_ids=tuple(sorted(_related)),
                 actor_id=batch[0].actor_id,
                 compressed_from=tuple(getattr(e, "id", f"seq_{e.sequence_id}") for e in batch),
             )
