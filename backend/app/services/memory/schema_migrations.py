@@ -65,9 +65,16 @@ MEMORY_V3_SPEC = MigrationSpec(
 
 
 def register_enigma_memory_v3() -> None:
-    """Единственная точка регистрации spec 2->3 (S1). Не идемпотентна:
-    повторный вызов на процесс = дуэль from_version=2, раннер отклонит
-    fail-fast. Вызывать один раз до run_startup_migrations."""
-    from app.services.state.migration_runner import register_migrations
+    """Единственная точка регистрации spec 2->3 (S1). Идемпотентна на
+    процесс: гвард по (store_id, from_version) в _EXTERNAL_SPECS —
+    _check_migrations зовётся многократно (тесты гейта d70), повторная
+    регистрация = дубль from_version=2, раннер отклоняет fail-fast."""
+    from app.services.state.migration_runner import (
+        _EXTERNAL_SPECS,
+        register_migrations,
+    )
 
+    for _s in _EXTERNAL_SPECS:
+        if _s.store_id == MEMORY_V3_SPEC.store_id and _s.from_version == MEMORY_V3_SPEC.from_version:
+            return
     register_migrations(MEMORY_V3_SPEC)

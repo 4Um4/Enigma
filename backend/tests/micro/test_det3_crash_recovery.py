@@ -49,6 +49,10 @@ def run(saves_dir, replay_dir, ticks, kill_at, kill_flag):
     # Стампинг tmp-БД MigrationRunner'ом — как будущий конфиг-гейт D70:
     # свежие БД = v0; версии 2/1 — канон Шага D. Идемпотентен (II.3).
     from app.services.state import migration_runner as _mr
+    # 4.2: стор рождает v3-схему (маркер provenance); без регистрации v3
+    # раннер с builtin-цепочкой (HEAD=2) отклонил бы БД как «v3 новее HEAD».
+    from app.services.memory.schema_migrations import register_enigma_memory_v3 as _reg_v3
+    _reg_v3()
     _outcomes = _mr.run_startup_migrations(make_backup=False)
     from app.services.scene_state_manager import SceneStateManager
 
@@ -194,7 +198,7 @@ def test_det3_kill_before_phase10_flush(tmp_path):
     assert after["duplicates"] == []
     assert after["phantom_ticks"] is False
     assert after["integrity"] == {"memory": "ok", "runtime": "ok"}
-    assert after["user_version"] == {"memory": 2, "runtime": 1}
+    assert after["user_version"] == {"memory": 3, "runtime": 1}
 
 
 def test_det3_kill_after_l1_before_runtime(tmp_path):
@@ -216,4 +220,4 @@ def test_det3_clean_point_full_match(tmp_path):
     assert after["duplicates"] == []
     assert after["phantom_ticks"] is False
     assert after["integrity"] == {"memory": "ok", "runtime": "ok"}
-    assert after["user_version"] == {"memory": 2, "runtime": 1}
+    assert after["user_version"] == {"memory": 3, "runtime": 1}
