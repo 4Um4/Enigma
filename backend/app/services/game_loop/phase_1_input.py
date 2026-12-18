@@ -219,6 +219,12 @@ def resolve_target_with_candidates(field: IntentSemanticField, scene_context: An
                 return _nid, []
 
     raw_words = _content_words(field.raw_text)
+    # D2 (3.0): падежи — pymorphy3. Леммы слов реплики и слов имён сводятся
+    # в один набор сравнения: «Горану» → «горан» матчится в имя «Горан».
+    # Без этого падежная форма проваливалась в анафорный fallback, где
+    # LLM-референс («player») перебивал структурного адресата.
+    raw_words = raw_words | {lm for lm in ({_lemmatize(w) for w in raw_words}) if lm}
+    entries = [(nid, w | {lm for lm in ({_lemmatize(x) for x in w}) if lm}) for nid, w in entries]
     full = [nid for nid, w in entries if w and w.issubset(raw_words)]
     partial = [nid for nid, w in entries if w and (w & raw_words)]
 
@@ -309,11 +315,24 @@ def resolve_player_intent(
     # ADR-035: Строгая типизация семантики (Убийство Dict[str, Any])
     # ЗАПРЕЩЕНО превращать UNCERTAIN в None — это убивает S28 Gate и Трубу Воли.
     # Система должна знать, что действие неопределено, а не считать, что его нет.
+    # D2 (3.0, новая постановка): адресат = структурный dialogue_partner
+    # (F-D1b), имена в тексте — тема. Текстовый резолв не перебивает
+    # структурного адресата: «Что я вчера сказал Горану?» при partner
+    # maid_lusya не должен резолвиться в «player» (анафора) и терять
+    # адресата. Конфликт логируется громко (ТЗ: «не гасится молча»).
+    # Нет структурного адресата — прежнее поведение (текст-резолв).
+    _structural_target = (target or "").strip()
+    if _structural_target and resolved_target_id and resolved_target_id != _structural_target:
+        logger.warning(
+            f"[D2_ADDRESSEE] structural partner {_structural_target!r} overrides text-resolve {resolved_target_id!r} (имя в тексте — тема)"
+        )
+    _final_target_id = _structural_target or resolved_target_id
+
     _intent_params = IntentParametersDTO(
         semantic_action=semantic_field.action_type.value,
         actor_id=resolved_actor_id,  # ADR-O-315: Инъекция ID актора
         target_reference=semantic_field.target_reference,
-        target_id=resolved_target_id,  # Инъекция ID из Слоя 2
+        target_id=resolved_target_id,  # Инъекция ID из Слоя 2 (deprecated; канон — original_intent.target, D2)
         physical_force=semantic_field.physical_force,
         emotional_charge=semantic_field.emotional_charge,
         social_pressure=semantic_field.social_pressure,
@@ -342,7 +361,7 @@ def resolve_player_intent(
 
     intent = IntentDTO(
         action=final_action,
-        target=resolved_target_id or target,
+        target=_final_target_id,
         parameters=_intent_params,
         text=raw_action,
     )

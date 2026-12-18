@@ -697,6 +697,18 @@ class PlayerTargetExtractor:
             if name_forms:
                 for form in name_forms:
                     pos = lower.find(form)
+                    # D2 (3.0): падежи — pymorphy3. «Горану» → лемма «горан»
+                    # матчится в name_forms «Горан»; без этого падежная форма
+                    # промахивалась и экстрактор падал в sticky-таргет
+                    # (дефект «разрешение „Горану" даёт „Тень"»).
+                    if pos == -1 and _lemma_to_word:
+                        try:
+                            _form_lemma = _morph.parse(form)[0].normal_form
+                            _lemma_word = _lemma_to_word.get(_form_lemma)
+                            if _lemma_word:
+                                pos = lower.find(_lemma_word)
+                        except Exception:
+                            pos = -1
                     if pos != -1:
                         # Прямое обращение: "Привет, Тень" (после запятой или в начале)
                         # Косвенное упоминание: "относишься к Люсе" (перед именем предлог "к")
