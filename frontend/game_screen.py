@@ -233,8 +233,6 @@ from api_client import ActionQueue, create_game_gateway  # noqa: E402
 
 # Тайминги опроса backend из constants.py (frontend-side)
 from constants import (  # noqa: E402
-    DIALOGUE_FOCUS_MIN_INTERVAL_MS,
-    DIALOGUE_FOCUS_SPEEDUP,
     IDLE_TICK_FAR_MS,
     IDLE_TICK_MID_MS,
     IDLE_TICK_MID_RADIUS,
@@ -1572,7 +1570,7 @@ class GameScreen:
                 )
                 logger.debug(f"[TELEGRAPH] event-driven: {_telegraph_text}")
 
-            # Фаза 2.1 — TAB Dialogue Focus (GC-DIALOGUE-01/§8). 4.0б: distance-интервал удалён (вариант А)
+            # 4.0б (вердикт Мастера): фиксированный интервал 500 мс; при открытом диалоговом вводе время стоит (гейт UX-DLG-PAUSE)
             _now = pygame.time.get_ticks()
             # TAB Dialogue Focus: режим внимания, НЕ режим симуляции. Базовый
             # 4.0б Вариант А (вердикт Мастера): календарная скорость мира не
@@ -1586,13 +1584,6 @@ class GameScreen:
             # календаря = 10*ts/0.5 = 20*ts игр.сек/сек — одинакова NEAR/MID/FAR
             # при любом ts. Вариант Б (кратный тик) — отложен в реестр техдолга.
             _tick_interval = 500
-            if text_input.focused:
-                # ×4 внимания: NEAR 500→125 (floor 125 = не чаще 8 тик/с),
-                # MID 1500→375, FAR 3000→750
-                _tick_interval = max(
-                    DIALOGUE_FOCUS_MIN_INTERVAL_MS,
-                    _tick_interval // DIALOGUE_FOCUS_SPEEDUP,
-                )
             # Запускаем новый idle_tick если пора и предыдущий завершён
             if _now - _last_idle_tick >= _tick_interval and not _idle_tick_running[0]:
                 # B1.4-FIX: убран contextlib.suppress(Exception), который маскировал
