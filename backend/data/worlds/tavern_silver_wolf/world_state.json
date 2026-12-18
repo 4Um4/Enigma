@@ -2,7 +2,7 @@
   "agent_states": {
     "blacksmith_orm": {
       "activity": "",
-      "last_tick": 351,
+      "last_tick": 263,
       "local_x": 10.5,
       "local_y": 5.0,
       "location_id": "tavern",
