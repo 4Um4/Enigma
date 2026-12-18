@@ -152,8 +152,10 @@ def _check_migrations() -> Tuple[List[str], List[Tuple[str, str, int, int]]]:
         # владельцем ДО запуска раннера (S1-контракт ADR-O-426).
         from app.services.memory.schema_migrations import (
             register_enigma_memory_v3,
+            register_enigma_memory_v4,
         )
         register_enigma_memory_v3()
+        register_enigma_memory_v4()
 
         results = run_startup_migrations(make_backup=True)
         for r in results:

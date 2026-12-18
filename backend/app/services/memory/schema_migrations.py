@@ -78,3 +78,43 @@ def register_enigma_memory_v3() -> None:
         if _s.store_id == MEMORY_V3_SPEC.store_id and _s.from_version == MEMORY_V3_SPEC.from_version:
             return
     register_migrations(MEMORY_V3_SPEC)
+
+
+_V4_STATEMENTS: tuple[str, ...] = (
+    "ALTER TABLE event_memories ADD COLUMN related_claim_ids_json TEXT DEFAULT '[]'",
+)
+
+
+def _apply_v4(conn: sqlite3.Connection) -> None:
+    # Чистая функция соединения: только execute, без COMMIT (ведёт раннер).
+    for stmt in _V4_STATEMENTS:
+        conn.execute(stmt)
+
+
+MEMORY_V4_SPEC = MigrationSpec(
+    store_id="enigma_memory",
+    from_version=3,
+    to_version=4,
+    owner="4.3/этап-3",
+    description=(
+        "event_memories.related_claim_ids_json TEXT DEFAULT '[]' — мост памяти"
+        " к линиям утверждений (ТЗ 4.3 этап 3, A14 roundtrip); модель"
+        " EventMemory получает related_claim_ids, эпистемическое содержимое"
+        " НЕ копируется"
+    ),
+    apply=_apply_v4,
+)
+
+
+def register_enigma_memory_v4() -> None:
+    """Единственная точка регистрации spec 3->4 (S1). Идемпотентна на
+    процесс: гвард по (store_id, from_version) — см. register_enigma_memory_v3."""
+    from app.services.state.migration_runner import (
+        _EXTERNAL_SPECS,
+        register_migrations,
+    )
+
+    for _s in _EXTERNAL_SPECS:
+        if _s.store_id == MEMORY_V4_SPEC.store_id and _s.from_version == MEMORY_V4_SPEC.from_version:
+            return
+    register_migrations(MEMORY_V4_SPEC)

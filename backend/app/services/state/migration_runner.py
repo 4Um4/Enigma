@@ -415,7 +415,10 @@ def _classify_enigma_memory(conn: sqlite3.Connection) -> int:
     # v3 (4.2/NL-1): маркер — provenance. Правка ДАННЫХ МАРКЕРОВ, не
     # механики раннера (S1): без неё свежая v3-БД классифицировалась бы
     # как v2, и миграция 2->3 упала бы на дубликате колонки.
-    return 3
+    if "related_claim_ids_json" not in _table_columns(conn, "event_memories"):
+        return 3
+    # v4 (4.3/этап 3): маркер — related_claim_ids_json.
+    return 4
 
 
 def _classify_enigma_runtime(conn: sqlite3.Connection) -> int:
