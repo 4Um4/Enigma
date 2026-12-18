@@ -188,6 +188,8 @@ class DialogueExecutor:
                     "topic": req.topic,
                     "emotional_state": req.emotional_state,
                     "proposition": None,
+                    "claim_id": getattr(req, "claim_id", None),
+                    "original_source_id": getattr(req, "original_source_id", None),
                     "intent_type": req.intent_type,
                     "text_source": "deterministic",
                 },
@@ -430,6 +432,8 @@ class DialogueExecutor:
                 "topic": req.topic,
                 "emotional_state": req.emotional_state,
                 "proposition": _proposition,  # S198 FIX: Сохраняем эпистемическое утверждение для COMMUNICATION_CLAIM
+                "claim_id": getattr(req, "claim_id", None),
+                "original_source_id": getattr(req, "original_source_id", None),
                 "name_map": _name_map,  # B4-P5B-NAMEMAP: соответствие имён спикера для верификатора
                 "intent_type": req.intent_type,  # S201 FIX: Пробрасываем intent_type для ClaimEventSubscriber fallback
                 # STUB-JOURNAL (RM): провенанс текста — "llm" (живое перо) или
@@ -1324,6 +1328,8 @@ class DialogueExecutor:
                     "topic": req.topic,
                     "target_id": req.target_id,
                     "proposition": _loud_getattr(req, "proposition", None),
+                    "claim_id": getattr(req, "claim_id", None),
+                    "original_source_id": getattr(req, "original_source_id", None),
                     "system_prompt": system_prompt,
                     "user_prompt": user_prompt,
                     "max_tokens": 220,

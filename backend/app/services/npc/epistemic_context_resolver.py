@@ -67,6 +67,7 @@ class EpistemicContextResolver:
         _trigger_prop = None
         _trigger_source = None
         _trigger_conf = 0.0  # GATE-TRIGGER-01: трекер conf только угрозных записей
+        _lineage: dict = {}  # 4.3/ЭТАП-1 (В2): pkey -> (claim_id, original_source_id)
         # GC-RELEVANCE-01 (R1): клеймы о самом себе — отдельный канал сбора.
         # Stage B: track (proposition, confidence) pairs for sort-by-confidence
         about_self_with_conf = []
@@ -83,6 +84,12 @@ class EpistemicContextResolver:
             pred = record.proposition.predicate
             subj = record.proposition.subject_id
             _obj = record.proposition.object_id
+            # 4.3/ЭТАП-1 (В2): lineage каждой известной линии для переноса
+            # через контекст диалога (claim_id + оригинальный источник).
+            _lineage[(subj, pred.value, _obj, record.proposition.polarity)] = (
+                record.source_claim_id or None,
+                record.original_source_id or record.source_id,
+            )
 
             # COGNITIVE-CONTINUITY-01: agent — жертва оскорбления (object_id == agent_id).
             # Канал about_self: салиентность собственного имени. Работает при любой
@@ -184,6 +191,7 @@ class EpistemicContextResolver:
             max_confidence=max_conf,
             trigger_proposition=_trigger_prop,
             trigger_source_id=_trigger_source,
+            claim_lineage=_lineage,  # 4.3/ЭТАП-1 (В2)
             claims_about_self=tuple(p for p, _, _ in about_self_with_conf),
             claim_source_id=_claim_source,
             max_self_confidence=max_self_conf,
