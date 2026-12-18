@@ -332,6 +332,41 @@ def compare_files(a: Path, b: Path, limit: int = 20) -> int:
     return 1 if diffs else 0
 
 
+def _hash_data_dir(real_data_dir: str) -> dict:
+    """2.15б: sha256-хеши файлов data_dir (минус logs/__pycache__/replay.db*) — автогейт изоляции."""
+    import hashlib
+
+    root = Path(real_data_dir)
+    hashes: dict = {}
+    for path in sorted(root.rglob("*")):
+        if not path.is_file():
+            continue
+        lowered = {part.lower() for part in path.parts}
+        if "__pycache__" in lowered or "logs" in lowered:
+            continue
+        if path.name.startswith("replay.db"):
+            continue
+        hashes[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return hashes
+
+
+def _isolated_data_copy(real_data_dir: str) -> str:
+    """2.15б: свежая копия backend/data во временную папку (прецедент DriftLaboratory S268).
+
+    Каждый прогон (в т.ч. параллельный) получает свою копию; живой data_dir не пишется.
+    """
+    import shutil
+
+    dst = Path(tempfile.mkdtemp(prefix="scenario_data_"))
+    shutil.copytree(
+        real_data_dir,
+        dst,
+        dirs_exist_ok=True,
+        ignore=shutil.ignore_patterns("replay.db*", "logs", "__pycache__"),
+    )
+    return str(dst)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Сценарный проигрыватель К0 (режимы rules/live)")
     parser.add_argument("--scenario", help="JSON сценария (обязателен вне режима --compare)")
@@ -349,6 +384,10 @@ def main() -> None:
         raise SystemExit(compare_files(Path(args.compare[0]), Path(args.compare[1])))
 
     from app.core.config import settings
+
+    # 2.15б: снимок хешей ЖИВОГО backend/data до прогона (автогейт в конце).
+    _real_data_dir = str(settings.data_dir)
+    _data_hashes_before = _hash_data_dir(_real_data_dir)
 
     if args.mode == "live":
         # §19.1.4: порт/URL — только из settings, хардкоды запрещены.
@@ -376,6 +415,11 @@ def main() -> None:
     # Чистая копия кампании: saves в темп, backend/data не пишем (§ТЗ).
     settings.saves_dir = tempfile.mkdtemp(prefix="scenario_saves_")
 
+    # 2.15б: изоляция backend/data — прогон работает на своей копии
+    # (S268-прецедент: часть записи уходит в живой data_dir относительными
+    # путями; у параллельных прогонов копии свои).
+    settings.data_dir = _isolated_data_copy(_real_data_dir)
+
     import IPT  # noqa: PLC0415 — sys.path дополнен выше; сборка мира переиспользуется
 
     world = IPT._bootstrap_minimal_world()
@@ -397,6 +441,22 @@ def main() -> None:
     print(f"[scenario_player] старт: mode={args.mode} tag={args.tag} campaign={world.campaign_id} лог={out_path}")
     stats = asyncio.run(ScenarioRunner(world, out_path, args.player_name).run(steps, args.idle_cap))
     print(f"[scenario_player] ИТОГО: {stats}")
+
+    # 2.15б: автогейт — живой backend/data обязан остаться байт-в-байт тем же.
+    _data_hashes_after = _hash_data_dir(_real_data_dir)
+    if _data_hashes_after != _data_hashes_before:
+        _drift = sorted(
+            key
+            for key in set(_data_hashes_before) | set(_data_hashes_after)
+            if _data_hashes_before.get(key) != _data_hashes_after.get(key)
+        )
+        print("[scenario_player] АВТОГЕЙТ ПРОВАЛЕН: живой backend/data изменился за прогон:", file=sys.stderr)
+        for key in _drift[:20]:
+            before = _data_hashes_before.get(key, "<новый файл>")
+            after = _data_hashes_after.get(key, "<удалён>")
+            print(f"  {key}: {before[:12]} -> {after[:12]}", file=sys.stderr)
+        raise SystemExit(2)
+    print(f"[scenario_player] автогейт изоляции: backend/data не изменён ({len(_data_hashes_after)} файлов)")
 
 
 if __name__ == "__main__":
