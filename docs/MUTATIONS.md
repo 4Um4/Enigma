@@ -1204,3 +1204,39 @@ chronicle, legacy, unknown} + операционный compressed, related_claim
   прогоном: во всех записях дампов пусто; юнит-приёмка d37b40b9 зелёная
   на fallback-синтетике. Фикс отдельным шагом после пуша: протянуть
   claim_id в NPC_SPOKE/PLAYER_SPOKE payload боевого dm-пути.
+
+**Дополнение S444/3 — мост related_claim_ids в live ЗАКРЫТ (дефект №1
+реестра S444/2 / хвост №1 S444, 2026-12-19).**
+
+Корень (доказан live k43fix4, diag-вывод stderr): DM/intent-resolution
+ставит semantic_action=DIALOGUE для обычной речи (7/7 реплик прогона) —
+on_player_spoke уходил в семантическую ветку, где prop строится только
+для ACCUSE/THREATEN/HELP; клейм для реплики не минтился вовсе,
+free-ASSERT-ветка (USL-1.4) не выполнялась. Второе звено: боевой издатель
+publish_classified_player_event не клал content в payload PLAYER_SPOKE.
+
+Четыре коммита ветки V.0.5.4.8.8_Снова_память_1:
+- 287c2307 — реестр-мост claim_bridge: (event.id, digest(content)) ->
+  claim_id; запись ТОЛЬКО при реальном минте (выдумывать запрещено),
+  В2: эпистемика не копируется; lookup в memory_manager при payload
+  без claim_id;
+- 370c31f9 — EventBus.prioritize(): минт клейма (ClaimEventSubscriber)
+  диспатчится раньше DialogueMemorySubscriber — инвариант порядка,
+  микротест порядка;
+- 0c878caf — боевой издатель PLAYER_SPOKE кладёт content=raw_input[:120]
+  (усечка как в publish_player_speech);
+- 2d3fe32c — речевой вектор без пропозиции (DIALOGUE/TALK) + content ->
+  ASSERT-минт: дословная реплика, «понимания» речи нет, канон не пишется
+  (USL-2); векторы-действия (MOVE/ATTACK/STEAL/GRAPPLE/...) не минтят —
+  исполнение, не утверждение (негативный микротест).
+
+Приёмка: micro 1468 passed (+2 мостовых теста, эталон поднят с 1466);
+live k43fix5 (--mode live, LLM-брокер llama, 0 fallbacks / 0 errors):
+7/7 записей дампов памяти с непустыми related_claim_ids; «Заря Юга»
+(Люся) и «Дольск» (Горан) на шаге 4 — claims=[player-claim-...]; линии
+выжили после паузы (шаг 9). Дефект №1 — CLOSED.
+
+Остаются открытыми: коллизия event.id -> claim_id (риск A19.5, тикет;
+в k43fix5 id уникальны per-event, наблюдение сохранено), honest
+NPC_SPOKE без линий до COMMUNICATION_CLAIM-экстракции, D5-A/B/C
+(якорение 8B-модели на память).
