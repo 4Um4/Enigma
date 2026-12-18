@@ -903,3 +903,34 @@ cd backend && python -m pytest tests/e2e/ -v               # 17/17 → EXIT → 
 | Реакции | `docs/Тесты причинности ТЗ/Задачи сегодняшнего дня/Реакции на общение/` (TZ_EMB-1, TZ_VIS-1, TZ_VIS-2, TZ_SOC-1, AUDIT_DIRECT_DIALOGUE_INTEGRITY); `backend/app/services/events/reaction_subscriber.py`; `backend/tests/test_emb1_speak_gate.py` |
 | Контент/инструменты | `config/npc/individuals/`; `config/npc/chronicles/`; `frontend/map_editor/autobiographies/`; `docs/Почти Актуальные TZ/TZ_CCH-02_Biography_State_Audit.md`; `frontend/ui_workbench/` (`workbench_screen.py:340-350`, `windows/debug_window.py`); `frontend/chronicle_editor/` |
 | Тесты/CI | `.github/workflows/ci.yml`, `test.yml`, `superbox.yml`; `backend/tests/IPT.py`; `backend/tests/canary/test_full_playthrough.py`; `backend/tests/micro/test_migration_runner.py`; `scripts/lint_enigma_ast.py`; `ruff.toml`; `backend/tests/sandbox/SUPERBOX/` |
+
+# Этап 4.3 «Происхождение памяти» — ТЗ, аудит, Gate 0 (закрытие дня)
+
+## Статус к закрытию дня
+- 4.2 ЗАКРЫТ (59130a58): миграция enigma_memory v2→v3 — 9 storage-only колонок; бэкфилл legacy/importance_original; INSERT OR REPLACE → ON CONFLICT(id) DO UPDATE (24 легаси-колонки); маркер классификатора v3; регистрация v3 в startup_gate ДО раннера (S1). Модель EventMemory не расширена.
+- Долги ЗАКРЫТЫ (74c7e11c): идемпотентная регистрация v3 (фикс 4 падений d70); det3 — регистрация v3 в воркере + user_version memory 3; приёмка TIME-SCALE test_time_scale_advance.py — переключение 1x→2x→6x→12x в середине прогона, приращение ровно 10*ts игр.сек/тик, гвард 0/-3/51/"6"/6.0/None→1, время не зависит от номеров тиков (BUG-P0-01), INV-TIME-FREEZE, sync shared_context. Полный micro без LLM: 1444 passed / 0 failed.
+
+## ТЗ 4.3 — редакция 3, УТВЕРЖДЕНА УСЛОВНО (аудит Мастера)
+- Четыре идентификатора, четыре функции: event_id = событие/акт речи (ОДИН у всех слушателей реплики; разный у разных реплик даже в одну игровую секунду; детерминирован при replay); memory_record_id = запись памяти конкретного NPC (PARTIALLY VERIFIED: контентно-зависим от summary — stability проверять, живые пути изменения summary установить); claim_id = ЛИНИЯ утверждения (рождается при первом высказывании; верная ретрансляция сохраняет; независимое утверждение другого источника = НОВЫЙ claim_id даже при том же proposition; новый claim_id сам по себе НЕ независимое подтверждение); original_source_id = происхождение свидетельства (не идентификатор реплики).
+- Мост: память о разговоре ≠ свидетельство о событии. EventMemory получает related_claim_ids — ссылки на утверждения БЕЗ копирования эпистемического содержимого; исходный источник — только через EpistemicRecord. EventMemory НЕ второе хранилище эпистемической истины.
+- Словарь provenance («как возникла запись»): direct_observation, direct_dialogue (не путать с source_type=direct_observation), chronicle (ссылка chronicle:<id> остаётся в tags — существующий контейнер; seeded-знание ≠ личный опыт), legacy, unknown. compressed — операционное значение, только у сжатых записей; исходные происхождения через compressed_from.
+- Время: world_time_seconds фиксируется ИСТОЧНИКОМ до очереди (apply только читает; время обработки ≠ время события; событие из причинной записи наследует время исходного); day = memory_day(world_time_seconds); НОЛЬ легален (мир стартует с 0); отсутствие = fail-loud в явный канал ошибки (не ноль, не тихое удаление); ось целых секунд, float → floor с логом; legacy-колонка tick БД не переименовывается, семантика — в контракте.
+- V4-миграция: related_claim_ids_json TEXT DEFAULT '[]' — строго по дисциплине 4.2 (S1-регистрация владельцем, идемпотентность, маркер классификатора, приёмка включая новую строку после миграции). Механику migration runner не менять.
+
+## Gate 0 — ПРОЙДЕН С ОГРАНИЧЕНИЯМИ; В2 УТВЕРЖДЁН
+- Факты: source_claim_id ДРЕЙФУЕТ к последнему claim (belief_revision_engine.py:129 — не канонический); NPC→NPC-диалог не минтит claim_id (дефолт on_claim_event:318 str(event.id) = новый claim на каждый акт); ClaimEvent.tick уже событийный (event_tick, ADR-O-399 — параллельный механизм времени для эпистемики НЕ нужен); EpistemicStore схлопывает независимые линии (ключ agent+proposition+chain_sig; обе линии в seen_claim_ids, original_source_id — только первой); save_event_memories_batch в app не вызывается (позиционные ID — неживой путь; динамические вызовы проверить на этапе 1).
+- В2: исходная линия передаётся из КОНТЕКСТА ДИАЛОГА (где NPC формирует реплику на основе своего знания); диалоговый слой ТОЛЬКО переносит метаданные — не выбирает источник, не минтит claim для ретрансляции, не угадывает по тексту, LLM не придумывает идентификаторы; выбранная ссылка идёт и в NPC_SPOKE, и в COMMUNICATION_CLAIM; неоднозначная атрибуция → unknown («неизвестное происхождение лучше ложного»).
+- Правило независимости (консервативное): повтор известного claim_id — не подтверждение; новая линия с известным источником, отличным от всех установленных, — может дать независимый буст; невосстановимое происхождение ранее учтённых линий — буста нет; unknown НИКОГДА не независимое подтверждение. Только узкая поправка revise (явное исключение из запрета); пересмотр убеждений/доверие/противоречия — BC-5.
+- event_id: VERIFIED — единственный механизм event_identity.py (scene_state["event_ordinals"], персистентный монотонный, Single Writer, ADR-O-363 №4, порядок publish детерминирован); _dialogue_event подключается к существующему провайдеру; новую нумерацию НЕ создавать.
+
+## Порядок реализации (7 этапов, НЕ объединять в один патч)
+| Этап | Содержание | Условие перехода |
+| 1 | Проверка передачи исходной линии через контекст диалога | Claim и происхождение однозначно связаны либо корректно unknown |
+| 2 | Идентичность dialogue_line (event_identity) | A8, A13 |
+| 3 | V3→V4 related_claim_ids_json | A14 + регресс миграции |
+| 4 | Время и provenance | A1–A3, A5, A9–A10 |
+| 5 | Связь памяти с утверждениями | Корректность ссылок, выживание после загрузки |
+| 6 | Антидвойной учёт revise | A4, A11, A15 |
+| 7 | Сжатие и финальная приёмка | A6 + полный набор |
+- Приёмка A1–A15: A4 = новый event_id при том же claim_id; A8 = разные реплики → разные event_id, одна реплика у слушателей → общий; A10 = отсутствующее время → явный канал ошибки; A13 = replay-идентичность; A14 = roundtrip related_claim_ids; A15 = настоящая независимость не подавляется (два независимых источника дают независимый буст).
+- Ограничения: DecisionHub, структуры эпистемики, коллективная память (без SSOT) — не трогать; DEF-KNOW-уборка и 4.4 — отдельно.
