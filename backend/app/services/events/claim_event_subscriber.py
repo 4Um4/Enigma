@@ -10,6 +10,7 @@ from typing import Any, Optional
 
 from app.domain.epistemology import ClaimEvent, Predicate, Proposition, SpeechAct
 from app.services.npc.belief_revision_engine import BeliefRevisionEngine
+from app.services.memory.claim_bridge import record as _bridge_record
 from app.services.npc.epistemic_store import EpistemicStore
 
 logger = logging.getLogger(__name__)
@@ -130,6 +131,8 @@ class ClaimEventSubscriber:
                 }
                 _new_payload.setdefault("claim_id", f"player-claim-{event.id}")
                 _new_payload.setdefault("speech_act", "insult")
+                # 4.3/ЭТАП-5 (мост, live-fix): реестр (event.id, content) -> claim_id
+                _bridge_record(str(event.id), str(_new_payload.get("content") or ""), str(_new_payload["claim_id"]))
                 self.on_claim_event(dataclasses.replace(event, payload=_new_payload))
             return
         semantic_action = payload.get("semantic_action")
@@ -155,6 +158,8 @@ class ClaimEventSubscriber:
                 }
                 _new_payload.setdefault("claim_id", f"player-claim-{event.id}")
                 _new_payload.setdefault("speech_act", "assert")
+                # 4.3/ЭТАП-5 (мост, live-fix): реестр (event.id, content) -> claim_id
+                _bridge_record(str(event.id), str(_new_payload.get("content") or ""), str(_new_payload["claim_id"]))
                 _new_event = dataclasses.replace(event, payload=_new_payload)
                 self.on_claim_event(_new_event)
             return  # G1: без DM-вектора обработка завершена
@@ -184,6 +189,8 @@ class ClaimEventSubscriber:
             }
             new_payload.setdefault("claim_id", f"player-claim-{event.id}")
             new_payload.setdefault("speech_act", "assert")
+            # 4.3/ЭТАП-5 (мост, live-fix): реестр (event.id, content) -> claim_id
+            _bridge_record(str(event.id), str(new_payload.get("content") or ""), str(new_payload["claim_id"]))
             new_event = dataclasses.replace(event, payload=new_payload)
             self.on_claim_event(new_event)
 

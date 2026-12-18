@@ -72,3 +72,40 @@ def test_fallback_synthetic_carries_claim_id():
     assert ev.payload["claim_id"] == "claim-1"  # линия доезжает до отложенной записи
     assert ev.payload["event_tick"] == 7
     assert ev.payload["npc_id"] == "npc_b"
+
+# 4.3/ЭТАП-5 live-fix: реестр-мост — клейм минтится ПОСЛЕ публикации события,
+# payload памяти приходит без claim_id. Связь по (event.id, content).
+def _bridge():
+    from app.services.memory import claim_bridge
+
+    claim_bridge.clear()
+    return claim_bridge
+
+
+def test_bridge_links_minted_claim_for_player_speech():
+    br = _bridge()
+    mm = _mm()
+    content = "мой меч называется Заря Юга"
+    ev = EventDTO.create(
+        event_type="PLAYER_SPOKE",
+        source="Игрок",
+        payload={"npc_id": "npc_b", "content": content, "event_tick": 5},
+    )
+    br.record(str(ev.id), content, f"player-claim-{ev.id}")  # минт в подписчике
+    mm.apply(ev, _NS, campaign_id="camp")
+    mem = mm._layered.store.save_event_memory.call_args.kwargs["mem_data"]
+    assert mem.related_claim_ids == (f"player-claim-{ev.id}",)
+    assert mem.provenance == "direct_dialogue"
+
+
+def test_bridge_without_mint_links_nothing():
+    br = _bridge()
+    mm = _mm()
+    ev = EventDTO.create(
+        event_type="PLAYER_SPOKE",
+        source="Игрок",
+        payload={"npc_id": "npc_b", "content": "не минтилось", "event_tick": 6},
+    )
+    mm.apply(ev, _NS, campaign_id="camp")
+    mem = mm._layered.store.save_event_memory.call_args.kwargs["mem_data"]
+    assert mem.related_claim_ids == ()  # нет минта — нет линии (выдумывать запрещено)

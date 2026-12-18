@@ -306,6 +306,14 @@ class MemoryManager:
         # Нет линии — пусто: выдумывать claim запрещено (минт делает
         # CLAIM-канал по event.id). Эпистемическое содержимое не копируется.
         _claim_id = str(payload.get("claim_id") or "")
+        if not _claim_id:
+            # 4.3/ЭТАП-5 (live-fix): клейм речи минтится ПОСЛЕ публикации
+            # исходного события, payload которого уходит без claim_id.
+            # Реестр-мост даёт ссылку на РЕАЛЬНО минтнутый клейм по
+            # (event.id, content); нет минта — пусто (выдумывать запрещено).
+            from app.services.memory.claim_bridge import lookup as _bridge_lookup
+
+            _claim_id = _bridge_lookup(str(event.id), str(payload.get("content") or ""))
         _related_claims = (_claim_id,) if _claim_id else ()
 
         # 1. Clarity восприятия (расстояние, свет, стресс NPC)
