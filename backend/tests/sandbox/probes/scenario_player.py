@@ -441,25 +441,43 @@ class ScenarioRunner:
             return
         conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
         try:
+            _cols = (
+                "id, npc_id, event_type, day, tick, provenance, summary,"
+                " is_secret, known_by_json, hidden_from_json,"
+                " is_compressed, compressed_from_json, related_claim_ids_json"
+            )
             if npcs:
                 rows = conn.execute(
-                    "SELECT id, npc_id, event_type, day, tick, provenance, summary"
+                    f"SELECT {_cols}"
                     f" FROM event_memories WHERE npc_id IN ({','.join('?' * len(npcs))})"
                     " ORDER BY npc_id, id",
                     npcs,
                 ).fetchall()
             else:
                 rows = conn.execute(
-                    "SELECT id, npc_id, event_type, day, tick, provenance, summary"
-                    " FROM event_memories ORDER BY npc_id, id"
+                    f"SELECT {_cols} FROM event_memories ORDER BY npc_id, id"
                 ).fetchall()
         finally:
             conn.close()
+        def _j(v: Any) -> Any:
+            try:
+                return json.loads(v) if v else []
+            except (TypeError, ValueError):
+                return ["<unparsable>"]
+
         records = [
             {
                 "id": r[0], "npc_id": r[1], "event_type": r[2],
                 "day": r[3], "tick": r[4], "provenance": r[5],
                 "summary": (r[6] or "")[:160],
+                # 4.3/этап-8: полный контракт снимка — приватность,
+                # сжатие, мост память↔утверждения.
+                "is_secret": bool(r[7]),
+                "known_by": _j(r[8]),
+                "hidden_from": _j(r[9]),
+                "is_compressed": bool(r[10]),
+                "compressed_from": _j(r[11]),
+                "related_claim_ids": _j(r[12]),
             }
             for r in rows
         ]
