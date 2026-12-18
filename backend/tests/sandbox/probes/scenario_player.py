@@ -324,6 +324,51 @@ class ScenarioRunner:
             tick=self._world.tick, game_time=self._world.game_time_seconds,
         )
 
+    def do_memory_dump(self, step_no: int, step: dict[str, Any]) -> None:
+        """Спецшаг памяти (4.3-приёмка): read-only снимок event_memories в JSONL.
+
+        Селективно: только npc_id из step["npcs"] (или все, если пуст).
+        Детерминизм: сортировка по (npc_id, id); поля — колонки схемы.
+        Read-only: mode=ro (Закон XI — наблюдение мир не мутирует).
+        """
+        import sqlite3
+
+        from app.core.config import settings
+
+        npcs = [str(n) for n in step.get("npcs", [])]
+        db_path = Path(settings.saves_dir) / "enigma_memory.db"
+        if not db_path.exists():
+            self._log(step=step_no, kind="memory_dump", error=f"no db: {db_path}")
+            return
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        try:
+            if npcs:
+                rows = conn.execute(
+                    "SELECT id, npc_id, event_type, day, tick, provenance, summary"
+                    f" FROM event_memories WHERE npc_id IN ({','.join('?' * len(npcs))})"
+                    " ORDER BY npc_id, id",
+                    npcs,
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    "SELECT id, npc_id, event_type, day, tick, provenance, summary"
+                    " FROM event_memories ORDER BY npc_id, id"
+                ).fetchall()
+        finally:
+            conn.close()
+        records = [
+            {
+                "id": r[0], "npc_id": r[1], "event_type": r[2],
+                "day": r[3], "tick": r[4], "provenance": r[5],
+                "summary": (r[6] or "")[:160],
+            }
+            for r in rows
+        ]
+        self._log(
+            step=step_no, kind="memory_dump",
+            tick=self._world.tick, game_time=self._world.game_time_seconds,
+            npcs=npcs, count=len(records), records=records,
+        )
     async def run(self, steps: list[dict[str, Any]], idle_cap: int) -> dict[str, int]:
         try:
             for step in steps:
@@ -333,6 +378,8 @@ class ScenarioRunner:
                     await self.do_idle(step_no, int(step["ticks"]), idle_cap)
                 elif kind == "turn":
                     await self.do_turn(step_no, step)
+                elif kind == "memory_dump":
+                        self.do_memory_dump(step_no, step)
                 else:
                     raise ValueError(f"Неизвестный тип шага: {kind}")
         finally:
