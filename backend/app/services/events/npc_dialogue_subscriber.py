@@ -788,8 +788,6 @@ class NpcDialogueSubscriber:
 
             # BUG-DL-06: Отложенная запись в L2 (narrative_cache) через буфер MemoryManager.
             # Фаза 3 следующего тика применит это событие к свежему NPCState.
-            from app.domain.events import EventDTO
-
             # 4.3/ЭТАП-2 (A8/A13): identity dialogue_line наследует позвоночник
             # реплики — event_id это сквозной id NPC_SPOKE (ADR-O-404), рождённый
             # провайдером event_ordinals. Новая нумерация НЕ создаётся.
@@ -797,6 +795,8 @@ class NpcDialogueSubscriber:
             # схлопывал ВСЕ реплики спикера в один id (A8-нарушение: разные
             # реплики обязаны давать разные event_id даже в один тик).
             from uuid import UUID as _DlgUUID
+
+            from app.domain.events import EventDTO
 
             try:
                 _dlg_event_id = _DlgUUID(event_id) if event_id else None
@@ -819,6 +819,9 @@ class NpcDialogueSubscriber:
                     "tone": tone,
                     "speaker_id": speaker,
                     "scene_state": {},  # Пустой контекст, apply() использует дефолты
+                    # 4.3/этап-4: событийное время источника (ADR-O-399) —
+                    # иначе fail-loud apply отбросит отложенную запись.
+                    "event_tick": int(tick),
                     "npc_stress": 0.0,
                 },
                 visibility="public",

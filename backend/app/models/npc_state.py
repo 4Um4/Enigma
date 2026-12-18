@@ -225,6 +225,20 @@ class EventMemory:
     is_compressed: bool = False  # это сжатая абстракция
     compressed_from: Tuple[str, ...] = ()  # ID исходных событий (immutable для frozen)
 
+    # 4.3 (мост, этап 3): related_claim_ids — ссылки на ЛИНИИ утверждений
+    # (EpistemicRecord), БЕЗ копирования эпистемического содержимого;
+    # исходный источник — только через EpistemicStore.
+    related_claim_ids: Tuple[str, ...] = ()
+
+    # 4.3/этап-4 (A1-A3): событийное время и происхождение записи.
+    # tick = payload["event_tick"] (ADR-O-399, штамп источника/шины);
+    # НОЛЬ легален (мир стартует с 0), отсутствие времени = fail-loud.
+    # Колонка БД tick legacy — не переименовывается, семантика в контракте.
+    tick: int = 0
+    # 4.3/этап-4 (словарь provenance): direct_observation | direct_dialogue |
+    # chronicle | legacy | unknown; unknown — только невосстановимое.
+    provenance: str = "unknown"
+
     # R8: субъект действия — онтологическая полнота наблюдения (кто совершил)
     actor_id: str = ""  # event.source при создании; "" если неизвестен
 

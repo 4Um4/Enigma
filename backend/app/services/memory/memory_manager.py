@@ -261,6 +261,45 @@ class MemoryManager:
         payload = event.payload
         npc_id = payload.get("npc_id", "")
 
+        # 4.3/ЭТАП-4 (A1-A3, A5, A9-A10): время события фиксируется ИСТОЧНИКОМ
+        # (payload["event_tick"], ADR-O-399 — шина штампует при publish);
+        # apply ТОЛЬКО читает: время обработки ≠ время события. Оси целых
+        # тиков/секунд: float -> floor с логом (A9). Отсутствие времени =
+        # fail-loud в явный канал ошибки (A10): запись не пишется нулём
+        # и не удаляется молча. day = memory_day(event_time) — формула
+        # TemporalEngine.game_day (tick // TICKS_PER_DAY) как канон.
+        import math as _math
+
+        from app.core.constants import TICKS_PER_DAY as _TICKS_PER_DAY
+
+        _raw_time = payload.get("event_tick", payload.get("tick"))
+        if _raw_time is None:
+            logger.error(
+                "[MEM-TIME][A10] FAIL-LOUD: %s/%s без event_tick — запись памяти "
+                "не создаётся (отсутствующее время не пишется нулём)",
+                event.type,
+                event.source,
+            )
+            return npc_state
+        if isinstance(_raw_time, float):
+            _floored = _math.floor(_raw_time)
+            if _floored != _raw_time:
+                logger.warning("[MEM-TIME][A9] float-время %r -> floor %d", _raw_time, _floored)
+            _event_time = int(_floored)
+        else:
+            _event_time = int(_raw_time)
+        _memory_day = _event_time // _TICKS_PER_DAY
+
+        # 4.3/ЭТАП-4 (словарь provenance): реплика = direct_dialogue;
+        # прочее наблюдённое = direct_observation. unknown НЕ ставится
+        # произвольно — только когда происхождение невосстановимо.
+        from app.services.events.event_types import EventType as _ET
+
+        if event.type in (_ET.NPC_SPOKE.value, _ET.PLAYER_SPOKE.value, "dialogue_line"):
+            _provenance = "direct_dialogue"
+        else:
+            _provenance = "direct_observation"
+
         # 1. Clarity восприятия (расстояние, свет, стресс NPC)
         scene_state = payload.get("scene_state", {})
         from app.services.npc.perception_filter import _npc_distance
@@ -324,7 +363,9 @@ class MemoryManager:
             event_type=event.type,
             target_id=payload.get("target_id", event.source),
             emotion_tag=emotion_tag,
-            day=payload.get("day", 0),
+            day=_memory_day,
+            tick=_event_time,
+            provenance=_provenance,
             importance=importance,
             clarity=clarity,
             confidence=0.95 if clarity > 0.7 else 0.75,

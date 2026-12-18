@@ -184,7 +184,8 @@ class SqliteMemoryStore:
                 occurrence_count INTEGER DEFAULT 1,
                 rel_snapshot_json TEXT DEFAULT '[]',
                 provenance TEXT DEFAULT 'unknown',
-                created_at TEXT NOT NULL
+                created_at TEXT NOT NULL,
+                related_claim_ids_json TEXT DEFAULT '[]'
             )
         """)
         cur.execute("""
@@ -463,8 +464,9 @@ class SqliteMemoryStore:
                         summary, day, importance, accessibility, clarity, confidence,
                         decay_rate, stage, sequence_id, tags_json, is_secret,
                         known_by_json, hidden_from_json, fulfilled, contract_ref,
-                        is_compressed, compressed_from_json, secret_id, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        is_compressed, compressed_from_json, secret_id, created_at,
+                        related_claim_ids_json, tick, provenance
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     (
                         mem_id,
                         d.get("npc_id", ""),
@@ -491,6 +493,9 @@ class SqliteMemoryStore:
                         json.dumps(list(compressed_from)),
                         d.get("secret_id"),
                         datetime.now(timezone.utc).isoformat(),
+                        json.dumps(list(d.get("related_claim_ids", ()))),
+                        d.get("tick", 0),
+                        d.get("provenance", "unknown"),
                     ),
                 )
                 self._conn.commit()
@@ -522,13 +527,19 @@ class SqliteMemoryStore:
                 d["hidden_from"] = tuple(json.loads(d.pop("hidden_from_json")))
                 d["compressed_from"] = tuple(json.loads(d.pop("compressed_from_json")))
                 # 4.2 (NL-1/MEM-1): storage-only колонки не входят в EventMemory;
-                # вырезаем, чтобы EventMemory(**d) не падал и не терял записи
+                # вырезаем, чтобы EventMemory(**d) не падал и не терял записи.
+                # 4.3/ЭТАП-4: tick и provenance — теперь поля EventMemory
+                # (см. модель), из storage-only убраны.
                 for _storage_only in (
-                    "event_id", "tick", "participants_json", "importance_original",
+                    "event_id", "participants_json", "importance_original",
                     "emotion_peak", "emotion_dominant", "occurrence_count",
-                    "rel_snapshot_json", "provenance",
+                    "rel_snapshot_json",
                 ):
                     d.pop(_storage_only, None)
+                # 4.3/ЭТАП-3 (A14): related_claim_ids — мост к линиям утверждений
+                # (ТЗ 4.3); модель EventMemory расширена полем related_claim_ids.
+                _rci = d.pop("related_claim_ids_json", "[]")
+                d["related_claim_ids"] = tuple(json.loads(_rci or "[]"))
                 d["is_secret"] = bool(d["is_secret"])
                 d["fulfilled"] = bool(d["fulfilled"])
                 d["is_compressed"] = bool(d["is_compressed"])
@@ -569,8 +580,9 @@ class SqliteMemoryStore:
                             summary, day, importance, accessibility, clarity, confidence,
                             decay_rate, stage, sequence_id, tags_json, is_secret,
                             known_by_json, hidden_from_json, fulfilled, contract_ref,
-                            is_compressed, compressed_from_json, secret_id, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            is_compressed, compressed_from_json, secret_id, created_at,
+                            related_claim_ids_json, tick, provenance
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT(id) DO UPDATE SET
                             npc_id=excluded.npc_id, campaign_id=excluded.campaign_id,
                             event_type=excluded.event_type, target_id=excluded.target_id,
@@ -610,6 +622,9 @@ class SqliteMemoryStore:
                             json.dumps(list(compressed_from)),
                             d.get("secret_id"),
                             datetime.now(timezone.utc).isoformat(),
+                            json.dumps(list(d.get("related_claim_ids", ()))),
+                            d.get("tick", 0),
+                            d.get("provenance", "unknown"),
                         ),
                     )
                 self._conn.commit()
