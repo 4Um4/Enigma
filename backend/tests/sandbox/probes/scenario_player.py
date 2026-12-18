@@ -324,6 +324,105 @@ class ScenarioRunner:
             tick=self._world.tick, game_time=self._world.game_time_seconds,
         )
 
+    def _resolve_loc(self) -> str:
+        """Локация сцены для приёмника: проверенная, с fallback на стартовую."""
+        if not hasattr(self, "_loc_id"):
+            loc = "tavern_silver_wolf"
+            try:
+                if self._world.game_loop.get_scene_state(self._world.campaign_id, loc) is None:
+                    loc = str(self._world.game_loop.find_starting_location(self._world.campaign_id))
+            except Exception:
+                pass
+            self._loc_id = loc
+        return self._loc_id
+
+    @staticmethod
+    def _xy_of(entry: Any) -> list[float] | None:
+        """xy из записи npc_positions: dict{x,y} или [x,y,...]; иначе None."""
+        for key in ("local_position", "position"):
+            v = entry.get(key) if isinstance(entry, dict) else None
+            if isinstance(v, dict):
+                try:
+                    return [float(v["x"]), float(v["y"])]
+                except Exception:
+                    continue
+            if isinstance(v, (list, tuple)) and len(v) >= 2:
+                try:
+                    return [float(v[0]), float(v[1])]
+                except Exception:
+                    continue
+        return None
+
+    def do_clock(self, step_no: int) -> None:
+        """Спецшаг ускорения (4.0б/сценарий 3): замер времени/дня/позиций NPC.
+
+        Read-only (Закон XI): читает scene_state через боевой game_loop.
+        dist_since_prev — прямое расстояние xy от предыдущего clock-шага.
+        """
+        import math
+
+        from app.services.chronicle.age_math import memory_day
+
+        loc = self._resolve_loc()
+        scene = self._world.game_loop.get_scene_state(self._world.campaign_id, loc) or {}
+        pos = scene.get("npc_positions", {}) or {}
+        if not hasattr(self, "_last_xy"):
+            self._last_xy = {}
+        out: dict[str, Any] = {}
+        for npc_id, entry in sorted(pos.items()):
+            if not isinstance(entry, dict):
+                continue
+            xy = self._xy_of(entry)
+            dist = None
+            if xy is not None and str(npc_id) in self._last_xy:
+                dx = xy[0] - self._last_xy[str(npc_id)][0]
+                dy = xy[1] - self._last_xy[str(npc_id)][1]
+                dist = round(math.hypot(dx, dy), 3)
+            if xy is not None:
+                self._last_xy[str(npc_id)] = xy
+            out[str(npc_id)] = {
+                "xy": xy,
+                "local": entry.get("local_position"),
+                "dist_since_prev": dist,
+            }
+        gt = int(self._world.game_time_seconds)
+        self._log(
+            step=step_no, kind="clock", loc=loc, tick=self._world.tick,
+            game_time=gt, day=memory_day(gt),
+            scene_time_scale=scene.get("time_scale"),
+            positions=out,
+        )
+
+    def do_set_time_scale(self, step_no: int, value: int) -> None:
+        """«Кнопка скорости» боевым путём: B1.4-RECV GameLoop.save_scene_state.
+
+        Тот же санкционированный канал, что клавиши 1/2/6/12 в game_screen:
+        whitelist-приёмник требует npc_positions.player (иначе честный
+        отказ) и принимает time_scale только int 1..50 (гвард приёмника
+        и tick_orchestrator.py:2805). Fail-loud: нет player-записи —
+        явная ошибка в журнал, не тихий пропуск.
+        """
+        gl = self._world.game_loop
+        loc = self._resolve_loc()
+        cid = self._world.campaign_id
+        current = gl.get_scene_state(cid, loc) or {}
+        player_entry = (current.get("npc_positions") or {}).get("player")
+        if not isinstance(player_entry, dict) or not player_entry:
+            self._log(step=step_no, kind="set_time_scale", requested=int(value),
+                      error="player entry отсутствует в scene_state — приёмник откажет")
+            return
+        payload = {
+            "location_id": loc,
+            "npc_positions": {"player": player_entry},
+            "time_scale": int(value),
+        }
+        gl.save_scene_state(cid, payload)
+        after = gl.get_scene_state(cid, loc) or {}
+        self._log(
+            step=step_no, kind="set_time_scale", requested=int(value),
+            applied=after.get("time_scale"), loc=loc,
+            tick=self._world.tick, game_time=int(self._world.game_time_seconds),
+        )
     def do_memory_dump(self, step_no: int, step: dict[str, Any]) -> None:
         """Спецшаг памяти (4.3-приёмка): read-only снимок event_memories в JSONL.
 
@@ -380,6 +479,10 @@ class ScenarioRunner:
                     await self.do_turn(step_no, step)
                 elif kind == "memory_dump":
                         self.do_memory_dump(step_no, step)
+                elif kind == "clock":
+                        self.do_clock(step_no)
+                elif kind == "set_time_scale":
+                        self.do_set_time_scale(step_no, int(step["value"]))
                 else:
                     raise ValueError(f"Неизвестный тип шага: {kind}")
         finally:
