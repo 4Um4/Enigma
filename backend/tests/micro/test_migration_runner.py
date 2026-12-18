@@ -102,6 +102,7 @@ def test_T1_fresh_chain_parity_with_store(tmp_path):
     (замок двух копий DDL: ALTER аппендит колонку в конец — сравниваем
     множества, не тексты sqlite_master)."""
     from app.services.memory.sqlite_store import SqliteMemoryStore
+    from app.services.memory.schema_migrations import MEMORY_V3_SPEC
 
     store_db = tmp_path / "store.db"
     store = SqliteMemoryStore(store_db)
@@ -109,16 +110,20 @@ def test_T1_fresh_chain_parity_with_store(tmp_path):
 
     runner_db = tmp_path / "runner.db"
     _exec(runner_db, ())  # пустая (0 таблиц) БД — fresh-сценарий
+    # 4.2: внешняя v3 — строго через S1-канал register_migrations:
+    # раннер строит цепочку из builtin + _EXTERNAL_SPECS, а не из
+    # registration.migrations (spec в регистрации игнорируется).
+    mr.register_migrations(MEMORY_V3_SPEC)
     out = mr.run_startup_migrations([_reg(runner_db)])[0]
     assert out.status == "ok"
-    assert out.applied == ((0, 1), (1, 2))
+    assert out.applied == ((0, 1), (1, 2), (2, 3))
 
     s_objs, s_cols, _, s_ver = _snap(store_db)
     r_objs, r_cols, _, r_ver = _snap(runner_db)
     assert s_objs == r_objs
     assert s_cols == r_cols
     # стор свою БД не версифицирует — версифицирует раннер (Шаг D на живых)
-    assert r_ver == 2 and s_ver == 0
+    assert r_ver == 3 and s_ver == 0
 
 
 def test_T2_v1_legacy_migrates_data_preserved(tmp_path):
