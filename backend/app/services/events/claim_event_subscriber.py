@@ -179,6 +179,32 @@ class ClaimEventSubscriber:
             # "Игрок помог target" → игрок помог target
             prop = Proposition(subject_id=speaker, predicate=Predicate.HELPED, object_id=subject_of_claim)
 
+        # 4.3/ЭТАП-5 (мост, live-fix ч.4): речевой вектор без пропозиции.
+        # Live-факт k43fix4: DM/intent-resolution ставит semantic_action=DIALOGUE
+        # для обычной речи (7/7 реплик), free-ASSERT-ветка (USL-1.4) не
+        # выполнялась и клейм для реплики не минтился вовсе — мост
+        # related_claim_ids в бою мёртв. Реплика с content при речевом векторе
+        # (DIALOGUE/TALK) минтит ASSERT-клейм как в free-ASSERT: дословная
+        # реплика, «понимания» речи нет, канон не пишется (USL-2). Векторы-
+        # действия (MOVE/ATTACK/STEAL/GRAPPLE/...) — исполнение, не
+        # утверждение: не минтят (их событие ведёт другая труба).
+        if prop is None and semantic_action in ("DIALOGUE", "TALK"):
+            _content = str(payload.get("content") or "")
+            if _content:
+                _new_payload = dict(payload)
+                _new_payload["proposition"] = {
+                    "subject_id": speaker,
+                    "predicate": Predicate.ASSERTS.value,
+                    "object_id": _content[:300],
+                    "polarity": True,
+                }
+                _new_payload.setdefault("claim_id", f"player-claim-{event.id}")
+                _new_payload.setdefault("speech_act", "assert")
+                # мост: реестр (event.id, content) -> claim_id
+                _bridge_record(str(event.id), str(_new_payload.get("content") or ""), str(_new_payload["claim_id"]))
+                self.on_claim_event(dataclasses.replace(event, payload=_new_payload))
+            return
+
         if prop:
             new_payload = dict(payload)
             new_payload["proposition"] = {

@@ -130,3 +130,53 @@ def test_bridge_mint_dispatched_before_memory_writer():
     ev = EventDTO.create(event_type="PLAYER_SPOKE", source="Игрок", payload={"content": "тест порядка"})
     bus.publish(ev)
     assert order == ["mint", "memory"]
+
+# 4.3/ЭТАП-5 live-fix ч.4: речевой вектор (DIALOGUE) без пропозиции —
+# клейм обязан минтиться: DM ставит DIALOGUE для обычной речи (k43fix4
+# 7/7 реплик), иначе free-ASSERT не выполняется никогда.
+def _subscriber():
+    from app.services.events.claim_event_subscriber import ClaimEventSubscriber
+
+    sig = inspect.signature(ClaimEventSubscriber.__init__)
+    sub = ClaimEventSubscriber(**{n: MagicMock() for n in sig.parameters if n != "self"})
+    sub.on_claim_event = MagicMock()
+    return sub
+
+
+def test_bridge_mints_assert_for_dialogue_vector():
+    br = _bridge()
+    sub = _subscriber()
+    content = "мой меч называется Заря Юга"
+    ev = EventDTO.create(
+        event_type="PLAYER_SPOKE",
+        source="player",
+        payload={"npc_id": "npc_b", "content": content, "semantic_action": "DIALOGUE", "event_tick": 5},
+    )
+    sub.on_player_spoke(ev)
+    call = sub.on_claim_event.call_args[0][0]
+    prop = call.payload["proposition"]
+    assert prop["object_id"] == content[:300]  # дословная реплика
+    assert call.payload["speech_act"] == "assert"
+    assert call.payload["claim_id"] == f"player-claim-{ev.id}"
+    # мост отвечает: память по тому же (event.id, content) получает линию
+    mm = _mm()
+    mm.apply(ev, _NS, campaign_id="camp")
+    mem = mm._layered.store.save_event_memory.call_args.kwargs["mem_data"]
+    assert mem.related_claim_ids == (f"player-claim-{ev.id}",)
+    assert mem.provenance == "direct_dialogue"
+
+
+def test_bridge_does_not_mint_for_action_vectors():
+    br = _bridge()
+    sub = _subscriber()
+    ev = EventDTO.create(
+        event_type="PLAYER_SPOKE",
+        source="player",
+        payload={"npc_id": "npc_b", "content": "иду к двери", "semantic_action": "MOVE", "event_tick": 6},
+    )
+    sub.on_player_spoke(ev)
+    sub.on_claim_event.assert_not_called()  # действие ≠ утверждение
+    mm = _mm()
+    mm.apply(ev, _NS, campaign_id="camp")
+    mem = mm._layered.store.save_event_memory.call_args.kwargs["mem_data"]
+    assert mem.related_claim_ids == ()  # выдумывать линию запрещено (ТЗ 4.3)
