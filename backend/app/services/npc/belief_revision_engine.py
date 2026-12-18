@@ -102,7 +102,22 @@ class BeliefRevisionEngine:
                 return existing_record
 
             # Обновление существующего убеждения
-            if existing_record.source_id == claim.speaker_id:
+            # 4.3/ЭТАП-6 (A16, Gate 0): консервативная обработка неизвестного
+            # происхождения — unknown НИКОГДА не независимое подтверждение:
+            # линия невосстановимого происхождения от ДРУГОГО источника
+            # учитывается (seen_claim_ids, идемпотентность A4), но буста нет.
+            # Fail-open: легаси-вызовы без ключа original_source_id не меняются
+            # (fallback = claim.speaker_id — сам источник, происхождение известно).
+            _orig_ctx = str((reliability_context or {}).get("original_source_id", claim.speaker_id) or "")
+            _origin_unknown = _orig_ctx.strip().lower() in ("", "unknown")
+            if _origin_unknown and existing_record.source_id != claim.speaker_id:
+                updated_conf = existing_record.confidence
+                logger.info(
+                    "[BELIEF_REVISE] A16: origin unknown (%s) — буста нет, линия %s учтена",
+                    claim.speaker_id,
+                    claim.claim_id,
+                )
+            elif existing_record.source_id == claim.speaker_id:
                 # Подтверждение от того же источника (небольшой буст)
                 # S199 (Фаза 8.2): max(0.0, ...) — защита от ухода в минус при отрицательной reliability (враги).
                 updated_conf = max(
@@ -126,7 +141,11 @@ class BeliefRevisionEngine:
                 proposition=claim.proposition,
                 confidence=updated_conf,
                 source_id=claim.speaker_id,  # Обновляем источник на самый свежий
-                source_claim_id=claim.claim_id,
+                # 4.3/ЭТАП-6 (антидвойной учёт): source_claim_id — каноничная
+                # ПЕРВАЯ линия (Gate 0: дрейф к последнему claim рвёт линию
+                # provenance; симметрично original_source_id/G10). Свежие
+                # линии учитываются в seen_claim_ids (идемпотентность A4).
+                source_claim_id=existing_record.source_claim_id or claim.claim_id,
                 first_observed_tick=existing_record.first_observed_tick,
                 last_updated_tick=current_tick,
                 source_type=_src_type,
