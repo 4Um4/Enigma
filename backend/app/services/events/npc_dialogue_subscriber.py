@@ -790,6 +790,25 @@ class NpcDialogueSubscriber:
             # Фаза 3 следующего тика применит это событие к свежему NPCState.
             from app.domain.events import EventDTO
 
+            # 4.3/ЭТАП-2 (A8/A13): identity dialogue_line наследует позвоночник
+            # реплики — event_id это сквозной id NPC_SPOKE (ADR-O-404), рождённый
+            # провайдером event_ordinals. Новая нумерация НЕ создаётся.
+            # Прежний provisional-seed EventDTO.create ("dialogue_line:{speaker}:0:0")
+            # схлопывал ВСЕ реплики спикера в один id (A8-нарушение: разные
+            # реплики обязаны давать разные event_id даже в один тик).
+            from uuid import UUID as _DlgUUID
+
+            try:
+                _dlg_event_id = _DlgUUID(event_id) if event_id else None
+            except ValueError:
+                _dlg_event_id = None
+            if _dlg_event_id is None:
+                # Legacy без позвоночника: детерминированный хэш акта речи
+                # (speaker+tick+text) — одна реплика = один id у всех слушателей,
+                # разные реплики = разные id, replay-стабильно.
+                _dlg_event_id = _DlgUUID(
+                    hex=hashlib.md5(f"dialogue_line:{speaker}:{int(tick)}:{text}".encode("utf-8")).hexdigest()
+                )
             _dialogue_event = EventDTO.create(
                 event_type="dialogue_line",
                 source=speaker,
@@ -805,6 +824,7 @@ class NpcDialogueSubscriber:
                 visibility="public",
                 radius=10.0,
                 persistence_level="session",
+                event_id=_dlg_event_id,  # 4.3/ЭТАП-2: identity позвоночника (A8/A13)
             )
             self.memory.add_pending_dialogue_memory(_dialogue_event)
 
