@@ -16,6 +16,7 @@ import asyncio
 import itertools
 import hashlib
 import json
+import os
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -26,6 +27,8 @@ _BACKEND = Path(__file__).resolve().parents[3]
 for _p in (str(_BACKEND), str(_BACKEND / "tests")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
+
+# 2.19 (D1): import os нужен live-ветке main() — см. комментарий там.
 
 # Fallback-тексты боевого контракта (диалог/DM): помечаются в логе как fallback.
 _FALLBACK_TEXTS = {"Ничего не произошло.", "…", "...", "*невнятно*"}
@@ -436,6 +439,16 @@ def main() -> None:
         if not alive:
             raise SystemExit(f"live: llama не отвечает на {base}/health — поднимите её llama_boot.py")
         _install_live_prompt_log()
+
+        # 2.19 (D1): live повторяет окружение main.py (main.py:26, setdefault)
+        # — D8P_ENABLED (IntelligenceQueue, ADR-O-382). Без флага стенд шёл
+        # inline-путём экстракции из потока публикатора: RE-D2-детектор ронял
+        # request_for_agent ("extraction failed"), память из диалогов не
+        # писалась. В проде экстракция уходит в очередь на executor-пул
+        # TaskScheduler (проводка в game_loop безусловная). rules-режим флаг
+        # НЕ получает: асинхронная arrival-экстракция сломала бы принятый
+        # детерминизм К0-б-Е (sync-executor).
+        os.environ.setdefault("D8P_ENABLED", "1")
     else:
         _install_rules_stub()
         # rules-режиму LLM не нужен: module-level ensure_llm в IPT шёл бы в
@@ -452,6 +465,7 @@ def main() -> None:
     # (S268-прецедент: часть записи уходит в живой data_dir относительными
     # путями; у параллельных прогонов копии свои).
     settings.data_dir = _isolated_data_copy(_real_data_dir)
+    print(f"[scenario_player] изоляция: saves={settings.saves_dir} data={settings.data_dir}")
 
     import IPT  # noqa: PLC0415 — sys.path дополнен выше; сборка мира переиспользуется
 
