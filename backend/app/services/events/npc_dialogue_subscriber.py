@@ -566,7 +566,7 @@ class NpcDialogueSubscriber:
                             )
                         self._avatar_service.append_journal(
                             campaign_id=_campaign_id,
-                            speaker=_speaker_name,
+                            speaker=(_speaker_name if _speaker_name and _speaker_name != speaker else "Незнакомец"),  # D6-C: raw id скрыт (ADR-O-409)
                             text=text,
                             channel=_channel,
                             event_id=str(_loud_getattr(event, "id", "") or ""),

@@ -134,7 +134,7 @@ def _append_direct_reply_reactions(
         text = str(entry.get("text") or "").strip()
         if speaker_id != target_id or not text:
             continue
-        speaker_name = target_name or name_by_id.get(speaker_id) or speaker_id
+        speaker_name = target_name or name_by_id.get(speaker_id) or "Незнакомец"  # D6-C: raw id не в UI (ADR-O-409)
         reaction = f"{speaker_name}: {text}"
         if reaction not in reactions:
             reactions.append(reaction)
