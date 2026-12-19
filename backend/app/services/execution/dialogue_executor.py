@@ -1180,9 +1180,9 @@ class DialogueExecutor:
                         from app.services.npc.npc_loader import load_l2_state_from_runtime_dict as _lv_load
 
                         _lv_state = _lv_load(_lived_owner)
-                        _lv_seen = {str(getattr(_m, "id", "")) for _m in _lived_mems}
+                        _lv_seen = {(str(getattr(_m, "summary", ""))[:60], getattr(_m, "day", 0)) for _m in _lived_mems}
                         for _lv_m in _lv_state.narrative_cache or ():
-                            if str(getattr(_lv_m, "id", "")) in _lv_seen:
+                            if (str(getattr(_lv_m, "summary", ""))[:60], getattr(_lv_m, "day", 0)) in _lv_seen:
                                 continue
                             _lived_mems = (*_lived_mems, _lv_m)
                 except Exception as _lv_e:
@@ -1209,6 +1209,8 @@ class DialogueExecutor:
                     "знать",
                     "помнишь",
                 }
+                if _stm_text:
+                    _lived_query = _lived_query + " " + str(_stm_text)[:400].lower()
                 _lived_tokens = {_w for _w in _re_l.findall(r"[а-яёa-z0-9]{4,}", _lived_query) if _w not in _lived_stop}
                 # Ш3-Фаза2: основы слов — прецедент FIX-K13 (SECRET-GATE, этот же
                 # файл): падежи ломали поиск («гильдия» не лежит внутри «гильдии»).
