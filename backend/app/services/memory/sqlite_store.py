@@ -175,7 +175,17 @@ class SqliteMemoryStore:
                 is_compressed INTEGER DEFAULT 0,
                 compressed_from_json TEXT DEFAULT '[]',
                 secret_id TEXT DEFAULT NULL,
-                created_at TEXT NOT NULL
+                event_id TEXT DEFAULT '',
+                tick INTEGER DEFAULT 0,
+                participants_json TEXT DEFAULT '[]',
+                importance_original REAL DEFAULT 0.0,
+                emotion_peak REAL DEFAULT 0.0,
+                emotion_dominant TEXT DEFAULT '',
+                occurrence_count INTEGER DEFAULT 1,
+                rel_snapshot_json TEXT DEFAULT '[]',
+                provenance TEXT DEFAULT 'unknown',
+                created_at TEXT NOT NULL,
+                related_claim_ids_json TEXT DEFAULT '[]'
             )
         """)
         cur.execute("""
@@ -454,8 +464,9 @@ class SqliteMemoryStore:
                         summary, day, importance, accessibility, clarity, confidence,
                         decay_rate, stage, sequence_id, tags_json, is_secret,
                         known_by_json, hidden_from_json, fulfilled, contract_ref,
-                        is_compressed, compressed_from_json, secret_id, created_at
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        is_compressed, compressed_from_json, secret_id, created_at,
+                        related_claim_ids_json, tick, provenance
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     (
                         mem_id,
                         d.get("npc_id", ""),
@@ -482,6 +493,9 @@ class SqliteMemoryStore:
                         json.dumps(list(compressed_from)),
                         d.get("secret_id"),
                         datetime.now(timezone.utc).isoformat(),
+                        json.dumps(list(d.get("related_claim_ids", ()))),
+                        d.get("tick", 0),
+                        d.get("provenance", "unknown"),
                     ),
                 )
                 self._conn.commit()
@@ -512,6 +526,20 @@ class SqliteMemoryStore:
                 d["known_by"] = tuple(json.loads(d.pop("known_by_json")))
                 d["hidden_from"] = tuple(json.loads(d.pop("hidden_from_json")))
                 d["compressed_from"] = tuple(json.loads(d.pop("compressed_from_json")))
+                # 4.2 (NL-1/MEM-1): storage-only колонки не входят в EventMemory;
+                # вырезаем, чтобы EventMemory(**d) не падал и не терял записи.
+                # 4.3/ЭТАП-4: tick и provenance — теперь поля EventMemory
+                # (см. модель), из storage-only убраны.
+                for _storage_only in (
+                    "event_id", "participants_json", "importance_original",
+                    "emotion_peak", "emotion_dominant", "occurrence_count",
+                    "rel_snapshot_json",
+                ):
+                    d.pop(_storage_only, None)
+                # 4.3/ЭТАП-3 (A14): related_claim_ids — мост к линиям утверждений
+                # (ТЗ 4.3); модель EventMemory расширена полем related_claim_ids.
+                _rci = d.pop("related_claim_ids_json", "[]")
+                d["related_claim_ids"] = tuple(json.loads(_rci or "[]"))
                 d["is_secret"] = bool(d["is_secret"])
                 d["fulfilled"] = bool(d["fulfilled"])
                 d["is_compressed"] = bool(d["is_compressed"])
@@ -542,13 +570,32 @@ class SqliteMemoryStore:
                     hidden_from = d.get("hidden_from", ())
                     compressed_from = d.get("compressed_from", ())
                     self._conn.execute(
-                        """INSERT OR REPLACE INTO event_memories (
+                        # 4.2 (вердикт Мастера): DO UPDATE вместо OR REPLACE —
+                        # REPLACE удаляет конфликтующую строку и вставляет новую,
+                        # стирая незаписанные storage-only колонки (бэкфилл v3
+                        # прожил бы до первого сохранения). Обновляются ТОЛЬКО
+                        # 24 легаси-колонки; 9 новых — сохраняются при конфликте.
+                        """INSERT INTO event_memories (
                             id, npc_id, campaign_id, event_type, target_id, emotion_tag,
                             summary, day, importance, accessibility, clarity, confidence,
                             decay_rate, stage, sequence_id, tags_json, is_secret,
                             known_by_json, hidden_from_json, fulfilled, contract_ref,
-                            is_compressed, compressed_from_json, secret_id, created_at
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                            is_compressed, compressed_from_json, secret_id, created_at,
+                            related_claim_ids_json, tick, provenance
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        ON CONFLICT(id) DO UPDATE SET
+                            npc_id=excluded.npc_id, campaign_id=excluded.campaign_id,
+                            event_type=excluded.event_type, target_id=excluded.target_id,
+                            emotion_tag=excluded.emotion_tag, summary=excluded.summary,
+                            day=excluded.day, importance=excluded.importance,
+                            accessibility=excluded.accessibility, clarity=excluded.clarity,
+                            confidence=excluded.confidence, decay_rate=excluded.decay_rate,
+                            stage=excluded.stage, sequence_id=excluded.sequence_id,
+                            tags_json=excluded.tags_json, is_secret=excluded.is_secret,
+                            known_by_json=excluded.known_by_json, hidden_from_json=excluded.hidden_from_json,
+                            fulfilled=excluded.fulfilled, contract_ref=excluded.contract_ref,
+                            is_compressed=excluded.is_compressed, compressed_from_json=excluded.compressed_from_json,
+                            secret_id=excluded.secret_id, created_at=excluded.created_at""",
                         (
                             mem_id,
                             npc_id,
@@ -575,6 +622,9 @@ class SqliteMemoryStore:
                             json.dumps(list(compressed_from)),
                             d.get("secret_id"),
                             datetime.now(timezone.utc).isoformat(),
+                            json.dumps(list(d.get("related_claim_ids", ()))),
+                            d.get("tick", 0),
+                            d.get("provenance", "unknown"),
                         ),
                     )
                 self._conn.commit()

@@ -672,6 +672,11 @@ def publish_classified_player_event(
         "campaign_id": campaign_id,
         "target_id": _target_id or "",
         "raw_input": raw_input,
+        # 4.3/ЭТАП-5 (мост, live-fix): content = реплика (усечка как в
+        # publish_player_speech) — без него free-ASSERT-минт клейма в
+        # ClaimEventSubscriber.on_player_spoke не срабатывает (payload без
+        # content = no-op), мост related_claim_ids в бою мёртв.
+        "content": raw_input[:120],
         "action_type": _raw_type,
         "intensity": _intensity,
     }

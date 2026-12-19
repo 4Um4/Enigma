@@ -198,6 +198,8 @@ def build_seed_memories(npc_id: str, doc: ChronicleDocument) -> Tuple[Any, ...]:
                 known_by=(),
                 hidden_from=(),
                 accessibility=1.0,
+                # 4.3/этап-7 (словарь provenance): канон-событие — legacy.
+                provenance="legacy",
                 secret_id=None,
             )
         )
@@ -260,6 +262,8 @@ def build_seed_knowledge(npc_id: str, docs_by_npc: Dict[str, ChronicleDocument])
                     known_by=(npc_id,),
                     hidden_from=("player",),
                     accessibility=1.0,
+                    # 4.3/этап-7: знание из канона — legacy-происхождение.
+                    provenance="legacy",
                     secret_id=None,
                 )
             )

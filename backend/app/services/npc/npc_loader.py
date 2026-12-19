@@ -585,6 +585,9 @@ def _convert_origin_events(origin_list: List[Dict], npc_id: str) -> Tuple[Any, .
             known_by=_known,
             hidden_from=_hidden,
             accessibility=_d.get("accessibility", 1.0),
+            # 4.3/этап-7 (словарь provenance): предыстория из JSON-конфига —
+            # легальное legacy; unknown остаётся только невосстановимым.
+            provenance="legacy",
             secret_id=_d.get("secret_id"),  # M1/P2 (Q1=MAP): origin — авторитет идентичности факта
         )
         _result.append(_mem)
@@ -653,6 +656,8 @@ def _seed_canon_secret_memories(npc_id: str, cache: Tuple[Any, ...]) -> Tuple[An
                 known_by=tuple(_secret.initial_holders),
                 hidden_from=("player",),
                 accessibility=1.0,
+                # 4.3/этап-7: сидовый секрет — legacy-происхождение.
+                provenance="legacy",
                 secret_id=_secret.secret_id,
             )
         )

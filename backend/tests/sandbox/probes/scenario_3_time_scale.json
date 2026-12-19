@@ -1,0 +1,21 @@
+{
+  "name": "Сценарий 3 — ускорение времени (кнопки 1/2/6/12)",
+  "source": "4.0б TIME-SCALE на боевом пути: приращение 10·ts·N за паузу, календарь, перемещение NPC",
+  "steps": [
+    {"step": 1, "type": "clock", "expect": "baseline: ts=1, замер времени/дня/позиций"},
+    {"step": 2, "type": "idle_ticks", "ticks": 20, "expect": "20 тиков при 1x"},
+    {"step": 3, "type": "clock", "expect": "Δt = 200 игр.сек (10·1·20); движение NPC за паузу"},
+    {"step": 4, "type": "set_time_scale", "value": 2, "expect": "кнопка 2: applied=2"},
+    {"step": 5, "type": "clock", "expect": "время не изменилось от самой кнопки"},
+    {"step": 6, "type": "idle_ticks", "ticks": 20, "expect": "20 тиков при 2x"},
+    {"step": 7, "type": "clock", "expect": "Δt = 400 (10·2·20)"},
+    {"step": 8, "type": "set_time_scale", "value": 6, "expect": "кнопка 3: applied=6"},
+    {"step": 9, "type": "idle_ticks", "ticks": 20, "expect": "20 тиков при 6x"},
+    {"step": 10, "type": "clock", "expect": "Δt = 1200 (10·6·20)"},
+    {"step": 11, "type": "set_time_scale", "value": 12, "expect": "кнопка 4: applied=12"},
+    {"step": 12, "type": "idle_ticks", "ticks": 20, "expect": "20 тиков при 12x"},
+    {"step": 13, "type": "clock", "expect": "Δt = 2400 (10·12·20)"},
+    {"step": 14, "type": "set_time_scale", "value": 1, "expect": "возврат к 1x"},
+    {"step": 15, "type": "clock", "expect": "итог: суммарное перемещение NPC за все паузы; день календаря согласован с Δt"}
+  ]
+}

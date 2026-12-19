@@ -188,6 +188,8 @@ class DialogueExecutor:
                     "topic": req.topic,
                     "emotional_state": req.emotional_state,
                     "proposition": None,
+                    "claim_id": getattr(req, "claim_id", None),
+                    "original_source_id": getattr(req, "original_source_id", None),
                     "intent_type": req.intent_type,
                     "text_source": "deterministic",
                 },
@@ -430,6 +432,8 @@ class DialogueExecutor:
                 "topic": req.topic,
                 "emotional_state": req.emotional_state,
                 "proposition": _proposition,  # S198 FIX: Сохраняем эпистемическое утверждение для COMMUNICATION_CLAIM
+                "claim_id": getattr(req, "claim_id", None),
+                "original_source_id": getattr(req, "original_source_id", None),
                 "name_map": _name_map,  # B4-P5B-NAMEMAP: соответствие имён спикера для верификатора
                 "intent_type": req.intent_type,  # S201 FIX: Пробрасываем intent_type для ClaimEventSubscriber fallback
                 # STUB-JOURNAL (RM): провенанс текста — "llm" (живое перо) или
@@ -1154,6 +1158,35 @@ class DialogueExecutor:
                 import re as _re_l
 
                 _lived_mems = self._memory_manager.load_narrative_from_sqlite(task.campaign_id, task.owner_id) or ()
+                # Ш3-Фаза2 (live-срез MEM-D35): сидовые воспоминания канона
+                # (npc_loader → narrative_cache) не проходят через
+                # memory_manager.apply и в SQLite не попадают. Контракт
+                # load_narrative_from_sqlite предписывает вызывающему
+                # JSON-fallback — объединяем DB-записи с narrative_cache
+                # рантайм-dict (тот же источник, что у SECRET-GATE) с дедупом
+                # по id: домен один, двойной истины нет.
+                try:
+                    _lived_owner = None
+                    for _lv_n in self._npc_states_provider(task.campaign_id) or []:
+                        _lv_nid = (
+                            (_lv_n.get("npc_id") or _lv_n.get("id"))
+                            if isinstance(_lv_n, dict)
+                            else (_loud_getattr(_lv_n, "npc_id", None) or _loud_getattr(_lv_n, "id", None))
+                        )
+                        if _lv_nid == task.owner_id:
+                            _lived_owner = _lv_n
+                            break
+                    if _lived_owner is not None:
+                        from app.services.npc.npc_loader import load_l2_state_from_runtime_dict as _lv_load
+
+                        _lv_state = _lv_load(_lived_owner)
+                        _lv_seen = {(str(getattr(_m, "summary", ""))[:60], getattr(_m, "day", 0)) for _m in _lived_mems}
+                        for _lv_m in _lv_state.narrative_cache or ():
+                            if (str(getattr(_lv_m, "summary", ""))[:60], getattr(_lv_m, "day", 0)) in _lv_seen:
+                                continue
+                            _lived_mems = (*_lived_mems, _lv_m)
+                except Exception as _lv_e:
+                    logger.warning("[LIVED-MEM] seed fallback failed: %s", _lv_e)
                 _lived_query = " ".join(
                     _p
                     for _p in (
@@ -1176,7 +1209,12 @@ class DialogueExecutor:
                     "знать",
                     "помнишь",
                 }
+                if _stm_text:
+                    _lived_query = _lived_query + " " + str(_stm_text)[:400].lower()
                 _lived_tokens = {_w for _w in _re_l.findall(r"[а-яёa-z0-9]{4,}", _lived_query) if _w not in _lived_stop}
+                # Ш3-Фаза2: основы слов — прецедент FIX-K13 (SECRET-GATE, этот же
+                # файл): падежи ломали поиск («гильдия» не лежит внутри «гильдии»).
+                _lived_stems = {_w[:5] for _w in _lived_tokens if len(_w) >= 5}
                 _lived_scored = []
                 _lived_seen = set()
                 for _lm_item in _lived_mems:
@@ -1193,7 +1231,7 @@ class DialogueExecutor:
                     if _stm_text and _l_sum[:60] in str(_stm_text).lower():
                         continue
                     _lived_seen.add(_l_key)
-                    _l_score = sum(2 for _w in _lived_tokens if _w in _l_sum)
+                    _l_score = sum(2 for _w in _lived_tokens if _w in _l_sum) + sum(1 for _st in _lived_stems if _st in _l_sum)
                     _l_tid = str(_loud_getattr(_lm_item, "target_id", "") or "")
                     if _l_tid and _l_tid == str(req.target_id or ""):
                         _l_score += 3
@@ -1324,6 +1362,8 @@ class DialogueExecutor:
                     "topic": req.topic,
                     "target_id": req.target_id,
                     "proposition": _loud_getattr(req, "proposition", None),
+                    "claim_id": getattr(req, "claim_id", None),
+                    "original_source_id": getattr(req, "original_source_id", None),
                     "system_prompt": system_prompt,
                     "user_prompt": user_prompt,
                     "max_tokens": 220,

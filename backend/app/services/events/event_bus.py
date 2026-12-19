@@ -130,6 +130,20 @@ class EventBus:
         self._handlers.setdefault(event_type.value, []).append(handler)
         logger.debug(f"[EVENT_BUS] Подписан обработчик на {event_type.name}: {handler.__qualname__}")
 
+    def prioritize(self, event_type: EventType, handler: EventHandler) -> None:
+        """4.3/ЭТАП-5 (мост, live-fix): поднять обработчик в голову диспатча.
+
+        Порядок подписок на один тип значим: минт клейма (ClaimEventSubscriber)
+        обязан вызываться РАНЬШЕ DialogueMemorySubscriber, который пишет память
+        и берёт claim_id из реестра claim_bridge. Инвариант порядка фиксируется
+        здесь явно, а не неявной последовательностью init-блоков game_loop.
+        Детерминизм: порядок фиксированный, replay-безопасно.
+        """
+        _handlers = self._handlers.get(event_type.value, [])
+        if handler in _handlers:
+            _handlers.remove(handler)
+            _handlers.insert(0, handler)
+
     def unsubscribe(self, event_type: EventType, handler: EventHandler) -> None:
         """Удаляет обработчик."""
         handlers = self._handlers.get(event_type.value, [])

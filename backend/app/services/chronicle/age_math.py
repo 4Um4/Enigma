@@ -54,3 +54,15 @@ def day_offset(event_total_seconds: int, reference_total_seconds: int) -> int:
     EventMemory.day < 0, прецедент origin_events).
     """
     return cast('int', (event_total_seconds - reference_total_seconds) // SECONDS_PER_DAY)
+
+def memory_day(game_time_seconds: int) -> int:
+    """
+    Этап 4.0 (NL-1/MEM-1): единственная ось игровых суток для памяти.
+    Ось та же, что у хроник (day_offset, reference=0): сутки кампании 0,
+    прошлое до старта — легальные отрицательные значения.
+    Ограничение этапа 4.0 VERIFIED: game_time_seconds стартует с 0
+    (world_state.json); DEFAULT_START_SECOND_ABS — только fallback parse_hhmm,
+    на ось не влияет. TemporalContext.game_day / TICKS_PER_DAY памяти не
+    касаются (два масштаба суток — дефект 4.0).
+    """
+    return day_offset(game_time_seconds, 0)

@@ -102,6 +102,9 @@ class DialogueRequest:
     prepared_prompt: str = ""
     # S197: Эпистемический мост. Если реплика несёт утверждение (claim), оно передаётся сюда.
     proposition: Optional[Dict[str, Any]] = None  # claim-payload (S197)
+    # 4.3/ЭТАП-1 (В2): lineage исходной линии (переживает реконструкцию задачи).
+    claim_id: Optional[str] = None
+    original_source_id: Optional[str] = None
     # EMB-1 E1.1 (SPEAK-GATE): гейты тела из derive_can_speak/derive_can_move.
     # Дефолт True = fail-open: легаси-payload без полей говорит как прежде.
     can_speak: bool = True
@@ -129,6 +132,9 @@ class CommunicationIntent:
     # S197: Causal Provenance. Утверждение, породившее этот Intent.
     # Пробрасывается из EpistemicContext через DecisionHub в DialogueRequest.
     proposition: Optional[Proposition] = None
+    # 4.3/ЭТАП-1 (В2): lineage исходной линии (перенос из EpistemicContext).
+    claim_id: Optional[str] = None
+    original_source_id: Optional[str] = None
 
     def to_dict(self) -> Dict[str, Any]:
         """Э6 (Н-40): JSON-сериализация для scene_state-персистентности
@@ -149,6 +155,8 @@ class CommunicationIntent:
             "target_id": self.target_id,
             "thread_id": self.thread_id,
             "priority": self.priority,
+            "claim_id": self.claim_id,
+            "original_source_id": self.original_source_id,
             "proposition": proposition_dict,
         }
 
@@ -174,6 +182,8 @@ class CommunicationIntent:
             thread_id=d.get("thread_id", ""),
             priority=d.get("priority", 0.5),
             proposition=_prop,
+            claim_id=d.get("claim_id"),
+            original_source_id=d.get("original_source_id"),
         )
 
     def __post_init__(self) -> None:

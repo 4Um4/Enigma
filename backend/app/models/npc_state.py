@@ -225,6 +225,20 @@ class EventMemory:
     is_compressed: bool = False  # это сжатая абстракция
     compressed_from: Tuple[str, ...] = ()  # ID исходных событий (immutable для frozen)
 
+    # 4.3 (мост, этап 3): related_claim_ids — ссылки на ЛИНИИ утверждений
+    # (EpistemicRecord), БЕЗ копирования эпистемического содержимого;
+    # исходный источник — только через EpistemicStore.
+    related_claim_ids: Tuple[str, ...] = ()
+
+    # 4.3/этап-4 (A1-A3): событийное время и происхождение записи.
+    # tick = payload["event_tick"] (ADR-O-399, штамп источника/шины);
+    # НОЛЬ легален (мир стартует с 0), отсутствие времени = fail-loud.
+    # Колонка БД tick legacy — не переименовывается, семантика в контракте.
+    tick: int = 0
+    # 4.3/этап-4 (словарь provenance): direct_observation | direct_dialogue |
+    # chronicle | legacy | unknown; unknown — только невосстановимое.
+    provenance: str = "unknown"
+
     # R8: субъект действия — онтологическая полнота наблюдения (кто совершил)
     actor_id: str = ""  # event.source при создании; "" если неизвестен
 
@@ -234,6 +248,13 @@ class EventMemory:
     # не состояние. Существование трейса — вопрос E2-резолвера.
 
     def __post_init__(self) -> None:
+        # 4.3/этап-7 (A6, словарь ТЗ): «compressed» — операционное значение
+        # provenance, легальное ТОЛЬКО у сжатых записей (is_compressed=True);
+        # иначе fail-loud — невосстановимое происхождение не маскируем.
+        if self.provenance == "compressed" and not self.is_compressed:
+            raise ValueError(
+                "EventMemory: provenance='compressed' без is_compressed — невалидно (A6)"
+            )
         # Защита от невалидных значений при загрузке из JSON
         object.__setattr__(self, "importance", max(0.0, min(1.0, self.importance)))
         object.__setattr__(self, "clarity", max(0.0, min(1.0, self.clarity)))
@@ -289,6 +310,12 @@ class EventMemory:
             contract_ref=self.contract_ref,
             is_compressed=self.is_compressed,
             compressed_from=self.compressed_from,
+            # 4.3/этап-7: событийное время/происхождение/линии утверждений
+            # переживают decay — иначе распад молча обнулял бы контракт
+            # этапа 4 (tick=0, provenance="unknown") и мост этапа 5.
+            tick=self.tick,
+            provenance=self.provenance,
+            related_claim_ids=self.related_claim_ids,
             actor_id=self.actor_id,
         )
 

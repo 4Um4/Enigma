@@ -25,8 +25,6 @@ IDLE_TICK_MID_RADIUS: float = 15.0
 # фокусе диалогового ввода (TAB) делится на 4 — режим внимания, НЕ режим
 # симуляции. Floor 125 = NEAR 500 // 4: не чаще 8 тик/с (DDOS-защита бэкенда
 # сохранена, пере-калибрована под фокус).
-DIALOGUE_FOCUS_SPEEDUP: int = 4
-DIALOGUE_FOCUS_MIN_INTERVAL_MS: int = 125
 
 # Игровое время: секунды за метр ходьбы внутри помещения
 TIME_DELTA_WALK_INDOOR: int = 10

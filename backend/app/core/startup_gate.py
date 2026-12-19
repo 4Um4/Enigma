@@ -143,10 +143,18 @@ def _check_migrations() -> Tuple[List[str], List[Tuple[str, str, int, int]]]:
     errors: List[str] = []
     outcomes: List[Tuple[str, str, int, int]] = []
     try:
+        # 4.2 (NL-1/MEM-1): сторонняя миграция стора памяти регистрируется
+        # владельцем ДО запуска раннера (S1-контракт ADR-O-426).
+        from app.services.memory.schema_migrations import (
+            register_enigma_memory_v3,
+            register_enigma_memory_v4,
+        )
         from app.services.state.migration_runner import (
             MigrationError,
             run_startup_migrations,
         )
+        register_enigma_memory_v3()
+        register_enigma_memory_v4()
 
         results = run_startup_migrations(make_backup=True)
         for r in results:

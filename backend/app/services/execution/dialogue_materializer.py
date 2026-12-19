@@ -103,6 +103,8 @@ class DialogueMaterializer:
                     # STUB-JOURNAL (RM): проводка провенанса из Artifact.
                     # Отсутствие поля (легаси-издатели NPC_SPOKE) = fail-open.
                     "text_source": data.get("text_source", ""),
+                    "claim_id": data.get("claim_id"),
+                    "original_source_id": data.get("original_source_id"),
                 },
                 visibility=visibility,
                 radius=_speech_radius,
@@ -128,6 +130,8 @@ class DialogueMaterializer:
                             "speech_act": "assert",
                             "tick": 0,
                             "verified_by": "proposition_verifier",
+                            "claim_id": data.get("claim_id"),
+                            "original_source_id": data.get("original_source_id"),
                         },
                         visibility=visibility,
                         radius=_speech_radius,

@@ -134,7 +134,7 @@ def _append_direct_reply_reactions(
         text = str(entry.get("text") or "").strip()
         if speaker_id != target_id or not text:
             continue
-        speaker_name = target_name or name_by_id.get(speaker_id) or speaker_id
+        speaker_name = target_name or name_by_id.get(speaker_id) or "Незнакомец"  # D6-C: raw id не в UI (ADR-O-409)
         reaction = f"{speaker_name}: {text}"
         if reaction not in reactions:
             reactions.append(reaction)
@@ -828,6 +828,11 @@ class GameLoop:
             # приходит только из DM-вектора (ADR-035); без вектора — no-op.
             # Self-relevance/secret-семантика — M2/D, вне Stage-1.5.
             _bus.subscribe(EventType.PLAYER_SPOKE, _subscriber.on_player_spoke)
+            # 4.3/ЭТАП-5 (мост, live-fix): минт клейма — в голову диспатча,
+            # раньше DialogueMemorySubscriber (доказано live-прогоном k43fix:
+            # память писалась с пустым related_claim_ids, т.к. epistemic-
+            # регистрация идёт позже dialogue-блока).
+            _bus.prioritize(EventType.PLAYER_SPOKE, _subscriber.on_player_spoke)
             # COGNITIVE-CONTINUITY-01: PLAYER_INSULTS → on_player_spoke (G1 fix).
             # on_player_spoke определяет PLAYER_INSULTS по event.type и строит
             # Proposition(player, INSULTED, victim) — отдельная ветка до free-ASSERT.

@@ -204,6 +204,9 @@ class NpcDialogueSubscriber:
         # arrival-тик — fail-open (прецедент Р-Б2/S198: dict-события тестов
         # без штампа сохраняют прежнее поведение).
         _event_tick = int(payload.get("event_tick", 0) or 0)
+        # 4.3/этап-5 (мост): линия утверждения переносится в память
+        # слушателя (related_claim_ids). В2: слой только переносит.
+        _claim_id = str(payload.get("claim_id") or "")
 
         listener = payload.get("target_id")
         text = payload.get("text", "")
@@ -563,7 +566,7 @@ class NpcDialogueSubscriber:
                             )
                         self._avatar_service.append_journal(
                             campaign_id=_campaign_id,
-                            speaker=_speaker_name,
+                            speaker=(_speaker_name if _speaker_name and _speaker_name != speaker else "Незнакомец"),  # D6-C: raw id скрыт (ADR-O-409)
                             text=text,
                             channel=_channel,
                             event_id=str(_loud_getattr(event, "id", "") or ""),
@@ -669,6 +672,7 @@ class NpcDialogueSubscriber:
                     tick,
                     event_id=_event_id,
                     event_tick=_event_tick,
+                    claim_id=_claim_id,
                 )
             else:
                 self._process_ambient(speaker, listener, tone, topic, tick, event_tick=_event_tick)
@@ -685,6 +689,7 @@ class NpcDialogueSubscriber:
         tick: int,
         event_id: str = "",
         event_tick: int = 0,
+        claim_id: str = "",
     ) -> None:
         """Полная обработка canonical реплики (с текстом от LLM)."""
         _campaign_id = self._get_campaign_id()
@@ -788,8 +793,27 @@ class NpcDialogueSubscriber:
 
             # BUG-DL-06: Отложенная запись в L2 (narrative_cache) через буфер MemoryManager.
             # Фаза 3 следующего тика применит это событие к свежему NPCState.
+            # 4.3/ЭТАП-2 (A8/A13): identity dialogue_line наследует позвоночник
+            # реплики — event_id это сквозной id NPC_SPOKE (ADR-O-404), рождённый
+            # провайдером event_ordinals. Новая нумерация НЕ создаётся.
+            # Прежний provisional-seed EventDTO.create ("dialogue_line:{speaker}:0:0")
+            # схлопывал ВСЕ реплики спикера в один id (A8-нарушение: разные
+            # реплики обязаны давать разные event_id даже в один тик).
+            from uuid import UUID as _DlgUUID
+
             from app.domain.events import EventDTO
 
+            try:
+                _dlg_event_id = _DlgUUID(event_id) if event_id else None
+            except ValueError:
+                _dlg_event_id = None
+            if _dlg_event_id is None:
+                # Legacy без позвоночника: детерминированный хэш акта речи
+                # (speaker+tick+text) — одна реплика = один id у всех слушателей,
+                # разные реплики = разные id, replay-стабильно.
+                _dlg_event_id = _DlgUUID(
+                    hex=hashlib.md5(f"dialogue_line:{speaker}:{int(tick)}:{text}".encode("utf-8")).hexdigest()
+                )
             _dialogue_event = EventDTO.create(
                 event_type="dialogue_line",
                 source=speaker,
@@ -800,11 +824,23 @@ class NpcDialogueSubscriber:
                     "tone": tone,
                     "speaker_id": speaker,
                     "scene_state": {},  # Пустой контекст, apply() использует дефолты
+                    # 4.3/этап-5 (исправление этапа-4): событийное время
+                    # ИСТОЧНИКА (ADR-O-399), не время обработки — fallback
+                    # исполняется позже, arrival-tick уже уехал от события.
+                    # Fail-open: без штампа источника — arrival-тик
+                    # (прецедент Р-Б2), иначе fail-loud apply отбросил бы
+                    # отложенную запись.
+                    "event_tick": int(event_tick or tick),
+                    # 4.3/этап-5 (мост): линия наследуется синтетикой —
+                    # отложенная запись памяти слушателя ссылается на ту
+                    # же линию, что и оригинал NPC_SPOKE.
+                    "claim_id": claim_id,
                     "npc_stress": 0.0,
                 },
                 visibility="public",
                 radius=10.0,
                 persistence_level="session",
+                event_id=_dlg_event_id,  # 4.3/ЭТАП-2: identity позвоночника (A8/A13)
             )
             self.memory.add_pending_dialogue_memory(_dialogue_event)
 

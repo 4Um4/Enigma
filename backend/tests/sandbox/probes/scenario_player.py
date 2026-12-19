@@ -120,8 +120,8 @@ def _install_rules_stub() -> None:
         # DecompositionError -> громкий лог. Поведение детерминировано.
         return "{}"
 
-    ModelRouter.request_for_agent = _request_for_agent  # type: ignore[method-assign]
-    ModelRouter.request = _request  # type: ignore[method-assign]
+    ModelRouter.request_for_agent = _request_for_agent
+    ModelRouter.request = _request
 
 
 def _install_live_prompt_log() -> None:
@@ -138,9 +138,9 @@ def _install_live_prompt_log() -> None:
         agent_name = args[0] if args else kwargs.get("agent_name", "?")
         prompt = args[1] if len(args) > 1 else kwargs.get("prompt", "")
         _log_prompt_call(str(agent_name), str(prompt))
-        return _original(self, *args, **kwargs)  # type: ignore[arg-type]
+        return _original(self, *args, **kwargs)  # type: ignore[no-any-return]
 
-    ModelRouter.request_for_agent = _logged_request_for_agent  # type: ignore[method-assign]
+    ModelRouter.request_for_agent = _logged_request_for_agent
 
 
 def _install_sync_executor(world: Any) -> None:
@@ -324,6 +324,168 @@ class ScenarioRunner:
             tick=self._world.tick, game_time=self._world.game_time_seconds,
         )
 
+    def _resolve_loc(self) -> str:
+        """Локация сцены для приёмника: проверенная, с fallback на стартовую."""
+        if not hasattr(self, "_loc_id"):
+            loc = "tavern_silver_wolf"
+            try:
+                if self._world.game_loop.get_scene_state(self._world.campaign_id, loc) is None:
+                    loc = str(self._world.game_loop.find_starting_location(self._world.campaign_id))
+            except Exception:
+                pass
+            self._loc_id = loc
+        return self._loc_id
+
+    @staticmethod
+    def _xy_of(entry: Any) -> list[float] | None:
+        """xy из записи npc_positions: dict{x,y} или [x,y,...]; иначе None."""
+        for key in ("local_position", "position"):
+            v = entry.get(key) if isinstance(entry, dict) else None
+            if isinstance(v, dict):
+                try:
+                    return [float(v["x"]), float(v["y"])]
+                except Exception:
+                    continue
+            if isinstance(v, (list, tuple)) and len(v) >= 2:
+                try:
+                    return [float(v[0]), float(v[1])]
+                except Exception:
+                    continue
+        return None
+
+    def do_clock(self, step_no: int) -> None:
+        """Спецшаг ускорения (4.0б/сценарий 3): замер времени/дня/позиций NPC.
+
+        Read-only (Закон XI): читает scene_state через боевой game_loop.
+        dist_since_prev — прямое расстояние xy от предыдущего clock-шага.
+        """
+        import math
+
+        from app.services.chronicle.age_math import memory_day
+
+        loc = self._resolve_loc()
+        scene = self._world.game_loop.get_scene_state(self._world.campaign_id, loc) or {}
+        pos = scene.get("npc_positions", {}) or {}
+        if not hasattr(self, "_last_xy"):
+            self._last_xy: dict[str, tuple[float, float]] = {}
+        out: dict[str, Any] = {}
+        for npc_id, entry in sorted(pos.items()):
+            if not isinstance(entry, dict):
+                continue
+            xy = self._xy_of(entry)
+            dist = None
+            if xy is not None and str(npc_id) in self._last_xy:
+                dx = xy[0] - self._last_xy[str(npc_id)][0]
+                dy = xy[1] - self._last_xy[str(npc_id)][1]
+                dist = round(math.hypot(dx, dy), 3)
+            if xy is not None:
+                self._last_xy[str(npc_id)] = xy
+            out[str(npc_id)] = {
+                "xy": xy,
+                "local": entry.get("local_position"),
+                "dist_since_prev": dist,
+            }
+        gt = int(self._world.game_time_seconds)
+        self._log(
+            step=step_no, kind="clock", loc=loc, tick=self._world.tick,
+            game_time=gt, day=memory_day(gt),
+            scene_time_scale=scene.get("time_scale"),
+            positions=out,
+        )
+
+    def do_set_time_scale(self, step_no: int, value: int) -> None:
+        """«Кнопка скорости» боевым путём: B1.4-RECV GameLoop.save_scene_state.
+
+        Тот же санкционированный канал, что клавиши 1/2/6/12 в game_screen:
+        whitelist-приёмник требует npc_positions.player (иначе честный
+        отказ) и принимает time_scale только int 1..50 (гвард приёмника
+        и tick_orchestrator.py:2805). Fail-loud: нет player-записи —
+        явная ошибка в журнал, не тихий пропуск.
+        """
+        gl = self._world.game_loop
+        loc = self._resolve_loc()
+        cid = self._world.campaign_id
+        current = gl.get_scene_state(cid, loc) or {}
+        player_entry = (current.get("npc_positions") or {}).get("player")
+        if not isinstance(player_entry, dict) or not player_entry:
+            self._log(step=step_no, kind="set_time_scale", requested=int(value),
+                      error="player entry отсутствует в scene_state — приёмник откажет")
+            return
+        payload = {
+            "location_id": loc,
+            "npc_positions": {"player": player_entry},
+            "time_scale": int(value),
+        }
+        gl.save_scene_state(cid, payload)
+        after = gl.get_scene_state(cid, loc) or {}
+        self._log(
+            step=step_no, kind="set_time_scale", requested=int(value),
+            applied=after.get("time_scale"), loc=loc,
+            tick=self._world.tick, game_time=int(self._world.game_time_seconds),
+        )
+    def do_memory_dump(self, step_no: int, step: dict[str, Any]) -> None:
+        """Спецшаг памяти (4.3-приёмка): read-only снимок event_memories в JSONL.
+
+        Селективно: только npc_id из step["npcs"] (или все, если пуст).
+        Детерминизм: сортировка по (npc_id, id); поля — колонки схемы.
+        Read-only: mode=ro (Закон XI — наблюдение мир не мутирует).
+        """
+        import sqlite3
+
+        from app.core.config import settings
+
+        npcs = [str(n) for n in step.get("npcs", [])]
+        db_path = Path(settings.saves_dir) / "enigma_memory.db"
+        if not db_path.exists():
+            self._log(step=step_no, kind="memory_dump", error=f"no db: {db_path}")
+            return
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        try:
+            _cols = (
+                "id, npc_id, event_type, day, tick, provenance, summary,"
+                " is_secret, known_by_json, hidden_from_json,"
+                " is_compressed, compressed_from_json, related_claim_ids_json"
+            )
+            if npcs:
+                rows = conn.execute(
+                    f"SELECT {_cols}"
+                    f" FROM event_memories WHERE npc_id IN ({','.join('?' * len(npcs))})"
+                    " ORDER BY npc_id, id",
+                    npcs,
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    f"SELECT {_cols} FROM event_memories ORDER BY npc_id, id"
+                ).fetchall()
+        finally:
+            conn.close()
+        def _j(v: Any) -> Any:
+            try:
+                return json.loads(v) if v else []
+            except (TypeError, ValueError):
+                return ["<unparsable>"]
+
+        records = [
+            {
+                "id": r[0], "npc_id": r[1], "event_type": r[2],
+                "day": r[3], "tick": r[4], "provenance": r[5],
+                "summary": (r[6] or "")[:160],
+                # 4.3/этап-8: полный контракт снимка — приватность,
+                # сжатие, мост память↔утверждения.
+                "is_secret": bool(r[7]),
+                "known_by": _j(r[8]),
+                "hidden_from": _j(r[9]),
+                "is_compressed": bool(r[10]),
+                "compressed_from": _j(r[11]),
+                "related_claim_ids": _j(r[12]),
+            }
+            for r in rows
+        ]
+        self._log(
+            step=step_no, kind="memory_dump",
+            tick=self._world.tick, game_time=self._world.game_time_seconds,
+            npcs=npcs, count=len(records), records=records,
+        )
     async def run(self, steps: list[dict[str, Any]], idle_cap: int) -> dict[str, int]:
         try:
             for step in steps:
@@ -333,6 +495,12 @@ class ScenarioRunner:
                     await self.do_idle(step_no, int(step["ticks"]), idle_cap)
                 elif kind == "turn":
                     await self.do_turn(step_no, step)
+                elif kind == "memory_dump":
+                        self.do_memory_dump(step_no, step)
+                elif kind == "clock":
+                        self.do_clock(step_no)
+                elif kind == "set_time_scale":
+                        self.do_set_time_scale(step_no, int(step["value"]))
                 else:
                     raise ValueError(f"Неизвестный тип шага: {kind}")
         finally:
@@ -429,10 +597,21 @@ def main() -> None:
     _data_hashes_before = _hash_data_dir(_real_data_dir)
 
     if args.mode == "live":
+        # Автоподъём LLM — идея IPT: ensure_llm(label=...) — discovery + spawn
+        # Host (:8182, если мёртв) + POST /ensure (respawn llama-server, если
+        # мёртв). release_lease регистрируется в atexit ВНУТРИ SDK; Host и
+        # llama-server переживают shutdown управляющего процесса (прецедент
+        # IPT, вердикт Мастера) — сценарий сервером не владеет, ручной
+        # llama_boot.py перед live-прогоном больше не требуется.
+        from app.services.llm.runtime.client import ensure_llm
+
+        ensure_llm(label="scenario_player")
         # §19.1.4: порт/URL — только из settings, хардкоды запрещены.
         base = (settings.llama_cpp_server_url or "").rstrip("/")
         if not base:
             raise SystemExit("live: settings.llama_cpp_server_url пуст — серверный режим LLM не настроен")
+        # Health после ensure_llm — верификационный гейт, а не требование
+        # ручного подъёма: падаем, только если Host не смог обеспечить сервер.
         try:
             import urllib.request
 
@@ -441,7 +620,7 @@ def main() -> None:
         except Exception:
             alive = False
         if not alive:
-            raise SystemExit(f"live: llama не отвечает на {base}/health — поднимите её llama_boot.py")
+            raise SystemExit("live: llama не отвечает на /health после ensure_llm — Host broker не смог обеспечить сервер")
         _install_live_prompt_log()
 
         # 2.19 (D1): live повторяет окружение main.py (main.py:26, setdefault)

@@ -385,6 +385,20 @@ class DecisionHub:
         # B4-GATE: выбор пропы вынесен в _select_claim_proposition —
         # единая точка: гейт доступности и привязка используют одну логику.
         _proposition = self._select_claim_proposition(intent_value, epistemic_context)
+        # 4.3/ЭТАП-1 (В2): lineage линии, из которой выведена _proposition.
+        # Совпадение по ключу пропозиции; нет совпадения — unknown (None).
+        _claim_lineage = (None, None)
+        if _proposition is not None and epistemic_context is not None:
+            _lin = getattr(epistemic_context, "claim_lineage", None) or {}
+            _pk = (
+                _proposition.subject_id,
+                _proposition.predicate.value,
+                _proposition.object_id,
+                _proposition.polarity,
+            )
+            _hit = _lin.get(_pk)
+            if _hit:
+                _claim_lineage = _hit
 
         # Stage B Observability (вердикт Мастера Q4): log proposition selection.
         # Расширение существующего jsonl_log mechanism (logging_tools.py:14).
@@ -456,6 +470,9 @@ class DecisionHub:
             exposure_level=ExposureLevel.from_semantic("normal"),
             target_id=intent_target,  # V8-MEM-2 FIX: Проброс target_id для Attack Windup
             proposition=_proposition,  # S197
+            # 4.3/ЭТАП-1 (В2): перенос lineage в DialogueRequest-цепочку.
+            claim_id=_claim_lineage[0],
+            original_source_id=_claim_lineage[1],
         )
 
     @staticmethod

@@ -1,0 +1,76 @@
+--- call ---
+md5=942f372e6559d10476663852ae55aa47
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n\n\nНовая реплика:\nМать говорит, что пора жениться. Я говорю, что у меня нет денег. Она говорит: \'Твой отец тоже не имел\'. Я говорю: \'И посмотри, к чему это привело\'.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=b7dfa0dca608890ecff27dd24c206341
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n\n\nНовая реплика:\nГильдия ремесленников требует запретить чужеземных торговцев.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=4c37903cf34d52b88f5d75afe998fa35
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n\n\nНовая реплика:\nИнтересно, что будет дальше.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=ddd7e4e244468da6eb94f8437458c68b
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n[Краткая память — текущий разговор]\nПартнёр: maid_lusya\nПоследние реплики:\n  tavern_keeper_tornin → maid_lusya: Интересно, что будет дальше.\n\nНовая реплика:\nРыбаки говорят, улов падает — что-то изменилось в течениях.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=a42a29f8e7b8ffda183f64951ac10099
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n\n\nНовая реплика:\nКто-то должен что-то сделать. Почему это должен быть я?\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=54562a3205cfd6c07f23ffc56f5144bc
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n[Краткая память — текущий разговор]\nПартнёр: tavern_keeper_tornin\nТема разговора: guild\nПоследние реплики:\n  blacksmith_orm → tavern_keeper_tornin: Гильдия ремесленников требует запретить чужеземных торговцев.\n\nНовая реплика:\nПомещик повысил аренду — говорит, ему самому не сладко.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=37c0d2a6d364ace34feda8330b52f0ab
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n\n\nНовая реплика:\nНаш священник проповедует о целомудрии. У него трое детей от разных женщин. Говорит, это \'чудеса веры\'.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=c45a466be64ad4a87199359df9660d61
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n[Краткая память — текущий разговор]\nПартнёр: maid_lusya\nПоследние реплики:\n  tavern_keeper_tornin → maid_lusya: Интересно, что будет дальше.\n  tavern_keeper_tornin → maid_lusya: Рыбаки говорят, улов падает — что-то изменилось в течениях.\n\nНовая реплика:\nВ таверне сегодня тихо. Слишком тихо.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=9d078742ae1bda51340230505f1ea50c
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n[Краткая память — текущий разговор]\nПартнёр: guard_borko\nПоследние реплики:\n  thief_shadow → guard_borko: Наш священник проповедует о целомудрии. У него трое детей от разных женщин. Говорит, это \'чудеса веры\'.\n\nНовая реплика:\nКолодец на окраине — тот самый, где вешали ведьму сто лет назад.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=e6f4271bfd9af26c63ad79f9705fa051
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n\n\nНовая реплика:\nКто-то осквернил могилу на кладбище. Старики молчат, но глаза полны страха.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=ed96f296344f370c3462aac90be8e162
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n\n\nНовая реплика:\nМост построили пленники после войны. Каждый камень — чья-то боль.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=fe220f2f5e3f5dde01fb2055a287797c
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n[Краткая память — текущий разговор]\nПартнёр: maid_lusya\nПоследние реплики:\n  blacksmith_orm → maid_lusya: Кто-то осквернил могилу на кладбище. Старики молчат, но глаза полны страха.\n\nНовая реплика:\nРыцарь приехал в деревню и спросил, где найти девственницу. Староста ответил: \'В той хижине — но она уже тридцать лет вдовствует. Справишься?\'\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=fe19fb8f7c5783589cd000be8f4f526a
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n[Краткая память — текущий разговор]\nПартнёр: guard_borko\nПоследние реплики:\n  thief_shadow → guard_borko: Наш священник проповедует о целомудрии. У него трое детей от разных женщин. Говорит, это \'чудеса веры\'.\n  thief_shadow → guard_borko: Колодец на окраине — тот самый, где вешали ведьму сто лет назад.\n\nНовая реплика:\nПриехал дварф и сказал, что ищет \'сокровище глубин\'. Мы показали ему таверну. Он нашёл. Не уходит уже месяц.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=0c9c48e8212f2b841f4c230446e96b53
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n[Краткая память — текущий разговор]\nПартнёр: thief_shadow\nПоследние реплики:\n  merchant_goran → thief_shadow: Мост построили пленники после войны. Каждый камень — чья-то боль.\n\nНовая реплика:\nПриехал торговец из далёких земель. Говорит, у них женщины ходят в открытую. Мы спросили: \'В смысле?\' Он сказал: \'Без чадры\'. Мы сказали: \'И всё?\' Он удивился.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=1ec21bf13a6a463e9ee985d6eea80541
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n[Краткая память — текущий разговор]\nПартнёр: maid_lusya\nПоследние реплики:\n  blacksmith_orm → maid_lusya: Кто-то осквернил могилу на кладбище. Старики молчат, но глаза полны страха.\n  blacksmith_orm → maid_lusya: Рыцарь приехал в деревню и спросил, где найти девственницу. Староста ответил: \'В той хижине — но она уже тридцать лет вдовствует. Справишься?\'\n\nНовая реплика:\nКоролевский сборщик налогов прибудет через неделю.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=83372e7fefd7a07702c66d258ed32b93
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n[Краткая память — текущий разговор]\nПартнёр: tavern_keeper_tornin\nТема разговора: guild\nПоследние реплики:\n  blacksmith_orm → tavern_keeper_tornin: Гильдия ремесленников требует запретить чужеземных торговцев.\n  blacksmith_orm → tavern_keeper_tornin: Помещик повысил аренду — говорит, ему самому не сладко.\n\nНовая реплика:\nЧужеземка из южных песков рассказала, что у них мужчины могут жениться на четырёх женщинах. Мой сосед заплакал от счастья. Его жена — от горя.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=bc8434010d61ca38f290ccd2ef0fe195
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n[Краткая память — текущий разговор]\nПартнёр: tavern_keeper_tornin\nТема разговора: guild\nПоследние реплики:\n  blacksmith_orm → tavern_keeper_tornin: Гильдия ремесленников требует запретить чужеземных торговцев.\n  blacksmith_orm → tavern_keeper_tornin: Помещик повысил аренду — говорит, ему самому не сладко.\n  blacksmith_orm → tavern_keeper_tornin: Чужеземка из южных песков рассказала, что у них мужчины могут жениться на четырёх женщинах. Мой сосед заплакал от счастья. Его жена — от горя.\n\nНовая реплика:\nЖенился на девушке из соседней деревни. Через месяц узнал, что у неё есть муж. Теперь у меня есть друг. И долг.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=f854158631ba4f190bd163a98ef2984c
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n\n\nНовая реплика:\nМельник нашёл в реке кольцо с печатью какого-то герба.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'
+--- call ---
+md5=b49100b76ef52bf7a604bba379bd6ba5
+agent=dialogue_extractor
+prompt='Проанализируй новую реплику в контексте диалога.\nВерни JSON с обновлением памяти диалога (STM).\n\nКонтекст до:\n\n\nНовая реплика:\nРазвёлся. Жена забрала дом, детей и достоинство. Оставила мне только топор. Теперь я рублю дрова и думаю о жизни.\n\nВерни JSON:\n{\n  "topic": "string|null",\n  "topic_confidence": 0.0-1.0,\n  "new_claims": [{"text": "...", "confidence": 0.0-1.0}],\n  "answered_questions": [0, 1],\n  "raised_questions": [{"text": "...", "addressed_to": "..."}],\n  "last_speaker_intent": "question|claim|answer|reflexive|greeting"\n}\n\nJSON:'

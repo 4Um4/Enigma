@@ -1139,6 +1139,9 @@ class TaskScheduler:
                     thread_id=payload_dict.get("thread_id", ""),
                     prepared_prompt=payload_dict.get("prepared_prompt", ""),
                     proposition=payload_dict.get("proposition"),
+                    # 4.3/ЭТАП-1 (В2): lineage переживает реконструкцию задачи.
+                    claim_id=payload_dict.get("claim_id"),
+                    original_source_id=payload_dict.get("original_source_id"),
                     # EMB-1 E1.1 (SPEAK-GATE): гейты тела переживают реконструкцию.
                     can_speak=bool(payload_dict.get("can_speak", True)),
                     can_move=bool(payload_dict.get("can_move", True)),

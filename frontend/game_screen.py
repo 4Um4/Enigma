@@ -233,8 +233,6 @@ from api_client import ActionQueue, create_game_gateway  # noqa: E402
 
 # Тайминги опроса backend из constants.py (frontend-side)
 from constants import (  # noqa: E402
-    DIALOGUE_FOCUS_MIN_INTERVAL_MS,
-    DIALOGUE_FOCUS_SPEEDUP,
     IDLE_TICK_FAR_MS,
     IDLE_TICK_MID_MS,
     IDLE_TICK_MID_RADIUS,
@@ -755,7 +753,7 @@ class GameScreen:
         held_keys: set[int] = set()
 
         # Idle tick: тикаем мир пока игрок не делает действие
-        # Фаза 2.1 — интервал зависит от расстояния до NPC (см. _idle_tick_interval_ms)
+        # 4.0б: distance-интервал удалён (вариант А, 500 мс); _idle_tick_interval_ms и IDLE_TICK_* сохранены как резерв варианта Б
         _last_idle_tick = 0  # Немедленный первый idle_tick — мир стартует сразу
         _idle_tick_result: list = []  # потокобезопасный буфер результата
         _idle_tick_running = [False]  # флаг активного запроса
@@ -1572,25 +1570,20 @@ class GameScreen:
                 )
                 logger.debug(f"[TELEGRAPH] event-driven: {_telegraph_text}")
 
-            # Фаза 2.1 — distance-based интервал + TAB Dialogue Focus (GC-DIALOGUE-01/§8)
+            # 4.0б (вердикт Мастера): фиксированный интервал 500 мс; при открытом диалоговом вводе время стоит (гейт UX-DLG-PAUSE)
             _now = pygame.time.get_ticks()
             # TAB Dialogue Focus: режим внимания, НЕ режим симуляции. Базовый
-            # интервал доктрины «близость NPC → частый тик» считается всегда;
-            # фокус ввода диалога (TAB) сжимает его ×4 — мир живёт В разговоре,
-            # а не замирает (фриз 30с удалён: «NPC стоят» противоречил «фокусу
-            # внимания на живом мире», §8). Ядро, тики, RNG и их последовательность
-            # не тронуты (ADR-O-344/§14): FE лишь чаще вызывает idle_tick —
-            # реплей-детерминизм инвариантен pacing'у.
-            _nearest = _nearest_npc_distance(scene_state)
-            # Ускорение: делим интервал на time_scale (минимум 500мс чтобы не DDOSить бэкенд)
-            _tick_interval = max(500, _idle_tick_interval_ms(_nearest) // _time_scale)
-            if text_input.focused:
-                # ×4 внимания: NEAR 500→125 (floor 125 = не чаще 8 тик/с),
-                # MID 1500→375, FAR 3000→750
-                _tick_interval = max(
-                    DIALOGUE_FOCUS_MIN_INTERVAL_MS,
-                    _tick_interval // DIALOGUE_FOCUS_SPEEDUP,
-                )
+            # 4.0б Вариант А (вердикт Мастера): календарная скорость мира не
+            # зависит от расстояния — фиксированный интервал 500 мс во всех
+            # режимах; расстояние до NPC влияет только на детализацию симуляции
+            # в бэкенде, не на pacing вызовов idle_tick. Ядро, тики, RNG и их
+            # последовательность не тронуты (ADR-O-344/§14): FE лишь чаще вызывает
+            # idle_tick — реплей-детерминизм инвариантен pacing'у.
+            # time_scale — канал до бэкенда (10*ts игр.сек за тик), интервал не
+            # меняет: NEAR и раньше клампился floor'ом 500 при любом ts. Скорость
+            # календаря = 10*ts/0.5 = 20*ts игр.сек/сек — одинакова NEAR/MID/FAR
+            # при любом ts. Вариант Б (кратный тик) — отложен в реестр техдолга.
+            _tick_interval = 500
             # Запускаем новый idle_tick если пора и предыдущий завершён
             if _now - _last_idle_tick >= _tick_interval and not _idle_tick_running[0]:
                 # B1.4-FIX: убран contextlib.suppress(Exception), который маскировал
