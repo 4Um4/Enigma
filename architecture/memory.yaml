@@ -1,5 +1,5 @@
 domain: MEMORY
-description: "Память NPC: STM → L2 → Campaign. Только MemoryManager пишет. Слои памяти — фундамент причинности (Устав §4). S86: Контур памяти замкнут (compress idle, promote on event)."
+description: "Память NPC: STM → L2 (narrative_cache) → Campaign (персистентный SQLite, схема enigma_memory v4). Иерархия хранилищ памяти, НЕ онтологические уровни L0–L4 Устава: L3 — эфемерные EffectiveDrives (1 тик, не сериализуется), Campaign к L3 не относится. Только MemoryManager пишет. Слои памяти — фундамент причинности (Устав §4). S86: Контур памяти замкнут (compress idle, promote on event)."
 
 nodes:
   MemoryManager:
@@ -272,8 +272,8 @@ ownership:
     creates: "PromotionEngine (from L2)"
     modifies: "MemoryManager (on load)"
     reads: "DecisionHub (long-term context), Verbalization"
-    layer: "SQLite (persistent)"
-    constraint: "Atomic commit. All or nothing (Устав §4.2.1)."
+    layer: "SQLite (persistent) — третий уровень памяти, схема enigma_memory v4"
+    constraint: "Atomic commit. All or nothing (Устав §4.2.1). Это хранилищный уровень, НЕ L3 DRIVES/Проекция (Устав §24.1, identity.yaml): L3 эфемерен (1 тик), Campaign персистентен. Схема БД: v2→v3 — 9 storage-only колонок; v3→v4 — related_claim_ids_json (schema_migrations.py)."
   BeliefSystem:
     owner: "BeliefAggregator + BeliefTransitionEngine"
     creates: "BeliefAggregator (from events)"
