@@ -807,7 +807,7 @@ world_canon_{wid} — world-scoped, не трогается.
 **Файлы (4, только docs):**
 - `docs/ENIGMA_ROADMAP_v4_12_WPS.md` — шапка → v5.0-draft (одноветвевая редакция; имя файла сохранено); §R → «Одноветвевой режим» (лестницы А/Б → историческая карта соответствия §R.4; гейты S1–S8 → внутренние §R.5); §0.2 → единая каноническая очередь «Вехи 0–8» (Веха-0 гигиена; Веха-1 Ориентир-1 по карте этапов инструкции от 2026-12-14; Веха-2 разморозка Этапов 6–9 и остатка 10; Вехи 3–6 память → эпистемика → коммуникация → причинная карта; Веха-7 мир и платформа — бывшая Ветвь Б; Веха-8 фазы будущего); §0.0 — единый фронт; §1.3 + 2 строки (инструкция Ориентира-1, дополнение §31); новые §31 (дополнение: Memory Sparks / Epistemic Mutation / Conversational Opportunities / Story Sifting; три уровня; сверка якорей с кодом; порядок интеграции Этапы 0–7 с привязкой к вехам) и концевой блок «Дополнение v5.0-draft»; точечные фиксы ссылок «в лестницы §R.3/§R.4» (8 вхождений).
 - `docs/WORK_ORDER_TWO_BRANCHES.md` — баннер SUPERSEDED (одна ветка; МАЯК и D-реестр поглощены Вехами 0/7; судьба файла — вердикт Мастера).
-- `docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1_1.md` — синхронизирован с редакцией владельца 2026-12-14 (добавлена ревизия + обновлена карта этапов; копия в docs отставала на одну ревизию; содержание инструкции не менялось).
+- `docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1.md` — синхронизирован с редакцией владельца 2026-12-14 (добавлена ревизия + обновлена карта этапов; копия в docs отставала на одну ревизию; содержание инструкции не менялось).
 - `docs/MUTATIONS.md` — эта запись.
 
 **Сверка с кодом (для §31; срез 8.3):** `forbidden_leaks` в кодовой базе НЕ существует (0 совпадений) — фактические барьеры `suppressed_secrets` / SECRET-GATE (`dialogue_executor.py:861–885`) / `decide_disclosure`; адресной передачи содержания EPI-LOG нет (MessagePayload/RELAY_MESSAGE — 0 совпадений, работа Вехи-4.2); `trigger_tags` в recall жив (`memory_manager.py:555`), абонентов нет (MEM-D21); `exposure_radius()` SSOT (`domain/communication.py:37`); `REPORT_CONFIDENCE_THRESHOLD = 0.20` (`epistemic_context_resolver.py:32` — порог crit7 в коде уже снижен, диф-прогон B4 — Веха-7.9).
@@ -837,7 +837,7 @@ world_canon_{wid} — world-scoped, не трогается.
 
 ## S430 — Этап 2 инструкции Ориентир-1 закрыт: 2.9/2.5/2.2/2.8/2.10/2.11 (код, 2026-12-14)
 
-**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1_1.md (ревизия 2026-12-14), карта этапов: 2.9 → 2.5 → 2.2 → 2.8 → 2.10 → 2.11.
+**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1.md (ревизия 2026-12-14), карта этапов: 2.9 → 2.5 → 2.2 → 2.8 → 2.10 → 2.11.
 **Срез:** V.0.5.4.8.3 (version.txt = 0.5.4.8.3, поднят в 1790f038).
 
 **Коммиты (в порядке исполнения):**
@@ -857,7 +857,7 @@ world_canon_{wid} — world-scoped, не трогается.
 
 ## S431 — Этап 2 ревизии 2026-12-15 закрыт: 2.12/2.13/2.14 + финальные гейты (код, 2026-12-15)
 
-**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1_1.md, ревизия 2026-12-15 (срез V.0.5.4.8.4_Говорите_1 dc7c413a).
+**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1.md, ревизия 2026-12-15 (срез V.0.5.4.8.4_Говорите_1 dc7c413a).
 **Ветка:** работа продолжена в main (= dc7c413a + коммиты сессии; origin/main не пушен).
 
 **Коммиты:**
@@ -885,7 +885,7 @@ world_canon_{wid} — world-scoped, не трогается.
 
 ## S433 — срез К0, часть 1: сценарный проигрыватель + сценарий 1 + первый прогон (код, 2026-12-15)
 
-**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1_1.md, ревизия 2026-12-15, §«Контрольные срезы» (срез К0).
+**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1.md, ревизия 2026-12-15, §«Контрольные срезы» (срез К0).
 
 **Новые файлы:**
 - backend/tests/sandbox/probes/scenario_player.py — проигрыватель: ход боевой путь ChatTurnRequest(dialogue_partner) → run_turn, паузы idle_tick, JSONL-лог (step/tick/game_time/кто/кому/текст/позиции/dm_response/npc_reactions/fallback/ошибки), --compare (детерминизм, wall_ts исключён), --idle-cap, heartbeat каждые 200 тиков (TTL сессии 120s), режим live проверяет settings.llama_cpp_server_url/health. Стаб rules: патч ModelRouter.request_for_agent/request (прецедент mock_model_router из conftest), детерминированный md5-выбор кириллической фразы по пулам агентов dm/npc/world (прецедент MockProvider._deterministic_pick, ADR-O-399). Production MockProvider непригоден: префикс "[Mock]" бракуется валидатором — все реплики ушли бы в fallback.
@@ -914,7 +914,7 @@ world_canon_{wid} — world-scoped, не трогается.
 
 ## S435 — К0-б шаг 1: корень межпроцессного недетерминизма найден (диагностика + код, 2026-12-16)
 
-**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1_1.md, ревизия 2026-12-16, К0-б. Инструментарий — коммит 05421163 (scenario_player.py: событийный тап kind=event, глушение ensure_llm в rules, логгер промптов стаба md5/agent/prompt).
+**ТЗ:** docs/INSTRUKTsIYa_ARKhITEKTORU_Orientir-1.md, ревизия 2026-12-16, К0-б. Инструментарий — коммит 05421163 (scenario_player.py: событийный тап kind=event, глушение ensure_llm в rules, логгер промптов стаба md5/agent/prompt).
 
 **Цепочка недетерминизма (доказана прогонами s434ev/pd/lg/dt/rd, cap 60, с временными диагностическими print, откатленными после замера):**
 1. `life_engine.py:570` (`_increment_tick`) — process-scoped счётчик: на первом броске A=45801, B=45951 (смещение 150).
