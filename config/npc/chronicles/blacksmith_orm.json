@@ -7,28 +7,6 @@
   "entries": [
     {
       "entry_id": "421e229c867cff432741eaa7970f4177",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "blacksmith_orm",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Орм — кузнец в посёлке",
-        "target_hint": "Кузнец Орм"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 0
-    },
-    {
-      "entry_id": "327655a521203e5e321f53181154725d",
       "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -40,18 +18,20 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "жена умерла десять лет назад",
+        "summary": "Кузнец Орм: гном",
         "day": null,
         "duration_years": null,
-        "years_ago": null
+        "years_ago": null,
+        "is_recurring": false
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 1
+      "open_questions": [],
+      "ordinal": 0
     },
     {
-      "entry_id": "af1a89bf981612c5ecf4abb927dbefc4",
+      "entry_id": "327655a521203e5e321f53181154725d",
       "kind": "PORTRET",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -63,44 +43,17 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "statement": "Орм молчит по-гномьи: «да», «нет», «жди»",
-        "traits": [
-          "молчаливый"
-        ]
+        "statement": "кузнец Орм: гном",
+        "traits": []
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 2
+      "open_questions": [],
+      "ordinal": 1
     },
     {
-      "entry_id": "6bfe23ec26f69c998b76e2a51daba7fb",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "blacksmith_orm",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Торн заказал у Орма меч против Гильдии",
-        "target_hint": "Торнин Серебряная Луна"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 3
-    },
-    {
-      "entry_id": "3d3f2be8cdc3f219ad110b3082f622ef",
+      "entry_id": "8af87d3c1b6002e788f48dbc62005b3b",
       "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -112,15 +65,317 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Орм стал насиловать Люсю три года назад",
+        "summary": "пришёл из гор",
         "day": null,
         "duration_years": null,
-        "years_ago": null
+        "years_ago": null,
+        "is_recurring": false
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 4
+      "open_questions": [],
+      "ordinal": 100
+    },
+    {
+      "entry_id": "5538cb6cdafa9d9d429385149e642e2f",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "единственный кузнец в посёлке",
+        "target_hint": "посёлок",
+        "nature": "occupation",
+        "valence": "neutral"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 101
+    },
+    {
+      "entry_id": "2d4d26389161506a57aff7f18855ed40",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Орм — громадный гном с обожжёнными руками, четверть человеческой крови.",
+        "traits": [
+          "громадный",
+          "обожжённые руки",
+          "четверть человеческой крови"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 102
+    },
+    {
+      "entry_id": "19a58bd0350c33f31adaae788b59e272",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Он молчит по-гномьи: \"да\", \"нет\", \"жди\"",
+        "traits": [
+          "молчание",
+          "по-гномьи"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 200
+    },
+    {
+      "entry_id": "f79b9b9791c1e39a999d88d4ee599f38",
+      "kind": "TRAIT_SEED",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "trait": "матерится только по-гномьи",
+        "evidence": "Матерится только по-гномьи — люди не понимают."
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 201
+    },
+    {
+      "entry_id": "1a04ead0ca2178f209101c8c6ff406a0",
+      "kind": "EFFECT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Секрет мастерства не выдаст даже под угрозой.",
+        "effect_kind": "secret",
+        "target_hint": null
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 202
+    },
+    {
+      "entry_id": "45ac21eac0f718a5aa353b7965f309ee",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": 143,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "начал насиловать Люсю",
+        "day": null,
+        "duration_years": null,
+        "years_ago": 3,
+        "is_recurring": false,
+        "_provenance": {
+          "derived_from": "game_start_age - years_ago",
+          "game_start_age": 146,
+          "years_ago": 3,
+          "rule": "point in past relative to game_start"
+        }
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 300
+    },
+    {
+      "entry_id": "5104c79be543299e458373b978c6b312",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "payload": {
+        "summary": "шантажирует Стражник Борко",
+        "target_hint": "Стражник Борко"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 301
+    },
+    {
+      "entry_id": "6c0e9513ec9389e011c863f999a97bc1",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "узнал про заказ Торна на меч против Гильдии",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 400
+    },
+    {
+      "entry_id": "b8781b0bee9e9ea8e4962b45800c7aab",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "предупредил Гильдию и правительство",
+        "target_hint": "Гильдия воров",
+        "nature": "защита",
+        "valence": "positive"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 401
+    },
+    {
+      "entry_id": "8e713c8049c81b7696d06b2d6fc6a3e9",
+      "kind": "EFFECT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "выживает всю жизнь, предупреждая заранее",
+        "effect_kind": "survival_strategy",
+        "target_hint": null,
+        "triggers": null
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 402
+    },
+    {
+      "entry_id": "de46a5226c650114dc24e633da77c1e7",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "куёт два меча для Торна и Горана",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 500
+    },
+    {
+      "entry_id": "653f2f7255952b7e8b52fcdd327a116d",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "продает информацию обо всех заказах",
+        "target_hint": "Торн и Горан",
+        "nature": "взаимовыгодный",
+        "valence": "positive"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 501
     }
   ],
   "white_spots": [

@@ -7,6 +7,31 @@
   "entries": [
     {
       "entry_id": "136d93695145ff78e074d3d0ccffabaf",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "thief_shadow",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Тень отдали Торну Серебряная Луна",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 0
+    },
+    {
+      "entry_id": "451c7a89552670f0251cf441d53eaeaa",
       "kind": "RELATIONSHIP",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -18,16 +43,42 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Тень - профессиональный вор, лейтенант Гильдии воров",
-        "target_hint": "Гильдия воров"
+        "summary": "Тень боится Торна",
+        "target_hint": "Торн",
+        "nature": "страх",
+        "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 0
+      "open_questions": [],
+      "ordinal": 1
     },
     {
-      "entry_id": "451c7a89552670f0251cf441d53eaeaa",
+      "entry_id": "4036c53f51262abf8069d9b7e0fb0cb5",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "thief_shadow",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Тень — профессиональный вор",
+        "target_hint": "Гильдия воров",
+        "nature": "член организации"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 100
+    },
+    {
+      "entry_id": "8dd824ee84c017082cd57a711d5d74da",
       "kind": "LOCATION",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -39,16 +90,17 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Тень каждый вечер сидит в тёмном углу «Серебряного волка»",
-        "name_hint": "«Серебряный волк»"
+        "summary": "Сидит в тёмном углу «Серебряного волка»",
+        "name_hint": "Серебряный волк"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 1
+      "open_questions": [],
+      "ordinal": 101
     },
     {
-      "entry_id": "e50f4a8c77eaf9991d43011ad21e57a1",
+      "entry_id": "204dd04f8555f830b84dd133b761693b",
       "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -60,17 +112,20 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Тень запустил проверку через Люсю, рассказав про подвал и «большое дело»",
+        "summary": "Тень получает задание убить гнома-кузнеца Орма",
         "day": null,
-        "duration_years": null
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 2
+      "open_questions": [],
+      "ordinal": 200
     },
     {
-      "entry_id": "cff3201468e9972fae2bbc1ecbc26afa",
+      "entry_id": "bbef7a57be50e4b2c9f7496c550ac5d3",
       "kind": "RELATIONSHIP",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -80,23 +135,45 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
+      "object_id": null,
       "payload": {
-        "summary": "Тень играет в длинную игру: эмоции - инструменты, слова - намёки",
-        "target_hint": "Люся"
+        "summary": "Тень должен убить гнома-кузнеца Орма",
+        "target_hint": "Орм",
+        "nature": "kill_order",
+        "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 3
+      "open_questions": [],
+      "ordinal": 201
     },
     {
-      "entry_id": "aae6c82072392a026aadecf5a1cce5ed",
+      "entry_id": "dd2149a31b3ff09dbcd900161e255b02",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "thief_shadow",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Тень приказом владеет спокойно: время придёт.",
+        "traits": [
+          "спокойный"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 202
+    },
+    {
+      "entry_id": "cbb2e4bcc2dc5bbd986fb58ef3f9cfae",
       "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -108,14 +185,138 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "После смерти Торна таверна перейдёт правительству",
+        "summary": "Тень запустил проверку через Люсю",
         "day": null,
-        "duration_years": null
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 4
+      "open_questions": [],
+      "ordinal": 300
+    },
+    {
+      "entry_id": "028fefaedc57da13a4769e7b01067ad3",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "thief_shadow",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Тень рассказал про подвал и большое дело",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 301
+    },
+    {
+      "entry_id": "e427973bd4fd838b5a7c57e5b4a52a98",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "thief_shadow",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Тень подозревает Борко в предательстве",
+        "target_hint": "Борко",
+        "nature": "подозрение",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 302
+    },
+    {
+      "entry_id": "fd000ca0edce343153af9cee00939e8d",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "thief_shadow",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Он играет в длинную игру: эмоции — инструмент, слова — намёки, правду не выдаёт напрямую.",
+        "traits": [
+          "играет в длинную игру",
+          "использует эмоции как инструмент",
+          "не говорит прямую правду"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 400
+    },
+    {
+      "entry_id": "8b060f0226e7d5aad27467eff617a301",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "thief_shadow",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Таверна перейдёт под контроль правительства после смерти Торна.",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 401
+    },
+    {
+      "entry_id": "9502018c13c3e8771a003eab2e48f59d",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "thief_shadow",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Он знает это лучше, чем кто-либо в зале."
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 402
     }
   ],
   "white_spots": [

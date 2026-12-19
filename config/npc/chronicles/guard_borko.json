@@ -18,7 +18,7 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "стал начальником на воротах",
+        "summary": "Стражник Борко стал стражником.",
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -27,6 +27,7 @@
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
+      "open_questions": [],
       "ordinal": 0
     },
     {
@@ -47,14 +48,15 @@
         "name_hint": ""
       },
       "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
+        "summary": "Стражник Борко терпит Торнина Серебряную Луна.",
         "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
+        "nature": "терпение",
+        "valence": "neutral"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
+      "open_questions": [],
       "ordinal": 1
     },
     {
@@ -75,519 +77,16 @@
         "name_hint": ""
       },
       "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
+        "summary": "Стражник Борко боится Торнина Серебряную Луна.",
         "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
+        "nature": "страх",
         "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
+      "open_questions": [],
       "ordinal": 2
-    },
-    {
-      "entry_id": "33b724c6e9567974283360d61f4d878c",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 3
-    },
-    {
-      "entry_id": "f1f10228963ee7e9a8daa2c65bfed5ca",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 4
-    },
-    {
-      "entry_id": "54f91e244ea4157fc33b11b1724094dd",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 5
-    },
-    {
-      "entry_id": "d5490c189212a3b2d0c00179afd27640",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 6
-    },
-    {
-      "entry_id": "269b8ab836a488c655f189a3dbcf35fb",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 7
-    },
-    {
-      "entry_id": "12261b4c70e13160ee1f500b5969c05a",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 8
-    },
-    {
-      "entry_id": "d136e1458cff7a039cc026d4c7bd6d00",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 9
-    },
-    {
-      "entry_id": "ba20e84dc4bdba82c719b239b475c962",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 10
-    },
-    {
-      "entry_id": "c19867802d8c5815ed0a4c492fde42ac",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 11
-    },
-    {
-      "entry_id": "bd6ea94035c41fe3906e24c459e95552",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 12
-    },
-    {
-      "entry_id": "2a2e2ac93eead003d024ed0a6b874bda",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 13
-    },
-    {
-      "entry_id": "8de48ee4f0706210df3b22c6594645c5",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 14
-    },
-    {
-      "entry_id": "0654dd0d6bd17ae62a05269086161957",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 15
-    },
-    {
-      "entry_id": "3c524af89a915d34de8f210674f65ebb",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 16
-    },
-    {
-      "entry_id": "b012bcb5df9b53d0ced093302637ea6e",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 17
-    },
-    {
-      "entry_id": "d734b03a0f852cffda1700e0f7b3eff6",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 18
-    },
-    {
-      "entry_id": "e03b319afb4f868926390381c58218f0",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 19
-    },
-    {
-      "entry_id": "0f987bb56e3f4a814e78e4d1164a46b3",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борку подселился к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда \"повторится\"",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "предательство",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 20
     },
     {
       "entry_id": "cea95739f6db2a26e65c38b7f9edb0bc",
@@ -602,7 +101,7 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "начинает службу стражником",
+        "summary": "Борку стал начальником стражи городских ворот",
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -611,6 +110,7 @@
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
+      "open_questions": [],
       "ordinal": 100
     },
     {
@@ -626,23 +126,53 @@
       "historical_year": null,
       "object_id": {
         "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
+        "npc_id": "tavern_keeper_tornin",
         "white_spot_id": null,
         "name_hint": ""
       },
       "payload": {
-        "summary": "не знаком с Тенью",
-        "target_hint": "Тень",
-        "nature": "нейтральный",
+        "summary": "Борку боится Торнина Серебряную Луна",
+        "target_hint": "Торнин Серебряная Луна",
+        "nature": "страх",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 101
+    },
+    {
+      "entry_id": "993b730cf6416e7213845208e17936e4",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "payload": {
+        "summary": "Борку терпит Торнина Серебряную Луна",
+        "target_hint": "Торнин Серебряная Луна",
+        "nature": "терпение",
         "valence": "neutral"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 101
+      "open_questions": [],
+      "ordinal": 102
     },
     {
-      "entry_id": "993b730cf6416e7213845208e17936e4",
+      "entry_id": "817f5d9f55d4eb798d8d1293b970e13f",
       "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -654,34 +184,11 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Гильдия говорит, что двойное убийство Торна не существует",
+        "summary": "Борку стал стражником",
         "day": null,
         "duration_years": null,
         "years_ago": null,
         "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 102
-    },
-    {
-      "entry_id": "817f5d9f55d4eb798d8d1293b970e13f",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "держится на зарплате Гильдии",
-        "target_hint": "Гильдия",
-        "nature": "взаимовыгодный",
-        "valence": "neutral"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -690,7 +197,7 @@
       "ordinal": 103
     },
     {
-      "entry_id": "e185f3f67bb73672a5c82a38895646bc",
+      "entry_id": "274fd6c04ba619f3e09e7b78436236d5",
       "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -702,7 +209,7 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "шантаж Орма — его личное дело",
+        "summary": "стал стражником",
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -711,10 +218,87 @@
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 104
+      "open_questions": [],
+      "ordinal": 200
     },
     {
-      "entry_id": "50918575a52fec7afb860a41e8b99461",
+      "entry_id": "dacbef2cbb5634f026484dc8016b5217",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "payload": {
+        "summary": "Борку стал стражником",
+        "target_hint": "Торнин Серебряная Луна"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 201
+    },
+    {
+      "entry_id": "4e18591ce3d145a2aa77cd14c9668f9b",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "кто вмешивается в чужие дела, долго не живет",
+        "traits": [
+          "who interferes with other people's affairs does not live long"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 300
+    },
+    {
+      "entry_id": "d2a08255895ea627b07f9cb6a6c46432",
+      "kind": "TRAIT_SEED",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "trait": "accepts bribes for ignoring or passing through",
+        "evidence": "Взятки за проход или за закрытые глаза — не порок, а \"компенсация за риск\"",
+        "qualifiers": [
+          "not a vice"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 301
+    },
+    {
+      "entry_id": "9051a8403c153bae02518b49dfd4e2d7",
       "kind": "RELATIONSHIP",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -726,16 +310,740 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "использует шантаж над Ормом для власти",
-        "target_hint": "Орм",
-        "nature": "враждебный",
+        "summary": "начальство считает его наивным добряком",
+        "target_hint": null,
+        "nature": "self-deception"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 400
+    },
+    {
+      "entry_id": "73f5aadfe601d99b843c326a8bf2ce37",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "познакомился с купцом Гораном",
+        "day": null
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 401
+    },
+    {
+      "entry_id": "83d242b29266bc50acb454be8cc8bd54",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "payload": {
+        "summary": "стал прикрывать контрабанду купца Горана",
+        "target_hint": "купец Горан"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 402
+    },
+    {
+      "entry_id": "1180ec08b57695719d5548f5fb08de00",
+      "kind": "TRAIT_SEED",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "trait": "не берет деньги от друзей",
+        "evidence": "своё правило он бережёт: деньги — улика, а ужин — гостеприимство; с друзей не берут"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 403
+    },
+    {
+      "entry_id": "c71217ead7d0e54a997031e15a7e3996",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "стал начальником на воротах",
+        "day": null,
+        "duration_years": null
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 404
+    },
+    {
+      "entry_id": "f4bfb566094f4b0ca6e5914926d5397b",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "начал получать зарплату от Гильдии воров",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 500
+    },
+    {
+      "entry_id": "4861eb617b39d952e14bd7e0c2dce6fa",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "участвовал в Гильдии воров",
+        "target_hint": "Гильдия воров",
+        "nature": "статья",
+        "valence": "neutral"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 501
+    },
+    {
+      "entry_id": "bb479cb71994a03e7d61af1c0bec6dd9",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "застал сцену: кузнец Орм насиловал Люсю",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 600
+    },
+    {
+      "entry_id": "32cb679ef5d2367dab0c31dddc50a158",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "не остановил кузнеца",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 601
+    },
+    {
+      "entry_id": "7ab7a55996a7cbdf9e22007edc687f85",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "payload": {
+        "summary": "ему понравилось так, как не нравилось ещё ничего",
+        "target_hint": "Торнин Серебряная Луна",
+        "nature": "страх",
         "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
-      "ordinal": 105
+      "ordinal": 602
+    },
+    {
+      "entry_id": "0fa64d44f75c93cf5c15b0dcfb3142f9",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "подсел к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 603
+    },
+    {
+      "entry_id": "a2d5e66b08027aaa34420a48abbaa0ac",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Орм подчинился",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 604
+    },
+    {
+      "entry_id": "0f89e9e326ad148cc1b633079217cad0",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Орм не женился",
+        "target_hint": null,
+        "nature": "не женат",
+        "valence": "neutral"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 700
+    },
+    {
+      "entry_id": "5fa8c4f1763682801b844a4ecacaedd6",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "сначала искал «ту самую», а теперь «та самая» не нужна — мешает главному интересу его жизни",
+        "traits": [
+          "не женился"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 701
+    },
+    {
+      "entry_id": "c38b9562ab3ad6be00951f39108d7ae3",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Орм стал чаще разговаривать с Люсь",
+        "target_hint": "Люсь",
+        "nature": "дружеский",
+        "valence": "positive"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 800
+    },
+    {
+      "entry_id": "fe99f814bd6abf20f9e8167b4e971f17",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Разговоры с ней — не часть маски: это единственное настоящее в его жизни.",
+        "traits": [
+          "настоящий"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 801
+    },
+    {
+      "entry_id": "5fb9371e6b560651c5f4a46e9400b7db",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Стыд со временем ушёл совсем. Остался страх — его он никогда не показывает за улыбкой человека, который \"преуспел\"",
+        "traits": [
+          "страх",
+          "вылизанный"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 900
+    },
+    {
+      "entry_id": "df2d4891ff1e3a2f1308ac7e2fe7c21e",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Мечта у него простая: стать хозяином \"Серебряного волка\"",
+        "traits": [
+          "simple"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1000
+    },
+    {
+      "entry_id": "06a304f4d31371585c87ad8d1c89644e",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнин Серебряная Луна",
+        "target_hint": "Торнин",
+        "nature": "dislike"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1001
+    },
+    {
+      "entry_id": "09f4c26e0d296649231a7fbcfbb17545",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Старый пьянчужка Торнин ему никогда не нравился; было бы хорошо, если бы тот спился и умер — тогда таверна как-нибудь досталась бы ему",
+        "traits": [
+          "dislike"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1002
+    },
+    {
+      "entry_id": "2312d5dfdf0f9ab315f2663711c434dc",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Но он знает, что это несбыточно, и не стремится всерьёз.",
+        "traits": [
+          "non-serious"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1003
+    },
+    {
+      "entry_id": "96597ce53c2c44cad2f561942cac83f9",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "стал стражником",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1100
+    },
+    {
+      "entry_id": "e4969e45d262e8b75c62b7e087cecaec",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Тень - мутный тип, связанный с криминалом",
+        "target_hint": null,
+        "nature": "враждебность",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1200
+    },
+    {
+      "entry_id": "5e4a2c26b0f80c4544c9493d2159d52f",
+      "kind": "LOCATION",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "таверна",
+        "name_hint": "таверна"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1201
+    },
+    {
+      "entry_id": "9ace862b3129a6c8a95da86e24ae299e",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Гильдия дала понять: двойное убийство Торна не существует",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1300
+    },
+    {
+      "entry_id": "4dbfcd39e25fab0c2b6518a33dc97d9e",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "он закрывает глаза, подписывает что нужно",
+        "traits": [
+          "submissive"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1301
+    },
+    {
+      "entry_id": "6f1b4a560d9b25410ea6d09c0d8ce3b1",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Гильдия держит его на зарплате",
+        "target_hint": "Гильдия воров",
+        "nature": "взаимовыгодный"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1302
+    },
+    {
+      "entry_id": "ad75147b3697b9f6c0c94ac8e4b1b26c",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Орм находится под контролем Гильдии",
+        "target_hint": "Гильдия воров",
+        "nature": "власть и контроль"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1400
+    },
+    {
+      "entry_id": "c5a0511cd1aa062e115a4e62c37ebdcd",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Он искренне верит в свою власть над гномом.",
+        "traits": [
+          "верит в свою власть"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1401
+    },
+    {
+      "entry_id": "b11830590e8c0ff43b4edaae973d8312",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Борко работает на угловом столе",
+        "day": null,
+        "duration_hours": 2,
+        "years_ago": null,
+        "is_recurring": true
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1500
+    },
+    {
+      "entry_id": "aa7719e7fe16bd7fdc3d2f96c640aec8",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Борко - стражник",
+        "target_hint": "стражник Борко"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1501
     }
   ],
   "white_spots": [

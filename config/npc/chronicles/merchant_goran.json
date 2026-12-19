@@ -7,29 +7,6 @@
   "entries": [
     {
       "entry_id": "781e61999606914fad126cd4dd2de150",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "merchant_goran",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Горан должен криминалам за провал поставки шёлка",
-        "target_hint": null,
-        "nature": "долг",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "ordinal": 0
-    },
-    {
-      "entry_id": "ae81ab696d688b6ca253b180acd9a197",
       "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -41,7 +18,7 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Горан заказывает меч у Орма для переговоров",
+        "summary": "Купец Горан",
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -50,10 +27,11 @@
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 1
+      "open_questions": [],
+      "ordinal": 0
     },
     {
-      "entry_id": "906e30555cc467c4ec7e1fba7871b484",
+      "entry_id": "ae81ab696d688b6ca253b180acd9a197",
       "kind": "RELATIONSHIP",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -65,15 +43,336 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Горан имеет договор с Борком о закрытии глаза на товар",
-        "target_hint": null,
+        "summary": "Горан - купец",
+        "target_hint": "Купец Горан",
+        "nature": "neutral",
+        "valence": "positive"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1
+    },
+    {
+      "entry_id": "747d311166ea8d6f552f9c4e002171a8",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Горан стал купцом третьего ранга",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 100
+    },
+    {
+      "entry_id": "6fb8e581034888b6634bc22d61905a17",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Семья давит на Горана",
+        "target_hint": "семья",
+        "nature": "давление",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 101
+    },
+    {
+      "entry_id": "54db8fec6b811cdcb2beeac47db37cf9",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Горан не может позволить себе жениться",
+        "traits": [
+          "not financially stable"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 102
+    },
+    {
+      "entry_id": "b85ccdea61222597bbb9a65aa284c0d1",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "партия шёлка пропала",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 200
+    },
+    {
+      "entry_id": "9c505fc3115cabdaa3b126ba04f0782a",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Горан должен криминалам за провал поставки",
+        "target_hint": "криминалы",
+        "nature": "долг",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 201
+    },
+    {
+      "entry_id": "115bc1d9abe78cb54f0b836caf8cf9c9",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Контрабанду он не считает преступлением — «это просто обход налогов»",
+        "traits": []
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 202
+    },
+    {
+      "entry_id": "021a29496f35f2e99ca6a669be0ea188",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "payload": {
+        "summary": "Горан имеет договор со стражником Борком",
+        "target_hint": "стражник Борко",
         "nature": "взаимовыгодный",
         "valence": "neutral"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
-      "ordinal": 2
+      "open_questions": [],
+      "ordinal": 300
+    },
+    {
+      "entry_id": "0f455a91a87d4be7e196ca11c5782eda",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "payload": {
+        "summary": "Борко не получает деньги от Горана",
+        "target_hint": "стражник Борко",
+        "nature": "взаимовыгодный",
+        "valence": "neutral"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 301
+    },
+    {
+      "entry_id": "8859dd32091b361aa726b548f738462d",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Деньги — улика для них обоих",
+        "target_hint": null,
+        "nature": "страх",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 302
+    },
+    {
+      "entry_id": "2c261eeaaa341336dad91449b46c1c6c",
+      "kind": "LOCATION",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "склад и прикрытие",
+        "name_hint": "Серебряный волк"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 400
+    },
+    {
+      "entry_id": "a1711e8a18160594e30d807ac8e4ebe4",
+      "kind": "EFFECT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "знает лаз в подвале",
+        "effect_kind": "custom",
+        "target_hint": null
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 401
+    },
+    {
+      "entry_id": "cb17be5efc18a8f1214dd0a87da7c1c7",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "кузнец Орм делает меч",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 500
+    },
+    {
+      "entry_id": "2d1208435f5b072afeac72c8d8c2a0f9",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Горан боится переговоров",
+        "target_hint": "переговоры",
+        "nature": "страх",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 501
     }
   ],
   "white_spots": [
