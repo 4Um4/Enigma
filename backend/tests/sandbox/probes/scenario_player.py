@@ -120,8 +120,8 @@ def _install_rules_stub() -> None:
         # DecompositionError -> громкий лог. Поведение детерминировано.
         return "{}"
 
-    ModelRouter.request_for_agent = _request_for_agent  # type: ignore[method-assign]
-    ModelRouter.request = _request  # type: ignore[method-assign]
+    ModelRouter.request_for_agent = _request_for_agent
+    ModelRouter.request = _request
 
 
 def _install_live_prompt_log() -> None:
@@ -138,9 +138,9 @@ def _install_live_prompt_log() -> None:
         agent_name = args[0] if args else kwargs.get("agent_name", "?")
         prompt = args[1] if len(args) > 1 else kwargs.get("prompt", "")
         _log_prompt_call(str(agent_name), str(prompt))
-        return _original(self, *args, **kwargs)  # type: ignore[arg-type]
+        return _original(self, *args, **kwargs)  # type: ignore[no-any-return]
 
-    ModelRouter.request_for_agent = _logged_request_for_agent  # type: ignore[method-assign]
+    ModelRouter.request_for_agent = _logged_request_for_agent
 
 
 def _install_sync_executor(world: Any) -> None:
@@ -367,7 +367,7 @@ class ScenarioRunner:
         scene = self._world.game_loop.get_scene_state(self._world.campaign_id, loc) or {}
         pos = scene.get("npc_positions", {}) or {}
         if not hasattr(self, "_last_xy"):
-            self._last_xy = {}
+            self._last_xy: dict[str, tuple[float, float]] = {}
         out: dict[str, Any] = {}
         for npc_id, entry in sorted(pos.items()):
             if not isinstance(entry, dict):

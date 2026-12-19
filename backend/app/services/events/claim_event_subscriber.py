@@ -9,8 +9,8 @@ import logging
 from typing import Any, Optional
 
 from app.domain.epistemology import ClaimEvent, Predicate, Proposition, SpeechAct
-from app.services.npc.belief_revision_engine import BeliefRevisionEngine
 from app.services.memory.claim_bridge import record as _bridge_record
+from app.services.npc.belief_revision_engine import BeliefRevisionEngine
 from app.services.npc.epistemic_store import EpistemicStore
 
 logger = logging.getLogger(__name__)

@@ -99,7 +99,7 @@ def test_bridge_links_minted_claim_for_player_speech():
 
 
 def test_bridge_without_mint_links_nothing():
-    br = _bridge()
+    _bridge()
     mm = _mm()
     ev = EventDTO.create(
         event_type="PLAYER_SPOKE",
@@ -144,7 +144,7 @@ def _subscriber():
 
 
 def test_bridge_mints_assert_for_dialogue_vector():
-    br = _bridge()
+    _bridge()
     sub = _subscriber()
     content = "мой меч называется Заря Юга"
     ev = EventDTO.create(
@@ -167,7 +167,7 @@ def test_bridge_mints_assert_for_dialogue_vector():
 
 
 def test_bridge_does_not_mint_for_action_vectors():
-    br = _bridge()
+    _bridge()
     sub = _subscriber()
     ev = EventDTO.create(
         event_type="PLAYER_SPOKE",
