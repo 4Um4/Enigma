@@ -367,7 +367,7 @@ class ScenarioRunner:
         scene = self._world.game_loop.get_scene_state(self._world.campaign_id, loc) or {}
         pos = scene.get("npc_positions", {}) or {}
         if not hasattr(self, "_last_xy"):
-            self._last_xy: dict[str, tuple[float, float]] = {}
+            self._last_xy: dict[str, list[float]] = {}
         out: dict[str, Any] = {}
         for npc_id, entry in sorted(pos.items()):
             if not isinstance(entry, dict):
