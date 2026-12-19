@@ -592,6 +592,10 @@ class PlayerAvatarService:
         .get() (M7 — рендер по мере появления полей)."""
         if not text:
             return
+        # D6-C (FIX-K15): телесное молчание «…» — доставка не состоялась
+        # (DISCOVERY IS DELIVERY), линии в журнале игрока нет.
+        if text.strip() in ("…", "..."):
+            return
         # JOURNAL-HYGIENE (DEF-1 санитизация): stub-деградация dialogue_executor
         # (:153/:215, machine-id BY DESIGN для внутренних consumer'ов, LANG_LEAK
         # S292) не должна просачиваться в журнал игрока. Санитизация на входе —
