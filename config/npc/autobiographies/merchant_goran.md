@@ -24,9 +24,6 @@ milestones:
   - id: m-06
     when: { approx_age: null, precision: relative }
     title: Таверна как склад и прикрытие; потайной лаз
-  - id: m-gap-01
-    gap: true
-    title: Возраст и точные даты карьеры — автором не заданы
 ---
 
 # Купец Горан

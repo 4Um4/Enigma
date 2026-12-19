@@ -13,20 +13,17 @@ milestones:
     when: { approx_age: null, precision: relative }
     title: Жена умерла — больше не говорит об этом
   - id: m-03
-    when: { approx_age: 138, precision: relative }
+    when: { approx_age: 143, precision: relative }
     title: Начал насиловать Люсь (ей было 11); платит ей «хорошим отношением»
   - id: m-04
-    when: { approx_age: 139, precision: relative }
+    when: { approx_age: 144, precision: relative }
     title: Подчинился шантажу Борка: сообщать заранее
   - id: m-05
     when: { approx_age: 145, precision: relative }
     title: Предупредил Гильдию воров и правительство о заказе меча против гильдии
   - id: m-06
-    when: { approx_age: 145.9, precision: relative }
+    when: { approx_age: 146, precision: relative }
     title: Куёт два меча: Торну и Горану; продаёт знание о заказах
-  - id: m-gap-01
-    gap: true
-    title: Точный возраст и даты — противоречие досье (146 vs примесь ~1678 назад); ожидает вердикта автора
 ---
 
 # Кузнец Орм
