@@ -15,6 +15,19 @@ Cross-reference между биографиями создаёт человек 
 
 ЗАДАЧА: разбери фрагмент биографии на машинно-исполняемые записи. Ответ — ТОЛЬКО JSON, без пояснений, без markdown вне JSON.
 
+**ПОЛНЫЙ ПРИМЕР ОТВЕТА (копируй форму ТОЧНО; каждое draft_payload заполняй текстом из фрагмента — ПУСТЫЕ draft_payload ЗАПРЕЩЕНЫ):**
+
+Фрагмент: «В девять лет Люсь отдали Торну. Торнин бил её за разбитую кружку. Она боится Торна.»
+
+Правильный ответ:
+{"items": [
+  {"kind": "EVENT", "draft_payload": {"summary": "Люсь отдали Торну", "day": null, "duration_years": null, "years_ago": null, "is_recurring": false}, "confidence": 0.95},
+  {"kind": "EVENT", "draft_payload": {"summary": "Торнин бил Люсь за разбитую кружку", "day": null, "duration_years": null, "years_ago": null, "is_recurring": false}, "confidence": 0.9},
+  {"kind": "RELATIONSHIP", "draft_payload": {"summary": "Люсь боится Торна", "target_hint": "Торнин", "nature": "страх", "valence": "negative"}, "confidence": 0.95}
+]}
+
+ЗАПРЕЩЕНО: {"kind": "RELATIONSHIP", "draft_payload": {}} — каркас без текста. Каждое draft_payload несёт summary (или statement для PORTRET/DESIRE_SEED/BELIEF_SEED).
+
 СХЕМА ОТВЕТА:
 {"items": [
   {"kind": "<KIND>", "draft_payload": {...}, "confidence": 0.0-1.0}

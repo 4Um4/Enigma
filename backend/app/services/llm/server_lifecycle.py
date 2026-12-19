@@ -167,6 +167,10 @@ def _build_llama_cmd() -> list[str]:
     # только по вердикту Мастера + обязательный det-check (ТЗ-v5 P2, seed=42).
     if settings.llm_flash_attn:
         _cmd.extend(["--flash-attn", "on"])
+        # Вариант 1 Мастера (2026-12-21): KV-квантование q8_0 сжимает KV-кэш вдвое
+        # (fp16 -> q8), компенсируя ctx 12288 (FIX-K21-1 учтён); работает только с --flash-attn.
+        if settings.llm_flash_attn:
+            _cmd.extend(["-ctk", "q8_0", "-ctv", "q8_0"])
     # GPU layers: CPU fallback (ТЗ-v5 P2) или динамический из gpu_profile.json
     _ngl = 0 if settings.llm_cpu_fallback else settings.effective_gpu_layers
     _cmd.extend(["-ngl", str(_ngl)])
