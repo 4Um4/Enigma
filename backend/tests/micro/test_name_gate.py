@@ -102,7 +102,19 @@ def test_journal_provenance_additive(svc):
     """npc_id — аддитивный kwarg: записи без него валидны (легаси),
     с ним — провенанс в записи, UI его не читает."""
     svc.append_journal("c1", speaker="Торнин", text="Привет", channel="direct", event_id="e1", tick=5)
-    svc.append_journal("c1", speaker="Тень", text="...", channel="direct", event_id="e2", tick=6, npc_id="thief_shadow")
+    # D6-C(a) (0a8fd0d8): «...» стал легальным маркером молчания и в журнал
+    # не попадает — тест провенанса берёт обычную реплику.
+    svc.append_journal("c1", speaker="Тень", text="Я вас не знаю", channel="direct", event_id="e2", tick=6, npc_id="thief_shadow")
     entries = svc.get_journal("c1")
     assert "npc_id" not in entries[0]
     assert entries[1]["npc_id"] == "thief_shadow"
+
+
+def test_journal_silence_gate_d6c(svc):
+    """D6-C(a) (0a8fd0d8): телесное молчание — доставка не состоялась,
+    линии в журнале игрока нет (DISCOVERY IS DELIVERY). Дроп молчания
+    на ingestion — документированный контракт, не потеря данных."""
+    svc.append_journal("c1", speaker="Тень", text="...", channel="direct", npc_id="thief_shadow")
+    svc.append_journal("c1", speaker="Тень", text=" … ", channel="direct")
+    svc.append_journal("c1", speaker="Тень", text="", channel="direct")
+    assert svc.get_journal("c1") == []
