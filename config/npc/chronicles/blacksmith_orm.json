@@ -16,33 +16,15 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": {
-        "ref_kind": "NEW_NPC",
-        "npc_id": null,
-        "white_spot_id": null,
-        "name_hint": "Кузнец Орм"
-      },
+      "object_id": null,
       "payload": {
         "summary": "Орм — кузнец в посёлке",
         "target_hint": "Кузнец Орм"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.4,
-      "open_questions": [
-        {
-          "question_id": "self_reference_0",
-          "target_span": "Кузнец Орм",
-          "options": [
-            "SELECT_EXISTING_NPC",
-            "CREATE_NEW_NPC",
-            "UNKNOWN_PERSON",
-            "LEAVE_WHITE_SPOT"
-          ],
-          "selected_option": null,
-          "selected_value": null
-        }
-      ],
+      "confidence": null,
+      "open_questions": [],
       "ordinal": 0
     },
     {
@@ -65,7 +47,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.5,
+      "confidence": null,
       "ordinal": 1
     },
     {
@@ -88,7 +70,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.5,
+      "confidence": null,
       "ordinal": 2
     },
     {
@@ -114,7 +96,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.5,
+      "confidence": null,
       "ordinal": 3
     },
     {
@@ -137,7 +119,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.5,
+      "confidence": null,
       "ordinal": 4
     }
   ],

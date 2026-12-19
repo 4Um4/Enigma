@@ -26,7 +26,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 0
     },
     {
@@ -49,7 +49,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.9,
+      "confidence": null,
       "ordinal": 1
     },
     {
@@ -73,7 +73,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 2
     },
     {
@@ -87,12 +87,7 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": {
-        "ref_kind": "NEW_NPC",
-        "npc_id": null,
-        "white_spot_id": null,
-        "name_hint": "Торнин"
-      },
+      "object_id": null,
       "payload": {
         "summary": "Люся боится Торна",
         "target_hint": "Торнин",
@@ -101,21 +96,8 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.4,
-      "open_questions": [
-        {
-          "question_id": "roster_mismatch_3",
-          "target_span": "Торнин",
-          "options": [
-            "SELECT_EXISTING_NPC",
-            "CREATE_NEW_NPC",
-            "UNKNOWN_PERSON",
-            "LEAVE_WHITE_SPOT"
-          ],
-          "selected_option": null,
-          "selected_value": null
-        }
-      ],
+      "confidence": null,
+      "open_questions": [],
       "ordinal": 3
     },
     {
@@ -139,7 +121,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 4
     },
     {
@@ -167,7 +149,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.9,
+      "confidence": null,
       "ordinal": 5
     }
   ],

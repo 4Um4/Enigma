@@ -26,7 +26,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 0
     },
     {
@@ -48,7 +48,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.9,
+      "confidence": null,
       "ordinal": 1
     },
     {
@@ -72,7 +72,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.8,
+      "confidence": null,
       "ordinal": 2
     },
     {
@@ -86,12 +86,7 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": {
-        "ref_kind": "NEW_NPC",
-        "npc_id": null,
-        "white_spot_id": null,
-        "name_hint": "посетители таверны"
-      },
+      "object_id": null,
       "payload": {
         "summary": "Торн начал пить и посетители отвернулись от него",
         "target_hint": "посетители таверны",
@@ -99,21 +94,8 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.4,
-      "open_questions": [
-        {
-          "question_id": "roster_mismatch_3",
-          "target_span": "посетители таверны",
-          "options": [
-            "SELECT_EXISTING_NPC",
-            "CREATE_NEW_NPC",
-            "UNKNOWN_PERSON",
-            "LEAVE_WHITE_SPOT"
-          ],
-          "selected_option": null,
-          "selected_value": null
-        }
-      ],
+      "confidence": null,
+      "open_questions": [],
       "ordinal": 3
     },
     {
@@ -137,7 +119,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.9,
+      "confidence": null,
       "ordinal": 4
     },
     {
@@ -151,12 +133,7 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": {
-        "ref_kind": "NEW_NPC",
-        "npc_id": null,
-        "white_spot_id": null,
-        "name_hint": "Люсь"
-      },
+      "object_id": null,
       "payload": {
         "summary": "отношение к Люсе стало злым",
         "target_hint": "Люсь",
@@ -164,21 +141,8 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.4,
-      "open_questions": [
-        {
-          "question_id": "roster_mismatch_5",
-          "target_span": "Люсь",
-          "options": [
-            "SELECT_EXISTING_NPC",
-            "CREATE_NEW_NPC",
-            "UNKNOWN_PERSON",
-            "LEAVE_WHITE_SPOT"
-          ],
-          "selected_option": null,
-          "selected_value": null
-        }
-      ],
+      "confidence": null,
+      "open_questions": [],
       "ordinal": 5
     },
     {
@@ -202,7 +166,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.9,
+      "confidence": null,
       "ordinal": 6
     },
     {
@@ -216,12 +180,7 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": {
-        "ref_kind": "NEW_NPC",
-        "npc_id": null,
-        "white_spot_id": null,
-        "name_hint": "Люсь"
-      },
+      "object_id": null,
       "payload": {
         "summary": "Торн избил Люсю",
         "target_hint": "Люсь",
@@ -229,21 +188,8 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.4,
-      "open_questions": [
-        {
-          "question_id": "roster_mismatch_7",
-          "target_span": "Люсь",
-          "options": [
-            "SELECT_EXISTING_NPC",
-            "CREATE_NEW_NPC",
-            "UNKNOWN_PERSON",
-            "LEAVE_WHITE_SPOT"
-          ],
-          "selected_option": null,
-          "selected_value": null
-        }
-      ],
+      "confidence": null,
+      "open_questions": [],
       "ordinal": 7
     },
     {
@@ -267,7 +213,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 100
     },
     {
@@ -291,7 +237,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.9,
+      "confidence": null,
       "ordinal": 101
     },
     {
@@ -305,12 +251,7 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": {
-        "ref_kind": "NEW_NPC",
-        "npc_id": null,
-        "white_spot_id": null,
-        "name_hint": "Орм"
-      },
+      "object_id": null,
       "payload": {
         "summary": "Торн не доверяет Орму",
         "target_hint": "Орм",
@@ -319,21 +260,8 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.4,
-      "open_questions": [
-        {
-          "question_id": "roster_mismatch_2",
-          "target_span": "Орм",
-          "options": [
-            "SELECT_EXISTING_NPC",
-            "CREATE_NEW_NPC",
-            "UNKNOWN_PERSON",
-            "LEAVE_WHITE_SPOT"
-          ],
-          "selected_option": null,
-          "selected_value": null
-        }
-      ],
+      "confidence": null,
+      "open_questions": [],
       "ordinal": 102
     },
     {
@@ -347,12 +275,7 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": {
-        "ref_kind": "NEW_NPC",
-        "npc_id": null,
-        "white_spot_id": null,
-        "name_hint": "Борко"
-      },
+      "object_id": null,
       "payload": {
         "summary": "Торн доверяет Борко",
         "target_hint": "Борко",
@@ -361,21 +284,8 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.4,
-      "open_questions": [
-        {
-          "question_id": "roster_mismatch_3",
-          "target_span": "Борко",
-          "options": [
-            "SELECT_EXISTING_NPC",
-            "CREATE_NEW_NPC",
-            "UNKNOWN_PERSON",
-            "LEAVE_WHITE_SPOT"
-          ],
-          "selected_option": null,
-          "selected_value": null
-        }
-      ],
+      "confidence": null,
+      "open_questions": [],
       "ordinal": 103
     }
   ],

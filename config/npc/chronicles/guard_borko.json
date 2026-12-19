@@ -26,7 +26,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 0
     },
     {
@@ -54,7 +54,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 1
     },
     {
@@ -82,7 +82,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 2
     },
     {
@@ -110,7 +110,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 3
     },
     {
@@ -138,7 +138,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 4
     },
     {
@@ -166,7 +166,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 5
     },
     {
@@ -194,7 +194,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 6
     },
     {
@@ -222,7 +222,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 7
     },
     {
@@ -250,7 +250,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 8
     },
     {
@@ -278,7 +278,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 9
     },
     {
@@ -306,7 +306,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 10
     },
     {
@@ -334,7 +334,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 11
     },
     {
@@ -362,7 +362,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 12
     },
     {
@@ -390,7 +390,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 13
     },
     {
@@ -418,7 +418,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 14
     },
     {
@@ -446,7 +446,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 15
     },
     {
@@ -474,7 +474,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 16
     },
     {
@@ -502,7 +502,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 17
     },
     {
@@ -530,7 +530,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 18
     },
     {
@@ -558,7 +558,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 19
     },
     {
@@ -586,7 +586,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 20
     },
     {
@@ -610,7 +610,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 100
     },
     {
@@ -638,7 +638,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.9,
+      "confidence": null,
       "ordinal": 101
     },
     {
@@ -662,7 +662,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.95,
+      "confidence": null,
       "ordinal": 102
     },
     {
@@ -676,12 +676,7 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": {
-        "ref_kind": "NEW_NPC",
-        "npc_id": null,
-        "white_spot_id": null,
-        "name_hint": "Гильдия"
-      },
+      "object_id": null,
       "payload": {
         "summary": "держится на зарплате Гильдии",
         "target_hint": "Гильдия",
@@ -690,21 +685,8 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.4,
-      "open_questions": [
-        {
-          "question_id": "roster_mismatch_3",
-          "target_span": "Гильдия",
-          "options": [
-            "SELECT_EXISTING_NPC",
-            "CREATE_NEW_NPC",
-            "UNKNOWN_PERSON",
-            "LEAVE_WHITE_SPOT"
-          ],
-          "selected_option": null,
-          "selected_value": null
-        }
-      ],
+      "confidence": null,
+      "open_questions": [],
       "ordinal": 103
     },
     {
@@ -728,7 +710,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.9,
+      "confidence": null,
       "ordinal": 104
     },
     {
@@ -742,12 +724,7 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": {
-        "ref_kind": "NEW_NPC",
-        "npc_id": null,
-        "white_spot_id": null,
-        "name_hint": "Орм"
-      },
+      "object_id": null,
       "payload": {
         "summary": "использует шантаж над Ормом для власти",
         "target_hint": "Орм",
@@ -756,21 +733,8 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.4,
-      "open_questions": [
-        {
-          "question_id": "roster_mismatch_5",
-          "target_span": "Орм",
-          "options": [
-            "SELECT_EXISTING_NPC",
-            "CREATE_NEW_NPC",
-            "UNKNOWN_PERSON",
-            "LEAVE_WHITE_SPOT"
-          ],
-          "selected_option": null,
-          "selected_value": null
-        }
-      ],
+      "confidence": null,
+      "open_questions": [],
       "ordinal": 105
     }
   ],

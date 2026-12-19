@@ -23,7 +23,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.5,
+      "confidence": null,
       "ordinal": 0
     },
     {
@@ -44,7 +44,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.5,
+      "confidence": null,
       "ordinal": 1
     },
     {
@@ -66,7 +66,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.5,
+      "confidence": null,
       "ordinal": 2
     },
     {
@@ -92,7 +92,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.5,
+      "confidence": null,
       "ordinal": 3
     },
     {
@@ -114,7 +114,7 @@
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": 0.5,
+      "confidence": null,
       "ordinal": 4
     }
   ],
