@@ -19,6 +19,7 @@
       "object_id": null,
       "payload": {
         "summary": "Кузнец Орм: гном",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -32,7 +33,7 @@
     },
     {
       "entry_id": "327655a521203e5e321f53181154725d",
-      "kind": "PORTRET",
+      "kind": "RELATIONSHIP",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "blacksmith_orm",
@@ -43,8 +44,9 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "statement": "кузнец Орм: гном",
-        "traits": []
+        "summary": "Кузнец Орм: гном",
+        "target_hint": "Гильдия воров",
+        "nature": "взаимовыгодный"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -66,6 +68,7 @@
       "object_id": null,
       "payload": {
         "summary": "пришёл из гор",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -92,7 +95,7 @@
       "payload": {
         "summary": "единственный кузнец в посёлке",
         "target_hint": "посёлок",
-        "nature": "occupation",
+        "nature": "профессиональный",
         "valence": "neutral"
       },
       "causes": [],
@@ -115,11 +118,7 @@
       "object_id": null,
       "payload": {
         "statement": "Орм — громадный гном с обожжёнными руками, четверть человеческой крови.",
-        "traits": [
-          "громадный",
-          "обожжённые руки",
-          "четверть человеческой крови"
-        ]
+        "traits": []
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -176,7 +175,7 @@
     },
     {
       "entry_id": "1a04ead0ca2178f209101c8c6ff406a0",
-      "kind": "EFFECT",
+      "kind": "PORTRET",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "blacksmith_orm",
@@ -187,9 +186,11 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Секрет мастерства не выдаст даже под угрозой.",
-        "effect_kind": "secret",
-        "target_hint": null
+        "statement": "Секрет мастерства не выдаст даже под угрозой.",
+        "traits": [
+          "секрет",
+          "мастерство"
+        ]
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -206,21 +207,16 @@
         "white_spot_id": null,
         "name_hint": ""
       },
-      "historical_age": 143,
+      "historical_age": 11,
       "historical_year": null,
       "object_id": null,
       "payload": {
         "summary": "начал насиловать Люсю",
+        "age": 11,
         "day": null,
         "duration_years": null,
         "years_ago": 3,
-        "is_recurring": false,
-        "_provenance": {
-          "derived_from": "game_start_age - years_ago",
-          "game_start_age": 146,
-          "years_ago": 3,
-          "rule": "point in past relative to game_start"
-        }
+        "is_recurring": false
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -246,14 +242,40 @@
         "name_hint": ""
       },
       "payload": {
-        "summary": "шантажирует Стражник Борко",
-        "target_hint": "Стражник Борко"
+        "summary": "шантажирует Орма",
+        "target_hint": "Стражник Борко",
+        "nature": "враждебный",
+        "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
       "ordinal": 301
+    },
+    {
+      "entry_id": "f533602eaec43e6684c15f212ef48d8c",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "не чувствует себя виноватым из-за насильственных отношений с Люсю",
+        "traits": [
+          "self-justifying"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 302
     },
     {
       "entry_id": "6c0e9513ec9389e011c863f999a97bc1",
@@ -269,6 +291,7 @@
       "object_id": null,
       "payload": {
         "summary": "узнал про заказ Торна на меч против Гильдии",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -282,7 +305,7 @@
     },
     {
       "entry_id": "b8781b0bee9e9ea8e4962b45800c7aab",
-      "kind": "RELATIONSHIP",
+      "kind": "PORTRET",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "blacksmith_orm",
@@ -293,40 +316,16 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "предупредил Гильдию и правительство",
-        "target_hint": "Гильдия воров",
-        "nature": "защита",
-        "valence": "positive"
+        "statement": "предупреждает заранее, чтобы выжить",
+        "traits": [
+          "cautious"
+        ]
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
       "ordinal": 401
-    },
-    {
-      "entry_id": "8e713c8049c81b7696d06b2d6fc6a3e9",
-      "kind": "EFFECT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "blacksmith_orm",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "выживает всю жизнь, предупреждая заранее",
-        "effect_kind": "survival_strategy",
-        "target_hint": null,
-        "triggers": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 402
     },
     {
       "entry_id": "de46a5226c650114dc24e633da77c1e7",
@@ -342,6 +341,7 @@
       "object_id": null,
       "payload": {
         "summary": "куёт два меча для Торна и Горана",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -368,8 +368,8 @@
       "payload": {
         "summary": "продает информацию обо всех заказах",
         "target_hint": "Торн и Горан",
-        "nature": "взаимовыгодный",
-        "valence": "positive"
+        "nature": "торговые",
+        "valence": "neutral"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",

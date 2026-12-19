@@ -18,7 +18,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Торнину отдали Люсю",
+        "summary": "Торнину отдали Люсю.",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -43,9 +44,9 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Люсь боится Торна",
-        "target_hint": "Торнину",
-        "nature": "страх",
+        "summary": "Торнину не нравится Люся.",
+        "target_hint": "Торнин",
+        "nature": "dislike",
         "valence": "negative"
       },
       "causes": [],
@@ -56,28 +57,6 @@
     },
     {
       "entry_id": "34203997a7ea7be51c182491d5f9f568",
-      "kind": "LOCATION",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Торн — хозяин таверны \"Серебряный волк\"",
-        "name_hint": "таверна \"Серебряный волк\""
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 100
-    },
-    {
-      "entry_id": "bc23e1faf9e560e1f146576805ffbf08",
       "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -89,11 +68,34 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "упал с лестницы у крепостной стены при штурме",
+        "summary": "упал с лестницы и повредил ногу",
+        "age": 28,
         "day": null,
         "duration_years": null,
         "years_ago": null,
         "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 100
+    },
+    {
+      "entry_id": "bc23e1faf9e560e1f146576805ffbf08",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торн — хозяин таверны",
+        "target_hint": "Серебряный волк"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -114,8 +116,10 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "левая нога повреждена, хромает",
-        "effect_kind": "trauma"
+        "summary": "левая нога повреждена",
+        "effect_kind": "trauma",
+        "triggers": null,
+        "target_hint": null
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -137,6 +141,7 @@
       "object_id": null,
       "payload": {
         "summary": "открыл таверну",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -186,6 +191,7 @@
       "object_id": null,
       "payload": {
         "summary": "связался с Гильдией воров",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -208,12 +214,17 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "maid_lusya",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
       "payload": {
-        "summary": "Гильдия дала крупную сумму за договорённость",
-        "target_hint": "Гильдия воров",
-        "nature": "взаимовыгодный",
-        "valence": "positive"
+        "summary": "Торнину не нравится Люся",
+        "target_hint": "Люся",
+        "nature": "dislike",
+        "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -234,7 +245,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "строит под таверной тайный лаз",
+        "summary": "таверна не приносила дохода",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -245,6 +257,82 @@
       "confidence": null,
       "open_questions": [],
       "ordinal": 302
+    },
+    {
+      "entry_id": "748fba2990731fe51bc8a66e1bad07f6",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "строил тайный лаз под таверной",
+        "age": null,
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 303
+    },
+    {
+      "entry_id": "63db0bd08199839866abb39da9347165",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнину дали крупную сумму",
+        "target_hint": "Гильдия воров",
+        "nature": "financial agreement",
+        "valence": "positive"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 304
+    },
+    {
+      "entry_id": "5bde66953cf8816d1235dcb37bc6b475",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "молчать об этом",
+        "age": null,
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 305
     },
     {
       "entry_id": "a39d11e16631f139b0a79ac202c2872e",
@@ -259,7 +347,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Гильдия развернула дело",
+        "summary": "Гильдия начала давить на Торнина",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -284,9 +373,9 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Гильдия угрожает Торнину",
+        "summary": "Торнин боится Гильдии воров",
         "target_hint": "Гильдия воров",
-        "nature": "враждебный",
+        "nature": "страх",
         "valence": "negative"
       },
       "causes": [],
@@ -296,36 +385,8 @@
       "ordinal": 401
     },
     {
-      "entry_id": "7b7cf6f53924d6f1703d4c5ab3e97535",
-      "kind": "EFFECT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Торнин боится Гильдии",
-        "effect_kind": "trauma",
-        "target_hint": null,
-        "triggers": [
-          "угрозы",
-          "контроль",
-          "требование вернуть всё с процентами"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 402
-    },
-    {
       "entry_id": "92b2fee4f1083a42ee36be0204425f89",
-      "kind": "PORTRET",
+      "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "tavern_keeper_tornin",
@@ -336,11 +397,11 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "statement": "Мечта о простой жизни обернулась статусом притона",
-        "traits": [
-          "притон",
-          "место для порядочных людей"
-        ]
+        "summary": "Торнин начал пить",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -361,15 +422,40 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Торнин начал пить, посетители отвернулись от него",
-        "target_hint": "таверна",
-        "nature": "negative"
+        "summary": "Посетители отвернулись от Торнина",
+        "target_hint": "Торнин",
+        "nature": "отторжение",
+        "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
       "ordinal": 501
+    },
+    {
+      "entry_id": "7370229cd73c50b2a000f7cb1e5be917",
+      "kind": "PORTRET",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "statement": "Мечта о простой жизни обернулась статусом притона, куда порядочным людям лучше не заходить.",
+        "traits": [
+          "притон"
+        ]
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 502
     },
     {
       "entry_id": "31888c53537521c89d0b15857430c3cc",
@@ -384,7 +470,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Гильдия прислала девочку Люсю",
+        "summary": "Гильдия прислала Люсю",
+        "age": 40,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -447,7 +534,7 @@
     },
     {
       "entry_id": "18519f876a6bcf90973cf1a8f9655296",
-      "kind": "EFFECT",
+      "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "tavern_keeper_tornin",
@@ -459,11 +546,10 @@
       "object_id": null,
       "payload": {
         "summary": "получил шрам на щеке",
-        "effect_kind": "trauma",
-        "target_hint": null,
-        "triggers": [
-          "шрам на щеке"
-        ]
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -484,7 +570,7 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "гильдия не сдала своих мёртвых стражей",
+        "summary": "гильдия не сдала своих мёртвых страже",
         "target_hint": "Гильдия воров",
         "nature": "страх",
         "valence": "negative"
@@ -497,7 +583,36 @@
     },
     {
       "entry_id": "5520ba1117127d48899183fd3dbda1f3",
-      "kind": "EVENT",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "payload": {
+        "summary": "Борко помог закрыть дело тихо",
+        "target_hint": "Стражник Борко",
+        "nature": "взаимовыгодный",
+        "valence": "neutral"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 703
+    },
+    {
+      "entry_id": "b955fcf9f3be036bba1f49614bcff40f",
+      "kind": "RELATIONSHIP",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "tavern_keeper_tornin",
@@ -508,17 +623,40 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "дело закрыли через Борка",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
+        "summary": "Торнин получил долг за убитых страже",
+        "target_hint": null,
+        "nature": "debt",
+        "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
-      "ordinal": 703
+      "ordinal": 704
+    },
+    {
+      "entry_id": "1db0eafb069278da033bcf08bf10b08f",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнин боится Гильдии воров",
+        "target_hint": "Гильдия воров",
+        "nature": "страх",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 705
     },
     {
       "entry_id": "afd7c07a08402e09beb88bb02146d5f8",
@@ -533,7 +671,7 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "вернулся домой",
+        "summary": "вернулся домой и увидел разбитую кружку",
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -558,7 +696,7 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "избил Люсю ногами",
+        "summary": "Торнин избил Люсю ногами",
         "target_hint": "Люсь",
         "nature": "агрессивный",
         "valence": "negative"
@@ -568,31 +706,6 @@
       "confidence": null,
       "open_questions": [],
       "ordinal": 801
-    },
-    {
-      "entry_id": "881b11f33f9ad7a34059dd9a9a8b51dc",
-      "kind": "EVENT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Люсь неделю не вставала",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 802
     },
     {
       "entry_id": "5c51828322d8a1c47d13b643c1667bde",
@@ -607,7 +720,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Гильдия сказала о долге",
+        "summary": "Торнин понял, что стража куплена",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -632,8 +746,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "стража куплена",
-        "target_hint": "Торнин Серебряная Луна",
+        "summary": "Торнин понял, что его жизнь принадлежит ему меньше",
+        "target_hint": "стража",
         "nature": "враждебный",
         "valence": "negative"
       },
@@ -656,10 +770,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "statement": "стража куплена, и его жизнь принадлежит ему ещё меньше, чем он думал.",
-        "traits": [
-          "принадлежность"
-        ]
+        "statement": "Торнин понял, что стража куплена, и его жизнь принадлежит ему ещё меньше, чем он думал",
+        "traits": []
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -681,6 +793,7 @@
       "object_id": null,
       "payload": {
         "summary": "попросил кузнеца Орма тайно выковать полуторный меч",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -706,6 +819,7 @@
       "object_id": null,
       "payload": {
         "summary": "Торнин собирается убить Люсю и членов Гильдии",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -731,6 +845,7 @@
       "object_id": null,
       "payload": {
         "summary": "Торнин понимает, что не решится убить Люсю",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -744,7 +859,7 @@
     },
     {
       "entry_id": "79436089a5ae400174849b38337757d5",
-      "kind": "RELATIONSHIP",
+      "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "tavern_keeper_tornin",
@@ -755,10 +870,12 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Торнин не может уйти",
-        "target_hint": "Гильдия",
-        "nature": "обязательство",
-        "valence": "negative"
+        "summary": "Торнин понимает, что уйти не может",
+        "age": null,
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -768,6 +885,110 @@
     },
     {
       "entry_id": "d4d4d93ff0261e58891ee84fc4ff74fa",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнин понимает, что с готовым мечом он не решится",
+        "age": null,
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1103
+    },
+    {
+      "entry_id": "a15da5928e643d6e14388cf947f9917a",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнин понимает, что от меча ему нужно избавиться",
+        "age": null,
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1104
+    },
+    {
+      "entry_id": "1f7710556fe54f23d5bb14cf26750088",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнин понимает, что Гильдия узнает о заказе меча",
+        "age": null,
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1105
+    },
+    {
+      "entry_id": "b94f729b5de935e6252289362806cc89",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнин понимает, что от меча ему нужно избавиться",
+        "age": null,
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1106
+    },
+    {
+      "entry_id": "e5b46dfdbae9d6b444aa42643106d96e",
       "kind": "RELATIONSHIP",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -779,16 +1000,16 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Торнин понимает, что от него нужно избавиться меч",
-        "target_hint": "Гильдия",
-        "nature": "обязательство",
+        "summary": "Торнин понимает, что Гильдия узнает о заказе меча",
+        "target_hint": "Гильдия воров",
+        "nature": "враждебный",
         "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
-      "ordinal": 1103
+      "ordinal": 1107
     },
     {
       "entry_id": "865533551eba1e6b03d3e997ee6acc09",
@@ -803,8 +1024,10 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Торнин доверяет Орму, но не может его полностью",
-        "target_hint": "Орм"
+        "summary": "Торнину доверять нельзя, он продаст за бутылку",
+        "target_hint": "Орм",
+        "nature": "враждебный",
+        "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -825,15 +1048,112 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Торнин обращается к Борко в драках и спорах",
-        "nature": "взаимовыгодный",
-        "target_hint": "Борко"
+        "summary": "Торнину доверять нельзя, он продаст за бутылку",
+        "target_hint": "Орм",
+        "nature": "враждебный",
+        "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
       "ordinal": 1201
+    },
+    {
+      "entry_id": "3dcd5a784d38de49cb0eec0bb04fcbc8",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнину доверять нельзя, он продаст за бутылку",
+        "target_hint": "Орм",
+        "nature": "враждебный",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1202
+    },
+    {
+      "entry_id": "39e9e8b20197d91281509a7fcb8e9ca7",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнину доверять нельзя, он продаст за бутылку",
+        "target_hint": "Орм",
+        "nature": "враждебный",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1203
+    },
+    {
+      "entry_id": "bbfc87789ef0b25576d0fb3c20e3d453",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнину доверять нельзя, он продаст за бутылку",
+        "target_hint": "Орм",
+        "nature": "враждебный",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1204
+    },
+    {
+      "entry_id": "3c5279ee789f52ac2132c7aeb9d64e06",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "tavern_keeper_tornin",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Торнину доверять нельзя, он продаст за бутылку",
+        "target_hint": "Орм",
+        "nature": "враждебный",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 1205
     }
   ],
   "white_spots": [

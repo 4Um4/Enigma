@@ -18,7 +18,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Тень отдали Торну Серебряная Луна",
+        "summary": "Тень отдали Торнину Серебряной Луны",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -43,8 +44,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Тень боится Торна",
-        "target_hint": "Торн",
+        "summary": "Тень боится Торна Серебряной Луны",
+        "target_hint": "Торнин",
         "nature": "страх",
         "valence": "negative"
       },
@@ -56,6 +57,32 @@
     },
     {
       "entry_id": "4036c53f51262abf8069d9b7e0fb0cb5",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "thief_shadow",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "Тень стал профессиональным вором",
+        "age": null,
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 100
+    },
+    {
+      "entry_id": "8dd824ee84c017082cd57a711d5d74da",
       "kind": "RELATIONSHIP",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -69,16 +96,17 @@
       "payload": {
         "summary": "Тень — профессиональный вор",
         "target_hint": "Гильдия воров",
-        "nature": "член организации"
+        "nature": "член",
+        "valence": "positive"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
-      "ordinal": 100
+      "ordinal": 101
     },
     {
-      "entry_id": "8dd824ee84c017082cd57a711d5d74da",
+      "entry_id": "7c54e336fdce0986ba88ab1d7ace491f",
       "kind": "LOCATION",
       "subject_id": {
         "ref_kind": "RESOLVED",
@@ -90,14 +118,14 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Сидит в тёмном углу «Серебряного волка»",
-        "name_hint": "Серебряный волк"
+        "summary": "Тень сидит в тёмном углу «Серебряного волка»",
+        "name_hint": "«Серебряный волк»"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
-      "ordinal": 101
+      "ordinal": 102
     },
     {
       "entry_id": "204dd04f8555f830b84dd133b761693b",
@@ -113,6 +141,7 @@
       "object_id": null,
       "payload": {
         "summary": "Тень получает задание убить гнома-кузнеца Орма",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -137,40 +166,16 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Тень должен убить гнома-кузнеца Орма",
+        "summary": "Тень спокойно воспринимает приказ убить Орма",
         "target_hint": "Орм",
-        "nature": "kill_order",
-        "valence": "negative"
+        "nature": "странная",
+        "valence": "neutral"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
       "ordinal": 201
-    },
-    {
-      "entry_id": "dd2149a31b3ff09dbcd900161e255b02",
-      "kind": "PORTRET",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "statement": "Тень приказом владеет спокойно: время придёт.",
-        "traits": [
-          "спокойный"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 202
     },
     {
       "entry_id": "cbb2e4bcc2dc5bbd986fb58ef3f9cfae",
@@ -210,7 +215,7 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Тень рассказал про подвал и большое дело",
+        "summary": "Тень впрыснул Люсю «иглу»",
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -224,7 +229,7 @@
     },
     {
       "entry_id": "e427973bd4fd838b5a7c57e5b4a52a98",
-      "kind": "RELATIONSHIP",
+      "kind": "EVENT",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "thief_shadow",
@@ -235,16 +240,45 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Тень подозревает Борко в предательстве",
-        "target_hint": "Борко",
-        "nature": "подозрение",
-        "valence": "negative"
+        "summary": "Тень рассказал Люсю про подвал и «большое дело»",
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
       "ordinal": 302
+    },
+    {
+      "entry_id": "c8bd1e50555528696abb396a74022cea",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "thief_shadow",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "maid_lusya",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "payload": {
+        "summary": "Тень проверяет Люсю",
+        "target_hint": "Люся",
+        "nature": "связь-исследование"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 303
     },
     {
       "entry_id": "fd000ca0edce343153af9cee00939e8d",
@@ -262,7 +296,7 @@
         "statement": "Он играет в длинную игру: эмоции — инструмент, слова — намёки, правду не выдаёт напрямую.",
         "traits": [
           "играет в длинную игру",
-          "использует эмоции как инструмент",
+          "использует эмоции как инструменты",
           "не говорит прямую правду"
         ]
       },
@@ -310,7 +344,10 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "statement": "Он знает это лучше, чем кто-либо в зале."
+        "statement": "Он знает это лучше, чем кто-либо в зале.",
+        "traits": [
+          "знает больше других"
+        ]
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",

@@ -18,7 +18,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Купец Горан",
+        "summary": "Купец Горан: гном",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -43,10 +44,9 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Горан - купец",
-        "target_hint": "Купец Горан",
-        "nature": "neutral",
-        "valence": "positive"
+        "summary": "Купец Горан терпит его, потому что он их кузнец, информатор",
+        "target_hint": "Гильдия воров",
+        "nature": "взаимовыгодный"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -68,6 +68,7 @@
       "object_id": null,
       "payload": {
         "summary": "Горан стал купцом третьего ранга",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -92,7 +93,7 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Семья давит на Горана",
+        "summary": "Семья давит на Горана с женитьбой",
         "target_hint": "семья",
         "nature": "давление",
         "valence": "negative"
@@ -102,30 +103,6 @@
       "confidence": null,
       "open_questions": [],
       "ordinal": 101
-    },
-    {
-      "entry_id": "54db8fec6b811cdcb2beeac47db37cf9",
-      "kind": "PORTRET",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "merchant_goran",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "statement": "Горан не может позволить себе жениться",
-        "traits": [
-          "not financially stable"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 102
     },
     {
       "entry_id": "b85ccdea61222597bbb9a65aa284c0d1",
@@ -140,7 +117,7 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "партия шёлка пропала",
+        "summary": "Криминалам он должен за провал последней поставки",
         "day": null,
         "duration_years": null,
         "years_ago": null,
@@ -165,10 +142,10 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Горан должен криминалам за провал поставки",
-        "target_hint": "криминалы",
-        "nature": "долг",
-        "valence": "negative"
+        "summary": "Контрабанду он не считает преступлением",
+        "target_hint": "налогам",
+        "nature": "отношение к налогам",
+        "valence": "neutral"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -178,7 +155,7 @@
     },
     {
       "entry_id": "115bc1d9abe78cb54f0b836caf8cf9c9",
-      "kind": "PORTRET",
+      "kind": "RELATIONSHIP",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "merchant_goran",
@@ -189,14 +166,40 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "statement": "Контрабанду он не считает преступлением — «это просто обход налогов»",
-        "traits": []
+        "summary": "Криминалам он должен за провал последней поставки",
+        "target_hint": "криминалы",
+        "nature": "долг перед криминалами",
+        "valence": "negative"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
       "confidence": null,
       "open_questions": [],
       "ordinal": 202
+    },
+    {
+      "entry_id": "b3d036d1e9497293dfde053210ac5f27",
+      "kind": "RELATIONSHIP",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "merchant_goran",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": null,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "партия шёлка ушла прахом, и долг висит на нём",
+        "target_hint": null,
+        "nature": "контрабанда",
+        "valence": "negative"
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 203
     },
     {
       "entry_id": "021a29496f35f2e99ca6a669be0ea188",
@@ -245,7 +248,7 @@
         "name_hint": ""
       },
       "payload": {
-        "summary": "Борко не получает деньги от Горана",
+        "summary": "Борко не требует денег от Горана",
         "target_hint": "стражник Борко",
         "nature": "взаимовыгодный",
         "valence": "neutral"
@@ -267,12 +270,17 @@
       },
       "historical_age": null,
       "historical_year": null,
-      "object_id": null,
+      "object_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "guard_borko",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
       "payload": {
-        "summary": "Деньги — улика для них обоих",
-        "target_hint": null,
-        "nature": "страх",
-        "valence": "negative"
+        "summary": "Деньги — улика для стражника Борка",
+        "target_hint": "стражник Борко",
+        "nature": "взаимовыгодный",
+        "valence": "neutral"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -293,8 +301,8 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "склад и прикрытие",
-        "name_hint": "Серебряный волк"
+        "summary": "склад и прикрытие Таверны \"Серебряный волк\"",
+        "name_hint": "подвал"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -304,7 +312,7 @@
     },
     {
       "entry_id": "a1711e8a18160594e30d807ac8e4ebe4",
-      "kind": "EFFECT",
+      "kind": "RELATIONSHIP",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "merchant_goran",
@@ -315,9 +323,9 @@
       "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "знает лаз в подвале",
-        "effect_kind": "custom",
-        "target_hint": null
+        "summary": "Торнину знает лаз в подвале таверны",
+        "target_hint": "Торнин",
+        "nature": "пользуется"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
@@ -339,6 +347,7 @@
       "object_id": null,
       "payload": {
         "summary": "кузнец Орм делает меч",
+        "age": null,
         "day": null,
         "duration_years": null,
         "years_ago": null,
