@@ -3,1144 +3,119 @@
   "chronicle_id": "thief_shadow",
   "game_start_age": 35,
   "npc_ref": "thief_shadow",
-  "author_text": "Убийца гильдии воров, соглядатай: человек\n\n1. Человек, 60 лет. Лицо всегда прикрыто капюшоном; никто не дал бы ему шестидесяти — максимум тридцать. Возраст выдают только глаза — и то если поймать прямой взгляд, чего ещё никому не удавалось.\n2. При слабой выносливости он крайне силён — в два раза сильнее Орма. Физика тела диктует метод: он не может себе позволить ни долгой погони, ни второго раунда. Поэтому побеждает первым ударом — или не дерётся вовсе. Всё его терпение — не философия, а компенсация: он не торопится, потому что не может позволить себе торопиться.\n3. Уже лет 12 работает на гильдию воров; до этого был высшим членом гильдии убийц, но работа там, где платят больше…\n4. В этот раз гильдия послала его не убивать сразу — ни кого-то одного, ни всех: ему велено выяснить, кого действительно нужно убить. Торопиться некуда.\n5. Проще всего запустить процесс, в котором каждый сам признает свою вину. Начать решено с младшего члена гильдии — Люси: её давно пора проверить. Тень рассказал ей, что ночью, в один из следующих пяти дней, гильдия будет выносить через подвал таверны «Красный Гросбух» — книгу, в которой информация и власть над всеми торговыми точками города, принадлежащими гильдии, — вместе с казной, собранной с этих точек. Задача Люси: выяснить у постоянных клиентов таверны и у самого владельца, кто из них уже знает о Гросбухе и собирается его похитить.\n6. Ещё он велел ей следить за стражником Борко, начальником на городских воротах: возможно, тот уже решил сдать всю гильдию властям и начал с Горана, которого сдал начальству совсем недавно. При необходимости она должна доложить Тени — чтобы он его устранил.\n7. Торнину Тень сказал, что пришёл из гильдии не просто за долгом: долги простят, если трактирщик поможет Тени с кузнецом Ормом — гильдия, мол, выяснила, что гном сдал их властям и уже точит меч против них. Тень прислали устранить гнома, и Торнин поможет ему в одну из ночей, когда гном как следует напьётся. (Разумеется, Тень знает, что меч готовится для самого Торнина. Но верить гному до конца не стоит, а проверить, кто из этих двоих расскажет ему всю правду, очень даже интересно.)\n8. Ответ Торнина его не удивил: «Я подумаю». Тень оставил вопрос открытым — открытый вопрос работает лучше приказа: человек, который «думает», уже согласился, просто ещё не сказал этого вслух. Он готов подождать до четвёртой ночи; на пятую слово «думаю» придётся заменить решением.\n9. Борко Тень попросил не приближаться к таверне ночью: Борко — маленький человек, и тут ему нечего ошиваться, раз он так и не поднялся в ранге. Тень предупредил, что ночью устроит грязь и зрелище и стражнику лучше этого не видеть. (Тень надеется, что Борко, наоборот, позовёт своих коллег из стражи — и попадётся с поличным.)\n10. Про Горана Тень ничего не читал: долги гильдии — не его ремесло, он отвечает за убийства, а не за то, чтобы вытряхивать деньги из мелких купцов. Единственное, что он сразу заметил: купец, видимо, знает, что Тень из гильдии, — уж больно часто расцветает улыбка на губах торговца всякий раз, как тот смотрит в его сторону. Тень зафиксировал это в столбце «наблюдения»: купец либо должен и боится, либо что-то знает. Не его задача — но заметки он ведёт по всем.\n11. Орма Тень попросил лишь об одном: не вмешиваться, что бы ни произошло дальше. (Мастер гильдии лично приказал: что бы ни произошло, Тень должен убить именно гнома. Задача непростая, поэтому разрешено использовать все доступные средства. Тень не задавал вопросов — он никогда не задаёт вопросов, ответы на которые не меняют работу.)\n12. Рабочая версия. Сведя всё, Тень держит два ответа. Указание мастера: предатель — гном. Собственная дедукция: предатель — стражник. Цепочка его логики: Борко в последнее время слишком счастлив; так улыбаются, только если ждёт золотой куш или если влюбился; постоянных девушек у стражника гильдия проверяла — нет; значит, куш; значит, это он подговорил пьяного трактирщика напасть на гильдию и сдать всех страже.\n13. Внутренне логично — и целиком неверно. Тень проверял, есть ли у Борко женщина. Ему не пришло в голову спросить, не влюблён ли кто-то в самого Борко. Проверяющий проверил не ту сторону уравнения — и теперь охотится за единственным человеком в сцене, который, кроме всего прочего, ни в чём перед гильдией не виновен. (Для автора: счастье Борко — вуайеризм, знание, которого у Тени нет и быть не может, пока правда о кухне не выйдет наружу. Если кто-то из троих участников проговорится Тени раньше времени — конструкция рухнет, и сцена пойдёт не по плану ни Тени, ни мастера.)\n14. Обычный вечер. Сидит в тёмном углу, лицом к двери подвала — не потому, что следит за ней, а потому, что за 12 лет работы он всегда садится лицом к самой опасной двери в помещении. Заказывает еду и питьё — и почти не ест и не пьёт: к закрытию его кружка стоит полная. Платит не глядя, отсчитывая больше, чем нужно, — не щедрость, а способ, чтобы никто не считал, сколько он выпил и как долго сидит. Он единственный человек в этой таверне, которому от её посетителей не нужно ничего, — только время и поле для наблюдения. Отсюда его неуязвимость в этой сцене: его нельзя напоить, подкупить или купить. Его единственная слабость в том, что он ошибается (п.13).\n15. А так же Красный «Гросбух» сейчас в руках у Тени, ему поручид\\ли не только убийство, но и передачу собственности – Таверны в случае смерти торнина – нынешнего владельца.\n\n---",
+  "author_text": "---\nid: thief_shadow\nname: Тень\ncanon_version: 1\nauthor: world-author\ndraft_source: human\ndate_precision_policy: mixed\nmilestones:\n  - id: m-01\n    when: { approx_age: null, precision: unknown }\n    title: Профессиональный вор Гильдии; лейтенант\n  - id: m-02\n    when: { approx_age: null, precision: relative }\n    title: Прибыл в таверну с недавнего времени как агент\n  - id: m-03\n    when: { approx_age: null, precision: relative }\n    title: Задание: «большое дело» — найти предателя; указание мастера — убить гнома\n  - id: m-04\n    when: { approx_age: null, precision: relative }\n    title: Впрыснул Люсь проверочную «иглу» про подвал\n  - id: m-05\n    when: { approx_age: null, precision: relative }\n    title: Наблюдает зал; версия о Борке («куш — значит предатель»)\n  - id: m-gap-01\n    gap: true\n    title: Прошлое до Гильдии — автором не задано (возраст мира: 35)\n---\n\n# Тень\n\nТень — профессиональный вор, лейтенант Гильдии воров. С недавнего времени он каждый вечер в «Серебряном волке»: сидит в тёмном углу, почти неподвижен, и видит весь зал.\n\nЕго дело — «большое дело»: сопровождать вынос казны и найти предателя, сдавшего шёлк. По указанию мастера он должен убить гнома — Орма, — но приказом владеет спокойно: время придёт.\n\nПроверку он запустил через Люсь: впрыснул ей «иглу» — рассказ про подвал и «большое дело», в котором ей возможно участие. Кто из завсегдатаев дёрнется к подвалу — тот и предатель. Пока он склоняется к версии: куш, который назначили Борку, — значит, предатель Борко.\n\nОн играет в длинную игру: эмоции — инструмент, слова — намёки, правду не выдаёт напрямую. После смерти Торна таверна перейдёт правительству, и уже закон решит, кому она достанется — он знает это лучше, чем кто-либо в зале.\n",
   "entries": [
     {
       "entry_id": "136d93695145ff78e074d3d0ccffabaf",
       "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "thief_shadow",
         "white_spot_id": null,
         "name_hint": ""
       },
+      "historical_age": null,
+      "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "убийца гильдии воров",
-        "nature": "враждебный",
-        "valence": "negative"
+        "summary": "Тень - профессиональный вор, лейтенант Гильдии воров",
+        "target_hint": "Гильдия воров"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
+      "confidence": 0.5,
       "ordinal": 0
     },
     {
       "entry_id": "451c7a89552670f0251cf441d53eaeaa",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
+      "kind": "LOCATION",
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "thief_shadow",
         "white_spot_id": null,
         "name_hint": ""
       },
+      "historical_age": null,
+      "historical_year": null,
       "object_id": null,
       "payload": {
-        "trait": "соглядатай",
-        "evidence": "человек"
+        "summary": "Тень каждый вечер сидит в тёмном углу «Серебряного волка»",
+        "name_hint": "«Серебряный волк»"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
+      "confidence": 0.5,
       "ordinal": 1
     },
     {
-      "entry_id": "4036c53f51262abf8069d9b7e0fb0cb5",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "скрывается под капюшоном",
-        "evidence": "Лицо всегда прикрыто капюшоном; никто не дал бы ему шестидесяти — максимум тридцать."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 100
-    },
-    {
-      "entry_id": "8dd824ee84c017082cd57a711d5d74da",
+      "entry_id": "e50f4a8c77eaf9991d43011ad21e57a1",
       "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "thief_shadow",
         "white_spot_id": null,
         "name_hint": ""
       },
+      "historical_age": null,
+      "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "стал старым убийцей гильдии воров",
+        "summary": "Тень запустил проверку через Люсю, рассказав про подвал и «большое дело»",
         "day": null,
-        "duration_years": 60
+        "duration_years": null
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 101
+      "confidence": 0.5,
+      "ordinal": 2
     },
     {
-      "entry_id": "204dd04f8555f830b84dd133b761693b",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "При слабой выносливости он крайне силён — в два раза сильнее Орма. Физика тела диктует метод: он не может себе позволить ни долгой погони, ни второго раунда. Поэтому побеждает первым ударом — или не дерётся вовсе.",
-        "traits": [
-          "сильный",
-          "умеет драться",
-          "не торопится"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 200
-    },
-    {
-      "entry_id": "bbef7a57be50e4b2c9f7496c550ac5d3",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "использует силу",
-        "evidence": "При слабой выносливости он крайне силён — в два раза сильнее Орма."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 201
-    },
-    {
-      "entry_id": "dd2149a31b3ff09dbcd900161e255b02",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "боязнь долгой погони",
-        "evidence": "Физика тела диктует метод: он не может себе позволить ни долгой погони, ни второго раунда."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 202
-    },
-    {
-      "entry_id": "2dc65340b0f689816fe05b57f905cf9e",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "побеждает первым ударом",
-        "evidence": "Потому что побеждает первым ударом — или не дерётся вовсе."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 203
-    },
-    {
-      "entry_id": "cbb2e4bcc2dc5bbd986fb58ef3f9cfae",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "был высшим членом гильдии убийц",
-        "day": null,
-        "duration_years": null,
-        "years_ago": 12
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 300
-    },
-    {
-      "entry_id": "028fefaedc57da13a4769e7b01067ad3",
+      "entry_id": "cff3201468e9972fae2bbc1ecbc26afa",
       "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "thief_shadow",
         "white_spot_id": null,
         "name_hint": ""
       },
-      "object_id": null,
-      "payload": {
-        "summary": "работает на гильдию воров; платят больше",
-        "nature": "взаимовыгодный"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 301
-    },
-    {
-      "entry_id": "fd000ca0edce343153af9cee00939e8d",
-      "kind": "EVENT",
       "historical_age": null,
       "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "получил задание от гильдии",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 400
-    },
-    {
-      "entry_id": "27b200efc17abd7418d1ab3551b42ccb",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "гильдия проверяет Люсю",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 500
-    },
-    {
-      "entry_id": "b6485f1a50435d17a79bec353f9c02fb",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Люся — младший член гильдии воров",
-        "nature": "участник",
-        "valence": "neutral"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 501
-    },
-    {
-      "entry_id": "9bcbe0fcfbb430a15aeca5625be8f437",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "гильдия выносит книгу «Красный Гросбух» (с информацией и казной) через подвал таверны «Серебряный волк»",
-        "day": null,
-        "duration_years": null,
-        "years_ago": "в один из следующих пяти дней"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 502
-    },
-    {
-      "entry_id": "2709e7c2ae72f26925721eab70918587",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "гильдия собирает казну с торговых точек города",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 503
-    },
-    {
-      "entry_id": "3700c91050f3e4495b7c62e31301e306",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Гросбух — книга власти над торговыми точками гильдии",
-        "nature": "объект",
-        "valence": "neutral"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 504
-    },
-    {
-      "entry_id": "2d544548b37176d6357d0fb542112995",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
       "object_id": {
         "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
+        "npc_id": "maid_lusya",
         "white_spot_id": null,
         "name_hint": ""
       },
       "payload": {
-        "summary": "следит за стражником Борко, который может сдать гильдию",
-        "target_hint": "Стражник Борко",
-        "nature": "шпионаж"
+        "summary": "Тень играет в длинную игру: эмоции - инструменты, слова - намёки",
+        "target_hint": "Люся"
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 600
+      "confidence": 0.5,
+      "ordinal": 3
     },
     {
-      "entry_id": "c2b8246b3fc416e7027ebcfb1d56e551",
+      "entry_id": "aae6c82072392a026aadecf5a1cce5ed",
       "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
       "subject_id": {
         "ref_kind": "RESOLVED",
         "npc_id": "thief_shadow",
         "white_spot_id": null,
         "name_hint": ""
       },
+      "historical_age": null,
+      "historical_year": null,
       "object_id": null,
       "payload": {
-        "summary": "Горана сдал начальству недавно",
-        "target_hint": "Купец Горан"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 601
-    },
-    {
-      "entry_id": "ae5ed5c08853e99d24c9d1d9b8ef2653",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "WHITE_SPOT",
-        "npc_id": null,
-        "white_spot_id": "self_reference_2",
-        "name_hint": "Тень"
-      },
-      "payload": {
-        "summary": "Люся должна доложить Тени, если Борко реально сдает гильдию",
-        "target_hint": "Тень",
-        "nature": "руководство",
-        "_resolved_questions": [
-          {
-            "question_id": "self_reference_2",
-            "selected_option": "LEAVE_WHITE_SPOT",
-            "selected_value": null
-          }
-        ],
-        "_author_review": {
-          "reviewed": true,
-          "reviewer": "master",
-          "review_date": "2026-11-06"
-        }
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 602
-    },
-    {
-      "entry_id": "f09f696cec79d2a7482d46b377f66b98",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Тень говорит Торнину о подозрениях на Орма",
+        "summary": "После смерти Торна таверна перейдёт правительству",
         "day": null,
-        "duration_years": null,
-        "years_ago": null
+        "duration_years": null
       },
       "causes": [],
       "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 700
-    },
-    {
-      "entry_id": "ca5be7dbc6b44365e563a374ef04534e",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "вражда",
-        "summary": "Тень и Торнин враждуют, но помогают друг другу"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 701
-    },
-    {
-      "entry_id": "3847870abfa9b97c8ca22ee529b6269b",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "взаимовыгодное сотрудничество",
-        "summary": "Тень просит Торнина помочь убить Орма, когда гном напьется"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 702
-    },
-    {
-      "entry_id": "cb5e246064d9fde06332930af99f9661",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "WHITE_SPOT",
-        "npc_id": null,
-        "white_spot_id": "roster_mismatch_3",
-        "name_hint": "Орм"
-      },
-      "payload": {
-        "target_hint": "Орм",
-        "nature": "вражда",
-        "summary": "гильдия подозревает Орма в предательстве и отправляет Тень убить его",
-        "_resolved_questions": [
-          {
-            "question_id": "roster_mismatch_3",
-            "selected_option": "LEAVE_WHITE_SPOT",
-            "selected_value": null
-          }
-        ],
-        "_author_review": {
-          "reviewed": true,
-          "reviewer": "master",
-          "review_date": "2026-11-06"
-        }
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 703
-    },
-    {
-      "entry_id": "dba3b1c2a3bd9c3031f78bef40db4c34",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Тень просит Торнина убить Орма, когда гном напьется",
-        "nature": "враждебное",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 800
-    },
-    {
-      "entry_id": "cc6a9f0ca40d9a14473655edd20df4df",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Торнин Серебряная Луна говорит «Я подумаю» при запросе на убийство, готовит решение до четвёртой ночи",
-        "traits": [
-          "готов подчиняться",
-          "не торопится"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 801
-    },
-    {
-      "entry_id": "5636e82cbb582cb3a506c9c420f3bc55",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Тень просит Торнина помочь убить Орма",
-        "target_hint": "Тень"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 802
-    },
-    {
-      "entry_id": "ee9efd0e1bec645900e526442e782dff",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Борко — маленький человек, Тень надеется, что Борко позовет коллег из стражи",
-        "nature": "враждебность",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 900
-    },
-    {
-      "entry_id": "fb188307fa2ad93d6aba3751c4b2d867",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Тень предупредил Борко не приближаться к таверне ночью",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 901
-    },
-    {
-      "entry_id": "a957e8385ee99c38bec4981f6c6a0342",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Тень подозревает, что Горан знает о его принадлежности к гильдии",
-        "nature": "враждебность",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1000
-    },
-    {
-      "entry_id": "5760f073ecc3d2fc34cf38067243ae14",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "торговец",
-        "evidence": "купец Горан"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1001
-    },
-    {
-      "entry_id": "dc2577d1ae47069683992c15a84a878f",
-      "kind": "OBSERVATION",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Тень заметил, что улыбка Горана расцветает всякий раз, когда он смотрит в его сторону",
-        "observed_hint": "расцветание улыбки на губах торговца"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1002
-    },
-    {
-      "entry_id": "56f13df68a67839bfc6dd72720757500",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Тень не задает вопросов, выполняя приказ гильдии",
-        "nature": "доверие",
-        "valence": "positive"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1100
-    },
-    {
-      "entry_id": "03498e64f7e06eddafa7f6132f8c97f0",
-      "kind": "BELIEF_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "не задавать вопросов, если работа определена",
-        "belief_type": "danger"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1101
-    },
-    {
-      "entry_id": "0c77e209fb120f3059f8a30e2134b49a",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Тень сужает список подозреваемых до двух: мастер говорит, что предатель — гном; Тень сам думает, что это стражник Борко."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1200
-    },
-    {
-      "entry_id": "a09ac62e47788442080b3a435c753dd5",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "дедукция",
-        "evidence": "Собственная дедукция: предатель — стражник. Цепочка его логики: Борко в последнее время слишком счастлив; так улыбаются, только если ждёт золотой куш или если влюбился; постоянных девушек у стражника гильдия проверяла — нет; значит, куш; значит, это он подговорил пьяного трактирщика напасть на гильдию и сдать всех страже."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1201
-    },
-    {
-      "entry_id": "e82dc5e42ceacc3449f5b5433fbb2630",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Тень считает, что Борко мог подстроить атаку на гильдию для выкупа.",
-        "target_hint": "Стражник Борко",
-        "nature": "подозрение",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1202
-    },
-    {
-      "entry_id": "3df1c5b19d1fcd259ac84723b7bd6573",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Тень проверял, есть ли у Борко женщина. Ему не пришло в голову спросить, не влюблён ли кто-то в самого Борко.",
-        "traits": [
-          "проверяет наличие партнёрши",
-          "не задумывается о собственной любви"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1300
-    },
-    {
-      "entry_id": "d4f1784be195eca5e5578aa4e6f952a1",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Проверяющий проверил не ту сторону уравнения — и теперь охотится за единственным человеком в сцене, который, кроме всего прочего, ни в чём перед гильдией не виновен.",
-        "traits": [
-          "охотится на невинного",
-          "фокусируется на одном подозреваемом"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1301
-    },
-    {
-      "entry_id": "f2473164b4a5e8777b9dfcf2688afe83",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Если кто-то из троих участников проговорится Тени раньше времени — конструкция рухнет, и сцена пойдёт не по плану ни Тени, ни мастера.",
-        "traits": [
-          "структура сцены уязвима для просачивания информации",
-          "план может провалиться от разглашения"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1303
-    },
-    {
-      "entry_id": "2193ce8ce3bf3be46abfe5894d7c8bab",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Сидит в тёмном углу, лицом к двери подвала — не потому, что следит за ней, а потому что за 12 лет работы он всегда садится лицом к самой опасной двери в помещении. Заказывает еду и питьё — и почти не ест и не пьёт: к закрытию его кружка стоит полная.",
-        "traits": []
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1400
-    },
-    {
-      "entry_id": "c98f9e7cfc2633b19b268d0113e4b7de",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "не выпивает",
-        "evidence": "Платит не глядя, отсчитывая больше, чем нужно, — не щедрость, а способ, чтобы никто не считал, сколько он выпил и как долго сидит."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1401
-    },
-    {
-      "entry_id": "5a1b0cd9b30271d7e0efd70e8421b5ce",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "не ест",
-        "evidence": "Платит не глядя, отсчитывая больше, чем нужно, — не щедрость, а способ, чтобы никто не считал, сколько он выпил и как долго сидит."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1402
-    },
-    {
-      "entry_id": "8acba52cb3306cc7edc04ff44e65fa5e",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "не подкупается",
-        "evidence": "Платит не глядя, отсчитывая больше, чем нужно, — не щедрость, а способ, чтобы никто не считал, сколько он выпил и как долго сидит."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1403
-    },
-    {
-      "entry_id": "8d07f4fe35b1e5858633d90aaee47ba3",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "не напоится",
-        "evidence": "Платит не глядя, отсчитывая больше, чем нужно, — не щедрость, а способ, чтобы никто не считал, сколько он выпил и как долго сидит."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1404
-    },
-    {
-      "entry_id": "13a20ef0aa8a821ff6e826c5e05cf29a",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "неуязвим в сцене",
-        "evidence": "Он единственный человек в этой таверне, которому от её посетителей не нужно ничего, — только время и поле для наблюдения."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1405
-    },
-    {
-      "entry_id": "bdcfa54d560dba3b775e7a011a708d43",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Тень получил задание от Красного Гросбуха",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1500
-    },
-    {
-      "entry_id": "300e153b403134671bea652d80e941d0",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Тень работает для Красного Гросбуха",
-        "nature": "взаимовыгодный",
-        "valence": "neutral"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1501
+      "confidence": 0.5,
+      "ordinal": 4
     }
   ],
   "white_spots": [
