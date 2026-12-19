@@ -597,10 +597,21 @@ def main() -> None:
     _data_hashes_before = _hash_data_dir(_real_data_dir)
 
     if args.mode == "live":
+        # Автоподъём LLM — идея IPT: ensure_llm(label=...) — discovery + spawn
+        # Host (:8182, если мёртв) + POST /ensure (respawn llama-server, если
+        # мёртв). release_lease регистрируется в atexit ВНУТРИ SDK; Host и
+        # llama-server переживают shutdown управляющего процесса (прецедент
+        # IPT, вердикт Мастера) — сценарий сервером не владеет, ручной
+        # llama_boot.py перед live-прогоном больше не требуется.
+        from app.services.llm.runtime.client import ensure_llm
+
+        ensure_llm(label="scenario_player")
         # §19.1.4: порт/URL — только из settings, хардкоды запрещены.
         base = (settings.llama_cpp_server_url or "").rstrip("/")
         if not base:
             raise SystemExit("live: settings.llama_cpp_server_url пуст — серверный режим LLM не настроен")
+        # Health после ensure_llm — верификационный гейт, а не требование
+        # ручного подъёма: падаем, только если Host не смог обеспечить сервер.
         try:
             import urllib.request
 
@@ -609,7 +620,7 @@ def main() -> None:
         except Exception:
             alive = False
         if not alive:
-            raise SystemExit(f"live: llama не отвечает на {base}/health — поднимите её llama_boot.py")
+            raise SystemExit("live: llama не отвечает на /health после ensure_llm — Host broker не смог обеспечить сервер")
         _install_live_prompt_log()
 
         # 2.19 (D1): live повторяет окружение main.py (main.py:26, setdefault)
