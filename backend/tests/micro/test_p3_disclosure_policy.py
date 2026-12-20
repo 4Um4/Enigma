@@ -59,6 +59,13 @@ def test_classify_categories():
     assert classify_category("Люсь следит за Торниным")[0] == "предательство"
 
 
+def test_policy_euphemism_caught():
+    # Урок live 2026-12-21: эвфемизм насилия без слова «насиловал».
+    s = "люся спит с кузнецом ормом, а борко подглядывает"
+    assert classify_category(s)[0] == "насилие"
+    assert disclosure_policy(s, asker_id="player", trust=None) == "withhold"
+
+
 def test_policy_stranger_withholds_violence():
     # насилие 0.9 + незнакомец 0.15 = 1.05 -> withhold (кейс Орм/Люся)
     assert disclosure_policy("начал насиловать Люсю", asker_id="player", trust=None) == "withhold"
