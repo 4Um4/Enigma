@@ -931,6 +931,11 @@ class DmAgent:
                 addressee=getattr(self, "_last_target_name", None),
             )
 
+        # Шаг «Верный рассказчик»: механическая привязка говорящего
+        # (п.1 ревизии 2026-12-21). Захват ответа другим NPC заменяется
+        # реальной репликой адресата; нет уверенности — не трогаем.
+        dm_text = self._enforce_speaker_binding(dm_text, npc_result, context)
+
         if validation.is_fallback:
             jsonl_log(
                 {
@@ -958,6 +963,106 @@ class DmAgent:
         except Exception as e:
             logger.warning(f"[DM_AGENT] could not get recent DM response: {e}")
         return None
+
+    def _enforce_speaker_binding(self, dm_text: str, npc_result: Dict, context: Dict) -> str:
+        """Механическая привязка говорящего (п.1 ревизии 2026-12-21, Ориентир-1).
+
+        Диалоговый ход: показанный игроку ответ обязан быть репликой
+        адресата. Автор определяется механически (ретро-калибровка на
+        логах live2 7/8 и final 3/8 — совпало с человеческой оценкой):
+        явный префикс «Имя:», иначе имя NPC сцены, встреченное раньше
+        всех. Автор — другой NPC, адресат не назван вовсе, реальная
+        реплика адресата существует — заменяем. Не уверены — не трогаем
+        (урок wrong_addressee x5, D82b: сторож не режет живой нарратив).
+        """
+        import re
+
+        try:
+            _partner_id = str(context.get("player_target_id") or "")
+            if not _partner_id or not dm_text.strip():
+                return dm_text
+            # Кандидаты-имена: DMFrame — канонические имена сцены (§21.1).
+            _frame = npc_result.get("dm_frame") if npc_result else None
+            _names: Dict[str, str] = {}
+            if _frame is not None:
+                for _npc in list(getattr(_frame, "focus_npcs", []) or []) + list(
+                    getattr(_frame, "background_npcs", []) or []
+                ):
+                    _nid = str(getattr(_npc, "npc_id", "") or "")
+                    _nm = str(getattr(_npc, "name", "") or "")
+                    if _nid and _nm and _nm != _nid:
+                        _names[_nid] = _nm
+            if _partner_id not in _names:
+                from app.services.scene_state_manager import npc_id_to_display as _res
+
+                _resolved = str(_res(_partner_id) or "")
+                if _resolved and _resolved != _partner_id:
+                    _names[_partner_id] = _resolved
+            _partner_name = _names.get(_partner_id, "")
+            if not _partner_name:
+                return dm_text  # имени адресата нет — не уверены, не трогаем
+
+            def _forms(npc_id: str) -> List[str]:
+                _nm = _names[npc_id]
+                base = [_nm]
+                _w = _nm.split()
+                if _w:
+                    base.append(_w[0])
+                    if len(_w[0]) >= 5:
+                        base.append(_w[0][:4])
+                if npc_id == _partner_id:
+                    for _f in (context.get("name_forms") or []):
+                        base.extend([str(_f), str(_f).capitalize()])
+                return list(dict.fromkeys(base))
+
+            _author = ""
+            _m = re.match(r"^\s*([А-ЯЁA-Z][^:\n]{1,40}):\s", dm_text)
+            if _m:
+                _head = _m.group(1)
+                for _nid in _names:
+                    if any(f in _head for f in _forms(_nid)):
+                        _author = _nid
+                        break
+            if not _author:
+                _best, _best_pos = "", len(dm_text)
+                for _nid in _names:
+                    for _f in _forms(_nid):
+                        _pos = dm_text.find(_f)
+                        if _pos != -1 and _pos < _best_pos:
+                            _best, _best_pos = _nid, _pos
+                _author = _best
+            if not _author or _author == _partner_id:
+                return dm_text
+
+            # Захват подтверждён: ищем реальную реплику адресата.
+            for _item in [str(x) for x in (npc_result.get("npc_reactions") or [])]:
+                _mm = re.match(r"^\s*([^:\n]{1,40}):\s*(.*)$", _item, re.S)
+                if not _mm:
+                    continue
+                _body = _mm.group(2).strip()
+                if _partner_name in _mm.group(1) and _body not in ("", "…", "..."):
+                    logger.warning(
+                        f"[SPEAKER_BIND] dm_response говорил '{_author}', адресат "
+                        f"'{_partner_id}' — заменено реальной репликой адресата"
+                    )
+                    jsonl_log(
+                        {
+                            "level": "WARN",
+                            "agent": "dm_agent",
+                            "event": "speaker_bind",
+                            "hijacker": _author,
+                            "addressee": _partner_id,
+                        }
+                    )
+                    return _item.strip()
+            logger.warning(
+                f"[SPEAKER_BIND] захват '{_author}' подтверждён, реплики адресата "
+                f"'{_partner_id}' нет — ответ оставлен как есть"
+            )
+            return dm_text
+        except Exception as _bind_err:
+            logger.warning(f"[SPEAKER_BIND] гейт упал, ответ не тронут: {_bind_err}")
+            return dm_text
 
     async def stream_narrate(
         self,
