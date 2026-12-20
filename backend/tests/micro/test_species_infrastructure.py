@@ -87,6 +87,6 @@ def test_other_npcs_species_match_author_canon():
             f"{fname}: species='human' по авторскому канону (Все.md + вердикт Мастера)."
         )
     shadow = json.loads((individuals_dir / "shadow.json").read_text(encoding="utf-8"))
-    assert shadow.get("species", "") == "", (
-        "shadow.json: вид автором не задан — остаётся UNKNOWN (''), не 'human'."
+    assert shadow.get("species", "") == "human", (
+        "shadow.json: вид Тени — человек (вердикт Мастера 2026-12-20, канон А3/А5)."
     )
