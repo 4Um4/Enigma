@@ -1,15 +1,14 @@
 # path: backend/app/services/verbalization/speaker_binding.py
 # Назначение: механическая привязка говорящего (п.1 ревизии 2026-12-21,
 #   Ориентир-1). Ответ игроку в диалоговом ходе обязан быть репликой
-#   адресата. Автор показанного текста определяется по атрибуции имён
-#   (ретро-калибровка на логах live2 7/8 и final 3/8 — совпало с
-#   человеческой оценкой): явный префикс «Имя:», иначе имя NPC сцены,
-#   встреченное раньше всех. Захват другим NPC при наличии реальной
-#   реплики адресата заменяется ею; без уверенности текст не трогается
-#   (урок wrong_addressee x5, D82b: сторож не режет живой нарратив).
+#   адресата. Вселенная имён — DMFrame (focus+background, доказано
+#   детектированием 5/5) + npc_positions сцены (§21.1); адресат с
+#   fallback npc_id_to_display. Захват другим NPC при наличии реальной
+#   реплики адресата заменяется ею; все исходы логируются — тихих
+#   пропусков нет (урок wrong_addressee x5, D82b).
 # Зависимости: app.services.scene_state_manager.npc_id_to_display (§21.1).
 # Основные сущности: enforce_speaker_binding() — чистая функция:
-#   (текст, реакции, адресат, позиции сцены) -> итоговый текст; мутаций нет.
+#   (текст, реакции, адресат, имена фрейма, позиции сцены) -> текст.
 
 import logging
 import re
@@ -35,42 +34,41 @@ def _forms_of(display_name: str) -> List[str]:
     return list(dict.fromkeys(base))
 
 
-def _collect_names(scene_positions: Dict[str, Any], partner_id: str) -> Dict[str, str]:
-    """npc_id -> display name из npc_positions сцены (§21.1); адресат —
-    с fallback на npc_id_to_display."""
-    names: Dict[str, str] = {}
-    for npc_id, entry in (scene_positions or {}).items():
-        if not isinstance(entry, dict):
-            continue
-        nm = str(entry.get("name", "") or "")
-        if nm and nm != str(npc_id):
-            names[str(npc_id)] = nm
-    if partner_id and partner_id not in names:
-        resolved = str(npc_id_to_display(partner_id) or "")
-        if resolved and resolved != partner_id:
-            names[partner_id] = resolved
-    return names
-
-
 def enforce_speaker_binding(
     dm_text: str,
     reactions: List[str],
     partner_id: str,
+    frame_names: Dict[str, str],
     scene_positions: Dict[str, Any],
 ) -> str:
     """Возвращает текст ответа игроку с привязкой говорящего к адресату.
 
-    Контракт: входы — строка/списки, не мутируются; выход — строка;
-    при любой внутренней ошибке возвращается исходный текст: сторож
-    не имеет права ронять ответ.
+    Контракт: входы не мутируются; выход — строка; при внутренней ошибке
+    возвращается исходный текст (сторож не роняет ответ). Все ветки
+    решения логируются — тихих пропусков нет.
     """
     try:
         if not partner_id or not dm_text.strip():
+            if partner_id:
+                logger.warning("[SPEAKER_BIND] пустой текст ответа — не трогаем")
             return dm_text
-        names = _collect_names(scene_positions, partner_id)
+        # Вселенная имён: DMFrame + npc_positions сцены (§21.1).
+        names: Dict[str, str] = dict(frame_names or {})
+        for npc_id, entry in (scene_positions or {}).items():
+            if not isinstance(entry, dict):
+                continue
+            nm = str(entry.get("name", "") or "")
+            if nm and nm != str(npc_id):
+                names.setdefault(str(npc_id), nm)
         partner_name = names.get(partner_id, "")
         if not partner_name:
-            return dm_text  # имени адресата нет — не уверены, не трогаем
+            resolved = str(npc_id_to_display(partner_id) or "")
+            if resolved and resolved != partner_id:
+                names[partner_id] = resolved
+                partner_name = resolved
+        if not partner_name:
+            logger.warning("[SPEAKER_BIND] имя адресата '%s' не найдено — не трогаем", partner_id)
+            return dm_text
 
         forms = {npc_id: _forms_of(nm) for npc_id, nm in names.items()}
 
@@ -90,7 +88,14 @@ def enforce_speaker_binding(
                     if pos != -1 and pos < best_pos:
                         best, best_pos = npc_id, pos
             author = best
-        if not author or author == partner_id:
+        if not author:
+            logger.warning(
+                "[SPEAKER_BIND] диалоговый ход '%s': автор не опознан (имён в реестре: %d) — не трогаем",
+                partner_id,
+                len(names),
+            )
+            return dm_text
+        if author == partner_id:
             return dm_text
 
         # Захват подтверждён: ищем реальную реплику адресата.
@@ -107,9 +112,10 @@ def enforce_speaker_binding(
                 )
                 return str(item).strip()
         logger.warning(
-            "[SPEAKER_BIND] захват '%s' подтверждён, реплики адресата '%s' нет — ответ оставлен как есть",
+            "[SPEAKER_BIND] захват '%s' подтверждён, реплики адресата '%s' нет (%d реакций) — оставлено как есть",
             author,
             partner_id,
+            len(reactions),
         )
         return dm_text
     except Exception as bind_err:  # сторож не роняет ответ

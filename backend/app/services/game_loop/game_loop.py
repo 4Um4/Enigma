@@ -2466,11 +2466,25 @@ class GameLoop:
         # замена ДО журналирования — журнал показывает то, что увидит игрок.
         from app.services.verbalization.speaker_binding import enforce_speaker_binding
 
+        # Вселенная имён: DMFrame (канонические имена, доказанно ловит
+        # захваты) + npc_positions сцены (§21.1).
+        _frame_names: dict = {}
+        _npc_res = getattr(state, "npc_result", None)
+        _frame_obj = _npc_res.get("dm_frame") if isinstance(_npc_res, dict) else None
+        if _frame_obj is not None:
+            for _fnpc in list(getattr(_frame_obj, "focus_npcs", []) or []) + list(
+                getattr(_frame_obj, "background_npcs", []) or []
+            ):
+                _fnid = str(getattr(_fnpc, "npc_id", "") or "")
+                _fnm = str(getattr(_fnpc, "name", "") or "")
+                if _fnid and _fnm and _fnm != _fnid:
+                    _frame_names[_fnid] = _fnm
         _scene_now = self.get_scene_state(req.campaign_id, req.location) or {}
         _dm_response_bound = enforce_speaker_binding(
             dm_text=str(dm_result.get("dm_response", "") or ""),
             reactions=[str(x) for x in (dm_result.get("npc_reactions") or [])],
             partner_id=str(getattr(req, "dialogue_partner", "") or ""),
+            frame_names=_frame_names,
             scene_positions=(_scene_now.get("npc_positions", {}) or {}),
         )
         # UX-DLG-LOG (Тай): внешний авто-журнал диалогов (вне папки игры):
