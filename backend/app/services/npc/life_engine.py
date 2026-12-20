@@ -997,6 +997,12 @@ class LifeEngine:
             npc["narrative_cache"] = []
             npc.pop("wounds", None)
             npc.pop("conditions", None)
+            # П.4-приёмка live2 (вердикт Мастера 2026-12-20): новая игра = чистый
+            # лист ВКЛЮЧАЯ psyche.beliefs и desires (ADR-O-146), иначе посев-гейт
+            # ("beliefs пуст И narrative_cache пуст") остаётся закрыт живыми
+            # beliefs прошлой сессии — канон не сеется, NPC отвечают «Незнакомец».
+            npc["psyche"] = {}
+            npc.pop("desires", None)
         # BUG-AUDIT-13 (Atomic Commit): Не сохраняем здесь!
         # Сохранение будет атомарным в GameLoop.new_game() через atomic_commit.
         # Обновление кэша
