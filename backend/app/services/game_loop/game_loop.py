@@ -2461,6 +2461,18 @@ class GameLoop:
 
         _resp_facts = getattr(state, "observed_facts", [])  # noqa: ENIGMA002
         logger.debug(f"[DEBUG_RUN_TURN] state.observed_facts count={len(_resp_facts)}")
+        # Шаг «Верный рассказчик» (п.1 ревизии 2026-12-21): ответ игроку —
+        # реплика адресата. Захват другим NPC заменяется реальной репликой;
+        # замена ДО журналирования — журнал показывает то, что увидит игрок.
+        from app.services.verbalization.speaker_binding import enforce_speaker_binding
+
+        _scene_now = self.get_scene_state(req.campaign_id, req.location) or {}
+        _dm_response_bound = enforce_speaker_binding(
+            dm_text=str(dm_result.get("dm_response", "") or ""),
+            reactions=[str(x) for x in (dm_result.get("npc_reactions") or [])],
+            partner_id=str(getattr(req, "dialogue_partner", "") or ""),
+            scene_positions=(_scene_now.get("npc_positions", {}) or {}),
+        )
         # UX-DLG-LOG (Тай): внешний авто-журнал диалогов (вне папки игры):
         # игрок/DM/NPC + проекция понимания — диагностика адекватности ответов
         try:
@@ -2473,7 +2485,7 @@ class GameLoop:
                 campaign_id=req.campaign_id,
                 location=req.location,
                 player_text=(req.actions[0].action if req.actions else ""),
-                dm_response=dm_result.get("dm_response", ""),
+                dm_response=_dm_response_bound,
                 npc_reactions=dm_result.get("npc_reactions", []),
                 understanding={
                     "semantic_action": getattr(_ip, "semantic_action", None),  # noqa: ENIGMA002
@@ -2495,7 +2507,7 @@ class GameLoop:
         if _combat_feedback:
             logger.info(f"[COMBAT_FB] {_combat_feedback}")
         _final_response = ChatTurnResponse(
-            dm_response=dm_result.get("dm_response", ""),
+            dm_response=_dm_response_bound,
             npc_reactions=dm_result.get("npc_reactions", []),
             world_changes=dm_result.get("world_changes", []),
             world_snapshot=_ws_dict,
