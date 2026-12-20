@@ -2258,6 +2258,97 @@ class TickOrchestrator:
 
         execute_memory_phase(ctx, self._get_memory_manager())
 
+    _CROWD_REFS = frozenset({"player", "all", "все", "всех", "народ", "public", "everyone", "crowd"})
+
+    def _build_public_reply_plan(self, ctx: _TickContext) -> dict:
+        """Л5 (Б-5): план ответов на публичную реплику игрока — один на тик.
+
+        Публичная = вербальная реплика БЕЗ конкретного адресата (игрок не
+        выбирал цель, обращение к «народу/всем») — в том числе когда
+        structural target остался от прошлого диалога (live 12:44:38:
+        target=maid_lusya при реплике ко всем). Ответственность за ответ
+        распределяется по мотивации: долг — самому мотивированному
+        услышавшему (гарантия минимума 1 ответ), мягкая тема — до двоим
+        следующим (их обычный скоринг решает, захотят ли). Детерминизм:
+        скор = база + общительность (gregariousness) − стресс; тай-брейк —
+        лексикографический npc_id."""
+        _empty = {"is_public": False, "primary": None, "soft": [], "topic": "", "soft_topic": ""}
+        _hub_evt = getattr(ctx, "hub_event", None)
+        if _hub_evt is None:
+            return _empty
+        _evt_type = getattr(_hub_evt, "event_type", "")
+        _evt_type = getattr(_evt_type, "value", _evt_type)
+        _evt_type_str = str(_evt_type).lower()
+        from app.domain.constants import (
+            DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES,
+            direct_reply_event_types,
+        )
+
+        _payload = getattr(_hub_evt, "payload", {}) or {}
+        _sa = str(_payload.get("semantic_action") or "").upper() if isinstance(_payload, dict) else ""
+        _agg = _evt_type_str in DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES
+        if _evt_type_str not in direct_reply_event_types() or not (_sa == "DIALOGUE" or _agg):
+            return _empty
+        _target_id = getattr(_hub_evt, "target_id", None)
+        if _target_id is None and isinstance(_payload, dict):
+            _target_id = _payload.get("target_id")
+        _tref = str(_payload.get("target_reference") or "").strip().lower() if isinstance(_payload, dict) else ""
+        _tid_str = str(_target_id or "").strip().lower()
+        # Публичность по содержанию реплики: обращение к толпе ЛИБО
+        # отсутствие адресата. Конкретный адресат (имя/клик) — не публичная.
+        if _tref in self._CROWD_REFS:
+            is_public = True
+        elif _tid_str in ("", "player", "all"):
+            is_public = True
+        else:
+            is_public = False
+        if not is_public:
+            return dict(_empty, is_public=False)
+
+        hearers = self._public_hearers(ctx)
+        scored = []
+        for npc_id in hearers:
+            st = next((s for s in (ctx.npc_states or []) if isinstance(s, dict) and s.get("id") == npc_id), None)
+            _greg = 0.5
+            _stress = 0.0
+            if st is not None:
+                _pers = st.get("personality")
+                if isinstance(_pers, dict):
+                    _greg = _pers.get("gregariousness", 0.5)
+                elif _pers is not None:
+                    _greg = getattr(_pers, "gregariousness", 0.5)
+                _stress = st.get("stress", 0.0) or 0.0
+            try:
+                _greg = float(_greg)
+                _stress = float(_stress)
+            except (TypeError, ValueError):
+                _greg, _stress = 0.5, 0.0
+            _score = round(0.5 + 0.5 * _greg - 0.3 * _stress, 4)
+            scored.append((-_score, npc_id))
+        scored.sort()
+        ordered = [nid for _, nid in scored]
+        primary = ordered[0] if ordered else None
+        soft = ordered[1:3]
+        topic = "ответить игроку на его публичную реплику ко всем (её дословное содержание — в памяти диалога; слова игрока не повторять)"
+        soft_topic = "публичная реплика гостя ко всем; можешь ответить, если тебе это важно (слова гостя не повторять)"
+        return {"is_public": True, "primary": primary, "soft": soft, "topic": topic, "soft_topic": soft_topic}
+
+    def _public_hearers(self, ctx: _TickContext) -> list:
+        """Л5: кто услышал публичную реплику. Мембрана spatial (позиции сцены),
+        фолбэк v0 — стейты тика (та же локация)."""
+        _sq = getattr(getattr(ctx, "shared_context", None), "spatial_query", None)
+        ids: list = []
+        if _sq is not None:
+            try:
+                positions = getattr(_sq, "_npc_positions", {}) or {}
+                ids = [str(k) for k in positions.keys()]
+            except Exception as _sq_err:  # noqa: ENIGMA001
+                debug_print(f"[L5-PLAN] spatial read failed: {_sq_err}")
+        if not ids:
+            ids = [str(d.get("id") or "") for d in (ctx.npc_states or []) if isinstance(d, dict) and d.get("id")]
+        return sorted(set(ids))
+
+
     def _phase_4_pre_decision(self, ctx: _TickContext) -> None:
         """TopicExtractor: извлекает тему для каждого NPC (Устав §3.2).
 
@@ -2267,6 +2358,9 @@ class TickOrchestrator:
         3. Фоллбэк "наблюдение" (никогда не пустой — Устав §3.2)
         """
         _mm = self._get_memory_manager()
+
+        # Л5 (Б-5): план публичной реплики — вычисляется один на тик.
+        _public_plan = self._build_public_reply_plan(ctx)
 
         for npc_dict in ctx.npc_states:
             npc_id = npc_dict.get("id")
@@ -2317,6 +2411,7 @@ class TickOrchestrator:
                 if (
                     _hub_evt_type_str in direct_reply_event_types()
                     and _hub_target == npc_id
+                    and not _public_plan["is_public"]
                     and (_semantic_action == "DIALOGUE" or _agg_verbal)
                 ):
                     _raw_input = getattr(ctx, "raw_input", "") or ""
@@ -2330,6 +2425,18 @@ class TickOrchestrator:
                     ctx.response_targets[npc_id] = "player"
                     topic = _reply_topic
                     debug_print(f"[DIAG-ROOT-FIX] POPULATED response_targets[{npc_id}]='player' topic={_reply_topic!r}")
+
+            # Л5 (Б-5): публичная реплика — мотивационный выбор ответчиков:
+            # долг — самому мотивированному (минимум 1 ответ), мягкая тема
+            # — до двоим (решение каждого NPC, хора нет).
+            if _public_plan["is_public"]:
+                if npc_id == _public_plan["primary"]:
+                    ctx.response_targets[npc_id] = "player"
+                    topic = _public_plan["topic"]
+                    debug_print(f"[L5-PLAN] primary reply duty: {npc_id}")
+                elif npc_id in _public_plan["soft"]:
+                    topic = _public_plan["soft_topic"]
+                    debug_print(f"[L5-PLAN] soft topic: {npc_id}")
 
             # 0. Приоритет: Проверяем недавние диалоги в TaskScheduler (NPC_SPOKE)
             # Если к NPC обратились, он должен ответить, а не болтать "наблюдение".
