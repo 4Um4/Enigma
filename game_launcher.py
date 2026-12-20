@@ -509,6 +509,11 @@ def _ensure_servers_running() -> tuple:
         if not _env.get("LLM_RESILIENCE_V1"):
             _env["LLM_RESILIENCE_V1"] = "1"
 
+            # П.5 (вердикт Мастера 2026-12-20): оба контура сразу —
+            # пара (ADR-O-384 Taboo: частичное включение = спираль голода).
+            _env["DESIRES_ENABLED"] = "1"
+            _env["ACTIVITY_LIFECYCLE_ENABLED"] = "1"
+
         with open(_backend_log_path, "x", encoding="utf-8") as _subprocess_log:
             backend_proc = subprocess.Popen(
                 [
