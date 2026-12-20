@@ -8,7 +8,7 @@ path: /backend/app/services/execution/dialogue_executor.py
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Iterable, Optional, cast
+from typing import Any, Callable, Iterable, Optional
 
 from app.core.loud_getattr import loud_getattr as _loud_getattr  # шаг 2.14: единый хелпер §1.2
 from app.domain.communication import DialogueRequest
@@ -1616,7 +1616,10 @@ class DialogueExecutor:
                     )
                     return _refusal
                 return "…"
-            return cast('str', validation.text)
+            from app.services.verbalization.utterance_hygiene import sanitize_utterance
+            # Л1 (Б-3): срез эха директив/рамки; пусто после срезки — честная тишина.
+            _utt_clean = sanitize_utterance(validation.text)
+            return _utt_clean if _utt_clean.strip() else "…"
         except Exception as e:
             logger.error(f"[DIALOGUE_EXEC] LLM call failed: {e}. Raising exception to prevent silent failure.")
             raise

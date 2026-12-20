@@ -2465,6 +2465,7 @@ class GameLoop:
         # реплика адресата. Захват другим NPC заменяется реальной репликой;
         # замена ДО журналирования — журнал показывает то, что увидит игрок.
         from app.services.verbalization.speaker_binding import enforce_speaker_binding
+        from app.services.verbalization.utterance_hygiene import sanitize_utterance
 
         # Вселенная имён: DMFrame (канонические имена, доказанно ловит
         # захваты) + npc_positions сцены (§21.1).
@@ -2480,8 +2481,10 @@ class GameLoop:
                 if _fnid and _fnm and _fnm != _fnid:
                     _frame_names[_fnid] = _fnm
         _scene_now = self.get_scene_state(req.campaign_id, req.location) or {}
+        # Л1 (Б-4): нарратив без рамки протокола; пусто — канонический fallback.
+        _dm_clean = sanitize_utterance(str(dm_result.get("dm_response", "") or "")) or "Ничего не произошло."
         _dm_response_bound = enforce_speaker_binding(
-            dm_text=str(dm_result.get("dm_response", "") or ""),
+            dm_text=_dm_clean,
             reactions=[str(x) for x in (dm_result.get("npc_reactions") or [])],
             partner_id=str(getattr(req, "dialogue_partner", "") or ""),
             frame_names=_frame_names,
