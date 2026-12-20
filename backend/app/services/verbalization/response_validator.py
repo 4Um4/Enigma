@@ -109,6 +109,11 @@ class ResponseValidator:
             if self._THIRD_PERSON_RE.search(text):
                 return self._fallback("not_addressed")
 
+        # Л2 (Б-1, WORD-THEFT): дословный перенос фразы игрока в реплику NPC
+        # бракуется ДО колеи — кража точнее «похожести».
+        if recent_text and self._is_player_echo(text, recent_text):
+            return self._fallback("player_echo")
+
         # FIX-K19-2 (КОЛЕЯ): «Ах да?» трижды подряд — не дословный repeat,
         # а застрявшее начало. Сравниваем нормализованное начало реплики
         # с началами строк недавнего контекста.
@@ -448,6 +453,32 @@ class ResponseValidator:
         if _re_nar.search(r"\bнезнакомец\w*\s+(?:кивает|молчит|смотрит|переспрашивает)\b", _low):
             return True
         return False
+
+    # Л2 (Б-1, WORD-THEFT): NPC ворует слова игрока — «Я Дав12 если что
+    # народ» прозвучало из уст Орма (live 12:44:42). Кража = ВСЕ значимые
+    # токены фразы игрока (строки «Игрок: …» в STM-блоке) есть в реплике
+    # при нормализованной длине фразы >= 15; короткие переспросы
+    # («Гильдия воров?») короче порога и не бракуются.
+    def _is_player_echo(self, text: str, recent_text: str) -> bool:
+        import re as _re_pe
+
+        _t_tok = {_w for _w in _re_pe.findall(r"[а-яёa-z0-9]{2,}", text.lower())}
+        for line in recent_text.splitlines():
+            _low = line.strip().lower()
+            if not _low.startswith("игрок"):
+                continue
+            _idx = _low.find(": ")
+            if _idx < 0:
+                continue
+            _p_text = _low[_idx + 2 :]
+            _p_tok = {_w for _w in _re_pe.findall(r"[а-яёa-z0-9]{2,}", _p_text)}
+            if not _p_tok:
+                continue
+            _norm_len = sum(len(_w) for _w in _p_tok) + max(0, len(_p_tok) - 1)
+            if _norm_len >= 15 and _p_tok.issubset(_t_tok):
+                return True
+        return False
+
 
     def _is_groove(self, text: str, recent_text: str) -> bool:
         """FIX-K19-2: застрявшая колея — начало новой реплики совпадает

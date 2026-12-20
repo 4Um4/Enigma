@@ -776,6 +776,13 @@ class GameLoop:
                     self, "_claim_event_subscriber", None
                 ),
             )
+            # Л2 (Б-2): мембрана слушающих для публичного самопредставления.
+            _speech_act_sub.wire_public_listeners(
+                npc_states_provider=lambda: self._resolve_npcs_snapshot(
+                    getattr(self, "_current_campaign_id", "Open_road")
+                ),
+                spatial_query_provider=self._get_spatial_query_for_subscriber,
+            )
             _bus.subscribe(EventType.PLAYER_SPOKE, _speech_act_sub.on_player_spoke)
 
             # S150 FIX: Подписываем EconomyTracker для учёта диалогов (SOCIAL need)

@@ -377,6 +377,10 @@ class TurnPipeline:
                 raw_text=_raw_action, scene_context=scene_state, dialogue_session=_dialogue_session
             )
 
+            # Л2 (Б-2): проброс поля comprehension для публикации —
+            # phase_1_input берёт фолбэк-акты, если шов resolve→DTO потерял их.
+            shared_context.semantic_field = _semantic_field
+
             _perf_t2 = _perf_time.perf_counter()
             _resolution = resolve_player_intent(
                 raw_action=_raw_action,

@@ -614,13 +614,25 @@ def publish_classified_player_event(
         else:
             logger.error(f"[SEMANTIC_BRIDGE] Legacy dict parameters detected: {_params}")
 
+        # Л2 (Б-2): фолбэк доставки актов. Comprehension построил акты
+        # ([RECONCILE] enriched), но на шве resolve→DTO до публикации они
+        # потерялись (live 12:44:38: enriched, PSA молчит). Поле проброшено
+        # turn_pipeline в shared_context; здесь восстанавливаем доставку
+        # уже построенного понимания (не новое распознавание).
+        if not _semantic_acts:
+            _sf_field = getattr(shared_context, "semantic_field", None)
+            if _sf_field is not None:
+                _semantic_acts = [dict(a) for a in (getattr(_sf_field, "semantic_acts", None) or [])]
+                if _semantic_acts:
+                    logger.warning(f"[SEMANTIC_BRIDGE] acts fallback from semantic_field: {len(_semantic_acts)}")
+
         _original_intent = shared_context.intent_resolution.original_intent
         _target_id = getattr(_original_intent, "target", None)
         if not _semantic_action:
             logger.debug("[SEMANTIC_BRIDGE] No semantic_action in DTO")
         else:
             logger.warning(
-                f"[SEMANTIC_BRIDGE] Extracted: action={_semantic_action}, target={_target_reference}, id={_target_id}"
+                f"[SEMANTIC_BRIDGE] Extracted: action={_semantic_action}, target={_target_reference}, id={_target_id}, acts={len(_semantic_acts)}"
             )
 
     # ADR-091: IntentCompressor Priority Override
