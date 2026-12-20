@@ -61,6 +61,27 @@ def _clamp01(value: Any) -> float:
     return max(0.0, min(1.0, float(value)))
 
 
+# П.4 подшаг 2: вопрос о мечтах — единственная дверь авторских желаний
+# (DESIRE_SEED -> память desire/fantasy) в lived-блок диалога. Лексика
+# живёт в домене желаний: домен знает свои слова, исполнитель — нет.
+_DESIRE_Q_ROOTS: tuple[str, ...] = (
+    "мечт",
+    "хочеш",
+    "хочет",
+    "грез",
+    "стрем",
+    "собира",
+    "будущ",
+    "планир",
+)
+
+
+def is_desire_question(text: str) -> bool:
+    """Это вопрос о мечтах/желаниях/планах? (п.4 подшаг 2)."""
+    lowered = (text or "").lower()
+    return any(root in lowered for root in _DESIRE_Q_ROOTS)
+
+
 @dataclass(frozen=True)
 class ProvenanceEntry:
     """L-M1 (Multi-Cause Provenance): причинность множественная с рождения.

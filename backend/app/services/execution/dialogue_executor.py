@@ -1240,6 +1240,12 @@ class DialogueExecutor:
                 # п.3 (ревизия 2026-12-21): вычисляемая секретность.
                 _l_suppressed: list[str] = []
                 _l_trust = self._asker_trust(task.campaign_id, task.owner_id, str(req.target_id or ""))
+                from app.domain.desire import is_desire_question as _is_desire_question
+
+                # П.4 подшаг 2: дверь desire/fantasy в lived-блок открыта
+                # только вопросом о мечтах; вне её авторские желания
+                # не конкурируют с прожитой жизнью (эталон p4_base инертен).
+                _desire_q = _is_desire_question(_lived_query)
                 import app.services.verbalization.disclosure_policy as _dpm
                 for _lm_item in _lived_mems:
                     _l_sum = str(_loud_getattr(_lm_item, "summary", "") or "").lower()
@@ -1259,6 +1265,14 @@ class DialogueExecutor:
                     _l_tid = str(_loud_getattr(_lm_item, "target_id", "") or "")
                     if _l_tid and _l_tid == str(req.target_id or ""):
                         _l_score += 3
+                    if _desire_q:
+                        # Авторские желания отвечают на вопрос о мечтах:
+                        # desire — прямой ответ (+3), fantasy — рассказ (+2).
+                        _l_etype = str(_loud_getattr(_lm_item, "event_type", "") or "").lower()
+                        if _l_etype == "desire":
+                            _l_score += 3
+                        elif _l_etype == "fantasy":
+                            _l_score += 2
                     if _l_score > 0:
                         _l_known = {
                             str(_loud_getattr(_lm_item, "actor_id", "") or ""),
