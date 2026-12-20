@@ -863,6 +863,58 @@ class IntentCompressor:
                 lemmas.add(token)
         return lemmas
 
+    _INTRO_TRIGGERS = (
+        "меня зовут", "меня звать", "зовут меня", "моё имя", "мое имя",
+        "имя мне", "имя моё", "я есть", "разрешите представиться",
+        "позвольте представиться", "называй меня",
+    )
+    _INTRO_STOP_WORDS = frozenset({
+        "не", "уже", "тоже", "только", "так", "тебе", "тебя", "мне", "меня",
+        "хочу", "хотел", "хотела", "могу", "должен", "должна",
+        "думаю", "считаю", "говорил", "говорила", "сказал", "сказала",
+        "здесь", "тут", "снова", "опять", "никогда", "всегда", "знаю",
+        "жив", "готов", "рад", "должник", "согласен", "уверен",
+        "важно", "важна", "важен", "неважно", "просто", "известно",
+        "неизвестно", "любой", "любая", "никакое", "никакой", "иначе",
+        "тайна", "секрет", "стыдно", "скрыто",
+    })
+    _GREETING_MARKS = ("здравств", "привет", "добрый день", "добрый вечер", "доброе утро", "доброй ночи")
+    _CROWD_RE = re.compile(r"\b(народ|всем|всех|ребята|господа|все)\b")
+    _TOKEN_RE = re.compile(r"[A-Za-zА-Яа-яЁё0-9][\w\-]{0,19}")
+
+    def _extract_self_intro_name(self, raw_text: str) -> Optional[str]:
+        """Л2 (Б-2): детерминированный якорь самопредставления — симметрично
+        QUESTION-якорю (comprehension-слой, не consumer). Живой предел Qwen 8B:
+        semantic_acts стабильно не возвращаются, recovery строит только
+        GREETING/ASSERT — имя терялось. Формы (словарь Мастера): «меня
+        зовут/звать X», «моё имя X», «имя мне X», «я есть X», «разрешите
+        представиться — X», «Я X» (граница предложения, заглавная/цифра).
+        Кандидат = первый не-стоп токен после триггера (регистр любой:
+        «Имя мне капитан»). None = прежний путь (LLM-компрессия)."""
+        _text = (raw_text or "").strip()
+        if not _text:
+            return None
+        _low = _text.lower()
+        for trig in self._INTRO_TRIGGERS:
+            pos = _low.find(trig)
+            if pos < 0:
+                continue
+            _tail = _text[pos + len(trig):]
+            for m in self._TOKEN_RE.finditer(_tail):
+                cand = m.group(0).strip(".,!?«»\"' ")
+                low = cand.lower()
+                if len(low) < 2 or low in self._INTRO_STOP_WORDS:
+                    continue
+                return cand
+        m = re.search(r"(?:^|[.!?]\s+)[Яя]\s+(?:есть\s+|—\s*)?([A-ZА-ЯЁ0-9][\w\-]{0,19})", _text)
+        if m:
+            cand = m.group(1).strip(".,!?«»\"' ")
+            low = cand.lower()
+            if len(low) >= 2 and low not in self._INTRO_STOP_WORDS:
+                return cand
+        return None
+
+
     def _fast_path_parse(
         self, raw_text: str, dialogue_session: Optional[DialogueSession] = None
     ) -> Optional[IntentSemanticField]:
@@ -882,6 +934,25 @@ class IntentCompressor:
                 dialogue_thread=dialogue_session.thread_id,
                 raw_text=raw_text,
                 confidence=ConfidenceVector(action=0.9, parse=1.0, target=0.8, emotion=0.5),
+                ambiguity=SemanticAmbiguity.CLEAR,
+            )
+
+        # Л2 (Б-2): fast-якорь самопредставления — comprehension-слой.
+        _intro_name = self._extract_self_intro_name(raw_text)
+        if _intro_name:
+            _low = (raw_text or "").lower()
+            _crowd = bool(self._CROWD_RE.search(_low))
+            _acts: list = [{"type": "SELF_INTRODUCTION", "params": {"name": _intro_name}}]
+            if any(g in _low for g in self._GREETING_MARKS):
+                _acts.insert(0, {"type": "GREETING", "params": {}})
+            return IntentSemanticField(
+                action=ActionType.DIALOGUE,
+                speech_act=SpeechAct.ASSERT,
+                # target (канон) — алиас target_reference его отдаёт (проверено)
+                target=("народ" if _crowd else None),
+                semantic_acts=_acts,
+                raw_text=raw_text,
+                confidence=ConfidenceVector(action=0.85, parse=0.9, target=0.6, emotion=0.3),
                 ambiguity=SemanticAmbiguity.CLEAR,
             )
 
