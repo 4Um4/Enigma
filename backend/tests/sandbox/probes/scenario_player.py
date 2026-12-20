@@ -682,6 +682,11 @@ def _isolated_data_copy(real_data_dir: str) -> str:
 
 
 def main() -> None:
+    # Л2/Л5-наблюдаемость: без настройки Python печатает только WARNING+ —
+    # гейты [SPEECH_ACT]/[COMPRESSOR] (INFO) в прогонах были невидимы.
+    import logging
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(description="Сценарный проигрыватель К0 (режимы rules/live)")
     parser.add_argument("--scenario", help="JSON сценария (обязателен вне режима --compare)")
     parser.add_argument("--mode", choices=["rules", "live"], help="Обязателен вне режима --compare")

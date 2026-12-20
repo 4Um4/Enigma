@@ -2433,10 +2433,10 @@ class TickOrchestrator:
                 if npc_id == _public_plan["primary"]:
                     ctx.response_targets[npc_id] = "player"
                     topic = _public_plan["topic"]
-                    debug_print(f"[L5-PLAN] primary reply duty: {npc_id}")
+                    logger.info(f"[L5-PLAN] primary reply duty: {npc_id}")
                 elif npc_id in _public_plan["soft"]:
                     topic = _public_plan["soft_topic"]
-                    debug_print(f"[L5-PLAN] soft topic: {npc_id}")
+                    logger.info(f"[L5-PLAN] soft topic: {npc_id}")
 
             # 0. Приоритет: Проверяем недавние диалоги в TaskScheduler (NPC_SPOKE)
             # Если к NPC обратились, он должен ответить, а не болтать "наблюдение".
