@@ -43,6 +43,13 @@ class PlayerSpeechActSubscriber:
         try:
             payload = getattr(event, "payload", {}) or {}  # noqa: ENIGMA002
             acts = payload.get("semantic_acts") or []
+            # Л2-наблюдаемость: различаем «PSA не получил событие» и «акт
+            # не SELF_INTRODUCTION» — обе причины раньше были невидимы.
+            logger.info(
+                "[SPEECH_ACT] on_player_spoke: acts=%d types=%s",
+                len(acts),
+                [str(a.get("type")) for a in acts if isinstance(a, dict)],
+            )
             if not acts:
                 # Л2 (Б-2) наблюдаемость: прежний тихий return прятал разрыв
                 # доставки актов (компрессор построил — шина отдала пусто).
