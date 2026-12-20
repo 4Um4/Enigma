@@ -1,560 +1,689 @@
 {
-  "schema_version": 1,
-  "chronicle_id": "maid_lusya",
-  "game_start_age": 14,
-  "npc_ref": "maid_lusya",
-  "author_text": "---\nid: maid_lusya\nname: Люся\ncanon_version: 1\nauthor: world-author\ndraft_source: human\ndate_precision_policy: mixed\nmilestones:\n  - id: m-01\n    when: { approx_age: 5, precision: period }\n    title: Семья убита бандитами\n  - id: m-02\n    when: { approx_age: 5, precision: period }\n    title: Гильдия воров подобрала сироту\n  - id: m-03\n    when: { approx_age: 9, precision: period }\n    title: Навязана Торнину в трактир\n  - id: m-04\n    when: { approx_age: 9, precision: period }\n    title: Побои Торнина: кружка и регулярные избиения\n  - id: m-05\n    when: { approx_age: 9, precision: relative }\n    title: Задание Гильдии: следить за тайным ходом и за Торниным\n  - id: m-06\n    when: { approx_age: 11, precision: period }\n    title: Орм: насилие и «хорошее отношение» за молчание\n  - id: m-07\n    when: { approx_age: 12, precision: period }\n    title: Влюблённость в стражника Борко\n  - id: m-08\n    when: { approx_age: 14, precision: period }\n    title: Мечта о юге, план выслужиться, Тень и «большое дело»\n  - id: m-gap-01\n    gap: true\n    title: Родители и происхождение — не помнит\n---\n\n# Люся\n\nКогда Люсе было пять лет, бандиты убили её семью. Кем были родители и откуда была семья — она не помнит совсем. Гильдия воров подобрала сироту: их нельзя было назвать добрыми к ней, но других, кто хоть как-то помогал, у неё не было. Ещё четыре года она прожила в убежишах гильдии. Сама она оценивает ту жизнь так: беднее и пустее, зато менее болезненная, чем всё, что было потом.\n\nВ девять лет Гильдия навязала её Торнину — служить в трактире и присматривать там за порядком гильдии. Тайный смысл этого задания она знает: она следит за тайным ходом в подвале и за самим Торниным. Именно это задание её успокаивает — она полезна Гильдии, значит, у неё есть место и защита.\n\nТорнин относился к ней как к неудобной обузе, которую ещё и кормить надо. Впервые он ударил её за разбитую кружку. После этого, когда напивался, бил регулярно.\n\nВ одиннадцать лет её впервые изнасиловал кузнец Орм. После он молча оставил ей деньги и назвал это своим «хорошим отношением». С тех пор в ней слипся узел, который она не умеет развязать: она боится Орма, презирает себя за то, что берёт его монеты, и не может отделить страх от заботы. Об этом она не рассказывает никому.\n\nС двенадцати лет она любит стражника Борко. Он единственный мужчина, который ни разу не причинил ей боли: улыбается ей как человеку, а не как вещи, слушает и разговаривает с ней как с равной. Для неё это единственная тёплая нить в её жизни.\n\nК четырнадцати годам вся её мечта — сбежать на юг, от всех проблем разом. Но она понимает: Гильдия с её связями быстро найдёт и накажет. Второй план — выслужиться перед Гильдией и попасть в лучшие условия; иногда она даже думает, что после смерти Торна таверну могут доверить ей. Она не верит в доброту Гильдии — она верит в сделку: её полезность в обмен на её жизнь. Недавно в таверну стал ходить агент Гильдии Тень и сказал ей про «большое дело», в котором ей возможно будет участие. Для неё это шанс. Она готова на многое ради такого шанса, только бы он не повредил её любимому стражнику.\n\nПод подкладкой матраса на кухонной койке копятся медяки и серебро — её юг, её первый предмет, который принадлежит только ей. Откуда деньги, вслух она не говорит никому.\n",
-  "entries": [
+ "schema_version": 1,
+ "chronicle_id": "maid_lusya",
+ "game_start_age": 14,
+ "npc_ref": "maid_lusya",
+ "author_text": "---\nid: maid_lusya\nname: Люся\ncanon_version: 1\nauthor: world-author\ndraft_source: human\ndate_precision_policy: mixed\nmilestones:\n  - id: m-01\n    when: { approx_age: 5, precision: period }\n    title: Семья убита бандитами\n  - id: m-02\n    when: { approx_age: 5, precision: period }\n    title: Гильдия воров подобрала сироту\n  - id: m-03\n    when: { approx_age: 9, precision: period }\n    title: Навязана Торнину в трактир\n  - id: m-04\n    when: { approx_age: 9, precision: period }\n    title: Побои Торнина: кружка и регулярные избиения\n  - id: m-05\n    when: { approx_age: 9, precision: relative }\n    title: Задание Гильдии: следить за тайным ходом и за Торниным\n  - id: m-06\n    when: { approx_age: 11, precision: period }\n    title: Орм: насилие и «хорошее отношение» за молчание\n  - id: m-07\n    when: { approx_age: 12, precision: period }\n    title: Влюблённость в стражника Борко\n  - id: m-08\n    when: { approx_age: 14, precision: period }\n    title: Мечта о юге, план выслужиться, Тень и «большое дело»\n  - id: m-gap-01\n    gap: true\n    title: Родители и происхождение — не помнит\n---\n\n# Люся\n\nКогда Люсе было пять лет, бандиты убили её семью. Кем были родители и откуда была семья — она не помнит совсем. Гильдия воров подобрала сироту: их нельзя было назвать добрыми к ней, но других, кто хоть как-то помогал, у неё не было. Ещё четыре года она прожила в убежишах гильдии. Сама она оценивает ту жизнь так: беднее и пустее, зато менее болезненная, чем всё, что было потом.\n\nВ девять лет Гильдия навязала её Торнину — служить в трактире и присматривать там за порядком гильдии. Тайный смысл этого задания она знает: она следит за тайным ходом в подвале и за самим Торниным. Именно это задание её успокаивает — она полезна Гильдии, значит, у неё есть место и защита.\n\nТорнин относился к ней как к неудобной обузе, которую ещё и кормить надо. Впервые он ударил её за разбитую кружку. После этого, когда напивался, бил регулярно.\n\nВ одиннадцать лет её впервые изнасиловал кузнец Орм. После он молча оставил ей деньги и назвал это своим «хорошим отношением». С тех пор в ней слипся узел, который она не умеет развязать: она боится Орма, презирает себя за то, что берёт его монеты, и не может отделить страх от заботы. Об этом она не рассказывает никому.\n\nС двенадцати лет она любит стражника Борко. Он единственный мужчина, который ни разу не причинил ей боли: улыбается ей как человеку, а не как вещи, слушает и разговаривает с ней как с равной. Для неё это единственная тёплая нить в её жизни.\n\nК четырнадцати годам вся её мечта — сбежать на юг, от всех проблем разом. Но она понимает: Гильдия с её связями быстро найдёт и накажет. Второй план — выслужиться перед Гильдией и попасть в лучшие условия; иногда она даже думает, что после смерти Торна таверну могут доверить ей. Она не верит в доброту Гильдии — она верит в сделку: её полезность в обмен на её жизнь. Недавно в таверну стал ходить агент Гильдии Тень и сказал ей про «большое дело», в котором ей возможно будет участие. Для неё это шанс. Она готова на многое ради такого шанса, только бы он не повредил её любимому стражнику.\n\nПод подкладкой матраса на кухонной койке копятся медяки и серебро — её юг, её первый предмет, который принадлежит только ей. Откуда деньги, вслух она не говорит никому.\n",
+ "entries": [
+  {
+   "entry_id": "348462349a7416863bcb27762be0b3e7",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 9,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Люсь отдали Торну.",
+    "age": 9,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 0
+  },
+  {
+   "entry_id": "d2e7cf135c43f185d43ce07722e1990a",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Люсь боится Торна.",
+    "target_hint": "Торн",
+    "nature": "страх",
+    "valence": "negative"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1
+  },
+  {
+   "entry_id": "f81ac113ce97b5dfe1393d92cca03a5e",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 5,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "бандиты убили семью Люси",
+    "age": 5,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 100
+  },
+  {
+   "entry_id": "e4dbd9cc291953939e34367312d58cf6",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "гильдия воров подобрала сироту Люсю",
+    "target_hint": "Гильдия воров",
+    "nature": "страх",
+    "valence": "negative"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 101
+  },
+  {
+   "entry_id": "2bf4e1de7717b6d64e46f21b041fa459",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "жизнь в убежищах гильдии была беднее и пустее, чем всё, что было потом",
+    "traits": [
+     "бедная",
+     "пустая"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 102
+  },
+  {
+   "entry_id": "932c2f7ce66d531bf8b537a59370f714",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 9,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Гильдия навязала Люсю Торнину",
+    "age": 9,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 200
+  },
+  {
+   "entry_id": "1df0e95246c841794385f3098924064d",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Люсь следит за Торниным",
+    "target_hint": "Торнин",
+    "nature": "стража",
+    "valence": "positive"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 201
+  },
+  {
+   "entry_id": "febb4e2c6e4ad8275ad9c69ab523170a",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "Люсь чувствует себя полезной Гильдии",
+    "traits": [
+     "useful"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 202
+  },
+  {
+   "entry_id": "a987e538a3ea9bf3a714139116956f5d",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Торнин ударил Люсю за разбитую кружку",
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 300
+  },
+  {
+   "entry_id": "336a16c7bccf1583c0430d721941a6ba",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Торнин относился к Люсю как к неудобной обузе",
+    "target_hint": "Торн",
+    "nature": "дисциплинарный",
+    "valence": "negative"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 301
+  },
+  {
+   "entry_id": "5155f3f16c73fec47ca9cca3593f12ef",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Торнин бил Люсю регулярно, когда напивался",
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": true
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 302
+  },
+  {
+   "entry_id": "31c416fdc6d41b9603cb01a46ddf50c2",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 11,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "кузнец Орм изнасиловал Люсю в одиннадцать лет",
+    "age": 11,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 400
+  },
+  {
+   "entry_id": "4f6fef0ad85cf103b0d8d8aba72dcbf4",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Люсь боится Орма",
+    "target_hint": "Орм",
+    "nature": "страх",
+    "valence": "negative"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 401
+  },
+  {
+   "entry_id": "cac959e7569c3743328295198e29a9e8",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "в ней слипся узел, который она не умеет развязать: она боится Орма, презирает себя за то, что берёт его монеты, и не может отделить страх от заботы",
+    "traits": [
+     "страх",
+     "самосочувствие"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 402
+  },
+  {
+   "entry_id": "409d32818435bdce20293d5e04f43f83",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Люсь любит стражника Борко",
+    "target_hint": "Борко",
+    "nature": "любовь",
+    "valence": "positive"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 500
+  },
+  {
+   "entry_id": "54c0edf6b1c61c98956ea3e4afef0e83",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "стражник Борко - единственный мужчина, который ни разу не причинил ей боли: улыбается ей как человеку, а не как вещи, слушает и разговаривает с ней как с равной",
+    "traits": [
+     "тёплый",
+     "человечный"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 501
+  },
+  {
+   "entry_id": "83a72f0adf85462fc2b00272805e4a86",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Люсь понимает, что Гильдия найдёт и накажет",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 600
+  },
+  {
+   "entry_id": "c63060b4cef419c032530f507d088435",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Люсь не верит в доброту Гильдии",
+    "target_hint": "Гильдия",
+    "nature": "противоречивый",
+    "valence": "negative"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 601
+  },
+  {
+   "entry_id": "d5d9e3278c721726afa596f758716a55",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "Люсь понимает, что Гильдия найдёт и накажет",
+    "traits": [
+     "страх перед Гильдией"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 602
+  },
+  {
+   "entry_id": "4c13ae2d5f82174a96340c3c11b7c16b",
+   "kind": "EFFECT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "копятся медяки и серебро",
+    "effect_kind": "custom",
+    "target_hint": null,
+    "triggers": []
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 700
+  },
+  {
+   "entry_id": "056b2ab30e4d47fc02959cdfe1062d37",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "her юг, her first item, which belongs only to her",
+    "traits": [
+     "treasured"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 701
+  },
+  {
+   "entry_id": "f680d4bcea5d4c79c21bda9982323c5f",
+   "kind": "DESIRE_SEED",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 14,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Мечта: сбежать на юг, где никто её не найдёт.",
+    "subject_class": "escape",
+    "target_class": "south_place",
+    "urgency": 0.6,
+    "age": 14
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 702
+  },
+  {
+   "entry_id": "2282eaa0330d2f32e0c75732a6ef40c7",
+   "kind": "DESIRE_SEED",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 9,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Желание: чувствовать себя в безопасности — Гильдия даёт место и защиту.",
+    "subject_class": "safety",
+    "target_class": "guild_protection",
+    "urgency": 0.5,
+    "age": 9
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 703
+  },
+  {
+   "entry_id": "3a17e08b094ab3baeff4049659a30102",
+   "kind": "BELIEF_SEED",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 14,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Верит в сделку с Гильдией, не в её доброту: полезность в обмен на жизнь.",
+    "belief_type": "guild_deal",
+    "age": 14
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 704
+  },
+  {
+   "entry_id": "12cda1e70beb9d6d38f8b65ca095c8f4",
+   "kind": "DESIRE_SEED",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 14,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Выслужиться перед Гильдией, чтобы попасть в лучшие условия; «большое дело» Тени — такой шанс.",
+    "subject_class": "career",
+    "target_class": "guild_rank",
+    "urgency": 0.4,
+    "age": 14
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 705
+  },
+  {
+   "entry_id": "1451f94a9c9eda1373ceabc217ab3a72",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "maid_lusya",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 14,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Копит медяки и серебро под подкладкой матраса на кухонной койке — накопление на побег. Откуда деньги, вслух не говорит никому.",
+    "age": 14,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": true
+   },
+   "causes": [
     {
-      "entry_id": "348462349a7416863bcb27762be0b3e7",
-      "kind": "EVENT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": 9,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Люсь отдали Торну.",
-        "age": 9,
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 0
-    },
-    {
-      "entry_id": "d2e7cf135c43f185d43ce07722e1990a",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Люсь боится Торна.",
-        "target_hint": "Торн",
-        "nature": "страх",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1
-    },
-    {
-      "entry_id": "f81ac113ce97b5dfe1393d92cca03a5e",
-      "kind": "EVENT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": 5,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "бандиты убили семью Люси",
-        "age": 5,
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 100
-    },
-    {
-      "entry_id": "e4dbd9cc291953939e34367312d58cf6",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "гильдия воров подобрала сироту Люсю",
-        "target_hint": "Гильдия воров",
-        "nature": "страх",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 101
-    },
-    {
-      "entry_id": "2bf4e1de7717b6d64e46f21b041fa459",
-      "kind": "PORTRET",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "statement": "жизнь в убежищах гильдии была беднее и пустее, чем всё, что было потом",
-        "traits": [
-          "бедная",
-          "пустая"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 102
-    },
-    {
-      "entry_id": "932c2f7ce66d531bf8b537a59370f714",
-      "kind": "EVENT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": 9,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Гильдия навязала Люсю Торнину",
-        "age": 9,
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 200
-    },
-    {
-      "entry_id": "1df0e95246c841794385f3098924064d",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Люсь следит за Торниным",
-        "target_hint": "Торнин",
-        "nature": "стража",
-        "valence": "positive"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 201
-    },
-    {
-      "entry_id": "febb4e2c6e4ad8275ad9c69ab523170a",
-      "kind": "PORTRET",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "statement": "Люсь чувствует себя полезной Гильдии",
-        "traits": [
-          "useful"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 202
-    },
-    {
-      "entry_id": "a987e538a3ea9bf3a714139116956f5d",
-      "kind": "EVENT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Торнин ударил Люсю за разбитую кружку",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 300
-    },
-    {
-      "entry_id": "336a16c7bccf1583c0430d721941a6ba",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Торнин относился к Люсю как к неудобной обузе",
-        "target_hint": "Торн",
-        "nature": "дисциплинарный",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 301
-    },
-    {
-      "entry_id": "5155f3f16c73fec47ca9cca3593f12ef",
-      "kind": "EVENT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Торнин бил Люсю регулярно, когда напивался",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": true
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 302
-    },
-    {
-      "entry_id": "31c416fdc6d41b9603cb01a46ddf50c2",
-      "kind": "EVENT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": 11,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "кузнец Орм изнасиловал Люсю в одиннадцать лет",
-        "age": 11,
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 400
-    },
-    {
-      "entry_id": "4f6fef0ad85cf103b0d8d8aba72dcbf4",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Люсь боится Орма",
-        "target_hint": "Орм",
-        "nature": "страх",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 401
-    },
-    {
-      "entry_id": "cac959e7569c3743328295198e29a9e8",
-      "kind": "PORTRET",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "statement": "в ней слипся узел, который она не умеет развязать: она боится Орма, презирает себя за то, что берёт его монеты, и не может отделить страх от заботы",
-        "traits": [
-          "страх",
-          "самосочувствие"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 402
-    },
-    {
-      "entry_id": "409d32818435bdce20293d5e04f43f83",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Люсь любит стражника Борко",
-        "target_hint": "Борко",
-        "nature": "любовь",
-        "valence": "positive"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 500
-    },
-    {
-      "entry_id": "54c0edf6b1c61c98956ea3e4afef0e83",
-      "kind": "PORTRET",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "statement": "стражник Борко - единственный мужчина, который ни разу не причинил ей боли: улыбается ей как человеку, а не как вещи, слушает и разговаривает с ней как с равной",
-        "traits": [
-          "тёплый",
-          "человечный"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 501
-    },
-    {
-      "entry_id": "83a72f0adf85462fc2b00272805e4a86",
-      "kind": "EVENT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Люсь понимает, что Гильдия найдёт и накажет",
-        "age": null,
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 600
-    },
-    {
-      "entry_id": "c63060b4cef419c032530f507d088435",
-      "kind": "RELATIONSHIP",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "Люсь не верит в доброту Гильдии",
-        "target_hint": "Гильдия",
-        "nature": "противоречивый",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 601
-    },
-    {
-      "entry_id": "d5d9e3278c721726afa596f758716a55",
-      "kind": "PORTRET",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "statement": "Люсь понимает, что Гильдия найдёт и накажет",
-        "traits": [
-          "страх перед Гильдией"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 602
-    },
-    {
-      "entry_id": "4c13ae2d5f82174a96340c3c11b7c16b",
-      "kind": "EFFECT",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "summary": "копятся медяки и серебро",
-        "effect_kind": "custom",
-        "target_hint": null,
-        "triggers": []
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 700
-    },
-    {
-      "entry_id": "056b2ab30e4d47fc02959cdfe1062d37",
-      "kind": "PORTRET",
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "maid_lusya",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "historical_age": null,
-      "historical_year": null,
-      "object_id": null,
-      "payload": {
-        "statement": "her юг, her first item, which belongs only to her",
-        "traits": [
-          "treasured"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 701
+     "cause_kind": "DESIRE",
+     "origin_ref": "f680d4bcea5d4c79c21bda9982323c5f"
     }
-  ],
-  "white_spots": [
-    {
-      "white_spot_id": "roster_mismatch_0",
-      "label": "Гильдия",
-      "context_hint": "resolved via /resolve (entry=4c13ae2d5f82174a96340c3c11b7c16b)",
-      "resolution_state": "OPEN",
-      "resolution_ref": null,
-      "created_from_entry": "4c13ae2d5f82174a96340c3c11b7c16b"
-    },
-    {
-      "white_spot_id": "roster_mismatch_1",
-      "label": "Орм",
-      "context_hint": "resolved via /resolve (entry=281f8bf8d03bf2e4a793b34e8059c123)",
-      "resolution_state": "OPEN",
-      "resolution_ref": null,
-      "created_from_entry": "281f8bf8d03bf2e4a793b34e8059c123"
-    },
-    {
-      "white_spot_id": "roster_mismatch_3",
-      "label": "Борко",
-      "context_hint": "resolved via /resolve (entry=57c1117b42b20d82400cc77e80c9631d)",
-      "resolution_state": "OPEN",
-      "resolution_ref": null,
-      "created_from_entry": "57c1117b42b20d82400cc77e80c9631d"
-    }
-  ],
-  "npc_beliefs": [],
-  "cause_candidates": [],
-  "canonical": true,
-  "canonical_version": 2,
-  "created_by_tick_source": null,
-  "event_groups": []
+   ],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 706
+  }
+ ],
+ "white_spots": [
+  {
+   "white_spot_id": "roster_mismatch_0",
+   "label": "Гильдия",
+   "context_hint": "resolved via /resolve (entry=4c13ae2d5f82174a96340c3c11b7c16b)",
+   "resolution_state": "OPEN",
+   "resolution_ref": null,
+   "created_from_entry": "4c13ae2d5f82174a96340c3c11b7c16b"
+  },
+  {
+   "white_spot_id": "roster_mismatch_1",
+   "label": "Орм",
+   "context_hint": "resolved via /resolve (entry=281f8bf8d03bf2e4a793b34e8059c123)",
+   "resolution_state": "OPEN",
+   "resolution_ref": null,
+   "created_from_entry": "281f8bf8d03bf2e4a793b34e8059c123"
+  },
+  {
+   "white_spot_id": "roster_mismatch_3",
+   "label": "Борко",
+   "context_hint": "resolved via /resolve (entry=57c1117b42b20d82400cc77e80c9631d)",
+   "resolution_state": "OPEN",
+   "resolution_ref": null,
+   "created_from_entry": "57c1117b42b20d82400cc77e80c9631d"
+  }
+ ],
+ "npc_beliefs": [],
+ "cause_candidates": [],
+ "canonical": true,
+ "canonical_version": 2,
+ "created_by_tick_source": null,
+ "event_groups": []
 }

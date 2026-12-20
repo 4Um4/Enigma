@@ -43,6 +43,9 @@ _KIND_PORTRET: Final[str] = "PORTRET"  # вердикт владельца: ав
 # сохраняется целиком (оригинал > интерпретация)
 _KIND_DESIRE_SEED: Final[str] = "DESIRE_SEED"  # вердикт владельца (п.11 Люси):
 # мечта/план — ещё не событие
+# вердикт Мастера 2026-12-20 (Ж-4): мечта БЕЗ поведенческой направленности;
+# материализуется только в память, в npc["desires"] не попадает
+_KIND_FANTASY_SEED: Final[str] = "FANTASY_SEED"
 
 
 class EntryKind(str, Enum):
@@ -58,6 +61,7 @@ class EntryKind(str, Enum):
     TRAIT_SEED = _KIND_TRAIT_SEED
     PORTRET = _KIND_PORTRET
     DESIRE_SEED = _KIND_DESIRE_SEED
+    FANTASY_SEED = _KIND_FANTASY_SEED
 
 
 class EntryProvenance(str, Enum):
@@ -104,6 +108,9 @@ class CauseKind(str, Enum):
     TRAIT = "TRAIT"
     NEED = "NEED"
     OBSERVATION = "OBSERVATION"
+    # Мини-ADR (в составе ADR-O-453): основание — авторское желание
+    # (DESIRE_SEED); origin_ref = entry_id канонной записи желания.
+    DESIRE = "DESIRE"
     UNKNOWN = "UNKNOWN"  # «причина не определена» — легальный ответ автора
 
 

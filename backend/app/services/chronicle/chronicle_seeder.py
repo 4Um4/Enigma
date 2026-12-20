@@ -204,6 +204,38 @@ def build_seed_memories(npc_id: str, doc: ChronicleDocument) -> Tuple[Any, ...]:
             )
         )
     logger.info(f"[CCH_SEED] {npc_id}: memories={len(result)}")
+    # Л2 (п.4, подшаг 1): проекция памяти авторских желаний и фантазий.
+    # DESIRE_SEED → event_type='desire' (давление+рассказ), FANTASY_SEED →
+    # 'fantasy' (только рассказ, без поведенческого носителя — вердикт Ж-4).
+    for e in _author_entries(doc):
+        if e.kind is EntryKind.DESIRE_SEED:
+            _etype = "desire"
+        elif e.kind is EntryKind.FANTASY_SEED:
+            _etype = "fantasy"
+        else:
+            continue
+        try:
+            _d_day = _day_from_age(
+                e.historical_age,
+                doc.game_start_age,
+                f"{doc.chronicle_id}:{e.entry_id}",
+                strict=True,
+            )
+        except SeederError:
+            _d_day = SENTINEL_DAY
+        result.append(
+            EventMemory(
+                event_type=_etype,
+                target_id="",
+                emotion_tag="neutral",
+                day=_d_day,
+                importance=0.7 if _etype == "desire" else 0.5,
+                summary=str((e.payload or {}).get("summary") or ""),
+                npc_id=npc_id,
+                tags=(_etype,),
+                provenance="chronicle",
+            )
+        )
     return tuple(result)
 
 
@@ -383,6 +415,51 @@ def build_seed_beliefs(doc: ChronicleDocument) -> Dict[str, List[Any]]:
     return result
 
 
+def build_seed_desires(npc_id: str, doc: ChronicleDocument) -> List[Dict[str, Any]]:
+    """DESIRE_SEED → npc["desires"] (формат Desire.to_dict).
+
+    Условия Мастера (подшаг 1): provenance.source=AUTHOR (происхождение,
+    не жизненная сила), origin_ref=chronicle:<entry_id> — ссылка на
+    конкретную канонную запись; born_tick=0 (желание действует с первого
+    тика симуляции; исторический возраст — в EventMemory). Идемпотентность
+    по desire_id обеспечивает вызывающий (npc_loader). FANTASY_SEED сюда
+    не попадает (только память, вердикт Ж-4)."""
+    from app.domain.desire import Desire, DesireSource, ProvenanceEntry
+
+    result: List[Dict[str, Any]] = []
+    for e in _author_entries(doc):
+        if e.kind is not EntryKind.DESIRE_SEED:
+            continue
+        payload = e.payload or {}
+        subject = str(payload.get("subject_class") or "").strip()
+        if not subject:
+            logger.warning(f"[CCH_SEED] {doc.chronicle_id}:{e.entry_id}: DESIRE_SEED без subject_class — в каноне")
+            continue
+        try:
+            urgency = float(payload.get("urgency", 0.5))
+        except (TypeError, ValueError):
+            urgency = 0.5
+        desire = Desire(
+            desire_id=Desire.stable_id(subject),
+            subject_class=subject,
+            urgency=urgency,
+            target_class=str(payload.get("target_class") or ""),
+            provenance=(
+                ProvenanceEntry(
+                    source=DesireSource.AUTHOR,
+                    weight=1.0,
+                    origin_ref=f"chronicle:{e.entry_id}",
+                ),
+            ),
+            born_tick=0,
+        )
+        result.append(desire.to_dict())
+    if result:
+        logger.info(f"[CCH_SEED] {doc.npc_ref}: desires={[d["subject_class"] for d in result]}")
+    return result
+
+
+
 def build_full_seed(npc_id: str) -> Optional[Dict[str, Any]]:
     """Полная посылка посева. None = канона нет (legacy-путь нетронут).
     TRAIT_SEED сознательно отсутствует: черты ждут Character Calibration
@@ -501,7 +578,8 @@ _KIND_CONSUMER: Dict[str, str] = {
     "BELIEF_SEED": "psyche.beliefs",
     "TRAIT_SEED": "NOT_APPLICABLE",
     "PORTRET": "NOT_APPLICABLE",
-    "DESIRE_SEED": "NOT_APPLICABLE",
+    "DESIRE_SEED": "desires+memories",
+    "FANTASY_SEED": "memories",
     "LOCATION": "NOT_APPLICABLE",
     "OBSERVATION": "NOT_APPLICABLE",
 }
@@ -512,6 +590,8 @@ _SEEDABLE_KINDS: Tuple[str, ...] = (
     "RELATIONSHIP",
     "EFFECT",
     "BELIEF_SEED",
+    "DESIRE_SEED",
+    "FANTASY_SEED",
 )
 
 
@@ -554,6 +634,16 @@ def _classify_seed_entry(
                 ex,
             )
             return ("SKIPPED", f"SeederError: {ex}", None, None, None)
+    if kind_str == "DESIRE_SEED":
+        payload = e.payload or {}
+        if not str(payload.get("subject_class") or "").strip():
+            return ("SKIPPED", "no_subject_class", None, None, None)
+        return ("SEEDED", None, None, None, None)
+    if kind_str == "FANTASY_SEED":
+        payload = e.payload or {}
+        if not str(payload.get("summary") or "").strip():
+            return ("SKIPPED", "no_summary", None, None, None)
+        return ("SEEDED", None, None, None, None)
     if kind_str == "RELATIONSHIP":
         tgt = _resolved_npc_id(e.object_id)
         if tgt is None:
