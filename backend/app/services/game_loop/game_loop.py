@@ -2547,7 +2547,7 @@ class GameLoop:
                     world_id=req.world_id,
                     location=req.location,
                     actions=[a.model_dump() for a in req.actions],
-                    dm_text=dm_result.get("dm_response", ""),
+                    dm_text=_dm_response_bound,
                 )
             ),
             traces=traces,
