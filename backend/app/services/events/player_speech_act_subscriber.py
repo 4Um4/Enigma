@@ -94,32 +94,27 @@ class PlayerSpeechActSubscriber:
         """Л2 (Б-2): кто слышит самопредставление.
         Адресная реплика (target_reference на конкретного NPC или структурный
         target_id из клика) — один слушатель (семантика Consumption v0).
-        Обращение к толпе или реплика БЕЗ адресата (крик в комнату) —
-        мембрана слышимости: spatial can_observe, фолбэк v0 — весь
-        NPC-снапшот (уточнение радиуса — шаг Л5)."""
+        Публичная реплика (обращение к толпе или без адресата) — мембрана
+        ЛОКАЦИИ: речь в одном помещении слышат все в нём (позиции сцены =
+        одна локация; поправка live sc5_live6: spatial-радиус резал по
+        потерянному radius payload — слышали 2 из 6 тавернных). Шёпот и
+        точные радиусы ушей — хвост мини-вехи тел/пространства."""
         npc_id = str(payload.get("target_id") or payload.get("target") or "")
         target_reference = str(payload.get("target_reference") or "").strip().lower()
         if target_reference not in self._CROWD_REFS:
             if npc_id and npc_id not in ("player", "all"):
                 # конкретный адресат (имя в речи или клик) — адресная реплика
                 return [npc_id]
+        _origin = str(getattr(event, "source", "") or "")
         listeners: list = []
         _get_sq = getattr(self, "_get_spatial_query", None)
         _sq = _get_sq() if _get_sq else None
         if _sq is not None:
             try:
-                from app.models.npc_state import PerceptualKernel
-
                 positions = getattr(_sq, "_npc_positions", {}) or {}
-                _origin = str(getattr(event, "source", "") or "")
-                for nid in sorted(positions.keys()):
-                    if nid == _origin:
-                        continue
-                    _dist = _sq.distance(_origin, nid)
-                    if PerceptualKernel.can_observe(event, _dist, nid, payload.get("target_id") or None):
-                        listeners.append(nid)
+                listeners = [str(k) for k in positions.keys()]
             except Exception as _mem_err:  # noqa: ENIGMA001
-                logger.warning(f"[SPEECH_ACT] spatial membrane failed: {_mem_err}")
+                logger.warning(f"[SPEECH_ACT] spatial read failed: {_mem_err}")
         if not listeners:
             _get_states = getattr(self, "_get_npc_states", None)
             for st in (_get_states() or []) if _get_states else []:
@@ -127,9 +122,11 @@ class PlayerSpeechActSubscriber:
                     nid = str(st.get("id") or st.get("npc_id") or "")
                 else:
                     nid = str(getattr(st, "id", "") or getattr(st, "npc_id", "") or "")
-                if nid and nid not in ("player", "all") and nid != str(getattr(event, "source", "") or ""):
+                if nid:
                     listeners.append(nid)
+        listeners = [nid for nid in listeners if nid and nid not in ("player", "all") and nid != _origin]
         return sorted(set(listeners))
+
 
     def _deliver_intro(self, campaign_id: str, tick: int, event_id: str, name: str, npc_id: str, payload: dict, event: Any) -> None:
         """Л2: клейм самопредставления одному слушающему NPC:
