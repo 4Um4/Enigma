@@ -1172,6 +1172,27 @@ class DialogueExecutor:
                                     if len(_fs_w) >= 5
                                 }
                                 _forbidden -= _fs_pub_stems
+                            # П.5-live (вердикт Мастера): слово, публично употребляемое
+                            # самим NPC, не может быть утечкой — иначе реплика с собственным
+                            # именем («Я кузнец Орм») падает в secret_leak и NPC отказывается
+                            # отвечать на «А вы кто?». Публичный текст = payload-summaries
+                            # канона МИНУС секретные записи (совпадение summary, вычислено).
+                            from app.services.chronicle import chronicle_seeder as _fs_cseed
+
+                            _fs_secret_sums = {str(getattr(_m, "summary", "") or "").lower() for _m in _sg_items}
+                            _fs_doc = _fs_cseed.canonical_chronicle(task.owner_id)
+                            if _fs_doc:
+                                _fs_public = " ".join(
+                                    str((_e.payload or {}).get("summary") or "").lower()
+                                    for _e in _fs_doc.entries
+                                    if str((_e.payload or {}).get("summary") or "").lower() not in _fs_secret_sums
+                                )
+                                _fs_pub_stems = {
+                                    _fs_w[:5]
+                                    for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_public)
+                                    if len(_fs_w) >= 5
+                                }
+                                _forbidden -= _fs_pub_stems
                             _forbidden_stems = frozenset(_forbidden)
                             logger.info(
                                 "[SECRET-GATE] sieve armed for %s: %d stems (%s)",
