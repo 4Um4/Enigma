@@ -1488,9 +1488,10 @@ class DialogueExecutor:
             # без него проверка repeat не работает (recent_text=None).
             validation = self._validator.validate(
                 raw,
-                recent_text=(_stm_text or None),
+                recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
                 forbidden_stems=_forbidden_stems,
                 direct_address=((req.target_id or "") == "player"),
+                player_prefix=(str(_target_name or "").lower() or None),
                 can_speak=getattr(req, "can_speak", True),
                 can_move=getattr(req, "can_move", True),
             )
@@ -1539,9 +1540,10 @@ class DialogueExecutor:
                     if isinstance(_retry_raw, str) and _retry_raw.strip():
                         _retry_validation = self._validator.validate(
                             _retry_raw,
-                            recent_text=(_stm_text or None),
+                            recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
                             forbidden_stems=_forbidden_stems,
                             direct_address=((req.target_id or "") == "player"),
+                player_prefix=(str(_target_name or "").lower() or None),
                             can_speak=getattr(req, "can_speak", True),
                             can_move=getattr(req, "can_move", True),
                         )
@@ -1565,7 +1567,7 @@ class DialogueExecutor:
                             # (секреты, повтор, 4-я стена) прошли полным валидатором.
                             _retry_validation2 = self._validator.validate(
                                 _retry_raw,
-                                recent_text=(_stm_text or None),
+                                recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
                                 forbidden_stems=_forbidden_stems,
                                 direct_address=False,
                                 can_speak=getattr(req, "can_speak", True),
