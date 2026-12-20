@@ -620,6 +620,8 @@ class SceneOutcomeBuilder:
             _raw_cache = real_state.get("narrative_cache", [])
             if _raw_cache:
                 _hints = []
+                import app.services.verbalization.disclosure_policy as _so_dpm
+
                 for _item in _raw_cache[:3]:  # top-3
                     _summary = (
                         _item.get("summary", "") if isinstance(_item, dict) else getattr(_item, "summary", "")  # noqa: ENIGMA002
@@ -641,6 +643,12 @@ class SceneOutcomeBuilder:
                         _hint_tags = ", ".join(t for t in _tags[:2] if t not in ("secret",))
                         _hints.append(
                             f"[СЕКРЕТ — НЕ РАСКРЫВАТЬ] У тебя есть тайна{_hint_tags and f' про {_hint_tags}' or ''}"
+                        )
+                    elif _summary and _so_dpm.disclosure_policy(str(_summary), "player") != "disclose":
+                        # п.3: вычисляемая секретность DM-канала —
+                        # чувствительное не показывается содержанием.
+                        _hints.append(
+                            "[СЕКРЕТ — НЕ РАСКРЫВАТЬ] У тебя есть тайна, которую ты скрываешь от посторонних"
                         )
                     elif _summary:
                         _prefix = "[ТАЙНА] " if _is_secret else ""

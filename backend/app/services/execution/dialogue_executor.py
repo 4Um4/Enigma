@@ -685,6 +685,32 @@ class DialogueExecutor:
             logger.warning("[NAME-GATE] resolve failed: %s", _ng_e)
             return "незнакомец"
 
+    def _asker_trust(self, campaign_id: str, owner_id: str, asker_id: str) -> Optional[float]:
+        """Доверие спрашивающему: RelationshipStore -> belief-фолбэк.
+
+        Возвращает 0..100 или None (данных нет). Источники — те же, что
+        использует SECRET-GATE (K17); собственно lookup вынесен сюда,
+        чтобы lived-политика не дублировала его.
+        """
+        if self._relationship_provider is not None:
+            try:
+                _rel = self._relationship_provider(campaign_id, owner_id, asker_id) or {}
+                if isinstance(_rel, dict) and "trust" in _rel:
+                    return float(_rel["trust"])
+            except Exception:
+                pass
+        if self._belief_store is not None:
+            try:
+                _bs = [
+                    _b
+                    for _b in (self._belief_store.get_beliefs(owner_id) or [])
+                    if _loud_getattr(_b, "source_id", "") == asker_id and _loud_getattr(_b, "trait", "") == "trust"
+                ]
+                return float(_bs[0].weight) * 100.0 if _bs else 0.0
+            except Exception:
+                return 0.0
+        return None
+
     def _generate_with_router(self, task: QueuedTask, req: DialogueRequest, verdict: Any = None) -> str:
         """Генерация через ModelRouter. Не блокирует симуляцию (Правило 2 ТЗ)."""
         ctx = self._get_context(task.campaign_id, task.owner_id)
@@ -1099,17 +1125,11 @@ class DialogueExecutor:
                             # послушно отвечала невпопад. Теперь правило прицельное: тайну - не
                             # выдавать (отшутись/соври/уведи тему), а на обычные вопросы - отвечать
                             # прямо, по существу и живо; невпопад отвечать запрещено.
-                            _secret_directive = (
-                                "[ТАЙНА — ПРАВИЛО ЭТОЙ РЕПЛИКИ] Собеседник — посторонний, ты ему не доверяешь. "
-                                "Твои тайные дела (гильдии, преступное, дела мастеров) и членство в организациях — "
-                                "это то, что ты скрываешь: если спросят о них прямо или намёком — не подтверждай "
-                                "и не отрицай в лоб; отшутись, соври правдоподобно или мягко уведи тему. Выдав "
-                                "тайну постороннему, ты ставишь под удар самого себя. "
-                                "ВСЁ ОСТАЛЬНОЕ — не тайна: на обычные вопросы (кто здесь кто, где человек, что "
-                                "ты тут делаешь, что происходит вокруг) отвечай прямо, по существу и живо — как "
-                                "человек отвечает гостю в таверне. Отвечать невпопад, игнорировать вопрос или "
-                                "уходить в болтовню о погоде — НЕЛЬЗЯ: тебе задали вопрос — дай на него ответ.\n"
-                            )
+                            # п.3: текст директивы охраны — единый, живёт
+                            # в модуле disclosure_policy (один источник).
+                            import app.services.verbalization.disclosure_policy as _sg_dpm
+
+                            _secret_directive = _sg_dpm.GUARD_DIRECTIVE
                             # FIX-K19-2: решето тайны — основы слов из
                             # секретных бирок становятся запретными.
                             import re as _fs_re
@@ -1217,6 +1237,10 @@ class DialogueExecutor:
                 _lived_stems = {_w[:5] for _w in _lived_tokens if len(_w) >= 5}
                 _lived_scored = []
                 _lived_seen = set()
+                # п.3 (ревизия 2026-12-21): вычисляемая секретность.
+                _l_suppressed: list[str] = []
+                _l_trust = self._asker_trust(task.campaign_id, task.owner_id, str(req.target_id or ""))
+                import app.services.verbalization.disclosure_policy as _dpm
                 for _lm_item in _lived_mems:
                     _l_sum = str(_loud_getattr(_lm_item, "summary", "") or "").lower()
                     if not _l_sum:
@@ -1236,7 +1260,36 @@ class DialogueExecutor:
                     if _l_tid and _l_tid == str(req.target_id or ""):
                         _l_score += 3
                     if _l_score > 0:
-                        _lived_scored.append((_l_score, float(getattr(_lm_item, "importance", 0.0) or 0.0), _l_sum))
+                        _l_known = {
+                            str(_loud_getattr(_lm_item, "actor_id", "") or ""),
+                            str(_loud_getattr(_lm_item, "target_id", "") or ""),
+                        } | {str(_k) for _k in (_loud_getattr(_lm_item, "known_by", ()) or ())}
+                        _l_known.discard("")
+                        _l_dec = _dpm.disclosure_policy(
+                            _l_sum,
+                            asker_id=str(req.target_id or ""),
+                            known_ids=_l_known,
+                            trust=_l_trust,
+                        )
+                        if _l_dec == "disclose":
+                            _lived_scored.append(
+                                (_l_score, float(getattr(_lm_item, "importance", 0.0) or 0.0), _l_sum)
+                            )
+                        else:
+                            _l_suppressed.append(_l_sum)
+                if _l_suppressed:
+                    # Политика закрыла релевантные записи: содержимое в
+                    # промпт не попадает, охрана встаёт (тот же механизм
+                    # SECRET-GATE; решение вычислено, не прочитано из флажка).
+                    if not _secret_directive:
+                        _secret_directive = _dpm.GUARD_DIRECTIVE
+                    logger.info(
+                        "[DISCLOSURE] %s -> %s: закрыто %d записей (%s)",
+                        task.owner_id,
+                        req.target_id,
+                        len(_l_suppressed),
+                        "; ".join(s[:40] for s in _l_suppressed[:3]),
+                    )
                 if _lived_scored:
                     _lived_scored.sort(key=lambda _t: (_t[0], _t[1]), reverse=True)
                     _lived_lines = [f"- {_l_sum}" for _l_s, _l_i, _l_sum in _lived_scored[:5]]
