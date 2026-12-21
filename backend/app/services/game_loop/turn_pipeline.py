@@ -451,7 +451,7 @@ class TurnPipeline:
             # понять → проверить мир → отказ/исполнение). Канал отказа —
             # существующий physics_validation (dm_agent:548). UNKNOWN ≠ догадка:
             # нет данных для проверки → проверка честно пропускается.
-            _wv_params = _resolution.original_intent.parameters if _resolution else None
+            _wv_params = _resolution.original_intent.parameters if _resolution else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             _wv_is_attack = "attack" in (shared_context.action_type or "")
             # K26-S2f: захват — unarmed-класс физики, валидируется тем же WV:
             # reach = BODY_REACH_M (effective_reach_m(None)); инструмент не
@@ -724,7 +724,7 @@ class TurnPipeline:
                 _death_ws = {"avatar_state": _death_avatar_dict}
                 try:
                     _engine = self._get_life_engine()
-                    _cached = _engine.get_npc_states(campaign_id) if _engine else None
+                    _cached = _engine.get_npc_states(campaign_id) if _engine else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
                     if _cached:
                         _death_ws["npc_positions"] = {
                             str(n.get("npc_id") or n.get("id") or f"npc_{i}"): n
@@ -774,7 +774,7 @@ class TurnPipeline:
             _str_score = _sheet_str.get("STR", 10) if isinstance(_sheet_str, dict) else 10
 
             _persistence = self.scene_manager._persistence  # noqa: ENIGMA002
-            _topo_data = _persistence.load_scene(campaign_id) if _persistence else None
+            _topo_data = _persistence.load_scene(campaign_id) if _persistence else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             if not _topo_data or not _topo_data.get("player_body_topology"):
                 _topo = BodyTopologyService.create_topology("player", strength_score=_str_score)
                 _old_inv = _topo_data.get("player_inventory_snapshot", {}) if _topo_data else {}

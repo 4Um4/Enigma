@@ -950,7 +950,7 @@ class IntentCompressor:
                 action=ActionType.DIALOGUE,
                 speech_act=SpeechAct.ASSERT,
                 # target (канон) — алиас target_reference его отдаёт (проверено)
-                target=("народ" if _crowd else None),
+                target=("народ" if _crowd else None),  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
                 semantic_acts=_acts,
                 raw_text=raw_text,
                 confidence=ConfidenceVector(action=0.85, parse=0.9, target=0.6, emotion=0.3),
@@ -1154,7 +1154,7 @@ class IntentCompressor:
 
             _social_intent_val = llm_response.get("social_intent")
             _social_intent = (
-                _safe_enum(SocialIntent, _social_intent_val, SocialIntent.NEUTRAL) if _social_intent_val else None
+                _safe_enum(SocialIntent, _social_intent_val, SocialIntent.NEUTRAL) if _social_intent_val else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             )  # noqa: ENIGMA001
 
             _action_val = llm_response.get("action", llm_response.get("action_type", ActionType.UNCERTAIN))

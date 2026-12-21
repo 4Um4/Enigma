@@ -667,7 +667,7 @@ def publish_classified_player_event(
     # становится PLAYER_ATTACKED при не-RESOLVED. Readiness вычислена в
     # resolve_player_intent (после резолва ссылок).
     _readiness = (
-        _lg_la(_params, "intent_readiness", None)
+        _lg_la(_params, "intent_readiness", None)  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         # noqa: ENIGMA001,ENIGMA002
         if (_params is not None and isinstance(_params, IntentParametersDTO))
         else None

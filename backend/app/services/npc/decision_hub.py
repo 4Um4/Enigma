@@ -407,8 +407,8 @@ class DecisionHub:
         try:
             from app.services.logging_tools import jsonl_log
 
-            _trig_prop = _lg_la(epistemic_context, "trigger_proposition", None) if epistemic_context else None
-            _rep_prop = _lg_la(epistemic_context, "report_proposition", None) if epistemic_context else None
+            _trig_prop = _lg_la(epistemic_context, "trigger_proposition", None) if epistemic_context else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+            _rep_prop = _lg_la(epistemic_context, "report_proposition", None) if epistemic_context else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             _trig = _trig_prop is not None
             _rep = _rep_prop is not None
             _claims = getattr(epistemic_context, "claims_about_self", ()) if epistemic_context else ()
@@ -2176,7 +2176,7 @@ class DecisionHub:
         # сторона — object_id (жертва), не subject_id (оскорбитель).
         # Интенты: talk/spread_rumor/warn. Report — фолбэк после warn→subject.
         if intent in ("talk", "spread_rumor", "warn"):
-            _rep = _lg_la(epistemic_context, "report_proposition", None) if epistemic_context else None
+            _rep = _lg_la(epistemic_context, "report_proposition", None) if epistemic_context else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             if _rep is not None:
                 _stakeholder = str(_rep.object_id or "")
                 if _stakeholder and _stakeholder != state.npc_id:

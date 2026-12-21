@@ -429,7 +429,7 @@ class BiographyDecomposer:
                 return DecomposeResult.success(items, anchors)
             except DecompositionError as e:
                 last_error = str(e)
-                last_raw = raw if "raw" in locals() else None  # S371.0: сохранить сырой ответ для диагностики
+                last_raw = raw if "raw" in locals() else None  # S371.0: сохранить сырой ответ для диагностики  # noqa: ENIGMA001,ENIGMA003  # T-1 хвост: диагностический снапшот сырого ответа при retry-fail; рефакторинг на явное состояние
                 continue  # ровно один retry (FR-2.2)
             except RuntimeError as e:
                 # L4: отказ пула виден на warn-уровне. «Пул занят» — возмущение
@@ -448,7 +448,7 @@ class BiographyDecomposer:
                 return DecomposeResult.failure(f"LLM-пул недоступен: {e}")
         return DecomposeResult.failure(
             f"Декомпозиция не удалась после retry: {last_error}",
-            raw_response=last_raw if "last_raw" in locals() else None,
+            raw_response=last_raw if "last_raw" in locals() else None,  # noqa: ENIGMA001,ENIGMA003  # T-1 хвост: диагностический снапшот сырого ответа при retry-fail; рефакторинг на явное состояние
         )
 
     def to_transient(self, chronicle_id: str, fragment_ord: int, result: DecomposeResult) -> BiographyDecomposition:

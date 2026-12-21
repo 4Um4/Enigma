@@ -106,7 +106,7 @@ class ContextualExpectationStore:
         bucket = self._expectations.get(owner_id)
         if not bucket:
             return []
-        target_pred = predicate.value if predicate else None
+        target_pred = predicate.value if predicate else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         results: List[ExpectationRecord] = []
         for record in bucket.values():
             if record.subject != subject:

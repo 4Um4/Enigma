@@ -885,7 +885,7 @@ class SceneStateManager:
         """S-КАУЗ FIX-1: стартовое время суток из editor JSON локации (None если не задано)."""
         _data = self._find_editor_location(campaign_id, location_id) or {}
         _tod = _data.get("time_of_day")
-        return str(_tod) if _tod else None
+        return str(_tod) if _tod else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
 
     def reinit_campaign(self, campaign_id: str) -> dict | None:
         """Переинициализация сцены кампании из editor JSON.

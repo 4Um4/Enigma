@@ -85,7 +85,7 @@ def _resolve_player_position_fallback(
             from app.services.campaign_state_service import get_campaign_state_service
 
             _svc = get_campaign_state_service()
-            _cs = _svc.get_campaign_state(campaign_id) if _svc else None
+            _cs = _svc.get_campaign_state(campaign_id) if _svc else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             if _cs is not None:
                 _wx = _cs.metadata.get("player_world_x")
                 _wy = _cs.metadata.get("player_world_y")

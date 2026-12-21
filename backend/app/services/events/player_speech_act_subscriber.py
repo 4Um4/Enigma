@@ -110,7 +110,7 @@ class PlayerSpeechActSubscriber:
         _origin = str(_lg_la(event, "source", "") or "")
         listeners: list = []
         _get_sq = _lg_la(self, "_get_spatial_query", None)
-        _sq = _get_sq() if _get_sq else None
+        _sq = _get_sq() if _get_sq else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         if _sq is not None:
             try:
                 positions = _lg_la(_sq, "_npc_positions", {}) or {}

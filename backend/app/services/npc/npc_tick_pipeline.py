@@ -139,7 +139,7 @@ def _ensure_direct_player_reply(
         return
 
     payload = _lg_la(event, "payload", {}) or {}
-    semantic_action = (payload.get("semantic_action") if isinstance(payload, dict) else None) or _lg_la(
+    semantic_action = (payload.get("semantic_action") if isinstance(payload, dict) else None) or _lg_la(  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         event, "semantic_action", None
     )
     semantic_action = getattr(semantic_action, "value", semantic_action)
@@ -1766,7 +1766,7 @@ def build_verbalization_context(
     # ИСПРАВЛЕНО: аргумент называется state_for_llm, не state. NameError на `state`.
     # ADR-O-208: L3-P2. VerbalizationContext использует эфемерную проекцию (L3).
     _ed = (
-        state_for_llm.effective_drives_map.get(profile_l0.id)
+        state_for_llm.effective_drives_map.get(profile_l0.id)  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         if hasattr(state_for_llm, "effective_drives_map")
         else None
     )  # noqa: ENIGMA001

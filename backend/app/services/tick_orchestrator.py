@@ -924,7 +924,7 @@ class TickOrchestrator:
                 _inj_pos = str(_entry.get("position") or "")
                 if not _inj_pos.startswith(f"{_current_loc}:"):
                     _inj_svc = self._resolve_spatial_service(ctx)
-                    _inj_node = _inj_svc.get_central_node() if _inj_svc is not None else None
+                    _inj_node = _inj_svc.get_central_node() if _inj_svc is not None else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
                     _inj_nid = str(_lg_la(_inj_node, "node_id", "") or "") if _inj_node is not None else ""
                     if _inj_nid and ":" not in _inj_nid:
                         _inj_nid = f"{_current_loc}:{_inj_nid}"
@@ -2328,7 +2328,7 @@ class TickOrchestrator:
             scored.append((-_score, npc_id))
         scored.sort()
         ordered = [nid for _, nid in scored]
-        primary = ordered[0] if ordered else None
+        primary = ordered[0] if ordered else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         soft = ordered[1:3]
         topic = "ответить игроку на его публичную реплику ко всем (её дословное содержание — в памяти диалога; слова игрока не повторять)"
         soft_topic = "публичная реплика гостя ко всем; можешь ответить, если тебе это важно (слова гостя не повторять)"

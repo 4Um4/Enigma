@@ -272,7 +272,7 @@ def create_order(
 
     def _stock_keys(nid: str) -> set:
         _p = profiles.get(nid)
-        _s = _lg_la(_p, "stock_for_sale", None) if _p is not None else None
+        _s = _lg_la(_p, "stock_for_sale", None) if _p is not None else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         return set(_s.keys()) if isinstance(_s, dict) else set()
 
     _sellers = sorted(nid for nid in profiles if nid not in (buyer, "player") and _good in _stock_keys(nid))

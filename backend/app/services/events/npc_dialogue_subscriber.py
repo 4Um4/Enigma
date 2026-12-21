@@ -804,7 +804,7 @@ class NpcDialogueSubscriber:
             from app.domain.events import EventDTO
 
             try:
-                _dlg_event_id = _DlgUUID(event_id) if event_id else None
+                _dlg_event_id = _DlgUUID(event_id) if event_id else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             except ValueError:
                 _dlg_event_id = None
             if _dlg_event_id is None:

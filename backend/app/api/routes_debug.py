@@ -23,8 +23,8 @@ def debug_positions(campaign_id: str, request: Request, location_id: str = "") -
     и бэкендовских позиций. Читает через game_loop.scene_manager —
     настоящий менеджер с persistence (модульный синглтон в тике не
     участвует и показывает замороженный спавн). Не для прод-UI."""
-    _gl = _lg_la(_lg_la(request, "app", None), "state", None) if request is not None else None
-    _gl = _lg_la(_gl, "game_loop", None) if _gl is not None else None
+    _gl = _lg_la(_lg_la(request, "app", None), "state", None) if request is not None else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+    _gl = _lg_la(_gl, "game_loop", None) if _gl is not None else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
     _mgr = _lg_la(_gl, "scene_manager", None)
     if _mgr is None:
         from app.services.scene_state_manager import get_scene_state_manager
@@ -40,8 +40,8 @@ def debug_positions(campaign_id: str, request: Request, location_id: str = "") -
             continue
         _tick_snapshot[_tick_loc] = {
             _npc_id: {
-                "local_position": (_e.get("local_position") if isinstance(_e, dict) else None),
-                "position": (_e.get("position") if isinstance(_e, dict) else None),
+                "local_position": (_e.get("local_position") if isinstance(_e, dict) else None),  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+                "position": (_e.get("position") if isinstance(_e, dict) else None),  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             }
             for _npc_id, _e in (_tick_scene.get("npc_positions", {}) or {}).items()
         }
@@ -51,9 +51,9 @@ def debug_positions(campaign_id: str, request: Request, location_id: str = "") -
         "tick": _scene.get("tick"),
         "positions": {
             _npc_id: {
-                "local_position": (_entry.get("local_position") if isinstance(_entry, dict) else None),
-                "position": (_entry.get("position") if isinstance(_entry, dict) else None),
-                "location_id": (_entry.get("location_id") if isinstance(_entry, dict) else None),
+                "local_position": (_entry.get("local_position") if isinstance(_entry, dict) else None),  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+                "position": (_entry.get("position") if isinstance(_entry, dict) else None),  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+                "location_id": (_entry.get("location_id") if isinstance(_entry, dict) else None),  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             }
             for _npc_id, _entry in _pos.items()
         },

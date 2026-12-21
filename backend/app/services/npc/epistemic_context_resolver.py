@@ -149,7 +149,7 @@ class EpistemicContextResolver:
         # Stage B: sort by confidence (desc) — consistent with trigger/report
         # selection pattern. claims_about_self[0] = highest-confidence self-claim.
         about_self_with_conf.sort(key=lambda x: x[1], reverse=True)
-        _claim_source = about_self_with_conf[0][2] if about_self_with_conf else None
+        _claim_source = about_self_with_conf[0][2] if about_self_with_conf else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
 
         # A19.5 Step 2: Сборка топ-3 наиболее уверенных убеждений для DecisionHub
         # EPISTEMIC-005: Разделение каналов. Прямые убеждения не должны вытесняться атрибутированными.

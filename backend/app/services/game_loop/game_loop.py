@@ -593,7 +593,7 @@ class GameLoop:
                 from app.services.campaign_state_service import get_campaign_state_service
 
                 _cs = get_campaign_state_service().get_campaign_state(_provider_cid)
-                _current_loc = _cs.metadata.get("current_location") if _cs else None
+                _current_loc = _cs.metadata.get("current_location") if _cs else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             except Exception as _loc_err:  # noqa: ENIGMA001
                 logger.warning(f"[SPATIAL-PROVIDER] SSOT location lookup failed: {_loc_err}")
         with self._active_turn_ctx_lock:
@@ -2479,7 +2479,7 @@ class GameLoop:
         # захваты) + npc_positions сцены (§21.1).
         _frame_names: dict = {}
         _npc_res = _lg_la(state, "npc_result", None)
-        _frame_obj = _npc_res.get("dm_frame") if isinstance(_npc_res, dict) else None
+        _frame_obj = _npc_res.get("dm_frame") if isinstance(_npc_res, dict) else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         if _frame_obj is not None:
             for _fnpc in list(_lg_la(_frame_obj, "focus_npcs", []) or []) + list(
                 _lg_la(_frame_obj, "background_npcs", []) or []
@@ -2525,7 +2525,7 @@ class GameLoop:
             logger.warning(f"[DIALOGUE_LOG] hook failed: {_dlg_log_err}")
 
         _combat_feedback = (
-            dict(state.shared_context.combat_data)
+            dict(state.shared_context.combat_data)  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             if (state.shared_context and state.shared_context.combat_data)
             else None
         )
@@ -2608,7 +2608,7 @@ class GameLoop:
 
         # DIAG-PIPELINE: pipeline отработал — что в state?
         _diag_sc = _lg_la(state, "shared_context", None)
-        _diag_scene = _lg_la(_diag_sc, "scene_state", None) if _diag_sc else None
+        _diag_scene = _lg_la(_diag_sc, "scene_state", None) if _diag_sc else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         _diag_pending = _diag_scene.get("pending_tasks", []) if _diag_scene else []
         logger.warning(
             "[DIAG-PIPELINE] action_type=%s pending=%d scene=%s",

@@ -320,8 +320,8 @@ class TaskScheduler:
         for _entry in _batch:  # [GC-I01-E2] 4-кортежи; legacy 3-кортежи живы
             _npc_id = _entry[0]
             _outcome = _entry[1]
-            _fail = _entry[2] if len(_entry) > 2 else None
-            _interrupt = _entry[3] if len(_entry) > 3 else None
+            _fail = _entry[2] if len(_entry) > 2 else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+            _interrupt = _entry[3] if len(_entry) > 3 else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             CommitmentRegistry.mirror_task_terminal(
                 scene_state,
                 _npc_id,

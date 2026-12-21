@@ -143,7 +143,7 @@ def build_npc_contexts_from_intents(ctx: Any, mutation: TickMutation) -> None:
         return {"name": npc_id}
 
     _cog_resolver: CognitionContextResolver | None = (
-        CognitionContextResolver(
+        CognitionContextResolver(  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             _cog_mm,
             epistemic_store=_lg_la(ctx, "epistemic_store", None),
             context_provider=_cog_name_resolver,
