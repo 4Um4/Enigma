@@ -19,7 +19,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Optional, cast
+from typing import Optional
 
 from app.core.constants import (
     DAYS_PER_MONTH,
@@ -144,10 +144,10 @@ class Calendar:
             h, m = int(parts[0]), int(parts[1])
             h = max(0, min(h, 23))
             m = max(0, min(m, 59))
-            return cast('int', h * SECONDS_PER_HOUR + m * 60)
+            return h * SECONDS_PER_HOUR + m * 60
         except (ValueError, IndexError, AttributeError) as e:
             logger.debug(f"Calendar parse error, returning default: {e}")
-            return cast('int', DEFAULT_START_SECOND_ABS)
+            return DEFAULT_START_SECOND_ABS
 
     @staticmethod
     def advance(total_seconds: int, delta_seconds: int) -> int:

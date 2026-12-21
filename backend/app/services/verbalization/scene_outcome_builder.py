@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, cast
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
 if TYPE_CHECKING:
     from app.models.psychological import DistortionProfile
@@ -726,7 +726,7 @@ class SceneOutcomeBuilder:
             + is_target
         )
 
-        return cast('float', round(max(0.0, min(1.0, salience)), 3))
+        return round(max(0.0, min(1.0, salience)), 3)
 
     def _compute_visibility(
         self,
@@ -850,7 +850,7 @@ class SceneOutcomeBuilder:
         if max_contribution < 0.1:
             return "environment"
 
-        return cast('str', max_contributor.npc_id)
+        return max_contributor.npc_id
 
     def _extract_scene_changes(
         self,

@@ -331,7 +331,7 @@ async def restart_llm_production() -> dict:
     from app.services.llm.server_lifecycle import restart_llama_server
 
     try:
-        return cast('dict[Any, Any]', await restart_llama_server())
+        return await restart_llama_server()
     except Exception as e:
         logger.error(f"[LLM_RESTART_ROUTE] failed: {e}")
         return {"restarted": False, "reason": "error", "detail": str(e)}
@@ -369,7 +369,7 @@ async def llm_status() -> dict:
     else:
         _status["error_reason"] = None
 
-    return cast('dict[Any, Any]', _status)
+    return _status
 
 
 @router.get("/llm/outage")
@@ -1389,7 +1389,7 @@ def player_heartbeat(request: HeartbeatRequest) -> HeartbeatResponse:
 
 @router.get("/player/active/{campaign_id}")
 def get_active_players(campaign_id: str) -> List[str]:
-    return cast('list[str]', player_session_service.get_all_active_players(campaign_id))
+    return player_session_service.get_all_active_players(campaign_id)
 
 
 @router.get("/player/session/{campaign_id}", response_model=PlayerSessionResponse)

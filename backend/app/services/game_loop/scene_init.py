@@ -23,7 +23,7 @@ def _resolve_initial_time(preserved_game_time: float | None, campaign_state: Any
     Приоритет: preserved_game_time (аккумулирует дни) > campaign_state > 07:00.
     """
     if preserved_game_time is not None:
-        return cast('str', Calendar.format_time(int(preserved_game_time)))
+        return Calendar.format_time(int(preserved_game_time))
     if campaign_state:
         return str(campaign_state.metadata.get("time_of_day", "07:00"))
     return "07:00"
@@ -448,7 +448,7 @@ def _resolve_location_from_save(loop: Any, campaign_id: str) -> str:
 
     from app.core.constants import DEFAULT_LOCATION_ID
 
-    return cast('str', DEFAULT_LOCATION_ID)
+    return DEFAULT_LOCATION_ID
 
 
 def _enrich_walls_from_editor(scene_state: dict, editor_data: dict) -> list:

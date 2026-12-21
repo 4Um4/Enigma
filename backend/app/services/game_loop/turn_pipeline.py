@@ -60,8 +60,8 @@ def _tool_in_topology(topo: dict, tool_reference: str) -> bool:
 def effective_reach_m(tool_reference: str | None) -> float:
     """WV: досягаемость = тело + reach предмета (SSOT dom.constants, Q1)."""
     if not tool_reference:
-        return cast('float', BODY_REACH_M)
-    return cast('float', BODY_REACH_M + WEAPON_REACH_M.get(_lemmatize(tool_reference.lower()), 0.0))
+        return BODY_REACH_M
+    return BODY_REACH_M + WEAPON_REACH_M.get(_lemmatize(tool_reference.lower()), 0.0)
 
 
 class TurnPipeline:

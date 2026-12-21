@@ -163,10 +163,3 @@ class PlayerSpeechActSubscriber:
             # цель прошлой реплики, а не адресат этой
             _new_payload["target_id"] = npc_id
             _claim_sub.on_claim_event(_dc.replace(event, payload=_new_payload))
-
-        """Адресат = реальный актор мира (F2-гард прецедента
-        npc_dialogue_subscriber: узлы графа/объекты не заводят сессий)."""
-        npc_id = str(payload.get("target_id") or payload.get("target") or "")
-        if not npc_id or npc_id in ("player", "all"):
-            return ""
-        return npc_id

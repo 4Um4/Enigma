@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 from dataclasses import replace as _dc_replace
-from typing import Any, Dict, Optional, cast
+from typing import Any, Dict, Optional
 
 from app.core.config import BASE_DIR
 from app.domain.chronicle import (
@@ -1065,7 +1065,7 @@ async def export_projections(campaign_id: str) -> Dict[str, Any]:
     """
     from app.services.chronicle.chronicle_projections import export_all_projections
 
-    return cast('dict[str, Any]', export_all_projections(campaign_id))
+    return export_all_projections(campaign_id)
 
 
 @chronicle_router.get("/chronicle/projections/current")

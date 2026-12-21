@@ -21,7 +21,7 @@ import logging
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Dict, Final, List, Optional, cast
+from typing import Any, Dict, Final, List, Optional
 
 from app.domain.chronicle import (
     BiographyDecomposition,
@@ -219,7 +219,7 @@ def _default_roster_provider() -> Dict[str, str]:
     Ленивый импорт (цикл-безопасно)."""
     from app.services.npc.npc_loader import get_display_names
 
-    return cast('dict[str, str]', get_display_names())
+    return get_display_names()
 
 
 # Детерминированный препарсинг возрастных якорей (FR-1.2/FR-2.x, Fast Path)

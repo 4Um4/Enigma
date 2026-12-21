@@ -26,7 +26,7 @@ class L3EphemeralProbe(Probe):
         for npc in ctx.all_npcs_raw:
             if not isinstance(npc, dict):
                 # S313: runtime-гвард (cast лжёт на мусоре)
-                continue  # type: ignore
+                continue
             for key in npc.keys():
                 if key.lower() in ("effective_drives", "l3_drives", "l3_projection"):
                     nid = npc.get("npc_id", "unknown")

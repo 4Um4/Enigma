@@ -226,7 +226,7 @@ class MemoryManager:
         """Возвращает текстуализацию STM для промпта. Пустую строку если нет сессии."""
         # V8-DLG-13 FIX: Используем get_dialogue_session для консистентности ключей
         session = self.get_dialogue_session(campaign_id, npc_id, partner_id)
-        return cast('str', session.to_prompt_block())
+        return session.to_prompt_block()
 
     def get_stm_prompt_block_pair(self, campaign_id: str, npc_a: str, npc_b: str) -> str:
         """Возвращает STM-блок для пары NPC (собственная нить спикера)."""
@@ -736,10 +736,10 @@ class MemoryManager:
         payload: Any,
     ) -> str:
         """Запись лора мира в канон. Вызывается при load_campaign."""
-        return cast('str', self._layered.write_world_canon(
+        return self._layered.write_world_canon(
             world_id,
             {"campaign_id": campaign_id, "source": source, "payload": payload},
-        ))
+        )
 
     def persist_campaign_event(
         self,
@@ -750,10 +750,10 @@ class MemoryManager:
         data: Dict[str, Any],
     ) -> str:
         """Запись системного события кампании (load, save, etc)."""
-        return cast('str', self._layered.write_campaign_memory(
+        return self._layered.write_campaign_memory(
             campaign_id,
             {"event": event, "world_id": world_id, **data},
-        ))
+        )
 
     def persist_npc_note(
         self,
@@ -763,10 +763,10 @@ class MemoryManager:
         source: str,
     ) -> str:
         """Запись заметки об NPC в журнал кампании."""
-        return cast('str', self._layered.write_npc_memory(
+        return self._layered.write_npc_memory(
             campaign_id,
             {"note": note, "source": source},
-        ))
+        )
 
     def read_campaign_history(
         self,
@@ -775,7 +775,7 @@ class MemoryManager:
         limit: int = 25,
     ) -> List[Dict[str, Any]]:
         """Чтение журнала кампании. Единственная точка чтения из game_loop."""
-        return cast('list[dict[str, Any]]', self._layered.read_campaign_memory(campaign_id, limit=limit))
+        return self._layered.read_campaign_memory(campaign_id, limit=limit)
 
     def persist_campaign_data(
         self,
@@ -784,7 +784,7 @@ class MemoryManager:
     ) -> str:
         """Generic запись в журнал кампании. Для специфических случаев
         (DM-ответ, системное событие) использовать именованные методы."""
-        return cast('str', self._layered.write_campaign_memory(campaign_id, payload))
+        return self._layered.write_campaign_memory(campaign_id, payload)
 
     def persist_dm_response(
         self,
@@ -796,7 +796,7 @@ class MemoryManager:
         dm_text: str,
     ) -> str:
         """Запись DM-ответа в журнал кампании. Возвращает ID записи."""
-        return cast('str', self._layered.write_campaign_memory(
+        return self._layered.write_campaign_memory(
             campaign_id,
             {
                 "world_id": world_id,
@@ -804,7 +804,7 @@ class MemoryManager:
                 "actions": actions,
                 "dm": dm_text,
             },
-        ))
+        )
 
     # ──────────────────────────────────────────────────────────────────────
     # Основные методы записи (используются game_loop.py) — ЛЕГАСИ, мигрируют на apply()
@@ -822,7 +822,7 @@ class MemoryManager:
     ) -> List[Dict[str, Any]]:
         _result = resolve_all(beliefs, new_event)
         # V8-FIX: resolve_all возвращает кортеж (beliefs, resolved), возвращаем первый элемент
-        return cast('list[dict[str, Any]]', _result[0] if isinstance(_result, tuple) else _result)
+        return _result[0] if isinstance(_result, tuple) else _result
 
     def get_weights_for_decision(
         self,
@@ -958,4 +958,4 @@ class MemoryManager:
         new_traits = engine.check_identity(current)
         if new_traits:
             self.apply_identity_weights(campaign_id, npc_id, new_traits)
-        return cast('list[tuple[str, float]]', new_traits)
+        return new_traits

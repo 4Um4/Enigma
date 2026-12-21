@@ -62,7 +62,7 @@ def write_npc_reactions_to_memory(
     for reaction in npc_reactions:
         if not isinstance(reaction, str):
             # S313: runtime-гвард (cast лжёт на мусоре)
-            continue  # type: ignore
+            continue
         if not reaction or ":" not in reaction:
             continue
 

@@ -906,9 +906,9 @@ class IntentCompressor:
                 if len(low) < 2 or low in self._INTRO_STOP_WORDS:
                     continue
                 return cand
-        m = re.search(r"(?:^|[.!?]\s+)[Яя]\s+(?:есть\s+|—\s*)?([A-ZА-ЯЁ0-9][\w\-]{0,19})", _text)
-        if m:
-            cand = m.group(1).strip(".,!?«»\"' ")
+        m2 = re.search(r"(?:^|[.!?]\s+)[Яя]\s+(?:есть\s+|—\s*)?([A-ZА-ЯЁ0-9][\w\-]{0,19})", _text)
+        if m2:
+            cand = m2.group(1).strip(".,!?«»\"' ")
             low = cand.lower()
             if len(low) >= 2 and low not in self._INTRO_STOP_WORDS:
                 return cand
@@ -1127,7 +1127,7 @@ class IntentCompressor:
                             "NOSE": "HEAD",
                         }
                         if val and str(val).upper() in _tz_syn:
-                            return TargetZone[_tz_syn[str(val).upper()]]
+                            return TargetZone[_tz_syn[str(val).upper()]]  # type: ignore[return-value]
                         return TargetZone.UNDEFINED  # type: ignore
                     if enum_cls is SocialIntent:
                         if val == "clarify":

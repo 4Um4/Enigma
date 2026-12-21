@@ -737,7 +737,7 @@ def _enrich_with_chronicle_relations(npcs: List[Dict[str, Any]]) -> None:
     for _npc in npcs:
         if not isinstance(_npc, dict):
             # runtime-гвард: пайплайн загрузки может передать не-dict
-            continue  # type: ignore
+            continue
         _src = _npc.get("npc_id") or _npc.get("id")
         if not _src:
             continue

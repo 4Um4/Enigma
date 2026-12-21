@@ -573,7 +573,7 @@ class ModelRouter:
                         if hasattr(pool, "record_request"):
                             pool.record_request(model_key, latency_ms, tokens, success=True)
 
-                        return cast('str', result)
+                        return result
                     except Exception as e:
                         import traceback
 
@@ -596,7 +596,7 @@ class ModelRouter:
             model_provider = pool.get_model(model_key)
             if model_provider:
                 try:
-                    return cast('str', model_provider.provider.complete(prompt, params, system_prompt))
+                    return model_provider.provider.complete(prompt, params, system_prompt)
                 except Exception as e:
                     logger.warning(f"Fallback {model_key} failed: {e}")
                     # H-12 FIX: Прерываем цикл, чтобы не thrash VRAM, выгружая и загружая модели подряд.
@@ -678,7 +678,7 @@ class ModelRouter:
             if key in self._registry:
                 config = self._registry[key]
                 if capability in config.capabilities:
-                    return cast('str', key)
+                    return key
 
         # Fallback: find any model with this capability
         suitable_models = [(key, config) for key, config in self._registry.items() if capability in config.capabilities]
@@ -1078,7 +1078,7 @@ class ModelRouter:
 
     def get_capability_preferences(self, capability: Capability) -> list[str]:
         """Get preferred model keys for a capability."""
-        return cast('list[str]', CAPABILITY_MODEL_PREFERENCES.get(capability, []))
+        return CAPABILITY_MODEL_PREFERENCES.get(capability, [])
 
     # === Legacy compatibility ===
 
@@ -1091,7 +1091,7 @@ class ModelRouter:
         """Legacy: описание текущей модели."""
         if self._current_model_key:
             # S313: runtime-гвард (cast лжёт на мусоре)
-            config = self._registry.get(self._current_model_key)  # type: ignore
+            config = self._registry.get(self._current_model_key)
             if config:
                 return f"{config.provider_type.value}:{config.name}"
         return "model: not selected"

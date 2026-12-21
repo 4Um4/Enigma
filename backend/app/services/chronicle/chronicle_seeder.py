@@ -131,16 +131,16 @@ def _day_from_age(age: Optional[int], start_age: Optional[int], label: str, *, s
     якорь без game_start_age = отказ; событие в будущем = отказ (память о
     будущем = порча данных)."""
     if age is None:
-        return cast('int', SENTINEL_DAY)
+        return SENTINEL_DAY
     if start_age is None:
         if strict:
             raise SeederError(f"{label}: возраст-якорь {age} без game_start_age")
         logger.warning(f"[CCH_SEED] {label}: возраст узнавания без game_start_age — {SENTINEL_DAY}")
-        return cast('int', SENTINEL_DAY)
+        return SENTINEL_DAY
     day = day_offset(historical_event_seconds(age, 0), historical_event_seconds(start_age, 0))
     if day > 0:
         raise SeederError(f"{label}: событие в будущем ({age} лет > старт {start_age})")
-    return cast('int', day)
+    return day
 
 
 def _resolved_npc_id(ref: Any) -> Optional[str]:

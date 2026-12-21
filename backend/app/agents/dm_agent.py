@@ -780,14 +780,14 @@ class DmAgent:
                     f"[DM_CONTRACT]\nsystem: {contract.system_prompt[:200]}...\nuser: {contract.user_prompt[:1200]}...\n[/DM_CONTRACT]"
                 )
             self._prompt_printed = True
-        return cast('str', contract.user_prompt)
+        return contract.user_prompt
 
     def _get_system_prompt(self, is_r3_direct: bool = False) -> str:
         """Загружает системный промпт из файла. Fallback — минимальный."""
         try:
             file_prompt = load_system_prompt(settings.system_prompt_file)
             if file_prompt and len(file_prompt) > 20:
-                return cast('str', file_prompt)
+                return file_prompt
         except Exception as e:
             logger.warning(f"[B5-FIX] silent failure suppressed: {e}")
 

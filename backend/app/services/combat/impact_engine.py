@@ -99,7 +99,7 @@ def _resolve_contact(
 def _resolve_target_zone(intent: ImpactIntentDTO, rng: random.Random) -> str:
     """Определяет куда попало воздействие."""
     if intent.target_zone:
-        return cast('str', intent.target_zone)
+        return intent.target_zone
 
     zones = list(_ZONE_WEIGHTS.keys())
     weights = list(_ZONE_WEIGHTS.values())

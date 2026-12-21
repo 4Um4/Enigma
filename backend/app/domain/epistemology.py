@@ -342,7 +342,7 @@ class EpistemicContext:
     # 4.3/ЭТАП-1 (В2): lineage известных линий: ключ пропозиции ->
     # (claim_id, original_source_id). Переносится через контекст
     # диалога; нет совпадения = unknown (ложная атрибуция запрещена).
-    claim_lineage: Optional[dict] = None
+    claim_lineage: Optional[dict[str, tuple[str, str]]] = None
     # GC-RELEVANCE-01 (R1): клеймы, адресованные самому агенту (subject == agent).
     # Обвинение в свой адрес — не новость о третьем лице и не угроза в собственном
     # лице (проб S258: perceived_threats содержал самого агента). Отдельный канал

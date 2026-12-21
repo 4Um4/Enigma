@@ -38,7 +38,7 @@ import os
 import shutil
 import time
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Set, Tuple, cast
+from typing import Any, Dict, List, Optional, Set, Tuple
 
 from app.core.config import BASE_DIR
 from app.domain.chronicle import (
@@ -87,7 +87,7 @@ class ProjectionError(ValueError):
 
 def _projections_root() -> Path:
     """Корень всех проекций. Изолирован от авторских JSON."""
-    return cast('Path', BASE_DIR / "config" / "npc" / "chronicles" / "_projections")
+    return BASE_DIR / "config" / "npc" / "chronicles" / "_projections"
 
 
 def _generations_dir() -> Path:
@@ -106,7 +106,7 @@ def _resolved_npc_id(ref: Optional[EntityRef]) -> Optional[str]:
     if ref is None:
         return None
     if ref.ref_kind is EntityRefKind.RESOLVED:
-        return cast('str | None', ref.npc_id)
+        return ref.npc_id
     return None
 
 

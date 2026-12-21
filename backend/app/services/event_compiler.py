@@ -959,13 +959,13 @@ class EventCompiler:
                 "spatial_walls": snapshot.spatial_walls or [],
                 "spatial_obstacles": snapshot.spatial_obstacles or [],
             }
-            return cast('bool', is_blocked_by_wall(
+            return is_blocked_by_wall(
                 source_xy[0],
                 source_xy[1],
                 target_xy[0],
                 target_xy[1],
                 _spatial_ctx,
-            ))
+            )
         except Exception as exc:
             logger.warning(f"[SHADOW_COMPILER] wall_check failed: {exc}")
             return False

@@ -66,7 +66,7 @@ class ClaimEventSubscriber:
         # (мёртвый код — убрать при уборке DEF-KNOW).
         return
 
-        intent_type = payload.get("intent_type", "talk")  # type: ignore
+        intent_type = payload.get("intent_type", "talk")
         target_id = payload.get("target_id")
         speaker_id = event.source
 

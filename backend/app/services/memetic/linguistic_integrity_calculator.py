@@ -9,8 +9,6 @@
 
 from __future__ import annotations
 
-from typing import cast
-
 from app.domain.memetic.voice_archetype import VoiceArchetype
 from app.models.npc_profile import PsycheBase
 
@@ -34,7 +32,7 @@ class LinguisticIntegrityCalculator:
 
         integrity = willpower_norm * class_factor * age_factor * identity_attachment
 
-        return cast('float', max(0.0, min(1.0, integrity)))
+        return max(0.0, min(1.0, integrity))
 
     def _age_factor(self, age: int) -> float:
         """Критический период по Леннбергу + подростковый пик по Лабову.

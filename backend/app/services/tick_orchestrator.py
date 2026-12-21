@@ -262,7 +262,7 @@ class TickOrchestrator:
         Idempotent (повторный ACK = no-op, returns False).
         Не меняет NPCState или EventDTO.
         """
-        return cast('bool', self._npc_addressing_sub.ack(campaign_id, event_id))
+        return self._npc_addressing_sub.ack(campaign_id, event_id)
 
     def _resolve_spatial_service(self, ctx: "_TickContext") -> Optional["SpatialService"]:
         """ADR-048: Единственный легитимный способ получить SpatialService.
@@ -2109,7 +2109,7 @@ class TickOrchestrator:
         """ФАЗА 1 (ADR-O-201): Legacy + Shadow parallel execution."""
         from app.services.phases.traversal import apply_with_shadow_observation
 
-        return cast('int', apply_with_shadow_observation(ctx, self, changes, phase_label))
+        return apply_with_shadow_observation(ctx, self, changes, phase_label)
 
         # Тело метода удалено. Логика перенесена в phases/traversal.py
 
@@ -2272,7 +2272,7 @@ class TickOrchestrator:
         следующим (их обычный скоринг решает, захотят ли). Детерминизм:
         скор = база + общительность (gregariousness) − стресс; тай-брейк —
         лексикографический npc_id."""
-        _empty = {"is_public": False, "primary": None, "soft": [], "topic": "", "soft_topic": ""}
+        _empty: dict[str, Any] = {"is_public": False, "primary": None, "soft": [], "topic": "", "soft_topic": ""}
         _hub_evt = getattr(ctx, "hub_event", None)
         if _hub_evt is None:
             return _empty

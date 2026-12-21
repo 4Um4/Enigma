@@ -14,7 +14,7 @@ path: backend/app/services/world/affordance_resolver.py
 
 import math
 from dataclasses import replace
-from typing import Any, Callable, Dict, Tuple, cast
+from typing import Any, Callable, Dict, Tuple
 
 from app.domain.body_state_view import BodyStateView
 from app.domain.constants import AFFORDANCE_ADJACENCY_RADIUS_M
@@ -36,7 +36,7 @@ def _pred_is_alive(
     args: Tuple[Any, ...],
 ) -> bool:
     """Ось жизни (ADR-123). DISABLED-sentinel даёт False через оси."""
-    return cast('bool', body.is_alive)
+    return body.is_alive
 
 
 def _pred_is_conscious(
@@ -46,7 +46,7 @@ def _pred_is_conscious(
     args: Tuple[Any, ...],
 ) -> bool:
     """Ось сознания (ADR-123)."""
-    return cast('bool', body.is_conscious)
+    return body.is_conscious
 
 
 def _pred_is_capable(
@@ -56,7 +56,7 @@ def _pred_is_capable(
     args: Tuple[Any, ...],
 ) -> bool:
     """Ось дееспособности (ADR-123)."""
-    return cast('bool', body.is_capable)
+    return body.is_capable
 
 
 def _pred_state_is(
@@ -87,13 +87,13 @@ def _pred_is_adjacent_to(
     """
     if obj.carrier_mode is not CarrierMode.FREE:
         return False
-    return cast('bool', (
+    return (
         math.hypot(
             obj.position[0] - npc_position[0],
             obj.position[1] - npc_position[1],
         )
         <= AFFORDANCE_ADJACENCY_RADIUS_M
-    ))
+    )
 
 
 def _pred_holder_is(
@@ -153,11 +153,11 @@ def effective_state(obj: WorldObject) -> str:
         # WorldActionType не расширялся); истощение — damage-закон О6
         # (терминал архетипа); семантика «съедено» — в outcome-факте (G3).
         if obj.state in ("BROKEN", "DESTROYED", "DAMAGED"):
-            return cast('str', obj.state)
+            return obj.state
         if obj.holder is not None:
             return "HELD"
         return "AVAILABLE"
-    return cast('str', obj.state)
+    return obj.state
 
 
 # ── Таблица affordances v1 (ТЗ §19.2 + В10-правка Мастера) ───────────
