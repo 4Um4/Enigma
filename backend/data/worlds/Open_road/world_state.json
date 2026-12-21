@@ -2,7 +2,7 @@
   "agent_states": {
     "blacksmith_orm": {
       "activity": "drinking",
-      "last_tick": 158,
+      "last_tick": 132,
       "local_x": 26.725437242746224,
       "local_y": 5.167438271604943,
       "location_id": "tavern",
@@ -12,19 +12,19 @@
     },
     "guard_borko": {
       "activity": "",
-      "last_tick": 158,
-      "local_x": 31.88974435208481,
-      "local_y": 9.167965337950564,
-      "location_id": "tavern",
+      "last_tick": 132,
+      "local_x": 38.191600125823456,
+      "local_y": 10.753916812905107,
+      "location_id": "city_gate",
       "name": "Стражник Борко",
-      "position": "tavern:node_16",
+      "position": "city_gate:gate_arch",
       "source": "scene_mirror"
     },
     "maid_lusya": {
-      "activity": "serving_tables",
-      "last_tick": 158,
-      "local_x": 38.93830054007134,
-      "local_y": 1.0475565843621393,
+      "activity": "",
+      "last_tick": 132,
+      "local_x": 49.708988062885325,
+      "local_y": 4.872777376981071,
       "location_id": "tavern",
       "name": "Люся",
       "position": "tavern:kitchen",
@@ -32,7 +32,7 @@
     },
     "merchant_goran": {
       "activity": "drinking",
-      "last_tick": 158,
+      "last_tick": 132,
       "local_x": 26.725437242746224,
       "local_y": 5.167438271604943,
       "location_id": "tavern",
@@ -42,32 +42,32 @@
     },
     "player": {
       "activity": "",
-      "last_tick": 158,
-      "local_x": 30.46516857370314,
-      "local_y": 8.901086328638794,
+      "last_tick": 132,
+      "local_x": 44.92848493588112,
+      "local_y": 8.595005577102391,
       "location_id": "tavern",
       "name": "player",
       "position": "corner_table",
       "source": "scene_mirror"
     },
     "tavern_keeper_tornin": {
-      "activity": "innkeeping",
-      "last_tick": 158,
-      "local_x": 26.087197242746225,
-      "local_y": 1.460078271604937,
+      "activity": "",
+      "last_tick": 132,
+      "local_x": 49.708988062885325,
+      "local_y": 4.872777376981071,
       "location_id": "tavern",
       "name": "Торнин Серебряная Луна",
-      "position": "tavern:behind_bar",
+      "position": "tavern:kitchen",
       "source": "scene_mirror"
     },
     "thief_shadow": {
       "activity": "",
-      "last_tick": 158,
-      "local_x": 38.93830054007134,
-      "local_y": 1.0475565843621393,
+      "last_tick": 132,
+      "local_x": 49.708988062885325,
+      "local_y": 4.872777376981071,
       "location_id": "tavern",
       "name": "Тень",
-      "position": "tavern:node_16",
+      "position": "tavern:kitchen",
       "source": "scene_mirror"
     }
   },
@@ -75,7 +75,7 @@
   "schema_version": 1,
   "transitions": {},
   "world_time": {
-    "game_time_seconds": 480500.0,
-    "sim_tick": 48050
+    "game_time_seconds": 2200.0,
+    "sim_tick": 220
   }
 }

@@ -21,6 +21,8 @@ import re
 from pathlib import Path
 from typing import Any, Dict, Iterator, List, Set, Tuple
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 # ----------------------------- НАСТРОЙКИ ---------------------------------
 
 FULL_T = 0.35  # порог "поняла": доля значимых слов пункта в записи
@@ -206,7 +208,7 @@ def _entry_blob(entry: Any) -> str:
 
 
 def _kind_name(entry: Any) -> str:
-    k = getattr(entry, "kind", None)
+    k = _lg_la(entry, "kind", None)
     if k is None and isinstance(entry, dict):
         k = entry.get("kind")
     if k is None:
@@ -215,7 +217,7 @@ def _kind_name(entry: Any) -> str:
 
 
 def _entry_id(entry: Any) -> str:
-    eid = getattr(entry, "entry_id", None)
+    eid = _lg_la(entry, "entry_id", None)
     if eid is None and isinstance(entry, dict):
         eid = entry.get("entry_id", "")
     return str(eid or "")
@@ -245,10 +247,10 @@ def build_report(docs_by_npc: Dict[str, Any], campaign: str) -> Dict[str, Any]:
     totals = {"items": 0, "ok": 0, "part": 0, "miss": 0}
     for npc in sorted(docs_by_npc):
         doc = docs_by_npc[npc]
-        author_text = getattr(doc, "author_text", None)
+        author_text = _lg_la(doc, "author_text", None)
         if author_text is None and isinstance(doc, dict):
             author_text = doc.get("author_text", "")
-        raw_entries = getattr(doc, "entries", None)
+        raw_entries = _lg_la(doc, "entries", None)
         if raw_entries is None and isinstance(doc, dict):
             raw_entries = doc.get("entries", [])
         entries = list(raw_entries or [])

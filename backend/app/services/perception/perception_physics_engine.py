@@ -7,7 +7,7 @@
 
 import logging
 import uuid
-from typing import Any, Dict, List, Optional, cast
+from typing import Any, Dict, List, Optional
 
 from app.domain.manifestation import ManifestationState
 from app.domain.perception_physics import ObservationRelation, PerceivedSignal
@@ -144,21 +144,21 @@ class PerceptionPhysicsEngine:
         dist_factor = max(0.0, 1.0 - (relation.distance / self.MAX_VISIBILITY_DISTANCE))
         light_factor = 0.1 + (relation.light_level * 0.9)
 
-        return cast('float', dist_factor * light_factor)
+        return dist_factor * light_factor
 
     def _compute_audibility(self, relation: ObservationRelation) -> float:
         """Вычисляет коэффициент слышимости (0-1) на основе дистанции и шума."""
         dist_factor = max(0.0, 1.0 - (relation.distance / self.MAX_AUDIBILITY_DISTANCE))
         noise_factor = 1.0 - (relation.noise_level * 0.8)
 
-        return cast('float', dist_factor * noise_factor)
+        return dist_factor * noise_factor
 
     def _compute_resolution(self, relation: ObservationRelation) -> float:
         """Вычисляет разрешение (детализацию) на основе дистанции и света."""
         dist_factor = max(0.1, 1.0 - (relation.distance / 10.0))
         light_factor = 0.2 + (relation.light_level * 0.8)
 
-        return cast('float', dist_factor * light_factor)
+        return dist_factor * light_factor
 
     def _compute_confidence(self, base_resolution: float, observer_attention: float, signal_salience: float) -> float:
         """Вычисляет confidence (0-1). Никогда не 1.0."""

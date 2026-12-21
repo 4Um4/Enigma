@@ -13,6 +13,7 @@ import re
 from typing import Any, Dict, List, Optional, cast
 
 from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.epistemology import Predicate, Proposition, SocialIntent, SpeechAct
 from app.domain.intent_profile import (
     ActionType,
@@ -540,7 +541,7 @@ class IntentCompressor:
             # DC-FIX: slow-path already got the LLM answer; the single
             # recovery boundary below receives it via _last_slow_response.
             _field = await self._slow_path_parse(raw_text, scene_context, dialogue_session)
-            _llm = getattr(self, "_last_slow_response", None)
+            _llm = _lg_la(self, "_last_slow_response", None)
         elif self._fast_incomplete(fast_result, scene_context):
             # FAST-INCOMPLETE: fast нашёл якорь, но неполон — LLM дополняет
             try:
@@ -610,7 +611,7 @@ class IntentCompressor:
                 fast.action is ActionType.DIALOGUE
                 and not fast.semantic_acts
                 and getattr(fast, "speech_act", None) is not None  # noqa: ENIGMA002
-                and str(getattr(getattr(fast, "speech_act", None), "value", fast.speech_act) or "").lower()
+                and str(_lg_la(_lg_la(fast, "speech_act", None), "value", fast.speech_act) or "").lower()
                 == "question"  # noqa: ENIGMA002
             ):
                 return True
@@ -863,6 +864,58 @@ class IntentCompressor:
                 lemmas.add(token)
         return lemmas
 
+    _INTRO_TRIGGERS = (
+        "меня зовут", "меня звать", "зовут меня", "моё имя", "мое имя",
+        "имя мне", "имя моё", "я есть", "разрешите представиться",
+        "позвольте представиться", "называй меня",
+    )
+    _INTRO_STOP_WORDS = frozenset({
+        "не", "уже", "тоже", "только", "так", "тебе", "тебя", "мне", "меня",
+        "хочу", "хотел", "хотела", "могу", "должен", "должна",
+        "думаю", "считаю", "говорил", "говорила", "сказал", "сказала",
+        "здесь", "тут", "снова", "опять", "никогда", "всегда", "знаю",
+        "жив", "готов", "рад", "должник", "согласен", "уверен",
+        "важно", "важна", "важен", "неважно", "просто", "известно",
+        "неизвестно", "любой", "любая", "никакое", "никакой", "иначе",
+        "тайна", "секрет", "стыдно", "скрыто",
+    })
+    _GREETING_MARKS = ("здравств", "привет", "добрый день", "добрый вечер", "доброе утро", "доброй ночи")
+    _CROWD_RE = re.compile(r"\b(народ|всем|всех|ребята|господа|все)\b")
+    _TOKEN_RE = re.compile(r"[A-Za-zА-Яа-яЁё0-9][\w\-]{0,19}")
+
+    def _extract_self_intro_name(self, raw_text: str) -> Optional[str]:
+        """Л2 (Б-2): детерминированный якорь самопредставления — симметрично
+        QUESTION-якорю (comprehension-слой, не consumer). Живой предел Qwen 8B:
+        semantic_acts стабильно не возвращаются, recovery строит только
+        GREETING/ASSERT — имя терялось. Формы (словарь Мастера): «меня
+        зовут/звать X», «моё имя X», «имя мне X», «я есть X», «разрешите
+        представиться — X», «Я X» (граница предложения, заглавная/цифра).
+        Кандидат = первый не-стоп токен после триггера (регистр любой:
+        «Имя мне капитан»). None = прежний путь (LLM-компрессия)."""
+        _text = (raw_text or "").strip()
+        if not _text:
+            return None
+        _low = _text.lower()
+        for trig in self._INTRO_TRIGGERS:
+            pos = _low.find(trig)
+            if pos < 0:
+                continue
+            _tail = _text[pos + len(trig):]
+            for m in self._TOKEN_RE.finditer(_tail):
+                cand = m.group(0).strip(".,!?«»\"' ")
+                low = cand.lower()
+                if len(low) < 2 or low in self._INTRO_STOP_WORDS:
+                    continue
+                return cand
+        m2 = re.search(r"(?:^|[.!?]\s+)[Яя]\s+(?:есть\s+|—\s*)?([A-ZА-ЯЁ0-9][\w\-]{0,19})", _text)
+        if m2:
+            cand = m2.group(1).strip(".,!?«»\"' ")
+            low = cand.lower()
+            if len(low) >= 2 and low not in self._INTRO_STOP_WORDS:
+                return cand
+        return None
+
+
     def _fast_path_parse(
         self, raw_text: str, dialogue_session: Optional[DialogueSession] = None
     ) -> Optional[IntentSemanticField]:
@@ -882,6 +935,25 @@ class IntentCompressor:
                 dialogue_thread=dialogue_session.thread_id,
                 raw_text=raw_text,
                 confidence=ConfidenceVector(action=0.9, parse=1.0, target=0.8, emotion=0.5),
+                ambiguity=SemanticAmbiguity.CLEAR,
+            )
+
+        # Л2 (Б-2): fast-якорь самопредставления — comprehension-слой.
+        _intro_name = self._extract_self_intro_name(raw_text)
+        if _intro_name:
+            _low = (raw_text or "").lower()
+            _crowd = bool(self._CROWD_RE.search(_low))
+            _acts: list = [{"type": "SELF_INTRODUCTION", "params": {"name": _intro_name}}]
+            if any(g in _low for g in self._GREETING_MARKS):
+                _acts.insert(0, {"type": "GREETING", "params": {}})
+            return IntentSemanticField(
+                action=ActionType.DIALOGUE,
+                speech_act=SpeechAct.ASSERT,
+                # target (канон) — алиас target_reference его отдаёт (проверено)
+                target=("народ" if _crowd else None),  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+                semantic_acts=_acts,
+                raw_text=raw_text,
+                confidence=ConfidenceVector(action=0.85, parse=0.9, target=0.6, emotion=0.3),
                 ambiguity=SemanticAmbiguity.CLEAR,
             )
 
@@ -1056,7 +1128,7 @@ class IntentCompressor:
                             "NOSE": "HEAD",
                         }
                         if val and str(val).upper() in _tz_syn:
-                            return TargetZone[_tz_syn[str(val).upper()]]
+                            return TargetZone[_tz_syn[str(val).upper()]]  # type: ignore[return-value]
                         return TargetZone.UNDEFINED  # type: ignore
                     if enum_cls is SocialIntent:
                         if val == "clarify":
@@ -1082,7 +1154,7 @@ class IntentCompressor:
 
             _social_intent_val = llm_response.get("social_intent")
             _social_intent = (
-                _safe_enum(SocialIntent, _social_intent_val, SocialIntent.NEUTRAL) if _social_intent_val else None
+                _safe_enum(SocialIntent, _social_intent_val, SocialIntent.NEUTRAL) if _social_intent_val else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             )  # noqa: ENIGMA001
 
             _action_val = llm_response.get("action", llm_response.get("action_type", ActionType.UNCERTAIN))

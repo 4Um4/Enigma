@@ -14,7 +14,7 @@ NPC в соседней комнате НЕ видит что происходи
 
 import logging
 import math
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, cast
+from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 if TYPE_CHECKING:
     from app.services.spatial.spatial_query_service import SpatialQueryService
@@ -101,7 +101,7 @@ def _npc_distance(npc_id: str, spatial_query: Optional["SpatialQueryService"]) -
         return 999.0
     # Запрашиваем дистанцию у фасада пространственного авторитета
     distances = spatial_query.player_distances([npc_id])
-    return cast('float', distances.get(npc_id, 999.0))
+    return distances.get(npc_id, 999.0)
 
 
 def _npc_is_conscious(npc_id: str, scene_state: Dict[str, Any]) -> bool:
@@ -155,7 +155,7 @@ def _can_hear(npc_id: str, spatial_query: "SpatialQueryService", radius: float, 
         return False
 
     distance = _npc_distance(npc_id, spatial_query)
-    return cast('bool', distance <= sound_reach(radius, scene_state))
+    return distance <= sound_reach(radius, scene_state)
 
 
 def filter_perceiving_npcs(
@@ -283,4 +283,4 @@ def extract_scene_awareness(
       - кто рядом
       - какие действия доступны в текущем пространстве
     """
-    return cast('dict[str, Any]', extract_scene_for_npc(scene_state, npc_id=npc_id, npc_ids=npc_ids))
+    return extract_scene_for_npc(scene_state, npc_id=npc_id, npc_ids=npc_ids)

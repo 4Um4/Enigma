@@ -38,6 +38,7 @@ from typing import Any, Dict, Optional, cast
 
 from app.core.config import settings
 from app.core.log_gate import file_logs_enabled
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.services.scene_change import ChangeType, SceneChange
 from app.services.spatial.geometry_kernel import point_in_rect
 from app.services.state.persistence_port import PersistencePort
@@ -847,7 +848,7 @@ class SceneStateManager:
         """DEGOD ITER3: делегат — тело в scene_state/dm_presentation.py."""
         from app.services.scene_state.dm_presentation import build_npc_context_block
 
-        return cast('str', build_npc_context_block(scene_state, npc_id, npc_name, spatial_service))
+        return build_npc_context_block(scene_state, npc_id, npc_name, spatial_service)
 
     # ─────────────────────────────────────────────────────────────────────────
     # Загрузка шаблонов
@@ -870,21 +871,21 @@ class SceneStateManager:
 
     def _find_editor_location(self, campaign_id: str, location_id: str) -> dict | None:
         """DEGOD ITER2: делегат — тело в scene_state/editor_locator.py."""
-        return cast('dict[Any, Any] | None', _find_editor_location_impl(self.campaigns_dir, campaign_id, location_id))
+        return _find_editor_location_impl(self.campaigns_dir, campaign_id, location_id)
 
     def _find_first_editor_location(self, campaign_id: str) -> dict | None:
         """DEGOD ITER2: делегат — тело в scene_state/editor_locator.py."""
-        return cast('dict[Any, Any] | None', _find_first_editor_location_impl(self.campaigns_dir, campaign_id))
+        return _find_first_editor_location_impl(self.campaigns_dir, campaign_id)
 
     def find_starting_location(self, campaign_id: str) -> str:
         """DEGOD ITER2: делегат — тело в scene_state/editor_locator.py."""
-        return cast('str', _find_starting_location_impl(self.campaigns_dir, campaign_id))
+        return _find_starting_location_impl(self.campaigns_dir, campaign_id)
 
     def get_editor_time_of_day(self, campaign_id: str, location_id: str) -> str | None:
         """S-КАУЗ FIX-1: стартовое время суток из editor JSON локации (None если не задано)."""
         _data = self._find_editor_location(campaign_id, location_id) or {}
         _tod = _data.get("time_of_day")
-        return str(_tod) if _tod else None
+        return str(_tod) if _tod else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
 
     def reinit_campaign(self, campaign_id: str) -> dict | None:
         """Переинициализация сцены кампании из editor JSON.
@@ -915,7 +916,7 @@ class SceneStateManager:
 
     def _nearest_node_to_xy(self, editor_data: dict, x: float, y: float) -> str:
         """DEGOD ITER2: делегат — тело в scene_state/editor_locator.py."""
-        return cast('str', _nearest_node_to_xy_impl(editor_data, x, y))
+        return _nearest_node_to_xy_impl(editor_data, x, y)
 
     # initialize_scene
     # ─────────────────────────────────────────────────────────────────────────
@@ -940,21 +941,21 @@ class SceneStateManager:
             f"[SCENE] Инициализирована сцена '{location_id}' "
             f"(время: {time_of_day}, объектов: {len(scene_state.get('objects', {}))}, NPC: {len(scene_state.get('npc_positions', {}))})"
         )
-        return cast('dict[Any, Any]', scene_state)
+        return scene_state
 
     @staticmethod
     def _select_time_variant(template: dict, time_of_day: str) -> dict:
         """DEGOD ITER4: делегат — тело в scene_state/scene_factory.py (внешний потребитель: time_advance.py:98)."""
         from app.services.scene_state.scene_factory import select_time_variant
 
-        return cast('dict[Any, Any]', select_time_variant(template, time_of_day))
+        return select_time_variant(template, time_of_day)
 
     # ─────────────────────────────────────────────────────────────────────────
     # validate_change
     # ─────────────────────────────────────────────────────────────────────────
 
     def validate_change(self, scene_state: dict, change: SceneChange) -> tuple[bool, str]:
-        return cast('tuple[bool, str]', self.validator.validate(scene_state, change))
+        return self.validator.validate(scene_state, change)
 
     # ─────────────────────────────────────────────────────────────────────────
     # apply_change
@@ -1041,7 +1042,7 @@ class SceneStateManager:
                         # Обновляем локацию NPC ТОЛЬКО при фактическом материализации (cross_loc_materialize).
                         # Простое перемещение к boundary node не должно менять location_id,
                         # иначе NPC выпадает из scene_state текущей локации на следующем тике.
-                        if target_loc != location_id and getattr(change, "cause", "").startswith(
+                        if target_loc != location_id and _lg_la(change, "cause", "").startswith(
                             "cross_loc_materialize"
                         ):  # noqa: ENIGMA002
                             entry["location_id"] = target_loc
@@ -1165,8 +1166,8 @@ class SceneStateManager:
                                                 )
                                     elif (
                                         change.field == "position"
-                                        and getattr(change, "cause", "") != "traversal_complete"
-                                        and not getattr(change, "cause", "").startswith("cross_loc_materialize")
+                                        and _lg_la(change, "cause", "") != "traversal_complete"
+                                        and not _lg_la(change, "cause", "").startswith("cross_loc_materialize")
                                     ):  # noqa: ENIGMA002
                                         # Контракт: macro relocation (field="position") обязан иметь proposal.
                                         # Исключение: traversal_complete и cross_loc_materialize (snap позиции, proposal не нужен).
@@ -1497,7 +1498,7 @@ class SceneStateManager:
         """DEGOD ITER3: делегат — тело в scene_state/dm_presentation.py."""
         from app.services.scene_state.dm_presentation import get_scene_events_block
 
-        return cast('str', get_scene_events_block(scene_state))
+        return get_scene_events_block(scene_state)
 
     def prune_dynamic_objects(
         self,
@@ -1942,7 +1943,7 @@ class SceneStateManager:
         """DEGOD ITER3: делегат — тело в scene_state/dm_presentation.py."""
         from app.services.scene_state.dm_presentation import get_scene_description
 
-        return cast('str', get_scene_description(scene_state))
+        return get_scene_description(scene_state)
 
     def _sync_relationship_directed(self, scenes: Dict[str, Dict[str, Any]]) -> None:
         """M1b.4.2: копия directed-поддерева из сцены-источника во все сцены.

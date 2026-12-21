@@ -22,6 +22,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.communication import SELF_TALK_SENTINEL
 
 logger = logging.getLogger(__name__)
@@ -50,13 +51,13 @@ class NpcSpeechActSubscriber:
 
     def on_npc_spoke(self, event: Any) -> None:
         try:
-            payload = getattr(event, "payload", {}) or {}
+            payload = _lg_la(event, "payload", {}) or {}
             acts = payload.get("semantic_acts") or []
             if not acts:
                 return  # no semantic_acts → no-op (существующий NPC path не трогаем)
 
-            event_id = str(getattr(event, "id", "") or "")
-            speaker = str(getattr(event, "source", "") or "")
+            event_id = str(_lg_la(event, "id", "") or "")
+            speaker = str(_lg_la(event, "source", "") or "")
             listener = str(payload.get("target_id") or "")
             campaign_id = self._get_campaign_id()
             tick = int(self._get_tick())
@@ -83,7 +84,7 @@ class NpcSpeechActSubscriber:
                 # Идемпотентность по event_id (Claim Bridge, ADR-O-404):
                 # работает между контурами — если NpcDialogueSubscriber._process_canonical
                 # уже написал Claim с тем же event_id, дубль не пройдёт.
-                if event_id and any(c.event_id == event_id for c in getattr(session, "claims", [])):
+                if event_id and any(c.event_id == event_id for c in _lg_la(session, "claims", [])):
                     logger.debug(f"[NPC_SPEECH_ACT] дубль event_id={event_id[:8]} — skip")
                     continue
 

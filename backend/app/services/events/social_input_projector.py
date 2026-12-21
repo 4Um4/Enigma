@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 # backend/app/services/events/social_input_projector.py
 #
 # Сенсорный слой: преобразует ФАКТЫ взаимодействия в social_input (EMA).
@@ -94,7 +96,7 @@ class SocialInputProjector:
                         _listeners = filter_perceiving_npcs(
                             npc_ids=_all_npc_ids,
                             event=event,
-                            scene_state=getattr(ctx.shared_context, "scene_state", None)
+                            scene_state=_lg_la(ctx.shared_context, "scene_state", None)
                             or ctx.tick_ctx.scene_state
                             or {},  # noqa: ENIGMA002
                             spatial_query=_sq,
@@ -115,7 +117,7 @@ class SocialInputProjector:
                         _listeners = filter_perceiving_npcs(
                             npc_ids=_all_npc_ids,
                             event=event,
-                            scene_state=getattr(ctx.shared_context, "scene_state", None)
+                            scene_state=_lg_la(ctx.shared_context, "scene_state", None)
                             or ctx.tick_ctx.scene_state
                             or {},  # noqa: ENIGMA002
                             spatial_query=_sq,

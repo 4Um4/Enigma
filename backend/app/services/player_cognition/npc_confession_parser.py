@@ -8,6 +8,7 @@
 import logging
 from typing import List, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.epistemology import Predicate, Proposition
 from app.models.observation import EvidencePolarity, ObservationSourceType
 from app.models.truth_state import TruthState
@@ -61,12 +62,12 @@ class NpcConfessionParser:
 
         # Fallback на старую логику keyword overlap (если Proposition не найден)
         for secret_id, secret in self._truth.secrets.items():
-            participants = getattr(secret, "participants", [])
+            participants = _lg_la(secret, "participants", [])
             if npc_id not in participants:
                 continue
 
-            canonical = getattr(secret, "canonical_truth", "").lower()
-            confession_keywords = getattr(secret, "confession_keywords", [])
+            canonical = _lg_la(secret, "canonical_truth", "").lower()
+            confession_keywords = _lg_la(secret, "confession_keywords", [])
 
             if confession_keywords:
                 if any(kw.lower() in reply_lower for kw in confession_keywords):

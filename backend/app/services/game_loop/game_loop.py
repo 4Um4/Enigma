@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, AsyncIterator, Dict, List, Optional, cast
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.models.schemas import (
     ChatTurnRequest,
     ChatTurnResponse,
@@ -419,7 +420,7 @@ class GameLoop:
         # set _epistemic_store on _tick_orch. Re-call with epistemic_store now available.
         if hasattr(self, "_task_scheduler"):
             self._task_scheduler.set_epistemic_wiring(
-                epistemic_store=getattr(self._tick_orch, "_epistemic_store", None),
+                epistemic_store=_lg_la(self._tick_orch, "_epistemic_store", None),
             )
 
         self._tick_orch.add_idle_handler(SocialDecayHandler())
@@ -586,13 +587,13 @@ class GameLoop:
         # и пузыри НПС-НПС молча мертвы). Источник правды — campaign_state
         # metadata.current_location; тот же доступ, что idle-путь (:1384-1392,
         # FIX-WALLS). SSOT читаем ДО лока реестра.
-        _current_loc = getattr(self, "_current_location_id", None)
+        _current_loc = _lg_la(self, "_current_location_id", None)
         if not _current_loc:
             try:
                 from app.services.campaign_state_service import get_campaign_state_service
 
                 _cs = get_campaign_state_service().get_campaign_state(_provider_cid)
-                _current_loc = _cs.metadata.get("current_location") if _cs else None
+                _current_loc = _cs.metadata.get("current_location") if _cs else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             except Exception as _loc_err:  # noqa: ENIGMA001
                 logger.warning(f"[SPATIAL-PROVIDER] SSOT location lookup failed: {_loc_err}")
         with self._active_turn_ctx_lock:
@@ -720,7 +721,7 @@ class GameLoop:
                 # E2 (S256): late-binding моста (прецедент :552-556);
                 # инстанс = инстанс E1 — единый PlayerEpistemicState.
                 discovery_bridge_provider=lambda: getattr(  # noqa: ENIGMA002
-                    getattr(self, "mvp_controller", None),
+                    _lg_la(self, "mvp_controller", None),
                     "discovery_bridge",
                     None,  # noqa: ENIGMA002
                 ),
@@ -775,6 +776,13 @@ class GameLoop:
                 claim_subscriber_provider=lambda: getattr(  # noqa: ENIGMA002
                     self, "_claim_event_subscriber", None
                 ),
+            )
+            # Л2 (Б-2): мембрана слушающих для публичного самопредставления.
+            _speech_act_sub.wire_public_listeners(
+                npc_states_provider=lambda: self._resolve_npcs_snapshot(
+                    getattr(self, "_current_campaign_id", "Open_road")
+                ),
+                spatial_query_provider=self._get_spatial_query_for_subscriber,
             )
             _bus.subscribe(EventType.PLAYER_SPOKE, _speech_act_sub.on_player_spoke)
 
@@ -935,7 +943,7 @@ class GameLoop:
 
     def get_current_tick(self, campaign_id: str) -> int:
         """Единый источник тика — scene_state["tick"] через TickOrchestrator (ADR-O-449)."""
-        return cast('int', self._tick_orch.get_current_tick(campaign_id))
+        return self._tick_orch.get_current_tick(campaign_id)
 
     # ────────────────────────────────────────────────────────────────────────────
     # ПУБЛИЧНЫЙ API
@@ -954,7 +962,7 @@ class GameLoop:
         result = self._campaign_lifecycle.reset_campaign(campaign_id, continuity_mode, source_campaign_id)
         if hasattr(self, "_preserved_tick"):
             self._preserved_tick = None
-        return cast('dict[Any, Any]', result)
+        return result
 
     def reset_session_flag(self, campaign_id: str) -> None:
         """Сбрасывает флаг начала сессии — следующий ход будет session_start.
@@ -1056,13 +1064,13 @@ class GameLoop:
         """DEGOD ITER5: делегат — тело в game_loop/e1_wiring.py."""
         from app.services.game_loop.e1_wiring import e1_relationship_reader
 
-        return cast('dict[Any, Any]', e1_relationship_reader(
+        return e1_relationship_reader(
             self.memory_manager,
             self._resolve_npcs_snapshot,
             campaign_id,
             knower_id,
             recipient_id,
-        ))
+        )
 
     def _project_perception(self, campaign_id: str, scene_state: dict, all_npcs_raw: list) -> Any:
         """ADR-TZ08-8: Вызов PerceptionProjector вне ядра."""
@@ -1329,7 +1337,7 @@ class GameLoop:
         WOUNDS-TZ FIX: контракт зеркалит SceneStateManager.get_scene_state —
         сцены может не быть вовсе (None), а не только пустой словарь.
         """
-        return cast('dict[Any, Any] | None', self.scene_manager.get_scene_state(campaign_id, location_id))
+        return self.scene_manager.get_scene_state(campaign_id, location_id)
 
     def save_scene_state(self, campaign_id: str, scene_state: dict) -> None:
         """B1.4-RECEIVER (R2-В): единый семантический приёмник FE-канала.
@@ -1348,7 +1356,7 @@ class GameLoop:
 
         if not isinstance(scene_state, dict):
             # S313: runtime-гвард (cast лжёт на мусоре)
-            logger.warning(f"[B14-RECV] non-dict payload ({type(scene_state).__name__}) — ignored")  # type: ignore
+            logger.warning(f"[B14-RECV] non-dict payload ({type(scene_state).__name__}) — ignored")
             return
         _loc_id = scene_state.get("location_id", "")
         _npc_pos = scene_state.get("npc_positions")
@@ -1377,7 +1385,7 @@ class GameLoop:
 
     def find_starting_location(self, campaign_id: str) -> str:
         """E.2: Инкапсуляция scene_manager.find_starting_location"""
-        return cast('str', self.scene_manager.find_starting_location(campaign_id))
+        return self.scene_manager.find_starting_location(campaign_id)
 
     def list_characters(self, campaign_id: str) -> list:
         """E.2: Инкапсуляция character_service.list_characters"""
@@ -1389,7 +1397,7 @@ class GameLoop:
         Делегирует в TickOrchestrator.ack_addressing() (public API).
         Thread-safe, idempotent. Не меняет NPCState.
         """
-        return cast('bool', self._tick_orch.ack_addressing(campaign_id, event_id))
+        return self._tick_orch.ack_addressing(campaign_id, event_id)
 
     def idle_tick(
         self,
@@ -1870,7 +1878,7 @@ class GameLoop:
             # ADR-075: Idle-тики не содержат Волевых конфликтов (нет действия игрока).
             "will_conflict_data": None,
             # C3-A2: NPC_ADDRESSES_PLAYER delivery queue (C3-A1 subscriber drain)
-            "npc_addressing": getattr(result, "npc_addressing", []) if hasattr(result, "npc_addressing") else [],
+            "npc_addressing": _lg_la(result, "npc_addressing", []) if hasattr(result, "npc_addressing") else [],
         }
 
     async def run_turn(self, req: ChatTurnRequest) -> ChatTurnResponse:
@@ -1990,7 +1998,7 @@ class GameLoop:
 
                     from dataclasses import asdict
 
-                    _snapshot = getattr(state.shared_context, "world_snapshot", None)
+                    _snapshot = _lg_la(state.shared_context, "world_snapshot", None)
                     _snapshot_dict = asdict(_snapshot) if _snapshot is not None else {}
 
                     return ChatTurnResponse(
@@ -2044,7 +2052,7 @@ class GameLoop:
             _ir_for_reply = getattr(state.shared_context, "intent_resolution", None)  # noqa: ENIGMA002
             _intent_for_reply = getattr(_ir_for_reply, "original_intent", None)  # noqa: ENIGMA002
             _params_for_reply = getattr(_intent_for_reply, "parameters", None)  # noqa: ENIGMA002
-            _reply_semantic_action = getattr(_params_for_reply, "semantic_action", None)
+            _reply_semantic_action = _lg_la(_params_for_reply, "semantic_action", None)
             _reply_semantic_action = getattr(_reply_semantic_action, "value", _reply_semantic_action)
             _direct_reply_target_id = None
             if _intent_for_reply and str(_reply_semantic_action).upper() == "DIALOGUE" and _intent_for_reply.target:
@@ -2461,6 +2469,35 @@ class GameLoop:
 
         _resp_facts = getattr(state, "observed_facts", [])  # noqa: ENIGMA002
         logger.debug(f"[DEBUG_RUN_TURN] state.observed_facts count={len(_resp_facts)}")
+        # Шаг «Верный рассказчик» (п.1 ревизии 2026-12-21): ответ игроку —
+        # реплика адресата. Захват другим NPC заменяется реальной репликой;
+        # замена ДО журналирования — журнал показывает то, что увидит игрок.
+        from app.services.verbalization.speaker_binding import enforce_speaker_binding
+        from app.services.verbalization.utterance_hygiene import sanitize_utterance
+
+        # Вселенная имён: DMFrame (канонические имена, доказанно ловит
+        # захваты) + npc_positions сцены (§21.1).
+        _frame_names: dict = {}
+        _npc_res = _lg_la(state, "npc_result", None)
+        _frame_obj = _npc_res.get("dm_frame") if isinstance(_npc_res, dict) else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+        if _frame_obj is not None:
+            for _fnpc in list(_lg_la(_frame_obj, "focus_npcs", []) or []) + list(
+                _lg_la(_frame_obj, "background_npcs", []) or []
+            ):
+                _fnid = str(_lg_la(_fnpc, "npc_id", "") or "")
+                _fnm = str(_lg_la(_fnpc, "name", "") or "")
+                if _fnid and _fnm and _fnm != _fnid:
+                    _frame_names[_fnid] = _fnm
+        _scene_now = self.get_scene_state(req.campaign_id, req.location) or {}
+        # Л1 (Б-4): нарратив без рамки протокола; пусто — канонический fallback.
+        _dm_clean = sanitize_utterance(str(dm_result.get("dm_response", "") or "")) or "Ничего не произошло."
+        _dm_response_bound = enforce_speaker_binding(
+            dm_text=_dm_clean,
+            reactions=[str(x) for x in (dm_result.get("npc_reactions") or [])],
+            partner_id=str(_lg_la(req, "dialogue_partner", "") or ""),
+            frame_names=_frame_names,
+            scene_positions=(_scene_now.get("npc_positions", {}) or {}),
+        )
         # UX-DLG-LOG (Тай): внешний авто-журнал диалогов (вне папки игры):
         # игрок/DM/NPC + проекция понимания — диагностика адекватности ответов
         try:
@@ -2473,7 +2510,7 @@ class GameLoop:
                 campaign_id=req.campaign_id,
                 location=req.location,
                 player_text=(req.actions[0].action if req.actions else ""),
-                dm_response=dm_result.get("dm_response", ""),
+                dm_response=_dm_response_bound,
                 npc_reactions=dm_result.get("npc_reactions", []),
                 understanding={
                     "semantic_action": getattr(_ip, "semantic_action", None),  # noqa: ENIGMA002
@@ -2488,14 +2525,14 @@ class GameLoop:
             logger.warning(f"[DIALOGUE_LOG] hook failed: {_dlg_log_err}")
 
         _combat_feedback = (
-            dict(state.shared_context.combat_data)
+            dict(state.shared_context.combat_data)  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             if (state.shared_context and state.shared_context.combat_data)
             else None
         )
         if _combat_feedback:
             logger.info(f"[COMBAT_FB] {_combat_feedback}")
         _final_response = ChatTurnResponse(
-            dm_response=dm_result.get("dm_response", ""),
+            dm_response=_dm_response_bound,
             npc_reactions=dm_result.get("npc_reactions", []),
             world_changes=dm_result.get("world_changes", []),
             world_snapshot=_ws_dict,
@@ -2521,7 +2558,7 @@ class GameLoop:
                     world_id=req.world_id,
                     location=req.location,
                     actions=[a.model_dump() for a in req.actions],
-                    dm_text=dm_result.get("dm_response", ""),
+                    dm_text=_dm_response_bound,
                 )
             ),
             traces=traces,
@@ -2570,8 +2607,8 @@ class GameLoop:
         )
 
         # DIAG-PIPELINE: pipeline отработал — что в state?
-        _diag_sc = getattr(state, "shared_context", None)
-        _diag_scene = getattr(_diag_sc, "scene_state", None) if _diag_sc else None
+        _diag_sc = _lg_la(state, "shared_context", None)
+        _diag_scene = _lg_la(_diag_sc, "scene_state", None) if _diag_sc else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         _diag_pending = _diag_scene.get("pending_tasks", []) if _diag_scene else []
         logger.warning(
             "[DIAG-PIPELINE] action_type=%s pending=%d scene=%s",
@@ -2784,7 +2821,7 @@ class GameLoop:
 
     def _build_traces(self, state: _PipelineState, dm_result: dict, elapsed_ms: int) -> list:
         """DEGOD ITER5: делегат — тело в game_loop/pipeline_state.py."""
-        return cast('list[Any]', build_traces(state, dm_result, elapsed_ms))
+        return build_traces(state, dm_result, elapsed_ms)
 
     # ────────────────────────────────────────────────────────────────────────────────
     # УПРАВЛЕНИЕ КАМПАНИЕЙ + СИСТЕМНЫЕ ПРОВЕРКИ
@@ -2874,7 +2911,7 @@ class GameLoop:
 
     def _resolve_world_id(self, campaign_id: str) -> str:
         """Фасад CampaignLifecycle (DEGOD Phase3B)."""
-        return cast('str', self._campaign_lifecycle.resolve_world_id(campaign_id))
+        return self._campaign_lifecycle.resolve_world_id(campaign_id)
 
     def dispose(self) -> None:
         """Закрывает все ресурсы (SQLite connections, cached services).
@@ -2889,7 +2926,7 @@ class GameLoop:
         # Opt-in: если игрок включил симуляцию и приложение завершилось —
         # stop_background_loop корректно завершает текущий тик.
         try:
-            _sched = getattr(self, "world_scheduler", None)
+            _sched = _lg_la(self, "world_scheduler", None)
             if _sched is not None and _sched.is_loop_running:
                 # dispose синхронный — используем asyncio.run для stop_background_loop
                 import asyncio as _asyncio

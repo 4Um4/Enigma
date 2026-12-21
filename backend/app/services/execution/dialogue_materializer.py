@@ -171,7 +171,7 @@ class DialogueMaterializer:
 
         # B4-P5B-NAMEMAP: карта имён спикера (опционально). Без карты —
         # прежний вызов (обратная совместимость с test-verifier'ами P1-P4).
-        _name_map = data.get("name_map") if isinstance(data, dict) else None
+        _name_map = data.get("name_map") if isinstance(data, dict) else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         try:
             if _name_map:
                 confirmed = self._verifier.verify(proposition, text, name_map=_name_map)

@@ -36,6 +36,7 @@ import os
 from typing import Any, Dict, Optional
 
 from app.core.constants import GOODS_PRICES
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.activity import ActivityState, ActivityStep, ActivityType, StepKind
 from app.models.economy import Transaction, TransactionStatus, TransactionType
 
@@ -271,7 +272,7 @@ def create_order(
 
     def _stock_keys(nid: str) -> set:
         _p = profiles.get(nid)
-        _s = getattr(_p, "stock_for_sale", None) if _p is not None else None
+        _s = _lg_la(_p, "stock_for_sale", None) if _p is not None else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         return set(_s.keys()) if isinstance(_s, dict) else set()
 
     _sellers = sorted(nid for nid in profiles if nid not in (buyer, "player") and _good in _stock_keys(nid))

@@ -12,7 +12,9 @@
 
 import logging
 from difflib import get_close_matches
-from typing import Any, Dict, Optional, cast
+from typing import Any, Dict, Optional
+
+from app.core.loud_getattr import loud_getattr as _lg_la
 
 # P1-07: Лемматизация для Fuzzy Matching (уменьшает ложные срабатывания падежей)
 try:
@@ -63,7 +65,7 @@ def _resolve_target_reference(field: IntentSemanticField, scene_context: Any) ->
                 _npc_ids.add(str(_npc["npc_id"]).lower())
         if _ref_raw in _npc_ids:
             logger.warning(f"[TARGET_RESOLVE] R14 exact-id hit: {_ref_raw}")
-            return cast('str', _ref_raw)
+            return _ref_raw
         # R14b: LLM иногда «вербализует» id английскими словами — сравниваем
         # с id, где '_' заменены пробелами (tavern_keeper_tornin ↔ 'tavern keeper tornin')
         _ref_norm = " ".join(_ref_raw.split())
@@ -459,7 +461,7 @@ def project_intent_to_hub_event(
     params = intent.parameters
     target_id = intent.target.strip() or None
     semantic_action = params.semantic_action
-    payload = dict(getattr(hub_event, "payload", {}) or {})
+    payload = dict(_lg_la(hub_event, "payload", {}) or {})
     payload.pop("target_id", None)
     payload.pop("semantic_action", None)
     payload.pop("target_reference", None)
@@ -614,13 +616,25 @@ def publish_classified_player_event(
         else:
             logger.error(f"[SEMANTIC_BRIDGE] Legacy dict parameters detected: {_params}")
 
+        # Л2 (Б-2): фолбэк доставки актов. Comprehension построил акты
+        # ([RECONCILE] enriched), но на шве resolve→DTO до публикации они
+        # потерялись (live 12:44:38: enriched, PSA молчит). Поле проброшено
+        # turn_pipeline в shared_context; здесь восстанавливаем доставку
+        # уже построенного понимания (не новое распознавание).
+        if not _semantic_acts:
+            _sf_field = _lg_la(shared_context, "semantic_field", None)
+            if _sf_field is not None:
+                _semantic_acts = [dict(a) for a in (_lg_la(_sf_field, "semantic_acts", None) or [])]
+                if _semantic_acts:
+                    logger.warning(f"[SEMANTIC_BRIDGE] acts fallback from semantic_field: {len(_semantic_acts)}")
+
         _original_intent = shared_context.intent_resolution.original_intent
-        _target_id = getattr(_original_intent, "target", None)
+        _target_id = _lg_la(_original_intent, "target", None)
         if not _semantic_action:
             logger.debug("[SEMANTIC_BRIDGE] No semantic_action in DTO")
         else:
             logger.warning(
-                f"[SEMANTIC_BRIDGE] Extracted: action={_semantic_action}, target={_target_reference}, id={_target_id}"
+                f"[SEMANTIC_BRIDGE] Extracted: action={_semantic_action}, target={_target_reference}, id={_target_id}, acts={len(_semantic_acts)}"
             )
 
     # ADR-091: IntentCompressor Priority Override
@@ -653,7 +667,7 @@ def publish_classified_player_event(
     # становится PLAYER_ATTACKED при не-RESOLVED. Readiness вычислена в
     # resolve_player_intent (после резолва ссылок).
     _readiness = (
-        getattr(_params, "intent_readiness", None)
+        _lg_la(_params, "intent_readiness", None)  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         # noqa: ENIGMA001,ENIGMA002
         if (_params is not None and isinstance(_params, IntentParametersDTO))
         else None
@@ -708,7 +722,7 @@ def publish_classified_player_event(
     if _resolved_type == EventType.PLAYER_GRAPPLED and getattr(shared_context, "action_rejected", False):
         logger.warning(
             f"[WV] player_grappled publication suppressed "
-            f"(action_rejected: {getattr(shared_context, 'rejection_reason', '')})"
+            f"(action_rejected: {_lg_la(shared_context, 'rejection_reason', '')})"
         )
         return
     _game_evt = EventDTO.create(

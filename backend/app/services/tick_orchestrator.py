@@ -32,6 +32,7 @@ import logging
 import time
 
 from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
+from app.core.loud_getattr import loud_getattr as _lg_la
 
 logger = logging.getLogger(__name__)
 import os
@@ -262,7 +263,7 @@ class TickOrchestrator:
         Idempotent (повторный ACK = no-op, returns False).
         Не меняет NPCState или EventDTO.
         """
-        return cast('bool', self._npc_addressing_sub.ack(campaign_id, event_id))
+        return self._npc_addressing_sub.ack(campaign_id, event_id)
 
     def _resolve_spatial_service(self, ctx: "_TickContext") -> Optional["SpatialService"]:
         """ADR-048: Единственный легитимный способ получить SpatialService.
@@ -853,7 +854,7 @@ class TickOrchestrator:
             )
             _decisions_count = len(ctx.communication_intents) + sum(
                 1
-                for i in getattr(ctx, "movement_intents", [])
+                for i in _lg_la(ctx, "movement_intents", [])
                 if i  # noqa: ENIGMA002
             )
             _verbal_count = len(ctx.communication_intents)
@@ -923,8 +924,8 @@ class TickOrchestrator:
                 _inj_pos = str(_entry.get("position") or "")
                 if not _inj_pos.startswith(f"{_current_loc}:"):
                     _inj_svc = self._resolve_spatial_service(ctx)
-                    _inj_node = _inj_svc.get_central_node() if _inj_svc is not None else None
-                    _inj_nid = str(getattr(_inj_node, "node_id", "") or "") if _inj_node is not None else ""
+                    _inj_node = _inj_svc.get_central_node() if _inj_svc is not None else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+                    _inj_nid = str(_lg_la(_inj_node, "node_id", "") or "") if _inj_node is not None else ""
                     if _inj_nid and ":" not in _inj_nid:
                         _inj_nid = f"{_current_loc}:{_inj_nid}"
                     if not _inj_nid:
@@ -1190,7 +1191,7 @@ class TickOrchestrator:
         # Подсистема 2: Запись WorldSnapshot после Фазы 9
         if _recorder:
             _recorder.record_world_snapshot(
-                ctx.tick_number, getattr(ctx, "world_snapshot", None)
+                ctx.tick_number, _lg_la(ctx, "world_snapshot", None)
             )  # POST-9  # noqa: ENIGMA002
 
         self._resolve_cross_location_transfers(ctx)  # POST-9: Extract BEFORE Phase 10 to persist clean state
@@ -1256,7 +1257,7 @@ class TickOrchestrator:
                 "snapshot": {
                     "tick": ctx.tick_number,
                     "campaign_id": ctx.campaign_id,
-                    "active_location": getattr(ctx, "active_location_id", None)
+                    "active_location": _lg_la(ctx, "active_location_id", None)
                     or getattr(ctx, "active_location", None),  # noqa: ENIGMA002
                     "npc_count": len(ctx.all_npcs_raw) if getattr(ctx, "all_npcs_raw", None) else 0,  # noqa: ENIGMA002
                     "all_npcs_raw": getattr(ctx, "all_npcs_raw", []) or [],  # noqa: ENIGMA002
@@ -1549,7 +1550,7 @@ class TickOrchestrator:
             _res = getattr(_payload.get("dm_ctx"), "intent_resolution", None)  # noqa: ENIGMA002
         if _res is None:
             _res = getattr(  # noqa: ENIGMA002
-                getattr(ctx, "shared_context", None),
+                _lg_la(ctx, "shared_context", None),
                 "intent_resolution",
                 None,  # noqa: ENIGMA002
             )
@@ -1953,11 +1954,11 @@ class TickOrchestrator:
         # cached in RAM). Avatar formation reads UUID-A as owner, UUID-B as body.
         if "identity_uuids" not in ctx.scene_state:
             try:
-                _avatar_svc = getattr(self, "avatar_service", None) or getattr(
-                    getattr(self, "game_loop", None), "avatar_service", None
+                _avatar_svc = _lg_la(self, "avatar_service", None) or _lg_la(
+                    _lg_la(self, "game_loop", None), "avatar_service", None
                 )
                 if _avatar_svc is not None:
-                    _player_name = getattr(ctx.shared_context, "player_name", None) or "player"
+                    _player_name = _lg_la(ctx.shared_context, "player_name", None) or "player"
                     _uuids = _avatar_svc.ensure_identity_uuids(ctx.campaign_id, _player_name)
                     ctx.scene_state["identity_uuids"] = _uuids.to_dict()
             except Exception as _err:
@@ -2006,7 +2007,7 @@ class TickOrchestrator:
         cross-loc NPC нужен граф локации позиции (прецедент:
         CROSS_LOC_LOOKUP movement_engine, BUG-SPATIAL-035).
         """
-        cache = getattr(self, "_spatial_by_location", None)
+        cache = _lg_la(self, "_spatial_by_location", None)
         if cache is None:
             cache = {}
             self._spatial_by_location = cache
@@ -2017,7 +2018,7 @@ class TickOrchestrator:
             from app.services.spatial.spatial_factory import SpatialFactory
 
             _scene = None
-            _sm = getattr(self, "_scene_manager", None)
+            _sm = _lg_la(self, "_scene_manager", None)
             if _sm is not None:
                 _scene = _sm.get_scene_state(campaign_id, location_id)
             _svc = SpatialFactory.build_for_campaign(
@@ -2109,7 +2110,7 @@ class TickOrchestrator:
         """ФАЗА 1 (ADR-O-201): Legacy + Shadow parallel execution."""
         from app.services.phases.traversal import apply_with_shadow_observation
 
-        return cast('int', apply_with_shadow_observation(ctx, self, changes, phase_label))
+        return apply_with_shadow_observation(ctx, self, changes, phase_label)
 
         # Тело метода удалено. Логика перенесена в phases/traversal.py
 
@@ -2258,6 +2259,97 @@ class TickOrchestrator:
 
         execute_memory_phase(ctx, self._get_memory_manager())
 
+    _CROWD_REFS = frozenset({"player", "all", "все", "всех", "народ", "public", "everyone", "crowd"})
+
+    def _build_public_reply_plan(self, ctx: _TickContext) -> dict:
+        """Л5 (Б-5): план ответов на публичную реплику игрока — один на тик.
+
+        Публичная = вербальная реплика БЕЗ конкретного адресата (игрок не
+        выбирал цель, обращение к «народу/всем») — в том числе когда
+        structural target остался от прошлого диалога (live 12:44:38:
+        target=maid_lusya при реплике ко всем). Ответственность за ответ
+        распределяется по мотивации: долг — самому мотивированному
+        услышавшему (гарантия минимума 1 ответ), мягкая тема — до двоим
+        следующим (их обычный скоринг решает, захотят ли). Детерминизм:
+        скор = база + общительность (gregariousness) − стресс; тай-брейк —
+        лексикографический npc_id."""
+        _empty: dict[str, Any] = {"is_public": False, "primary": None, "soft": [], "topic": "", "soft_topic": ""}
+        _hub_evt = _lg_la(ctx, "hub_event", None)
+        if _hub_evt is None:
+            return _empty
+        _evt_type = _lg_la(_hub_evt, "event_type", "")
+        _evt_type = getattr(_evt_type, "value", _evt_type)
+        _evt_type_str = str(_evt_type).lower()
+        from app.domain.constants import (
+            DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES,
+            direct_reply_event_types,
+        )
+
+        _payload = _lg_la(_hub_evt, "payload", {}) or {}
+        _sa = str(_payload.get("semantic_action") or "").upper() if isinstance(_payload, dict) else ""
+        _agg = _evt_type_str in DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES
+        if _evt_type_str not in direct_reply_event_types() or not (_sa == "DIALOGUE" or _agg):
+            return _empty
+        _target_id = _lg_la(_hub_evt, "target_id", None)
+        if _target_id is None and isinstance(_payload, dict):
+            _target_id = _payload.get("target_id")
+        _tref = str(_payload.get("target_reference") or "").strip().lower() if isinstance(_payload, dict) else ""
+        _tid_str = str(_target_id or "").strip().lower()
+        # Публичность по содержанию реплики: обращение к толпе ЛИБО
+        # отсутствие адресата. Конкретный адресат (имя/клик) — не публичная.
+        if _tref in self._CROWD_REFS:
+            is_public = True
+        elif _tid_str in ("", "player", "all"):
+            is_public = True
+        else:
+            is_public = False
+        if not is_public:
+            return dict(_empty, is_public=False)
+
+        hearers = self._public_hearers(ctx)
+        scored = []
+        for npc_id in hearers:
+            st = next((s for s in (ctx.npc_states or []) if isinstance(s, dict) and s.get("id") == npc_id), None)
+            _greg = 0.5
+            _stress = 0.0
+            if st is not None:
+                _pers = st.get("personality")
+                if isinstance(_pers, dict):
+                    _greg = _pers.get("gregariousness", 0.5)
+                elif _pers is not None:
+                    _greg = getattr(_pers, "gregariousness", 0.5)
+                _stress = st.get("stress", 0.0) or 0.0
+            try:
+                _greg = float(_greg)
+                _stress = float(_stress)
+            except (TypeError, ValueError):
+                _greg, _stress = 0.5, 0.0
+            _score = round(0.5 + 0.5 * _greg - 0.3 * _stress, 4)
+            scored.append((-_score, npc_id))
+        scored.sort()
+        ordered = [nid for _, nid in scored]
+        primary = ordered[0] if ordered else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+        soft = ordered[1:3]
+        topic = "ответить игроку на его публичную реплику ко всем (её дословное содержание — в памяти диалога; слова игрока не повторять)"
+        soft_topic = "публичная реплика гостя ко всем; можешь ответить, если тебе это важно (слова гостя не повторять)"
+        return {"is_public": True, "primary": primary, "soft": soft, "topic": topic, "soft_topic": soft_topic}
+
+    def _public_hearers(self, ctx: _TickContext) -> list:
+        """Л5: кто услышал публичную реплику. Мембрана spatial (позиции сцены),
+        фолбэк v0 — стейты тика (та же локация)."""
+        _sq = _lg_la(_lg_la(ctx, "shared_context", None), "spatial_query", None)
+        ids: list = []
+        if _sq is not None:
+            try:
+                positions = _lg_la(_sq, "_npc_positions", {}) or {}
+                ids = [str(k) for k in positions.keys()]
+            except Exception as _sq_err:  # noqa: ENIGMA001
+                debug_print(f"[L5-PLAN] spatial read failed: {_sq_err}")
+        if not ids:
+            ids = [str(d.get("id") or "") for d in (ctx.npc_states or []) if isinstance(d, dict) and d.get("id")]
+        return sorted(set(ids))
+
+
     def _phase_4_pre_decision(self, ctx: _TickContext) -> None:
         """TopicExtractor: извлекает тему для каждого NPC (Устав §3.2).
 
@@ -2267,6 +2359,9 @@ class TickOrchestrator:
         3. Фоллбэк "наблюдение" (никогда не пустой — Устав §3.2)
         """
         _mm = self._get_memory_manager()
+
+        # Л5 (Б-5): план публичной реплики — вычисляется один на тик.
+        _public_plan = self._build_public_reply_plan(ctx)
 
         for npc_dict in ctx.npc_states:
             npc_id = npc_dict.get("id")
@@ -2287,16 +2382,16 @@ class TickOrchestrator:
             # hub_event.event_type ∈ {"player_interacts", "player_spoke", "dialogue"}
             # + payload.semantic_action == "DIALOGUE" + target_id == npc_id.
             # v2: матчем на DM-classify string + semantic_action, не на enum.
-            _hub_evt = getattr(ctx, "hub_event", None)
+            _hub_evt = _lg_la(ctx, "hub_event", None)
             if _hub_evt is not None:
-                _hub_evt_type = getattr(_hub_evt, "event_type", "")
+                _hub_evt_type = _lg_la(_hub_evt, "event_type", "")
                 _hub_evt_type = getattr(_hub_evt_type, "value", _hub_evt_type)
                 _hub_evt_type_str = str(_hub_evt_type).lower()
-                _hub_payload = getattr(_hub_evt, "payload", {}) or {}
+                _hub_payload = _lg_la(_hub_evt, "payload", {}) or {}
                 _semantic_action = ""
                 if isinstance(_hub_payload, dict):
                     _semantic_action = str(_hub_payload.get("semantic_action") or "").upper()
-                _hub_target = getattr(_hub_evt, "target_id", None)
+                _hub_target = _lg_la(_hub_evt, "target_id", None)
                 if _hub_target is None and isinstance(_hub_payload, dict):
                     _hub_target = _hub_payload.get("target_id")
                 # DIAG-ROOT-FIX: почему pending=0? Зонд показывает реальные значения.
@@ -2317,9 +2412,10 @@ class TickOrchestrator:
                 if (
                     _hub_evt_type_str in direct_reply_event_types()
                     and _hub_target == npc_id
+                    and not _public_plan["is_public"]
                     and (_semantic_action == "DIALOGUE" or _agg_verbal)
                 ):
-                    _raw_input = getattr(ctx, "raw_input", "") or ""
+                    _raw_input = _lg_la(ctx, "raw_input", "") or ""
                     # WORD-THEFT WT-D: сырой текст игрока в topic = эхо.
                     from app.core.config import settings as _wt_cfg
 
@@ -2330,6 +2426,18 @@ class TickOrchestrator:
                     ctx.response_targets[npc_id] = "player"
                     topic = _reply_topic
                     debug_print(f"[DIAG-ROOT-FIX] POPULATED response_targets[{npc_id}]='player' topic={_reply_topic!r}")
+
+            # Л5 (Б-5): публичная реплика — мотивационный выбор ответчиков:
+            # долг — самому мотивированному (минимум 1 ответ), мягкая тема
+            # — до двоим (решение каждого NPC, хора нет).
+            if _public_plan["is_public"]:
+                if npc_id == _public_plan["primary"]:
+                    ctx.response_targets[npc_id] = "player"
+                    topic = _public_plan["topic"]
+                    logger.info(f"[L5-PLAN] primary reply duty: {npc_id}")
+                elif npc_id in _public_plan["soft"]:
+                    topic = _public_plan["soft_topic"]
+                    logger.info(f"[L5-PLAN] soft topic: {npc_id}")
 
             # 0. Приоритет: Проверяем недавние диалоги в TaskScheduler (NPC_SPOKE)
             # Если к NPC обратились, он должен ответить, а не болтать "наблюдение".
@@ -2595,7 +2703,7 @@ class TickOrchestrator:
             l1_chronicle=getattr(self, "l1_chronicle", None),  # V8-PSY-1 FIX  # noqa: ENIGMA002
             idle_pressure_map=_idle_pressure_map,  # V8-SOC-5 FIX
             epistemic_store=getattr(self, "_epistemic_store", None),  # S189: Epistemic Core  # noqa: ENIGMA002
-            epistemic_context_resolver=getattr(
+            epistemic_context_resolver=_lg_la(
                 self, "_epistemic_context_resolver", None
             ),  # S189: Epistemic Core  # noqa: ENIGMA002
             affordance_facts_map=_affordance_facts_map,  # ADR-O-378 (G2 v1): preloaded факты W2

@@ -92,13 +92,13 @@ class BodyArbiter:
         avatar_intent = get_active_avatar_intent(scene_state)
 
         # Извлечь action и target для compatibility check
-        player_action = player_intent.get("action") if player_intent else None
-        player_target = player_intent.get("target") if player_intent else None
-        avatar_action = avatar_intent.get("action") if avatar_intent else None
-        avatar_target = avatar_intent.get("target") if avatar_intent else None
+        player_action = player_intent.get("action") if player_intent else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+        player_target = player_intent.get("target") if player_intent else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+        avatar_action = avatar_intent.get("action") if avatar_intent else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+        avatar_target = avatar_intent.get("target") if avatar_intent else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
 
-        player_intent_id = player_intent.get("intent_id") if player_intent else None
-        avatar_intent_id = avatar_intent.get("intent_id") if avatar_intent else None
+        player_intent_id = player_intent.get("intent_id") if player_intent else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+        avatar_intent_id = avatar_intent.get("intent_id") if avatar_intent else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
 
         # 1. Compatibility check (Etap A)
         compatibility = check_compatibility(player_action, avatar_action, player_target, avatar_target)

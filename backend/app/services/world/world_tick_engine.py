@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import logging
 from dataclasses import dataclass
-from typing import Any, Dict, List, Optional, Tuple, cast
+from typing import Any, Dict, List, Optional, Tuple
 
 from app.core.constants import (
     MIN_PROACTIVE_SCORE,
@@ -73,7 +73,7 @@ class WorldTickEngine:
         """Проверяет, пора ли запускать проактивный тик."""
         current = self._turn_counter.get(campaign_id, 0) + 1
         self._turn_counter[campaign_id] = current
-        return cast('bool', current % WORLD_TICK_EVERY_TURNS == 0)
+        return current % WORLD_TICK_EVERY_TURNS == 0
 
     def get_tick_number(self, campaign_id: str) -> int:
         return self._turn_counter.get(campaign_id, 0)

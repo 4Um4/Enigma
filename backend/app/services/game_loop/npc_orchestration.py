@@ -10,6 +10,7 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.services.character.character_filter_applicator import apply_character_filter
 from app.services.events.event_bus import get_event_bus
 from app.services.game_loop.phase_2_world_tick import tick_world_proactive
@@ -280,7 +281,7 @@ def run_npc_orchestration(
         if _params:
             _sem_action = getattr(_params, "semantic_action", "").upper()  # noqa: ENIGMA002
 
-    _target_id = getattr(_orig_intent, "target", "") if _orig_intent else ""
+    _target_id = _lg_la(_orig_intent, "target", "") if _orig_intent else ""
     _tick = shared_context.current_tick or 0
 
     if _target_id and _sem_action:

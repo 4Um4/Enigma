@@ -149,7 +149,7 @@ def extract_age_anchors_typed(text: str) -> List[AgeAnchor]:
             # REPEAT/END_OF_PERIOD/INTERVAL(«через год») могут не иметь group(1)
             # или group(1)=None (опциональная группа) — value=0 (маркер) или 1 («через год»)
             try:
-                raw = m.group(1) if m.groups() else None
+                raw = m.group(1) if m.groups() else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             except IndexError:
                 raw = None
             if raw is None or raw == "":

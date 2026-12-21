@@ -19,7 +19,7 @@ logger = logging.getLogger(__name__)
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, cast
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
 if TYPE_CHECKING:
     from app.models.psychological import DistortionProfile
@@ -620,6 +620,8 @@ class SceneOutcomeBuilder:
             _raw_cache = real_state.get("narrative_cache", [])
             if _raw_cache:
                 _hints = []
+                import app.services.verbalization.disclosure_policy as _so_dpm
+
                 for _item in _raw_cache[:3]:  # top-3
                     _summary = (
                         _item.get("summary", "") if isinstance(_item, dict) else getattr(_item, "summary", "")  # noqa: ENIGMA002
@@ -641,6 +643,12 @@ class SceneOutcomeBuilder:
                         _hint_tags = ", ".join(t for t in _tags[:2] if t not in ("secret",))
                         _hints.append(
                             f"[СЕКРЕТ — НЕ РАСКРЫВАТЬ] У тебя есть тайна{_hint_tags and f' про {_hint_tags}' or ''}"
+                        )
+                    elif _summary and _so_dpm.disclosure_policy(str(_summary), "player") != "disclose":
+                        # п.3: вычисляемая секретность DM-канала —
+                        # чувствительное не показывается содержанием.
+                        _hints.append(
+                            "[СЕКРЕТ — НЕ РАСКРЫВАТЬ] У тебя есть тайна, которую ты скрываешь от посторонних"
                         )
                     elif _summary:
                         _prefix = "[ТАЙНА] " if _is_secret else ""
@@ -718,7 +726,7 @@ class SceneOutcomeBuilder:
             + is_target
         )
 
-        return cast('float', round(max(0.0, min(1.0, salience)), 3))
+        return round(max(0.0, min(1.0, salience)), 3)
 
     def _compute_visibility(
         self,
@@ -842,7 +850,7 @@ class SceneOutcomeBuilder:
         if max_contribution < 0.1:
             return "environment"
 
-        return cast('str', max_contributor.npc_id)
+        return max_contributor.npc_id
 
     def _extract_scene_changes(
         self,

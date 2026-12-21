@@ -16,6 +16,8 @@
 import logging
 from typing import Any, Callable, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 logger = logging.getLogger(__name__)
 
 _PRED_TEXT = {
@@ -54,7 +56,7 @@ class CognitionContextResolver:
             session = self._memory.get_dialogue_session(self._get_campaign_id(), npc_id, partner_id=partner_id)
             open_claims = [
                 c
-                for c in getattr(session, "claims", [])
+                for c in _lg_la(session, "claims", [])
                 if getattr(c, "status", "") == "open"  # noqa: ENIGMA002
             ]
             if open_claims:
@@ -63,7 +65,7 @@ class CognitionContextResolver:
                     lines.append(f"- {c.speaker} {c.text}")
             open_q = [
                 q
-                for q in getattr(session, "open_questions", [])
+                for q in _lg_la(session, "open_questions", [])
                 if not getattr(q, "answered", True)  # noqa: ENIGMA002
             ]
             if open_q:

@@ -10,7 +10,7 @@ import uuid
 logger = logging.getLogger(__name__)
 
 from datetime import datetime
-from typing import Dict, Optional, cast
+from typing import Dict, Optional
 
 from app.core.config import settings
 from app.models.schemas import PlayerSession
@@ -48,7 +48,7 @@ class PlayerSessionService:
         if not os.path.exists(sessions_dir):
             os.makedirs(sessions_dir, exist_ok=True)
 
-        return cast('str', sessions_dir)
+        return sessions_dir
 
     def _get_session_file_path(self, campaign_id: str) -> str:
         """Получить путь к файлу сессии кампании."""
@@ -202,7 +202,7 @@ class PlayerSessionService:
         if player_name and session.player_name != player_name:
             return False
 
-        return cast('bool', session.is_active(self.ttl_seconds))
+        return session.is_active(self.ttl_seconds)
 
     def get_all_active_players(self, campaign_id: str) -> list[str]:
         """Получить список активных игроков для кампании."""

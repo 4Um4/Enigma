@@ -12,7 +12,7 @@ R2-P2: Объективный риск + субъективное восприя
   Они встречаются только в perceive_risk().
 """
 
-from typing import Any, Dict, cast
+from typing import Any, Dict
 
 from app.models.npc_state import NPCState
 from app.services.npc.decision.risk_profile import RiskPerceptionProfile
@@ -106,4 +106,4 @@ def perceive_risk(event: Any, state: NPCState, drives_base: Dict[str, float]) ->
     """
     objective = compute_objective_risk(event, state)
     profile = RiskPerceptionProfile.from_drives(drives_base)
-    return cast('float', profile.perceive(objective))
+    return profile.perceive(objective)

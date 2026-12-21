@@ -11,7 +11,7 @@ path: /backend/app/services/player_cognition/uncertainty_layer.py
 Основные сущности: apply_uncertainty()
 """
 
-from typing import List, cast
+from typing import List
 
 from app.services.player_cognition.types import PerceivedEntity
 
@@ -36,7 +36,7 @@ def _distortion_penalty(entity: PerceivedEntity) -> float:
     salience_penalty = entity.salience_bias * 0.2
 
     total = threat_penalty + trust_penalty + salience_penalty
-    return cast('float', min(1.0, total))
+    return min(1.0, total)
 
 
 def apply_uncertainty(entities: List[PerceivedEntity]) -> None:

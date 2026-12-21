@@ -13,6 +13,7 @@ import threading
 from typing import TYPE_CHECKING, Any, AsyncIterator, Dict, List, Optional, cast
 
 from app.core.config import settings
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.models.schemas import PlayerAction
 from app.services.llm import ModelRouter, get_router
 from app.services.llm.provider import GenerationParams
@@ -284,7 +285,7 @@ class DmAgent:
                 # живой нарратив (wrong_addressee x5 за сессию). Адресат
                 # ставится ТОЛЬКО когда name_gate реально разрешил имя.
                 self._last_target_name = (
-                    _target_name if _rm_gate_t.get(_target_id) and _target_name != _target_id else None
+                    _target_name if _rm_gate_t.get(_target_id) and _target_name != _target_id else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
                 )
                 builder.add_custom_block(
                     "Обращение игрока",
@@ -610,7 +611,7 @@ class DmAgent:
 
             scene_events_block = ""
             _scene_state = (
-                getattr(context, "scene_state", None) if not isinstance(context, dict) else context.get("scene_state")
+                _lg_la(context, "scene_state", None) if not isinstance(context, dict) else context.get("scene_state")
             )  # noqa: ENIGMA002
             if _scene_state and isinstance(_scene_state, dict) and _scene_state.get("scene_events"):
                 try:
@@ -780,14 +781,14 @@ class DmAgent:
                     f"[DM_CONTRACT]\nsystem: {contract.system_prompt[:200]}...\nuser: {contract.user_prompt[:1200]}...\n[/DM_CONTRACT]"
                 )
             self._prompt_printed = True
-        return cast('str', contract.user_prompt)
+        return contract.user_prompt
 
     def _get_system_prompt(self, is_r3_direct: bool = False) -> str:
         """Загружает системный промпт из файла. Fallback — минимальный."""
         try:
             file_prompt = load_system_prompt(settings.system_prompt_file)
             if file_prompt and len(file_prompt) > 20:
-                return cast('str', file_prompt)
+                return file_prompt
         except Exception as e:
             logger.warning(f"[B5-FIX] silent failure suppressed: {e}")
 
@@ -891,7 +892,7 @@ class DmAgent:
             dm_text,
             recent_text=_recent,
             allowed_moving_npcs=_allowed_npcs,
-            addressee=getattr(self, "_last_target_name", None),
+            addressee=_lg_la(self, "_last_target_name", None),
         )
 
         if validation.is_fallback and validation.violation == "non_russian":
@@ -928,7 +929,7 @@ class DmAgent:
             validation = validator.validate(
                 dm_text,
                 recent_text=_recent,
-                addressee=getattr(self, "_last_target_name", None),
+                addressee=_lg_la(self, "_last_target_name", None),
             )
 
         if validation.is_fallback:

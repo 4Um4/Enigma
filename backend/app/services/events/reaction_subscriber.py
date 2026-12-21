@@ -31,7 +31,7 @@ path: backend/app/services/events/reaction_subscriber.py
 
 
 import logging
-from typing import Any, Dict, List, Optional, cast
+from typing import Any, Dict, List, Optional
 
 from app.domain.constants import ACTION_INTENSITY
 from app.domain.events import EventDTO
@@ -90,7 +90,7 @@ def _get_event_intensity(event: EventDTO) -> float:
     intensity = event.payload.get("intensity")
     if intensity is not None:
         return float(intensity)
-    return cast('float', ACTION_INTENSITY.get(event.type.lower(), 0.2))
+    return ACTION_INTENSITY.get(event.type.lower(), 0.2)
 
 
 def _compute_reaction_modifier(npc_dict: Dict[str, Any]) -> float:

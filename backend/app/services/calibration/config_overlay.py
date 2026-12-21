@@ -67,7 +67,7 @@ def _find_bindings(original: object, name: str) -> List[Tuple[types.ModuleType, 
     for module in list(sys.modules.values()):
         if not isinstance(module, types.ModuleType):
             # S313: runtime-гвард (cast лжёт на мусоре)
-            continue  # type: ignore
+            continue
         module_vars = vars(module)
         if module_vars.get(name) is original:
             bindings.append((module, name))
@@ -180,7 +180,7 @@ def audit_constant_bindings(name: str) -> List[Tuple[str, str]]:
     for module in list(sys.modules.values()):
         if not isinstance(module, types.ModuleType):
             # S313: runtime-гвард (cast лжёт на мусоре)
-            continue  # type: ignore
+            continue
         for attr_name, value in list(vars(module).items()):
             if value is original:
                 found.append((module.__name__, attr_name))

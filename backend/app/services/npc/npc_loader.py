@@ -708,6 +708,21 @@ def _apply_chronicle_seed_to_dict(raw_data: Dict[str, Any], psyche: Dict[str, An
         if raw_data.get("affective_imprints"):
             logger.warning(f"[CCH_SEED] {_npc_id}: affective_imprints вытеснен каноном (снимок)")
         raw_data["affective_imprints"] = _imprints
+    # Л2 (п.4, подшаг 1): авторские желания → npc["desires"].
+    # Идемпотентность (условие Мастера): существующие desire_id не
+    # дублируются и не перезаписываются — runtime-изменённое состояние
+    # не сбрасывается повторным посевом; канон только дополняет.
+    _desires = _cseed.build_seed_desires(_npc_id, _doc)
+    if _desires:
+        _existing = raw_data.get("desires")
+        if isinstance(_existing, list) and _existing:
+            _ids = {d.get("desire_id") for d in _existing if isinstance(d, dict)}
+            _new = [d for d in _desires if d.get("desire_id") not in _ids]
+            if _new:
+                logger.info(f"[CCH_SEED] {_npc_id}: desires +{len(_new)} (без перезаписи runtime)")
+                raw_data["desires"] = list(_existing) + _new
+        else:
+            raw_data["desires"] = _desires
 
 
 def _enrich_with_chronicle_relations(npcs: List[Dict[str, Any]]) -> None:
@@ -722,7 +737,7 @@ def _enrich_with_chronicle_relations(npcs: List[Dict[str, Any]]) -> None:
     for _npc in npcs:
         if not isinstance(_npc, dict):
             # runtime-гвард: пайплайн загрузки может передать не-dict
-            continue  # type: ignore
+            continue
         _src = _npc.get("npc_id") or _npc.get("id")
         if not _src:
             continue

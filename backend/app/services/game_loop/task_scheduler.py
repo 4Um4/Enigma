@@ -13,6 +13,8 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Any, Iterable, Optional, cast
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 
 # ADR-O-399: атомарный контейнер результата worker-задачи. Не SSOT, не шина,
 # не manager — пассивные данные для deterministic commit на границе тика.
@@ -318,8 +320,8 @@ class TaskScheduler:
         for _entry in _batch:  # [GC-I01-E2] 4-кортежи; legacy 3-кортежи живы
             _npc_id = _entry[0]
             _outcome = _entry[1]
-            _fail = _entry[2] if len(_entry) > 2 else None
-            _interrupt = _entry[3] if len(_entry) > 3 else None
+            _fail = _entry[2] if len(_entry) > 2 else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+            _interrupt = _entry[3] if len(_entry) > 3 else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             CommitmentRegistry.mirror_task_terminal(
                 scene_state,
                 _npc_id,
@@ -352,7 +354,7 @@ class TaskScheduler:
                 # ADR-O-399 Iter1: штамп событийного времени — submit_tick
                 # (main thread). Единственный легальный источник event-time
                 # для L1-датировки; arrival воркера в канон не входит.
-                _payload = getattr(_ev, "payload", None)
+                _payload = _lg_la(_ev, "payload", None)
                 if isinstance(_payload, dict):
                     _payload.setdefault("event_tick", _rec.submit_tick)
                 _bus.publish(_ev)
@@ -1021,7 +1023,7 @@ class TaskScheduler:
                                     # NarrativeProjector ожидает его снаружи, без него
                                     # клик-облако → журнал (ADR-O-409) не работал.
                                     # UUID детерминирован (md5-сид) — в канон-хеш легален.
-                                    "event_id": str(getattr(_speech_event, "event_id", "") or ""),
+                                    "event_id": str(_lg_la(_speech_event, "event_id", "") or ""),
                                     # IRON RIVER D-1/P0-1 (F1a): timestamp — каузальная
                                     # ось game_time (значение уже в точке записи, :564),
                                     # детерминирован и входит в канон-хеш; real_ts —

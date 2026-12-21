@@ -19,6 +19,7 @@ import hashlib
 import logging
 from typing import Any, Dict, List
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.world_projection import ProjectionType, WorldProjectionEvent
 
 logger = logging.getLogger(__name__)
@@ -50,7 +51,7 @@ class WorldProjectionBuffer:
         for event in significant_events:
             _ev_type = getattr(event, "type", None) or (event.get("type") if isinstance(event, dict) else None)  # noqa: ENIGMA001, ENIGMA002
             if _ev_type in ("combat", "death", "steal"):
-                _ev_source = getattr(event, "source", None) or (
+                _ev_source = _lg_la(event, "source", None) or (
                     event.get("source", "world") if isinstance(event, dict) else "world"
                 )  # noqa: ENIGMA002
                 # BUG-FB-038 FIX: Детерминированный event_id через md5(tick:source:type)

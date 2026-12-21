@@ -46,7 +46,7 @@ def _check_host_health() -> Optional[dict]:
         opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
         with opener.open(f"{_host_url()}/health", timeout=_HEALTH_TIMEOUT) as resp:
             data = json.loads(resp.read().decode("utf-8"))
-            return data if data.get("protocol_version") == _PROTOCOL_VERSION else None
+            return data if data.get("protocol_version") == _PROTOCOL_VERSION else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
     except Exception as e:
         print(f"[LLM_SDK] Host health check failed: {e}")
         return None

@@ -8,7 +8,7 @@ path: /backend/app/services/execution/dialogue_executor.py
 from __future__ import annotations
 
 import logging
-from typing import Any, Callable, Iterable, Optional, cast
+from typing import Any, Callable, Iterable, Optional
 
 from app.core.loud_getattr import loud_getattr as _loud_getattr  # шаг 2.14: единый хелпер §1.2
 from app.domain.communication import DialogueRequest
@@ -188,8 +188,8 @@ class DialogueExecutor:
                     "topic": req.topic,
                     "emotional_state": req.emotional_state,
                     "proposition": None,
-                    "claim_id": getattr(req, "claim_id", None),
-                    "original_source_id": getattr(req, "original_source_id", None),
+                    "claim_id": _loud_getattr(req, "claim_id", None),
+                    "original_source_id": _loud_getattr(req, "original_source_id", None),
                     "intent_type": req.intent_type,
                     "text_source": "deterministic",
                 },
@@ -432,8 +432,8 @@ class DialogueExecutor:
                 "topic": req.topic,
                 "emotional_state": req.emotional_state,
                 "proposition": _proposition,  # S198 FIX: Сохраняем эпистемическое утверждение для COMMUNICATION_CLAIM
-                "claim_id": getattr(req, "claim_id", None),
-                "original_source_id": getattr(req, "original_source_id", None),
+                "claim_id": _loud_getattr(req, "claim_id", None),
+                "original_source_id": _loud_getattr(req, "original_source_id", None),
                 "name_map": _name_map,  # B4-P5B-NAMEMAP: соответствие имён спикера для верификатора
                 "intent_type": req.intent_type,  # S201 FIX: Пробрасываем intent_type для ClaimEventSubscriber fallback
                 # STUB-JOURNAL (RM): провенанс текста — "llm" (живое перо) или
@@ -684,6 +684,32 @@ class DialogueExecutor:
         except Exception as _ng_e:
             logger.warning("[NAME-GATE] resolve failed: %s", _ng_e)
             return "незнакомец"
+
+    def _asker_trust(self, campaign_id: str, owner_id: str, asker_id: str) -> Optional[float]:
+        """Доверие спрашивающему: RelationshipStore -> belief-фолбэк.
+
+        Возвращает 0..100 или None (данных нет). Источники — те же, что
+        использует SECRET-GATE (K17); собственно lookup вынесен сюда,
+        чтобы lived-политика не дублировала его.
+        """
+        if self._relationship_provider is not None:
+            try:
+                _rel = self._relationship_provider(campaign_id, owner_id, asker_id) or {}
+                if isinstance(_rel, dict) and "trust" in _rel:
+                    return float(_rel["trust"])
+            except Exception:
+                pass
+        if self._belief_store is not None:
+            try:
+                _bs = [
+                    _b
+                    for _b in (self._belief_store.get_beliefs(owner_id) or [])
+                    if _loud_getattr(_b, "source_id", "") == asker_id and _loud_getattr(_b, "trait", "") == "trust"
+                ]
+                return float(_bs[0].weight) * 100.0 if _bs else 0.0
+            except Exception:
+                return 0.0
+        return None
 
     def _generate_with_router(self, task: QueuedTask, req: DialogueRequest, verdict: Any = None) -> str:
         """Генерация через ModelRouter. Не блокирует симуляцию (Правило 2 ТЗ)."""
@@ -1099,17 +1125,11 @@ class DialogueExecutor:
                             # послушно отвечала невпопад. Теперь правило прицельное: тайну - не
                             # выдавать (отшутись/соври/уведи тему), а на обычные вопросы - отвечать
                             # прямо, по существу и живо; невпопад отвечать запрещено.
-                            _secret_directive = (
-                                "[ТАЙНА — ПРАВИЛО ЭТОЙ РЕПЛИКИ] Собеседник — посторонний, ты ему не доверяешь. "
-                                "Твои тайные дела (гильдии, преступное, дела мастеров) и членство в организациях — "
-                                "это то, что ты скрываешь: если спросят о них прямо или намёком — не подтверждай "
-                                "и не отрицай в лоб; отшутись, соври правдоподобно или мягко уведи тему. Выдав "
-                                "тайну постороннему, ты ставишь под удар самого себя. "
-                                "ВСЁ ОСТАЛЬНОЕ — не тайна: на обычные вопросы (кто здесь кто, где человек, что "
-                                "ты тут делаешь, что происходит вокруг) отвечай прямо, по существу и живо — как "
-                                "человек отвечает гостю в таверне. Отвечать невпопад, игнорировать вопрос или "
-                                "уходить в болтовню о погоде — НЕЛЬЗЯ: тебе задали вопрос — дай на него ответ.\n"
-                            )
+                            # п.3: текст директивы охраны — единый, живёт
+                            # в модуле disclosure_policy (один источник).
+                            import app.services.verbalization.disclosure_policy as _sg_dpm
+
+                            _secret_directive = _sg_dpm.GUARD_DIRECTIVE
                             # FIX-K19-2: решето тайны — основы слов из
                             # секретных бирок становятся запретными.
                             import re as _fs_re
@@ -1131,6 +1151,48 @@ class DialogueExecutor:
                             ):
                                 if len(_fs_w) >= 5:
                                     _forbidden.add(_fs_w[:5])
+                            # П.5-live (вердикт Мастера 2026-12-20): слово, публично
+                            # употребляемое самим NPC, не может быть утечкой — иначе
+                            # реплика с собственным именем («Я кузнец Орм») падает в
+                            # secret_leak, и NPC отказывается отвечать на «А вы кто?».
+                            # Вычитаем основы не-секретного канона из решета (одно
+                            # вычисленное правило, без перечислений слов).
+                            from app.services.chronicle import chronicle_seeder as _fs_cseed
+
+                            _fs_doc = _fs_cseed.canonical_chronicle(task.owner_id)
+                            if _fs_doc:
+                                _fs_public = " ".join(
+                                    str(_loud_getattr(_e, "summary", "") or "").lower()
+                                    for _e in _fs_doc.entries
+                                    if not getattr(_e, "is_secret", False)
+                                )
+                                _fs_pub_stems = {
+                                    _fs_w[:5]
+                                    for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_public)
+                                    if len(_fs_w) >= 5
+                                }
+                                _forbidden -= _fs_pub_stems
+                            # П.5-live (вердикт Мастера): слово, публично употребляемое
+                            # самим NPC, не может быть утечкой — иначе реплика с собственным
+                            # именем («Я кузнец Орм») падает в secret_leak и NPC отказывается
+                            # отвечать на «А вы кто?». Публичный текст = payload-summaries
+                            # канона МИНУС секретные записи (совпадение summary, вычислено).
+                            from app.services.chronicle import chronicle_seeder as _fs_cseed
+
+                            _fs_secret_sums = {str(_loud_getattr(_m, "summary", "") or "").lower() for _m in _sg_items}
+                            _fs_doc = _fs_cseed.canonical_chronicle(task.owner_id)
+                            if _fs_doc:
+                                _fs_public = " ".join(
+                                    str((_e.payload or {}).get("summary") or "").lower()
+                                    for _e in _fs_doc.entries
+                                    if str((_e.payload or {}).get("summary") or "").lower() not in _fs_secret_sums
+                                )
+                                _fs_pub_stems = {
+                                    _fs_w[:5]
+                                    for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_public)
+                                    if len(_fs_w) >= 5
+                                }
+                                _forbidden -= _fs_pub_stems
                             _forbidden_stems = frozenset(_forbidden)
                             logger.info(
                                 "[SECRET-GATE] sieve armed for %s: %d stems (%s)",
@@ -1180,9 +1242,9 @@ class DialogueExecutor:
                         from app.services.npc.npc_loader import load_l2_state_from_runtime_dict as _lv_load
 
                         _lv_state = _lv_load(_lived_owner)
-                        _lv_seen = {(str(getattr(_m, "summary", ""))[:60], getattr(_m, "day", 0)) for _m in _lived_mems}
+                        _lv_seen = {(str(_loud_getattr(_m, "summary", ""))[:60], _loud_getattr(_m, "day", 0)) for _m in _lived_mems}
                         for _lv_m in _lv_state.narrative_cache or ():
-                            if (str(getattr(_lv_m, "summary", ""))[:60], getattr(_lv_m, "day", 0)) in _lv_seen:
+                            if (str(_loud_getattr(_lv_m, "summary", ""))[:60], _loud_getattr(_lv_m, "day", 0)) in _lv_seen:
                                 continue
                             _lived_mems = (*_lived_mems, _lv_m)
                 except Exception as _lv_e:
@@ -1217,6 +1279,16 @@ class DialogueExecutor:
                 _lived_stems = {_w[:5] for _w in _lived_tokens if len(_w) >= 5}
                 _lived_scored = []
                 _lived_seen = set()
+                # п.3 (ревизия 2026-12-21): вычисляемая секретность.
+                _l_suppressed: list[str] = []
+                _l_trust = self._asker_trust(task.campaign_id, task.owner_id, str(req.target_id or ""))
+                from app.domain.desire import is_desire_question as _is_desire_question
+
+                # П.4 подшаг 2: дверь desire/fantasy в lived-блок открыта
+                # только вопросом о мечтах; вне её авторские желания
+                # не конкурируют с прожитой жизнью (эталон p4_base инертен).
+                _desire_q = _is_desire_question(_lived_query)
+                import app.services.verbalization.disclosure_policy as _dpm
                 for _lm_item in _lived_mems:
                     _l_sum = str(_loud_getattr(_lm_item, "summary", "") or "").lower()
                     if not _l_sum:
@@ -1235,8 +1307,45 @@ class DialogueExecutor:
                     _l_tid = str(_loud_getattr(_lm_item, "target_id", "") or "")
                     if _l_tid and _l_tid == str(req.target_id or ""):
                         _l_score += 3
+                    if _desire_q:
+                        # Авторские желания отвечают на вопрос о мечтах:
+                        # desire — прямой ответ (+3), fantasy — рассказ (+2).
+                        _l_etype = str(_loud_getattr(_lm_item, "event_type", "") or "").lower()
+                        if _l_etype == "desire":
+                            _l_score += 3
+                        elif _l_etype == "fantasy":
+                            _l_score += 2
                     if _l_score > 0:
-                        _lived_scored.append((_l_score, float(getattr(_lm_item, "importance", 0.0) or 0.0), _l_sum))
+                        _l_known = {
+                            str(_loud_getattr(_lm_item, "actor_id", "") or ""),
+                            str(_loud_getattr(_lm_item, "target_id", "") or ""),
+                        } | {str(_k) for _k in (_loud_getattr(_lm_item, "known_by", ()) or ())}
+                        _l_known.discard("")
+                        _l_dec = _dpm.disclosure_policy(
+                            _l_sum,
+                            asker_id=str(req.target_id or ""),
+                            known_ids=_l_known,
+                            trust=_l_trust,
+                        )
+                        if _l_dec == "disclose":
+                            _lived_scored.append(
+                                (_l_score, float(getattr(_lm_item, "importance", 0.0) or 0.0), _l_sum)
+                            )
+                        else:
+                            _l_suppressed.append(_l_sum)
+                if _l_suppressed:
+                    # Политика закрыла релевантные записи: содержимое в
+                    # промпт не попадает, охрана встаёт (тот же механизм
+                    # SECRET-GATE; решение вычислено, не прочитано из флажка).
+                    if not _secret_directive:
+                        _secret_directive = _dpm.GUARD_DIRECTIVE
+                    logger.info(
+                        "[DISCLOSURE] %s -> %s: закрыто %d записей (%s)",
+                        task.owner_id,
+                        req.target_id,
+                        len(_l_suppressed),
+                        "; ".join(s[:40] for s in _l_suppressed[:3]),
+                    )
                 if _lived_scored:
                     _lived_scored.sort(key=lambda _t: (_t[0], _t[1]), reverse=True)
                     _lived_lines = [f"- {_l_sum}" for _l_s, _l_i, _l_sum in _lived_scored[:5]]
@@ -1362,8 +1471,8 @@ class DialogueExecutor:
                     "topic": req.topic,
                     "target_id": req.target_id,
                     "proposition": _loud_getattr(req, "proposition", None),
-                    "claim_id": getattr(req, "claim_id", None),
-                    "original_source_id": getattr(req, "original_source_id", None),
+                    "claim_id": _loud_getattr(req, "claim_id", None),
+                    "original_source_id": _loud_getattr(req, "original_source_id", None),
                     "system_prompt": system_prompt,
                     "user_prompt": user_prompt,
                     "max_tokens": 220,
@@ -1400,9 +1509,10 @@ class DialogueExecutor:
             # без него проверка repeat не работает (recent_text=None).
             validation = self._validator.validate(
                 raw,
-                recent_text=(_stm_text or None),
+                recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
                 forbidden_stems=_forbidden_stems,
                 direct_address=((req.target_id or "") == "player"),
+                player_prefix=(str(_target_name or "").lower() or None),
                 can_speak=getattr(req, "can_speak", True),
                 can_move=getattr(req, "can_move", True),
             )
@@ -1451,9 +1561,10 @@ class DialogueExecutor:
                     if isinstance(_retry_raw, str) and _retry_raw.strip():
                         _retry_validation = self._validator.validate(
                             _retry_raw,
-                            recent_text=(_stm_text or None),
+                            recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
                             forbidden_stems=_forbidden_stems,
                             direct_address=((req.target_id or "") == "player"),
+                player_prefix=(str(_target_name or "").lower() or None),
                             can_speak=getattr(req, "can_speak", True),
                             can_move=getattr(req, "can_move", True),
                         )
@@ -1477,7 +1588,7 @@ class DialogueExecutor:
                             # (секреты, повтор, 4-я стена) прошли полным валидатором.
                             _retry_validation2 = self._validator.validate(
                                 _retry_raw,
-                                recent_text=(_stm_text or None),
+                                recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
                                 forbidden_stems=_forbidden_stems,
                                 direct_address=False,
                                 can_speak=getattr(req, "can_speak", True),
@@ -1563,7 +1674,10 @@ class DialogueExecutor:
                     )
                     return _refusal
                 return "…"
-            return cast('str', validation.text)
+            from app.services.verbalization.utterance_hygiene import sanitize_utterance
+            # Л1 (Б-3): срез эха директив/рамки; пусто после срезки — честная тишина.
+            _utt_clean = sanitize_utterance(validation.text)
+            return _utt_clean if _utt_clean.strip() else "…"
         except Exception as e:
             logger.error(f"[DIALOGUE_EXEC] LLM call failed: {e}. Raising exception to prevent silent failure.")
             raise

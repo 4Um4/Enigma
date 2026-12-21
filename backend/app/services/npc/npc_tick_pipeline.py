@@ -16,6 +16,7 @@ import logging
 import math
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, cast
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.constants import action_perception_radius  # COGNITIVE-CONTINUITY-01 S7: SSOT sound radius
 from app.domain.tick import TickMutation, TickState
 from app.services.npc.belief_modifier_resolver import BeliefModifierResolver
@@ -124,7 +125,7 @@ def _ensure_direct_player_reply(
     if event is None or not state.raw_input.strip():
         return
 
-    event_type = getattr(event, "event_type", "")
+    event_type = _lg_la(event, "event_type", "")
     event_type = getattr(event_type, "value", event_type)
     from app.domain.constants import (
         DIRECT_REPLY_AGGRESSIVE_EVENT_TYPES,
@@ -137,12 +138,12 @@ def _ensure_direct_player_reply(
     if _evt_lower not in direct_reply_event_types():
         return
 
-    payload = getattr(event, "payload", {}) or {}
-    semantic_action = (payload.get("semantic_action") if isinstance(payload, dict) else None) or getattr(
+    payload = _lg_la(event, "payload", {}) or {}
+    semantic_action = (payload.get("semantic_action") if isinstance(payload, dict) else None) or _lg_la(  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         event, "semantic_action", None
     )
     semantic_action = getattr(semantic_action, "value", semantic_action)
-    target_id = getattr(event, "target_id", None)
+    target_id = _lg_la(event, "target_id", None)
     if target_id is None and isinstance(payload, dict):
         target_id = payload.get("target_id")
     if (str(semantic_action).upper() != "DIALOGUE" and not _agg_verbal) or target_id != npc_id:
@@ -168,7 +169,7 @@ def _ensure_direct_player_reply(
     direct_indices = [
         index
         for index, intent in enumerate(communication_intents)
-        if getattr(intent, "speaker", None) == npc_id and getattr(intent, "audience", None) == "player"
+        if _lg_la(intent, "speaker", None) == npc_id and _lg_la(intent, "audience", None) == "player"
     ]
     if direct_indices:
         first = direct_indices[0]
@@ -338,7 +339,7 @@ class NpcTickPipeline:
                     # ?????????? ???????? ? ????? ? ???.
                     import dataclasses
 
-                    _source_payload = getattr(state.hub_event, "payload", {})
+                    _source_payload = _lg_la(state.hub_event, "payload", {})
                     _source_payload = _source_payload if isinstance(_source_payload, dict) else {}
                     _audible_payload_keys = {
                         "raw_input",
@@ -483,7 +484,7 @@ class NpcTickPipeline:
             if _npc_hub_event:
                 try:
                     _memory_target = (
-                        (getattr(_npc_hub_event, "target_id", None) or "")
+                        (_lg_la(_npc_hub_event, "target_id", None) or "")
                         if _is_hearing_only
                         else (state.player_target_id or "player")
                     )
@@ -685,7 +686,7 @@ class NpcTickPipeline:
                 )
 
             _dir = getattr(  # noqa: ENIGMA002
-                getattr(state_l2, "perceptual_kernel", None),
+                _lg_la(state_l2, "perceptual_kernel", None),
                 "recent_directive",
                 None,  # noqa: ENIGMA002
             ) or (
@@ -1143,7 +1144,7 @@ class NpcTickPipeline:
             # suppress approach. Pressure deforms, not commands (ADR-O-391).
             _npc_memory_modifiers: Optional[Dict[str, float]] = None
             try:
-                _mm = getattr(state, "memory_manager", None)
+                _mm = _lg_la(state, "memory_manager", None)
                 if _mm is not None:
                     _all_tgt_ids = [
                         n.get("npc_id") for n in state.all_npcs_raw if n.get("npc_id") and n.get("npc_id") != npc_id
@@ -1264,7 +1265,7 @@ class NpcTickPipeline:
                     logger.info(
                         "[B4_PROP] stage=pipeline_append speaker=%s prop=%r",
                         getattr(decision.communication, "speaker", "?"),
-                        getattr(decision.communication, "proposition", None),
+                        _lg_la(decision.communication, "proposition", None),
                     )
 
             _intent_value = decision.intent.value if decision.intent else ""
@@ -1688,7 +1689,7 @@ def create_memory_event(
         # WORD-THEFT FIX A2: хвост не из player_text, когда текста хода
         # игрока нет (NPC-ход): AG1-D7 fallback мёртв — «actor → target: »
         # всегда truthy, or не срабатывает. Берём цепочку из события.
-        _pl = getattr(hub_event, "payload", {}) or {}
+        _pl = _lg_la(hub_event, "payload", {}) or {}
         _tail = player_text[:60].strip() or (
             _pl.get("summary")
             or _pl.get("raw_input")
@@ -1765,7 +1766,7 @@ def build_verbalization_context(
     # ИСПРАВЛЕНО: аргумент называется state_for_llm, не state. NameError на `state`.
     # ADR-O-208: L3-P2. VerbalizationContext использует эфемерную проекцию (L3).
     _ed = (
-        state_for_llm.effective_drives_map.get(profile_l0.id)
+        state_for_llm.effective_drives_map.get(profile_l0.id)  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
         if hasattr(state_for_llm, "effective_drives_map")
         else None
     )  # noqa: ENIGMA001

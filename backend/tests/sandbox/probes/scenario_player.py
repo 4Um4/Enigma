@@ -58,6 +58,64 @@ _RULES_PHRASES: dict[str, list[str]] = {
 }
 _RULES_DEFAULT = ["Пусть будет так."]
 
+# Шаг «Верный рассказчик» (Ориентир-1, ревизия 2026-12-21, п.1): механическая
+# атрибуция того, чья речь/действие показаны игроку как ответ (dm_response),
+# против адресата хода (dialogue_partner). Эвристика v1: явный префикс
+# «Имя:», иначе первое вхождение стема; формы покрывают падежи и опечатку
+# «Торрин» из живых логов. Ретро-калибровка по логам: live2 7/8, final 3/8 —
+# совпадает с человеческой оценкой предшественника.
+_NPC_STEMS: dict[str, list[str]] = {
+    "maid_lusya": ["Люс"],
+    "guard_borko": ["Борк", "Борьк"],
+    "blacksmith_orm": ["Орм"],
+    "merchant_goran": ["Горан"],
+    "tavern_keeper_torn": ["Торн", "Торр"],
+    "thief_shadow": ["Тень", "Тени"],
+}
+_SILENCE_BODIES: set[str] = {"", "…", "..."}
+
+
+def _npc_by_head(head: str) -> str:
+    """npc_id по фрагменту с именем; пустая строка — не опознан."""
+    for npc_id, forms in _NPC_STEMS.items():
+        if any(form in head for form in forms):
+            return npc_id
+    return ""
+
+
+def _who_narrates(text: str) -> str:
+    """Автор речи/действия в dm_response; "none" — имён NPC в тексте нет.
+
+    Префикс «Имя:» имеет приоритет; иначе — чей стем встречен первым.
+    """
+    import re
+
+    m = re.match(r"^\s*([А-ЯЁA-Z][^:\n]{1,40}):\s", text)
+    if m:
+        npc_id = _npc_by_head(m.group(1))
+        if npc_id:
+            return npc_id
+    best, best_pos = "", len(text)
+    for npc_id, forms in _NPC_STEMS.items():
+        for form in forms:
+            pos = text.find(form)
+            if pos != -1 and pos < best_pos:
+                best, best_pos = npc_id, pos
+    return best or "none"
+
+
+def _partner_replied(reactions: list[str], partner: str) -> bool:
+    """Реплика адресата есть в npc_reactions («Имя: текст») и не молчание («…»)."""
+    import re
+
+    for item in reactions:
+        m = re.match(r"^\s*([^:\n]{1,40}):\s*(.*)$", item, re.S)
+        if not m:
+            continue
+        if _npc_by_head(m.group(1)) == partner and m.group(2).strip() not in _SILENCE_BODIES:
+            return True
+    return False
+
 # К0-б: журнал промптов стаба (диагностика недетерминизма md5-выбора).
 _PROMPT_LOG: Path | None = None
 
@@ -179,7 +237,13 @@ class ScenarioRunner:
         self._world = world
         self._out = out_path.open("w", encoding="utf-8")
         self._player_name = player_name
-        self._stats: dict[str, int] = {"turns": 0, "fallbacks": 0, "errors": 0, "idle_ticks": 0}
+        self._stats: dict[str, int] = {
+            "turns": 0, "fallbacks": 0, "errors": 0, "idle_ticks": 0,
+            # Метрика «верный рассказчик» (п.1 ревизии 2026-12-21).
+            "narrator_ok": 0, "narrator_hijack": 0, "narrator_absent": 0,
+            "reactions_ok": 0, "reactions_missing": 0,
+            "frame_leaks": 0, "binding_ok": 0,
+        }
         # К0-б шаг 1: read-only tap шины — тик обработки и порядковый номер
         # каждого события. Наблюдение мир не мутирует (Закон XI); демонтаж в
         # finally (прецедент ObservabilityTap ADR-O-361 / tap-окно ADR-O-421).
@@ -261,6 +325,21 @@ class ScenarioRunner:
                 out[str(nid)] = pos
         return out
 
+    def _spoke_to_player(self, step_no: int) -> list[str]:
+        """Источники npc_spoke→player на шаге step_no (механическая привязка)."""
+        out: list[str] = []
+        for rec in self._event_buffer:
+            if (
+                rec.get("kind") == "event"
+                and rec.get("type") == "npc_spoke"
+                and rec.get("target") == "player"
+                and rec.get("step") == step_no
+            ):
+                src = str(rec.get("source") or "")
+                if src and src not in out:
+                    out.append(src)
+        return out
+
     async def do_turn(self, step_no: int, step: dict[str, Any]) -> None:
         self._current_step = step_no
         from app.models.schemas import ChatTurnRequest, PlayerAction
@@ -291,6 +370,31 @@ class ScenarioRunner:
         is_fallback = dm_text.strip() in _FALLBACK_TEXTS or bool(getattr(resp, "llm_degraded", False))
         if is_fallback:
             self._stats["fallbacks"] += 1
+        # Метрика «верный рассказчик»: автор показанного ответа против адресата.
+        partner = str(step.get("partner") or "")
+        narrator = _who_narrates(dm_text)
+        narrator_ok = bool(partner) and narrator == partner
+        if partner:
+            if narrator_ok:
+                self._stats["narrator_ok"] += 1
+            elif narrator == "none":
+                self._stats["narrator_absent"] += 1
+            else:
+                self._stats["narrator_hijack"] += 1
+        reactions = [str(x) for x in (getattr(resp, "npc_reactions", []) or [])]
+        reactions_ok = _partner_replied(reactions, partner)
+        if partner:
+            if reactions_ok:
+                self._stats["reactions_ok"] += 1
+            else:
+                self._stats["reactions_missing"] += 1
+        frame_leak = ("Действие игрока" in dm_text) or ("взаимодействие с" in dm_text)
+        if frame_leak:
+            self._stats["frame_leaks"] += 1
+        spoke_sources = self._spoke_to_player(step_no)
+        binding_ok = bool(partner) and spoke_sources == [partner]
+        if binding_ok:
+            self._stats["binding_ok"] += 1
         self._log(
             step=step_no, kind="turn_result", tick=self._world.tick,
             game_time=self._world.game_time_seconds, dm_response=dm_text,
@@ -299,6 +403,9 @@ class ScenarioRunner:
             llm_degraded=bool(getattr(resp, "llm_degraded", False)),
             fallback=is_fallback, expect=step.get("expect"),
             npc_positions=self._snapshot_positions(),
+            narrator=narrator, narrator_ok=narrator_ok,
+            reactions_ok=reactions_ok, frame_leak=frame_leak,
+            spoke_to_player=spoke_sources, binding_ok=binding_ok,
         )
 
     async def do_idle(self, step_no: int, ticks: int, cap: int) -> None:
@@ -575,6 +682,11 @@ def _isolated_data_copy(real_data_dir: str) -> str:
 
 
 def main() -> None:
+    # Л2/Л5-наблюдаемость: без настройки Python печатает только WARNING+ —
+    # гейты [SPEECH_ACT]/[COMPRESSOR] (INFO) в прогонах были невидимы.
+    import logging
+
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     parser = argparse.ArgumentParser(description="Сценарный проигрыватель К0 (режимы rules/live)")
     parser.add_argument("--scenario", help="JSON сценария (обязателен вне режима --compare)")
     parser.add_argument("--mode", choices=["rules", "live"], help="Обязателен вне режима --compare")
@@ -671,6 +783,17 @@ def main() -> None:
     print(f"[scenario_player] старт: mode={args.mode} tag={args.tag} campaign={world.campaign_id} лог={out_path}")
     stats = asyncio.run(ScenarioRunner(world, out_path, args.player_name).run(steps, args.idle_cap))
     print(f"[scenario_player] ИТОГО: {stats}")
+    _n = stats.get("narrator_ok", 0) + stats.get("narrator_hijack", 0)
+    print(
+        "[scenario_player] МЕТРИКА «верный рассказчик»: "
+        f"верен {stats.get('narrator_ok', 0)}/{_n}"
+        f", захват {stats.get('narrator_hijack', 0)}"
+        f", без автора {stats.get('narrator_absent', 0)}"
+        f", реплика адресата в реакциях {stats.get('reactions_ok', 0)}"
+        f"/{stats.get('reactions_ok', 0) + stats.get('reactions_missing', 0)}"
+        f", привязка npc_spoke {stats.get('binding_ok', 0)}"
+        f", протечек рамки {stats.get('frame_leaks', 0)}"
+    )
 
     # 2.15б: автогейт — живой backend/data обязан остаться байт-в-байт тем же.
     _data_hashes_after = _hash_data_dir(_real_data_dir)

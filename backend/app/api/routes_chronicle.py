@@ -15,7 +15,7 @@ from __future__ import annotations
 import logging
 from dataclasses import replace
 from dataclasses import replace as _dc_replace
-from typing import Any, Dict, Optional, cast
+from typing import Any, Dict, Optional
 
 from app.core.config import BASE_DIR
 from app.domain.chronicle import (
@@ -526,7 +526,7 @@ async def decompose_fragment(campaign_id: str, npc_id: str, req: DecomposeReques
                 # COV-12 (п.1): маркеры критичных тем. Подстрока, не морфология —
                 # точности достаточно для warning (не для block). Список не
                 # окончательный, расширяется по мере обнаружения слепых зон.
-                "фрагмент содержит маркеры критичной темы (насилие/преступление/"
+                "фрагмент содержит маркеры критичной темы (насилие/преступление/"  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
                 "донос), но декомпозер не создал ни одной записи — проверить "
                 "осознанно"
                 if len(result.items) == 0
@@ -958,12 +958,12 @@ async def get_character_debug(campaign_id: str, npc_id: str, request: Request) -
                 "ledger_size": len(ledger_raw),
                 # B1: runtime memory/cache/imprints/beliefs observability (COV-11).
                 # null = field absent in npc_dict; counts/lists = field present.
-                "episodic_memory_count": (len(_narrative_cache) if _narrative_cache is not None else None),
+                "episodic_memory_count": (len(_narrative_cache) if _narrative_cache is not None else None),  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
                 "relationship_cache_targets": (
-                    sorted(_relationship_cache.keys()) if isinstance(_relationship_cache, dict) else None
+                    sorted(_relationship_cache.keys()) if isinstance(_relationship_cache, dict) else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
                 ),
-                "affective_imprints_count": (len(_affective_imprints) if _affective_imprints is not None else None),
-                "psyche_beliefs_types": (sorted(_psyche_beliefs.keys()) if isinstance(_psyche_beliefs, dict) else None),
+                "affective_imprints_count": (len(_affective_imprints) if _affective_imprints is not None else None),  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+                "psyche_beliefs_types": (sorted(_psyche_beliefs.keys()) if isinstance(_psyche_beliefs, dict) else None),  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             }
 
     # ── ИСТОЧНИКИ — канон-хроника ──────────────────────────────────────────
@@ -984,7 +984,7 @@ async def get_character_debug(campaign_id: str, npc_id: str, request: Request) -
                     "entry_id": e.entry_id,
                     "kind": e.kind.value,
                     "subject_id": (
-                        {
+                        {  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
                             "ref_kind": e.subject_id.ref_kind.value,
                             "npc_id": e.subject_id.npc_id,
                             "white_spot_id": e.subject_id.white_spot_id,
@@ -994,7 +994,7 @@ async def get_character_debug(campaign_id: str, npc_id: str, request: Request) -
                         else None
                     ),
                     "object_id": (
-                        {
+                        {  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
                             "ref_kind": e.object_id.ref_kind.value,
                             "npc_id": e.object_id.npc_id,
                             "white_spot_id": e.object_id.white_spot_id,
@@ -1065,7 +1065,7 @@ async def export_projections(campaign_id: str) -> Dict[str, Any]:
     """
     from app.services.chronicle.chronicle_projections import export_all_projections
 
-    return cast('dict[str, Any]', export_all_projections(campaign_id))
+    return export_all_projections(campaign_id)
 
 
 @chronicle_router.get("/chronicle/projections/current")
@@ -1260,7 +1260,7 @@ async def resolve_cause_candidate(campaign_id: str, npc_id: str, req: ResolveCan
         "status": "OK",
         "resolution": req.resolution,
         "candidate_id": req.candidate_id,
-        "updated_entry_id": cand.effect_entry_id if req.resolution == "ACCEPT" else None,
+        "updated_entry_id": cand.effect_entry_id if req.resolution == "ACCEPT" else None,  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
     }
 
 

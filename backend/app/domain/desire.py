@@ -43,6 +43,11 @@ class DesireSource(str, Enum):
     Расширение реестра = мини-ADR (закрытый реестр, класс ADR-O-349).
     """
 
+    # Мини-ADR (в составе ADR-O-453, вердикт Мастера 2026-12-20):
+    # AUTHOR — исходное условие личности из авторского канона:
+    # не жизненная сила и не продукт генератора. origin_ref указывает
+    # на конкретную канонную запись (chronicle:<entry_id>).
+    AUTHOR = "author"
     NEED = "need"
     DRIVE = "drive"
     VALUE = "value"
@@ -54,6 +59,27 @@ class DesireSource(str, Enum):
 def _clamp01(value: Any) -> float:
     """Кламп [0..1]: онтологические bounds — до коммита, не после (ADR-O-207)."""
     return max(0.0, min(1.0, float(value)))
+
+
+# П.4 подшаг 2: вопрос о мечтах — единственная дверь авторских желаний
+# (DESIRE_SEED -> память desire/fantasy) в lived-блок диалога. Лексика
+# живёт в домене желаний: домен знает свои слова, исполнитель — нет.
+_DESIRE_Q_ROOTS: tuple[str, ...] = (
+    "мечт",
+    "хочеш",
+    "хочет",
+    "грез",
+    "стрем",
+    "собира",
+    "будущ",
+    "планир",
+)
+
+
+def is_desire_question(text: str) -> bool:
+    """Это вопрос о мечтах/желаниях/планах? (п.4 подшаг 2)."""
+    lowered = (text or "").lower()
+    return any(root in lowered for root in _DESIRE_Q_ROOTS)
 
 
 @dataclass(frozen=True)

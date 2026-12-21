@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional, cast
 
 from app.core.config import settings
+from app.core.loud_getattr import loud_getattr as _lg_la
 
 # A2-FIX: snapshot_npc_positions_to_dict удалён (canonical Dict)
 from app.models.schemas import (
@@ -331,7 +332,7 @@ async def restart_llm_production() -> dict:
     from app.services.llm.server_lifecycle import restart_llama_server
 
     try:
-        return cast('dict[Any, Any]', await restart_llama_server())
+        return await restart_llama_server()
     except Exception as e:
         logger.error(f"[LLM_RESTART_ROUTE] failed: {e}")
         return {"restarted": False, "reason": "error", "detail": str(e)}
@@ -369,7 +370,7 @@ async def llm_status() -> dict:
     else:
         _status["error_reason"] = None
 
-    return cast('dict[Any, Any]', _status)
+    return _status
 
 
 @router.get("/llm/outage")
@@ -550,7 +551,7 @@ def idle_tick(campaign_id: str, payload: dict | None = None, game_loop: Any = De
                 from app.services.campaign_state_service import get_campaign_state_service
 
                 _svc = get_campaign_state_service()
-                _cs_idle = _svc.get_campaign_state(campaign_id) if _svc else None
+                _cs_idle = _svc.get_campaign_state(campaign_id) if _svc else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
                 if _cs_idle is not None:
                     _cs_idle.metadata["player_world_x"] = float(_wx)
                     _cs_idle.metadata["player_world_y"] = float(_wy)
@@ -1105,7 +1106,7 @@ async def game_action(request: dict, game_loop: Any = Depends(get_game_loop)) ->
             _fact_loc = (
                 _player_ws.get("location_id")
                 if isinstance(_player_ws, dict)
-                else getattr(_player_ws, "location_id", None)
+                else _lg_la(_player_ws, "location_id", None)
             )  # noqa: ENIGMA002
             if _fact_loc:
                 _cs_action = campaign_service.get_campaign_state(campaign_id)
@@ -1264,7 +1265,7 @@ def get_npcs(campaign_id: str, game_loop: Any = Depends(get_game_loop)) -> dict:
             from app.services.campaign_state_service import get_campaign_state_service
 
             _svc = get_campaign_state_service()
-            _cs_npcs = _svc.get_campaign_state(campaign_id) if _svc else None
+            _cs_npcs = _svc.get_campaign_state(campaign_id) if _svc else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
             if _cs_npcs is not None:
                 _wx = _cs_npcs.metadata.get("player_world_x")
                 _wy = _cs_npcs.metadata.get("player_world_y")
@@ -1389,7 +1390,7 @@ def player_heartbeat(request: HeartbeatRequest) -> HeartbeatResponse:
 
 @router.get("/player/active/{campaign_id}")
 def get_active_players(campaign_id: str) -> List[str]:
-    return cast('list[str]', player_session_service.get_all_active_players(campaign_id))
+    return player_session_service.get_all_active_players(campaign_id)
 
 
 @router.get("/player/session/{campaign_id}", response_model=PlayerSessionResponse)

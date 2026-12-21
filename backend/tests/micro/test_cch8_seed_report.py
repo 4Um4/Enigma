@@ -150,15 +150,15 @@ def test_9_control_report_matches_actual_seed_not_fixture():
     Если взять одну entry и изменить её payload так, чтобы seeder пропустил её,
     отчёт должен отразить новое skip-причину — это доказывает, что отчёт
     читает реальный канон, а не зашитые значения.
-    Используем guard_borko: ищем BELIEF_SEED (все 7 без belief_type),
+    Используем maid_lusya: BELIEF_SEED Ж-2б (belief_type=guild_deal вне реестра),
     ожидаем skip_reason содержит 'outside registry'.
     Дополнительно: проверяем EFFECT на blacksmith_orm — trauma без triggers
     должен быть SKIPPED с reason='trauma without triggers'."""
-    npc_id = "guard_borko"
+    npc_id = "maid_lusya"
     r = build_seed_report(npc_id)
     assert r is not None
     belief_entries = [e for e in r.entries if e.source_kind == "BELIEF_SEED"]
-    assert len(belief_entries) > 0, "guard_borko должен иметь BELIEF_SEED entries"
+    assert len(belief_entries) > 0, "maid_lusya должен иметь BELIEF_SEED entries"
     # Проверяем фактическое состояние каждой записи на соответствие реестру
     from app.models.npc.beliefs import BeliefType
 

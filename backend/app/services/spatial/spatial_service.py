@@ -19,7 +19,7 @@ import heapq
 import logging
 import math
 from collections import OrderedDict
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Set, Tuple, cast
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Set, Tuple
 
 if TYPE_CHECKING:
     from app.domain.traversal import LocalGeometry
@@ -152,10 +152,10 @@ class SpatialService:
         r_sq = perception_radius**2
 
         def _seg_in_range(x1: float, y1: float, x2: float, y2: float) -> bool:
-            return cast('bool', point_to_segment_dist_sq((cx, cy), (x1, y1), (x2, y2)) <= r_sq)
+            return point_to_segment_dist_sq((cx, cy), (x1, y1), (x2, y2)) <= r_sq
 
         def _rect_in_range(rx: float, ry: float, rw: float, rh: float) -> bool:
-            return cast('bool', point_to_rect_min_dist_sq((cx, cy), rx, ry, rw, rh) <= r_sq)
+            return point_to_rect_min_dist_sq((cx, cy), rx, ry, rw, rh) <= r_sq
 
         walls = tuple(
             WallSegment(w["x1"], w["y1"], w["x2"], w["y2"])
@@ -496,7 +496,7 @@ class SpatialService:
         crowd = self._overlay.crowd_density.get(node.node_id, 0.0)
         score -= crowd * 4.0
 
-        return cast('float', score)
+        return score
 
     def _dist_weight(self, dist: float, urgency: Urgency) -> float:
         """Вес дистанции. URGENT усиливает предпочтение ближних целей."""
@@ -508,7 +508,7 @@ class SpatialService:
         risk = self._overlay.risk_zones.get(node.node_id, 0.0)
         light = self._overlay.light_levels.get(node.node_id, 0.8)
         base_penalty = -risk * 4.0 - (1.0 - light) * 2.0
-        return cast('float', base_penalty * 0.3 if urgency == Urgency.URGENT else base_penalty)
+        return base_penalty * 0.3 if urgency == Urgency.URGENT else base_penalty
 
     # ── Поиск пути ────────────────────────────────────────────────────
 
@@ -625,7 +625,7 @@ class SpatialService:
         if blocked:
             cost += 50.0 if urgency == Urgency.NORMAL else 15.0
 
-        return cast('float', cost)
+        return cost
 
     def _reconstruct_path(self, came_from: Dict[str, str], current_id: str) -> List[NodeRef]:
         """Восстанавливает путь из came_from маппинга."""
@@ -731,7 +731,7 @@ class SpatialService:
     def is_reachable(self, node: NodeRef, urgency: Urgency = Urgency.NORMAL) -> bool:
         """Проверяет достижимость узла с учётом overlay."""
         if node.node_id in self._overlay.blocked_nodes:
-            return cast('bool', urgency == Urgency.URGENT)
+            return urgency == Urgency.URGENT
         return node.node_id in self._graph
 
     @staticmethod

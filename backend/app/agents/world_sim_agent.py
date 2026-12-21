@@ -5,7 +5,7 @@ Uses capability-based routing for world simulation.
 """
 
 import logging
-from typing import Optional, cast
+from typing import Optional
 
 from app.services.llm import ModelRouter, get_router
 
@@ -78,11 +78,11 @@ class WorldSimulationAgent:
 Учитывай текущую ситуацию и предыдущие события."""
 
         try:
-            return cast('str', self.router.request_for_agent(
+            return self.router.request_for_agent(
                 agent_name="world",
                 prompt=prompt,
                 system_prompt=system_prompt,
-            ))
+            )
         except Exception as e:
             logger.error(f"World event error: {e}")
             return "Ничего особенного не происходит."

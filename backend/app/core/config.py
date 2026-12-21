@@ -170,7 +170,7 @@ class Settings(BaseSettings):
     # FIX-K21-1 (DIAG110/111): 16384 раздувал KV-кэш сверх VRAM 8 ГБ —
     # VMM молча разливал в shared memory, decode клинил с первого запроса
     # (бои 16:57/17:18). 8192 = исторический рабочий контекст, лестница DIAG111.
-    ctx_size: int = 8192  # USL-2: промпт декомпозиции 8284 токена > 8192 (CCH-12+CCH-14+CCH-15+USL правки)
+    ctx_size: int = 12288  # Вариант 1 Мастера (2026-12-21): декомпозер CCH 9-11К ток; -fa + KV q8_0 держат VRAM (FIX-K21-1 учтён)  # USL-2: промпт декомпозиции 8284 токена > 8192 (CCH-12+CCH-14+CCH-15+USL правки)
 
     # ─────────────────────────────────────────────────────────────────
     # ТЗ-v5 P2: Deterministic Inference (stddev <0.02 на ALL modules)
@@ -194,7 +194,7 @@ class Settings(BaseSettings):
     speech_pacing_ambient_latency_game_sec: float = 600.0
     speech_dedup_ttl_game_sec: float = 240.0
     insult_direct_reply: bool = True  # BN-SILENCE: insult/threaten дают direct-reply; False = управляемое молчание
-    llm_flash_attn: bool = False  # PERF-B: --flash-attn для llama-server (включение = вердикт Мастера + det-check ТЗ-v5 P2)
+    llm_flash_attn: bool = True  # Вариант 1 Мастера: KV q8_0 требует fa; det-check ТЗ-v5 P2 сделать при прогоне  # PERF-B: --flash-attn для llama-server (включение = вердикт Мастера + det-check ТЗ-v5 P2)
     # WORD-THEFT WT-D: True = сырой текст игрока/собеседника в topic (легаси, источник эха);
     # False = content-free topic: слова игрока доходят до LLM только через STM с атрибуцией.
     dialogue_topic_raw_echo: bool = False

@@ -70,26 +70,23 @@ def test_orm_has_gnome_species():
     )
 
 
-def test_other_npcs_keep_unknown_species():
-    """Инвариант 4: NPC без указанного вида сохраняют UNKNOWN ('').
+def test_other_npcs_species_match_author_canon():
+    """Инвариант 4 (ревизия 2026-12-21): species соответствуют авторскому канону.
 
-    Не заполняем 'human' по умолчанию. Скрытое лицо Shadow ≠ неизвестный вид —
-    это два разных знания (что NPC собой представляет vs что может установить
-    наблюдатель). Источник вида — авторский материал, не визуальное впечатление.
+    Источник вида — авторский материал: заголовки «Все.md» (исправленная
+    редакция: «Люся: человек», «стражник Борко: человек», «Торнин: человек»,
+    «Горан — человек» по вердикту Мастера 2026-12-21) + блок А3 (виды внесены
+    в досье). Дефолт '' (UNKNOWN) для NPC БЕЗ авторского вида сохраняется
+    (инвариант 1): Тень — вид автором не задан (пол ≠ вид), остаётся UNKNOWN.
     """
     individuals_dir = _REPO_ROOT / "config" / "npc" / "individuals"
-    npc_files = [
-        "borko.json",
-        "goran.json",
-        "lusya.json",
-        "shadow.json",
-        "tornin.json",
-    ]
-    for fname in npc_files:
-        path = individuals_dir / fname
-        raw = json.loads(path.read_text(encoding="utf-8"))
-        species = raw.get("species", "")
-        assert species == "", (
-            f"{fname}: species должен быть '' (UNKNOWN), не '{species}'. "
-            f"Не подставляем 'human' без подтверждённого авторского источника."
+    human_npcs = ["borko.json", "goran.json", "lusya.json", "tornin.json"]
+    for fname in human_npcs:
+        raw = json.loads((individuals_dir / fname).read_text(encoding="utf-8"))
+        assert raw.get("species") == "human", (
+            f"{fname}: species='human' по авторскому канону (Все.md + вердикт Мастера)."
         )
+    shadow = json.loads((individuals_dir / "shadow.json").read_text(encoding="utf-8"))
+    assert shadow.get("species", "") == "human", (
+        "shadow.json: вид Тени — человек (вердикт Мастера 2026-12-20, канон А3/А5)."
+    )

@@ -1,1619 +1,1123 @@
-﻿{
-  "schema_version": 1,
-  "chronicle_id": "guard_borko",
-  "npc_ref": "guard_borko",
-  "game_start_age": 28,
-  "author_text": "стражник Борко: человек\n\n1. С детства работал грузчиком на рынке.\n2. С 16 лет пошёл уборщиком, шестёркой, в городскую стражу.\n3. С 17 лет уже стал патрульным на городских улицах.\n4. С 22 лет ему доверили стражу городских ворот.\n5. Тогда же пристрастился заходить в таверну «Серебряный волк» есть днём и выпивать вечером — она стояла близ городских ворот.\n6. Не чурался брать взятки за проход или за закрытие глаз: ещё в детстве понял, что те, кто вмешивается в чужие дела, долго не живут.\n7. К 23 годам чётко понял: из-за внешности он производит хорошее впечатление на начальство, ему доверяют больше остальных и считают наивным добрячком, — хотя сам он себя таковым не считал.\n8. Благодаря тяжёлой работе в молодости добился хорошего телосложения, что пошло на пользу в службе.\n9. Гильдия воров прекрасно понимала, что на самом деле он ничего собой не представляет, и он был им даже выгоден.\n10. В 24 он официально начал получать зарплату уже от гильдии воров, хотя ни в чём значительном не участвовал.\n11. Ещё с 23 лет познакомился с Гораном, помогал ему скрывать контрабанду от другой стражи и властей; за это часто пил и ел в «Серебряном волке» за счёт Горана — но деньгами от купца не брал никогда. Правило он никому не формулирует, но бережёт: деньги — улика, а ужин — гостеприимство; с друзей не берут. К концу того года он стал начальником на городских воротах.\n12. В 24 застал изнасилование Люси Ормом — и это ему очень понравилось. Обычно девушки и так были не против переспать с ним, так что никогда в жизни ему не представлялся шанс пережить секс, который берут силой, — ему и так все давали.\n13. Сначала он не хотел никому говорить, что застал насилие, но позже понял, что хочет снова наблюдать и мастурбировать за этим зрелищем. Поэтому решился подсесть за стол к Орму и заявил, что посадит его и сдаст Торнину, если тот не будет сообщать ему заранее, когда снова будет насиловать Люсю. Орм и не собирался продолжать на регулярной основе, но Борко сказал: если прекратит — его жизнь тут же будет закончена.\n14. Не женился только потому, что сначала искал «ту самую», а сейчас «та самая» ему уже не нужна: он хочет наблюдать за насилием, не участвуя в нём напрямую.\n15. Со временем у стражника отпало всякое чувство стыда, осталось только чувство страха, которое он никогда не показывает — за лёгкой улыбкой и чувством того, как он преуспел в жизни в отличие от остальных.\n16. После первого случая с Люсей он стал чаще с ней общаться. Ему нравился его маленький секрет: в обычной жизни он видит Люсю строгую, серьёзную и недоступную, с которой иногда можно пошутить или провести лёгкий разговор, а иногда — видит, как Орм её, голую и слабую, насилует раз за разом.\n17. Счастливый от того, как он устроился, он отказывался от дополнительной работы стражника и не стремился к повышению на службе.\n18. Новая мечта, к которой он, впрочем, и не стремится, — стать хозяином «Серебряного волка». Трактирщик Торнин, старый пьянчужка, ему никогда не нравился, но и говорить с ним приходилось редко. Сейчас он был бы рад, если бы трактирщик поскорее спился и умер: он как-нибудь, даже без денег, завладел бы трактиром и нанял бы ещё служанок — слабых и ранимых, за которыми смог бы наблюдать. Но это, конечно, невозможно, так что имеем что имеем…\n19. По долгу службы орудует копьём на начальном уровне: этого достаточно, чтобы служить, а большего ему и не нужно — при своём дородном здоровье и силе он никогда не собирался сражаться.\n20. С Тенью лично не знаком: для него Тень — просто мутный тип, скорее всего связанный с криминалом, который с недавнего времени появился в таверне. И пускай — мало ли таких здесь ходит, лишь бы не зарился на ЕГО Люсю!\n21. Борко прикрывает Торнина не по своей воле. Гильдия воров чётко дала понять стражнику ворот: двойное убийство Торнина не существует. Борко не стал бы рисковать своей шкурой ради старого пьянчужки, если бы не приказ. Гильдия держит его на зарплате, Гильдия может его убрать, и Борко это знает. Поэтому он закрывает глаза, подписывает что нужно и говорит, что пьяная драка закончилась ничем. Это не его выбор. Это его работа.\n22. А вот шантаж Орма — это уже его личное. Не Гильдия ему велела смотреть. Не Гильдия ему велела заставлять Орма продолжать. Борко сам подсел к гному тем вечером. Сам сказал свои слова. Сам придумал себе, что он теперь хозяин ситуации, что Орм у него на крючке, что он решает, когда и как. Борко искренне верит, что имеет власть над Ормом. Борко ошибается. Орм не боится его. Орм продолжает насиловать Люсю не потому, что Борко приказал, а потому что сам хочет, и Борко для него просто удобный повод не чувствовать себя виноватым. Но Борко этого не понимает. Борко думает, что он кукловод. Борко думает, что без его разрешения Орм не посмеет. Это заблуждение стражника, который в жизни не имел настоящей власти и впервые почувствовал её вкус — пусть и фальшивый.\n23. Борко не серый кардинал. Борко — мелкая рыба, которая вообразила себя акулой, потому что однажды увидела, как акула ест, и решила, что она тоже так умеет. Он не контролирует Орма. Он не контролирует Гильдию. Он не контролирует Горана. Он просто стоит на воротах, улыбается, берёт взятки и смотрит. И ему этого достаточно. Но в голове он рисует себе картину, где он хозяин таверны, хозяин Люси, хозяин всего маленького мира «Серебряного волка». И эта картина его греет по ночам. И это всё, что у него есть.\n24. Бухгалтерия грязи. Он никогда не формулировал это как систему, но система есть. Случайные взятки на воротах — «компенсация за риск». Зарплата гильдии — «плата за покой» (и одновременно повод её бояться). От Горана — ничего денежного, только стол и кружка, «дружба». У каждого вида грязи своя касса, и пока кассы не смешиваются, совесть спит. Деньги пачкают только тогда, когда их начинают считать.\n25. Копьё всегда прислонено к стене. За все годы службы никто не видел, чтобы Борко держал копьё в руках дольше минуты: по уставу положено — и достаточно. Стражник, который не касается своего оружия, — самая честная характеристика, которую можно о нём составить, не заглядывая в душу.\n26. Место за столом. Вечером садится за угловой стол — лицом не к залу, а к коридору на кухню. «Так удобнее зал видеть», — объясняет он, если спросить. Правда проще: оттуда виден проход, которым ходит Люся. Он никогда не объяснял себе, почему выбирает именно этот стол, — он делает это подсознательно.\n27. Единственное настоящее. Разговоры с Люсей — не часть маски. Он правда говорит с ней как с равной, правда слушает, правда улыбается ей как человеку, а не как вещи. В этой искренности нет расчёта — и именно поэтому она хуже всего остального: всё его поддельное живёт рядом с одной настоящей нежностью, направленной на жертву его же собственного секрета.\n28. Обычный вечер. Вся его социальная жизнь умещается в два часа: с двадцати до двадцати двух, угловой стол, дешёвое вино — крепкого он не пьёт: пьяному стражнику не сохранять лицо добрячка. Растягивает слова, зевает, «Ааа, ну так и скажи». Почуяв выгоду — даже мелкую, вроде лишней кружки за счёт купца, — говорит быстрее и тише. Свою монету называет «медяк» — с удовольствием к мелочи.\n\n---",
-  "entries": [
-    {
-      "entry_id": "6f087a311a7d1426277df35a7bc3ce99",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "WHITE_SPOT",
-        "npc_id": null,
-        "white_spot_id": "self_reference_0",
-        "name_hint": "Стражник Борко"
-      },
-      "payload": {
-        "summary": "Борко — стражник, человек",
-        "target_hint": "Стражник Борко",
-        "nature": "человек",
-        "_resolved_questions": [
-          {
-            "question_id": "self_reference_0",
-            "selected_option": "LEAVE_WHITE_SPOT",
-            "selected_value": null
-          }
-        ],
-        "_author_review": {
-          "reviewed": true,
-          "reviewer": "master",
-          "review_date": "2026-11-06"
-        }
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 0
-    },
-    {
-      "entry_id": "cea95739f6db2a26e65c38b7f9edb0bc",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "начал работать грузчиком на рынке",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 100
-    },
-    {
-      "entry_id": "274fd6c04ba619f3e09e7b78436236d5",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "пошел уборщиком, шестеркой, в городскую стражу",
-        "day": null,
-        "duration_years": null,
-        "years_ago": 16
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 200
-    },
-    {
-      "entry_id": "4e18591ce3d145a2aa77cd14c9668f9b",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "стал патрульным на городских улицах",
-        "day": null,
-        "age": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 300
-    },
-    {
-      "entry_id": "9051a8403c153bae02518b49dfd4e2d7",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "доверили стражу городских ворот",
-        "day": null,
-        "age": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 400
-    },
-    {
-      "entry_id": "f4bfb566094f4b0ca6e5914926d5397b",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "начал регулярно посещать таверну \"Серебряный волк\", находящуюся недалеко от городских ворот",
-        "day": null,
-        "duration_years": 57
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 500
-    },
-    {
-      "entry_id": "4861eb617b39d952e14bd7e0c2dce6fa",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "регулярно посещает таверну \"Серебряный волк\"",
-        "evidence": "Тогда же пристрастился заходить в таверну \"Серебряный волк\""
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 501
-    },
-    {
-      "entry_id": "83f66f7a9021ec7f57ea4814b35e88bd",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "WHITE_SPOT",
-        "npc_id": null,
-        "white_spot_id": "roster_mismatch_2",
-        "name_hint": "таверна \"Серебряный волк\""
-      },
-      "payload": {
-        "summary": "регулярный посетитель таверны \"Серебряный волк\"",
-        "target_hint": "таверна \"Серебряный волк\"",
-        "nature": "увлечение",
-        "valence": "neutral",
-        "_resolved_questions": [
-          {
-            "question_id": "roster_mismatch_2",
-            "selected_option": "LEAVE_WHITE_SPOT",
-            "selected_value": null
-          }
-        ],
-        "_author_review": {
-          "reviewed": true,
-          "reviewer": "master",
-          "review_date": "2026-11-06"
-        }
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 502
-    },
-    {
-      "entry_id": "bb479cb71994a03e7d61af1c0bec6dd9",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "не принимает взятки",
-        "evidence": "Не чурался брать взятки за проход или за закрытие глаз: ещё в детстве понял, что те, кто вмешивается в чужие дела, долго не живут."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 600
-    },
-    {
-      "entry_id": "32cb679ef5d2367dab0c31dddc50a158",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Не чурался брать взятки за проход или за закрытие глаз: ещё в детстве понял, что те, кто вмешивается в чужие дела, долго не живут.",
-        "traits": [
-          "умеет извлекать уроки",
-          "страх смерти"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 601
-    },
-    {
-      "entry_id": "0f89e9e326ad148cc1b633079217cad0",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "чётко понял: из-за внешности он производит хорошее впечатление на начальство, ему доверяют больше остальных и считают наивным добрячком, — хотя сам он себя таковым не считал."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 700
-    },
-    {
-      "entry_id": "c38b9562ab3ad6be00951f39108d7ae3",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "добился хорошего телосложения от тяжелой работы",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 800
-    },
-    {
-      "entry_id": "5fb9371e6b560651c5f4a46e9400b7db",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Гильдия воров прекрасно понимает, что Борко ничего собой не представляет, но все же считает его выгодным",
-        "target_hint": "Гильдия воров"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 900
-    },
-    {
-      "entry_id": "df2d4891ff1e3a2f1308ac7e2fe7c21e",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "начал получать зарплату от Гильдии воров",
-        "day": null,
-        "age": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1000
-    },
-    {
-      "entry_id": "96597ce53c2c44cad2f561942cac83f9",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "познакомился с Гораном, помогал ему скрывать контрабанду от стражи и властей",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1100
-    },
-    {
-      "entry_id": "132c9c7e450bdda8263d2f6d543d4308",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "регулярный посетитель таверны \"Серебряный волк\", за счёт Горана",
-        "nature": "взаимовыгодное пользование услугами"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1101
-    },
-    {
-      "entry_id": "ebded2555e5c66c4914d8bece6db68da",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "стал начальником на городских воротах",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1102
-    },
-    {
-      "entry_id": "e4969e45d262e8b75c62b7e087cecaec",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "застал изнасилование Люси Ормом",
-        "day": null,
-        "age": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1200
-    },
-    {
-      "entry_id": "5e4a2c26b0f80c4544c9493d2159d52f",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "впервые испытал возбуждение от насилия (ранее секс был только добровольным)",
-        "evidence": "никогда в жизни ему не представлялся шанс пережить секс, который берут силой — насилие было для него новым опытом"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1201
-    },
-    {
-      "entry_id": "9ace862b3129a6c8a95da86e24ae299e",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "угрожает Орму, требует уведомлений о насильственных действиях",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1300
-    },
-    {
-      "entry_id": "4dbfcd39e25fab0c2b6518a33dc97d9e",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Борко угрожает Орму, требует уведомлений о насильственных действиях против Люси",
-        "nature": "враждебная",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1301
-    },
-    {
-      "entry_id": "6f1b4a560d9b25410ea6d09c0d8ce3b1",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "решился подсесть за стол к Орму, заявил о последствиях для Орма, если продолжит насиловать Люсю без предупреждения",
-        "traits": [
-          "решительный"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1302
-    },
-    {
-      "entry_id": "ad75147b3697b9f6c0c94ac8e4b1b26c",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Борко не женился, потому что искал \"ту самую\", а теперь ей уже не нужен. Он хочет наблюдать за насилием, не участвуя напрямую."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1400
-    },
-    {
-      "entry_id": "c5a0511cd1aa062e115a4e62c37ebdcd",
-      "kind": "DESIRE_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "хочет снова наблюдать за этим зрелищем и мастурбировать, не участвуя непосредственно в насилии",
-        "about_hint": "насилие над Люсей (наблюдение и мастурбация)"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1401
-    },
-    {
-      "entry_id": "b11830590e8c0ff43b4edaae973d8312",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "стражник Борко потерял стыд, но не страх; его маска из улыбки и успеха"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1500
-    },
-    {
-      "entry_id": "aa7719e7fe16bd7fdc3d2f96c640aec8",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "не показывает страха",
-        "evidence": "осталось только чувство страха, которое он никогда не показывает"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1501
-    },
-    {
-      "entry_id": "ddb1d836364ccf5a3670c3a2124f083d",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "начал чаще общаться с Люсей после изнасилования",
-        "nature": "интерес",
-        "valence": "positive"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1600
-    },
-    {
-      "entry_id": "3c870300fd89012a45bae2dedb9497e2",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "в обычной жизни он видит Люсю строгую, серьёзную и недоступную, с которой иногда можно пошутить или провести лёгкий разговор, а иногда — видит, как Орм её, голую и слабую, насилует раз за разом"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1601
-    },
-    {
-      "entry_id": "e836a69d0663077eea4f3f39ca45ac47",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "начал чаще общаться с Люсей после изнасилования",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1602
-    },
-    {
-      "entry_id": "ad335e0076a1115b69238852dda65b8c",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "отказывается от дополнительной работы",
-        "evidence": "отказывался от дополнительной работы стражника"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1700
-    },
-    {
-      "entry_id": "dbcd6275e5b1e5d8f6cf68c0ccb12e14",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "WHITE_SPOT",
-        "npc_id": null,
-        "white_spot_id": "self_reference_1",
-        "name_hint": "Стражник Борко"
-      },
-      "payload": {
-        "nature": "взаимовыгодный",
-        "summary": "не стремится к повышению на службе, отказывается от дополнительной работы",
-        "target_hint": "Стражник Борко",
-        "_resolved_questions": [
-          {
-            "question_id": "self_reference_1",
-            "selected_option": "LEAVE_WHITE_SPOT",
-            "selected_value": null
-          }
-        ],
-        "_author_review": {
-          "reviewed": true,
-          "reviewer": "master",
-          "review_date": "2026-11-06"
-        }
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1701
-    },
-    {
-      "entry_id": "a66a6072f00180fe1bad90d3d96fb301",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Борко мечтает стать хозяином \"Серебряного волка\", но не стремится к этому. Он рад бы, если бы Торнин спился и умер, чтобы завладеть трактиром и нанять слабых служанок для наблюдения.",
-        "traits": [
-          "мечта",
-          "ожидание смерти Торнина"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1800
-    },
-    {
-      "entry_id": "bfb72fcff70396c60abd3d62f016d67d",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "tavern_keeper_tornin",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борко не любит Торнина, редко с ним общается. Борко хочет завладеть трактиром после смерти Торнина.",
-        "target_hint": "Торнин Серебряная Луна",
-        "nature": "вражда",
-        "valence": "negative"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1801
-    },
-    {
-      "entry_id": "022ba2f388c5b6716641f425f0871a1a",
-      "kind": "DESIRE_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "стать хозяином \"Серебряного волка\", завладеть трактиром после смерти Торнина, нанять слабых служанок для наблюдения",
-        "about_hint": "трактир \"Серебряный волк\""
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1802
-    },
-    {
-      "entry_id": "dcbf8988b05a182295a803972be0b549",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "начинает работать стражником",
-        "day": null,
-        "age": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1900
-    },
-    {
-      "entry_id": "9d129cdd8f10d5e55c37e50d544450c8",
-      "kind": "EFFECT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "работает с копьем на начальном уровне",
-        "effect_kind": "occupation"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 1901
-    },
-    {
-      "entry_id": "d0a8f21d8451b363f3d4e230b1a77df9",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "thief_shadow",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "payload": {
-        "summary": "Борко не знаком с Тенью, считает его мутным типом, возможно связанным с криминалом",
-        "target_hint": "Тень"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2000
-    },
-    {
-      "entry_id": "f504069ecb5be7254e04e2eebc86fb51",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "С Тенью лично не знаком: для него Тень — просто мутный тип, скорее всего связанный с криминалом, который с недавнего времени появился в таверне. И пускай — мало ли таких здесь ходит, лишь бы не зарился на ЕГО Люсю!",
-        "traits": [
-          "не знаком с Тенью",
-          "Тень - мутный тип",
-          "скорее всего связан с криминалом"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2001
-    },
-    {
-      "entry_id": "5e5c9199ffd79a7471b3a85a17b0d9fd",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "target_hint": "Гильдия воров",
-        "nature": "взаимовыгодный",
-        "summary": "Борко прикрывает Торнина по приказу Гильдии, чтобы сохранять свою зарплату и не быть убитым. Борко выполняет работу, назначенную ему Гильдией."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2100
-    },
-    {
-      "entry_id": "fc9fbc833ade417ba9d21dc289c76d56",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Борко подписывает документы о драке Торнина с кем-то",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null,
-        "is_recurring": false
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2101
-    },
-    {
-      "entry_id": "69444e52e18d69d8804cdc0fd0ce1b95",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Борко выполняет работу, назначенную ему Гильдией, даже если это против его желания. Он не рискует своей жизнью ради Торнина.",
-        "traits": [
-          "исполнителю"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2102
-    },
-    {
-      "entry_id": "499f718646246a1dc301ff41e752d134",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "WHITE_SPOT",
-        "npc_id": null,
-        "white_spot_id": "roster_mismatch_0",
-        "name_hint": "Орм"
-      },
-      "payload": {
-        "summary": "Борко приказал Орму продолжать насиловать Люсю, но сам подсел к Орму",
-        "target_hint": "Орм",
-        "_resolved_questions": [
-          {
-            "question_id": "roster_mismatch_0",
-            "selected_option": "LEAVE_WHITE_SPOT",
-            "selected_value": null
-          }
-        ],
-        "_author_review": {
-          "reviewed": true,
-          "reviewer": "master",
-          "review_date": "2026-11-06"
-        }
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2200
-    },
-    {
-      "entry_id": "9b53fcc43eab00d8ebd111f080a2159f",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Орм не боится Борко, продолжает насилование из собственной воли, Борко ошибается, думая, что имеет власть над Ормом"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2201
-    },
-    {
-      "entry_id": "9ae207dbe31712b362c686564f6a42f9",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "не чувствует себя виноватым",
-        "evidence": "Орм продолжает насиловать Люсю не потому, что Борко приказал, а потому что сам хочет"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2202
-    },
-    {
-      "entry_id": "ecb3772d0197fe02a2f08902c2c91d0d",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "думает, что имеет власть",
-        "evidence": "Борко искренне верит, что имеет власть над Ормом"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2203
-    },
-    {
-      "entry_id": "fcebc1666f051d3bbce248e072c5d333",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Борко — мелкая рыба, которая вообразила себя акулой, потому что однажды увидела, как акула ест, и решила, что она тоже так умеет. Он не контролирует Орма. Он не контролирует Гильдию. Он не контролирует Горана. Он просто стоит на воротах, улыбается, берёт взятки и смотрит.",
-        "traits": []
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2300
-    },
-    {
-      "entry_id": "eb4689af5a40f5e0de130dc5405f6de0",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "ему этого достаточно. Но в голове он рисует себе картину, где он хозяин таверны, хозяин Люси, хозяин всего маленького мира \"Серебряного волка\". И эта картина его греет по ночам. И это всё, что у него есть.",
-        "traits": []
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2301
-    },
-    {
-      "entry_id": "4a441fb8bbf1a6eee9e69fdc44e4c444",
-      "kind": "BELIEF_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Борко воображает себя акулой, хозяином мира \"Серебряного волка\", но на самом деле он просто мелкая рыба, которая берёт взятки и смотрит.",
-        "belief_type": "danger"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2302
-    },
-    {
-      "entry_id": "086fd00f0fcfd6aa9d85f2ac5fa24f35",
-      "kind": "RELATIONSHIP",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": {
-        "ref_kind": "WHITE_SPOT",
-        "npc_id": null,
-        "white_spot_id": "roster_mismatch_3",
-        "name_hint": "врата"
-      },
-      "payload": {
-        "summary": "Борко стоит на воротах, улыбается, берёт взятки и смотрит. Он не контролирует Орма, Гильдию или Горана.",
-        "target_hint": "врата",
-        "_resolved_questions": [
-          {
-            "question_id": "roster_mismatch_3",
-            "selected_option": "LEAVE_WHITE_SPOT",
-            "selected_value": null
-          }
-        ],
-        "_author_review": {
-          "reviewed": true,
-          "reviewer": "master",
-          "review_date": "2026-11-06"
-        }
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2303
-    },
-    {
-      "entry_id": "903ea409bb29efea5166474c66f437ed",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Он никогда не формулировал это как систему, но система есть."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2400
-    },
-    {
-      "entry_id": "4c4f9f98d832b46a75f0a034a5767d79",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "привык держать всё в себе",
-        "evidence": "Он никогда не формулировал это как систему, но система есть."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2401
-    },
-    {
-      "entry_id": "a0b0fb1ce442e6e2e937fe864f625a4c",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Бухгалтерия грязи",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2402
-    },
-    {
-      "entry_id": "d9951c80821f68df8fabd1db39e1dd8a",
-      "kind": "EFFECT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Борко не держит копьё дольше минуты по уставу",
-        "effect_kind": "custom",
-        "triggers": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2500
-    },
-    {
-      "entry_id": "3125cbfb577d62421c746ca30a4e7c7a",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "честный стражник",
-        "evidence": "стражник, который не касается своего оружия — самая честная характеристика"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2501
-    },
-    {
-      "entry_id": "2a55a5b7d6e3d3a014556070b5219b10",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Борко садится за угловой стол лицом не к залу, а к коридору на кухню. Он выбирает этот стол, потому что оттуда виден проход, которым ходит Люся. Орм никогда не объяснял себе, почему делает это — он действует подсознательно.",
-        "traits": []
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2600
-    },
-    {
-      "entry_id": "ed842e44738d3e7fbbbdeb11b6f6db1c",
-      "kind": "EVENT",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "summary": "Борко садится за стол",
-        "day": null,
-        "duration_years": null,
-        "years_ago": null
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2601
-    },
-    {
-      "entry_id": "4b1f80c9ec63f395133137849ad6bd98",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Борко говорит с Люсей как с равной, слушает её, улыбается ей как человеку, не расчётливо. Это настоящая нежность.",
-        "traits": [
-          "искренний",
-          "равнопричастный",
-          "нежный"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2700
-    },
-    {
-      "entry_id": "bfd7bf0ca4518a12dbfade1cf0324fd4",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "разговаривает с жертвой как с равным",
-        "evidence": "говорит с ней как с равной, слушает, улыбается как человеку"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2701
-    },
-    {
-      "entry_id": "b8b93d8c46b9d18d5d83a5fdd8c82a13",
-      "kind": "BELIEF_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "всё его поддельное живёт рядом с одной настоящей нежностью направленной на жертву его собственного секрета",
-        "belief_type": "danger"
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2702
-    },
-    {
-      "entry_id": "d2bb079506db552dd673d8973f662821",
-      "kind": "PORTRET",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Обычный вечер. Вся его социальная жизнь умещается в два часа: с двадцати до двадцати двух, угловой стол, дешёвое вино — крепкого он не пьёт: пьяному стражнику не сохранять лицо добрячка.",
-        "traits": [
-          "питие",
-          "сохранение образа"
-        ]
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2800
-    },
-    {
-      "entry_id": "3a76a19e3acdc9cd22069fb340bc2278",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "растягивает слова",
-        "evidence": "Растягивает слова, зевает, \"Ааа, ну так и скажи\"."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2801
-    },
-    {
-      "entry_id": "260aba3b78db7bc5fa59213f70610ce1",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "говорит быстрее и тише при выгоде",
-        "evidence": "Почуяв выгоду — даже мелкую, вроде лишней кружки за счёт купца, — говорит быстрее и тише."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2802
-    },
-    {
-      "entry_id": "bab0e6936cc3aa9d5baf40b7e808d966",
-      "kind": "TRAIT_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "trait": "называет монету \"медяк\"",
-        "evidence": "Свою монету называет \"медяк\" — с удовольствием к мелочи."
-      },
-      "causes": [],
-      "provenance": "AUTHOR_CONFIRMED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 2803
-    },
-    {
-      "entry_id": "e3e9d6a1199480181df02641ea0d0826",
-      "kind": "BELIEF_SEED",
-      "historical_age": null,
-      "historical_year": null,
-      "subject_id": {
-        "ref_kind": "RESOLVED",
-        "npc_id": "guard_borko",
-        "white_spot_id": null,
-        "name_hint": ""
-      },
-      "object_id": null,
-      "payload": {
-        "statement": "Борко искренне верит, что имеет власть над Ормом, но ошибается — Орм не боится его и продолжает насиловать Люсю потому, что сам хочет, а Борко для него просто удобный повод не чувствовать себя виноватым",
-        "belief_type": "danger",
-        "_provenance": {
-          "source": "author_text fragment 22",
-          "note": "центральный психологический insight — иллюзия власти кукловода"
-        }
-      },
-      "causes": [],
-      "provenance": "AUTHOR_AUTHORED",
-      "confidence": null,
-      "open_questions": [],
-      "ordinal": 0
-    }
-  ],
-  "white_spots": [
-    {
-      "white_spot_id": "self_reference_0",
-      "label": "Стражник Борко",
-      "context_hint": "resolved via /resolve (entry=6f087a311a7d1426277df35a7bc3ce99)",
-      "resolution_state": "OPEN",
-      "resolution_ref": null,
-      "created_from_entry": "6f087a311a7d1426277df35a7bc3ce99"
-    },
-    {
-      "white_spot_id": "roster_mismatch_2",
-      "label": "таверна \"Серебряный волк\"",
-      "context_hint": "resolved via /resolve (entry=83f66f7a9021ec7f57ea4814b35e88bd)",
-      "resolution_state": "OPEN",
-      "resolution_ref": null,
-      "created_from_entry": "83f66f7a9021ec7f57ea4814b35e88bd"
-    },
-    {
-      "white_spot_id": "self_reference_1",
-      "label": "Стражник Борко",
-      "context_hint": "resolved via /resolve (entry=dbcd6275e5b1e5d8f6cf68c0ccb12e14)",
-      "resolution_state": "OPEN",
-      "resolution_ref": null,
-      "created_from_entry": "dbcd6275e5b1e5d8f6cf68c0ccb12e14"
-    },
-    {
-      "white_spot_id": "roster_mismatch_0",
-      "label": "Орм",
-      "context_hint": "resolved via /resolve (entry=499f718646246a1dc301ff41e752d134)",
-      "resolution_state": "OPEN",
-      "resolution_ref": null,
-      "created_from_entry": "499f718646246a1dc301ff41e752d134"
-    },
-    {
-      "white_spot_id": "roster_mismatch_3",
-      "label": "врата",
-      "context_hint": "resolved via /resolve (entry=086fd00f0fcfd6aa9d85f2ac5fa24f35)",
-      "resolution_state": "OPEN",
-      "resolution_ref": null,
-      "created_from_entry": "086fd00f0fcfd6aa9d85f2ac5fa24f35"
-    }
-  ],
-  "npc_beliefs": [],
-  "cause_candidates": [],
-  "canonical": true,
-  "canonical_version": 1,
-  "created_by_tick_source": null,
-  "event_groups": []
+{
+ "schema_version": 1,
+ "chronicle_id": "guard_borko",
+ "game_start_age": 26,
+ "npc_ref": "guard_borko",
+ "author_text": "---\nid: guard_borko\nname: Стражник Борко\ncanon_version: 1\nauthor: world-author\ndraft_source: human\ndate_precision_policy: mixed\nmilestones:\n  - id: m-01\n    when: { approx_age: 10, precision: period }\n    title: Детство — грузчик на рынке\n  - id: m-02\n    when: { approx_age: 16, precision: period }\n    title: Уборщиком, шестёркой, в городскую стражу\n  - id: m-03\n    when: { approx_age: 17, precision: period }\n    title: Патрульный на городских улицах\n  - id: m-04\n    when: { approx_age: 22, precision: period }\n    title: Стража городских ворот; начал ходить в «Серебряный волк»\n  - id: m-05\n    when: { approx_age: 23, precision: period }\n    title: Понял: начальство считает его наивным добряком — и это удобно\n  - id: m-06\n    when: { approx_age: 23, precision: period }\n    title: Знакомство с Гораном; правило «деньги не брать — только стол»\n  - id: m-07\n    when: { approx_age: 23, precision: relative }\n    title: К концу года стал начальником на городских воротах\n  - id: m-08\n    when: { approx_age: 24, precision: period }\n    title: Официальная зарплата от Гильдии воров\n  - id: m-09\n    when: { approx_age: 24, precision: exact }\n    title: Застал насилие Орма над Люсьей — и не остановил\n  - id: m-10\n    when: { approx_age: 24, precision: relative }\n    title: Шантаж Орма: «сообщай заранее, иначе сдам»\n  - id: m-11\n    when: { approx_age: 25, precision: period }\n    title: Приказ Гильдии по Торнину: «драки не было»\n  - id: m-12\n    when: { approx_age: 26, precision: period }\n    title: Сейчас: мечта о таверне; Тень — незнакомый «мутный тип»\n  - id: m-gap-01\n    gap: true\n    title: Возраст 26 — вычислен (А1), не задан автором текстом\n---\n\n# Стражник Борко\n\nБорку 26 лет. Он начальник стражи городских ворот. С детства работал грузчиком на рынке — оттуда и телосложение, которым гордится.\n\nС шестнадцати лет — в городской страже: сначала уборщиком и «шестёркой», с семнадцати — патрульным на улицах. С двадцати двух ему доверили стражу городских ворот; тогда же он пристрастился заходить в «Серебряный волк» — есть днём и выпивать вечером, таверна близ ворот.\n\nЕщё в детстве он понял правило жизни: кто вмешивается в чужие дела, долго не живёт. Взятки за проход или за закрытые глаза — не порок, а «компенсация за риск».\n\nК двадцати трём он чётко видел: начальство считает его наивным добряком и доверяет больше остальных. Он не спорил — так удобнее. Тогда же он познакомился с купцом Гораном и стал прикрывать его контрабанду от другой стражи и властей. От Горана он не брал денег ни разу — своё правило он бережёт: деньги — улика, а ужин — гостеприимство; с друзей не берут. К концу того года он стал начальником на воротах.\n\nВ двадцать четыре он официально начал получать зарплату от Гильдии воров — хотя ни в чём значительном не участвовал, и его это устраивало.\n\nВ том же году, в двадцать четыре, задержавшись у кухни таверны, он застал сцену: кузнец Орм насиловал Люсь. Он не остановил кузнеца. Ему это понравилось так, как не нравилось ещё ничего. Позже он понял, что хочет видеть это снова. Он подсел к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее, когда «повторится». Орм подчинился.\n\nОн не женился. Свою версию он знает сам: сначала искал «ту самую», а теперь «та самая» не нужна — мешает главному интересу его жизни.\n\nС тех пор он стал чаще разговаривать с Люсь. В обычной жизни она для него строгая, серьёзная, недоступная; с ней можно пошутить, поговорить. Разговоры с ней — не часть маски: это единственное настоящее в его жизни.\n\nСтыд со временем ушёл совсем. Остался страх — его он никогда не показывает за улыбкой человека, который «преуспел».\n\nМечта у него простая: стать хозяином «Серебряного волка». Старый пьянчужка Торнин ему никогда не нравился; было бы хорошо, если бы тот спился и умер — тогда таверна как-нибудь досталась бы ему, и он нанял бы новых служанок. Но он знает, что это несбыточно, и не стремится всерьёз.\n\nПо службе он орудует копьём на начальном уровне — большего не нужно и не хотелось: сражаться он никогда не собирался.\n\nС Тенью он лично не знаком: для него Тень — мутный тип, наверняка связанный с криминалом, который с недавнего времени ходит в таверну. Пусть ходит — лишь бы не зарился на ЕГО Люсь.\n\nНедавно Гильдия чётко дала ему понять: двойное убийство Торна не существует. Он закрывает глаза, подписывает что нужно, повторяет: «пьяная драка закончилась ничем». Это не его выбор — это его работа. Гильдия его держит на зарплате, Гильдия может его убрать, и он это знает.\n\nА вот шантаж Орма — его личное дело, не приказ Гильдии. Он сам подсел, сам сказал свои слова, сам решил, что теперь он хозяин ситуации: Орм у него на крючке, он решает, когда и как. Он искренне верит в свою власть над гномом.\n\nОбычный вечер Борка: с двадцати до двадцати двух, угловой стол, дешёвое вино. Крепкое не пьёт: пьяному стражнику не сохранить лицо добряка. Растягивает слова, зевает, говорит «Ааа, ну так и скажи». Почуяв выгоду — даже мелкую — говорит быстрее и тише. Свою монету зовёт «медяк».\n",
+ "entries": [
+  {
+   "entry_id": "6f087a311a7d1426277df35a7bc3ce99",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Стражник Борко стал стражником.",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 0
+  },
+  {
+   "entry_id": "ac3ef555d0905f83ea18f6749b65829b",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "tavern_keeper_tornin",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "payload": {
+    "summary": "Стражник Борко терпит Торнина.",
+    "target_hint": "Торнин Серебряная Луна",
+    "nature": "терпение",
+    "valence": "neutral"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1
+  },
+  {
+   "entry_id": "2a0234a9e3045cd47e7cbe676f828925",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "thief_shadow",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "payload": {
+    "summary": "Стражник Борко боится Теней.",
+    "target_hint": "Тень",
+    "nature": "страх",
+    "valence": "negative"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 2
+  },
+  {
+   "entry_id": "cea95739f6db2a26e65c38b7f9edb0bc",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 26,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Борку исполнилось 26 лет",
+    "age": 26
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 100
+  },
+  {
+   "entry_id": "29b1cfbddf7343a5341bab6627af1d09",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Борко начальник стражи городских ворот",
+    "target_hint": "стража городских ворот"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 101
+  },
+  {
+   "entry_id": "274fd6c04ba619f3e09e7b78436236d5",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 16,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "стал стражником",
+    "age": 16,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 200
+  },
+  {
+   "entry_id": "dacbef2cbb5634f026484dc8016b5217",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Борко начальник стражи городских ворот",
+    "target_hint": "стража городских ворот"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 201
+  },
+  {
+   "entry_id": "4e18591ce3d145a2aa77cd14c9668f9b",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "кто вмешивается в чужие дела, долго не живет",
+    "traits": [
+     "who interferes with other people's affairs does not live long"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 300
+  },
+  {
+   "entry_id": "d2a08255895ea627b07f9cb6a6c46432",
+   "kind": "TRAIT_SEED",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "trait": "accepts bribes for ignoring or passing through",
+    "evidence": "Взятки за проход или за закрытые глаза — не порок, а \"компенсация за риск\"",
+    "qualifiers": [
+     "not a vice"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 301
+  },
+  {
+   "entry_id": "9051a8403c153bae02518b49dfd4e2d7",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 0,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "стал начальником стражи городских ворот",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 400
+  },
+  {
+   "entry_id": "73f5aadfe601d99b843c326a8bf2ce37",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Борко начальник стражи городских ворот",
+    "target_hint": "стража городских ворот",
+    "nature": "руководство"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 401
+  },
+  {
+   "entry_id": "83d242b29266bc50acb454be8cc8bd54",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "merchant_goran",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "payload": {
+    "summary": "Борко прикрывает контрабанду купца Горана от другой стражи и властей",
+    "target_hint": "купец Горан",
+    "nature": "защита"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 402
+  },
+  {
+   "entry_id": "1180ec08b57695719d5548f5fb08de00",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Борко не берет деньги от друзей, считает это уликой",
+    "target_hint": null,
+    "nature": "правило"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 403
+  },
+  {
+   "entry_id": "f4bfb566094f4b0ca6e5914926d5397b",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "начал получать зарплату от Гильдии воров",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 500
+  },
+  {
+   "entry_id": "4861eb617b39d952e14bd7e0c2dce6fa",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Борко стал членом Гильдии воров",
+    "target_hint": "Гильдия воров",
+    "nature": "членство",
+    "valence": "neutral"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 501
+  },
+  {
+   "entry_id": "bb479cb71994a03e7d61af1c0bec6dd9",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "застал сцену: кузнец Орм насиловал Люсю",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 600
+  },
+  {
+   "entry_id": "32cb679ef5d2367dab0c31dddc50a158",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "не остановил кузнеца",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 601
+  },
+  {
+   "entry_id": "7ab7a55996a7cbdf9e22007edc687f85",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "tavern_keeper_tornin",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "payload": {
+    "summary": "ему понравилось так, как не нравилось ещё ничего",
+    "target_hint": "Торнин Серебряная Луна",
+    "nature": "страх",
+    "valence": "negative"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 602
+  },
+  {
+   "entry_id": "0fa64d44f75c93cf5c15b0dcfb3142f9",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "подсел к Орму и заявил: посадит его и сдаст Торнину, если тот не будет сообщать заранее",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 603
+  },
+  {
+   "entry_id": "a2d5e66b08027aaa34420a48abbaa0ac",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Орм подчинился",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 604
+  },
+  {
+   "entry_id": "0f89e9e326ad148cc1b633079217cad0",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Орм не женился, потому что искал \"ту самую\"",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 700
+  },
+  {
+   "entry_id": "5fa8c4f1763682801b844a4ecacaedd6",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "сначала искал \"ту самую\", а теперь \"та самая\" не нужна - мешает главному интересу его жизни",
+    "traits": []
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 701
+  },
+  {
+   "entry_id": "c38b9562ab3ad6be00951f39108d7ae3",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Орм стал чаще разговаривать с Люсь",
+    "target_hint": "Люсь",
+    "nature": "дружеский",
+    "valence": "positive"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 800
+  },
+  {
+   "entry_id": "fe99f814bd6abf20f9e8167b4e971f17",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "Разговоры с ней — не часть маски: это единственное настоящее в его жизни.",
+    "traits": [
+     "настоящий"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 801
+  },
+  {
+   "entry_id": "5fb9371e6b560651c5f4a46e9400b7db",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "Стыд со временем ушёл совсем. Остался страх — его он никогда не показывает за улыбкой человека, который \"преуспел\"",
+    "traits": [
+     "страх",
+     "стыд"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 900
+  },
+  {
+   "entry_id": "df2d4891ff1e3a2f1308ac7e2fe7c21e",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "Мечта у него простая: стать хозяином \"Серебряного волка\"",
+    "traits": [
+     "simple"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1000
+  },
+  {
+   "entry_id": "06a304f4d31371585c87ad8d1c89644e",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Торнин Серебряная Луна",
+    "target_hint": "Торнин",
+    "nature": "dislike"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1001
+  },
+  {
+   "entry_id": "09f4c26e0d296649231a7fbcfbb17545",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "Старый пьянчужка Торнин ему никогда не нравился; было бы хорошо, если бы тот спился и умер — тогда таверна как-нибудь досталась бы ему",
+    "traits": [
+     "dislike"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1002
+  },
+  {
+   "entry_id": "2312d5dfdf0f9ab315f2663711c434dc",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "Но он знает, что это несбыточно, и не стремится всерьёз.",
+    "traits": [
+     "non-serious"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1003
+  },
+  {
+   "entry_id": "96597ce53c2c44cad2f561942cac83f9",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "стал стражником",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1100
+  },
+  {
+   "entry_id": "e4969e45d262e8b75c62b7e087cecaec",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "thief_shadow",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "payload": {
+    "summary": "Тень - мутный тип, связанный с криминалом",
+    "target_hint": "Тень",
+    "nature": "враждебность",
+    "valence": "negative"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1200
+  },
+  {
+   "entry_id": "5e4a2c26b0f80c4544c9493d2159d52f",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Тень ходит в таверну",
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1201
+  },
+  {
+   "entry_id": "9ace862b3129a6c8a95da86e24ae299e",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Гильдия дала понять: двойное убийство Торна не существует",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1300
+  },
+  {
+   "entry_id": "4dbfcd39e25fab0c2b6518a33dc97d9e",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "он закрывает глаза и подписывает что нужно",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1301
+  },
+  {
+   "entry_id": "6f1b4a560d9b25410ea6d09c0d8ce3b1",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "он знает, что Гильдия может его убрать",
+    "target_hint": "Гильдия воров",
+    "nature": "страх",
+    "valence": "negative"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1302
+  },
+  {
+   "entry_id": "ad75147b3697b9f6c0c94ac8e4b1b26c",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Орм находится под контролем Гильдии",
+    "target_hint": "Гильдия воров",
+    "nature": "власть",
+    "valence": "positive"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1400
+  },
+  {
+   "entry_id": "c5a0511cd1aa062e115a4e62c37ebdcd",
+   "kind": "PORTRET",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "statement": "Он искренне верит в свою власть над гномом.",
+    "traits": [
+     "верит в себя"
+    ]
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1401
+  },
+  {
+   "entry_id": "b11830590e8c0ff43b4edaae973d8312",
+   "kind": "EVENT",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Борко работает на угловом столе",
+    "age": null,
+    "day": null,
+    "duration_years": null,
+    "years_ago": null,
+    "is_recurring": false
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1500
+  },
+  {
+   "entry_id": "aa7719e7fe16bd7fdc3d2f96c640aec8",
+   "kind": "RELATIONSHIP",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Борко не пьёт крепкого алкоголя",
+    "target_hint": "крепкое вино",
+    "nature": "не любит",
+    "valence": "negative"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1501
+  },
+  {
+   "entry_id": "66435245ca9d41b262fa0d74bc762413",
+   "kind": "TRAIT_SEED",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "trait": "зевает",
+    "evidence": "Борко растягивает слова, зевает"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1502
+  },
+  {
+   "entry_id": "36e2b7b0f192c7d6252ef14a7c47ef8e",
+   "kind": "TRAIT_SEED",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "trait": "говорит медленно и тихо при выгоде",
+    "evidence": "Почуяв выгоду — даже мелкую — говорит быстрее и тише"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1503
+  },
+  {
+   "entry_id": "5dc185a0f68e7ba86732cbf6a9b42100",
+   "kind": "TRAIT_SEED",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": null,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "trait": "calls his money 'medak'",
+    "evidence": "Свою монету зовёт «медяк»"
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1504
+  },
+  {
+   "entry_id": "688f14e6c37bb69e14ae2a608aeaa4b3",
+   "kind": "FANTASY_SEED",
+   "subject_id": {
+    "ref_kind": "RESOLVED",
+    "npc_id": "guard_borko",
+    "white_spot_id": null,
+    "name_hint": ""
+   },
+   "historical_age": 26,
+   "historical_year": null,
+   "object_id": null,
+   "payload": {
+    "summary": "Фантазия: заполучить «Серебряный волк» — если Торнин спьётся и умрёт, таверна достанется ему. Знает, что несбыточно, всерьёз не стремится.",
+    "age": 26
+   },
+   "causes": [],
+   "provenance": "AUTHOR_CONFIRMED",
+   "confidence": null,
+   "open_questions": [],
+   "ordinal": 1505
+  }
+ ],
+ "white_spots": [
+  {
+   "white_spot_id": "self_reference_0",
+   "label": "Стражник Борко",
+   "context_hint": "resolved via /resolve (entry=6f087a311a7d1426277df35a7bc3ce99)",
+   "resolution_state": "OPEN",
+   "resolution_ref": null,
+   "created_from_entry": "6f087a311a7d1426277df35a7bc3ce99"
+  },
+  {
+   "white_spot_id": "roster_mismatch_2",
+   "label": "таверна \"Серебряный волк\"",
+   "context_hint": "resolved via /resolve (entry=83f66f7a9021ec7f57ea4814b35e88bd)",
+   "resolution_state": "OPEN",
+   "resolution_ref": null,
+   "created_from_entry": "83f66f7a9021ec7f57ea4814b35e88bd"
+  },
+  {
+   "white_spot_id": "self_reference_1",
+   "label": "Стражник Борко",
+   "context_hint": "resolved via /resolve (entry=dbcd6275e5b1e5d8f6cf68c0ccb12e14)",
+   "resolution_state": "OPEN",
+   "resolution_ref": null,
+   "created_from_entry": "dbcd6275e5b1e5d8f6cf68c0ccb12e14"
+  },
+  {
+   "white_spot_id": "roster_mismatch_0",
+   "label": "Орм",
+   "context_hint": "resolved via /resolve (entry=499f718646246a1dc301ff41e752d134)",
+   "resolution_state": "OPEN",
+   "resolution_ref": null,
+   "created_from_entry": "499f718646246a1dc301ff41e752d134"
+  },
+  {
+   "white_spot_id": "roster_mismatch_3",
+   "label": "врата",
+   "context_hint": "resolved via /resolve (entry=086fd00f0fcfd6aa9d85f2ac5fa24f35)",
+   "resolution_state": "OPEN",
+   "resolution_ref": null,
+   "created_from_entry": "086fd00f0fcfd6aa9d85f2ac5fa24f35"
+  }
+ ],
+ "npc_beliefs": [],
+ "cause_candidates": [],
+ "canonical": true,
+ "canonical_version": 1,
+ "created_by_tick_source": null,
+ "event_groups": []
 }

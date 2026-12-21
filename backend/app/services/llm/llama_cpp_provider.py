@@ -300,6 +300,12 @@ class LlamaCppProvider(StreamingLlmProvider):
                 TimeoutError,
             ) as e:
                 last_error = e
+                if isinstance(e, urllib.error.HTTPError):  # fail-loud: тело HTTP-ошибки в логе (иначе 400-ответы слепы)
+                    try:
+                        _body_hint = e.read().decode('utf-8', 'replace')[:400]
+                    except Exception:
+                        _body_hint = ''
+                    logger.warning('[LLM_RETRY_GRAMMAR] HTTP %s body: %s', e.code, _body_hint)
                 if attempt < max_retries - 1:
                     delay = backoff_delays[attempt]
                     logger.warning(

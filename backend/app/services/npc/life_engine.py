@@ -44,7 +44,9 @@ import json
 import logging
 from collections import OrderedDict
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, cast
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
+
+from app.core.loud_getattr import loud_getattr as _lg_la
 
 if TYPE_CHECKING:
     pass
@@ -133,7 +135,7 @@ def _living_activity_owns_needs() -> bool:
             living_activity_owns_needs,
         )
 
-        return cast('bool', living_activity_owns_needs())
+        return living_activity_owns_needs()
     except ImportError as exc:
         # Модуль контура отсутствует → легаси-поведение; наблюдаемо (L4)
         logger.debug(f"[LIFE_ENGINE] activity module unavailable: {exc}")
@@ -147,7 +149,7 @@ def _legacy_suppressed(need_name: str) -> bool:
             legacy_need_suppressed,
         )
 
-        return cast('bool', legacy_need_suppressed(need_name))
+        return legacy_need_suppressed(need_name)
     except ImportError as exc:
         # Модуль контура отсутствует → легаси-поведение; наблюдаемо (L4)
         logger.debug(f"[LIFE_ENGINE] activity module unavailable: {exc}")
@@ -222,7 +224,7 @@ def _parse_game_time(scene_state: Optional[Dict[str, Any]]) -> str:
     if isinstance(gts, (int, float)) and gts > 0:
         from app.core.calendar import Calendar
 
-        return cast('str', Calendar.format_time(int(gts)))
+        return Calendar.format_time(int(gts))
     env = scene_state.get("environment", {})
     tod = env.get("time_of_day", "12:00")
     # Нормализуем: "вечер" → "20:00", "ночь" → "02:00" и т.д.
@@ -799,7 +801,7 @@ class LifeEngine:
                                         continue
                                     _subj = str(getattr(_p, "subject_id", "") or "")  # noqa: ENIGMA002
                                     if _subj.split(":", 1)[0] == _unknown_sig.get("from", "") and str(
-                                        getattr(_p, "object_id", "")
+                                        _lg_la(_p, "object_id", "")
                                     ) == _unknown_sig.get("to"):  # noqa: ENIGMA002
                                         _recon_known = True
                                         break
@@ -927,7 +929,7 @@ class LifeEngine:
         Возвращает новый tick.
         """
         ctx = self._temporal.advance_tick(campaign_id)
-        return cast('int', ctx.current_tick)
+        return ctx.current_tick
 
     def flush_ticks(self, campaign_id: Optional[str] = None) -> None:
         """Делегирует принудительную запись tick(s) в TemporalEngine."""
@@ -935,7 +937,7 @@ class LifeEngine:
 
     def get_current_tick(self, campaign_id: str) -> int:
         """Делегирует чтение текущего тика в TemporalEngine."""
-        return cast('int', self._temporal.get_current_tick(campaign_id))
+        return self._temporal.get_current_tick(campaign_id)
 
     def get_temporal_context(self, campaign_id: str) -> Any:
         """Возвращает TemporalContext для подсистем, которым нужно больше чем просто тик."""
@@ -997,6 +999,12 @@ class LifeEngine:
             npc["narrative_cache"] = []
             npc.pop("wounds", None)
             npc.pop("conditions", None)
+            # П.4-приёмка live2 (вердикт Мастера 2026-12-20): новая игра = чистый
+            # лист ВКЛЮЧАЯ psyche.beliefs и desires (ADR-O-146), иначе посев-гейт
+            # ("beliefs пуст И narrative_cache пуст") остаётся закрыт живыми
+            # beliefs прошлой сессии — канон не сеется, NPC отвечают «Незнакомец».
+            npc["psyche"] = {}
+            npc.pop("desires", None)
         # BUG-AUDIT-13 (Atomic Commit): Не сохраняем здесь!
         # Сохранение будет атомарным в GameLoop.new_game() через atomic_commit.
         # Обновление кэша
@@ -1449,6 +1457,8 @@ class LifeEngine:
         # S-КАУЗ FIX-3: wanders_to_bar — автономное движение; аватару нельзя
         # (приёмка ТЗ: local_position аватара меняется только от ввода).
         if IntentDomain.EXPLORATION in _viable and npc_id != "player":
+            if rng is None:
+                raise ValueError("KERNEL-ISOLATION: check_random_events требует rng (replay determinism)")
             event_changes, event_intent = self.check_random_events(npc, tick, rng=rng)
             changes.extend(event_changes)
             if event_intent:
@@ -2011,6 +2021,8 @@ class LifeEngine:
                 intents.append(routine_intent)
 
         if IntentDomain.EXPLORATION in _viable:
+            if rng is None:
+                raise ValueError("KERNEL-ISOLATION: check_random_events требует rng (replay determinism)")
             event_changes, event_intent = self.check_random_events(npc, tick, rng=rng)
             changes.extend(event_changes)
             if event_intent:

@@ -22,7 +22,7 @@ from __future__ import annotations
 
 import logging
 import os
-from typing import Any, Dict, Iterable, Tuple, cast
+from typing import Any, Dict, Iterable, Tuple
 
 from app.domain.body_state_view import build_body_state_view
 from app.domain.world_object import WorldObject
@@ -66,7 +66,7 @@ def _weapon_reachable(
     """
     if obj.holder == npc_id:
         return True
-    return cast('bool', PRECONDITION_REGISTRY["IS_ADJACENT_TO"](obj, view, npc_position, ()))
+    return PRECONDITION_REGISTRY["IS_ADJACENT_TO"](obj, view, npc_position, ())
 
 
 def compute_weapon_access_facts(

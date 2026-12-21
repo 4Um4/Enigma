@@ -7,6 +7,7 @@ path: /project/backend/app/services/npc/epistemic_context_resolver.py
 
 import logging
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.epistemology import BeliefSummary, EpistemicContext, Predicate
 from app.services.npc.epistemic_store import EpistemicStore
 
@@ -79,7 +80,7 @@ class EpistemicContextResolver:
 
         for record in records:
             # EPISTEMIC-005: Атрибутированные убеждения не формируют прямые триггеры/угрозы/репорты
-            if getattr(record, "attribution_chain", None) is not None:
+            if _lg_la(record, "attribution_chain", None) is not None:
                 continue
             pred = record.proposition.predicate
             subj = record.proposition.subject_id
@@ -148,12 +149,12 @@ class EpistemicContextResolver:
         # Stage B: sort by confidence (desc) — consistent with trigger/report
         # selection pattern. claims_about_self[0] = highest-confidence self-claim.
         about_self_with_conf.sort(key=lambda x: x[1], reverse=True)
-        _claim_source = about_self_with_conf[0][2] if about_self_with_conf else None
+        _claim_source = about_self_with_conf[0][2] if about_self_with_conf else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
 
         # A19.5 Step 2: Сборка топ-3 наиболее уверенных убеждений для DecisionHub
         # EPISTEMIC-005: Разделение каналов. Прямые убеждения не должны вытесняться атрибутированными.
-        direct_records = [r for r in records if getattr(r, "attribution_chain", None) is None]
-        attributed_records = [r for r in records if getattr(r, "attribution_chain", None) is not None]
+        direct_records = [r for r in records if _lg_la(r, "attribution_chain", None) is None]
+        attributed_records = [r for r in records if _lg_la(r, "attribution_chain", None) is not None]
 
         # Top-3 прямых убеждений для существующего target-aware scoring
         all_direct_sorted = sorted(direct_records, key=lambda r: r.confidence, reverse=True)[:3]

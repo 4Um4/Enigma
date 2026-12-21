@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import logging
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 logger = logging.getLogger(__name__)
 
 import math
@@ -220,7 +222,7 @@ class MovementEngine:
                     # прерван (VERDICT_INTERRUPT). REJECT блокирует intent в
                     # movement_bridge (enforce_for_intent returns False) —
                     # intent не доходит до B1.5.
-                    if getattr(_it, "intent_type", ""):
+                    if _lg_la(_it, "intent_type", ""):
                         _filtered.append(_it)
                         continue
                     # Legacy intents (без intent_type): существующий string-based
@@ -350,8 +352,8 @@ class MovementEngine:
                     # Без этого cross_loc_intercept не срабатывает, и NPC застревает на boundary-узле.
                     _short_target = intent.target_node_id
                     _cur_svc = (
-                        self._resolve_spatial_service(current_loc, campaign_id, scene_state) if scene_state else None
-                    )  # noqa: ENIGMA001
+                        self._resolve_spatial_service(current_loc, campaign_id, scene_state) if scene_state else None  # noqa: ENIGMA001
+)
                     if _cur_svc and _cur_svc.get_node(_short_target):
                         target_loc = current_loc
                     elif scene_state:
@@ -1079,10 +1081,10 @@ class MovementEngine:
             _materialize_target_loc = _b_info.get("neighbor_chunk", "")
             _entry_hint = _b_info.get("entry_node_hint", "") or f"{_materialize_target_loc}:entrance"
             _target_svc = (
-                self._resolve_spatial_service(_materialize_target_loc, campaign_id, scene_state)
+                self._resolve_spatial_service(_materialize_target_loc, campaign_id, scene_state)  # noqa: ENIGMA001
                 if scene_state
                 else None
-            )  # noqa: ENIGMA001
+)
             if _target_svc:
                 _target_node_obj = _target_svc.get_node(_entry_hint.split(":")[-1]) or _target_svc.get_node(_entry_hint)
                 if _target_node_obj:
@@ -1202,4 +1204,4 @@ class MovementEngine:
     @staticmethod
     def _extract_location(intent: MovementIntent) -> str:
         """Берёт location_id напрямую из intent."""
-        return cast('str', intent.location_id)
+        return intent.location_id

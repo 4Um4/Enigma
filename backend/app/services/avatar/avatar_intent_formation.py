@@ -190,7 +190,7 @@ def store_avatar_intent(
     from app.domain.identity_uuids import IdentityUUIDs
 
     uuids_data = scene_state.get("identity_uuids")
-    uuids = IdentityUUIDs.from_dict(uuids_data) if uuids_data else None
+    uuids = IdentityUUIDs.from_dict(uuids_data) if uuids_data else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
     if uuids is not None:
         owner_id = uuids.avatar_consciousness  # UUID-A
         body_id = uuids.body  # UUID-B

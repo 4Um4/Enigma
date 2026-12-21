@@ -15,6 +15,7 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.services.npc.kernel_rng import KernelRNG
 
 logger = logging.getLogger(__name__)
@@ -163,7 +164,7 @@ class RulesSubscriber:
             # см. вердикт: боевая мини-игра = отдельная система, не проектировать здесь).
             _event_id = getattr(event, "id", "") or str(event.get("id", ""))  # noqa: ENIGMA002
             _tick = snapshot.get("tick_number", 0)
-            _actor_id = getattr(event, "source", "") or "unknown"
+            _actor_id = _lg_la(event, "source", "") or "unknown"
             roll = KernelRNG(
                 tick=int(_tick or 0),
                 npc_id=_actor_id,
