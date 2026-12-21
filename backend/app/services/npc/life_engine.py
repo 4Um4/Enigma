@@ -46,6 +46,8 @@ from collections import OrderedDict
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 if TYPE_CHECKING:
     pass
 
@@ -799,7 +801,7 @@ class LifeEngine:
                                         continue
                                     _subj = str(getattr(_p, "subject_id", "") or "")  # noqa: ENIGMA002
                                     if _subj.split(":", 1)[0] == _unknown_sig.get("from", "") and str(
-                                        getattr(_p, "object_id", "")
+                                        _lg_la(_p, "object_id", "")
                                     ) == _unknown_sig.get("to"):  # noqa: ENIGMA002
                                         _recon_known = True
                                         break

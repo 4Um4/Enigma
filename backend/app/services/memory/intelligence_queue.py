@@ -31,6 +31,8 @@ from collections import deque
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, List, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 logger = logging.getLogger(__name__)
 
 # ── Флаг и calibration-константа (вердикты §13 досье D8P_PRE_FLIGHT) ──
@@ -312,7 +314,7 @@ class IntelligenceQueue:
             )
             return
         # FIX-K16: та же санитария темы — схемные артефакты не пишутся.
-        _k16_topic = str(getattr(update, "topic", None) or "").strip()
+        _k16_topic = str(_lg_la(update, "topic", None) or "").strip()
         if _k16_topic.lower() in ("", "string", "string|null", "null", "none", "str") or "string" in _k16_topic.lower():
             _k16_topic = ""
         if _k16_topic:  # noqa: ENIGMA002

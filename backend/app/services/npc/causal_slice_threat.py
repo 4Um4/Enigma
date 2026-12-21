@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 from typing import Any, Dict, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.desired_change import DesiredChange, stop_hostile
 
 logger = logging.getLogger(__name__)
@@ -113,7 +114,7 @@ class ThreatDesiredChangeProducer:
             w["flee"] = round(fear_d * (1.0 - 0.6 * body_factor) * (1.0 - 0.7 * allies_factor), 4)
 
             return stop_hostile(
-                who=getattr(state, "npc_id", ""),
+                who=_lg_la(state, "npc_id", ""),
                 target=target_id,  # noqa: ENIGMA002
                 method_weights=w,
             )

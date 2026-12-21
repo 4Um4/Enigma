@@ -5,6 +5,7 @@ from datetime import datetime
 from typing import Any, Dict, List, Literal, Optional, cast
 
 from app.core.config import settings
+from app.core.loud_getattr import loud_getattr as _lg_la
 
 # A2-FIX: snapshot_npc_positions_to_dict удалён (canonical Dict)
 from app.models.schemas import (
@@ -1105,7 +1106,7 @@ async def game_action(request: dict, game_loop: Any = Depends(get_game_loop)) ->
             _fact_loc = (
                 _player_ws.get("location_id")
                 if isinstance(_player_ws, dict)
-                else getattr(_player_ws, "location_id", None)
+                else _lg_la(_player_ws, "location_id", None)
             )  # noqa: ENIGMA002
             if _fact_loc:
                 _cs_action = campaign_service.get_campaign_state(campaign_id)

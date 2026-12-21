@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 # backend/app/services/spatial/graph_compiler.py
 # Назначение: Компилирует editor JSON → runtime graph + alias_map
 # Читает nodes из editor JSON напрямую. Сохраняет абсолютные x, y.
@@ -1078,10 +1080,10 @@ def _create_boundary_nodes(
     _entrance_node = None
     _loc_prefix = f"{location_id}:"
     for _n in graph.values():
-        _n_id = getattr(_n, "node_id", "")
+        _n_id = _lg_la(_n, "node_id", "")
         if not _n_id.startswith(_loc_prefix):
             continue  # узел чужой локации — пропускаем
-        if str(getattr(_n, "role", "")).endswith("ENTRANCE"):
+        if str(_lg_la(_n, "role", "")).endswith("ENTRANCE"):
             _entrance_node = _n
             break  # детерминированно: первый ENTRANCE текущей локации
 

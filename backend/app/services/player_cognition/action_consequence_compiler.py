@@ -63,7 +63,7 @@ class ActionConsequenceCompiler:
         # (DI): без стора гейта нет — охрана сайтов остаётся прежней
         # (if self._relationship_store ...). На cutover (M1b.4) гейт получит
         # v2-backend централизованно — компилятор повторно не мигрирует.
-        self._write_gate = RelationshipWriteGate(relationship_store) if relationship_store else None
+        self._write_gate = RelationshipWriteGate(relationship_store) if relationship_store else None  # noqa: ENIGMA001  # M1b.4: гейт появится на cutover (см. комментарий выше)
         # S211: EpistemicContextResolver над EpistemicStore — ЕДИНСТВЕННЫЙ
         # законный путь чтения убеждений игрока (Закон §18). PlayerBeliefModel
         # — legacy projection (DEBT-E1), в гейте НЕ участвует.

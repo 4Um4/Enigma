@@ -12,6 +12,7 @@ import logging
 from typing import Any, Dict, List
 
 from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
+from app.core.loud_getattr import loud_getattr as _lg_la
 
 logger = logging.getLogger(__name__)
 
@@ -80,8 +81,8 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
                 # K24a: гистерезис цели бегства. Свежий пин переводит re-эмиссию
                 # flee из REGION (пересчёт get_furthest) в ANCHOR того же узла.
                 if (
-                    getattr(intent, "reason", "") == "reactive:flee"
-                    and getattr(intent.target_intent, "target_type", None) == SpatialTargetType.REGION
+                    _lg_la(intent, "reason", "") == "reactive:flee"
+                    and _lg_la(intent.target_intent, "target_type", None) == SpatialTargetType.REGION
                 ):
                     _pin_store = ctx.scene_state.setdefault("flee_pins", {})
                     _pin = _pin_store.get(intent.actor_id)
@@ -133,12 +134,12 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
                     # K24a: пин пишется только при свежем REGION-резолве;
                     # ANCHOR-проходы пин не продлевают (TTL тикает от первого).
                     if (
-                        getattr(intent, "reason", "") == "reactive:flee"
-                        and getattr(intent.target_intent, "target_type", None) == SpatialTargetType.REGION
+                        _lg_la(intent, "reason", "") == "reactive:flee"
+                        and _lg_la(intent.target_intent, "target_type", None) == SpatialTargetType.REGION
                     ):
                         ctx.scene_state.setdefault("flee_pins", {})[intent.actor_id] = {
                             "node_id": resolved.anchor_node_id,
-                            "threat_id": getattr(intent.target_intent, "context_ref", None),
+                            "threat_id": _lg_la(intent.target_intent, "context_ref", None),
                             "tick": ctx.tick_number,
                         }
                         logger.info(

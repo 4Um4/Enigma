@@ -6,6 +6,7 @@ Agent Health Dashboard + VRAM/logs
 import time
 from typing import Any
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.services.error_interpreter import get_error_interpreter
 from app.services.llm.provider_manager import get_model_pool
 from app.services.vram_monitor import get_vram_monitor
@@ -22,9 +23,9 @@ def debug_positions(campaign_id: str, request: Request, location_id: str = "") -
     и бэкендовских позиций. Читает через game_loop.scene_manager —
     настоящий менеджер с persistence (модульный синглтон в тике не
     участвует и показывает замороженный спавн). Не для прод-UI."""
-    _gl = getattr(getattr(request, "app", None), "state", None) if request is not None else None
-    _gl = getattr(_gl, "game_loop", None) if _gl is not None else None
-    _mgr = getattr(_gl, "scene_manager", None)
+    _gl = _lg_la(_lg_la(request, "app", None), "state", None) if request is not None else None
+    _gl = _lg_la(_gl, "game_loop", None) if _gl is not None else None
+    _mgr = _lg_la(_gl, "scene_manager", None)
     if _mgr is None:
         from app.services.scene_state_manager import get_scene_state_manager
 
@@ -32,7 +33,7 @@ def debug_positions(campaign_id: str, request: Request, location_id: str = "") -
     _loc = location_id or _mgr.find_starting_location(campaign_id)
     _scene = _mgr.get_scene_state(campaign_id, _loc) or {}
     _pos = _scene.get("npc_positions", {})
-    _tick_scenes = getattr(_mgr, "_tick_scenes", None) or {}
+    _tick_scenes = _lg_la(_mgr, "_tick_scenes", None) or {}
     _tick_snapshot: dict[str, Any] = {}
     for _tick_loc, _tick_scene in _tick_scenes.items():
         if not isinstance(_tick_scene, dict):

@@ -188,8 +188,8 @@ class DialogueExecutor:
                     "topic": req.topic,
                     "emotional_state": req.emotional_state,
                     "proposition": None,
-                    "claim_id": getattr(req, "claim_id", None),
-                    "original_source_id": getattr(req, "original_source_id", None),
+                    "claim_id": _loud_getattr(req, "claim_id", None),
+                    "original_source_id": _loud_getattr(req, "original_source_id", None),
                     "intent_type": req.intent_type,
                     "text_source": "deterministic",
                 },
@@ -432,8 +432,8 @@ class DialogueExecutor:
                 "topic": req.topic,
                 "emotional_state": req.emotional_state,
                 "proposition": _proposition,  # S198 FIX: Сохраняем эпистемическое утверждение для COMMUNICATION_CLAIM
-                "claim_id": getattr(req, "claim_id", None),
-                "original_source_id": getattr(req, "original_source_id", None),
+                "claim_id": _loud_getattr(req, "claim_id", None),
+                "original_source_id": _loud_getattr(req, "original_source_id", None),
                 "name_map": _name_map,  # B4-P5B-NAMEMAP: соответствие имён спикера для верификатора
                 "intent_type": req.intent_type,  # S201 FIX: Пробрасываем intent_type для ClaimEventSubscriber fallback
                 # STUB-JOURNAL (RM): провенанс текста — "llm" (живое перо) или
@@ -1162,7 +1162,7 @@ class DialogueExecutor:
                             _fs_doc = _fs_cseed.canonical_chronicle(task.owner_id)
                             if _fs_doc:
                                 _fs_public = " ".join(
-                                    str(getattr(_e, "summary", "") or "").lower()
+                                    str(_loud_getattr(_e, "summary", "") or "").lower()
                                     for _e in _fs_doc.entries
                                     if not getattr(_e, "is_secret", False)
                                 )
@@ -1179,7 +1179,7 @@ class DialogueExecutor:
                             # канона МИНУС секретные записи (совпадение summary, вычислено).
                             from app.services.chronicle import chronicle_seeder as _fs_cseed
 
-                            _fs_secret_sums = {str(getattr(_m, "summary", "") or "").lower() for _m in _sg_items}
+                            _fs_secret_sums = {str(_loud_getattr(_m, "summary", "") or "").lower() for _m in _sg_items}
                             _fs_doc = _fs_cseed.canonical_chronicle(task.owner_id)
                             if _fs_doc:
                                 _fs_public = " ".join(
@@ -1242,9 +1242,9 @@ class DialogueExecutor:
                         from app.services.npc.npc_loader import load_l2_state_from_runtime_dict as _lv_load
 
                         _lv_state = _lv_load(_lived_owner)
-                        _lv_seen = {(str(getattr(_m, "summary", ""))[:60], getattr(_m, "day", 0)) for _m in _lived_mems}
+                        _lv_seen = {(str(_loud_getattr(_m, "summary", ""))[:60], _loud_getattr(_m, "day", 0)) for _m in _lived_mems}
                         for _lv_m in _lv_state.narrative_cache or ():
-                            if (str(getattr(_lv_m, "summary", ""))[:60], getattr(_lv_m, "day", 0)) in _lv_seen:
+                            if (str(_loud_getattr(_lv_m, "summary", ""))[:60], _loud_getattr(_lv_m, "day", 0)) in _lv_seen:
                                 continue
                             _lived_mems = (*_lived_mems, _lv_m)
                 except Exception as _lv_e:
@@ -1471,8 +1471,8 @@ class DialogueExecutor:
                     "topic": req.topic,
                     "target_id": req.target_id,
                     "proposition": _loud_getattr(req, "proposition", None),
-                    "claim_id": getattr(req, "claim_id", None),
-                    "original_source_id": getattr(req, "original_source_id", None),
+                    "claim_id": _loud_getattr(req, "claim_id", None),
+                    "original_source_id": _loud_getattr(req, "original_source_id", None),
                     "system_prompt": system_prompt,
                     "user_prompt": user_prompt,
                     "max_tokens": 220,

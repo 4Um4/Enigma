@@ -12,6 +12,7 @@ import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.models.schemas import CampaignLoadResponse
 
 if TYPE_CHECKING:
@@ -506,8 +507,8 @@ class CampaignLifecycle:
             # (прецедент JsonMemoryStore(root="data")). Дубликаты путей
             # отсекаются, музейные апрельские файлы выносятся при new_game.
             _sm_dirs = []
-            _lm_store = getattr(getattr(self.memory_manager, "_layered", None), "store", None)
-            _mem_root = getattr(_lm_store, "root", None)
+            _lm_store = _lg_la(_lg_la(self.memory_manager, "_layered", None), "store", None)
+            _mem_root = _lg_la(_lm_store, "root", None)
             if _mem_root is not None:
                 _sm_dirs.append(Path(_mem_root))
             _sm_dirs.append(self._saves_dir.parent / "backend" / "data")
@@ -526,7 +527,7 @@ class CampaignLifecycle:
                         _sm_removed += 1
                         removed.append(_sm_name)
                         logger.info(f"[NEW_GAME] Removed legacy memory file: {_sm_path} ({_sm_size} bytes)")
-            _sm_cache = getattr(_lm_store, "_recent_cache", None)
+            _sm_cache = _lg_la(_lm_store, "_recent_cache", None)
             if isinstance(_sm_cache, dict):
                 _sm_cache.clear()
             logger.info(f"[NEW_GAME] session_memory cleanup done: {_sm_removed} files (dirs={sorted(_sm_seen)})")

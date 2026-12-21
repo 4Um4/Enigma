@@ -21,6 +21,7 @@ import time
 from typing import Any, Optional, cast
 
 from app.core.config import settings
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.constants import BODY_PART_LEMMAS, BODY_REACH_M, WEAPON_REACH_M
 from app.models.schemas import ChatTurnResponse
 from app.services.game_loop.agent_runner import run_agent_safe
@@ -50,8 +51,8 @@ def _tool_in_topology(topo: dict, tool_reference: str) -> bool:
     _want = {_lemmatize(tool_reference.lower()), tool_reference.lower()}
     for _slot_items in (topo.get("contents") or {}).values():
         for _it in _slot_items or []:
-            _name = _it.get("name", "") if isinstance(_it, dict) else getattr(_it, "name", "")
-            _iid = _it.get("item_id", "") if isinstance(_it, dict) else getattr(_it, "item_id", "")
+            _name = _it.get("name", "") if isinstance(_it, dict) else _lg_la(_it, "name", "")
+            _iid = _it.get("item_id", "") if isinstance(_it, dict) else _lg_la(_it, "item_id", "")
             if _lemmatize(str(_name).lower()) in _want or str(_iid).lower() in _want:
                 return True
     return False
@@ -174,16 +175,16 @@ class TurnPipeline:
         # опубликованы game_loop (если WV не подавил публикацию —
         # action_rejected не трогаем, другая семантика).
         # intent_readiness=None (легаси) — гейт не срабатывает.
-        _ue_readiness = getattr(
-            getattr(
-                getattr(shared_context, "intent_resolution", None),
+        _ue_readiness = _lg_la(
+            _lg_la(
+                _lg_la(shared_context, "intent_resolution", None),
                 "original_intent",
                 None,
             ),
             "parameters",
             None,
         )
-        _ue_readiness = getattr(_ue_readiness, "intent_readiness", None)
+        _ue_readiness = _lg_la(_ue_readiness, "intent_readiness", None)
         _rules_delta = None
         if _ue_readiness and _ue_readiness != "RESOLVED":
             logger.warning(f"[UE-GATE-RULES] rules-последствия подавлены (intent_readiness={_ue_readiness})")
@@ -249,7 +250,7 @@ class TurnPipeline:
             # (DEF-1 loc=None) — из SSOT npc_positions (узел уже с
             # fallback-регистрацией из scene_init).
             try:
-                _scene_for_player = getattr(_ctx, "scene_state", None) or getattr(shared_context, "scene_state", None) or {}
+                _scene_for_player = _lg_la(_ctx, "scene_state", None) or _lg_la(shared_context, "scene_state", None) or {}
                 _player_node = (_scene_for_player.get("npc_positions", {}) or {}).get("player", {}) or {}
                 if _scene_for_player.get("location_id"):
                     _avatar_dict.setdefault("location_id", _scene_for_player.get("location_id"))
@@ -475,7 +476,7 @@ class TurnPipeline:
                         logger.warning("[WV] player_body_topology отсутствует — tool-check пропущен")
                 # WV-2: дистанция (канон SpatialQuery; нет канона — gate disabled)
                 _wv_target = _resolved_target_id
-                _wv_sq = getattr(shared_context, "spatial_query", None)
+                _wv_sq = _lg_la(shared_context, "spatial_query", None)
                 if _wv_target and _wv_sq is not None:
                     try:
                         _wv_dist = float((_wv_sq.player_distances([_wv_target]) or {}).get(_wv_target, 0.0))
@@ -495,7 +496,7 @@ class TurnPipeline:
                     logger.warning("[WV] spatial_query отсутствует — distance gate DISABLED")
                 if _wv_notes:
                     shared_context.physics_validation = (
-                        getattr(shared_context, "physics_validation", None) or []
+                        _lg_la(shared_context, "physics_validation", None) or []
                     ) + _wv_notes
                     print(f"[WV] REJECTED x{len(_wv_notes)}: {[n['explanation'] for n in _wv_notes]}")
                     # Вердикт: попытка ≠ событие. Класс действия не подменяется —
@@ -513,12 +514,12 @@ class TurnPipeline:
                 AuthorizationResult,
             )
 
-            _arb_result: Optional[AuthorizationResult] = getattr(shared_context, "body_arbiter_result", None)
+            _arb_result: Optional[AuthorizationResult] = _lg_la(shared_context, "body_arbiter_result", None)
             _arb_authorized = False  # Default: blocked (fail-closed)
             if _arb_result is not None:
                 _arb_authorized = _arb_result.player_decision == AuthorizationDecision.AUTHORIZED
             _wv_rejected = getattr(shared_context, "action_rejected", False)
-            _dp = (getattr(shared_context, "dialogue_partner", "") or "").strip()
+            _dp = (_lg_la(shared_context, "dialogue_partner", "") or "").strip()
             _dp_valid = bool(_dp) and _dp in (scene_state.get("npc_positions") or {})
 
             # Step 3.2 Stage C2b: SOCIOAL_ACTION публикуется только при
@@ -738,7 +739,7 @@ class TurnPipeline:
                 try:
                     _death_result = await run_agent_safe(
                         "dm",
-                        getattr(self, "dm_agent", None),  # S313: атрибут инджектируется фасадом легаси-путём
+                        _lg_la(self, "dm_agent", None),  # S313: атрибут инджектируется фасадом легаси-путём
                         (location, actions, {}, {}, {}, False, shared_context),
                         {},
                     )
@@ -832,7 +833,7 @@ class TurnPipeline:
             python_engines={},
             recent_memory=[e["dm"] for e in _raw_mem if e.get("dm")],
             reaction_order=[],
-            relationship_store=getattr(self, "_rel_store", None),  # Phase 8.2
+            relationship_store=_lg_la(self, "_rel_store", None),  # Phase 8.2
         )
         return shared_context, world_tick_meta
 
@@ -891,7 +892,7 @@ class TurnPipeline:
             # AUTHORIZED сохраняет существующий путь исполнения.
             # Если BodyArbiter не запущен (fault) — fallback на существующий
             # action_rejected gate (обратная совместимость).
-            _arb_result = getattr(shared_context, "body_arbiter_result", None)
+            _arb_result = _lg_la(shared_context, "body_arbiter_result", None)
             _arb_authorized = True  # Default: authorized (fallback)
             if _arb_result is not None:
                 from app.services.body_arbiter import AuthorizationDecision

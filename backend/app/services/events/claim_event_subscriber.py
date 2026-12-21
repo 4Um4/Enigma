@@ -8,6 +8,7 @@ path: /project/backend/app/services/events/claim_event_subscriber.py
 import logging
 from typing import Any, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.epistemology import ClaimEvent, Predicate, Proposition, SpeechAct
 from app.services.memory.claim_bridge import record as _bridge_record
 from app.services.npc.belief_revision_engine import BeliefRevisionEngine
@@ -117,7 +118,7 @@ class ClaimEventSubscriber:
         # Ветка перед semantic_action / free-ASSERT: оскорбление — отдельный канал,
         # не требует DM-вектора. subject = игрок (оскорбитель), object = жертва.
         # Мембрана on_claim_event (distance + can_observe) фильтрует слушателей.
-        _evt_type = str(getattr(event, "type", "") or "")
+        _evt_type = str(_lg_la(event, "type", "") or "")
         _action_type = str(payload.get("action_type", "") or "")
         if "player_insults" in (_evt_type, _action_type):
             _victim = payload.get("target_id") or ""

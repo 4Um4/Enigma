@@ -7,6 +7,8 @@
 
 import os
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 # Принудительно включаем UTF-8 для всего процесса бэкенда, чтобы не падать на символах типа ✓
 os.environ["PYTHONIOENCODING"] = "utf-8"
 os.environ["PYTHONUTF8"] = "1"
@@ -310,7 +312,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     # Opt-in: по умолчанию фон не запущен, но если игрок включил —
     # корректно останавливаем (текущий тик завершается, новые прекращаются).
     try:
-        _gl = getattr(app.state, "game_loop", None)
+        _gl = _lg_la(app.state, "game_loop", None)
         if _gl is not None and hasattr(_gl, "world_scheduler"):
             _sched = _gl.world_scheduler
             if _sched.is_loop_running:

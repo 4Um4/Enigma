@@ -17,6 +17,7 @@ import logging
 import re
 from typing import Any, Dict, Final, List, Mapping, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.chronicle import (
     ClarificationOption,
     ClarificationQuestion,
@@ -211,10 +212,10 @@ def _is_identity_question_for(question: Any, hint: Any) -> bool:
     дубль-вопрос (не катастрофично — автор резолвит оба)."""
     if question is None:
         return False
-    opts = getattr(question, "options", None) or ()
+    opts = _lg_la(question, "options", None) or ()
     if not any(o in _IDENTITY_OPTIONS for o in opts):
         return False
-    span = getattr(question, "target_span", None)
+    span = _lg_la(question, "target_span", None)
     if not isinstance(span, str) or not isinstance(hint, str):
         return False
     return span.strip().lower() == hint.strip().lower()

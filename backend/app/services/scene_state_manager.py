@@ -38,6 +38,7 @@ from typing import Any, Dict, Optional, cast
 
 from app.core.config import settings
 from app.core.log_gate import file_logs_enabled
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.services.scene_change import ChangeType, SceneChange
 from app.services.spatial.geometry_kernel import point_in_rect
 from app.services.state.persistence_port import PersistencePort
@@ -1041,7 +1042,7 @@ class SceneStateManager:
                         # Обновляем локацию NPC ТОЛЬКО при фактическом материализации (cross_loc_materialize).
                         # Простое перемещение к boundary node не должно менять location_id,
                         # иначе NPC выпадает из scene_state текущей локации на следующем тике.
-                        if target_loc != location_id and getattr(change, "cause", "").startswith(
+                        if target_loc != location_id and _lg_la(change, "cause", "").startswith(
                             "cross_loc_materialize"
                         ):  # noqa: ENIGMA002
                             entry["location_id"] = target_loc
@@ -1165,8 +1166,8 @@ class SceneStateManager:
                                                 )
                                     elif (
                                         change.field == "position"
-                                        and getattr(change, "cause", "") != "traversal_complete"
-                                        and not getattr(change, "cause", "").startswith("cross_loc_materialize")
+                                        and _lg_la(change, "cause", "") != "traversal_complete"
+                                        and not _lg_la(change, "cause", "").startswith("cross_loc_materialize")
                                     ):  # noqa: ENIGMA002
                                         # Контракт: macro relocation (field="position") обязан иметь proposal.
                                         # Исключение: traversal_complete и cross_loc_materialize (snap позиции, proposal не нужен).

@@ -24,6 +24,7 @@ import logging
 import math
 from typing import Any, Dict, List, Optional, Tuple, cast
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.models.thick_scene_change import (
     BoundaryResolution,
     MotionPlan,
@@ -102,7 +103,7 @@ class EventCompiler:
                 # Не зависит от cause (traversal_complete, teleport, sync и т.д.).
                 # Инвариант: current_state == target_state => отсутствие причинной структуры.
                 _current_pos = (
-                    getattr(change.traversal_proposal, "source_node", "") if change.traversal_proposal else ""
+                    _lg_la(change.traversal_proposal, "source_node", "") if change.traversal_proposal else ""
                 )  # noqa: ENIGMA002
                 if _current_pos and _current_pos == change.value:
                     logger.debug(

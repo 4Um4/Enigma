@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict
 
 from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
+from app.core.loud_getattr import loud_getattr as _lg_la
 
 if TYPE_CHECKING:
     from app.services.drf_bus import DRFBus
@@ -505,6 +506,6 @@ def create_tick_context(
             )  # print: logger.info невидим в sandbox (S216)
     elif shared_context is not None:
         debug_print(
-            f"[Z-DIAG] is_player=False interventions={[(getattr(i, 'source', '?'), getattr(i, 'payload', {}).get('semantic_action', '?')) for i in interventions][:3]}"
+            f"[Z-DIAG] is_player=False interventions={[(_lg_la(i, 'source', '?'), _lg_la(i, 'payload', {}).get('semantic_action', '?')) for i in interventions][:3]}"
         )  # noqa: ENIGMA002
     return ctx

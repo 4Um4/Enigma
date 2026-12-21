@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, AsyncIterator, Dict, List, Optional, cast
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.models.schemas import (
     ChatTurnRequest,
     ChatTurnResponse,
@@ -419,7 +420,7 @@ class GameLoop:
         # set _epistemic_store on _tick_orch. Re-call with epistemic_store now available.
         if hasattr(self, "_task_scheduler"):
             self._task_scheduler.set_epistemic_wiring(
-                epistemic_store=getattr(self._tick_orch, "_epistemic_store", None),
+                epistemic_store=_lg_la(self._tick_orch, "_epistemic_store", None),
             )
 
         self._tick_orch.add_idle_handler(SocialDecayHandler())
@@ -586,7 +587,7 @@ class GameLoop:
         # и пузыри НПС-НПС молча мертвы). Источник правды — campaign_state
         # metadata.current_location; тот же доступ, что idle-путь (:1384-1392,
         # FIX-WALLS). SSOT читаем ДО лока реестра.
-        _current_loc = getattr(self, "_current_location_id", None)
+        _current_loc = _lg_la(self, "_current_location_id", None)
         if not _current_loc:
             try:
                 from app.services.campaign_state_service import get_campaign_state_service
@@ -720,7 +721,7 @@ class GameLoop:
                 # E2 (S256): late-binding моста (прецедент :552-556);
                 # инстанс = инстанс E1 — единый PlayerEpistemicState.
                 discovery_bridge_provider=lambda: getattr(  # noqa: ENIGMA002
-                    getattr(self, "mvp_controller", None),
+                    _lg_la(self, "mvp_controller", None),
                     "discovery_bridge",
                     None,  # noqa: ENIGMA002
                 ),
@@ -1877,7 +1878,7 @@ class GameLoop:
             # ADR-075: Idle-тики не содержат Волевых конфликтов (нет действия игрока).
             "will_conflict_data": None,
             # C3-A2: NPC_ADDRESSES_PLAYER delivery queue (C3-A1 subscriber drain)
-            "npc_addressing": getattr(result, "npc_addressing", []) if hasattr(result, "npc_addressing") else [],
+            "npc_addressing": _lg_la(result, "npc_addressing", []) if hasattr(result, "npc_addressing") else [],
         }
 
     async def run_turn(self, req: ChatTurnRequest) -> ChatTurnResponse:
@@ -1997,7 +1998,7 @@ class GameLoop:
 
                     from dataclasses import asdict
 
-                    _snapshot = getattr(state.shared_context, "world_snapshot", None)
+                    _snapshot = _lg_la(state.shared_context, "world_snapshot", None)
                     _snapshot_dict = asdict(_snapshot) if _snapshot is not None else {}
 
                     return ChatTurnResponse(
@@ -2051,7 +2052,7 @@ class GameLoop:
             _ir_for_reply = getattr(state.shared_context, "intent_resolution", None)  # noqa: ENIGMA002
             _intent_for_reply = getattr(_ir_for_reply, "original_intent", None)  # noqa: ENIGMA002
             _params_for_reply = getattr(_intent_for_reply, "parameters", None)  # noqa: ENIGMA002
-            _reply_semantic_action = getattr(_params_for_reply, "semantic_action", None)
+            _reply_semantic_action = _lg_la(_params_for_reply, "semantic_action", None)
             _reply_semantic_action = getattr(_reply_semantic_action, "value", _reply_semantic_action)
             _direct_reply_target_id = None
             if _intent_for_reply and str(_reply_semantic_action).upper() == "DIALOGUE" and _intent_for_reply.target:
@@ -2477,14 +2478,14 @@ class GameLoop:
         # Вселенная имён: DMFrame (канонические имена, доказанно ловит
         # захваты) + npc_positions сцены (§21.1).
         _frame_names: dict = {}
-        _npc_res = getattr(state, "npc_result", None)
+        _npc_res = _lg_la(state, "npc_result", None)
         _frame_obj = _npc_res.get("dm_frame") if isinstance(_npc_res, dict) else None
         if _frame_obj is not None:
-            for _fnpc in list(getattr(_frame_obj, "focus_npcs", []) or []) + list(
-                getattr(_frame_obj, "background_npcs", []) or []
+            for _fnpc in list(_lg_la(_frame_obj, "focus_npcs", []) or []) + list(
+                _lg_la(_frame_obj, "background_npcs", []) or []
             ):
-                _fnid = str(getattr(_fnpc, "npc_id", "") or "")
-                _fnm = str(getattr(_fnpc, "name", "") or "")
+                _fnid = str(_lg_la(_fnpc, "npc_id", "") or "")
+                _fnm = str(_lg_la(_fnpc, "name", "") or "")
                 if _fnid and _fnm and _fnm != _fnid:
                     _frame_names[_fnid] = _fnm
         _scene_now = self.get_scene_state(req.campaign_id, req.location) or {}
@@ -2493,7 +2494,7 @@ class GameLoop:
         _dm_response_bound = enforce_speaker_binding(
             dm_text=_dm_clean,
             reactions=[str(x) for x in (dm_result.get("npc_reactions") or [])],
-            partner_id=str(getattr(req, "dialogue_partner", "") or ""),
+            partner_id=str(_lg_la(req, "dialogue_partner", "") or ""),
             frame_names=_frame_names,
             scene_positions=(_scene_now.get("npc_positions", {}) or {}),
         )
@@ -2606,8 +2607,8 @@ class GameLoop:
         )
 
         # DIAG-PIPELINE: pipeline отработал — что в state?
-        _diag_sc = getattr(state, "shared_context", None)
-        _diag_scene = getattr(_diag_sc, "scene_state", None) if _diag_sc else None
+        _diag_sc = _lg_la(state, "shared_context", None)
+        _diag_scene = _lg_la(_diag_sc, "scene_state", None) if _diag_sc else None
         _diag_pending = _diag_scene.get("pending_tasks", []) if _diag_scene else []
         logger.warning(
             "[DIAG-PIPELINE] action_type=%s pending=%d scene=%s",
@@ -2925,7 +2926,7 @@ class GameLoop:
         # Opt-in: если игрок включил симуляцию и приложение завершилось —
         # stop_background_loop корректно завершает текущий тик.
         try:
-            _sched = getattr(self, "world_scheduler", None)
+            _sched = _lg_la(self, "world_scheduler", None)
             if _sched is not None and _sched.is_loop_running:
                 # dispose синхронный — используем asyncio.run для stop_background_loop
                 import asyncio as _asyncio

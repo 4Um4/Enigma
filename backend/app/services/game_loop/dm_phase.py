@@ -15,6 +15,7 @@ import logging
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.services.events.event_types import EventType
 from app.services.npc.decision_hub import EventContext as HubEventContext
 from app.services.scene.scene_event_layer import emit_and_accumulate_scene_events
@@ -70,8 +71,8 @@ def run_dm_phase(
         # адресата; эвристика не может его переиграть (дефект атрибуции нарратива
         # «Опиши реакцию {не тот NPC}»). Data-driven: валидность по npc_positions
         # сцены, без упоминаний конкретных ID.
-        _forced = (getattr(shared_context, "dialogue_partner", "") or "").strip()
-        _pos = (getattr(shared_context, "scene_state", None) or scene_state or {}).get("npc_positions") or {}
+        _forced = (_lg_la(shared_context, "dialogue_partner", "") or "").strip()
+        _pos = (_lg_la(shared_context, "scene_state", None) or scene_state or {}).get("npc_positions") or {}
         if _forced and _forced in _pos:
             if _forced != _target.target_id:
                 logger.warning(

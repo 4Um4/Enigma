@@ -13,6 +13,7 @@ import re
 from typing import Any, Dict, List, Optional, cast
 
 from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.epistemology import Predicate, Proposition, SocialIntent, SpeechAct
 from app.domain.intent_profile import (
     ActionType,
@@ -540,7 +541,7 @@ class IntentCompressor:
             # DC-FIX: slow-path already got the LLM answer; the single
             # recovery boundary below receives it via _last_slow_response.
             _field = await self._slow_path_parse(raw_text, scene_context, dialogue_session)
-            _llm = getattr(self, "_last_slow_response", None)
+            _llm = _lg_la(self, "_last_slow_response", None)
         elif self._fast_incomplete(fast_result, scene_context):
             # FAST-INCOMPLETE: fast нашёл якорь, но неполон — LLM дополняет
             try:
@@ -610,7 +611,7 @@ class IntentCompressor:
                 fast.action is ActionType.DIALOGUE
                 and not fast.semantic_acts
                 and getattr(fast, "speech_act", None) is not None  # noqa: ENIGMA002
-                and str(getattr(getattr(fast, "speech_act", None), "value", fast.speech_act) or "").lower()
+                and str(_lg_la(_lg_la(fast, "speech_act", None), "value", fast.speech_act) or "").lower()
                 == "question"  # noqa: ENIGMA002
             ):
                 return True

@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 # backend/app/services/npc/decision_hub.py
 """
 R2.2 — DecisionHub: чистая функция принятия решений NPC.
@@ -327,7 +329,7 @@ class DecisionHub:
         if hasattr(epistemic_context, "trigger_proposition"):
             _proposition = epistemic_context.trigger_proposition
         if _proposition is None:
-            _proposition = getattr(epistemic_context, "report_proposition", None)
+            _proposition = _lg_la(epistemic_context, "report_proposition", None)
         if _proposition is None and intent_value == "spread_rumor":
             for _cl in getattr(epistemic_context, "claims_about_self", ()):
                 if _cl.predicate == Predicate.INSULTED:
@@ -389,7 +391,7 @@ class DecisionHub:
         # Совпадение по ключу пропозиции; нет совпадения — unknown (None).
         _claim_lineage = (None, None)
         if _proposition is not None and epistemic_context is not None:
-            _lin = getattr(epistemic_context, "claim_lineage", None) or {}
+            _lin = _lg_la(epistemic_context, "claim_lineage", None) or {}
             _pk = (
                 _proposition.subject_id,
                 _proposition.predicate.value,
@@ -405,8 +407,8 @@ class DecisionHub:
         try:
             from app.services.logging_tools import jsonl_log
 
-            _trig_prop = getattr(epistemic_context, "trigger_proposition", None) if epistemic_context else None
-            _rep_prop = getattr(epistemic_context, "report_proposition", None) if epistemic_context else None
+            _trig_prop = _lg_la(epistemic_context, "trigger_proposition", None) if epistemic_context else None
+            _rep_prop = _lg_la(epistemic_context, "report_proposition", None) if epistemic_context else None
             _trig = _trig_prop is not None
             _rep = _rep_prop is not None
             _claims = getattr(epistemic_context, "claims_about_self", ()) if epistemic_context else ()
@@ -872,7 +874,7 @@ class DecisionHub:
         # Корректируем utility интентов на основе конкретных убеждений о конкретных целях.
         # Это позволяет NPC учитывать новую информацию без жёстких предписаний.
         target_aware_scores = dict(scores)
-        if epistemic_context and getattr(epistemic_context, "recent_beliefs", None):
+        if epistemic_context and _lg_la(epistemic_context, "recent_beliefs", None):
             archetype = getattr(personality, "archetype", "commoner")
             disposition = get_epistemic_disposition(archetype)
 
@@ -2106,9 +2108,9 @@ class DecisionHub:
         # Приоритет: существующий subject_id (выше) → trigger_source_id / claim_source_id → fallback.
         if epistemic_context is not None:
             _epi_target = None
-            if intent == "warn" and getattr(epistemic_context, "trigger_source_id", None):
+            if intent == "warn" and _lg_la(epistemic_context, "trigger_source_id", None):
                 _epi_target = str(epistemic_context.trigger_source_id)
-            elif intent == "talk" and getattr(epistemic_context, "claim_source_id", None):
+            elif intent == "talk" and _lg_la(epistemic_context, "claim_source_id", None):
                 _epi_target = str(epistemic_context.claim_source_id)
 
             if _epi_target:
@@ -2174,7 +2176,7 @@ class DecisionHub:
         # сторона — object_id (жертва), не subject_id (оскорбитель).
         # Интенты: talk/spread_rumor/warn. Report — фолбэк после warn→subject.
         if intent in ("talk", "spread_rumor", "warn"):
-            _rep = getattr(epistemic_context, "report_proposition", None) if epistemic_context else None
+            _rep = _lg_la(epistemic_context, "report_proposition", None) if epistemic_context else None
             if _rep is not None:
                 _stakeholder = str(_rep.object_id or "")
                 if _stakeholder and _stakeholder != state.npc_id:

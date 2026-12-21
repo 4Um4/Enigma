@@ -13,6 +13,7 @@ import threading
 from typing import TYPE_CHECKING, Any, AsyncIterator, Dict, List, Optional, cast
 
 from app.core.config import settings
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.models.schemas import PlayerAction
 from app.services.llm import ModelRouter, get_router
 from app.services.llm.provider import GenerationParams
@@ -610,7 +611,7 @@ class DmAgent:
 
             scene_events_block = ""
             _scene_state = (
-                getattr(context, "scene_state", None) if not isinstance(context, dict) else context.get("scene_state")
+                _lg_la(context, "scene_state", None) if not isinstance(context, dict) else context.get("scene_state")
             )  # noqa: ENIGMA002
             if _scene_state and isinstance(_scene_state, dict) and _scene_state.get("scene_events"):
                 try:
@@ -891,7 +892,7 @@ class DmAgent:
             dm_text,
             recent_text=_recent,
             allowed_moving_npcs=_allowed_npcs,
-            addressee=getattr(self, "_last_target_name", None),
+            addressee=_lg_la(self, "_last_target_name", None),
         )
 
         if validation.is_fallback and validation.violation == "non_russian":
@@ -928,7 +929,7 @@ class DmAgent:
             validation = validator.validate(
                 dm_text,
                 recent_text=_recent,
-                addressee=getattr(self, "_last_target_name", None),
+                addressee=_lg_la(self, "_last_target_name", None),
             )
 
         if validation.is_fallback:

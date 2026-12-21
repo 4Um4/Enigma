@@ -15,6 +15,8 @@
 import logging
 from typing import Any
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 logger = logging.getLogger(__name__)
 
 _MAX_NAME_LEN = 64
@@ -105,23 +107,23 @@ class PlayerSpeechActSubscriber:
             if npc_id and npc_id not in ("player", "all"):
                 # конкретный адресат (имя в речи или клик) — адресная реплика
                 return [npc_id]
-        _origin = str(getattr(event, "source", "") or "")
+        _origin = str(_lg_la(event, "source", "") or "")
         listeners: list = []
-        _get_sq = getattr(self, "_get_spatial_query", None)
+        _get_sq = _lg_la(self, "_get_spatial_query", None)
         _sq = _get_sq() if _get_sq else None
         if _sq is not None:
             try:
-                positions = getattr(_sq, "_npc_positions", {}) or {}
+                positions = _lg_la(_sq, "_npc_positions", {}) or {}
                 listeners = [str(k) for k in positions.keys()]
             except Exception as _mem_err:  # noqa: ENIGMA001
                 logger.warning(f"[SPEECH_ACT] spatial read failed: {_mem_err}")
         if not listeners:
-            _get_states = getattr(self, "_get_npc_states", None)
+            _get_states = _lg_la(self, "_get_npc_states", None)
             for st in (_get_states() or []) if _get_states else []:
                 if isinstance(st, dict):
                     nid = str(st.get("id") or st.get("npc_id") or "")
                 else:
-                    nid = str(getattr(st, "id", "") or getattr(st, "npc_id", "") or "")
+                    nid = str(_lg_la(st, "id", "") or _lg_la(st, "npc_id", "") or "")
                 if nid:
                     listeners.append(nid)
         listeners = [nid for nid in listeners if nid and nid not in ("player", "all") and nid != _origin]

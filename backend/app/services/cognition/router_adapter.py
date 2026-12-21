@@ -22,6 +22,8 @@ import logging
 import threading
 from typing import Any
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 logger = logging.getLogger(__name__)
 
 
@@ -62,7 +64,7 @@ class RouterAdapter:
         except ImportError:
             params = None
 
-        _abort = getattr(self._router, "_abort_generation", None)
+        _abort = _lg_la(self._router, "_abort_generation", None)
         _timer: threading.Timer | None = None
         if _abort is not None and timeout is not None and timeout > 0:
             _timer = threading.Timer(timeout, _abort)
@@ -85,7 +87,7 @@ class RouterAdapter:
             return ""
         if isinstance(raw, str):
             return raw
-        text_attr = getattr(raw, "text", None)
+        text_attr = _lg_la(raw, "text", None)
         if isinstance(text_attr, str):
             return text_attr
         return str(raw)

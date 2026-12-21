@@ -23,6 +23,8 @@ from __future__ import annotations
 import logging
 from typing import TYPE_CHECKING, Any, List, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 if TYPE_CHECKING:
     # ADR-O-373 (вердикт Q7): аннотации контракта снапшота — только типизация;
     # runtime-импорт NPCStateSnapshot остаётся function-local в билдерах
@@ -219,7 +221,7 @@ class CombatSubscriber:
             # (вердикт Мастера, Этап D-3).
             from app.services.npc.kernel_rng import KernelRNG
 
-            _cs_scene = getattr(ctx.tick_ctx, "scene_state", None)
+            _cs_scene = _lg_la(ctx.tick_ctx, "scene_state", None)
             if not isinstance(_cs_scene, dict) or "tick" not in _cs_scene:
                 raise ValueError(
                     "[TIME-08][ADR-O-449] combat_subscriber: авторитетный тик "

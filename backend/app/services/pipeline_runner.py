@@ -11,6 +11,7 @@ path: backend/app/services/pipeline_runner.py
 import logging
 from typing import Any, Dict, List, Optional
 
+from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.tick import TickMutation, create_tick_state
 from app.services.drf_bus import DRFExecutionContext
 from app.services.npc.npc_tick_pipeline import NpcTickPipeline
@@ -144,7 +145,7 @@ def build_npc_contexts_from_intents(ctx: Any, mutation: TickMutation) -> None:
     _cog_resolver: CognitionContextResolver | None = (
         CognitionContextResolver(
             _cog_mm,
-            epistemic_store=getattr(ctx, "epistemic_store", None),
+            epistemic_store=_lg_la(ctx, "epistemic_store", None),
             context_provider=_cog_name_resolver,
         )
         if _cog_mm
@@ -200,7 +201,7 @@ def build_npc_contexts_from_intents(ctx: Any, mutation: TickMutation) -> None:
     _svc = ctx.npc_services
 
     if mutation.l1_drift_events and _svc and _svc.memory_manager:
-        _chronicle = getattr(_svc.memory_manager, "l1_chronicle", None) or getattr(
+        _chronicle = _lg_la(_svc.memory_manager, "l1_chronicle", None) or _lg_la(
             _svc.memory_manager, "_l1_chronicle", None
         )  # noqa: ENIGMA002
         if _chronicle:

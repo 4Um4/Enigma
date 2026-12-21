@@ -7,6 +7,8 @@ path: /project/backend/app/services/phases/post_decision.py
 
 from __future__ import annotations
 
+from app.core.loud_getattr import loud_getattr as _lg_la
+
 # S203.4 (Э6, Н-40): ключи scene_state для персистентности RAM-структур
 # оркестратора. Tuple-ключ (campaign_id, actor_id) → строковый для JSON.
 _KEY_WINDUP_REGISTRY = "windup_registry"
@@ -61,7 +63,7 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
             "[B4_PROP] stage=s264_pre count=%d %s",
             len(ctx.communication_intents),
             [
-                (getattr(_i, "speaker", "?"), getattr(_i, "proposition", None) is not None)
+                (_lg_la(_i, "speaker", "?"), _lg_la(_i, "proposition", None) is not None)
                 for _i in ctx.communication_intents
             ],
         )
@@ -69,9 +71,9 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
         _i
         for _i in ctx.communication_intents
         if (
-            getattr(_i, "intent_type", "") == "player_reply"  # noqa: ENIGMA002
+            _lg_la(_i, "intent_type", "") == "player_reply"  # noqa: ENIGMA002
             or not isinstance(
-                _by_id.get(str(getattr(_i, "speaker", "")), {}).get("activity_state"),  # noqa: ENIGMA002
+                _by_id.get(str(_lg_la(_i, "speaker", "")), {}).get("activity_state"),  # noqa: ENIGMA002
                 dict,
             )
         )
@@ -81,7 +83,7 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
             "[B4_PROP] stage=s264_post count=%d %s",
             len(ctx.communication_intents),
             [
-                (getattr(_i, "speaker", "?"), getattr(_i, "proposition", None) is not None)
+                (_lg_la(_i, "speaker", "?"), _lg_la(_i, "proposition", None) is not None)
                 for _i in ctx.communication_intents
             ],
         )
@@ -132,7 +134,7 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
             _target_id = intent.audience if intent.audience != "all" else None  # noqa: ENIGMA001
 
             _svc = ctx.npc_services
-            _memory_mgr = _svc.memory_manager if _svc else getattr(orchestrator, "_memory_manager", None)  # noqa: ENIGMA002
+            _memory_mgr = _svc.memory_manager if _svc else _lg_la(orchestrator, "_memory_manager", None)  # noqa: ENIGMA002
             if _memory_mgr is None:
                 logger.error("MemoryManager missing in both NpcServices and Orchestrator. Check wiring.")
             _intent_type = getattr(intent, "intent_type", "")  # noqa: ENIGMA002
@@ -148,7 +150,7 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                 # и могут быть материализованы детерминированно.
                 _CLAIM_PRODUCING_INTENTS = {"warn", "intimidate"}
                 # COGNITIVE-CONTINUITY-01: proposition-carrying клейм — cold-start delivery.
-                _PROP_CARRY = getattr(intent, "proposition", None) is not None
+                _PROP_CARRY = _lg_la(intent, "proposition", None) is not None
                 if (
                     not _stm_check
                     and _intent_type not in ("greeting", "approach")
@@ -283,12 +285,12 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                             # сессии, а клейм ТОГО ЖЕ предиката — болтовня о
                             # погоде не доказывает нападение.
                             _g_sess = _memory_mgr.get_dialogue_session_pair(ctx.campaign_id, intent.speaker, _g_object)
-                            for _g_c in list(getattr(_g_sess, "claims", []) or []):
-                                _g_cp = getattr(_g_c, "proposition", None)
+                            for _g_c in list(_lg_la(_g_sess, "claims", []) or []):
+                                _g_cp = _lg_la(_g_c, "proposition", None)
                                 _g_cpred = (
-                                    getattr(_g_cp, "predicate", None)
+                                    _lg_la(_g_cp, "predicate", None)
                                     if _g_cp is not None
-                                    else getattr(_g_c, "predicate", None)
+                                    else _lg_la(_g_c, "predicate", None)
                                 )
                                 _g_cpred_v = str(getattr(_g_cpred, "value", _g_cpred) or "")
                                 if not _g_pred or not _g_cpred_v or _g_cpred_v == _g_pred:
@@ -312,9 +314,9 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                             try:
                                 _g_narr = _memory_mgr.load_narrative_from_sqlite(ctx.campaign_id, intent.speaker) or ()
                                 for _g_m in _g_narr:
-                                    _g_tid = str(getattr(_g_m, "target_id", "") or "")
+                                    _g_tid = str(_lg_la(_g_m, "target_id", "") or "")
                                     _g_sum = str(
-                                        getattr(_g_m, "summary", "") or getattr(_g_m, "description", "") or ""
+                                        _lg_la(_g_m, "summary", "") or _lg_la(_g_m, "description", "") or ""
                                     ).lower()
                                     if _g_tid in _g_ids or any(i.lower() in _g_sum for i in _g_ids):
                                         if not _g_lex or any(w in _g_sum for w in _g_lex):
@@ -337,19 +339,19 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                                 REPORT_CONFIDENCE_THRESHOLD,
                             )
 
-                            _g_store = getattr(orchestrator, "_epistemic_store", None)
+                            _g_store = _lg_la(orchestrator, "_epistemic_store", None)
                             if _g_store is not None:
                                 for _g_rec in _g_store.get_all_for_agent(intent.speaker):
-                                    _g_rp = getattr(_g_rec, "proposition", None)
+                                    _g_rp = _lg_la(_g_rec, "proposition", None)
                                     if _g_rp is None:
                                         continue
-                                    _g_rsubj = str(getattr(_g_rp, "subject_id", "") or "")
-                                    _g_robj = str(getattr(_g_rp, "object_id", "") or "")
+                                    _g_rsubj = str(_lg_la(_g_rp, "subject_id", "") or "")
+                                    _g_robj = str(_lg_la(_g_rp, "object_id", "") or "")
                                     _g_rpred = str(
-                                        getattr(_g_rp.predicate, "value", getattr(_g_rp, "predicate", "")) or ""
+                                        _lg_la(_g_rp.predicate, "value", _lg_la(_g_rp, "predicate", "")) or ""
                                     )
-                                    _g_rpol = bool(getattr(_g_rp, "polarity", True))
-                                    _g_rconf = float(getattr(_g_rec, "confidence", 0.0) or 0.0)
+                                    _g_rpol = bool(_lg_la(_g_rp, "polarity", True))
+                                    _g_rconf = float(_lg_la(_g_rec, "confidence", 0.0) or 0.0)
                                     if (
                                         _g_rsubj == _g_subject
                                         and _g_robj == _g_object
