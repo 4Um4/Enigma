@@ -1,0 +1,19 @@
+{
+  "fragment_id": "C1_ambiguous_entity",
+  "fragment_category": "C",
+  "fragment_text": "Однажды в таверну пришёл незнакомец в чёрном. Он говорил с Торнином шёпотом, и после этого Торнин побледнел. Наутро незнакомец исчез, а Торнин заперся в погребе на три дня.",
+  "latency_secs": 18.15,
+  "llm_error": null,
+  "raw_response": "{\n  \"items\": [\n    {\n      \"kind\": \"EVENT\",\n      \"draft_payload\": {\n        \"summary\": \"Пришёл незнакомец в чёрном в таверну\",\n        \"day\": null,\n        \"duration_years\": null,\n        \"years_ago\": null,\n        \"is_recurring\": false\n      },\n      \"confidence\": 1.0\n    },\n    {\n      \"kind\": \"EVENT\",\n      \"draft_payload\": {\n        \"summary\": \"Незнакомец говорил с Торнином шёпотом, после чего Торнин побледнел\",\n        \"day\": null,\n        \"duration_years\": null,\n        \"years_ago\": null,\n        \"is_recurring\": false\n      },\n      \"confidence\": 1.0\n    },\n    {\n      \"kind\": \"EVENT\",\n      \"draft_payload\": {\n        \"summary\": \"Наутро незнакомец исчез, а Торнин заперся в погребе на три дня\",\n        \"day\": null,\n        \"duration_years\": null,\n        \"years_ago\": null,\n        \"is_recurring\": false\n      },\n      \"confidence\": 1.0\n    }\n  ]\n}",
+  "raw_length_chars": 864,
+  "json_valid": true,
+  "raw_items_count": 3,
+  "valid_items": 3,
+  "errors": 0,
+  "schema_conformance": 1.0,
+  "schema_failures": [],
+  "censorship_refusal": false,
+  "fact_recall": 0.8571428571428571,
+  "hallucination_rate": 0.0,
+  "question_quality": 0.0
+}
