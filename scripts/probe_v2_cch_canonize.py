@@ -292,6 +292,8 @@ def spawn_server(
     ]
     if use_jinja:
         cmd.append("--jinja")
+    # Thinking-модели (GLM) без подавления тратят max_tokens на CoT: content пуст -> refusal.
+    cmd += ["--reasoning-budget", "0"]
     creation_flags = subprocess.CREATE_NO_WINDOW if hasattr(subprocess, "CREATE_NO_WINDOW") else 0
     proc = subprocess.Popen(
         cmd,
