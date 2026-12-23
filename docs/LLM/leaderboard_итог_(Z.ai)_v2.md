@@ -51,3 +51,33 @@ probe-прогоны: reports/probe_v2/ (метки с суффиксом _b1355
 - Движок: тестовая сборка Models LLM\llama-b13559\; production Models LLM\llama\ не тронут.
 - Урок методологии: thinking-модели (GLM) в probe-харнессе требуют --reasoning-budget 0 на сервере;
   эвристика подавления по имени (qwen3) недостаточна — патч probe_v2_cch_canonize.py применён.
+## Multi-run x3 (2026-12-23, b13559, гейт VRAM 7100)
+
+| Модель | SCORE x3 | Медиана | Latency медиана | VRAM free медиана |
+|---|---|---|---|---|
+| 33_ GLM-4.6V | 87.51 / 87.51 / 87.51 | 87.51 | 3.74 c | 778 MiB |
+| 28b Lumimaid | 86.24 / 86.24 / 86.24 | 86.24 | 2.53 c | 517 MiB |
+
+- Обе модели полностью детерминированы (seed харнесса фиксирован от промпта): нулевой разброс
+  SCORE за три прогона. Разрыв +1.27 в пользу GLM — устойчивый факт, не шум.
+- VRAM-замеры чище вчерашних (фоновый GUI облегчён): GLM 778, Lumimaid 517 — обе проходят
+  контракт >=500, запас GLM в полтора раза больше; у Lumimaid запас 17 MiB — на грани.
+- Latency probe: быстрее Lumimaid (2.53 vs 3.74); в живом DM-режиме быстрее GLM (1.69 c).
+- Итог мультирана: GLM-4.6V — устойчивый финалист; вердикт Мастера (Lumimaid остаётся в
+  production) подтверждён и не меняется. Полные логи: probe_artifacts/multi_run_logs/.
+
+## Переименование model_id (2026-12-23)
+
+Легаси-ключ "qwen_7b" (под ним с 10.11.2026 жил файл Lumimaid, комментарии врали про Hermes-3)
+переименован в честный "lumimaid_v02_8b" во всём коде: config.py (default_model, поле
+model_lumimaid_v02_8b_path, available_models, agent_model_map), router.py (реестр, fallback),
+provider.py (CAPABILITY_MODEL_PREFERENCES), provider_manager.py, experiment_runner.py,
+config/user_settings.yaml (ai_model.model), тесты (conftest-фикстуры, test_provider_manager,
+test_m0_runner, test_llm_resilience_v1, test_negative_paths, run_p5a_full, perf_probe,
+ue0_baseline_probe, test_llm_streaming_observability). Компиляция 15 файлов OK, точечные тесты
+зелёные (test_provider_manager 3/3, m0 settings_restored, resilience outage).
+Технология смены модели на будущее: смена = (1) положить gguf в Models LLM, (2) прописать путь
+в Settings (model_*_path) и (3) поменять id в user_settings.yaml (ai_model.model) — код и
+литералы больше нигде не дублируются; env-оверрайды AIDM_* работают как прежде.
+ADR-O-456 (запись о смене model_id) — pending: файл ADR модифицирован параллельной сессией
+(LIFE-0), запись вносится после её коммита (Anti-Race).

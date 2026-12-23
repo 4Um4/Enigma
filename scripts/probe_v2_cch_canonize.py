@@ -302,7 +302,14 @@ def spawn_server(
         creationflags=creation_flags,
     )
     print(f"[SPAWN] llama-server PID={proc.pid} на порту {PROBE_PORT}; ждём {SERVER_BOOT_SECS}s...")
-    time.sleep(SERVER_BOOT_SECS)
+    waited = 0
+    while waited < SERVER_BOOT_SECS:
+        if proc.poll() is not None:
+            break
+        step = min(120, SERVER_BOOT_SECS - waited)
+        time.sleep(step)
+        waited += step
+        print(f"[PULSE] жив, загрузка {waited}/{SERVER_BOOT_SECS}s (pid {proc.pid})")
     if proc.poll() is not None:
         stderr = proc.stderr.read().decode("utf-8", errors="replace")[-2000:]
         print(f"[SPAWN] ПРОЦЕСС УПАЛ. stderr:\n{stderr}", file=sys.stderr)
