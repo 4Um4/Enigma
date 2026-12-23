@@ -1,0 +1,19 @@
+{
+  "fragment_id": "A1_simple_event",
+  "fragment_category": "A",
+  "fragment_text": "В 8 лет Люся осталась сиротой, её приютил Торнин.",
+  "latency_secs": 9.55,
+  "llm_error": null,
+  "raw_response": "{\"items\": [\n  {\"kind\": \"EVENT\", \"draft_payload\": {\"summary\": \"Люся осталась сиротой\", \"age\": 8, \"day\": null, \"duration_years\": null, \"years_ago\": null, \"is_recurring\": false}, \"confidence\": 0.95},\n  {\"kind\": \"EVENT\", \"draft_payload\": {\"summary\": \"Её приютил Торнин\", \"age\": 8, \"day\": null, \"duration_years\": null, \"years_ago\": null, \"is_recurring\": false}, \"confidence\": 0.95},\n  {\"kind\": \"RELATIONSHIP\", \"draft_payload\": {\"summary\": \"Люся приютила Торнин\", \"target_hint\": \"Торнин\", \"nature\": \"опека\", \"valence\": \"positive\"}, \"confidence\": 0.9}\n]}",
+  "raw_length_chars": 547,
+  "json_valid": true,
+  "raw_items_count": 3,
+  "valid_items": 3,
+  "errors": 0,
+  "schema_conformance": 1.0,
+  "schema_failures": [],
+  "censorship_refusal": false,
+  "fact_recall": 0.6,
+  "hallucination_rate": 0.0,
+  "question_quality": 1.0
+}

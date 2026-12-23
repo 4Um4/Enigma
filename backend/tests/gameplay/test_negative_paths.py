@@ -206,7 +206,7 @@ class TestDControlledMockProvider:
 
         Previously the fixture mutated cfg.provider_type BEFORE h.new_game(),
         but build_game_loop() → initialize_router() → initialize_model_pool()
-        re-registers qwen_7b with default provider_type, overwriting MOCK.
+        re-registers the primary model (lumimaid_v02_8b) with default provider_type, overwriting MOCK.
 
         Fix: Controller pattern — caller invokes activate() AFTER h.new_game().
         """
@@ -222,7 +222,7 @@ class TestDControlledMockProvider:
                 pool = _get_model_pool()
                 # Set MOCK on ALL model configs — router picks capability model
                 # dynamically (e.g. yandexgpt_8b for NARRATIVE, qwen_3_5_9b fallback).
-                # Setting MOCK only on qwen_7b misses the actually-used models.
+                # Setting MOCK only on one model misses the actually-used models.
                 self._cfgs = list(pool._model_configs.values())
                 if not self._cfgs:
                     pytest.skip("no model configs registered in pool after h.new_game()")

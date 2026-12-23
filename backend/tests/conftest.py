@@ -101,10 +101,10 @@ def initialized_model_pool():
     # Register mock configs (dummy paths)
     test_configs = [
         ModelConfig(
-            key="qwen_7b",
-            name="Test Qwen",
+            key="lumimaid_v02_8b",
+            name="Test Lumimaid",
             provider_type=ProviderType.LLAMA_CPP,
-            path="/test/path/Qwen2.5-7B-Instruct-abliterated-v2.Q5_K_M.gguf",
+            path="/test/path/Lumimaid-v0.2-8B-Q4_K_M-imat.gguf",
         ),
     ]
 
@@ -142,7 +142,7 @@ def test_environment(monkeypatch):
     MODELS_DIR = ROOT_DIR.parents[0] / "Models LLM"  # Enigma/Models LLM
 
     monkeypatch.setattr(
-        "app.core.config.settings.model_qwen_7b_path", MODELS_DIR / "Qwen2.5-7B-Instruct-abliterated-v2.Q5_K_M.gguf"
+        "app.core.config.settings.model_lumimaid_v02_8b_path", MODELS_DIR / "Qwen2.5-7B-Instruct-abliterated-v2.Q5_K_M.gguf"
     )
 
 

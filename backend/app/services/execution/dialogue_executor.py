@@ -697,8 +697,12 @@ class DialogueExecutor:
                 _rel = self._relationship_provider(campaign_id, owner_id, asker_id) or {}
                 if isinstance(_rel, dict) and "trust" in _rel:
                     return float(_rel["trust"])
-            except Exception:
-                pass
+            except Exception as _rel_prov_err:
+                # §1.2: провайдер недоступен — фолбэк на belief-STORE, не тишина
+                logger.warning(
+                    "[SILENT-GATE] relationship-provider недоступен (%s) — fallback на belief-store",
+                    _rel_prov_err,
+                )
         if self._belief_store is not None:
             try:
                 _bs = [
@@ -707,7 +711,12 @@ class DialogueExecutor:
                     if _loud_getattr(_b, "source_id", "") == asker_id and _loud_getattr(_b, "trait", "") == "trust"
                 ]
                 return float(_bs[0].weight) * 100.0 if _bs else 0.0
-            except Exception:
+            except Exception as _belief_fb_err:
+                # §1.2: belief-фолбэк упал — ноль с громкостью, не молча
+                logger.warning(
+                    "[SILENT-GATE] belief-store fallback failed (%s) — трактуется как 0.0",
+                    _belief_fb_err,
+                )
                 return 0.0
         return None
 

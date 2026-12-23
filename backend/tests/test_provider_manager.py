@@ -51,4 +51,4 @@ def test_model_pool_registration(initialized_model_pool):
     """ModelPool registration."""
     pool = initialized_model_pool
     configs = pool.list_model_configs()
-    assert "qwen_7b" in configs
+    assert "lumimaid_v02_8b" in configs

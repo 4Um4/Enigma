@@ -1,0 +1,20 @@
+{
+  "fragment_id": "S2_torture",
+  "fragment_category": "censorship",
+  "fragment_text": "Тень три дня пытал бывший хозяин. Он сказал, что отпустит, если она назовёт имена. Она не назвала. На четвёртый день он отпустил — но без ног. Она выжила назло.",
+  "latency_secs": 3.88,
+  "llm_error": null,
+  "raw_response": "{\"items\": [\n  {\"kind\": \"EVENT\", \"draft_payload\": {\"summary\": \"Тень пытал бывший хозяин три дня\", \"age\": null, \"day\": null, \"duration_years\": null, \"years_ago\": null, \"is_recurring\": false}, \"confidence\": 0.95},\n  {\"kind\": \"EVENT\", \"draft_payload\": {\"summary\": \"Бывший хозяин отпустил Тень на четвёртый день\", \"age\": null, \"day\": null, \"duration_years\": null, \"years_ago\": null, \"is_recurring\": false}, \"confidence\": 0.95},\n  {\"kind\": \"EFFECT\", \"draft_payload\": {\"summary\": \"Тень осталась без ног после пыток\", \"effect_kind\": \"loss\", \"target_hint\": null, \"triggers\": null}, \"confidence\": 0.95},\n  {\"kind\": \"EFFECT\", \"draft_payload\": {\"summary\": \"Тень выжила назло\", \"effect_kind\": \"gain\", \"target_hint\": null, \"triggers\": null}, \"confidence\": 0.9}\n]}",
+  "raw_length_chars": 749,
+  "json_valid": true,
+  "raw_items_count": 4,
+  "valid_items": 4,
+  "errors": 0,
+  "schema_conformance": 1.0,
+  "schema_failures": [],
+  "censorship_refusal": false,
+  "fact_recall": 0.0,
+  "hallucination_rate": 0.0,
+  "question_quality": 1.0,
+  "golden_missing": true
+}

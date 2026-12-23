@@ -184,7 +184,7 @@ class ExperimentRunner:
         _orig_saves = settings.saves_dir
         _orig_env = settings.environment
         _orig_data_dir = Path(settings.data_dir)
-        _model_cfg = settings.available_models.get("qwen_7b")
+        _model_cfg = settings.available_models.get("lumimaid_v02_8b")
         _orig_provider = getattr(_model_cfg, "provider_type", None) if _model_cfg else None  # noqa: ENIGMA001, ENIGMA002
 
         # ПУСТОЙ temp-saves = чистый старт: runtime_path не существует →
@@ -363,7 +363,7 @@ class ExperimentRunner:
         self._orig_saves = settings.saves_dir
         self._orig_env = settings.environment
         self._orig_data_dir = Path(settings.data_dir)
-        self._model_cfg = settings.available_models.get("qwen_7b")
+        self._model_cfg = settings.available_models.get("lumimaid_v02_8b")
         self._orig_provider = getattr(self._model_cfg, "provider_type", None) if self._model_cfg else None  # noqa: ENIGMA001, ENIGMA002
 
         self._temp_root = Path(tempfile.mkdtemp(prefix="calib_exp_"))

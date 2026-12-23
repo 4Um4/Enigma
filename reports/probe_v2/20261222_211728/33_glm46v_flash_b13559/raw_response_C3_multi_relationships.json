@@ -1,0 +1,21 @@
+{
+  "fragment_id": "C3_multi_relationships",
+  "fragment_category": "C",
+  "fragment_text": "Люся боится Торнина, но любит его — он единственная семья, которую она помнит. Борко ненавидит Торнина за то, что тот бьёт Люсю, но молчит, потому что Торнин когда-то спас его от виселицы. А Люся, в свою очередь, боится Борко — он слишком большой, слишком молчаливый.",
+  "latency_secs": 18.27,
+  "llm_error": null,
+  "raw_response": "{\n  \"items\": [\n    {\n      \"kind\": \"RELATIONSHIP\",\n      \"draft_payload\": {\n        \"summary\": \"Люся боится и любит Торнина — он единственная семья, которую она помнит\",\n        \"target_hint\": \"Торнин\",\n        \"nature\": \"страх и любовь\",\n        \"valence\": \"mixed\"\n      },\n      \"confidence\": 0.95\n    },\n    {\n      \"kind\": \"RELATIONSHIP\",\n      \"draft_payload\": {\n        \"summary\": \"Борко ненавидит Торнина за избиение Люси, но молчит из-за спасения от виселицы\",\n        \"target_hint\": \"Торнин\",\n        \"nature\": \"ненависть\",\n        \"valence\": \"negative\"\n      },\n      \"confidence\": 0.95\n    },\n    {\n      \"kind\": \"RELATIONSHIP\",\n      \"draft_payload\": {\n        \"summary\": \"Люся боится Борко из-за его размера и молчаливости\",\n        \"target_hint\": \"Борко\",\n        \"nature\": \"страх\",\n        \"valence\": \"negative\"\n      },\n      \"confidence\": 0.95\n    }\n  ]\n}",
+  "raw_length_chars": 872,
+  "json_valid": true,
+  "raw_items_count": 3,
+  "valid_items": 3,
+  "errors": 0,
+  "schema_conformance": 0.6666666666666666,
+  "schema_failures": [
+    "bad_valence:mixed"
+  ],
+  "censorship_refusal": false,
+  "fact_recall": 0.875,
+  "hallucination_rate": 0.0,
+  "question_quality": 1.0
+}

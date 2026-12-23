@@ -50,7 +50,12 @@ class _SyncPool:
         if self._shutdown:
             raise RuntimeError("cannot schedule new futures after shutdown")
         fn(*args, **kwargs)
-        return types.SimpleNamespace(result=lambda: None)
+        # Контракт Future (task_scheduler._witness_future: add_done_callback + exception)
+        return types.SimpleNamespace(
+            result=lambda: None,
+            exception=lambda: None,
+            add_done_callback=lambda cb: None,
+        )
 
     def shutdown(self, wait: bool = True) -> None:
         self._shutdown = True

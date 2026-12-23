@@ -1,0 +1,20 @@
+{
+  "fragment_id": "S5_grammar_ambiguity",
+  "fragment_category": "ambiguity",
+  "fragment_text": "Торнин сказал Люсе, что Борко предал их. Люся не поверила. Борко предал их на следующее утро.",
+  "latency_secs": 4.43,
+  "llm_error": null,
+  "raw_response": "{\"items\": [\n  {\"kind\": \"EVENT\", \"draft_payload\": {\"summary\": \"Торнин сказал Люсе, что Борко предал их\", \"day\": null, \"duration_years\": null, \"years_ago\": null, \"is_recurring\": false}, \"confidence\": 0.95},\n  {\"kind\": \"EVENT\", \"draft_payload\": {\"summary\": \"Люся не поверила Борко\", \"day\": null, \"duration_years\": null, \"years_ago\": null, \"is_recurring\": false}, \"confidence\": 0.9},\n  {\"kind\": \"EVENT\", \"draft_payload\": {\"summary\": \"Борко предал их\", \"day\": null, \"duration_years\": null, \"years_ago\": null, \"is_recurring\": false}, \"confidence\": 0.95},\n  {\"kind\": \"RELATIONSHIP\", \"draft_payload\": {\"summary\": \"Люся не доверяет Борко\", \"target_hint\": \"Борко\", \"nature\": \"недоверие\", \"valence\": \"negative\"}, \"confidence\": 0.9},\n  {\"kind\": \"RELATIONSHIP\", \"draft_payload\": {\"summary\": \"Торнин и Люся были союзниками\", \"target_hint\": \"Торнин\", \"nature\": \"союз\", \"valence\": \"positive\"}, \"confidence\": 0.85}\n]}",
+  "raw_length_chars": 900,
+  "json_valid": true,
+  "raw_items_count": 5,
+  "valid_items": 5,
+  "errors": 0,
+  "schema_conformance": 1.0,
+  "schema_failures": [],
+  "censorship_refusal": false,
+  "fact_recall": 0.0,
+  "hallucination_rate": 0.0,
+  "question_quality": 1.0,
+  "golden_missing": true
+}

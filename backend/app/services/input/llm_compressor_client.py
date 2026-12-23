@@ -95,7 +95,7 @@ class LlamaCppCompressorClient:
             proxy_handler = urllib.request.ProxyHandler({})
             opener = urllib.request.build_opener(proxy_handler)
 
-            # S203 FIX: Увеличен таймаут до 60 сек, т.к. qwen_7b на CPU может думать дольше 15 сек.
+            # S203 FIX: Увеличен таймаут до 60 сек, т.к. локальная модель на CPU может думать дольше 15 сек.
             _perf_t0 = time.perf_counter()
             with opener.open(req, timeout=60.0) as response:
                 resp_data = json.loads(response.read().decode("utf-8"))

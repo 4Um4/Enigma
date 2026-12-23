@@ -3007,6 +3007,13 @@ class TickOrchestrator:
 
         run_expectation_formation_guarded(ctx=ctx, orchestrator=self)
 
+        # LIFE-1/ADR-O-455 (Этап 2): рождение/подкрепление GlobalLifeCommitment
+        # из прожитой жизни — тот же guarded-паттерн (default OFF = INV-GLC-NOOP;
+        # NO-VACUUM: только факты тика; запись — npc["commitments"], путь desires).
+        from app.services.npc.commitment_resolver import run_commitment_formation_guarded
+
+        run_commitment_formation_guarded(ctx=ctx, orchestrator=self)
+
         run_phase_9_integration(ctx, deps)
 
         # Тело метода удалено. Логика перенесена в phases/integration.py

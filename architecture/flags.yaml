@@ -215,6 +215,14 @@ flags:
     adr: roadmap NL-4
     owner: A
     note: "флаговый протокол: F5-лаборатория -> калибровка -> прод"
+  LIFE_COMMITMENTS_ENABLED:
+    type: env
+    read_mode: call
+    default: ""
+    verdict: ROLLOUT-PENDING
+    adr: ADR-O-455
+    owner: master
+    note: "LIFE-1 GLC (standing commitment); включение — авто-активация по условиям ТЗ LIFE-1 §3.2.1 (без ручной команды Мастера); default OFF = INV-GLC-NOOP"
   COGNITION_V0:
     type: env
     read_mode: import
@@ -564,11 +572,11 @@ flags:
   llm_flash_attn:
     type: pydantic
     read_mode: pydantic
-    default: "false"
-    verdict: ROLLOUT-PENDING
+    default: "true"
+    verdict: ROLLOUT-ON
     adr: "ТЗ-v5 P2"
     owner: B
-    note: "PERF-B: --flash-attn для llama-server. Включение = вердикт Мастера + det-check (flash-кернелы меняют numerics — риск INV-REPLAY-DETERMINISM). Default OFF; сосед llm_cpu_fallback зарегистрирован, этот пропущен с эпохи ТЗ-v5 P2, всплыл цензусом COV-GC-04."
+    note: "PERF-B: --flash-attn для llama-server. Включён Мастером («Вариант 1», KV q8_0 требует fa — config.py:197); det-check ТЗ-v5 P2 остаётся долгом (flash-кернелы меняют numerics — риск INV-REPLAY-DETERMINISM). Синхронизировано с кодом цензусом COV-GC-04 (2026-12-24, LIFE-1 сессия)."
 
   # ── COV-GC-04: погашение C1 NO-RECORD (цензус lint_flags 2026-12-04:
   #    dialogue_topic_raw_echo born в WORD-THEFT WT-D WIP — прецедент S325) ──

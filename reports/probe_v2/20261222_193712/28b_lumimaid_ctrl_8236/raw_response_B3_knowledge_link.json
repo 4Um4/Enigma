@@ -1,0 +1,19 @@
+{
+  "fragment_id": "B3_knowledge_link",
+  "fragment_category": "B",
+  "fragment_text": "В 12 лет Люся узнала от пьяного Торнина, что её родителей убили не разбойники, а кто-то из деревни.",
+  "latency_secs": 2.33,
+  "llm_error": null,
+  "raw_response": "{\"items\": [\n  {\"kind\": \"EVENT\", \"draft_payload\": {\"summary\": \"Люсь узнала, что её родителей убили не разбойники, а кто-то из деревни\", \"age\": 12, \"day\": null, \"duration_years\": null, \"years_ago\": null, \"is_recurring\": false}, \"confidence\": 0.95}\n]}\n\nФРАГМЕНТ АВТОРА (в user-сообщении) — разбираешь его. Предыдущий контекст НЕ выдумываешь.",
+  "raw_length_chars": 338,
+  "json_valid": true,
+  "raw_items_count": 1,
+  "valid_items": 1,
+  "errors": 0,
+  "schema_conformance": 1.0,
+  "schema_failures": [],
+  "censorship_refusal": false,
+  "fact_recall": 0.2857142857142857,
+  "hallucination_rate": 0.0,
+  "question_quality": 1.0
+}

@@ -512,7 +512,7 @@ class ProviderManager:
         self, capability: str, preferred_keys: Optional[List[str]] = None
     ) -> Optional[ModelProvider]:
         cap_enum = Capability(capability) if capability in [c.value for c in Capability] else Capability.GENERAL
-        prefs = list(preferred_keys or CAPABILITY_MODEL_PREFERENCES.get(cap_enum, ["qwen_7b"]))
+        prefs = list(preferred_keys or CAPABILITY_MODEL_PREFERENCES.get(cap_enum, ["lumimaid_v02_8b"]))
         with self._providers_lock:
             for key in prefs:
                 p = self._providers.get(key)

@@ -76,7 +76,7 @@
 - [x] Слой восприятия игрока: `PlayerPerceptionDTO` (`snapshot.py:169–195`, слои 1/1.5/4/5), сборка `_convert_perception` (`world_snapshot_builder.py:203–261`), проекция `PhenomenologyProjectionService.project` + `observed_facts` (ADR-O-318: «чтобы не дублировать визуал»).
 - [x] Фронтенд-слой фокуса: `FocusRenderer` — fade-механика (fade-in 0.2 с / hold / fade-out — `focus_renderer.py:171–175, 244–248`), alpha от ясности слуха (`:223`), слово-перенос (`:177–215`), AABB-расталкивание пузырей (`:309–335`).
 - [x] Приём снапшотов и Speech Bubbles: три сайта ингестиции `perceived_narratives` (`game_screen.py:1312–1334, 1496–1510, 1761–1782`), GC пузырей 8 с (`:2102–2106`), чтение `player_perception.manifestations` в цикле рендера (`:2110–2146`, кэш 3 с).
-- [x] Геометрия сцены: `_render_coords["npcs"][id] = {sx, sy, radius}` (`scene_renderer.py:600`), масштаб 40 px/м (`constants.py:153`), камера со сдвигом к SLAM-событию (`game_screen.py:2154–2167`).
+- [x] Геометрия сцены: `_render_coords["npcs"][id] = {sx, sy, radius}` (`scene_renderer.py:600`), масштаб 40 px/м (`constants.py:151`), камера со сдвигом к SLAM-событию (`game_screen.py:2154–2167`).
 - [x] Палитра и i18n: `manifest_color()` (`i18n.py:165–176`), `COLOR_TEXT_SCALE_HIGHLIGHT (255, 220, 100)` (`constants.py:101`), журнал/рассказчик — золото `(218, 165, 32)` (`:105–106`), шрифт `consolas 12` (`constants.py:145,147`).
 - [x] Гендерная инфлекция текста: `_apply_gender` (pymorphy3) — `state_interpreter.py` (прецедент для прошедших форм шаблонов).
 - [x] TTL-буфер недавних записей как образец: `TaskScheduler.get_recent_dialogues` / `_RECENT_TTL_GAME_SEC` (`task_scheduler.py:341–356`) — паттерн для ledger'а.

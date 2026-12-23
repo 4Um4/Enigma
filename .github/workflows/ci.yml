@@ -34,6 +34,8 @@ jobs:
         run: python scripts/lint_relationship_engine.py
       - name: ENIGMA AST Architecture Rules (§1)
         run: python scripts/lint_enigma_ast.py
+      - name: MUTATIONS counter check (MEТА-счётчик проверяемый)
+        run: python tools/validate_mutations_counter.py
 
   invariant-probes:
     runs-on: ubuntu-latest
