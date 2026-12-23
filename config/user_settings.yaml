@@ -1,5 +1,5 @@
 ai_model:
-  model: qwen_7b
+  model: lumimaid_v02_8b
   path: Models LLM\Lumimaid-v0.2-8B-Q4_K_M-imat.gguf
 content:
   individual:

@@ -185,16 +185,16 @@ class Capability(str, Enum):
 
 
 # Mapping: capability → model key (единственная модель)
-# S380: все capabilities → qwen_7b (= Hermes-3 primary); saiga_llama3_8b = fallback
+# 2026-12-23: все capabilities → lumimaid_v02_8b (primary); saiga_llama3_8b = fallback
 CAPABILITY_MODEL_PREFERENCES: dict["Capability", list[str]] = {
-    Capability.NARRATIVE: ["qwen_7b", "saiga_llama3_8b"],
-    Capability.DIALOGUE: ["qwen_7b", "saiga_llama3_8b"],
-    Capability.DIALOGUE_GENERATION: ["qwen_7b", "saiga_llama3_8b"],
-    Capability.WORLD_SIMULATION: ["qwen_7b", "saiga_llama3_8b"],
-    Capability.RULES_REASONING: ["qwen_7b", "saiga_llama3_8b"],
-    Capability.MEMORY_SUMMARIZATION: ["qwen_7b", "saiga_llama3_8b"],
-    Capability.FACT_EXTRACTION: ["qwen_7b", "saiga_llama3_8b"],
-    Capability.STRATEGY: ["qwen_7b", "saiga_llama3_8b"],
-    Capability.FAST: ["qwen_7b", "saiga_llama3_8b"],
-    Capability.GENERAL: ["qwen_7b", "saiga_llama3_8b"],
+    Capability.NARRATIVE: ["lumimaid_v02_8b", "saiga_llama3_8b"],
+    Capability.DIALOGUE: ["lumimaid_v02_8b", "saiga_llama3_8b"],
+    Capability.DIALOGUE_GENERATION: ["lumimaid_v02_8b", "saiga_llama3_8b"],
+    Capability.WORLD_SIMULATION: ["lumimaid_v02_8b", "saiga_llama3_8b"],
+    Capability.RULES_REASONING: ["lumimaid_v02_8b", "saiga_llama3_8b"],
+    Capability.MEMORY_SUMMARIZATION: ["lumimaid_v02_8b", "saiga_llama3_8b"],
+    Capability.FACT_EXTRACTION: ["lumimaid_v02_8b", "saiga_llama3_8b"],
+    Capability.STRATEGY: ["lumimaid_v02_8b", "saiga_llama3_8b"],
+    Capability.FAST: ["lumimaid_v02_8b", "saiga_llama3_8b"],
+    Capability.GENERAL: ["lumimaid_v02_8b", "saiga_llama3_8b"],
 }

@@ -425,7 +425,7 @@ def test_outage_proven_backoff_immediate(monkeypatch):
         def pool_backoff_status(self):
             return {
                 "degraded": True,
-                "models": {"qwen_7b": {"backoff_until": 12345.0, "active": True}},
+                "models": {"lumimaid_v02_8b": {"backoff_until": 12345.0, "active": True}},
             }
 
     monkeypatch.setattr(_pm, "get_model_pool", lambda: _Pool())

@@ -79,18 +79,18 @@ MODEL_REGISTRY: dict[str, ModelConfig] = {}
 def _init_registry() -> dict[str, ModelConfig]:
     """Единственная модель проекта."""
     # Читаем provider_type из settings — позволяет переключить на mock без правки кода
-    _qwen_cfg = settings.available_models.get("qwen_7b")
-    _qwen_pt = ProviderType(getattr(_qwen_cfg, "provider_type", "llama_cpp")) if _qwen_cfg else ProviderType.LLAMA_CPP
+    _primary_cfg = settings.available_models.get("lumimaid_v02_8b")
+    _qwen_pt = ProviderType(getattr(_primary_cfg, "provider_type", "llama_cpp")) if _primary_cfg else ProviderType.LLAMA_CPP
     _saiga_cfg = settings.available_models.get("saiga_llama3_8b")
     _saiga_pt = (
         ProviderType(getattr(_saiga_cfg, "provider_type", "llama_cpp")) if _saiga_cfg else ProviderType.LLAMA_CPP
     )
     return {
-        "qwen_7b": ModelConfig(
-            key="qwen_7b",
-            name="qwen_7b",
+        "lumimaid_v02_8b": ModelConfig(
+            key="lumimaid_v02_8b",
+            name="lumimaid_v02_8b",
             provider_type=_qwen_pt,
-            path=settings.model_qwen_7b_path,
+            path=settings.model_lumimaid_v02_8b_path,
             capabilities=[
                 Capability.NARRATIVE,
                 Capability.DIALOGUE,
@@ -699,7 +699,7 @@ class ModelRouter:
 
     def _get_fallback_model(self) -> str:
         """Получить резервную модель."""
-        return "qwen_7b"
+        return "lumimaid_v02_8b"
 
     # === Agent-friendly methods ===
 

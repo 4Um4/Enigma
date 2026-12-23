@@ -48,7 +48,7 @@ REPORT = REPORTS / "ue0_baseline_report.jsonl"
 
 # Условие 2 GO: конфигурация фиксируется ДО прогона в отчёт-шапку
 ENV_CONTRACT = {
-    "model": os.environ.get("AIDM_LLAMA_CPP_MODEL_PATH", "<default qwen_7b>"),
+    "model": os.environ.get("AIDM_LLAMA_CPP_MODEL_PATH", "<default lumimaid_v02_8b>"),
     "temperature": 0.0,
     "timeout_s": 60.0,
     "retry": "single-attempt (текущий клиент), повторы не добавляются",

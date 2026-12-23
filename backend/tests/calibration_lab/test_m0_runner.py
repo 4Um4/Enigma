@@ -62,8 +62,8 @@ class TestExperimentRunnerSmoke:
 
         saves_before = settings.saves_dir
         env_before = settings.environment
-        provider_before = settings.available_models["qwen_7b"].provider_type
+        provider_before = settings.available_models["lumimaid_v02_8b"].provider_type
         ExperimentRunner().run(_config(ticks=1))
         assert settings.saves_dir == saves_before
         assert settings.environment == env_before
-        assert settings.available_models["qwen_7b"].provider_type == provider_before
+        assert settings.available_models["lumimaid_v02_8b"].provider_type == provider_before

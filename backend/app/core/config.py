@@ -1,5 +1,5 @@
 # C:\DDD\Codex\VSC_Enigma\Enigma\backend\app\core\config.py
-# RTX 3070 Ti (8 GB VRAM) + Hermes-3-Llama-3.1-8B Q4_K_M (primary, migrated S374/S380)
+# RTX 3070 Ti (8 GB VRAM) + Lumimaid-v0.2-8B Q4_K_M (primary; legacy-имя qwen_7b снято 2026-12-23)
 #
 # Три поддерживаемые модели (S380 — top-3 from probe v2+v3):
 #   1. Hermes-3-Llama-3.1-8B Q4_K_M  (~4.6 GB VRAM) — primary (SCORE 82.68, 0 errors)
@@ -46,7 +46,7 @@ class ModelConfig(BaseSettings):
 
 class Settings(BaseSettings):
     app_name: str = "Enigma — Dark Fantasy RPG"
-    default_model: str = "qwen_7b"
+    default_model: str = "lumimaid_v02_8b"
     world_tick_minutes: int = 15
     data_dir: str = str((BASE_DIR / "backend" / "data").resolve())
     saves_dir: str = str(BASE_DIR / "saves")
@@ -81,9 +81,9 @@ class Settings(BaseSettings):
 
     llama_cpp_server_executable: str = str(BASE_DIR / "Models LLM" / "llama" / "llama-server.exe")
     llama_cpp_executable: str = str(BASE_DIR / "Models LLM" / "llama" / "llama-cli.exe")
-    # MIGRATION S374: Qwen2.5-7B Q6_K → Hermes-3-Llama-3.1-8B Q4_K_M
-    # Probe v2+v3 winner: SCORE 89.62 (v2) / 82.68 (v3), 0 errors, censorship 1.00
-    # Non-breaking: model_id stays "qwen_7b" (17 refs), only file path swapped
+    # S380: победитель probe v2/v3 (SCORE 82.68/89.62, 0 errors, censorship 1.00).
+    # 2026-12-23: фактический файл — Lumimaid; legacy model_id "qwen_7b" переименован
+    # в честный "lumimaid_v02_8b" (все потребители обновлены в том же заходе).
     llama_cpp_model_path: str = str(BASE_DIR / "Models LLM" / "Lumimaid-v0.2-8B-Q4_K_M-imat.gguf")
 
     # Единый источник истины для API и LLM портов
@@ -213,8 +213,10 @@ class Settings(BaseSettings):
     # ─────────────────────────────────────────────────────────────────
     # Модели проекта (S380: top-3 from probe v2+v3)
     # ─────────────────────────────────────────────────────────────────
-    # S380: qwen_7b = Hermes-3 (primary, default); key unchanged (17 refs non-breaking)
-    model_qwen_7b_path: str = str(BASE_DIR / "Models LLM" / "Lumimaid-v0.2-8B-Q4_K_M-imat.gguf")
+    # S380: primary-модель (default для всех агентов). 2026-12-23: legacy
+    # "qwen_7b" -> "lumimaid_v02_8b" — имя ключа приведено к факту (файл
+    # всегда был Lumimaid). Смена модели = правка этого поля + default_model.
+    model_lumimaid_v02_8b_path: str = str(BASE_DIR / "Models LLM" / "Lumimaid-v0.2-8B-Q4_K_M-imat.gguf")
     # S380: Qwen2.5-7B Q4_K_M (alternative)
     model_qwen_2_5_7b_path: str = str(BASE_DIR / "Models LLM" / "Qwen2.5-7B-Instruct-abliterated-v2.Q4_K_M.gguf")
     # S380: Saiga-Llama3-8B Q4_K_M (third; GGUF metadata: saiga_llama3_8b)
@@ -222,11 +224,11 @@ class Settings(BaseSettings):
 
     # Agent → Model mapping (все агенты → одна модель)
     agent_model_map: Dict[str, str] = {
-        "dm": "qwen_7b",
-        "npc": "qwen_7b",
-        "rules": "qwen_7b",
-        "memory": "qwen_7b",
-        "world": "qwen_7b",
+        "dm": "lumimaid_v02_8b",
+        "npc": "lumimaid_v02_8b",
+        "rules": "lumimaid_v02_8b",
+        "memory": "lumimaid_v02_8b",
+        "world": "lumimaid_v02_8b",
     }
 
     available_models: Dict[str, ModelConfig] = {}
@@ -264,9 +266,9 @@ class Settings(BaseSettings):
         #   ОС + CUDA runtime:     ~500 MB
         #   Буфер:                ~1492-1692 MB
         self.available_models = {
-            "qwen_7b": ModelConfig(
-                name="qwen_7b",
-                path=self.model_qwen_7b_path,
+            "lumimaid_v02_8b": ModelConfig(
+                name="lumimaid_v02_8b",
+                path=self.model_lumimaid_v02_8b_path,
                 display_name="Lumimaid-v0.2-8B Q4_K_M",
                 vram_mb=4600,
                 context_size=8192,
@@ -417,4 +419,4 @@ settings = Settings()
 
 # Константы для обратной совместимости
 DATA_DIR = Path(settings.data_dir)
-MODEL_PATH = Path(settings.model_qwen_7b_path)  # S380: = Hermes-3 (primary)
+MODEL_PATH = Path(settings.model_lumimaid_v02_8b_path)  # S380: primary = Lumimaid-v0.2-8B

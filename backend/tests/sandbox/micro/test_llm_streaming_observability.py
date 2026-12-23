@@ -60,7 +60,7 @@ class TestPatternRegistryStreaming:
         assert COMPILED["llm_stream_call"].search(line) is not None
 
     def test_llm_stream_call_pattern_no_false_positive(self):
-        line = "[R4A_POOL] calling complete() on qwen_7b..."
+        line = "[R4A_POOL] calling complete() on lumimaid_v02_8b..."
         assert COMPILED["llm_stream_call"].search(line) is None
 
     def test_llm_stream_response_pattern_extracts_chars(self):
@@ -100,7 +100,7 @@ class TestCausalObserverStreaming:
     def test_pool_call_still_works(self):
         """Регрессионный: [R4A_POOL] маркеры по-прежнему работают."""
         obs = self._make_observer()
-        line = "2026-06-11 22:50:00 app.services.llm.router INFO: [R4A_POOL] calling complete() on qwen_7b..."
+        line = "2026-06-11 22:50:00 app.services.llm.router INFO: [R4A_POOL] calling complete() on lumimaid_v02_8b..."
         obs._dispatch(line)
         obs._tick_checker.on_llm_call.assert_called_once()
 
