@@ -256,8 +256,12 @@ class TurnPipeline:
                     _avatar_dict.setdefault("location_id", _scene_for_player.get("location_id"))
                 if _player_node.get("local_position"):
                     _avatar_dict["local_position"] = _player_node["local_position"]
-            except Exception:
-                pass
+            except Exception as _avatar_loc_err:
+                # §1.2: синхронизация локации аватара не должна молчать (L4)
+                logging.getLogger(__name__).warning(
+                    "[SILENT-GATE] avatar location sync failed (%s) — аватар без локации из сцены",
+                    _avatar_loc_err,
+                )
             if hasattr(_ctx, "all_npcs_raw") and _ctx.all_npcs_raw is not None:
                 _ctx.all_npcs_raw = [n for n in _ctx.all_npcs_raw if n.get("npc_id") != "player"]
                 _ctx.all_npcs_raw.append(_avatar_dict)

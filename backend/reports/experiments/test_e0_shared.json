@@ -13,30 +13,29 @@
   "pre_flight_static": {
     "maid_lusya": {
       "present": true,
-      "narrative_cache_count": 10,
+      "narrative_cache_count": 11,
       "narrative_cache_target_ids": [
         "",
         "",
         "",
-        "tavern_keeper_tornin",
-        "tavern_keeper_tornin",
-        "blacksmith_orm",
-        "blacksmith_orm",
+        "",
+        "",
+        "",
+        "",
+        "",
         "",
         "",
         ""
       ],
-      "psyche_beliefs_keys": [
-        "danger"
-      ],
-      "affective_imprints_count": 2,
+      "psyche_beliefs_keys": [],
+      "affective_imprints_count": 0,
       "relationship_cache": {
         "tavern_keeper_tornin": {
-          "trust": -40.0,
-          "fear": 60.0
+          "trust": 30.0,
+          "fear": 0.0
         },
         "thief_shadow": {
-          "trust": 30.0,
+          "trust": 10.0,
           "fear": 0.0
         },
         "guard_borko": {
@@ -44,15 +43,19 @@
           "fear": 0.0
         },
         "blacksmith_orm": {
-          "trust": 30.0,
-          "fear": 0.0
+          "trust": -40.0,
+          "fear": 60.0
         }
       }
     },
     "tavern_keeper_tornin": {
       "present": true,
-      "narrative_cache_count": 18,
+      "narrative_cache_count": 22,
       "narrative_cache_target_ids": [
+        "",
+        "",
+        "",
+        "",
         "",
         "",
         "",
@@ -72,10 +75,8 @@
         "",
         ""
       ],
-      "psyche_beliefs_keys": [
-        "danger"
-      ],
-      "affective_imprints_count": 1,
+      "psyche_beliefs_keys": [],
+      "affective_imprints_count": 0,
       "relationship_cache": {
         "maid_lusya": {
           "trust": -40.0,
@@ -92,25 +93,22 @@
         "thief_shadow": {
           "trust": -20.0,
           "fear": 0.0
+        },
+        "blacksmith_orm": {
+          "trust": -40.0,
+          "fear": 0.0
         }
       }
     },
     "blacksmith_orm": {
       "present": true,
-      "narrative_cache_count": 12,
+      "narrative_cache_count": 5,
       "narrative_cache_target_ids": [
         "",
         "",
         "",
         "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "maid_lusya"
+        ""
       ],
       "psyche_beliefs_keys": [],
       "affective_imprints_count": 0,
@@ -120,11 +118,15 @@
           "fear": 0.0
         },
         "tavern_keeper_tornin": {
-          "trust": -40.0,
+          "trust": 30.0,
           "fear": 0.0
         },
         "merchant_goran": {
           "trust": 10.0,
+          "fear": 0.0
+        },
+        "guard_borko": {
+          "trust": -40.0,
           "fear": 0.0
         }
       }
@@ -172,7 +174,7 @@
           "tick": 1,
           "npc_id": "thief_shadow",
           "intent": "?",
-          "target": "tavern:kitchen"
+          "target": "tavern:behind_bar"
         },
         {
           "tick": 1,
@@ -308,7 +310,7 @@
           "tick": 2,
           "npc_id": "thief_shadow",
           "intent": "?",
-          "target": "tavern:kitchen"
+          "target": "tavern:behind_bar"
         }
       ],
       "scene_changes": [],
@@ -337,7 +339,7 @@
         },
         {
           "speaker_id": "blacksmith_orm",
-          "target_id": "tavern_keeper_tornin",
+          "target_id": "guard_borko",
           "text": "Гильдия ремесленников требует запретить чужеземных торговцев.",
           "timestamp": 68420,
           "thread_id": "",
@@ -361,7 +363,7 @@
           "tick": 3,
           "npc_id": "thief_shadow",
           "intent": "?",
-          "target": "tavern:kitchen"
+          "target": "tavern:behind_bar"
         }
       ],
       "scene_changes": [],
@@ -380,7 +382,7 @@
   "post_flight_runtime": {
     "maid_lusya": {
       "present": true,
-      "narrative_cache_count": 10,
+      "narrative_cache_count": 16,
       "narrative_cache_target_ids": [
         "",
         "",
@@ -388,38 +390,6 @@
         "",
         "",
         "",
-        "",
-        "tavern_keeper_tornin",
-        "tavern_keeper_tornin",
-        "blacksmith_orm"
-      ],
-      "psyche_beliefs_keys": [
-        "danger"
-      ],
-      "affective_imprints_count": 2,
-      "relationship_cache": {
-        "tavern_keeper_tornin": {
-          "trust": -40.0,
-          "fear": 60.0
-        },
-        "thief_shadow": {
-          "trust": 30.0,
-          "fear": 0.0
-        },
-        "guard_borko": {
-          "trust": 30.0,
-          "fear": 0.0
-        },
-        "blacksmith_orm": {
-          "trust": 30.0,
-          "fear": 0.0
-        }
-      }
-    },
-    "tavern_keeper_tornin": {
-      "present": true,
-      "narrative_cache_count": 10,
-      "narrative_cache_target_ids": [
         "",
         "",
         "",
@@ -431,10 +401,59 @@
         "",
         ""
       ],
-      "psyche_beliefs_keys": [
-        "danger"
+      "psyche_beliefs_keys": [],
+      "affective_imprints_count": 0,
+      "relationship_cache": {
+        "tavern_keeper_tornin": {
+          "trust": 30.0,
+          "fear": 0.0
+        },
+        "thief_shadow": {
+          "trust": 10.0,
+          "fear": 0.0
+        },
+        "guard_borko": {
+          "trust": 30.0,
+          "fear": 0.0
+        },
+        "blacksmith_orm": {
+          "trust": -40.0,
+          "fear": 60.0
+        }
+      }
+    },
+    "tavern_keeper_tornin": {
+      "present": true,
+      "narrative_cache_count": 25,
+      "narrative_cache_target_ids": [
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
       ],
-      "affective_imprints_count": 1,
+      "psyche_beliefs_keys": [],
+      "affective_imprints_count": 0,
       "relationship_cache": {
         "maid_lusya": {
           "trust": -40.0,
@@ -451,6 +470,10 @@
         "thief_shadow": {
           "trust": -20.0,
           "fear": 0.0
+        },
+        "blacksmith_orm": {
+          "trust": -40.0,
+          "fear": 0.0
         }
       }
     },
@@ -466,8 +489,8 @@
         "",
         "",
         "",
-        "",
-        ""
+        "blacksmith_orm",
+        "guard_borko"
       ],
       "psyche_beliefs_keys": [],
       "affective_imprints_count": 0,
@@ -477,16 +500,20 @@
           "fear": 0.0
         },
         "tavern_keeper_tornin": {
-          "trust": -40.0,
+          "trust": 30.0,
           "fear": 0.0
         },
         "merchant_goran": {
           "trust": 10.0,
           "fear": 0.0
+        },
+        "guard_borko": {
+          "trust": -40.0,
+          "fear": 0.0
         }
       }
     }
   },
-  "elapsed_seconds": 3.92,
+  "elapsed_seconds": 2.86,
   "errors": []
 }

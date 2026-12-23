@@ -1,4 +1,4 @@
-# ENIGMA Session State — 2026-12-21 00:59
+# ENIGMA Session State — 2026-12-23 23:35
 
 Кампания: `?` | Игрок: `?`
 
@@ -16,7 +16,7 @@
 
 ## DNA — МЕТРИКИ ЗДОРОВЬЯ СИСТЕМЫ
 
-_Сессия: 6.9 мин | Тиков: 226 | LLM-вызовов: 41_
+_Сессия: 0.9 мин | Тиков: 12 | LLM-вызовов: 6_
 
 | Метрика | Значение | Δ от прошлой | Интерпретация для LLM |
 |---------|----------|--------------|----------------------|
@@ -25,16 +25,16 @@ _Сессия: 6.9 мин | Тиков: 226 | LLM-вызовов: 41_
 | **OBI** (Obedience) | 0% | → +0.0% | нет директив в сессии — OBI не применим |
 | **SCF** (Spatial Coherence) | 1.0 | → +0.0 | ✅ пространство целостно: граф загружен корректно |
 | **ADR** (Debt Ratio) | 0.00 | → +0.0 | нет ADR-записей — невозможно оценить |
-| **CVS** (Causal Velocity) | 5.91/мин | ↓ -2.0 | ✅ 5.91/мин: активная сессия |
+| **CVS** (Causal Velocity) | 6.59/мин | ↑ +1.9 | ✅ 6.59/мин: активная сессия |
 | **PFI** (Pre-Bus Failure) | 0% | → +0.0% | ✅ норма: пред-шинных отказов нет — CDS видит всё |
 | **Tracebacks** | 0 (AttrErr=0, TypeErr=0) | → | ✅ норма |
 | **BCI** (Belief Crystallization) | 0 (idx=0.00) | → | ⚠️ Память не кристаллизуется (BCI=0) |
-| **BPI** (Break Progress) | 1581 (broken=0) | → | ✅ Давление доходит |
+| **BPI** (Break Progress) | 83 (broken=0) | → | ✅ Давление доходит |
 | **NEI** (Need Urgency) | 0 (critical=0) | → | ⚠️ NPC слишком комфортны (NEI=0) |
 | **DRI** (Response Integrity) | 100% | → +0.0% | ✅ LLM отвечает на все запросы |
 | **DPI** (Dialogue Pipeline) | 100% | → +0.0% | ✅ Конвейер диалогов стабилен |
 
-_История: `reports/dna_history.jsonl` — 79 записей_
+_История: `reports/dna_history.jsonl` — 80 записей_
 
 ## 🟢 КРАСНЫЕ ИНВАРИАНТЫ — ТИХИЕ ДЕГРАДАЦИИ
 
@@ -54,11 +54,11 @@ _Не обнаружено — игра жива._
 _(баги не обнаружены в этой сессии)_
 
 ### Последние изменения (git log -5):
-  - bd70ce85 fix v2: вычитание решета по настоящему — payload-summaries канона минус секретные записи (прошлая версия брала пустые .summary/.is_secret и была нулевой; «торни» вычтен, тайна гильдии воров остаётся под охраной; диаг состава решета)
-  - 8c5b9cbd fix: repeat-детект видит тетрадь диалога (свои реплики тоже), эхо-детект знает имя игрока (player_prefix) — О-6/О-7 из живого прогона; новая rules-база p5_base_a/b (MATCH-пара)
-  - 60ef9833 fix: решето тайны не ловит публично употребляемые слова — основы не-секретного канона вычитаются перед заморозкой (иначе «Я кузнец Орм» = secret_leak и D3-рефьюзал на «А вы кто?»; живой прогон Мастера; фон: 8 semlib + cch5 flaky)
-  - da5b045c fix: reset кампании = чистый лист включая psyche.beliefs + desires (ADR-O-146) — иначе посев-гейт закрыт живыми beliefs прошлой сессии, канон не сеется, NPC отвечают «Незнакомец»/рефьюзалами (живой прогон Мастера 2026-12-20)
-  - 51431bb9 test: сценарий 6 desire-recall (live-приёмка п.4: ADR-O-453, три условия на живой LLM — замер p4_live2: narrator 3/3, reactions 3/3, binding 3/3, leaks 0; секрет закрыт мембраной по дистанции, не присвоен)
+  - 7bec46cb test: multi-run x3 GLM 87.51 / Lumimaid 86.24 (детерминированы, разброс 0); пульс загрузки в харнессе; итог-документ
+  - 985724de rename: model_id qwen_7b -> lumimaid_v02_8b по всему коду и user_settings (легаси-обманка снята: файл всегда был Lumimaid)
+  - 0a2f7c17 Выбор LLM (Z.ai v2): probe v2 + Live-DM на b13559; вердикт — Lumimaid эталон, GLM-4.6V финалист; патч харнесса --reasoning-budget 0
+  - 70198a79 test: live_dm_probe — реплей production DM-вызовов на кандидат-моделях + артефакты live_dm_replay
+  - 7e7140c4 test: probe_v2 — харнесс прогона моделей (18 фрагментов) + отчёты 6 моделей + leaderboard; GLM-4.6V-Flash NO-GO 46.74 — thinking-модель, 6/18 отказов, фикс --reasoning-budget 0 pending
 
 ### Последние записи MUTATIONS.md:
   - (MUTATIONS.md не найден)
@@ -84,12 +84,12 @@ _(баги не обнаружены в этой сессии)_
 
 ### Состояние рендеринга (из последней сессии игры):
 - NPC с известными координатами (6):
-  - `maid_lusya`: x=49.7 y=4.9
-  - `blacksmith_orm`: x=26.7 y=5.2
-  - `guard_borko`: x=38.2 y=10.8
-  - `merchant_goran`: x=26.7 y=5.2
-  - `thief_shadow`: x=49.7 y=4.9
-  - `tavern_keeper_tornin`: x=49.7 y=4.9
+  - `maid_lusya`: x=35.3 y=1.6
+  - `blacksmith_orm`: x=29.5 y=3.7
+  - `guard_borko`: x=35.5 y=3.1
+  - `merchant_goran`: x=31.5 y=2.4
+  - `thief_shadow`: x=33.8 y=9.7
+  - `tavern_keeper_tornin`: x=32.2 y=1.6
 - NPC без координат (lerp не работает, 0):
   - _(нет)_
 - Граф-fallback локаций: нет
@@ -111,7 +111,7 @@ _(см. секции #1 и #3 — файлы backend/app/services/)_
 ### Состояние симуляции (последняя сессия игры):
 
 **Tick Pipeline:**
-Тиков: 226 | Decisions > 0: 11/226 | LLM: 41 вызовов / 82 ответов | Симуляция: ✅ живёт
+Тиков: 12 | Decisions > 0: 2/12 | LLM: 6 вызовов / 12 ответов | Симуляция: ✅ живёт
 - LLM "Ничего не произошло": 0 раз
 - LLM CJK-галлюцинации: 0 строк
 - Стартап backend: ✅
@@ -123,15 +123,15 @@ _(см. секции #1 и #3 — файлы backend/app/services/)_
 **Movement Pipeline (по NPC):**
 | NPC | Intent | Score | Traversal | Координаты | Виден игроку |
 |-----|--------|-------|-----------|------------|--------------|
-| blacksmith_orm | request_service | 1.096 | ✅ | x=26.7 y=5.2 | ✅ |
-| guard_borko | observe | 0.785 | ✅ | x=38.2 y=10.8 | ✅ |
-| maid_lusya | observe | 0.597 | ✅ | x=49.7 y=4.9 | ✅ |
-| merchant_goran | trade | 0.900 | ✅ | x=26.7 y=5.2 | ✅ |
-| tavern_keeper_tornin | ambush | 0.826 | ✅ | x=49.7 y=4.9 | ✅ |
-| thief_shadow | trade | 1.033 | ✅ | x=49.7 y=4.9 | ✅ |
+| blacksmith_orm | talk | 0.750 | ✅ | x=29.5 y=3.7 | ✅ |
+| guard_borko | report | 0.515 | ✅ | x=35.5 y=3.1 | ✅ |
+| maid_lusya | idle | 0.000 | ✅ | x=35.3 y=1.6 | ✅ |
+| merchant_goran | talk | 0.539 | ✅ | x=31.5 y=2.4 | ✅ |
+| tavern_keeper_tornin | idle | 0.000 | ✅ | x=32.2 y=1.6 | ✅ |
+| thief_shadow | idle | 0.000 | ⏸ | x=33.8 y=9.7 | ✅ |
 
 **NPC с разрывом в pipeline (intent есть, traversal нет):**
-  - _(нет разрывов в movement pipeline)_
+  - `thief_shadow`: intent=idle, traversal=❌, coords=None
 
 ### Каузальные разрывы:
 
