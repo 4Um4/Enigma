@@ -1153,10 +1153,13 @@ class DialogueExecutor:
                                 lemma,
                             )
 
+                            # Порог 6 (урок r7): леммы короче 6 символов
+                            # (служебные «то/что/без», связочный «знать») —
+                            # не маркеры секрета; в решете они душат речь.
                             _forbidden: set = set()
                             for _fs_m in _sg_items:
                                 _fs_sum = str(_loud_getattr(_fs_m, "summary", "") or "").lower()
-                                _forbidden |= _summary_lemmas(_fs_sum)
+                                _forbidden |= {_l for _l in _summary_lemmas(_fs_sum) if len(_l) >= 6}
                             # FIX-K19-8: в бою 16:0x «Упал в гильдии...»
                             # прошло — в сводках этой сессии слова
                             # «гильдия» не оказалось. Директива сама
