@@ -5,7 +5,8 @@
 #   OTHER инертен (лексика — запасной путь); закрытое политикой -> охрана.
 # Зависимости: app.models.npc_state.EventMemory; lived_recall; recall_query.
 # Основные сущности: test_duration_around_5_years, test_desire_boost,
-#   test_past_boost, test_other_lexical_only, test_suppressed_guard.
+#   test_past_boost, test_other_lexical_only, test_suppressed_guard,
+#   test_lemma_bridge_case.
 
 from app.domain.recall_query import RecallQuestionKind
 from app.models.npc_state import EventMemory
@@ -97,3 +98,19 @@ def test_suppressed_guard():
     )
     assert sel.lines == ()
     assert sel.suppressed and sel.guard_directive.strip()
+
+
+def test_lemma_bridge_case():
+    # Ш4.3: леммы бьют там, где стем [:5] слеп («дням» против «дня»).
+    sel = select_lived_memories(
+        (
+            _mem(
+                event_type="dialogue", target_id="", emotion_tag="neutral",
+                day=-1000, importance=0.6, summary="три дня назад была ярмарка у ворот",
+            ),
+        ),
+        {"дням"},
+        set(),
+        "", "player", None, RecallQuestionKind.OTHER,
+    )
+    assert sel.lines, "лемма не сработала"

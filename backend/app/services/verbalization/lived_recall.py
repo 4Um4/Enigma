@@ -7,10 +7,14 @@
 #   из dialogue_executor для тестируемости без LLM; на эталоне rules
 #   инертно вне новых категорий (DURATION/PAST).
 # Зависимости: app.core.loud_getattr (шаг 2.14); app.domain.recall_query;
-#   app.services.verbalization.disclosure_policy.
+#   app.services.verbalization.disclosure_policy; pymorphy3 (леммы запасного
+#   пути Ш4.3; при отсутствии — лемма вырождается в само слово с логом).
 # Основные сущности: LivedSelection, select_lived_memories, SENTINEL_DAY.
 
+import logging
+import re
 from dataclasses import dataclass
+from functools import lru_cache
 from typing import Any, Final, Iterable
 
 from app.core.loud_getattr import loud_getattr
@@ -19,6 +23,32 @@ from app.services.verbalization.disclosure_policy import (
     GUARD_DIRECTIVE,
     disclosure_policy,
 )
+
+logger = logging.getLogger(__name__)
+
+try:
+    from pymorphy3 import MorphAnalyzer
+
+    _morph = MorphAnalyzer()
+
+    @lru_cache(maxsize=4096)
+    def lemma(word: str) -> str:
+        """Лемма слова (запасной путь Ш4.3); кэш — детерминизм сохранён."""
+        return _morph.parse(word)[0].normal_form
+except ImportError:  # pymorphy отсутствует: лемма = само слово (громко)
+    logger.warning("[LIVED-RECALL] pymorphy3 недоступен — леммы вырождены")
+    _morph = None
+
+    @lru_cache(maxsize=4096)
+    def lemma(word: str) -> str:
+        return word
+
+
+@lru_cache(maxsize=512)
+def _summary_lemmas(summary: str) -> frozenset[str]:
+    """Леммы слов сводки; кэш по тексту (сид повторяются между репликами)."""
+    return frozenset(lemma(w) for w in re.findall(r"[а-яёa-z0-9]+", summary))
+
 
 # S331: «время неизвестно» (осевой sentinel канона) не является фактом
 # с датой: давность из него вычислять нельзя — конфабуляция.
@@ -74,6 +104,10 @@ def select_lived_memories(
             continue
         seen.add(key)
         score = sum(2 for w in tokens if w in summary) + sum(1 for st in stems if st in summary)
+        # Ш4.3: леммы — запасной путь против падежей, где основа [:5] слепа
+        # («дням» против «дня»; «торнина» против «торну»); вес как у стема.
+        _s_lem = _summary_lemmas(summary)
+        score += sum(1 for w in tokens if lemma(w) in _s_lem)
         target_id = str(loud_getattr(mem, "target_id", "") or "")
         if target_id and target_id == asker_id:
             score += 3
