@@ -19,7 +19,7 @@ from app.services.scene_state_manager import npc_id_to_display
 logger = logging.getLogger(__name__)
 
 _SILENCE_BODIES = ("", "…", "...")
-_PREFIX_RE = re.compile(r"^\s*([А-ЯЁA-Z][^:\n]{1,40}):\s")
+_PREFIX_RE = re.compile(r"^\s*(?P<name>[А-ЯЁA-Z][^:\n]{1,40}?):\s")
 _REACTION_RE = re.compile(r"^\s*([^:\n]{1,40}):\s*(.*)$", re.S)
 
 
