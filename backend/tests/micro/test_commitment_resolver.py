@@ -1,12 +1,14 @@
 # backend/tests/micro/test_commitment_resolver.py
 """
 path: /project/backend/tests/micro/test_commitment_resolver.py
-Назначение: LIFE-1 Этап 2 — детектор/применитель GlobalLifeCommitment:
-    рождение из жизни (NO-VACUUM), идемпотентность (подкрепление вместо дубля),
-    противоречия без гашения, флаг OFF = no-op, гейт-валидации.
+Назначение: LIFE-1 ADR-O-457 — универсальный резолвер: решение рождается из
+    ЛЮБОГО устоявшегося желания + фактов жизни (тег/лексикон), NO-VACUUM,
+    идемпотентность (подкрепление), противоречие тика (avoid: соц-событие
+    домена; approach: более сильное конкурентное желание), гейт-формы,
+    читатель из записи (effect), флаг OFF = no-op.
 Зависимости: app.services.npc.commitment_resolver, app.domain.life_commitment.
 Основные сущности: detect_life_commitment, apply_commitment_proposal,
-    run_commitment_formation_guarded, CommitmentGate.
+    apply_life_contradiction, run_commitment_formation_guarded, CommitmentGate.
 """
 
 from types import SimpleNamespace
@@ -14,29 +16,27 @@ from types import SimpleNamespace
 import pytest
 
 from app.domain.desire import ProvenanceEntry
-from app.domain.life_commitment import (
-    GlobalLifeCommitment,
-    build_glc_id,
-)
-from app.services.npc.commitment_gate import (
-    validate_life_commitment_dict,
-    validate_proposal,
-)
+from app.domain.life_commitment import GlobalLifeCommitment, build_glc_id
+from app.services.npc.commitment_gate import validate_life_commitment_dict, validate_proposal
 from app.services.npc.commitment_resolver import (
     CommitmentProposal,
     apply_commitment_proposal,
     apply_life_contradiction,
+    commitment_utility_modifiers,
     detect_life_commitment,
     life_commitments_enabled,
     run_commitment_formation_guarded,
 )
 
 
-def _desire(born_tick: int = 0, desire_id: str = "d:solitude") -> dict:
-    return {
+def _desire(desire_id="d:solitude", subject_class="solitude", born_tick=0, urgency=0.6, lexicon=None) -> dict:
+    """Сид-формат желания (как строит chronicle_seeder): текста цели нет —
+    связь с фактами жизни через теги записей (desire:<id>); goal_lexicon —
+    запасной путь лексикона (основы слов цели), факультативен."""
+    d = {
         "desire_id": desire_id,
-        "subject_class": "solitude",
-        "urgency": 0.6,
+        "subject_class": subject_class,
+        "urgency": urgency,
         "target_class": "lifestyle",
         "provenance": [
             {"source": "author", "weight": 0.8, "origin_ref": "chronicle:m-01"},
@@ -46,9 +46,12 @@ def _desire(born_tick: int = 0, desire_id: str = "d:solitude") -> dict:
         "weight": 1.0,
         "learned_from": [],
     }
+    if lexicon:
+        d["goal_lexicon"] = list(lexicon)
+    return d
 
 
-def _memory(text: str, tick: int, confidence: float = 1.0) -> dict:
+def _memory(text="жила в уединении", tick=50, confidence=0.9, tags=("desire:d:solitude",)) -> dict:
     return {
         "event_type": "origin",
         "summary": text,
@@ -56,20 +59,20 @@ def _memory(text: str, tick: int, confidence: float = 1.0) -> dict:
         "day": -5,
         "confidence": confidence,
         "importance": 0.6,
+        "tags": list(tags),
     }
 
 
-def _npc(with_desire: bool = True, memories: list | None = None) -> dict:
-    npc = {
+def _npc(desires=None, memories=None) -> dict:
+    return {
         "npc_id": "maid_lusya",
-        "desires": [_desire()] if with_desire else [],
+        "desires": desires if desires is not None else [_desire()],
         "narrative_cache": memories or [],
     }
-    return npc
 
 
-def _event(npc_id: str = "maid_lusya", text: str = "уединение в лесу", t: str = "npc_moved") -> SimpleNamespace:
-    return SimpleNamespace(type=t, source=npc_id, target_id="", payload={"content": text})
+def _event(npc_id="maid_lusya", text="ищет уединения", t="npc_moved", tags=("desire:d:solitude",)) -> SimpleNamespace:
+    return SimpleNamespace(type=t, source=npc_id, target_id="", payload={"content": text, "tags": list(tags)})
 
 
 @pytest.fixture()
@@ -89,19 +92,19 @@ def test_flag_default_off():
             os.environ["LIFE_COMMITMENTS_ENABLED"] = saved
 
 
-def test_birth_from_life(flag_on):
-    """Рождение: устоявшееся желание + свежая запись тика + история подкреплений."""
+def test_birth_any_desire_universal(flag_on):
+    """Рождение из ЛЮБОГО желания: solitude — avoid-профиль с эффектом;
+    триггер — fresh-факт тика (learned), почва — авторское желание."""
     npc = _npc(
         memories=[
             _memory("жила в уединении в горах", tick=5),
             _memory("уединение у моря", tick=40),
+            _memory("снова ушла в уединение", tick=50),
         ]
     )
-    proposal = detect_life_commitment(npc, [_event(text="ищет уединения")], tick=50)
+    proposal = detect_life_commitment(npc, [], tick=50)
     assert proposal is not None
-    assert proposal.predicate == "SOLITARY_LIFE"
-    assert proposal.npc_id == "maid_lusya"
-    # паспорт: наследует желание + ссылка на триггер
+    assert proposal.focus == "solitude" and proposal.stance == "avoid"
     sources = [p.source for p in proposal.provenance]
     assert "author" in sources and "learned" in sources
 
@@ -109,20 +112,49 @@ def test_birth_from_life(flag_on):
     assert glc_id and glc_id.startswith("glc_")
     commitments = npc["commitments"]
     assert len(commitments) == 1
-    validate_life_commitment_dict(commitments[0])  # гейт-структура
+    validate_life_commitment_dict(commitments[0])  # гейт-форма
     assert commitments[0]["state"] == "ACTIVE"
     assert commitments[0]["born_tick"] == 50
+    assert commitments[0]["effect"]["talk"] == -0.4  # профиль класса в записи
+
+
+def test_birth_desire_without_profile_is_biography(flag_on):
+    """Универсальность «любого желания»: класс вне профиля рождает
+    решение-биографию БЕЗ utility-веса (пустой effect — валидно)."""
+    npc = _npc(
+        desires=[_desire(desire_id="d:wealth", subject_class="wealth")],
+        memories=[
+            _memory("нажила денег", tick=5, tags=("desire:d:wealth",)),
+            _memory("опять выгода", tick=40, tags=("desire:d:wealth",)),
+            _memory("снова выгодная сделка", tick=50, tags=("desire:d:wealth",)),
+        ],
+    )
+    proposal = detect_life_commitment(npc, [], tick=50)
+    assert proposal is not None and proposal.focus == "wealth"
+    assert proposal.effect == ()  # биография без веса
+    glc_id = apply_commitment_proposal(npc, proposal)
+    assert glc_id and npc["commitments"][0]["effect"] == {}
+
+
+def test_birth_by_lexicon_without_tags(flag_on):
+    """Матч лексиконом: желание несёт основы слов цели — факты без тегов
+    тоже подкрепляют (запасной путь тега). Свеж-факт обязан нести маркер
+    темы (NO-VACUUM), иначе решение не рождается — и это правильно."""
+    npc = _npc(
+        desires=[_desire(lexicon=("уедин",))],
+        memories=[
+            _memory("жила в уединении в горах", tick=5, tags=()),
+            _memory("уединение у моря", tick=40, tags=()),
+            _memory("снова ушла в уединение", tick=50, tags=()),
+        ],
+    )
+    proposal = detect_life_commitment(npc, [], tick=50)
+    assert proposal is not None and proposal.focus == "solitude"
 
 
 def test_no_vacuum_without_fresh_facts(flag_on):
     """NO-VACUUM: без новых фактов тика решение не рождается (0/0/0)."""
-    npc = _npc(
-        memories=[
-            _memory("жила в уединении", tick=5),
-            _memory("уединение у моря", tick=6),
-        ]
-    )
-    # события тика не про этого NPC и без маркеров
+    npc = _npc(memories=[_memory("жила в уединении", tick=5), _memory("уединение у моря", tick=6)])
     proposal = detect_life_commitment(npc, [_event(npc_id="other", text="торговля")], tick=50)
     assert proposal is None
     assert "commitments" not in npc
@@ -130,15 +162,13 @@ def test_no_vacuum_without_fresh_facts(flag_on):
 
 def test_no_birth_without_desire(flag_on):
     """Нет желания-основания — нет решения (пустая почва)."""
-    npc = _npc(with_desire=False, memories=[_memory("уединение", tick=50), _memory("уединение", tick=49)])
+    npc = _npc(desires=[], memories=[_memory("уединение", tick=50), _memory("уединение", tick=49)])
     assert detect_life_commitment(npc, [], 50) is None
 
 
 def test_no_birth_young_desire(flag_on):
     """Желание моложе порога — не основание (устойчивость)."""
-    npc = _npc()
-    npc["desires"] = [_desire(born_tick=45)]  # возраст 5 < 10
-    npc["narrative_cache"] = [_memory("уединение", tick=50), _memory("уединение", tick=49)]
+    npc = _npc(desires=[_desire(born_tick=45)], memories=[_memory("уединение", tick=50), _memory("уединение", tick=49)])
     assert detect_life_commitment(npc, [], 50) is None
 
 
@@ -148,61 +178,55 @@ def test_no_birth_single_episode(flag_on):
     assert detect_life_commitment(npc, [], 50) is None
 
 
-def test_contradiction_blocks_birth(flag_on):
-    """Социальный факт тика блокирует рождение решения об уединении."""
-    npc = _npc(
-        memories=[
-            _memory("жила в уединении", tick=5),
-            _memory("уединение у моря", tick=40),
-        ]
-    )
-    proposal = detect_life_commitment(npc, [_event(text="веселилась вместе с толпой")], tick=50)
+def test_contradiction_avoid_social_event(flag_on):
+    """Avoid-решение (известный профиль): социальное событие тика по NPC —
+    противоречащий факт, рождения нет (структура мира, не леммы)."""
+    npc = _npc(memories=[_memory("жила в уединении", tick=5), _memory("уединение у моря", tick=40)])
+    proposal = detect_life_commitment(npc, [_event(t="npc_spoke", text="весёлая беседа")], tick=50)
     assert proposal is None
+
+
+def test_contradiction_approach_stronger_desire(flag_on):
+    """Approach-решение: fresh-факт тика подкрепляет ДРУГОЕ желание с
+    urgency выше — жизнь пошла в более сильную сторону, рождения нет."""
+    npc = _npc(
+        desires=[_desire(desire_id="d:safety", subject_class="safety", urgency=0.5)],
+        memories=[
+            _memory("убежала от беды", tick=10, tags=("desire:d:safety",)),
+            _memory("снова была в безопасности", tick=20, tags=("desire:d:safety",)),
+            _memory("была в безопасности", tick=50, tags=("desire:d:safety",)),
+            _memory("нажила денег", tick=50, tags=("desire:d:wealth",)),
+        ],
+    )
+    npc["desires"].append(_desire(desire_id="d:wealth", subject_class="wealth", urgency=0.9))
+    assert detect_life_commitment(npc, [], tick=50) is None
 
 
 def test_idempotent_reinforcement(flag_on):
     """Повторное применение — подкрепление существующего, не дубль."""
-    npc = _npc(
-        memories=[
-            _memory("жила в уединении", tick=5),
-            _memory("уединение у моря", tick=40),
-        ]
-    )
-    proposal = detect_life_commitment(npc, [_event()], tick=50)
-    first_id = apply_commitment_proposal(npc, proposal)
-    second = detect_life_commitment(npc, [_event()], tick=51)
-    second_id = apply_commitment_proposal(npc, second)
+    npc = _npc(memories=[_memory("жила в уединении", tick=5), _memory("уединение у моря", tick=40)])
+    first_id = apply_commitment_proposal(npc, detect_life_commitment(npc, [_event()], tick=50))
+    second_id = apply_commitment_proposal(npc, detect_life_commitment(npc, [_event()], tick=51))
     assert first_id == second_id
     assert len(npc["commitments"]) == 1
     assert npc["commitments"][0]["last_reinforced_tick"] == 51
 
 
 def test_contradiction_counts_not_kills(flag_on):
-    """Активный GLC + социальный факт тика: счётчик растёт, решение держится."""
-    npc = _npc(
-        memories=[
-            _memory("жила в уединении", tick=5),
-            _memory("уединение у моря", tick=40),
-        ]
-    )
+    """Активный GLC + противоречие: счётчик растёт, решение держится."""
+    npc = _npc(memories=[_memory("жила в уединении", tick=5), _memory("уединение у моря", tick=40)])
     apply_commitment_proposal(npc, detect_life_commitment(npc, [_event()], tick=50))
-    assert apply_life_contradiction(npc, "SOLITARY_LIFE", 60) is True
+    assert apply_life_contradiction(npc, "solitude", 60) is True
     assert npc["commitments"][0]["contradiction_count"] == 1
     assert npc["commitments"][0]["state"] == "ACTIVE"
-    # без активного — тихий False (нечему противоречить)
     empty = _npc()
-    assert apply_life_contradiction(empty, "SOLITARY_LIFE", 1) is False
+    assert apply_life_contradiction(empty, "solitude", 1) is False
 
 
 def test_guarded_off_is_noop(monkeypatch):
     """OFF: guarded-вызов не делает ничего (даже при валидных данных)."""
     monkeypatch.delenv("LIFE_COMMITMENTS_ENABLED", raising=False)
-    npc = _npc(
-        memories=[
-            _memory("жила в уединении", tick=5),
-            _memory("уединение у моря", tick=40),
-        ]
-    )
+    npc = _npc(memories=[_memory("жила в уединении", tick=5), _memory("уединение у моря", tick=40)])
     ctx = SimpleNamespace(all_npcs_raw=[npc], phase_2_events=[_event()], tick_number=50)
     run_commitment_formation_guarded(ctx=ctx)
     assert "commitments" not in npc
@@ -210,12 +234,7 @@ def test_guarded_off_is_noop(monkeypatch):
 
 def test_guarded_on_creates(flag_on):
     """ON: guarded-вызов полного цикла — рождение через ctx."""
-    npc = _npc(
-        memories=[
-            _memory("жила в уединении", tick=5),
-            _memory("уединение у моря", tick=40),
-        ]
-    )
+    npc = _npc(memories=[_memory("жила в уединении", tick=5), _memory("уединение у моря", tick=40)])
     ctx = SimpleNamespace(all_npcs_raw=[npc], phase_2_events=[_event()], tick_number=50)
     run_commitment_formation_guarded(ctx=ctx)
     assert len(npc["commitments"]) == 1
@@ -225,143 +244,151 @@ def test_guarded_swallows_errors(monkeypatch, flag_on):
     """D5: ошибка резолвера — деградация канала (лог), не падение тика."""
     npc = {"npc_id": "x"}  # без desires/narrative_cache — структуры нет
     ctx = SimpleNamespace(all_npcs_raw=[npc], phase_2_events=[], tick_number=1)
-    # не должно упасть
-    run_commitment_formation_guarded(ctx=ctx)
+    run_commitment_formation_guarded(ctx=ctx)  # не должно упасть
 
 
-def test_gate_rejects_bad_proposal():
-    """Гейт = аудит: чужой предикат/пустое происхождение — отказ."""
+def test_gate_validates_form_not_topic():
+    """Гейт = аудит ФОРМЫ: любая тема проходит, форма — fail-loud."""
     ok = CommitmentProposal(
         npc_id="x",
-        predicate="SOLITARY_LIFE",
+        focus="wealth",  # любая тема легальна (вердикт Мастера)
+        stance="approach",
         tick=1,
+        goal_lexicon=("богат",),
+        effect=(),
         provenance=(ProvenanceEntry(source="author", weight=1.0, origin_ref="desire:d"),),
         trigger="t",
     )
     validate_proposal(ok)
-    with pytest.raises(ValueError, match="реестр"):
+    with pytest.raises(ValueError, match="фокус"):
         validate_proposal(
-            CommitmentProposal(npc_id="x", predicate="HERMIT", tick=1, provenance=ok.provenance, trigger="t")
+            CommitmentProposal(
+                npc_id="x", focus="мирная жизнь", stance="approach", tick=1,
+                goal_lexicon=(), effect=(), provenance=ok.provenance, trigger="t",
+            )
         )
     with pytest.raises(ValueError, match="provenance"):
-        validate_proposal(CommitmentProposal(npc_id="x", predicate="SOLITARY_LIFE", tick=1, provenance=(), trigger="t"))
+        validate_proposal(
+            CommitmentProposal(
+                npc_id="x", focus="wealth", stance="approach", tick=1,
+                goal_lexicon=(), effect=(), provenance=(), trigger="t",
+            )
+        )
+    with pytest.raises(ValueError, match="stance"):
+        validate_proposal(
+            CommitmentProposal(
+                npc_id="x", focus="wealth", stance="sideways", tick=1,
+                goal_lexicon=(), effect=(), provenance=ok.provenance, trigger="t",
+            )
+        )
 
 
 def test_gate_rejects_bad_dict():
     with pytest.raises(ValueError, match="glc_"):
-        validate_life_commitment_dict({"life_commitment_id": "xx", "predicate": "SOLITARY_LIFE", "provenance": [1]})
+        validate_life_commitment_dict({"life_commitment_id": "xx", "npc_id": "x", "focus": "solitude", "provenance": [1]})
+    with pytest.raises(ValueError, match="фокус"):
+        validate_life_commitment_dict({"life_commitment_id": "glc_a", "npc_id": "x", "focus": "", "provenance": [1]})
+    with pytest.raises(ValueError, match="effect-дельта"):
+        validate_life_commitment_dict(
+            {
+                "life_commitment_id": build_glc_id(1, "x", "solitude", 1),
+                "npc_id": "x",
+                "focus": "solitude",
+                "provenance": [ProvenanceEntry(source="author").to_dict()],
+                "effect": {"talk": -1.5},
+            }
+        )
     good = GlobalLifeCommitment(
-        life_commitment_id=build_glc_id(1, "x", "SOLITARY_LIFE", 1),
+        life_commitment_id=build_glc_id(1, "x", "solitude", 1),
         npc_id="x",
-        predicate="SOLITARY_LIFE",
+        focus="solitude",
         provenance=(ProvenanceEntry(source="author", weight=1.0, origin_ref="d"),),
     ).to_dict()
     validate_life_commitment_dict(good)
 
 
-# ── Этап 3: читатель — вес слова в utility ────────────────────────────────
+# ── Читатель: вес слова из записи (effect), универсально ──
 
 
-def test_reader_social_penalty(flag_on):
-    """Активный SOLITARY_LIFE угнетает социальные интенты (TALK/TRADE/...)."""
-    from app.services.npc.commitment_resolver import commitment_utility_modifiers
+def _glc_record(focus="solitude", effect=None, state="ACTIVE") -> dict:
+    return {
+        "life_commitment_id": build_glc_id(1, "x", focus, 1),
+        "npc_id": "x",
+        "focus": focus,
+        "stance": "avoid" if focus == "solitude" else "approach",
+        "state": state,
+        "born_tick": 1,
+        "last_reinforced_tick": 1,
+        "contradiction_count": 0,
+        "superseded_by": None,
+        "goal_lexicon": [],
+        "effect": dict(effect or {}),
+        "provenance": [ProvenanceEntry(source="author", weight=1.0, origin_ref="d").to_dict()],
+    }
 
-    npc = _npc()
-    apply_commitment_proposal(npc, detect_life_commitment(npc, [_event()], tick=50))
+
+def test_reader_uses_record_effect(flag_on):
+    """Эффект веса — из ЗАПИСИ решения (не реестр при чтении): универсально."""
+    npc = {"npc_id": "x", "commitments": [_glc_record(effect={"talk": -0.4, "approach": -0.4})]}
     mods = commitment_utility_modifiers(npc)
     assert mods is not None
-    assert mods["talk"] == -0.4
-    assert mods["approach"] == -0.4
-    # warn/help/intimidate/report не тронуты (консервативный v0)
-    assert "warn" not in mods
-    assert "help" not in mods
+    assert mods["talk"] == -0.4 and mods["approach"] == -0.4
+    assert "warn" not in mods and "help" not in mods
 
 
-def test_reader_off_returns_none(monkeypatch):
-    """OFF = None — байт-идентичный no-op (модификаторы не собираются)."""
-    from app.services.npc.commitment_resolver import commitment_utility_modifiers
-
-    monkeypatch.delenv("LIFE_COMMITMENTS_ENABLED", raising=False)
-    npc = _npc(memories=[])
-    apply_commitment_proposal.__wrapped__ if hasattr(apply_commitment_proposal, "__wrapped__") else None
-    # записываем GLC напрямую (флаг не нужен для записи через apply)
-    from app.domain.life_commitment import build_glc_id as _bid
-
-    npc["commitments"] = [
-        GlobalLifeCommitment(
-            life_commitment_id=_bid(1, "x", "SOLITARY_LIFE", 1),
-            npc_id="x",
-            predicate="SOLITARY_LIFE",
-            provenance=(ProvenanceEntry(source="author", weight=1.0, origin_ref="d"),),
-        ).to_dict()
-    ]
+def test_reader_no_effect_is_none(flag_on):
+    """Биография без веса (класс вне профиля) — модификаторов нет (None)."""
+    npc = {"npc_id": "x", "commitments": [_glc_record(focus="wealth", effect={})]}
     assert commitment_utility_modifiers(npc) is None
 
 
 def test_reader_superseded_ignored(flag_on):
-    """SUPERSEDED-решение не действует (вес только у ACTIVE)."""
-    from app.services.npc.commitment_resolver import commitment_utility_modifiers
-
-    old_id = build_glc_id(1, "x", "SOLITARY_LIFE", 1)
-    new_id = build_glc_id(2, "x", "SOLITARY_LIFE", 2)
-    old_glc = GlobalLifeCommitment(
-        life_commitment_id=old_id,
-        npc_id="x",
-        predicate="SOLITARY_LIFE",
-        provenance=(ProvenanceEntry(source="author", weight=1.0, origin_ref="d"),),
-    ).superseded_by_new(new_id, 2)
-    new_glc = GlobalLifeCommitment(
-        life_commitment_id=new_id,
-        npc_id="x",
-        predicate="SOLITARY_LIFE",
-        born_tick=2,
-        last_reinforced_tick=2,
-        provenance=(ProvenanceEntry(source="learned", weight=1.0, origin_ref="event:x:2"),),
-    )
-    npc = {"npc_id": "x", "commitments": [old_glc.to_dict(), new_glc.to_dict()]}
+    """SUPERSEDED-решение не действует; активный — один (не суммируется)."""
+    npc = {
+        "npc_id": "x",
+        "commitments": [
+            _glc_record(state="SUPERSEDED"),
+            _glc_record(effect={"talk": -0.4}),
+        ],
+    }
     mods = commitment_utility_modifiers(npc)
     assert mods is not None
-    assert mods["talk"] == -0.4  # только ОДИН активный (не суммировался с суперсайдом)
+    assert mods["talk"] == -0.4
 
 
 def test_reader_broken_record_skipped(flag_on):
     """Битая запись — лог + skip, не падение (L4)."""
-    from app.services.npc.commitment_resolver import commitment_utility_modifiers
-
     npc = {
         "npc_id": "x",
         "commitments": [
-            {"life_commitment_id": "broken", "predicate": "SOLITARY_LIFE"},  # нет provenance
-            GlobalLifeCommitment(
-                life_commitment_id=build_glc_id(1, "x", "SOLITARY_LIFE", 2),
-                npc_id="x",
-                predicate="SOLITARY_LIFE",
-                provenance=(ProvenanceEntry(source="author", weight=1.0, origin_ref="d"),),
-            ).to_dict(),
+            {"life_commitment_id": "broken", "focus": "solitude"},
+            _glc_record(effect={"talk": -0.4}),
         ],
     }
     mods = commitment_utility_modifiers(npc)
-    assert mods is not None  # живая запись сработала
-    assert mods["talk"] == -0.4
+    assert mods is not None and mods["talk"] == -0.4
+
+
+def test_reader_off_returns_none(monkeypatch):
+    """OFF = None — байт-идентичный no-op (модификаторы не собираются)."""
+    monkeypatch.delenv("LIFE_COMMITMENTS_ENABLED", raising=False)
+    npc = {"npc_id": "x", "commitments": [_glc_record(effect={"talk": -0.4})]}
+    assert commitment_utility_modifiers(npc) is None
 
 
 def test_apply_modifiers_contract_with_commitment():
-    """Modifier Contract: commitment_modifiers аддитивны, вход не мутируется."""
+    """Modifier Contract (Этап 3): commitment_modifiers аддитивны, вход не мутируется."""
     from app.services.npc.decision_hub import DecisionHub
 
     scores = {"talk": 1.0, "flee": 2.0}
-    mods = {"talk": -0.4}
-    result = DecisionHub.apply_modifiers(scores, commitment_modifiers=mods)
-    assert result["talk"] == 0.6  # аддитивно
-    assert result["flee"] == 2.0  # не задет
-    assert scores["talk"] == 1.0  # вход не мутирован (изоляция)
+    result = DecisionHub.apply_modifiers(scores, commitment_modifiers={"talk": -0.4})
+    assert result["talk"] == 0.6 and result["flee"] == 2.0 and scores["talk"] == 1.0
 
 
-# ── Гейт Этапа 3: диф-тест argmax (вес слова меняет решение) ──────────────
+# ── Гейт Этапа 3: диф-тест argmax (вес слова меняет решение) ──
 
 
 def _hub_npc() -> tuple:
-    """Минимальный стенд DecisionHub (прецедент test_phase3_spatial_social)."""
     from app.domain.identity_events import EffectiveDrives
     from app.models.npc_state import EmotionTag, NPCPersonality, NPCState, NPCTier, WillState
     from app.services.npc.decision_hub import EventContext
@@ -381,36 +408,24 @@ def _hub_npc() -> tuple:
 
 
 def test_stage3_glc_flips_argmax(flag_on):
-    """Гейт Этапа 3: вес слова (commitment_modifiers) меняет argmax решения.
-    Сценарий: pending_response_target (Bridge 7) поднимает talk в ландшафт.
-    Control: intent=talk. Treatment: тот же вход + активный SOLITARY_LIFE
-    (talk −0.4) → talk теряет вершину (давление деформирует выбор)."""
+    """Вес слова (commitment_modifiers) меняет argmax решения: контроль
+    talk; treatment (тот же вход + talk −0.4) — talk теряет вершину."""
     from app.services.npc.decision_hub import DecisionHub
 
     state, personality, drives, event = _hub_npc()
     control = DecisionHub().compute(
-        state=state,
-        personality=personality,
-        effective_drives=drives,
-        event=event,
-        pending_response_target="player",
-        topic="ответить: привет",
+        state=state, personality=personality, effective_drives=drives, event=event,
+        pending_response_target="player", topic="ответить: привет",
     )
-    assert control.intent.value == "talk", f"контроль: talk обязан выигрывать, получено {control.intent.value}"
+    assert control.intent.value == "talk"
 
     state2, personality2, drives2, event2 = _hub_npc()
     treatment = DecisionHub().compute(
-        state=state2,
-        personality=personality2,
-        effective_drives=drives2,
-        event=event2,
-        pending_response_target="player",
-        topic="ответить: привет",
-        commitment_modifiers={"talk": -0.4},  # активный SOLITARY_LIFE
+        state=state2, personality=personality2, effective_drives=drives2, event=event2,
+        pending_response_target="player", topic="ответить: привет",
+        commitment_modifiers={"talk": -0.4},
     )
-    assert treatment.intent.value != "talk", (
-        "вес слова обязан сместить argmax: SOLITARY_LIFE давит talk ниже альтернатив"
-    )
+    assert treatment.intent.value != "talk"
 
 
 def test_stage3_no_flag_no_flip(monkeypatch):
@@ -420,11 +435,7 @@ def test_stage3_no_flag_no_flip(monkeypatch):
     monkeypatch.delenv("LIFE_COMMITMENTS_ENABLED", raising=False)
     state, personality, drives, event = _hub_npc()
     result = DecisionHub().compute(
-        state=state,
-        personality=personality,
-        effective_drives=drives,
-        event=event,
-        pending_response_target="player",
-        topic="ответить: привет",
+        state=state, personality=personality, effective_drives=drives, event=event,
+        pending_response_target="player", topic="ответить: привет",
     )
     assert result.intent.value == "talk"

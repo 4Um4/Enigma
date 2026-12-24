@@ -207,6 +207,11 @@ def build_seed_memories(npc_id: str, doc: ChronicleDocument) -> Tuple[Any, ...]:
     # Л2 (п.4, подшаг 1): проекция памяти авторских желаний и фантазий.
     # DESIRE_SEED → event_type='desire' (давление+рассказ), FANTASY_SEED →
     # 'fantasy' (только рассказ, без поведенческого носителя — вердикт Ж-4).
+    # ADR-O-457: универсальная связь «факт жизни ↔ желание» — тег
+    # desire:<stable_id>; резолвер решений находит подкрепление желания
+    # по тегу, без перечня тем.
+    from app.domain.desire import Desire as _Desire
+
     for e in _author_entries(doc):
         if e.kind is EntryKind.DESIRE_SEED:
             _etype = "desire"
@@ -223,6 +228,8 @@ def build_seed_memories(npc_id: str, doc: ChronicleDocument) -> Tuple[Any, ...]:
             )
         except SeederError:
             _d_day = SENTINEL_DAY
+        _sub = str((e.payload or {}).get("subject_class") or "").strip()
+        _tags = (_etype,) + ((f"desire:{_Desire.stable_id(_sub)}",) if _sub else ())
         result.append(
             EventMemory(
                 event_type=_etype,
@@ -232,7 +239,7 @@ def build_seed_memories(npc_id: str, doc: ChronicleDocument) -> Tuple[Any, ...]:
                 importance=0.7 if _etype == "desire" else 0.5,
                 summary=str((e.payload or {}).get("summary") or ""),
                 npc_id=npc_id,
-                tags=(_etype,),
+                tags=_tags,
                 provenance="chronicle",
             )
         )

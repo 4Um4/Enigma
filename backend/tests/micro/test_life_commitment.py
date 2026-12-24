@@ -1,158 +1,127 @@
 # backend/tests/micro/test_life_commitment.py
 """
 path: /project/backend/tests/micro/test_life_commitment.py
-Назначение: LIFE-1 Этап 1 — контракт GlobalLifeCommitment (GLC): round-trip,
-    закрытый реестр предикатов (fail-loud), детерминизм id, пересмотр через
-    новое решение (supersede), счётчик противоречий без гашения решения,
-    восстановление provenance.
+Назначение: LIFE-1 ADR-O-457 — универсальная форма GlobalLifeCommitment:
+    решение может быть о ЛЮБОМ желании (вердикт Мастера: «уединение — лишь
+    пример одного из сотни желаний»); профиль класса (эффект/биография без
+    веса); round-trip; закрытая ФОРМА (fail-loud); пересмотр через новое
+    решение.
 Зависимости: app.domain.life_commitment, app.domain.desire (ProvenanceEntry).
-Основные сущности: GlobalLifeCommitment.
+Основные сущности: GlobalLifeCommitment, GLC_CLASS_PROFILE, glc_profile_for.
 """
+
+import json
 
 import pytest
 
 from app.core.constants import TICKS_PER_DAY
 from app.domain.desire import ProvenanceEntry
 from app.domain.life_commitment import (
-    GLC_PREDICATES,
     GlobalLifeCommitment,
     LifeCommitmentState,
     build_glc_id,
+    glc_profile_for,
 )
 
 
-def _make_provenance() -> tuple:
-    """Происхождение по ТЗ: авторское желание + ссылка на канон."""
+def _prov() -> tuple:
+    """Происхождение: авторское желание + ссылка на канон (L-M1)."""
     return (
-        ProvenanceEntry(source="author", weight=0.7, origin_ref="desire:escape_south"),
-        ProvenanceEntry(source="need", weight=0.3, origin_ref="chronicle:m-03"),
+        ProvenanceEntry(source="author", weight=0.7, origin_ref="desire:d:solitude"),
+        ProvenanceEntry(source="need", weight=0.3, origin_ref="chronicle:m-01"),
     )
 
 
-def _make_glc() -> GlobalLifeCommitment:
-    return GlobalLifeCommitment(
-        life_commitment_id=build_glc_id(42, "maid_lusya", "SOLITARY_LIFE", 1),
+def _glc(focus="solitude", **kw) -> GlobalLifeCommitment:
+    params = dict(
+        life_commitment_id=build_glc_id(42, "maid_lusya", focus, 1),
         npc_id="maid_lusya",
-        predicate="SOLITARY_LIFE",
-        born_tick=42,
-        last_reinforced_tick=42,
-        provenance=_make_provenance(),
+        focus=focus,
+        provenance=_prov(),
     )
+    params.update(kw)
+    return GlobalLifeCommitment(**params)
 
 
-def test_glc_roundtrip():
-    """§12.2: from_dict(to_dict(x)) сохраняет все поля (write-all-read-all)."""
-    glc = _make_glc()
-    restored = GlobalLifeCommitment.from_dict(glc.to_dict())
-    assert restored == glc
-    assert restored.life_commitment_id == glc.life_commitment_id
-    assert restored.predicate == "SOLITARY_LIFE"
-    assert restored.state is LifeCommitmentState.ACTIVE
-    assert restored.born_tick == 42
-    assert len(restored.provenance) == 2
-    assert restored.provenance[0].origin_ref == "desire:escape_south"
+def test_universal_any_desire():
+    """Вердикт Мастера: решение может быть о ЛЮБОМ желании — форма одна,
+    темы не перечислимы; два разных фокуса — два разных решения."""
+    hermit = _glc(focus="solitude")
+    merchant = _glc(focus="wealth", stance="approach")
+    assert hermit.focus == "solitude" and merchant.focus == "wealth"
+    assert hermit.life_commitment_id != merchant.life_commitment_id
 
 
-def test_glc_id_deterministic():
-    """ADR-O-301-дух: одинаковые входы — одинаковый id; разные — разные."""
-    a = build_glc_id(42, "maid_lusya", "SOLITARY_LIFE", 1)
-    b = build_glc_id(42, "maid_lusya", "SOLITARY_LIFE", 1)
-    c = build_glc_id(43, "maid_lusya", "SOLITARY_LIFE", 1)
-    d = build_glc_id(42, "maid_lusya", "SOLITARY_LIFE", 2)
-    assert a == b
-    assert a != c
-    assert a != d
-    assert a.startswith("glc_")
+def test_class_profile_known_vs_unknown():
+    """Класс в профиле — stance+эффект; класс вне профиля — биография БЕЗ
+    веса (пустой effect валиден — «возможность, не обязанность»)."""
+    prof = glc_profile_for("solitude")
+    assert prof is not None and prof["stance"] == "avoid" and prof["effect"]["talk"] == -0.4
+    assert glc_profile_for("wealth") is None
+    assert _glc(focus="wealth").effect == ()
 
 
-def test_glc_predicate_registry_fail_loud():
-    """Закрытый реестр: неизвестный предикат — громкий отказ, не тихое принятие."""
-    with pytest.raises(ValueError, match="вне закрытого"):
-        GlobalLifeCommitment(
-            life_commitment_id=build_glc_id(1, "x", "HERMIT_MODE", 0),
-            npc_id="x",
-            predicate="HERMIT_MODE",
-            provenance=_make_provenance(),
-        )
-    assert GLC_PREDICATES == ("SOLITARY_LIFE",)
+def test_roundtrip_full():
+    """§12.2: to_dict → from_dict — поле-в-поле (вкл. лексикон и эффект)."""
+    src_obj = _glc(goal_lexicon=("уедин", "тишин"), effect=(("talk", -0.4), ("trade", -0.2)))
+    restored = GlobalLifeCommitment.from_dict(json.loads(json.dumps(src_obj.to_dict())))
+    assert restored == src_obj
 
 
-def test_glc_empty_provenance_forbidden():
-    """Решение без происхождения запрещено (запрет 3 CCH: причина без origin)."""
-    with pytest.raises(ValueError, match="пустой provenance"):
-        GlobalLifeCommitment(
-            life_commitment_id=build_glc_id(1, "x", "SOLITARY_LIFE", 0),
-            npc_id="x",
-            predicate="SOLITARY_LIFE",
-            provenance=(),
-        )
+def test_id_determinism():
+    assert build_glc_id(7, "a", "solitude", 1) == build_glc_id(7, "a", "solitude", 1)
+    assert build_glc_id(7, "a", "solitude", 1) != build_glc_id(8, "a", "solitude", 1)
+    assert build_glc_id(7, "a", "solitude", 1).startswith("glc_")
 
 
-def test_glc_bad_id_forbidden():
-    """id обязан приходить из build_glc_id (префикс glc_) — не uuid4/ручная строка."""
+def test_fail_loud_form():
+    """Закрытая ФОРМА (не тема): id-префикс, пустой фокус, фокус с пробелом,
+    пустое происхождение, неверная stance, SUPERSEDED без преемника,
+    effect вне границ."""
     with pytest.raises(ValueError, match="glc_"):
+        GlobalLifeCommitment(life_commitment_id="xx", npc_id="a", focus="solitude", provenance=_prov())
+    with pytest.raises(ValueError, match="GLC.focus"):
+        _glc(focus="")
+    with pytest.raises(ValueError, match="GLC.focus"):
+        _glc(focus="мирная жизнь")
+    with pytest.raises(ValueError, match="provenance"):
         GlobalLifeCommitment(
-            life_commitment_id="abc123",
-            npc_id="x",
-            predicate="SOLITARY_LIFE",
-            provenance=_make_provenance(),
+            life_commitment_id=build_glc_id(1, "a", "f", 1), npc_id="a", focus="f", provenance=()
         )
-
-
-def test_glc_state_normalization():
-    """Строка из JSON нормализуется в enum (прецедент ProvenanceEntry)."""
-    d = _make_glc().to_dict()
-    d["state"] = "SUPERSEDED"
-    d["superseded_by"] = build_glc_id(99, "maid_lusya", "SOLITARY_LIFE", 2)
-    restored = GlobalLifeCommitment.from_dict(d)
-    assert restored.state is LifeCommitmentState.SUPERSEDED
-    assert restored.superseded_by.startswith("glc_")
-
-
-def test_glc_supersede_requires_successor():
-    """SUPERSEDED без ссылки на преемника — невалидно (контракт замещения)."""
+    # enum-конструктор бросает раньше проверки домена: сообщение
+    # "'sideways' is not a valid LifeStance"
+    with pytest.raises(ValueError, match="Stance"):
+        _glc(stance="sideways")
     with pytest.raises(ValueError, match="superseded_by"):
-        GlobalLifeCommitment(
-            life_commitment_id=build_glc_id(1, "x", "SOLITARY_LIFE", 0),
-            npc_id="x",
-            predicate="SOLITARY_LIFE",
-            state="SUPERSEDED",
-            provenance=_make_provenance(),
-        )
+        _glc(state="SUPERSEDED")
+    with pytest.raises(ValueError, match="вне"):
+        _glc(effect=(("talk", -1.5),))
 
 
-def test_glc_contradiction_does_not_kill_decision():
-    """Вердикт Мастера: противоречия без созревшего преемника решение НЕ гасят —
-    счётчик растёт, состояние остаётся ACTIVE (напряжение «слово vs жизнь»)."""
-    glc = _make_glc()
-    strained = glc.with_contradiction(50).with_contradiction(51)
-    assert strained.contradiction_count == 2
-    assert strained.state is LifeCommitmentState.ACTIVE
-    assert strained.is_active
-    # оригинал не мутирован (frozen)
-    assert glc.contradiction_count == 0
+def test_state_normalization_from_string():
+    g = _glc(state="SUPERSEDED", superseded_by="glc_" + "0" * 28 + "1")
+    assert g.state is LifeCommitmentState.SUPERSEDED and g.superseded_by
 
 
-def test_glc_supersede_by_new_decision():
-    """Смена решения = рождение нового + SUPERSEDED старого с ссылкой;
-    вся цепь и provenance сохраняются (пример Мастера: новое решение в 70)."""
-    old = _make_glc()
-    new_id = build_glc_id(70 * 365 * TICKS_PER_DAY, "maid_lusya", "SOLITARY_LIFE", 2)
-    old_glc = old.with_contradiction(10)
-    superseded = old_glc.superseded_by_new(new_id, 70 * 365 * TICKS_PER_DAY)
+def test_reinforcement_and_contradiction():
+    g = _glc(born_tick=42)
+    r = g.with_reinforcement(50)
+    assert r.last_reinforced_tick == 50 and r.born_tick == 42 and r.contradiction_count == 0
+    c = g.with_contradiction(60)
+    # противоречие не гасит решение (вердикт Мастера: «человек может менять
+    # любое решение» — смена = новое решение, не износ)
+    assert c.contradiction_count == 1 and c.state is LifeCommitmentState.ACTIVE
+
+
+def test_supersession_chain():
+    """Пересмотр: смена = НОВОЕ решение; старое SUPERSEDED с ссылкой;
+    цепь происхождения сохраняется; реактивация старого не предусмотрена."""
+    old = _glc()
+    late = 70 * 365 * TICKS_PER_DAY
+    new = _glc(focus="wealth", life_commitment_id=build_glc_id(late, "maid_lusya", "wealth", 1))
+    superseded = old.superseded_by_new(new.life_commitment_id, late)
     assert superseded.state is LifeCommitmentState.SUPERSEDED
-    assert superseded.superseded_by == new_id
-    assert superseded.contradiction_count == 1  # история сохранена
-    assert superseded.provenance == old.provenance  # паспорт не теряется
+    assert superseded.superseded_by == new.life_commitment_id
+    assert superseded.provenance == old.provenance
     with pytest.raises(ValueError, match="glc_"):
-        old_glc.superseded_by_new("bad_id", 1)
-
-
-def test_glc_reinforcement_updates_tick_only():
-    """Подкрепление обновляет только метку последнего подтверждения."""
-    glc = _make_glc()
-    reinforced = glc.with_reinforcement(77)
-    assert reinforced.last_reinforced_tick == 77
-    assert reinforced.born_tick == 42
-    assert reinforced.contradiction_count == 0
-    assert reinforced.state is LifeCommitmentState.ACTIVE
+        old.superseded_by_new("bad_id", late)

@@ -1,13 +1,20 @@
 """
 path: /project/backend/app/services/npc/commitment_resolver.py
-Назначение: LIFE-1 Этап 2 — рождение/подкрепление GlobalLifeCommitment (GLC)
-    из прожитой жизни. Детерминированный резолвер без LLM (INV-LLM-NOT-SSOT).
-    NO-VACUUM (вердикт владельца BC-1, применён по ТЗ LIFE-1 §3.2): рождение
-    только из НОВЫХ фактов тика (запись памяти тика или событие тика с
-    маркером темы) + устойчивое желание (возраст ≥ порога) + достаточная
-    история подкреплений. Противоречащие события без созревшего преемника
-    решение НЕ гасят — только наращивают счётчик (вердикт Мастера
-    2026-12-24: «человек может менять любое решение» — смена = новое решение).
+Назначение: LIFE-1 Этап 2 (ADR-O-457) — рождение/подкрепление GLC из прожитой
+    жизни. УНИВЕРСАЛЬНО (вердикт Мастера 2026-12-24): решение рождается из
+    ЛЮБОГО желания NPC — без перечня тем. Условия (все обязательны):
+    (1) желание устоялось: urgency>0, возраст >= GLC_MIN_DESIRE_AGE_TICKS,
+        provenance непуст;
+    (2) подкрепление жизнью: >= GLC_MIN_SUPPORT_MEMORIES фактов, связанных с
+        желанием (тег desire:<desire_id> / subject_class в tags записи ИЛИ
+        пересечение основ слов summary с лексиконом цели);
+    (3) НОВЫЙ факт тика (NO-VACUUM): fresh-запись памяти тика с маркером
+        желания ИЛИ событие тика, связанное с желанием;
+    (4) нет противоречащего факта тика: avoid (известный профиль класса) —
+        событие подавляемого домена по NPC (социальное действие: структура
+        мира — типы событий, не леммы текста); approach — fresh-факт тика,
+        подкрепляющий ДРУГОЕ желание с urgency выше (жизнь пошла в более
+        сильную сторону).
     Запись — в npc["commitments"] по пути desires (D-2 PRE-FLIGHT:
     desire_generator-прецедент; персистенция снимком ADR-O-441).
     Вызов — из _phase_9_integration guarded-паттерном (conclusion_runtime).
@@ -21,6 +28,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -29,66 +37,59 @@ from app.domain.desire import DesireSource, ProvenanceEntry
 from app.domain.life_commitment import (
     GlobalLifeCommitment,
     LifeCommitmentState,
+    LifeStance,
     build_glc_id,
+    glc_profile_for,
 )
 
 logger = logging.getLogger(__name__)
 
 _ENV_FLAG = "LIFE_COMMITMENTS_ENABLED"
 
-# CALIBRATION_CANDIDATE (не магические числа в телах; ТЗ LIFE-1 §3.2 п.1)
+# CALIBRATION_CANDIDATE (ТЗ LIFE-1 §3.2; не магические числа в телах)
 GLC_MIN_DESIRE_AGE_TICKS = 10  # желание «устоялось»: возраст >= порога
-GLC_MIN_SUPPORT_MEMORIES = 2  # устойчивость: >= 2 подкрепляющих записей в памяти
+GLC_MIN_SUPPORT_MEMORIES = 2  # устойчивость: >= 2 фактов жизни по желанию
 GLC_MIN_SUPPORT_CONFIDENCE = 0.5  # существующее поле confidence, без новых шкал
 
-# Корни слов тем предиката (прецедент _DESIRE_Q_ROOTS в домене желаний:
-# лексика живёт в домене владельца, формы слов не склоняются вручную)
-_SOLITARY_ROOTS: tuple[str, ...] = (
-    "уедин",
-    "одиноч",
-    "отшельн",
-    "solitude",
-    "solitary",
-)
-# Противоположный полюс — социальная активность (блокирует рождение в тик,
-# где такой факт произошёл; ТЗ §3.2 п.3 «отсутствие противоречащего факта»)
-_SOCIAL_ROOTS: tuple[str, ...] = (
-    "толп",
-    "вместе",
-    "разговор",
-    "гост",
-    "компан",
-    "social",
-    "crowd",
+# Основы слов факта (прецедент FIX-K13: падежи ломали поиск — основы [:5])
+_RE_WORD = re.compile(r"[а-яёa-z0-9]{4,}")
+_LEXICON_MAX_WORDS = 8
+_DESIRE_TAG_PREFIX = "desire:"
+
+# Подавляемый домен для avoid-решений с известным профилем: событие тика
+# «социального действия» по NPC — структура мира (типы событий), не леммы.
+_SOCIAL_EVENT_TYPES: frozenset = frozenset(
+    {"npc_spoke", "social_action", "dialogue_line", "player_spoke", "dialogue"}
 )
 
 
 def life_commitments_enabled() -> bool:
     """Env-флаг LIFE_COMMITMENTS_ENABLED (default OFF = полный no-op,
-    INV-GLC-NOOP; прецедент bc1_enabled, conclusion_runtime.py:22-30).
-    Включение — авто-активация по условиям ТЗ LIFE-1 §3.2.1 (без ручной
-    команды Мастера; активация — по COV-0-протоколу)."""
+    INV-GLC-NOOP; прецедент bc1_enabled). Включение — авто-активация §3.2.1
+    ТЗ LIFE-1 (без ручной команды Мастера; по COV-0-протоколу)."""
     return os.environ.get(_ENV_FLAG, "").strip().lower() in ("1", "true", "yes", "on")
 
 
 @dataclass(frozen=True)
 class CommitmentProposal:
-    """Предложение рождённого решения (transient; гейт валидирует, резолвер пишет).
-
-    provenance — паспорт происхождения: наследует цепь желания-источника
-    (+ ссылка на триггер-факт тика); без него запись запрещена.
-    """
+    """Предложение рождённого решения (transient; гейт валидирует форму,
+    резолвер пишет). provenance — паспорт: цепь желания-основания + ссылка
+    на триггер-факт тика. effect — utility-дельты из профиля класса
+    (пусто — биография без веса)."""
 
     npc_id: str
-    predicate: str
+    focus: str
+    stance: str
     tick: int
+    goal_lexicon: Tuple[str, ...]
+    effect: Tuple[Tuple[str, float], ...]
     provenance: Tuple[ProvenanceEntry, ...]
-    trigger: str  # human-readable след триггера (для лога, не для промпта)
+    trigger: str  # след триггера (лог; не промпт)
 
 
 def _field(obj: Any, key: str, default: Any = None) -> Any:
-    """Dual-access: dict.get или loud_getattr (narrative_cache содержит и dict-сиды,
-    и EventMemory-объекты — прецедент scene_outcome_builder.py:626-634)."""
+    """Dual-access: dict.get или loud_getattr (narrative_cache содержит и
+    dict-сиды, и EventMemory-объекты — прецедент scene_outcome_builder)."""
     if isinstance(obj, dict):
         return obj.get(key, default)
     return loud_getattr(obj, key, default)
@@ -98,8 +99,8 @@ _LOUD_DEFAULT_SEEN: set = set()
 
 
 def _loud_default(key: tuple, message: str) -> None:
-    """Лог первого вхождения дефолта (§1.2: дефолт как валидное состояние —
-    допустим, но не молча; мини-аналог loud_getattr для except-веток)."""
+    """Лог первого вхождения дефолта (§1.2: дефолт — валидное состояние,
+    но не молча)."""
     if key not in _LOUD_DEFAULT_SEEN:
         _LOUD_DEFAULT_SEEN.add(key)
         logger.warning("[SILENT-GATE] %s", message)
@@ -109,10 +110,7 @@ def _mem_tick(mem: Any) -> int:
     try:
         return int(_field(mem, "tick", 0) or 0)
     except (TypeError, ValueError) as exc:
-        _loud_default(
-            ("mem_tick", type(mem).__name__),
-            f"[SILENT-GATE] memory.tick нечитаем ({exc}) — взят 0 (первое вхождение)",
-        )
+        _loud_default(("mem_tick", type(mem).__name__), f"[SILENT-GATE] memory.tick нечитаем ({exc}) — взят 0")
         return 0
 
 
@@ -120,32 +118,47 @@ def _mem_confidence(mem: Any) -> float:
     try:
         return float(_field(mem, "confidence", 1.0))
     except (TypeError, ValueError) as exc:
-        _loud_default(
-            ("mem_confidence", type(mem).__name__),
-            f"[SILENT-GATE] memory.confidence нечитаем ({exc}) — взят 0.0 (первое вхождение)",
-        )
+        _loud_default(("mem_confidence", type(mem).__name__), f"[SILENT-GATE] memory.confidence нечитаем ({exc}) — взят 0.0")
         return 0.0
 
 
-def _mem_text(mem: Any) -> str:
-    text = _field(mem, "summary", "") or _field(mem, "description", "")
-    return str(text).lower()
+def _text_stems(text: str) -> frozenset:
+    words = _RE_WORD.findall((text or "").lower())
+    return frozenset(w[:5] for w in words if len(w) >= 4)
 
 
-def _has_root(text: str, roots: tuple) -> bool:
-    return any(root in text for root in roots)
+def _mem_tags(mem: Any) -> frozenset:
+    raw = _field(mem, "tags", ()) or ()
+    if isinstance(raw, str):
+        raw = (raw,)
+    return frozenset(str(t) for t in raw)
+
+
+def _desire_tokens(d: Dict[str, Any]) -> Tuple[frozenset, frozenset]:
+    """Маркеры связи факта жизни с желанием (универсально, без тем):
+    тег desire:<id> (сидер канона), subject_class-тег и лексикон цели."""
+    desire_id = str(d.get("desire_id", "") or "")
+    subject = str(d.get("subject_class", "") or "").strip().lower()
+    tags = frozenset({f"{_DESIRE_TAG_PREFIX}{desire_id}", subject}) - {"", _DESIRE_TAG_PREFIX}
+    lexicon = frozenset(str(w).lower() for w in (d.get("goal_lexicon") or ())) | _text_stems(subject)
+    return tags, lexicon
+
+
+def _fact_matches(mem: Any, tags: frozenset, lexicon: frozenset) -> bool:
+    """Факт жизни связан с желанием: тег желания в tags записи (жёсткая
+    связь, приоритет) ИЛИ пересечение основ слов summary с лексиконом цели."""
+    if _mem_tags(mem) & tags:
+        return True
+    if lexicon and (_text_stems(str(_field(mem, "summary", "") or "")) & lexicon):
+        return True
+    return False
 
 
 def _event_text(event: Any) -> str:
     payload = loud_getattr(event, "payload", None) or {}
     text = ""
     if isinstance(payload, dict):
-        text = str(
-            payload.get("content")
-            or payload.get("summary")
-            or payload.get("text")
-            or ""
-        ).lower()
+        text = str(payload.get("content") or payload.get("summary") or payload.get("text") or "")
     return f"{loud_getattr(event, 'type', '')} {text}".lower()
 
 
@@ -156,125 +169,138 @@ def _event_touches(event: Any, npc_id: str) -> bool:
     )
 
 
-def _find_solitary_desire(npc: Dict[str, Any], tick: int) -> Optional[Dict[str, Any]]:
-    """Устоявшееся желание-основание: маркер уединения в идентификации желания
-    + возраст >= порога + живая Urgency. Возвращает dict желания (Desire.to_dict)."""
-    desires = npc.get("desires")
-    if not isinstance(desires, list):
-        return None
-    for d in desires:
-        if not isinstance(d, dict):
-            continue
-        identity = " ".join(
-            str(d.get(k, "") or "") for k in ("desire_id", "subject_class", "target_class")
-        ).lower()
-        if not _has_root(identity, _SOLITARY_ROOTS):
-            continue
-        born = int(d.get("born_tick", 0) or 0)
-        if tick - born < GLC_MIN_DESIRE_AGE_TICKS:
+def _event_matches(event: Any, tags: frozenset, lexicon: frozenset) -> bool:
+    payload = loud_getattr(event, "payload", None) or {}
+    if isinstance(payload, dict):
+        raw_tags = payload.get("tags") or ()
+        if isinstance(raw_tags, str):
+            raw_tags = (raw_tags,)
+        if frozenset(str(t) for t in raw_tags) & tags:
+            return True
+    return bool(lexicon) and bool(_text_stems(_event_text(event)) & lexicon)
+
+
+def _desire_is_settled(d: Dict[str, Any], tick: int) -> bool:
+    """Устоявшееся желание-основание: живая urgency, возраст >= порога,
+    происхождение непусто. Универсально — ЛЮБОЙ класс (вердикт Мастера)."""
+    if not isinstance(d, dict) or not d.get("provenance"):
+        return False
+    try:
+        if float(d.get("urgency", 0.0) or 0.0) <= 0.0:
+            return False
+    except (TypeError, ValueError) as exc:
+        _loud_default(
+            ("desire_urgency", d.get("desire_id", "?")),
+            f"[SILENT-GATE] desire.urgency нечитаем ({exc}) — желание пропущено",
+        )
+        return False
+    born = int(d.get("born_tick", 0) or 0)
+    return (tick - born) >= GLC_MIN_DESIRE_AGE_TICKS
+
+
+def _contradiction_in_tick(
+    npc: Dict[str, Any],
+    phase_events: List[Any],
+    desire: Dict[str, Any],
+    tick: int,
+    npc_id: str,
+) -> bool:
+    """Противоречащий факт ТИКА (универсально, без тем):
+    - avoid (известный профиль класса): событие тика подавляемого домена
+      (социальное действие по NPC — структура мира, не леммы текста);
+    - approach: fresh-факт тика, подкрепляющий ДРУГОЕ желание с urgency
+      выше (жизнь тика пошла в сторону более сильного желания)."""
+    focus = str(desire.get("subject_class", "") or "").strip().lower()
+    stance = str((glc_profile_for(focus) or {}).get("stance", "approach"))
+    if stance == "avoid":
+        for e in (phase_events or []):
+            if _event_touches(e, npc_id) and str(loud_getattr(e, "type", "") or "").lower() in _SOCIAL_EVENT_TYPES:
+                return True
+        return False
+    cache = npc.get("narrative_cache") or []
+    own_urgency = float(desire.get("urgency", 0.0) or 0.0)
+    for other in (npc.get("desires") or []):
+        if not isinstance(other, dict) or other is desire:
             continue
         try:
-            if float(d.get("urgency", 0.0)) <= 0.0:
-                continue
-        except (TypeError, ValueError) as _urg_err:
-            # §1.2: нечитаемая urgency — желание пропускается с громкостью
-            _loud_default(
-                ("desire_urgency", d.get("desire_id", "?")),
-                f"[SILENT-GATE] desire.urgency нечитаем ({_urg_err}) — желание пропущено (первое вхождение)",
-            )
+            other_urgency = float(other.get("urgency", 0.0) or 0.0)
+        except (TypeError, ValueError):
             continue
-        if not d.get("provenance"):
+        if other_urgency <= own_urgency:
             continue
-        return d
-    return None
+        other_tags, other_lex = _desire_tokens(other)
+        for m in cache:
+            if _mem_tick(m) == tick and _fact_matches(m, other_tags, other_lex):
+                return True
+    return False
 
 
 def detect_life_commitment(
     npc: Dict[str, Any], phase_events: List[Any], tick: int
 ) -> Optional[CommitmentProposal]:
-    """Pure-детектор (без мутаций): решение рождается только из жизни.
-
-    Условия (все обязательны; ТЗ LIFE-1 §3.2):
-      1. устоявшееся желание-основание (маркер уединения, возраст, urgency);
-      2. НОВЫЙ факт тика: запись памяти этого тика или событие тика с маркером;
-      3. устойчивость: >= GLC_MIN_SUPPORT_MEMORIES подкрепляющих записей
-         (confidence >= порога) в памяти NPC;
-      4. нет противоречащего (социального) факта среди новых.
-    Активный GLC с тем же предикатом не даёт нового рождения (идемпотентность —
-    на стороне apply: подкрепление).
-    """
+    """Pure-детектор: решение рождается только из жизни (NO-VACUUM).
+    Универсально: ЛЮБОЕ устоявшееся желание + факты жизни в его направлении
+    + новый факт тика + нет противоречащего факта тика (§3.2 п.3)."""
     npc_id = str(npc.get("npc_id") or npc.get("id") or "")
     if not npc_id:
         return None
 
-    desire = _find_solitary_desire(npc, tick)
-    if desire is None:
-        return None
-
-    raw_cache = npc.get("narrative_cache") or []
-    supporting: list[Any] = []
-    fresh_hits: list[Any] = []
-    for mem in raw_cache:
-        text = _mem_text(mem)
-        if not _has_root(text, _SOLITARY_ROOTS):
+    cache = npc.get("narrative_cache") or []
+    for desire in (npc.get("desires") or []):
+        if not _desire_is_settled(desire, tick):
             continue
-        if _mem_confidence(mem) < GLC_MIN_SUPPORT_CONFIDENCE:
-            continue
-        supporting.append(mem)
-        if _mem_tick(mem) == tick:
-            fresh_hits.append(mem)
+        tags, lexicon = _desire_tokens(desire)
+        supporting = [
+            m
+            for m in cache
+            if _mem_confidence(m) >= GLC_MIN_SUPPORT_CONFIDENCE and _fact_matches(m, tags, lexicon)
+        ]
+        fresh_hits = [m for m in supporting if _mem_tick(m) == tick]
+        event_hits = [
+            e
+            for e in (phase_events or [])
+            if _event_touches(e, npc_id) and _event_matches(e, tags, lexicon)
+        ]
+        if not fresh_hits and not event_hits:
+            continue  # NO-VACUUM: без новых фактов тика нет нового решения
+        if len(supporting) < GLC_MIN_SUPPORT_MEMORIES and not event_hits:
+            continue  # единичный эпизод — не образ жизни
+        if _contradiction_in_tick(npc, phase_events, desire, tick, npc_id):
+            continue  # жизнь тика противоречит направлению — решения нет
 
-    # Новые факты тика: память этого тика ИЛИ событие тика по этому NPC
-    event_hits = [
-        e
-        for e in (phase_events or [])
-        if _event_touches(e, npc_id) and _has_root(_event_text(e), _SOLITARY_ROOTS)
-    ]
-    if not fresh_hits and not event_hits:
-        return None  # NO-VACUUM: без новых фактов нет нового решения
-    if len(supporting) < GLC_MIN_SUPPORT_MEMORIES and not event_hits:
-        return None  # единичный эпизод — не образ жизни
-
-    # Противоречащий факт тика (социальная активность) блокирует рождение
-    social_events = [
-        e
-        for e in (phase_events or [])
-        if _event_touches(e, npc_id) and _has_root(_event_text(e), _SOCIAL_ROOTS)
-    ]
-    fresh_social = [
-        mem
-        for mem in (npc.get("narrative_cache") or [])
-        if _mem_tick(mem) == tick and _has_root(_mem_text(mem), _SOCIAL_ROOTS)
-    ]
-    if social_events or fresh_social:
-        return None
-
-    # Паспорт: наследуем цепь желания + ссылка на триггер-факт (L-M1)
-    provenance = tuple(ProvenanceEntry.from_dict(p) for p in desire.get("provenance", []))
-    trigger_source = f"desire:{desire.get('desire_id', '')}"
-    if event_hits:
-        trigger_source = f"event:{loud_getattr(event_hits[0], 'type', '')}:{tick}"
-    elif fresh_hits:
-        trigger_source = f"memory:{_mem_text(fresh_hits[0])[:40]}:{tick}"
-    provenance = provenance + (
-        ProvenanceEntry(source=DesireSource.LEARNED, weight=1.0, origin_ref=trigger_source),
-    )
-
-    trigger = f"supporting={len(supporting)}, fresh_mem={len(fresh_hits)}, events={len(event_hits)}"
-    return CommitmentProposal(
-        npc_id=npc_id,
-        predicate="SOLITARY_LIFE",
-        tick=int(tick),
-        provenance=provenance,
-        trigger=trigger,
-    )
+        focus = str(desire.get("subject_class", "") or "").strip()
+        profile = glc_profile_for(focus)
+        stance = str((profile or {}).get("stance", "approach"))
+        effect_raw = (profile or {}).get("effect", {}) or {}
+        effect = tuple(sorted((str(k), float(v)) for k, v in effect_raw.items()))
+        provenance = tuple(ProvenanceEntry.from_dict(p) for p in desire.get("provenance", []))
+        trigger_source = f"desire:{desire.get('desire_id', '')}"
+        if event_hits:
+            trigger_source = f"event:{loud_getattr(event_hits[0], 'type', '')}:{tick}"
+        elif fresh_hits:
+            trigger_source = f"memory:{str(_field(fresh_hits[0], 'summary', '') or '')[:40]}:{tick}"
+        provenance = provenance + (
+            ProvenanceEntry(source=DesireSource.LEARNED, weight=1.0, origin_ref=trigger_source),
+        )
+        trigger = f"supporting={len(supporting)}, fresh_mem={len(fresh_hits)}, events={len(event_hits)}"
+        return CommitmentProposal(
+            npc_id=npc_id,
+            focus=focus,
+            stance=stance,
+            tick=int(tick),
+            goal_lexicon=tuple(sorted(lexicon))[:_LEXICON_MAX_WORDS],
+            effect=effect,
+            provenance=provenance,
+            trigger=trigger,
+        )
+    return None
 
 
-def _active_glc_index(commitments: List[Dict[str, Any]], predicate: str) -> Optional[int]:
+def _active_glc_index(commitments: List[Dict[str, Any]], focus: str) -> Optional[int]:
     for i, c in enumerate(commitments):
         if (
             isinstance(c, dict)
-            and c.get("predicate") == predicate
+            and c.get("focus") == focus
             and c.get("state", "ACTIVE") == "ACTIVE"
         ):
             return i
@@ -282,9 +308,9 @@ def _active_glc_index(commitments: List[Dict[str, Any]], predicate: str) -> Opti
 
 
 def apply_commitment_proposal(npc: Dict[str, Any], proposal: CommitmentProposal) -> Optional[str]:
-    """Применение решения: создание GLC или подкрепление существующего.
-    Единственный писатель npc["commitments"] в рантайме (D-2). Возвращает
-    life_commitment_id или None (если применить не удалось — с логом)."""
+    """Применение решения: создание GLC или подкрепление активного с тем же
+    фокусом. Единственный писатель npc["commitments"] в рантайме (D-2).
+    Возвращает life_commitment_id или None (не удалось — с логом)."""
     commitments = npc.get("commitments")
     if not isinstance(commitments, list):
         if commitments is not None:
@@ -296,7 +322,7 @@ def apply_commitment_proposal(npc: Dict[str, Any], proposal: CommitmentProposal)
         commitments = []
         npc["commitments"] = commitments
 
-    idx = _active_glc_index(commitments, proposal.predicate)
+    idx = _active_glc_index(commitments, proposal.focus)
     if idx is not None:
         existing = GlobalLifeCommitment.from_dict(commitments[idx])
         refreshed = existing.with_reinforcement(proposal.tick)
@@ -304,64 +330,50 @@ def apply_commitment_proposal(npc: Dict[str, Any], proposal: CommitmentProposal)
         logger.debug(
             "[COMMITMENT] %s: %s подкреплён (tick=%s)",
             proposal.npc_id,
-            proposal.predicate,
+            proposal.focus,
             proposal.tick,
         )
         return refreshed.life_commitment_id
 
     ordinal = 1 + sum(
-        1 for c in commitments if isinstance(c, dict) and c.get("predicate") == proposal.predicate
+        1 for c in commitments if isinstance(c, dict) and c.get("focus") == proposal.focus
     )
     glc = GlobalLifeCommitment(
-        life_commitment_id=build_glc_id(proposal.tick, proposal.npc_id, proposal.predicate, ordinal),
+        life_commitment_id=build_glc_id(proposal.tick, proposal.npc_id, proposal.focus, ordinal),
         npc_id=proposal.npc_id,
-        predicate=proposal.predicate,
+        focus=proposal.focus,
+        stance=LifeStance(proposal.stance),
         state=LifeCommitmentState.ACTIVE,
         born_tick=proposal.tick,
         last_reinforced_tick=proposal.tick,
+        goal_lexicon=proposal.goal_lexicon,
+        effect=proposal.effect,
         provenance=proposal.provenance,
     )
     commitments.append(glc.to_dict())
     # Наблюдаемость рождения (MOT-L7: тишина запрещена); событие в шину — LIFE-3
     logger.info(
-        "[COMMITMENT] %s: SOLVED-IN %s born (%s) id=%s",
+        "[COMMITMENT] %s: %s (%s) born (%s) id=%s",
         proposal.npc_id,
-        proposal.predicate,
+        proposal.focus,
+        proposal.stance,
         proposal.trigger,
         glc.life_commitment_id,
     )
     return glc.life_commitment_id
 
 
-# SOLITARY_LIFE: какие интенты угнетаются весом слова (v0 — консервативно:
-# только «общение ради общения»; warn/help/intimidate/report не трогаем —
-# защита/сообщение не нарушают уединение; расширение = калибровка).
-# Ключи = Intent.value (НИЖНИЙ регистр — ключи scоров; урок пробника Этапа 3)
-_SOLITARY_SUPPRESSED_INTENTS: tuple[str, ...] = (
-    "talk",
-    "trade",
-    "offer_job",
-    "request_service",
-    "spread_rumor",
-    "call_for_help",
-    "approach",
-)
-# Вес слова (CALIBRATION_CANDIDATE; давление, не приказ — §26.1)
-GLC_SOLITARY_SOCIAL_PENALTY = -0.4
-
-
 def commitment_utility_modifiers(npc: Dict[str, Any]) -> Optional[Dict[str, float]]:
-    """Читатель GLC (Этап 3): активные решения деформируют utility через
-    Modifier Contract (ADR-O-355: аддитивно, изолированно; давление, не приказ).
-    OFF = None (байт-идентичный no-op). Битые записи — лог + skip (L4)."""
+    """Читатель GLC: активные решения деформируют utility по СВОИМ effect-
+    дельтам (вычислены при рождении из профиля класса; GLC без эффекта —
+    биография без веса, честный no-op). OFF = None (байт-идентичный no-op).
+    Битые записи — лог + skip (L4)."""
     if not life_commitments_enabled():
         return None
     commitments = npc.get("commitments")
     if not isinstance(commitments, list):
         return None
     mods: Dict[str, float] = {}
-    from app.domain.life_commitment import LifeCommitmentState
-
     for c in commitments:
         if not isinstance(c, dict):
             continue
@@ -370,24 +382,24 @@ def commitment_utility_modifiers(npc: Dict[str, Any]) -> Optional[Dict[str, floa
         except (ValueError, KeyError, TypeError) as glc_err:
             _loud_default(
                 ("glc_read", str(c.get("life_commitment_id", "?"))),
-                f"[SILENT-GATE] commitment-запись невалидна ({glc_err}) — пропущена (первое вхождение)",
+                f"[SILENT-GATE] commitment-запись невалидна ({glc_err}) — пропущена",
             )
             continue
         if glc.state is not LifeCommitmentState.ACTIVE:
             continue
-        if glc.predicate == "SOLITARY_LIFE":
-            for intent in _SOLITARY_SUPPRESSED_INTENTS:
-                mods[intent] = round(mods.get(intent, 0.0) + GLC_SOLITARY_SOCIAL_PENALTY, 4)
+        for intent, delta in glc.effect:
+            mods[intent] = round(mods.get(intent, 0.0) + float(delta), 4)
     return mods or None
 
 
-def apply_life_contradiction(npc: Dict[str, Any], predicate: str, tick: int) -> bool:
-    """Противоречащее событие по активному GLC: счётчик +1, решение продолжает
-    действовать (не гасим). Возвращает True, если активный GLC найден."""
+def apply_life_contradiction(npc: Dict[str, Any], focus: str, tick: int) -> bool:
+    """Противоречащее событие по активному GLC (фокус = класс цели):
+    счётчик +1, решение продолжает действовать (не гасим). Возвращает True,
+    если активный GLC найден."""
     commitments = npc.get("commitments")
     if not isinstance(commitments, list):
         return False
-    idx = _active_glc_index(commitments, predicate)
+    idx = _active_glc_index(commitments, focus)
     if idx is None:
         return False
     existing = GlobalLifeCommitment.from_dict(commitments[idx])
@@ -396,7 +408,7 @@ def apply_life_contradiction(npc: Dict[str, Any], predicate: str, tick: int) -> 
     logger.debug(
         "[COMMITMENT] %s: %s противоречие #%d (решение держится)",
         npc.get("npc_id") or npc.get("id"),
-        predicate,
+        focus,
         strained.contradiction_count,
     )
     return True
