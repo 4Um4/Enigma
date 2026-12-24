@@ -6,7 +6,7 @@ Package Import Smoke Test - verifies app.services imports work.
 import sys
 from pathlib import Path
 
-# Match test_startup_checks.py sys.path setup
+# sys.path setup — наследие test_startup_checks.py (удалён, ENIGMA-TESTSAN-1 D2)
 ROOT_DIR = Path(__file__).resolve().parents[2]  # Enigma/
 BACKEND_DIR = ROOT_DIR / "backend"
 if str(BACKEND_DIR) not in sys.path:
