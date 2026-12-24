@@ -266,11 +266,13 @@ class MemoryManager:
         # apply ТОЛЬКО читает: время обработки ≠ время события. Оси целых
         # тиков/секунд: float -> floor с логом (A9). Отсутствие времени =
         # fail-loud в явный канал ошибки (A10): запись не пишется нулём
-        # и не удаляется молча. day = memory_day(event_time) — формула
-        # TemporalEngine.game_day (tick // TICKS_PER_DAY) как канон.
+        # и не удаляется молча. day = memory_day(игровые секунды) — канон
+        # Шага 4.0 (Ориентир-1): единственная ось суток age_math; ось
+        # TemporalContext.game_day (tick // 24 легаси) памяти не касается.
         import math as _math
 
-        from app.core.constants import TICKS_PER_DAY as _TICKS_PER_DAY
+        from app.core.constants import GAME_TICK_INTERVAL_SECONDS as _TICK_SECONDS
+        from app.services.chronicle.age_math import memory_day as _memory_day_of
 
         _raw_time = payload.get("event_tick", payload.get("tick"))
         if _raw_time is None:
@@ -288,7 +290,7 @@ class MemoryManager:
             _event_time = int(_floored)
         else:
             _event_time = int(_raw_time)
-        _memory_day = _event_time // _TICKS_PER_DAY
+        _memory_day = _memory_day_of(_event_time * _TICK_SECONDS)
 
         # 4.3/ЭТАП-4 (словарь provenance): реплика = direct_dialogue;
         # прочее наблюдённое = direct_observation. unknown НЕ ставится

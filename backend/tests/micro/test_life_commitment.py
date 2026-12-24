@@ -11,6 +11,7 @@ path: /project/backend/tests/micro/test_life_commitment.py
 
 import pytest
 
+from app.core.constants import TICKS_PER_DAY
 from app.domain.desire import ProvenanceEntry
 from app.domain.life_commitment import (
     GLC_PREDICATES,
@@ -136,9 +137,9 @@ def test_glc_supersede_by_new_decision():
     """Смена решения = рождение нового + SUPERSEDED старого с ссылкой;
     вся цепь и provenance сохраняются (пример Мастера: новое решение в 70)."""
     old = _make_glc()
-    new_id = build_glc_id(70 * 365 * 24, "maid_lusya", "SOLITARY_LIFE", 2)
+    new_id = build_glc_id(70 * 365 * TICKS_PER_DAY, "maid_lusya", "SOLITARY_LIFE", 2)
     old_glc = old.with_contradiction(10)
-    superseded = old_glc.superseded_by_new(new_id, 70 * 365 * 24)
+    superseded = old_glc.superseded_by_new(new_id, 70 * 365 * TICKS_PER_DAY)
     assert superseded.state is LifeCommitmentState.SUPERSEDED
     assert superseded.superseded_by == new_id
     assert superseded.contradiction_count == 1  # история сохранена
