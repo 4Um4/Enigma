@@ -1170,11 +1170,12 @@ class DialogueExecutor:
                             # употребляемое самим NPC, не может быть утечкой — иначе
                             # реплика с собственным именем («Я кузнец Орм») падает в
                             # secret_leak, и NPC отказывается отвечать на «А вы кто?».
-                            # Публичный текст = не-секретный канон ПО ДВУМ каналам
-                            # честности (флаг is_secret И текст не совпадает с
-                            # секретными summary): конъюнкция, вычислено; дубль
-                            # санациирован 2026-12-24 (секретный текст, скопированный
-                            # в запись без флага, больше не вычитается из решета).
+                            # Публичная запись = не-секрет по ФЛАГУ ИЛИ её текст не
+                            # совпадает с секретными summary (урок r10: это были два
+                            # разных правила вычитания — union, не дубль; конъюнкция
+                            # сужала вычитание и возвращала secret_leak на собственных
+                            # темах NPC). Единственная пара «не вычитается»: флаг
+                            # секретного текста И текст совпадает с секретным.
                             from app.services.chronicle import chronicle_seeder as _fs_cseed
 
                             _fs_secret_sums = {str(_loud_getattr(_m, "summary", "") or "").lower() for _m in _sg_items}
@@ -1184,7 +1185,7 @@ class DialogueExecutor:
                                     ((str((_e.payload or {}).get("summary") or "") or str(_loud_getattr(_e, "summary", "") or "")).lower())
                                     for _e in _fs_doc.entries
                                     if (not getattr(_e, "is_secret", False))
-                                    and (str((_e.payload or {}).get("summary") or "").lower() not in _fs_secret_sums)
+                                    or (str((_e.payload or {}).get("summary") or "").lower() not in _fs_secret_sums)
                                 )
                                 _forbidden -= _summary_lemmas(_fs_public)
                             _forbidden_stems = frozenset(_forbidden)
