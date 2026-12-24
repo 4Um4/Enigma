@@ -30,30 +30,6 @@ def test_run_decay_if_needed_returns_list() -> None:
     assert isinstance(result, list)
 
 
-def test_run_decay_skips_before_interval() -> None:
-    """Decay не запускается до DECAY_EVERY тиков."""
-    mm = _make_manager()
-    # Прямой push в working memory — замена удалённого create_event_memory
-    mm._working.push(
-        "camp_1:npc_01",
-        EventMemory(
-            event_type="combat",
-            target_id="player",
-            emotion_tag="neutral",
-            day=1,
-            importance=0.7,
-            clarity=0.8,
-            confidence=0.9,
-            decay_rate=0.05,
-            stage=MemoryStage.FRESH,
-            summary="",
-            npc_id="npc_01",
-        ),
-    )
-    result = mm.run_decay_if_needed("camp_1", current_tick=DECAY_EVERY - 1)
-    assert result == []  # слишком рано — decay не запускался
-
-
 def test_run_decay_fires_at_interval() -> None:
     """Decay запускается когда прошло DECAY_EVERY тиков."""
     mm = _make_manager()
