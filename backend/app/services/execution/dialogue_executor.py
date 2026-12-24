@@ -1141,7 +1141,6 @@ class DialogueExecutor:
                             _secret_directive = _sg_dpm.GUARD_DIRECTIVE
                             # FIX-K19-2: решето тайны — основы слов из
                             # секретных бирок становятся запретными.
-                            import re as _fs_re
 
                             # K19-8 (вопрос Мастера о 100 живущих NPC): леммы —
                             # функция от СЛОВ (кэш словарный, глобальный), не от
@@ -1171,32 +1170,21 @@ class DialogueExecutor:
                             # употребляемое самим NPC, не может быть утечкой — иначе
                             # реплика с собственным именем («Я кузнец Орм») падает в
                             # secret_leak, и NPC отказывается отвечать на «А вы кто?».
-                            # Вычитаем основы не-секретного канона из решета (одно
-                            # вычисленное правило, без перечислений слов).
-                            from app.services.chronicle import chronicle_seeder as _fs_cseed
-
-                            _fs_doc = _fs_cseed.canonical_chronicle(task.owner_id)
-                            if _fs_doc:
-                                _fs_public = " ".join(
-                                    str(_loud_getattr(_e, "summary", "") or "").lower()
-                                    for _e in _fs_doc.entries
-                                    if not getattr(_e, "is_secret", False)
-                                )
-                                _forbidden -= _summary_lemmas(_fs_public)
-                            # П.5-live (вердикт Мастера): слово, публично употребляемое
-                            # самим NPC, не может быть утечкой — иначе реплика с собственным
-                            # именем («Я кузнец Орм») падает в secret_leak и NPC отказывается
-                            # отвечать на «А вы кто?». Публичный текст = payload-summaries
-                            # канона МИНУС секретные записи (совпадение summary, вычислено).
+                            # Публичный текст = не-секретный канон ПО ДВУМ каналам
+                            # честности (флаг is_secret И текст не совпадает с
+                            # секретными summary): конъюнкция, вычислено; дубль
+                            # санациирован 2026-12-24 (секретный текст, скопированный
+                            # в запись без флага, больше не вычитается из решета).
                             from app.services.chronicle import chronicle_seeder as _fs_cseed
 
                             _fs_secret_sums = {str(_loud_getattr(_m, "summary", "") or "").lower() for _m in _sg_items}
                             _fs_doc = _fs_cseed.canonical_chronicle(task.owner_id)
                             if _fs_doc:
                                 _fs_public = " ".join(
-                                    str((_e.payload or {}).get("summary") or "").lower()
+                                    ((str((_e.payload or {}).get("summary") or "") or str(_loud_getattr(_e, "summary", "") or "")).lower())
                                     for _e in _fs_doc.entries
-                                    if str((_e.payload or {}).get("summary") or "").lower() not in _fs_secret_sums
+                                    if (not getattr(_e, "is_secret", False))
+                                    and (str((_e.payload or {}).get("summary") or "").lower() not in _fs_secret_sums)
                                 )
                                 _forbidden -= _summary_lemmas(_fs_public)
                             _forbidden_stems = frozenset(_forbidden)
