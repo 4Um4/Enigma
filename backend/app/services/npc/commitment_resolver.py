@@ -333,6 +333,54 @@ def apply_commitment_proposal(npc: Dict[str, Any], proposal: CommitmentProposal)
     return glc.life_commitment_id
 
 
+# SOLITARY_LIFE: какие интенты угнетаются весом слова (v0 — консервативно:
+# только «общение ради общения»; warn/help/intimidate/report не трогаем —
+# защита/сообщение не нарушают уединение; расширение = калибровка).
+# Ключи = Intent.value (НИЖНИЙ регистр — ключи scоров; урок пробника Этапа 3)
+_SOLITARY_SUPPRESSED_INTENTS: tuple[str, ...] = (
+    "talk",
+    "trade",
+    "offer_job",
+    "request_service",
+    "spread_rumor",
+    "call_for_help",
+    "approach",
+)
+# Вес слова (CALIBRATION_CANDIDATE; давление, не приказ — §26.1)
+GLC_SOLITARY_SOCIAL_PENALTY = -0.4
+
+
+def commitment_utility_modifiers(npc: Dict[str, Any]) -> Optional[Dict[str, float]]:
+    """Читатель GLC (Этап 3): активные решения деформируют utility через
+    Modifier Contract (ADR-O-355: аддитивно, изолированно; давление, не приказ).
+    OFF = None (байт-идентичный no-op). Битые записи — лог + skip (L4)."""
+    if not life_commitments_enabled():
+        return None
+    commitments = npc.get("commitments")
+    if not isinstance(commitments, list):
+        return None
+    mods: Dict[str, float] = {}
+    from app.domain.life_commitment import LifeCommitmentState
+
+    for c in commitments:
+        if not isinstance(c, dict):
+            continue
+        try:
+            glc = GlobalLifeCommitment.from_dict(c)
+        except (ValueError, KeyError, TypeError) as glc_err:
+            _loud_default(
+                ("glc_read", str(c.get("life_commitment_id", "?"))),
+                f"[SILENT-GATE] commitment-запись невалидна ({glc_err}) — пропущена (первое вхождение)",
+            )
+            continue
+        if glc.state is not LifeCommitmentState.ACTIVE:
+            continue
+        if glc.predicate == "SOLITARY_LIFE":
+            for intent in _SOLITARY_SUPPRESSED_INTENTS:
+                mods[intent] = round(mods.get(intent, 0.0) + GLC_SOLITARY_SOCIAL_PENALTY, 4)
+    return mods or None
+
+
 def apply_life_contradiction(npc: Dict[str, Any], predicate: str, tick: int) -> bool:
     """Противоречащее событие по активному GLC: счётчик +1, решение продолжает
     действовать (не гасим). Возвращает True, если активный GLC найден."""

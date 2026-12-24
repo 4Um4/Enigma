@@ -1181,6 +1181,16 @@ class NpcTickPipeline:
                     _npc_memory_modifiers = _k23_mods
                 logger.info("[K23-IMPULSE] applied for %s: %s", npc_id, _k23_mods)
 
+            # LIFE-1 (ADR-O-455, Этап 3): вес слова — активные GLC деформируют
+            # utility через Modifier Contract (давление, не приказ; OFF = None).
+            _commitment_mods = None
+            try:
+                from app.services.npc.commitment_resolver import commitment_utility_modifiers
+
+                _commitment_mods = commitment_utility_modifiers(_npc_dict_for_write or {})
+            except Exception as _glc_err:
+                logger.warning("[GLC-READ] commitment modifiers failed for %s: %s", npc_id, _glc_err)
+
             decision = DecisionHub(rng=_rng).compute(
                 state=state_l2,
                 personality=profile_l0,
@@ -1205,6 +1215,7 @@ class NpcTickPipeline:
                 cognition_modifiers=_cognition_mods,  # P3d: внимание→utility (санкция)
                 need_modifiers=_need_modifiers,  # R2 (CCH-15 P1): NeedLevel→utility
                 npc_memory_modifiers=_npc_memory_modifiers,  # MEM-3 (F5): memory→utility
+                commitment_modifiers=_commitment_mods,  # LIFE-1 (ADR-O-455): GLC→utility
                 epistemic_context=_epistemic_ctx,  # S197: Causal Provenance
                 opportunity_ctx=_opp_ctx,  # ADR-O-366: DEBT-OPP-PRODUCER
             )
