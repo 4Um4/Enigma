@@ -6,7 +6,7 @@
 """
 
 import os
-import subprocess
+import re
 
 from app.errors import MissingProvenanceError
 from app.models.npc_state import NPCState
@@ -15,21 +15,25 @@ BACKEND_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "app
 
 
 def _grep(pattern: str, path: str = BACKEND_DIR) -> int:
-    """Возвращает количество совпадений."""
-    try:
-        result = subprocess.run(
-            [
-                "powershell",
-                "-Command",
-                f"Get-ChildItem -Path '{path}' -Filter '*.py' -Recurse | Select-String -Pattern '{pattern}' | Measure-Object | Select-Object -ExpandProperty Count",
-            ],
-            capture_output=True,
-            text=True,
-            check=True,
-        )
-        return int(result.stdout.strip())
-    except Exception:
-        return 0
+    """Количество совпадений pattern по *.py: path — каталог (рекурсивно) или отдельный файл."""
+    # Чистый Python: на Linux-CI powershell отсутствует, except возвращал 0 и инварианты были вакуумно зелёными.
+    # utf-8-sig/errors=replace: BOM-файлы и битые байты (прецедент D6) не должны ронять инвариант.
+    # isfile-ветка обязательна: I0_4 вызывает _grep на конкретном файле (Get-ChildItem файл возвращал, os.walk — нет).
+    rx = re.compile(pattern)
+    total = 0
+    if os.path.isfile(path):
+        files = [path]
+    else:
+        files = [
+            os.path.join(dirpath, name)
+            for dirpath, _dirnames, filenames in os.walk(path)
+            for name in sorted(filenames)
+            if name.endswith(".py")
+        ]
+    for fpath in files:
+        with open(fpath, encoding="utf-8-sig", errors="replace") as fh:
+            total += len(rx.findall(fh.read()))
+    return total
 
 
 class TestStage0Invariants:

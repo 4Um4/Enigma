@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 # backend/tests/micro/test_world_model_ontology.py
+# ENIGMA-TESTSAN-1 Q-1: спящая рельса (world_model - будущее развитие, вердикт Мастера 2026-12-23) - НЕ УДАЛЯТЬ
 """
 Файл: backend/tests/micro/test_world_model_ontology.py
 Назначение: Спринт 1 (ТЗ Отчёт №6, ADR-O-445): каждый Process каталога имеет

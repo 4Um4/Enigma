@@ -1,12 +1,12 @@
 """path: /frontend/map_editor/tests/test_migrator_me16.py
 
 Назначение: ME-1.7 autotests — migrator script invariants.
-    backend/scripts/me16_migrate_location_templates.py — migrator для разрешения
+    tools/migrations/me16_migrate_location_templates.py — migrator для разрешения
     двойного хранения location_templates/ vs campaigns/<id>/locations/.
     Тесты доказывают: (1) dry-run сообщает конфликты для Open_road; (2) dry-run
     не меняет файлы; (3) migrator идемпотентен; (4) --apply без --apply-templates-edits
     — no-op для shared files.
-Зависимости: pytest, subprocess, backend/scripts/me16_migrate_location_templates.py.
+Зависимости: pytest, subprocess, tools/migrations/me16_migrate_location_templates.py.
 Основные сущности:
     - test_migrator_exists — скрипт существует
     - test_dry_run_reports_conflicts — 3 conflicts / 3 orphaned / 0 actions
@@ -23,7 +23,7 @@ import sys
 from pathlib import Path
 
 _PROJECT_ROOT = Path(__file__).resolve().parents[3]
-_MIGRATOR = _PROJECT_ROOT / "backend" / "scripts" / "me16_migrate_location_templates.py"
+_MIGRATOR = _PROJECT_ROOT / "tools" / "migrations" / "me16_migrate_location_templates.py"
 _CAMPAIGN_DIR = _PROJECT_ROOT / "frontend" / "map_editor" / "campaigns" / "Open_road" / "locations"
 
 

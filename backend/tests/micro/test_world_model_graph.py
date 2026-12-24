@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 # backend/tests/micro/test_world_model_graph.py
+# ENIGMA-TESTSAN-1 Q-1: спящая рельса (world_model - будущее развитие, вердикт Мастера 2026-12-23) - НЕ УДАЛЯТЬ
 """
 Файл: backend/tests/micro/test_world_model_graph.py
 Назначение: Спринт 2A-4 (ТЗ Отчёт №6 §3, ADR-O-445): контрактные инварианты
