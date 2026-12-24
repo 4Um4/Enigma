@@ -5,7 +5,7 @@
 > **Протокол ведения (вперёд):** завершая сессию — (1) добавить строку в реестр ниже (ID + суть + вердикт + ADR); (2) живые хвосты → раздел «Живые хвосты» (или roadmap §7, если затрагивает активные треки); (3) ничего многострочного в этот файл. MЕТА содержит только счётчик записей — проверяемый.
 
 ## МЕТА
-Записей: 335 | Базлайн: IPT 54/0
+Записей: 338 | Базлайн: IPT 54/0
 
 > **Семантика счётчика (2026-12-22, DOCS_REVIEW A-12):** запись = реестровая строка сессии одного из форматов: «- **S###** …» (эпохи), «## S### …» (многострочные), «## YYYY-MM-DD — …» (датированные). Ноты коллизий, онтология и разделы-заголовки не считаются. Проверка: `python tools/validate_mutations_counter.py` (подключён в CI static-analysis).
 
@@ -1691,4 +1691,8 @@ select_lived_memories: лемм-совпадение +1 (вес стема) че
 - Q-5 (вердикт 2026-12-23): frontend/map_editor/tests/ включён в .github/workflows/test.yml (после backend pytest; pygame-ce в backend/requirements.txt:15, SDL-dummy в тестах) - Проблема 14 (невидимость) снята. Репарация: имя шага без двоеточия (yaml ScannerError пойман VERIFY-блоком до коммита).
 - TESTSAN D3 (d13fce85, §6.4а, 4 именованные пары, тела сравнивались, не имена): пара test_run_decay_skips_before_interval - ДУБЛЬ, выживший страж test_decay_game_days_stage8 (результат + нетронутая важность; r53-версия слабее), r53-метод удалён (DECAY_EVERY=10: tick=5<10); тройка test_aa_noop_projection r6/r7/r8 - не дубликаты (A/A-семейство, П4); test_truth_decay fixation vs truth_decay - не дубликаты (LLM-сценарий vs юнит-механика); test_name_property combat vs reaction - не дубликаты (Protocol-семейство). Итог D3: 1 метод / 24 LOC.
 - Релей (чужая территория, не тронуто): untracked life_commitment_test.py:174 SyntaxError (_GROUP_KIND before global) - территория LIFE-1 сессии.
+
+## 2026-12-24 — Шаг 5 закрыт: серия r1-r9 — ПРИНЯТО (6 фиксов live)
+
+A10 event_tick (f54c0348), SPEAKER_BIND жанровое различение (031ae910), named group (ac15d3d0), K19-8 решето на леммах (9242dc49), ARCHAE affective_load верхний уровень (ce56feb5), уроки r7 (a1e9dd49). r9: narrator 7/8, hijack 1 (пойман), binding 8/8, fallbacks 0. Ретир: INSTRUKTsIYa_ARKhITEKTORU_Orientir-1.md + INSTRUKTsIYa_PRIEMNIKU_Pamyat_Avtobiografii.md (выполнены полностью; будущее — ТЗ ADR-O-454 + roadmap §16/Z-пакеты). Открытый хвост серии: В3 PLAYER_SPOKE вне блока «прожитой жизни» (проверка по r9-выборке LIVED-MEM); 3.4 интерфейс секретов — покрыт §16.4. Чужой долг: 2 записи без bump (исправлен этим bump'ом).
 - Инварианты ТЗ World-Centric: данные редактора - только чтение (§11.5); И-1..И-8 не затронуты.
