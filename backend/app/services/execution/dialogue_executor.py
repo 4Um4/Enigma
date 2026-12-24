@@ -1143,23 +1143,27 @@ class DialogueExecutor:
                             # секретных бирок становятся запретными.
                             import re as _fs_re
 
-                            _forbidden = set()
+                            # K19-8 (вопрос Мастера о 100 живущих NPC): леммы —
+                            # функция от СЛОВ (кэш словарный, глобальный), не от
+                            # секретов; решето строится из живой памяти. Обрубок
+                            # [:5] ловил нейтральные слова («измен» в «изменении»);
+                            # лемм-совпадение точное («измена» != «изменение»).
+                            from app.services.verbalization.lived_recall import (
+                                _summary_lemmas,
+                                lemma,
+                            )
+
+                            _forbidden: set = set()
                             for _fs_m in _sg_items:
                                 _fs_sum = str(_loud_getattr(_fs_m, "summary", "") or "").lower()
-                                for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_sum):
-                                    if len(_fs_w) >= 5:
-                                        _forbidden.add(_fs_w[:5])
+                                _forbidden |= _summary_lemmas(_fs_sum)
                             # FIX-K19-8: в бою 16:0x «Упал в гильдии...»
                             # прошло — в сводках этой сессии слова
                             # «гильдия» не оказалось. Директива сама
                             # называет запретные темы — её слова тоже
                             # становятся основами решета.
-                            for _fs_w in _fs_re.findall(
-                                r"[а-яёa-z0-9]{4,}",
-                                "гильдия гильдии преступный преступное мастер мастеров",
-                            ):
-                                if len(_fs_w) >= 5:
-                                    _forbidden.add(_fs_w[:5])
+                            for _fs_w in ("гильдия", "преступный", "мастер"):
+                                _forbidden.add(lemma(_fs_w))
                             # П.5-live (вердикт Мастера 2026-12-20): слово, публично
                             # употребляемое самим NPC, не может быть утечкой — иначе
                             # реплика с собственным именем («Я кузнец Орм») падает в
@@ -1175,12 +1179,7 @@ class DialogueExecutor:
                                     for _e in _fs_doc.entries
                                     if not getattr(_e, "is_secret", False)
                                 )
-                                _fs_pub_stems = {
-                                    _fs_w[:5]
-                                    for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_public)
-                                    if len(_fs_w) >= 5
-                                }
-                                _forbidden -= _fs_pub_stems
+                                _forbidden -= _summary_lemmas(_fs_public)
                             # П.5-live (вердикт Мастера): слово, публично употребляемое
                             # самим NPC, не может быть утечкой — иначе реплика с собственным
                             # именем («Я кузнец Орм») падает в secret_leak и NPC отказывается
@@ -1196,12 +1195,7 @@ class DialogueExecutor:
                                     for _e in _fs_doc.entries
                                     if str((_e.payload or {}).get("summary") or "").lower() not in _fs_secret_sums
                                 )
-                                _fs_pub_stems = {
-                                    _fs_w[:5]
-                                    for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_public)
-                                    if len(_fs_w) >= 5
-                                }
-                                _forbidden -= _fs_pub_stems
+                                _forbidden -= _summary_lemmas(_fs_public)
                             _forbidden_stems = frozenset(_forbidden)
                             logger.info(
                                 "[SECRET-GATE] sieve armed for %s: %d stems (%s)",

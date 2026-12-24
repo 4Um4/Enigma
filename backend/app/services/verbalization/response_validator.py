@@ -509,18 +509,23 @@ class ResponseValidator:
     def _leaks_secret(
         self, text: str, forbidden_stems: frozenset[str], recent_text: Optional[str] = None
     ) -> Optional[str]:
-        """FIX-K19-2: реплика содержит слово из запретных основ?"""
-        import re as _re_ls
+        """FIX-K19-2/K19-8: реплика содержит ЗАПРЕТНУЮ ЛЕММУ секрета?
 
-        _stems = {_w[:5] for _w in _re_ls.findall(r"[а-яёa-z0-9]{4,}", text.lower()) if len(_w) >= 5}
+        Обе стороны — леммы pymorphy3 (fallback: слово целиком): точное
+      совпадение вместо подстроки обрубка [:5], ловившей нейтральные
+      слова. forbidden_stems несёт леммы (имя параметра историческое).
+        """
+        from app.services.verbalization.lived_recall import _summary_lemmas
+
+        _stems = _summary_lemmas(text.lower())
         # FIX-K21-9 (DIAG128a): эхо-исключение. Если основа уже звучала в
         # недавнем контексте разговора (игрок сам назвал тему), это эхо,
         # а не утечка: НПС вправе отвечать на тему, поднятую гостем.
         # Убитые реплики в STM не попадают (fallback -> "..."), поэтому
         # самоподдерживающейся утечки нет.
-        _echo_stems = set()
+        _echo_stems: frozenset = frozenset()
         if recent_text:
-            _echo_stems = {_w[:5] for _w in _re_ls.findall(r"[а-яёa-z0-9]{4,}", recent_text.lower()) if len(_w) >= 5}
+            _echo_stems = _summary_lemmas(recent_text.lower())
         for _fs in forbidden_stems:
             if _fs and _fs in _stems and _fs not in _echo_stems:
                 return "secret_leak:" + str(_fs)
