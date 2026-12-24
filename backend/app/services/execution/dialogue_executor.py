@@ -1286,86 +1286,49 @@ class DialogueExecutor:
                 # Ш3-Фаза2: основы слов — прецедент FIX-K13 (SECRET-GATE, этот же
                 # файл): падежи ломали поиск («гильдия» не лежит внутри «гильдии»).
                 _lived_stems = {_w[:5] for _w in _lived_tokens if len(_w) >= 5}
-                _lived_scored = []
-                _lived_seen = set()
-                # п.3 (ревизия 2026-12-21): вычисляемая секретность.
-                _l_suppressed: list[str] = []
                 _l_trust = self._asker_trust(task.campaign_id, task.owner_id, str(req.target_id or ""))
-                from app.domain.desire import is_desire_question as _is_desire_question
+                # Шаг 4.1 (Ориентир-1): категорию определяет ВОПРОС игрока
+                # (req.topic — «ответить: <текст>»), не весь контекст:
+                # лексика STM не должна сама открывать двери категорий.
+                from app.domain.recall_query import classify_recall_question as _classify_q
 
-                # П.4 подшаг 2: дверь desire/fantasy в lived-блок открыта
-                # только вопросом о мечтах; вне её авторские желания
-                # не конкурируют с прожитой жизнью (эталон p4_base инертен).
-                _desire_q = _is_desire_question(_lived_query)
-                import app.services.verbalization.disclosure_policy as _dpm
-                for _lm_item in _lived_mems:
-                    _l_sum = str(_loud_getattr(_lm_item, "summary", "") or "").lower()
-                    if not _l_sum:
-                        continue
-                    # FIX-K16: «прожитая жизнь» — это ПРОШЛОЕ, а не текущий
-                    # разговор. Прежде сегодняшние реплики (уже лежащие в STM)
-                    # попадали в блок воспоминаний и втыкались в промпт
-                    # вторым и третьим экземпляром — модель заикалась эхом.
-                    _l_key = _l_sum[:80]
-                    if _l_key in _lived_seen:
-                        continue
-                    if _stm_text and _l_sum[:60] in str(_stm_text).lower():
-                        continue
-                    _lived_seen.add(_l_key)
-                    _l_score = sum(2 for _w in _lived_tokens if _w in _l_sum) + sum(1 for _st in _lived_stems if _st in _l_sum)
-                    _l_tid = str(_loud_getattr(_lm_item, "target_id", "") or "")
-                    if _l_tid and _l_tid == str(req.target_id or ""):
-                        _l_score += 3
-                    if _desire_q:
-                        # Авторские желания отвечают на вопрос о мечтах:
-                        # desire — прямой ответ (+3), fantasy — рассказ (+2).
-                        _l_etype = str(_loud_getattr(_lm_item, "event_type", "") or "").lower()
-                        if _l_etype == "desire":
-                            _l_score += 3
-                        elif _l_etype == "fantasy":
-                            _l_score += 2
-                    if _l_score > 0:
-                        _l_known = {
-                            str(_loud_getattr(_lm_item, "actor_id", "") or ""),
-                            str(_loud_getattr(_lm_item, "target_id", "") or ""),
-                        } | {str(_k) for _k in (_loud_getattr(_lm_item, "known_by", ()) or ())}
-                        _l_known.discard("")
-                        _l_dec = _dpm.disclosure_policy(
-                            _l_sum,
-                            asker_id=str(req.target_id or ""),
-                            known_ids=_l_known,
-                            trust=_l_trust,
-                        )
-                        if _l_dec == "disclose":
-                            _lived_scored.append(
-                                (_l_score, float(getattr(_lm_item, "importance", 0.0) or 0.0), _l_sum)
-                            )
-                        else:
-                            _l_suppressed.append(_l_sum)
-                if _l_suppressed:
+                _l_q_kind = _classify_q(str(req.topic or ""))
+                # Шаг 4.2а (Ориентир-1): единая функция скоринга и политики
+                # (DESIRE/DURATION/PAST/OTHER; лексика — запасной путь;
+                # disclosure_policy одна для DM и lived).
+                from app.services.verbalization.lived_recall import select_lived_memories as _select_lived
+
+                _l_sel = _select_lived(
+                    _lived_mems,
+                    _lived_tokens,
+                    _lived_stems,
+                    _stm_text,
+                    asker_id=str(req.target_id or ""),
+                    asker_trust=_l_trust,
+                    q_kind=_l_q_kind,
+                )
+                if _l_sel.suppressed:
                     # Политика закрыла релевантные записи: содержимое в
                     # промпт не попадает, охрана встаёт (тот же механизм
                     # SECRET-GATE; решение вычислено, не прочитано из флажка).
                     if not _secret_directive:
-                        _secret_directive = _dpm.GUARD_DIRECTIVE
+                        _secret_directive = _l_sel.guard_directive
                     logger.info(
                         "[DISCLOSURE] %s -> %s: закрыто %d записей (%s)",
                         task.owner_id,
                         req.target_id,
-                        len(_l_suppressed),
-                        "; ".join(s[:40] for s in _l_suppressed[:3]),
+                        len(_l_sel.suppressed),
+                        "; ".join(s[:40] for s in _l_sel.suppressed[:3]),
                     )
-                if _lived_scored:
-                    _lived_scored.sort(key=lambda _t: (_t[0], _t[1]), reverse=True)
-                    _lived_lines = [f"- {_l_sum}" for _l_s, _l_i, _l_sum in _lived_scored[:5]]
+                if _l_sel.lines:
                     _lived_block = (
                         "[Ты помнишь из прожитой жизни] (твои РЕАЛЬНЫЕ воспоминания; "
-                        "опирайся на них, факты сверх них не выдумывай):\n" + "\n".join(_lived_lines) + "\n"
+                        "опирайся на них, факты сверх них не выдумывай):\n" + "\n".join(_l_sel.lines) + "\n"
                     )
                     logger.info(
                         "[LIVED-MEM] injected %d/%d memories for %s (tokens=%s)",
-                        min(5, len(_lived_scored)),
-                        len(_lived_scored),
+                        len(_l_sel.lines),
+                        len(_l_sel.lines) + len(_l_sel.suppressed),
                         task.owner_id,
                         sorted(_lived_tokens)[:8],
                     )
