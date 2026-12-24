@@ -60,10 +60,10 @@ def test_set_base_dir_tmp_path_writable_true(tmp_path: Path):
 
 
 def test_save_blocked_on_templates():
-    """save() on templates returns False (read-only)."""
+    """save() on templates returns falsy SaveResult (read-only; P3-01: bool(result) == result.ok)."""
     dm = DataManager()
     result = dm.save("tavern.json")
-    assert result is False, "save should be blocked on templates"
+    assert not bool(result), "save should be blocked on templates"
 
 
 def test_save_all_blocked_on_templates():
@@ -76,10 +76,10 @@ def test_save_all_blocked_on_templates():
 
 
 def test_delete_location_blocked_on_templates():
-    """delete_location() on templates returns False (read-only)."""
+    """delete_location() on templates returns {"success": False} (read-only; P3-03)."""
     dm = DataManager()
     result = dm.delete_location("tavern.json")
-    assert result is False, "delete should be blocked on templates"
+    assert result["success"] is False, "delete should be blocked on templates"
 
 
 def test_create_location_blocked_on_templates():
@@ -93,13 +93,13 @@ def test_create_location_blocked_on_templates():
 
 
 def test_save_works_on_tmp_path(tmp_path: Path):
-    """save() on tmp_path returns True (writable)."""
+    """save() on tmp_path returns truthy SaveResult (writable; P3-01: bool(result) == result.ok)."""
     dm = DataManager()
     dm.set_base_dir(tmp_path)
     ok, err = dm.create_location("test.json", width=10, height=10)
     assert ok, f"create_location failed: {err}"
     result = dm.save("test.json")
-    assert result is True, "save should succeed on tmp_path"
+    assert bool(result), "save should succeed on tmp_path"
     assert (tmp_path / "test.json").exists(), "file should exist after save"
 
 

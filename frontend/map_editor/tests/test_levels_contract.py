@@ -45,7 +45,8 @@ def golden_location(tmp_path: Path) -> tuple[Path, dict, str]:
 
 def _levels_errors(data: dict) -> list[str]:
     """Return only levels-related validation errors."""
-    return [e for e in validate_location(data, "test") if "level" in e.lower()]
+    errors, _warnings = validate_location(data, "test")  # P3-02: сигнатура (errors, warnings)
+    return [e for e in errors if "level" in e.lower()]
 
 
 def test_no_levels_backward_compatible(golden_location):

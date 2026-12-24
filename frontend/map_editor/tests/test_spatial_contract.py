@@ -32,7 +32,8 @@ def golden_location(tmp_path: Path) -> tuple[Path, dict, str]:
 
 def _spatial_errors(data: dict) -> list[str]:
     keywords = ("grid_cell_size", "world_boundary", "spatial_ref")
-    return [e for e in validate_location(data, "test") if any(k in e for k in keywords)]
+    errors, _warnings = validate_location(data, "test")  # P3-02: сигнатура (errors, warnings)
+    return [e for e in errors if any(k in e for k in keywords)]
 
 
 def test_grid_cell_size_valid(golden_location):
