@@ -490,6 +490,7 @@ class DecisionHub:
         causal_modifiers: Optional[Dict[str, float]] = None,
         cognition_modifiers: Optional[Dict[str, float]] = None,  # P3d: перцепция→utility (санкция)
         need_modifiers: Optional[Dict[str, float]] = None,  # R2 (CCH-15 P1): NeedLevel→utility
+        commitment_modifiers: Optional[Dict[str, float]] = None,  # LIFE-1 (ADR-O-455): GLC→utility
     ) -> Dict[str, float]:
         """S188: Чистая функция (Pure Reducer) для аддитивного применения модификаторов.
         Не мутирует входной словарь scores, возвращает новый.
@@ -509,6 +510,7 @@ class DecisionHub:
             causal_modifiers,
             cognition_modifiers,
             need_modifiers,
+            commitment_modifiers,
         ]
         for mod_dict in all_mods:
             if mod_dict:
@@ -548,6 +550,7 @@ class DecisionHub:
         causal_addressee: Optional[str] = None,
         cognition_modifiers: Optional[Dict[str, float]] = None,  # P3d: внимание→utility (санкция, P3d-записка v3)
         need_modifiers: Optional[Dict[str, float]] = None,  # R2 (CCH-15 P1): NeedLevel→utility
+        commitment_modifiers: Optional[Dict[str, float]] = None,  # LIFE-1 (ADR-O-455): GLC→utility (вес слова)
     ) -> AgentAction:
         """
         Основной метод. READ ONLY — state не мутируется.
@@ -684,6 +687,7 @@ class DecisionHub:
             causal_modifiers=causal_modifiers,
             cognition_modifiers=cognition_modifiers,
             need_modifiers=need_modifiers,
+            commitment_modifiers=commitment_modifiers,
         )
         # Задача 5 (P3d, санкция Мастера): фактические utility ДО/ПОСЛЕ
         # cognition_modifiers — данные для калибровки до её проведения.
