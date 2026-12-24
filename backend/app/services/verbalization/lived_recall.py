@@ -103,6 +103,14 @@ def select_lived_memories(
         if stm_low and summary[:60] in stm_low:
             continue
         seen.add(key)
+        # В3 (урок r9, ревизия 2026-12-21): блок «прожитой жизни» — события
+        # жизни NPC и его собственная речь. Verbal-акты игрока (реплики,
+        # записанные перцептивно) живут в STM-блоке диалога: их дубль в
+        # lived провоцирует word-theft и раздувает промпт. Не-verbal акты
+        # игрока (атаки/дары/угрозы) остаются — это события жизни NPC.
+        _evt = str(loud_getattr(mem, "event_type", "") or "").lower()
+        if _evt in ("player_interacts", "player_spoke"):
+            continue
         score = sum(2 for w in tokens if w in summary) + sum(1 for st in stems if st in summary)
         # Ш4.3: леммы — запасной путь против падежей, где основа [:5] слепа
         # («дням» против «дня»; «торнина» против «торну»); вес как у стема.

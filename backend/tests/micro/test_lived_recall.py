@@ -114,3 +114,27 @@ def test_lemma_bridge_case():
         "", "player", None, RecallQuestionKind.OTHER,
     )
     assert sel.lines, "лемма не сработала"
+
+
+def test_player_verbal_acts_excluded():
+    # В3 (урок r9): реплики игрока (перцептивные копии player_interacts) —
+    # не «прожитая жизнь» NPC: они живут в STM-блоке диалога. Совпадение
+    # токенов не тянет их в выборку; не-verbal акты игрока (атаки) остаются.
+    sel = select_lived_memories(
+        (
+            _mem(
+                event_type="player_interacts", target_id="", emotion_tag="neutral",
+                day=-2, importance=0.5, summary="player → guard_borko: где ты работаешь",
+            ),
+            _mem(
+                event_type="player_attacks", target_id="", emotion_tag="negative",
+                day=-3, importance=0.9, summary="игрок избил Люсю кулаками",
+            ),
+        ),
+        {"избил", "работаешь"},
+        set(),
+        "", "player", None, RecallQuestionKind.OTHER,
+    )
+    assert sel.lines, "не-verbal акт игрока должен остаться в выборке"
+    assert "избил" in sel.lines[0], sel.lines
+    assert all("работаешь" not in ln for ln in sel.lines), sel.lines
