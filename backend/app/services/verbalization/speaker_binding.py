@@ -41,17 +41,22 @@ def enforce_speaker_binding(
     frame_names: Dict[str, str],
     scene_positions: Dict[str, Any],
 ) -> str:
-    """Возвращает текст ответа игроку с привязкой говорящего к адресату.
+    """Привязка говорящего dm-ответа (п.1 ревизии 2026-12-21).
 
-    Контракт: входы не мутируются; выход — строка; при внутренней ошибке
-    возвращается исходный текст (сторож не роняет ответ). Все ветки
-    решения логируются — тихих пропусков нет.
+    Жанровое различение (урок r4): повествование ≠ реплика.
+      - Префикс «Имя: …» и Имя — известный NPC, Имя != адресат → захват:
+        подменяем реальной репликой адресата из reactions (если непустая).
+      - Нет префикса → повествование рассказчика: имена NPC внутри легитимны,
+        НЕ трогаем.
+      - Имя == адресат → легитимная реплика адресата, не трогаем.
+    Контракт: входы не мутируются; сторож не роняет ответ.
     """
     try:
         if not partner_id or not dm_text.strip():
             if partner_id:
                 logger.warning("[SPEAKER_BIND] пустой текст ответа — не трогаем")
             return dm_text
+
         # Вселенная имён: DMFrame + npc_positions сцены (§21.1).
         names: Dict[str, str] = dict(frame_names or {})
         for npc_id, entry in (scene_positions or {}).items():
@@ -70,53 +75,39 @@ def enforce_speaker_binding(
             logger.warning("[SPEAKER_BIND] имя адресата '%s' не найдено — не трогаем", partner_id)
             return dm_text
 
-        forms = {npc_id: _forms_of(nm) for npc_id, nm in names.items()}
-
-        author = ""
+        # Жанр 1: явная реплика «Имя: …» — говорящий опознан по префиксу.
+        # Голова до двоеточия обязана ТОЧНО совпасть с формой имени известного
+        # NPC: иначе это повествование, где имена NPC легитимны.
         m = _PREFIX_RE.match(dm_text)
         if m:
-            head = m.group(1)
+            claimed = m.group("name").strip()
+            hijack_author = ""
             for npc_id, npc_forms in forms.items():
-                if any(f in head for f in npc_forms):
-                    author = npc_id
+                if any(f == claimed or claimed.startswith(f + " ") for f in npc_forms):
+                    hijack_author = npc_id
                     break
-        if not author:
-            best, best_pos = "", len(dm_text)
-            for npc_id, npc_forms in forms.items():
-                for f in npc_forms:
-                    pos = dm_text.find(f)
-                    if pos != -1 and pos < best_pos:
-                        best, best_pos = npc_id, pos
-            author = best
-        if not author:
-            logger.warning(
-                "[SPEAKER_BIND] диалоговый ход '%s': автор не опознан (имён в реестре: %d) — не трогаем",
-                partner_id,
-                len(names),
-            )
-            return dm_text
-        if author == partner_id:
-            return dm_text
-
-        # Захват подтверждён: ищем реальную реплику адресата.
-        for item in reactions:
-            mm = _REACTION_RE.match(str(item))
-            if not mm:
-                continue
-            body = mm.group(2).strip()
-            if partner_name in mm.group(1) and body not in _SILENCE_BODIES:
+            if hijack_author and hijack_author != partner_id:
+                # Захват подтверждён: ищем реальную реплику адресата.
+                for item in reactions:
+                    mm = _REACTION_RE.match(str(item))
+                    if not mm:
+                        continue
+                    body = mm.group(2).strip()
+                    if partner_name in mm.group(1) and body not in _SILENCE_BODIES:
+                        logger.warning(
+                            "[SPEAKER_BIND] dm_response говорил '%s', адресат '%s' — заменено реальной репликой адресата",
+                            hijack_author,
+                            partner_id,
+                        )
+                        return str(item).strip()
                 logger.warning(
-                    "[SPEAKER_BIND] dm_response говорил '%s', адресат '%s' — заменено реальной репликой адресата",
-                    author,
+                    "[SPEAKER_BIND] захват '%s' подтверждён, реплики адресата '%s' нет (%d реакций) — оставлено как есть",
+                    hijack_author,
                     partner_id,
+                    len(reactions),
                 )
-                return str(item).strip()
-        logger.warning(
-            "[SPEAKER_BIND] захват '%s' подтверждён, реплики адресата '%s' нет (%d реакций) — оставлено как есть",
-            author,
-            partner_id,
-            len(reactions),
-        )
+        # Жанр 2: повествование рассказчика (имена NPC внутри легитимны)
+        # и жанр 3: легитимная реплика адресата — не трогаем.
         return dm_text
     except Exception as bind_err:  # сторож не роняет ответ
         logger.warning("[SPEAKER_BIND] гейт упал, ответ не тронут: %s", bind_err)
