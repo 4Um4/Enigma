@@ -13,11 +13,13 @@ from app.services.verbalization.lived_recall import select_lived_memories
 
 # Сиды канона Люси (Все.md — вершина): приход к Торнину в 9 лет, сейчас 14
 # -> day = -(14-9)*365 = -1825; кружка — SENTINEL_DAY (дата не задана автором).
-# Сид прихода берём «Люсь отдали Торну.» (невинный; вариант «Гильдия навязала…»
-# закры� disclosure_policy для постороннего: «гильд» -> организация -> withhold).
+# Сид прихода: «Люсю отдали Торнину» (форма имён — вердикт Мастера 2026-12-24;
+# сид канона «Люсь…/Торну» — дефект декомпозитора A7, перегон CCH за Мастером;
+# вариант «Гильдия навязала…» закрыт disclosure_policy для постороннего:
+# «гильд» -> организация -> withhold).
 _M_INDUCT = dict(
     event_type="dialogue", target_id="", emotion_tag="neutral",
-    day=-1825, importance=0.8, summary="Люсь отдали Торну.",
+    day=-1825, importance=0.8, summary="Люсю отдали Торнину",
 )
 _M_BEAT = dict(
     event_type="dialogue", target_id="", emotion_tag="negative",
