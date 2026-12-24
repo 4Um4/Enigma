@@ -1292,7 +1292,13 @@ class DialogueExecutor:
                 # лексика STM не должна сама открывать двери категорий.
                 from app.domain.recall_query import classify_recall_question as _classify_q
 
-                _l_q_kind = _classify_q(str(req.topic or ""))
+                # Шаг 5 приёмка (live_s5_r1): req.topic — это шаблон-инструкция
+                # («ответить игроку…»), не слова игрока: классификатор на ней
+                # всегда OTHER, и мечты/стаж не поднимаются (Люся ответила «…»
+                # на вопрос о мечте). Слова игрока — npc_npc_context (FIX-K14);
+                # пусто — фолбэк на req.topic.
+                _pc_ctx = str(_loud_getattr(req, "npc_npc_context", "") or "")
+                _l_q_kind = _classify_q(_pc_ctx or str(req.topic or ""))
                 # Шаг 4.2а (Ориентир-1): единая функция скоринга и политики
                 # (DESIRE/DURATION/PAST/OTHER; лексика — запасной путь;
                 # disclosure_policy одна для DM и lived).
