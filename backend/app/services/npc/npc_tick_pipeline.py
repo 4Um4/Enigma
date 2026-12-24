@@ -381,6 +381,7 @@ class NpcTickPipeline:
                                 "(??????? ???????)",
                                 state.campaign_id,
                                 spatial_query=state.spatial_query,
+                                event_tick=state.tick_id,
                             )
                             if _mem_evt:
                                 memory_events.append(_mem_evt)
@@ -497,6 +498,7 @@ class NpcTickPipeline:
                         state.raw_input,
                         state.campaign_id,
                         spatial_query=state.spatial_query,
+                        event_tick=state.tick_id,
                     )
                     if _mem_evt:
                         memory_events.append(_mem_evt)
@@ -1506,6 +1508,7 @@ class NpcTickPipeline:
                     player_text=state.raw_input,
                     scene_state=state.scene_state,  # S266-PR2: чистый читатель; изоляция — Сайт 1 (TickState)
                     campaign_id=state.campaign_id,
+                    event_tick=state.tick_id,
                 )
                 if _mem_evt:
                     memory_events.append(_mem_evt)
@@ -1591,6 +1594,10 @@ def apply_perception_memory(
     player_text: str,
     campaign_id: str,
     spatial_query: Optional[Any] = None,
+    *,
+    # A10 (ADR-O-399): время события — от ИСТОЧНИКА (тик восприятия);
+    # перцептивный DTO в шину не проходит, штамп шины его не добьёт
+    event_tick: int,
 ) -> Any:
     """ФАЗА 3 (§3.1): Запись восприятия события в память NPC ДО DecisionHub.
 
@@ -1627,6 +1634,7 @@ def apply_perception_memory(
             "summary": _summary,
             "importance": _importance,
             "npc_stress": getattr(state_l2, "stress", 0.0),
+            "event_tick": int(event_tick),
         },
         persistence_level="working",
     )
@@ -1646,6 +1654,9 @@ def create_memory_event(
     scene_state: Dict[str, Any],
     campaign_id: str,
     spatial_query: Optional[Any] = None,
+    *,
+    # A10 (ADR-O-399): источник штампует сам (перцептивный DTO в шину не идёт)
+    event_tick: int,
 ) -> Any:
     """ФАЗА 1: NPC становятся живыми — запоминаем взаимодействия.
 
@@ -1737,6 +1748,7 @@ def create_memory_event(
                 "summary": _summary,
                 "importance": _importance,
                 "npc_stress": getattr(state_l2, "stress", 0.0),
+                "event_tick": int(event_tick),
                 "scene_state": scene_state,
             },
             persistence_level="session",

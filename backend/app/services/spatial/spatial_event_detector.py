@@ -81,6 +81,13 @@ class SpatialEventDetector:
         """
         new_positions = _npc_positions_snapshot(new_scene_state)
         events: list[EventDTO] = []
+        # A10 (ADR-O-399): время события фиксирует ИСТОЧНИК (тик сцены):
+        # возвращаемый список уходит в Фазу 3 в обход шины, и штамп шины
+        # на него не попадает. None = времени нет — память даст FAIL-LOUD,
+        # отсутствующее время нулём не пишется.
+        _event_tick: int | None = (
+            int(new_scene_state["tick"]) if new_scene_state.get("tick") is not None else None
+        )
 
         # 1. Переходы узлов
         for npc_id, (nx, ny, new_node) in new_positions.items():
@@ -96,6 +103,7 @@ class SpatialEventDetector:
                         "to_node": new_node,
                         "x": nx,
                         "y": ny,
+                        "event_tick": _event_tick,
                     },
                     visibility="public",
                     radius=15.0,
@@ -123,6 +131,7 @@ class SpatialEventDetector:
                         "npc_a": npc_a,
                         "npc_b": npc_b,
                         "distance": round(new_dist, 2),
+                        "event_tick": _event_tick,
                     },
                     visibility="public",
                     radius=5.0,
@@ -140,6 +149,7 @@ class SpatialEventDetector:
                         "npc_a": npc_a,
                         "npc_b": npc_b,
                         "distance": round(new_dist, 2),
+                        "event_tick": _event_tick,
                     },
                     visibility="public",
                     radius=5.0,

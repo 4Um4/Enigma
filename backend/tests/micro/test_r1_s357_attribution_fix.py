@@ -100,6 +100,7 @@ class TestCreateMemoryEventAttribution:
             player_text="",
             scene_state={},
             campaign_id="test",
+            event_tick=42,
         )
 
         # Событие не создаётся: нет интеракции, нет target, нет player_interacts.
@@ -132,9 +133,11 @@ class TestCreateMemoryEventAttribution:
             player_text="",
             scene_state={},
             campaign_id="test",
+            event_tick=42,
         )
 
         assert evt is not None
+        assert evt.payload["event_tick"] == 42, "A10: время события — от источника"
         assert evt.payload["target_id"] == "merchant_goran", (
             f"Автономное событие с target: должен быть 'merchant_goran', получен {evt.payload['target_id']!r}"
         )
@@ -162,9 +165,11 @@ class TestCreateMemoryEventAttribution:
             player_text="ударить Борко",
             scene_state={},
             campaign_id="test",
+            event_tick=42,
         )
 
         assert evt is not None
+        assert evt.payload["event_tick"] == 42, "A10: время события — от источника"
         assert evt.payload["target_id"] == "guard_borko", (
             f"Действие игрока: target_id должен быть 'guard_borko', "
             f"получен {evt.payload['target_id']!r} — регрессия атрибуции хода игрока"
@@ -199,6 +204,7 @@ class TestApplyPerceptionMemoryAttribution:
             player_target_id=_p_target,
             player_text="(обрывки разговора)",
             campaign_id="test",
+            event_tick=42,
         )
 
         assert evt is not None
@@ -227,9 +233,11 @@ class TestApplyPerceptionMemoryAttribution:
             player_target_id=_p_target,
             player_text="(обрывки разговора)",
             campaign_id="test",
+            event_tick=42,
         )
 
         assert evt is not None
+        assert evt.payload["event_tick"] == 42, "A10: время события — от источника"
         assert evt.payload["target_id"] == "merchant_goran", (
             f"Восприятие с target: должен быть 'merchant_goran', получен {evt.payload['target_id']!r}"
         )
@@ -254,9 +262,11 @@ class TestApplyPerceptionMemoryAttribution:
             player_target_id=_p_target,
             player_text="угрожать Борко",
             campaign_id="test",
+            event_tick=42,
         )
 
         assert evt is not None
+        assert evt.payload["event_tick"] == 42, "A10: время события — от источника"
         assert evt.payload["target_id"] == "guard_borko", (
             f"Восприятие хода игрока: target_id должен быть 'guard_borko', "
             f"получен {evt.payload['target_id']!r} — регрессия"
