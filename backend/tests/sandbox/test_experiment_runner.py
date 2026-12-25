@@ -36,13 +36,20 @@ def _make_runner(n_ticks: int = 3) -> ExperimentRunner:
 
 
 @pytest.fixture(scope="module")
-def shared_trace():
+def e0_report_path(tmp_path_factory):
+    """ISOLATION: отчёт прогона пишется во временную папку (реальные
+    reports/ репозитория не мутируются тестами)."""
+    return tmp_path_factory.mktemp("e0_reports") / "test_e0_shared.json"
+
+
+@pytest.fixture(scope="module")
+def shared_trace(e0_report_path):
     """Run experiment once per module (slow ~30-60s), share trace across tests."""
     runner = _make_runner(n_ticks=3)
     runner.setup(n_ticks=3, experiment_id="test_e0_shared")
     trace = runner.run(n_ticks=3)
-    # Save report for inspection
-    runner.save_report()
+    # Save report for inspection — во временную папку
+    runner.save_report(e0_report_path)
     return trace
 
 
@@ -158,9 +165,9 @@ def test_scenario_6_errors_isolated(shared_trace):
 # ── Scenario 7: Report saved ────────────────────────────────────────────────
 
 
-def test_scenario_7_report_saved(shared_trace):
-    """save_report creates JSON file."""
-    _report_path = ROOT / "reports" / "experiments" / "test_e0_shared.json"
+def test_scenario_7_report_saved(shared_trace, e0_report_path):
+    """save_report creates JSON file (isolated: tmp, not repo reports/)."""
+    _report_path = e0_report_path
     assert _report_path.exists(), f"Report not created: {_report_path}"
 
     # Verify JSON is valid + contains expected fields

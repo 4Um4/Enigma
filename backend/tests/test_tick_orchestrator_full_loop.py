@@ -76,7 +76,7 @@ def _make_scene_state() -> dict:
     }
 
 
-def test_tick_orchestrator_full_loop_player_attacks():
+def test_tick_orchestrator_full_loop_player_attacks(tmp_path):
     """Сквозной тест: player_attacks -> EventBus -> PerceptionSubscriber -> StateDeltas -> StateApplicator.
 
     Проверяет полный idle-цикл (Фазы 0-10) оркестратора.
@@ -86,7 +86,7 @@ def test_tick_orchestrator_full_loop_player_attacks():
     event_bus = EventBus()
 
     # MemoryManager реальный, но с моком LayeredMemory (нет I/O)
-    memory_manager = MemoryManager(layered_memory=MagicMock(), data_dir="test_data")
+    memory_manager = MemoryManager(layered_memory=MagicMock(), data_dir=str(tmp_path / "test_data"))
 
     # Мок SceneManager (чтобы не гонять I/O в Фазе 10)
     scene_manager = MagicMock()
@@ -101,7 +101,7 @@ def test_tick_orchestrator_full_loop_player_attacks():
     )
 
     # Инжекция реального StateApplicator (единый мутатор по ADR-002)
-    rel_store = RelationshipStore(data_dir="test_data")
+    rel_store = RelationshipStore(data_dir=str(tmp_path / "test_data"))
     state_applicator = StateApplicator(relationship_store=rel_store)
     orchestrator._state_applicator = state_applicator
 

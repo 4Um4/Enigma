@@ -160,3 +160,38 @@ def llm_runtime():
         yield url
     finally:
         release_lease()
+
+
+# === ИЗОЛЯЦИЯ ЗАПИСЕЙ ТЕСТОВ В РЕАЛЬНЫЕ ДАННЫЕ (урок 2026-12-25, расширен) ===
+# Тесты, создающие WorldStateStore с путём ВНУТРЬ реальных каталогов данных
+# репозитория (backend/data, backend/test_data) — дефолтным ("data/worlds")
+# или явным (self.data_dir / "worlds" и т.п.) — пишут в копию запрошенного
+# поддерева во временной папке: реальные данные прогоны не мутируют, чтение
+# реальных данных сохранено (копия делается на каждый тест). Явные пути ВНЕ
+# repo-данных (tmp_path в самом тесте) — не затронуты.
+@pytest.fixture(autouse=True)
+def _isolate_world_state_writes(tmp_path, monkeypatch):
+    from app.services.world import world_state as _ws_mod
+
+    _backend = Path(__file__).resolve().parents[1]
+    _repo_roots = (_backend / "data", _backend / "test_data")
+    _iso_root = tmp_path / "isolated_worlds"
+
+    _orig_init = _ws_mod.WorldStateStore.__init__
+
+    def _isolated_init(self, worlds_dir="data/worlds"):
+        _wd = Path(worlds_dir)
+        if not _wd.is_absolute():
+            _wd = _backend / _wd
+        _real = _wd.resolve()
+        _inside = any(_real == _r or _r in _real.parents for _r in _repo_roots)
+        if not _inside:
+            _orig_init(self, worlds_dir)
+            return
+        _rel = _real.relative_to(_backend)
+        _tmp_target = _iso_root / _rel
+        if _real.exists():
+            shutil.copytree(_real, _tmp_target, dirs_exist_ok=True)
+        _orig_init(self, _tmp_target)
+
+    monkeypatch.setattr(_ws_mod.WorldStateStore, "__init__", _isolated_init)
