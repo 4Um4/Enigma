@@ -1137,8 +1137,17 @@ class DialogueExecutor:
                             # п.3: текст директивы охраны — единый, живёт
                             # в модуле disclosure_policy (один источник).
                             import app.services.verbalization.disclosure_policy as _sg_dpm
+                            import app.services.verbalization.speech_act as _sa
 
-                            _secret_directive = _sg_dpm.GUARD_DIRECTIVE
+                            # ADR-O-454A.1: монолитный GUARD заменён каркасом
+                            # SpeechActSpec -> компиляция; V1.1 даёт прежний
+                            # текст байт-в-байт (контрольный тест speech_act).
+                            _sg_cat, _ = _sg_dpm.classify_category(
+                                str(_loud_getattr(_sg_items[0], "summary", "") or "")
+                            )
+                            _secret_directive = _sa.spec_to_directive(
+                                _sa.spec_for_verdict("withhold", _sg_cat)
+                            )
                             # FIX-K19-2: решето тайны — основы слов из
                             # секретных бирок становятся запретными.
 

@@ -20,7 +20,6 @@ from typing import Any, Final, Iterable
 from app.core.loud_getattr import loud_getattr
 from app.domain.recall_query import RecallQuestionKind
 from app.services.verbalization.disclosure_policy import (
-    GUARD_DIRECTIVE,
     disclosure_policy,
 )
 
@@ -205,5 +204,9 @@ def select_lived_memories(
                 suppressed.append(summary)
     scored.sort(key=lambda t: (t[0], t[1]), reverse=True)
     lines = tuple(f"- {s}" for _, _, s in scored[:limit])
-    guard = GUARD_DIRECTIVE if suppressed else ""
+    # ADR-O-454A.1: охрана через каркас (компиляция = прежний текст V1.1)
+    from app.services.verbalization.speech_act import spec_for_verdict as _sfv
+    from app.services.verbalization.speech_act import spec_to_directive as _std
+
+    guard = _std(_sfv("withhold")) if suppressed else ""
     return LivedSelection(lines=lines, suppressed=tuple(suppressed), guard_directive=guard)
