@@ -254,6 +254,40 @@ class MovementEngine:
                         and _trav.get("status") == "MOVING"
                         and "+relocation" in getattr(_it, "reason", "")  # noqa: ENIGMA002
                     ):
+                        # C2/RECONCILIATION (Дефект №3, этап C2): решение по СТРОГОЙ ПАРЕ
+                        # финала маршрута (ADR-410: final_location_id, final_node_id).
+                        # target_node сравнивать запрещено — это точка текущего лега.
+                        _trav_floc = str(_trav.get("final_location_id", "") or "")
+                        _trav_fnode = str(_trav.get("final_node_id", "") or "")
+                        if not _trav_floc and not _trav_fnode:
+                            # TARGET_UNKNOWN: legacy-записи/неустановленная цель —
+                            # инкумбент не прерывается по reason (ADR-410 Taboo)
+                            logger.debug(
+                                f"[GATE_B1_5][RECONCILE] npc={_it.actor_id} TARGET_UNKNOWN "
+                                f"(legacy traversal без final_*) — транзит живёт, intent отклонён"
+                            )
+                            continue
+                        _it_floc = (
+                            getattr(_it, "final_location_id", "")
+                            or (getattr(_it, "location_id", "") or "")
+                            or (str(_it.target_node_id).split(":")[0] if ":" in str(_it.target_node_id) else "")
+                        )
+                        _it_fnode = getattr(_it, "final_node_id", "") or str(_it.target_node_id).split(":")[-1]
+                        if _trav_floc == _it_floc and _trav_fnode == _it_fnode:
+                            # CONTINUE: та же пара финала — дубликат эмиссии отклоняется,
+                            # транзит живёт (лечение Дефекта №3: переэмиссия relocation
+                            # убивала собственный транзит каждый тик)
+                            logger.debug(
+                                f"[GATE_B1_5][RECONCILE] npc={_it.actor_id} CONTINUE: дубликат финала "
+                                f"({_it_floc}:{_it_fnode}) — транзит живёт, intent отклонён"
+                            )
+                            continue
+                        # RECONCILE: пары различаются — смена цели; supersede
+                        # (interrupt двух рельсов, S203.3), intent продолжает обработку
+                        logger.debug(
+                            f"[GATE_B1_5][RECONCILE] npc={_it.actor_id} RECONCILE: "
+                            f"({_trav_floc}:{_trav_fnode}) -> ({_it_floc}:{_it_fnode}) — supersede"
+                        )
                         if TRAVERSAL_OWNERSHIP_ENFORCEMENT:
                             from app.domain.action_commitment import (
                                 INTERRUPT_PRIORITY_SUPERSEDE,

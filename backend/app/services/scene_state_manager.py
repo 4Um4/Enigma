@@ -1028,7 +1028,13 @@ class SceneStateManager:
                     change.field == "position"
                     and _old_position == change.value
                     and getattr(change, "cause", "") != "traversal_complete"  # noqa: ENIGMA002
+                    and getattr(change, "traversal_proposal", None) is None
                 ):
+                    # C2 (Дефект №3): изменения с traversal_proposal не отбрасываются
+                    # no-op-гейтом — proposal авторизованный факт движения (ADR-O-323),
+                    # его потеря рвала транзит при равной семантической позиции
+                    # (физика отставала). Материализация ниже — с guard'ом in-flight
+                    # (SLEEP_FIX #1), перезапись живого MOVING исключена (ADR-130.1).
                     return True
 
                 entry[change.field] = change.value
