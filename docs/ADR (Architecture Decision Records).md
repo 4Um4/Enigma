@@ -1365,4 +1365,6 @@ ADR-O-457 [STANDARD] **LIFE-1: универсальная форма GlobalLifeC
 
 Files: backend/app/domain/life_commitment.py; backend/app/services/npc/commitment_gate.py; backend/app/services/npc/commitment_resolver.py; backend/app/services/chronicle/chronicle_seeder.py; backend/tests/micro/test_life_commitment.py; backend/tests/micro/test_commitment_resolver.py; backend/tests/sandbox/SUPERBOX/scenarios/life_commitment_test.py
 
-Status: PROPOSED (статус меняет Мастер; направление — дословный вердикт Мастера 2026-12-24 в чате)
+Status: ACCEPTED (вердикт Мастера 2026-12-25; уточнения вердикта — абзацем ниже)
+
+Уточнения Мастера (2026-12-25, порция 1 вердиктного пакета): (1) GLC пересматриваемы — цель может меняться по прожитому (пересмотр — тест F стенда v5.2); (2) потребности-зависимости не обходятся весом цели: любое дофаминовое подкрепление (алкоголь, еда, азарт, комфорт) — зависимость разной тяжести, и конкуренция мотивов честная — тяжесть зависимости должна жить в контурах тела/аффекта (кандидаты: BodyInterior ACT-100 M2, аппрайзал Слой 11), а не подавляться одной utility-дельтой; пример «деньги против питья» из пояснительных материалов — упрощение, не норма поведения системы.
