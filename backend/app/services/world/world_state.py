@@ -93,6 +93,33 @@ class WorldStateStore:
         st["transitions"][npc_id] = dict(data)
         self.save(campaign_id, st)
 
+    # ---- npc_births (ADR-O-461, PE 2.2: каноническая фиксация рождения) ----
+    # Политика: рождение NPC фиксируется в кампании ОДИН РАЗ (первая фиксация —
+    # из канона NPC); правка возраста в конфиге ПОСЛЕ фиксации не переписывает
+    # биографию существующей кампании (канон — источник только для новых
+    # кампаний/новых NPC). Поле аддитивно-обратно совместимо (SCHEMA_VERSION
+    # не меняется: отсутствие = не зафиксировано). Исправление ошибочной
+    # фиксации — правкой JSON вручную (осознанное действие владельца), не API.
+
+    def get_npc_births(self, campaign_id: str) -> Dict[str, int]:
+        st = self.load(campaign_id)
+        births = st.get("npc_births")
+        return dict(births) if isinstance(births, dict) else {}
+
+    def set_npc_birth(self, campaign_id: str, npc_id: str, birth_epoch: int) -> None:
+        st = self.load(campaign_id)
+        births = st.setdefault("npc_births", {})
+        existing = births.get(npc_id)
+        if existing is not None:
+            if int(existing) != int(birth_epoch):
+                raise ValueError(
+                    f"npc_births: рождение {npc_id!r} уже зафиксировано "
+                    f"({existing}); перезапись запрещена (ADR-O-461)"
+                )
+            return
+        births[npc_id] = int(birth_epoch)
+        self.save(campaign_id, st)
+
     def clear_transition(self, campaign_id: str, npc_id: str) -> None:
         st = self.load(campaign_id)
         st["transitions"].pop(npc_id, None)

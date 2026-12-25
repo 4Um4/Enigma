@@ -138,6 +138,45 @@ def resolve_current_age(birth_epoch: int, current_total_seconds: int) -> int:
     return age_at(int(current_total_seconds), int(birth_epoch))
 
 
+def resolve_age_from_campaign(
+    world_store: Any,
+    campaign_id: str,
+    npc_id: str,
+    canon: Dict[str, Any],
+    current_total_seconds: int,
+) -> Dict[str, Any]:
+    """Единый доступ потребителя: возраст/этап NPC в кампании.
+
+    Политика версионирования (требование Мастера, ADR-O-461): рождение
+    лениво фиксируется в данных кампании при первом обращении; правка
+    возраста в конфиге ПОСЛЕ фиксации не переписывает биографию
+    существующей кампании. Для NPC, созданного во время игры,
+    reference_total_seconds = текущий момент кампании.
+    world_store — WorldStateStore (единственный писатель состояния мира).
+    """
+    existing = world_store.get_npc_births(campaign_id).get(npc_id)
+    if existing is not None:
+        birth_epoch = int(existing)
+    else:
+        birth_epoch = resolve_birth_epoch(
+            npc_id,
+            age_at_game_start=canon.get("age_at_game_start"),
+            birth_total_seconds=canon.get("birth_total_seconds"),
+            reference_total_seconds=current_total_seconds,
+        )
+        world_store.set_npc_birth(campaign_id, npc_id, birth_epoch)
+    age = resolve_current_age(birth_epoch, current_total_seconds)
+    species = str(canon.get("species", "") or "")
+    profiles = load_species_profiles()
+    if species not in profiles:
+        raise ValueError(f"resolve_age_from_campaign({npc_id!r}): неизвестный вид {species!r}")
+    return {
+        "age_years": age,
+        "life_stage": life_stage(age, profiles[species]),
+        "age_approximate": bool(canon.get("age_approximate", False)),
+    }
+
+
 def resolve_age_from_canon(
     npc_id: str,
     canon: Dict[str, Any],
