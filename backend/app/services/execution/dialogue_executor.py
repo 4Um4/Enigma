@@ -1139,14 +1139,25 @@ class DialogueExecutor:
                             import app.services.verbalization.disclosure_policy as _sg_dpm
                             import app.services.verbalization.speech_act as _sa
 
-                            # ADR-O-454A.1: монолитный GUARD заменён каркасом
-                            # SpeechActSpec -> компиляция; V1.1 даёт прежний
-                            # текст байт-в-байт (контрольный тест speech_act).
+                            # ADR-O-454A.1/Г.2: каркас SpeechActSpec с осями
+                            # из существующих сигналов NPC (страх/стресс/
+                            # эмоция/черты/доверие); без осей (lived-путь) —
+                            # прежний текст байт-в-байт (тест speech_act).
                             _sg_cat, _ = _sg_dpm.classify_category(
                                 str(_loud_getattr(_sg_items[0], "summary", "") or "")
                             )
+                            _sg_drives = _sg_state.drives_runtime or {}
                             _secret_directive = _sa.spec_to_directive(
-                                _sa.spec_for_verdict("withhold", _sg_cat)
+                                _sa.spec_from_signals(
+                                    "withhold",
+                                    _sg_cat,
+                                    stress=float(_sg_state.stress or 0.0),
+                                    emotion_tag=getattr(_sg_state, "emotion", "") or "",
+                                    threat=float(_sg_state.perceptual_kernel.threat_gradient or 0.0),
+                                    fear_drive=float(_sg_drives.get("fear", 0.0) or 0.0),
+                                    resentment=float(_sg_state.resentment or 0.0),
+                                    trust=_sg_trust,
+                                )
                             )
                             # FIX-K19-2: решето тайны — основы слов из
                             # секретных бирок становятся запретными.
