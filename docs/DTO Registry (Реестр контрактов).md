@@ -112,6 +112,11 @@
 - 📁 `mod/delta_payloads.py`
 - Конфликт воли (сопротивление игрока). Пробрасывается в `WorldSnapshotDTO`.
 
+### 📦 `GlobalLifeCommitment` (LIFE-1, ADR-O-455/457; S-сессии 2026-12-24)
+- 📁 `dom/life_commitment.py`, `svc/npc/commitment_{resolver,gate}.py`
+- **Standing commitment — «данное себе слово»:** frozen-носитель принятого агентом решения о способе жить. Поля: `life_commitment_id` (детерминированный `build_glc_id`, префикс `glc_`), `npc_id`, `focus` (slug = subject_class ЛЮБОГО желания — универсальная форма ADR-O-457, закрытый реестр тем удалён), `stance` (approach/avoid), `state` ∈ {`ACTIVE`, `SUPERSEDED`}, `born_tick`, `last_reinforced_tick`, `contradiction_count`, `superseded_by`, `provenance: Tuple[ProvenanceEntry, ...]` (переиспользование dom/desire.py L-M1). Round-trip `to_dict`/`from_dict` (§12.1/12.2). Хранение: `npc["commitments"]` (путь desires), персистенция снимком ADR-O-441. Писатель — единственный: `apply_commitment_proposal` (резолвер Фазы 9, guarded); `CommitmentGate` = аудит, не писатель. Читатель: `commitment_utility_modifiers` → `apply_modifiers` (12-й канал, Modifier Contract). Флаг `LIFE_COMMITMENTS_ENABLED` default OFF (INV-GLC-NOOP, ROLLOUT-PENDING).
+- 🚫 **ЗАПРЕТ:** собственный SQLite-стор; синтез LLM (деривация только, INV-LLM-NOT-SSOT); NO-VACUUM нарушать (порождение — только из новых фактов тика); SUPERSEDED без преемника; противоречия гасят решение (только новое решение); расширение GLC_CLASS_PROFILE без мини-ADR; `predicate`-реестр прежней версии (удалён ADR-O-457).
+
 🚫 **КАУЗАЛЬНЫЕ ЗАПРЕТЫ (Секция 2):**
 - ❌ `MovementIntent` без `pressure_sources` (Rule 6).
 - ❌ `WillpowerGate` > 1 раза за цикл (Rule 8).
