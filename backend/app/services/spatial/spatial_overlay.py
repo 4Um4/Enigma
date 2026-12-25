@@ -46,6 +46,21 @@ def build_overlay_from_scene(scene_state: Dict[str, Any]) -> SpatialOverlay:
         if pos and entry.get("visible", True):
             overlay.reserved_nodes[pos] = npc_id
 
+    # ── Резервация: цель движущегося NPC занята на время пути ────────
+    # Б-6/O-3 (p4_live1): несколько NPC с одной активностью получали ОДИН
+    # узел-цель и прибывали в одну точку: резервы строились только из
+    # ТЕКУЩИХ позиций, цель в пути никем не держалась (try_reserve_node
+    # не вызывался никем). Цель MOVING-транзита резервируется здесь:
+    # overlay остаётся производной сцены (И-8 — нового писателя нет),
+    # резервация живёт до завершения транзита и исчезает с ним.
+    # Стоящий сильнее идущего: позиционная запись не перезаписывается.
+    for _trav_id, _trav in (scene_state.get("active_traversals") or {}).items():
+        if not isinstance(_trav, dict) or _trav.get("status") != "MOVING":
+            continue
+        _target_node = _trav.get("target_node") or ""
+        if _target_node and _target_node not in overlay.reserved_nodes:
+            overlay.reserved_nodes[_target_node] = _trav_id
+
     # ── Плотность: количество NPC на одном узле ──────────────────────
     node_npc_count: dict[str, int] = {}
     for npc_id, entry in npc_positions.items():
