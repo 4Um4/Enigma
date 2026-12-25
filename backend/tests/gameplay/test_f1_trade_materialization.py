@@ -86,6 +86,12 @@ def test_trade_materialization_full_loop(world):
     _prof = gl._svc.get_or_create_economic_profiles(_CAMPAIGN)
     _gold_l0 = float(getattr(_prof.get(LUSYA), "gold", 0.0) or 0.0)
     _gold_t0 = float(getattr(_prof.get(TORNIN), "gold", 0.0) or 0.0)
+    # Изоляция стока: тест про материализацию сделки, не про стартовое
+    # наполнение мира (S-КАУЗ FIX-5 даёт тавернщику роль-сток food=10;
+    # ассерты V1/V3 «обнулён ровно на заказ» верны при известном стоке).
+    _tornin_profile = _prof.get(TORNIN)
+    if _tornin_profile is not None:
+        _tornin_profile.stock_for_sale = {"food": 1.0}
 
     _completed = None
     for _ in range(_MAX_TICKS):

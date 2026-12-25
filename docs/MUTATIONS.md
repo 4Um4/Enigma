@@ -1792,3 +1792,18 @@ A10 event_tick (f54c0348), SPEAKER_BIND жанровое различение (0
 - pytest-timeout 2.4.0 в окружении; рекомендован для полных прогонов (--timeout 300 --timeout-method=thread); включение в pytest.ini - вердикт Мастера.
 - ТЗ_санации_тестовой_базы_ENIGMA.md удалена из docs (исполнена; история в git). Хвосты: Q-3(3) research-вынос, Q-6 ротация плейтестов, перепись K1-K7 (скрипты A7 остались в среде аудита), дрифт replay_determinism.
 - Новая задача Мастера: починка красных тестов и IPT. Классификация: вербальный контур (dialogue_executor/speech_act/lived_recall/refusal_builder - чужая живая сессия, правки 21:22!) - ЗАМОРОЖЕНО до её коммита; независимые (turn_pipeline INV-POSITION, commitment_resolver SILENT, spatial_unification_b, прочие предсуществующие) - в работе.
+
+## 2026-12-25 Починка красных — волна 1: 23/54 закрыто; открыта интерференция; verbal-зона заморожена (чужая сессия правит live)
+
+- spatial_unification_b (7, f8da7af9 + spatial-часть): тесты отстали от двухуровневого реестра (campaign->location) и гейта свежести SQ ([JOURNAL-B4-FIX]: порог _JOURNAL_SQ_STALE_TICKS=1, меряется SQ.tick_id против канонического now; старое сравнение event_tick==SQ.tick_id невыполнимо — прогон 2026-12-03, 6 потерянных реплик). 12/12.
+- journal_b4_gate (1, f8da7af9): distance-мембрана — только для свидетельских реплик (target != player); прямая игроку пишется всегда (DEF-KNOW). Прод-фикс: F2 fail-open при None npc_state-провайдере (краш NoneType на свидетельском пути, прецедент callable-паттерна :417). 5/5.
+- contracts_stage6 (3, 0caab788): event_tick в события — A10 fail-loud «отсутствующее время не пишется нулём» (тест отстал).
+- p6_e2 (1, 0caab788): «Незнакомец» в UI-журнале — ADR-O-409 (raw id не в UI); принадлежность проверяется по s.source_id.
+- semlib golden A/B/I (9, 0881be01): пересняты с канона HEAD; дрейф ЭТАЛОНА (Л2 fast-якорь 20.12 добавил few-shot «Здравствуйте, народ» — эталоны не догнали; модуль/база чисты). 20/20.
+- f1_trade (1): тест изолирует сток продавца (S-КАУЗ FIX-5: роль-сток тавернщика food=10; тест писался до FIX-5 и ждал сток=1). 1 passed.
+- ОТКРЫТИЕ: test_a19_semantic_roles — соло GREEN, в полном прогоне RED = интерференция (порядок тестов/глобальное состояние) — отдельный разбор, тест не переписывать.
+- ЗАМОРОЗКА: чужая сессия правит verbal-контур прямо сейчас (dialogue_executor/speech_act/refusal_builder mtime 21:04-21:22) — зависимые красные (gc05×6, butterfly×4, p5a×2, dialogue_×3, player_dialogue×3, mvp×2, phase1, phenomenology×4, stress, action_commitment, need, gc11-LLM) не трогаются до её коммита.
+- IPT: INV-POSITION (0aa81d06) + SILENT commitment_resolver (4ac2d50d) закрыты; lived_recall (незакомм. дрейф) и CONSUMER-GAP×9 (MEM-D40/Speech Act) — чужие.
+- Хук «ADR IMPACT AUDIT REQUIRED» на commitment_resolver (коммит 4ac2d50d) — записать факт L4-фикса в его ADR (LIFE-1) — хвост.
+- Дрифт-гейт ТЗ: chunk_migration оборван на 50% (INVALID); перепрогон replay_determinism в тишине — релей.
+- Итог дня: 54 -> 31 красных (замороженные + интерференция + глубокие: f1_trade закрыт, экономика/RE — по факту чужих правок).
