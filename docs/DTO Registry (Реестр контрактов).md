@@ -228,6 +228,7 @@
 - 📁 `dom/traversal_schema.py`
 - **`MovementPlanStatus`:** `MICRO_MOVEMENT` (<0.1) / `MACRO_TRAVERSAL` / `ACCEPTED`.
 - **`MovementPlanResult`:** `MICRO_MOVEMENT` не требует `proposal`.
+- **`TraversalProposal` (C1, ADR-410):** + `final_location_id` / `final_node_id` (пустые = TARGET_UNKNOWN) — финал всего маршрута для согласования повторных эмиссий (сравнение — этап C2); `target_node` остаётся точкой текущего лега.
 
 🚫 **КАУЗАЛЬНЫЕ ЗАПРЕТЫ (Секция 4):**
 - ❌ Boundary resolution при создании traversal.
