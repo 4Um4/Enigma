@@ -28,6 +28,13 @@ from app.models.state_delta import (
 logger = logging.getLogger(__name__)
 
 
+# D3-шумодав (S268-Ф1b-паттерн): адаптер вызывается многократно за тик;
+# без дедупа одна warn-строка давала 35k+ строк за прогон (chunk_migration
+# 2026-12-25) и съедала скорость тика. Первый раз — полный WARNING,
+# далее каждый 1000-й; остальное — debug (тренд наблюдаем, лог чист).
+_COLLAPSE_WARN_SEEN: dict[str, int] = {}
+
+
 class LegacyStateDeltaAdapter:
     """
     Схлопывает v2 доменные дельты в плоский v1 объект.
@@ -80,9 +87,16 @@ class LegacyStateDeltaAdapter:
                 dropped_domains.add(domain_name)
 
         if dropped_domains:
-            logger.warning(
+            _key = ",".join(sorted(dropped_domains))
+            _count = _COLLAPSE_WARN_SEEN.get(_key, 0) + 1
+            _COLLAPSE_WARN_SEEN[_key] = _count
+            _msg = (
                 f"[LEGACY_COLLAPSE_WARNING] Dropped domains in v2->v1 adapter: {dropped_domains}. "
                 f"Consumer must be migrated to v2."
             )
+            if _count == 1 or _count % 1000 == 0:
+                logger.warning(f"{_msg} (occurrence #{_count})")
+            else:
+                logger.debug(_msg)
 
         return collapsed
