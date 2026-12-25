@@ -1285,6 +1285,9 @@ class StateApplicator:
                         effect_value=delta,
                         observation_weight=1.0,
                         event_type=f"trauma:{trait}",
+                        # ADR-O-461 (PE Этап 3): семантика травмы — создатель
+                        # знает расклад (топология травмы по осям драйвов).
+                        axes={trait: 1.0},
                     )
                     for trait, delta in _drive_mutations.items()
                 ]

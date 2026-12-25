@@ -320,6 +320,10 @@ def compute_continuous_drift(
         total_drifts[drive] = external_drifts.get(drive, 0.0) + relaxation_drifts.get(drive, 0.0)
 
     # ADR-O-208: TIFL больше не мутирует. Он генерирует события деформации L1.
+    # ADR-O-461 (PE Этап 3): event_type различается ПО ДРАЙВУ (pressure:{drive}) —
+    # прежде все события тика имели одинаковый event_type="pressure" и UNIQUE-пятёрка
+    # (campaign, target, tick, source, event_type) + RAM-дедуп съедали 3 из 4
+    # драйвов; axes несёт расклад (какая ось), effect_value — масштаб+знак.
     events = []
     for trait, delta in total_drifts.items():
         if abs(delta) > 1e-6:  # Отсекаем шум
@@ -329,7 +333,8 @@ def compute_continuous_drift(
                     target_id=npc_id,
                     source_id="tifl_pressure_model",
                     effect_value=float(delta),
-                    event_type="pressure",
+                    event_type=f"pressure:{trait}",
+                    axes={trait: 1.0},
                 )
             )
     return events

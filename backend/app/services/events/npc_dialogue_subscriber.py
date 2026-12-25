@@ -883,6 +883,15 @@ class NpcDialogueSubscriber:
             if self._l1_chronicle:
                 from app.domain.identity_events import TraitDriftEvent
 
+                # ADR-O-461 (PE Этап 3): семантика диалога — расклад давления по
+                # осям (доверие → привязанность, страх → настороженность),
+                # нормированный по сумме абсолютов; масштаб — effect_value.
+                _sum_abs = abs(delta_trust) + abs(delta_fear)
+                _axes = (
+                    {"desire": delta_trust / _sum_abs, "fear": delta_fear / _sum_abs}
+                    if _sum_abs > 0
+                    else {}
+                )
                 _drift_event = TraitDriftEvent(
                     tick_id=tick,
                     target_id=listener,
@@ -890,6 +899,7 @@ class NpcDialogueSubscriber:
                     effect_value=delta_trust,
                     observation_weight=1.0,
                     event_type=f"social_dialogue:{tone}",
+                    axes=_axes,
                 )
                 # ADR-O-399 Iter1: L1 — event-time (submit), не arrival
                 self._l1_chronicle.commit_tick_buffer([_drift_event], event_tick or tick)
@@ -949,6 +959,13 @@ class NpcDialogueSubscriber:
             if self._l1_chronicle:
                 from app.domain.identity_events import TraitDriftEvent
 
+                # ADR-O-461 (PE Этап 3): расклад давления по осям — как в прямом пути.
+                _sum_abs = abs(delta_trust) + abs(delta_fear)
+                _axes = (
+                    {"desire": delta_trust / _sum_abs, "fear": delta_fear / _sum_abs}
+                    if _sum_abs > 0
+                    else {}
+                )
                 _drift_event = TraitDriftEvent(
                     tick_id=tick,
                     target_id=listener,
@@ -956,6 +973,7 @@ class NpcDialogueSubscriber:
                     effect_value=delta_trust,
                     observation_weight=1.0,
                     event_type=f"social_dialogue:{tone}",
+                    axes=_axes,
                 )
                 # ADR-O-399 Iter1: L1 — event-time (submit), не arrival
                 self._l1_chronicle.commit_tick_buffer([_drift_event], event_tick or tick)

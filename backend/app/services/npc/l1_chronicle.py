@@ -6,14 +6,34 @@ path: backend/app/services/npc/l1_chronicle.py
 ADR-L1-PERSIST: L1Chronicle персистируется в SQLite. На рестарте события восстанавливаются. In-memory dict — только кэш на текущую сессию.
 """
 
+import json
 import logging
 import math
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from app.domain.identity_events import TraitDriftEvent
 
 _TAU_DECAY: float = 50.0
 _logger = logging.getLogger(__name__)
+
+
+def _axes_to_json(axes: Mapping[str, float]) -> Optional[str]:
+    """Расклад давления по осям → JSON-строка для SQLite; пусто → NULL."""
+    if not axes:
+        return None
+    return json.dumps(dict(axes), ensure_ascii=False, sort_keys=True)
+
+
+def _axes_from_json(raw: Any) -> Dict[str, float]:
+    """Обратная реконструкция расклада; NULL/битое → пусто (legacy-события)."""
+    if not raw:
+        return {}
+    try:
+        parsed = json.loads(str(raw))
+        return {str(k): float(v) for k, v in parsed.items()} if isinstance(parsed, dict) else {}
+    except (ValueError, TypeError) as e:
+        _logger.warning(f"[L1_CHRONICLE] axes_json повреждён, событие без расклада: {e}")
+        return {}
 
 
 class L1Chronicle:
@@ -50,6 +70,7 @@ class L1Chronicle:
                         effect_value REAL NOT NULL,
                         observation_weight REAL NOT NULL,
                         event_type TEXT NOT NULL,
+                        axes_json TEXT,
                         archived INTEGER DEFAULT 0,
                         UNIQUE(campaign_id, target_id, tick_id, source_id, event_type)
                     )
@@ -63,11 +84,26 @@ class L1Chronicle:
                         source_id TEXT NOT NULL,
                         effect_value REAL NOT NULL,
                         observation_weight REAL NOT NULL,
-                        event_type TEXT NOT NULL
+                        event_type TEXT NOT NULL,
+                        axes_json TEXT
                     )
                 """)
+                self._migrate_axes_column()
             except Exception as _init_err:
                 _logger.error(f"[L1_CHRONICLE] Не удалось инициализировать схему БД: {_init_err}")
+
+    def _migrate_axes_column(self) -> None:
+        """ADR-O-461 (PE Этап 3): колонка axes_json для структурного расклада
+        давления по осям. Аддитивная миграция: существующие БД получают колонку
+        (старые строки → NULL → axes пусто — событие без расклада); append-only
+        данные не переписываются."""
+        for table in ("l1_chronicle_events", "l1_chronicle_archive"):
+            try:
+                self._store.execute(f"ALTER TABLE {table} ADD COLUMN axes_json TEXT")
+            except Exception as _mig_err:
+                # «Колонка уже есть» — норма повторной инициализации; прочее —
+                # молча не глотаем: логируем с маркером.
+                _logger.debug(f"[L1_CHRONICLE] axes_json миграция {table}: {_mig_err}")
 
     def bind_campaign(self, campaign_id: str) -> None:
         """Привязка к campaign_id для ленивой загрузки из SQLite."""
@@ -121,10 +157,21 @@ class L1Chronicle:
                     effect_value REAL NOT NULL,
                     observation_weight REAL NOT NULL,
                     event_type TEXT NOT NULL,
+                    axes_json TEXT,
                     archived INTEGER DEFAULT 0,
                     UNIQUE(campaign_id, target_id, tick_id, source_id, event_type)
                 )
             """)
+            # ADR-O-461 (PE Этап 3): миграция колонки axes_json для существующих БД;
+            # «дубль колонки» — норма повторной инициализации (таблица выше уже
+            # создана с колонкой), прочее — громко.
+            try:
+                self._store.execute("""
+                    ALTER TABLE l1_chronicle_events ADD COLUMN axes_json TEXT
+                """)
+            except Exception as _mig_err:
+                if "duplicate column" not in str(_mig_err).lower():
+                    raise
             self._store.execute("""
                 CREATE INDEX IF NOT EXISTS idx_l1_chronicle_npc
                 ON l1_chronicle_events(campaign_id, target_id, tick_id)
@@ -149,7 +196,7 @@ class L1Chronicle:
             """)
 
             rows = self._store.query(
-                "SELECT target_id, tick_id, source_id, effect_value, observation_weight, event_type "
+                "SELECT target_id, tick_id, source_id, effect_value, observation_weight, event_type, axes_json "
                 "FROM l1_chronicle_events "
                 "WHERE campaign_id = ? ORDER BY tick_id ASC, source_id ASC, id ASC",
                 (self._campaign_id,),
@@ -162,6 +209,7 @@ class L1Chronicle:
                     effect_value=row["effect_value"],
                     observation_weight=row["observation_weight"],
                     event_type=row["event_type"],
+                    axes=_axes_from_json(row["axes_json"]),
                 )
                 if event.target_id not in self._events:
                     self._events[event.target_id] = []
@@ -210,8 +258,8 @@ class L1Chronicle:
             try:
                 self._store.execute(
                     "INSERT OR IGNORE INTO l1_chronicle_events "
-                    "(campaign_id, target_id, tick_id, source_id, effect_value, observation_weight, event_type) "
-                    "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    "(campaign_id, target_id, tick_id, source_id, effect_value, observation_weight, event_type, axes_json) "
+                    "VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                     (
                         self._campaign_id,
                         event.target_id,
@@ -220,6 +268,7 @@ class L1Chronicle:
                         event.effect_value,
                         event.observation_weight,
                         event.event_type,
+                        _axes_to_json(event.axes),
                     ),
                 )
             except Exception as e:
@@ -253,11 +302,11 @@ class L1Chronicle:
             return
 
         try:
-            # 1. Перенос в архивную таблицу
+            # 1. Перенос в архивную таблицу (axes_json переносится вместе с событием)
             self._store.execute(
                 "INSERT INTO l1_chronicle_archive "
-                "(campaign_id, target_id, tick_id, source_id, effect_value, observation_weight, event_type) "
-                "SELECT campaign_id, target_id, tick_id, source_id, effect_value, observation_weight, event_type "
+                "(campaign_id, target_id, tick_id, source_id, effect_value, observation_weight, event_type, axes_json) "
+                "SELECT campaign_id, target_id, tick_id, source_id, effect_value, observation_weight, event_type, axes_json "
                 "FROM l1_chronicle_events "
                 "WHERE campaign_id = ? AND tick_id < ? "
                 "AND NOT EXISTS (SELECT 1 FROM l1_chronicle_archive AS dst "
@@ -296,7 +345,7 @@ class L1Chronicle:
         if self._store is not None:
             try:
                 _rows = self._store.query(
-                    "SELECT target_id, tick_id, source_id, effect_value, observation_weight, event_type "
+                    "SELECT target_id, tick_id, source_id, effect_value, observation_weight, event_type, axes_json "
                     "FROM l1_chronicle_archive "
                     "WHERE campaign_id = ? AND target_id = ? AND tick_id >= ? "
                     "ORDER BY tick_id ASC, source_id ASC, id ASC",
@@ -310,6 +359,7 @@ class L1Chronicle:
                         effect_value=row["effect_value"],
                         observation_weight=row["observation_weight"],
                         event_type=row["event_type"],
+                        axes=_axes_from_json(row["axes_json"]),
                     )
                     for row in _rows
                 ]

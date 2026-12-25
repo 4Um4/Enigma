@@ -399,7 +399,7 @@
 
 ### 📦 `TraitDriftEvent`
 - 📁 `dom/identity_events.py`
-- **Запись давления в L1 Chronicle** (ADR-O-208). Поля: `tick_id`, `target_id`, `source_id`, `effect_value`, `observation_weight`, `event_type`. Immutable.
+- **Запись давления в L1 Chronicle** (ADR-O-208). Поля: `tick_id`, `target_id`, `source_id`, `effect_value`, `observation_weight`, `event_type`, `axes` (ADR-O-461, PE Этап 3: структурный расклад давления по осям личности fear/control/significance/desire, Σ|·| ≤ 1, заполняется создателем события; пусто — без расклада; разрешён в формулах агрегаторов, в отличие от event_type — provenance). Immutable. Персистенция: `l1_chronicle_events.axes_json` (SQLite, миграция колонкой).
 
 ### 📦 `EvidenceOfPersistence`
 - 📁 `dom/identity_events.py`

@@ -7,9 +7,9 @@ path: backend/app/domain/identity_events.py
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import MappingProxyType
-from typing import Dict, List, Optional, Protocol
+from typing import Dict, List, Mapping, Optional, Protocol
 
 
 @dataclass(frozen=True)
@@ -37,6 +37,17 @@ class TraitDriftEvent:
     ADR-O-305A: Строгий математический мост между L1 Chronicle и PatternDetector.
     Содержит направленный вектор effect_value (-1.0 до 1.0) и observation_weight.
     event_type существует исключительно как provenance и запрещён в формулах.
+
+    ADR-O-461 (PE Этап 3): axes — СТРУКТУРНЫЙ расклад давления события по осям
+    личности (fear/control/significance/desire): «куда бьёт» это давление.
+    Заполняется СОЗДАТЕЛЕМ события — у него есть семантика происходящего
+    (топология травмы, тон диалога, вектор дрейфа). Формулы агрегаторов
+    работают по числам (axes × effect_value × observation_weight), условных
+    ветвлений на строки нет — Hard Guard ADR-O-305A не нарушается: ярлык
+    (event_type) остаётся provenance, семантика — структурированные числа.
+    Пустой axes (default) — событие без расклада (legacy из SQLite; события
+    без выраженной оси): в диспозиции личности не участвует, на убеждения
+    влияет как прежде.
     """
 
     tick_id: int
@@ -45,6 +56,22 @@ class TraitDriftEvent:
     effect_value: float
     observation_weight: float = 1.0
     event_type: str = "generic"
+    axes: Mapping[str, float] = field(default_factory=lambda: MappingProxyType({}))
+
+    def __post_init__(self) -> None:
+        # Заморозка расклада: событие неизменяемо после создания (инвариант L1).
+        object.__setattr__(self, "axes", MappingProxyType(dict(self.axes)))
+        for axis, share in self.axes.items():
+            if not (-1.01 <= float(share) <= 1.01):
+                raise ValueError(
+                    f"TraitDriftEvent.axes[{axis!r}]={share!r} вне [-1, 1] "
+                    "(ось — направление и доля давления, масштаб — effect_value)"
+                )
+        total = sum(abs(float(v)) for v in self.axes.values())
+        if total > 1.05:
+            raise ValueError(
+                f"TraitDriftEvent.axes: Σ|осей|={total:.2f} > 1.05 — расклад не нормирован"
+            )
 
 
 @dataclass(frozen=True)
