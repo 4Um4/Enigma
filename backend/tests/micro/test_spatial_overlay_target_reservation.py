@@ -26,28 +26,28 @@ def _scene_with_moving(target="kitchen", mover="npc_a", standing=None, status="M
     return scene
 
 
-def test_moving_target_is_reserved():
+def test_moving_target_is_reserved() -> None:
     overlay = build_overlay_from_scene(_scene_with_moving())
     assert overlay.reserved_nodes.get("kitchen") == "npc_a"
 
 
-def test_standing_beats_moving_on_same_node():
+def test_standing_beats_moving_on_same_node() -> None:
     scene = _scene_with_moving(standing=("npc_b", "kitchen"))
     overlay = build_overlay_from_scene(scene)
     assert overlay.reserved_nodes.get("kitchen") == "npc_b"
 
 
-def test_arrival_releases_target():
+def test_arrival_releases_target() -> None:
     overlay = build_overlay_from_scene(_scene_with_moving(status="COMPLETED"))
     assert "kitchen" not in overlay.reserved_nodes
 
 
-def test_no_traversals_no_reservation():
+def test_no_traversals_no_reservation() -> None:
     overlay = build_overlay_from_scene({"npc_positions": {}, "active_traversals": {}})
     assert overlay.reserved_nodes == {}
 
 
-def test_resolve_node_skips_moving_target():
+def test_resolve_node_skips_moving_target() -> None:
     # Интеграция на реальной карте: зарезервированная цель не возвращается
     # резолвером роли другому NPC.
     from app.models.spatial_contracts import NodeRole

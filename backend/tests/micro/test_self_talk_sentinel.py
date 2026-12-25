@@ -16,7 +16,7 @@ from app.services.events.npc_dialogue_subscriber import NpcDialogueSubscriber
 
 
 class _SpyRelationships:
-    def __init__(self):
+    def __init__(self) -> None:
         self.calls = []
 
     def update(self, **kwargs):
@@ -24,7 +24,7 @@ class _SpyRelationships:
 
 
 class _SpyMemory:
-    def __init__(self):
+    def __init__(self) -> None:
         self.turns = []
 
     def add_dialogue_turn(self, **kwargs):
@@ -32,7 +32,7 @@ class _SpyMemory:
 
 
 class _SpyChronicle:
-    def __init__(self):
+    def __init__(self) -> None:
         self.commits = []
 
     def commit_tick_buffer(self, events, tick):
@@ -40,7 +40,7 @@ class _SpyChronicle:
 
 
 class _SpyAvatar:
-    def __init__(self):
+    def __init__(self) -> None:
         self.journal = []
 
     def append_journal(self, **kwargs):
@@ -72,7 +72,7 @@ def _evt(target_id: str) -> dict:
     }
 
 
-def test_self_talk_no_phantom_agent_processing():
+def test_self_talk_no_phantom_agent_processing() -> None:
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()
     sub = _make_subscriber(rel, mem, chron, avatar)
 
@@ -83,7 +83,7 @@ def test_self_talk_no_phantom_agent_processing():
     assert chron.commits == [], "Р-А: фантом не должен попадать в L1Chronicle"
 
 
-def test_self_talk_player_still_overhears():
+def test_self_talk_player_still_overhears() -> None:
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()
     sub = _make_subscriber(rel, mem, chron, avatar)
 
@@ -93,7 +93,7 @@ def test_self_talk_player_still_overhears():
     assert len(avatar.journal) == 1, "Р-А: бормотание остаётся слышимым (journal-only)"
 
 
-def test_real_listener_control_path_intact():
+def test_real_listener_control_path_intact() -> None:
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()
     sub = _make_subscriber(rel, mem, chron, avatar)
 
@@ -145,7 +145,7 @@ def _make_sub_with_distance(dist: float, rel, mem, chron, avatar):
     )
 
 
-def test_membrane_filters_far_public_listener():
+def test_membrane_filters_far_public_listener() -> None:
     # Public radius=10, дистанция 25 → телепатия rel-трубы закрыта: агентной обработки нет
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()
     sub = _make_sub_with_distance(25.0, rel, mem, chron, avatar)
@@ -157,7 +157,7 @@ def test_membrane_filters_far_public_listener():
     assert chron.commits == [], "Р-Б2: адресат вне радиуса не попадает в L1"
 
 
-def test_membrane_whisper_identity_pass():
+def test_membrane_whisper_identity_pass() -> None:
     # Whisper: identity-гейт адресата — дистанция игнорируется (двое вплотную)
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()
     sub = _make_sub_with_distance(25.0, rel, mem, chron, avatar)
@@ -168,7 +168,7 @@ def test_membrane_whisper_identity_pass():
     assert len(rel.calls) == 1
 
 
-def test_membrane_near_public_listener_processes():
+def test_membrane_near_public_listener_processes() -> None:
     # Public radius=10, дистанция 4 → мембрана не перерезает честный контакт
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()
     sub = _make_sub_with_distance(4.0, rel, mem, chron, avatar)
@@ -206,7 +206,7 @@ def _make_sub_with_player_dist(player_dist: float, rel, mem, chron, avatar):
     )
 
 
-def test_journal_whisper_radius_gates_eavesdrop():
+def test_journal_whisper_radius_gates_eavesdrop() -> None:
     # Р-Г: whisper (radius 3.0) с 5.0 м — хардкод 8.0 журналил (баг Р-Г),
     # SSOT запрещает: слышно только вплотную
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()
@@ -217,7 +217,7 @@ def test_journal_whisper_radius_gates_eavesdrop():
     assert avatar.journal == [], "Р-Г: whisper за пределами 3.0 м не журналируется"
 
 
-def test_journal_shout_reaches_beyond_legacy_threshold():
+def test_journal_shout_reaches_beyond_legacy_threshold() -> None:
     # Р-Г: shout-класс (radius 15.0) с 12.0 м — хардкод резал потолок,
     # SSOT расширяет: крик физически слышим дальше 8.0 м
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()
@@ -228,7 +228,7 @@ def test_journal_shout_reaches_beyond_legacy_threshold():
     assert len(avatar.journal) == 1, "Р-Г: shout слышен на 12.0 м"
 
 
-def test_journal_private_never_eavesdropped():
+def test_journal_private_never_eavesdropped() -> None:
     # Р-Г: private (radius 0.0) — внутренняя когниция не экстернализована:
     # даже вплотную (0.5 м) журнал глух
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()
@@ -239,7 +239,7 @@ def test_journal_private_never_eavesdropped():
     assert avatar.journal == [], "Р-Г: private не слышим ни на какой дистанции"
 
 
-def test_journal_radius_999_falls_back_not_scene_wide():
+def test_journal_radius_999_falls_back_not_scene_wide() -> None:
     # Р-Г/D5: 999-дефолт EventDTO.create (ADR-148) не раздувает журнал на всю
     # сцену — валидити-гард уводит на легаси-фоллбек 8.0
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()
@@ -250,7 +250,7 @@ def test_journal_radius_999_falls_back_not_scene_wide():
     assert avatar.journal == [], "Р-Г: 999 не пробивает журнал (фоллбек 8.0)"
 
 
-def test_journal_dict_event_fail_open_legacy():
+def test_journal_dict_event_fail_open_legacy() -> None:
     # Р-Г: dict-событие без radius — fail-open по легаси-порогу 8.0
     # (паритет с Р-Б2: dict-контракт слышит как раньше)
     rel, mem, chron, avatar = _SpyRelationships(), _SpyMemory(), _SpyChronicle(), _SpyAvatar()

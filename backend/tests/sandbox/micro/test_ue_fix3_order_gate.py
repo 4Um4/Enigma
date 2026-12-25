@@ -19,35 +19,35 @@ def _f(action, raw, acts=None):
     return IntentSemanticField(action=action, raw_text=raw, semantic_acts=acts or [])
 
 
-def test_fix3_order_negation_unresolved_blocks():
+def test_fix3_order_negation_unresolved_blocks() -> None:
     # НАХОДКА №3: диалоговый приказ с частицей, негация не разобрана — не RESOLVED
     f = _f(ActionType.DIALOGUE, "Не говори ему, что я согласен.", [{"type": "ORDER", "params": {}}])
     assert compute_intent_readiness(f, "tavern_keeper", []) != "RESOLVED"
 
 
-def test_fix3_positive_order_resolved():
+def test_fix3_positive_order_resolved() -> None:
     # Позитивный приказ без частицы — не блокируется (пункт 3 контракта)
     f = _f(ActionType.DIALOGUE, "Скажи ему, что я согласен.", [{"type": "ORDER", "params": {}}])
     assert compute_intent_readiness(f, "tavern_keeper", []) == "RESOLVED"
 
 
-def test_fix3_attack_negation_still_blocks():
+def test_fix3_attack_negation_still_blocks() -> None:
     f = _f(ActionType.ATTACK, "Не бей его.")
     assert compute_intent_readiness(f, "guard_gate", []) == "PARTIAL"
 
 
-def test_fix3_legacy_acts_compat():
+def test_fix3_legacy_acts_compat() -> None:
     # Старый акт без новых полей: без частицы — RESOLVED (совместимость)
     f = _f(ActionType.DIALOGUE, "Прикажи кузнецу работать.", [{"type": "ORDER", "params": {"topic": "работать"}}])
     assert compute_intent_readiness(f, "blacksmith", []) == "RESOLVED"
 
 
-def test_fix3_negated_false_bridge_unblocks():
+def test_fix3_negated_false_bridge_unblocks() -> None:
     # Мост: LLM разобрала негацию (negated=False на не-реплике) → RESOLVED
     f = _f(ActionType.DIALOGUE, "Не говори ему, а просто кивни.", [{"type": "ORDER", "params": {}, "negated": False}])
     assert compute_intent_readiness(f, "tavern_keeper", []) == "RESOLVED"
 
 
-def test_fix3_world_changing_no_target_untouched():
+def test_fix3_world_changing_no_target_untouched() -> None:
     f = _f(ActionType.STEAL, "Возьми кошелёк.")
     assert compute_intent_readiness(f, "", []) == "PARTIAL"

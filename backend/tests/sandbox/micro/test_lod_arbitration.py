@@ -18,7 +18,7 @@ _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "
 from app.domain.movement import LocalSteeringGoal, MacroMovementGoal
 
 
-def test_lod1_has_priority_over_lod0_in_arbitration():
+def test_lod1_has_priority_over_lod0_in_arbitration() -> None:
     """Если NPC имеет и Macro (LOD1) и Micro (LOD0) интенты, Macro идет первым."""
     # Симулируем ввод: Micro пришел первым (например, реактивное уклонение)
     macro = MacroMovementGoal(actor_id="test_npc", target_node_id="bar_area")
@@ -48,7 +48,7 @@ def test_lod1_has_priority_over_lod0_in_arbitration():
     assert isinstance(_merged_intents[1], LocalSteeringGoal), "Micro (LOD0) должен корректировать позицию после Macro!"
 
 
-def test_single_intent_passes_unaffected():
+def test_single_intent_passes_unaffected() -> None:
     """Если интент один, арбитраж не ломает его."""
     macro = MacroMovementGoal(actor_id="test_npc", target_node_id="bar_area")
     movement_intents = [macro]

@@ -131,7 +131,7 @@ def _check_dead_returns(tree: ast.AST, file: str) -> list[LintIssue]:
     """Ищет код после return в том же блоке — гарантированный мёртвый код."""
     issues = []
 
-    def _check_block(statements: list, func_name: str):
+    def _check_block(statements: list, func_name: str) -> None:
         """Проверяет список statement'ов на наличие кода после return."""
         for i, stmt in enumerate(statements):
             if isinstance(stmt, ast.Return) and i < len(statements) - 1:
@@ -147,7 +147,7 @@ def _check_dead_returns(tree: ast.AST, file: str) -> list[LintIssue]:
                 )
                 return  # Один раз на блок достаточно
 
-    def _walk_body(node: ast.AST, func_name: str):
+    def _walk_body(node: ast.AST, func_name: str) -> None:
         """Рекурсивно проверяет все блоки внутри функции."""
         # Проверяем текущий блок
         body = getattr(node, "body", None)

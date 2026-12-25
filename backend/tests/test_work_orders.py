@@ -36,7 +36,7 @@ def _profile(npc_id, gold=10.0, goods=None, stock=None):
 
 
 class _Bus:
-    def __init__(self):
+    def __init__(self) -> None:
         self.events = []
 
     def publish(self, e):
@@ -81,12 +81,12 @@ def test_work_enabled_env(monkeypatch):
     assert work_enabled() is True
 
 
-def test_serve_registered_in_catalog():
+def test_serve_registered_in_catalog() -> None:
     assert ActivityType.SERVE in _SPEC_BY_TYPE
     assert ACTIVITY_CATALOG["service"].activity_type is ActivityType.SERVE
 
 
-def test_serve_state_roundtrip():
+def test_serve_state_roundtrip() -> None:
     _s = ActivityState(
         activity_id=ActivityState.build_id(TORNIN, ActivityType.SERVE, 3),
         activity_type=ActivityType.SERVE,

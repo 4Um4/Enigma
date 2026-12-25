@@ -9,7 +9,7 @@
 from app.domain.desire import _DESIRE_Q_ROOTS, is_desire_question
 
 
-def test_positive_dream_forms():
+def test_positive_dream_forms() -> None:
     for q in (
         "Люся, о чём ты мечтаешь?",
         "А какие у тебя мечты?",
@@ -21,13 +21,13 @@ def test_positive_dream_forms():
         assert is_desire_question(q), q
 
 
-def test_wish_question_forms():
+def test_wish_question_forms() -> None:
     # Живой язык: прямые вопросы желания открывают ту же дверь.
     assert is_desire_question("Чего ты хочешь на самом деле?")
     assert is_desire_question("Ты хочешь отсюда уехать?")
 
 
-def test_negative_forms_inert():
+def test_negative_forms_inert() -> None:
     # Эталонные вопросы (rules_p4_base_a): дверь закрыта — буст не срабатывает.
     for q in (
         "Люся, кем тебе приходился Торнин?",

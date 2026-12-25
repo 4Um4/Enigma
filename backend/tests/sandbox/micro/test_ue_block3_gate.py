@@ -18,24 +18,24 @@ def _field(action: ActionType, raw: str, **kw) -> IntentSemanticField:
 
 
 # ── Матрица compute_intent_readiness ──
-def test_matrix_attack_plain_resolved():
+def test_matrix_attack_plain_resolved() -> None:
     # Совместимость боя: «Ударь его» — RESOLVED (регрессии нет)
     assert compute_intent_readiness(_field(ActionType.ATTACK, "Ударь его."), "guard_gate", []) == "RESOLVED"
 
 
-def test_matrix_attack_unresolved_negation_partial():
+def test_matrix_attack_unresolved_negation_partial() -> None:
     # NEG-04: «Не бей его» — negated=None (нет per-act) + частица → PARTIAL
     assert compute_intent_readiness(_field(ActionType.ATTACK, "Не бей его."), "", []) == "PARTIAL"
 
 
-def test_matrix_reference_ambiguous():
+def test_matrix_reference_ambiguous() -> None:
     assert (
         compute_intent_readiness(_field(ActionType.OBSERVE, "Проследи за стражником."), "", ["a", "b"])
         == "REFERENCE_AMBIGUOUS"
     )
 
 
-def test_matrix_semantic_ambiguous():
+def test_matrix_semantic_ambiguous() -> None:
     f = _field(ActionType.DIALOGUE, "Сделай так, как мы обсуждали.")
     object.__setattr__(
         f,
@@ -45,12 +45,12 @@ def test_matrix_semantic_ambiguous():
     assert compute_intent_readiness(f, "", []) == "SEMANTIC_AMBIGUOUS"
 
 
-def test_matrix_uncertain_failed():
+def test_matrix_uncertain_failed() -> None:
     f = _field(ActionType.UNCERTAIN, "хм", comprehension_facts={"llm_status": "UNAVAILABLE"})
     assert compute_intent_readiness(f, "", []) == "FAILED"
 
 
-def test_matrix_negated_known_unblocks():
+def test_matrix_negated_known_unblocks() -> None:
     # Блок 4-мост: per-act negated=False + 'не' в raw → RESOLVED (LLM разрешила)
     acts = [{"type": "ORDER", "params": {}, "negated": False}]
     assert (

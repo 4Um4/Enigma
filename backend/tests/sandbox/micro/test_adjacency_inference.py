@@ -14,7 +14,7 @@ _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "
 from app.services.spatial.graph_compiler import compile_graph
 
 
-def test_adjacency_inference_without_passages():
+def test_adjacency_inference_without_passages() -> None:
     """ДОКАЗЫВАЕТ: Компилятор графа выводит связи из смежности комнат при отсутствии passages (ADR-073).
 
     Без этого NPC не могут перемещаться между комнатами, если редактор не указал двери явно.

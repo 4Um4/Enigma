@@ -18,14 +18,14 @@ def _field(target):
 _SCENE = {"npc_positions": {"maid_lusya": {"name": "Люся"}, "thief_shadow": {"name": "Тень"}}}
 
 
-def test_canonical_id_resolves():
+def test_canonical_id_resolves() -> None:
     assert _resolve_target_reference(_field("maid_lusya"), _SCENE) == "maid_lusya"
 
 
-def test_russian_name_still_resolves():
+def test_russian_name_still_resolves() -> None:
     scene = {"npc_positions": {"maid_lusya": {"display_name": "Люся"}}}
     assert _resolve_target_reference(_field("Люся"), scene) == "maid_lusya"
 
 
-def test_unknown_returns_empty():
+def test_unknown_returns_empty() -> None:
     assert _resolve_target_reference(_field("ножом"), _SCENE) == ""

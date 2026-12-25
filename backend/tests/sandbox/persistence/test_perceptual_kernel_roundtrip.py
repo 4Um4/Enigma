@@ -16,7 +16,7 @@ _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "
 from app.models.npc_state import NPCState, NPCStateAdapter
 
 
-def test_perceptual_kernel_survives_legacy_roundtrip():
+def test_perceptual_kernel_survives_legacy_roundtrip() -> None:
     """ДОКАЗЫВАЕТ: PerceptualKernel не теряет данные при сериализации в legacy-формат и обратно (Rule 31)."""
     # Создаём словарь с реальными ключами рантайма (Real Data First, §12.4)
     initial_dict = {

@@ -63,7 +63,7 @@ def _make_intent(
 class TestContactResolution:
     """Проверка модели контакта (уклонение vs попадание)."""
 
-    def test_high_dexterity_dodge(self):
+    def test_high_dexterity_dodge(self) -> None:
         """Ловкий NPC с высокой dexterity уклоняется (seed 42 дает dodge)."""
         attacker = _make_snapshot(npc_id="attacker")
         defender = _make_snapshot(npc_id="defender", dexterity=90.0)  # 90% dodge base
@@ -79,7 +79,7 @@ class TestContactResolution:
         assert len(attacker_deltas) == 1
         assert attacker_deltas[0].payload.fatigue_delta > 0.0
 
-    def test_low_dexterity_hit(self):
+    def test_low_dexterity_hit(self) -> None:
         """Неповоротливый NPC получает полный удар."""
         attacker = _make_snapshot(npc_id="attacker")
         defender = _make_snapshot(npc_id="defender", dexterity=2.0)  # Почти нет шанса уклониться
@@ -92,7 +92,7 @@ class TestContactResolution:
         assert defender_deltas[0].domain == DeltaDomain.PHYSIOLOGY
         assert defender_deltas[0].payload.hp_delta < 0.0
 
-    def test_pain_reduces_dodge(self):
+    def test_pain_reduces_dodge(self) -> None:
         """Боль снижает способность уклоняться (Functional Capacity)."""
         # Здоровый ловкий NPC
         defender_healthy = _make_snapshot(npc_id="def_1", dexterity=50.0, pain=0.0)
@@ -119,7 +119,7 @@ class TestContactResolution:
 class TestZoneModifiers:
     """Проверка зональных модификаторов боли и кровопотери."""
 
-    def test_head_hit_high_pain(self):
+    def test_head_hit_high_pain(self) -> None:
         """Удар в голову дает х2 боль."""
         intent_body = _make_intent(target_zone="torso_chest", force=30.0)
         intent_head = _make_intent(target_zone="head_skull", force=30.0)
@@ -135,7 +135,7 @@ class TestZoneModifiers:
         # Ослабленная проверка: удар в голову причиняет больше боли, пропорционально множителю (с учётом damage_type)
         assert pain_head >= pain_body * 1.5
 
-    def test_groin_hit_massive_pain_low_bleed(self):
+    def test_groin_hit_massive_pain_low_bleed(self) -> None:
         """Удар в пах дает х2.5 боль, но мало кровопотери."""
         intent_groin = _make_intent(target_zone="torso_groin", force=30.0)
         intent_chest = _make_intent(target_zone="torso_chest", force=30.0)
@@ -151,7 +151,7 @@ class TestZoneModifiers:
 class TestDamageTypes:
     """Проверка модификаторов типа урона."""
 
-    def test_slash_high_bleed(self):
+    def test_slash_high_bleed(self) -> None:
         """Рубящий урон вызывает сильное кровотечение."""
         intent_slash = _make_intent(damage_type="slash", force=40.0, target_zone="arm_r")
         intent_blunt = _make_intent(damage_type="blunt", force=40.0, target_zone="arm_r")
@@ -162,7 +162,7 @@ class TestDamageTypes:
 
         assert res_slash[0].payload.blood_loss_delta > res_blunt[0].payload.blood_loss_delta
 
-    def test_blunt_high_pain(self):
+    def test_blunt_high_pain(self) -> None:
         """Дробящий урон вызывает больше боли."""
         intent_blunt = _make_intent(damage_type="blunt", force=40.0, target_zone="torso_chest")
         intent_slash = _make_intent(damage_type="slash", force=40.0, target_zone="torso_chest")
@@ -177,7 +177,7 @@ class TestDamageTypes:
 class TestInjuryGeneration:
     """Проверка генерации структурных травм."""
 
-    def test_weak_hit_no_injury(self):
+    def test_weak_hit_no_injury(self) -> None:
         """Слабый удар не генерирует InjuryDTO."""
         intent = _make_intent(force=10.0, target_zone="torso_chest")
         defender = _make_snapshot(dexterity=2.0)
@@ -186,7 +186,7 @@ class TestInjuryGeneration:
         res = resolve_physical_impact(_make_snapshot("a"), defender, intent, rng_seed=1)
         assert len(res[0].payload.add_injuries) == 0
 
-    def test_strong_hit_generates_injury(self):
+    def test_strong_hit_generates_injury(self) -> None:
         """Сильный удар генерирует InjuryDTO с кровотечением."""
         intent = _make_intent(force=60.0, damage_type="slash", target_zone="arm_l")
         defender = _make_snapshot(dexterity=2.0)
@@ -204,7 +204,7 @@ class TestInjuryGeneration:
 class TestDeterminism:
     """Проверка что одинаковый seed дает идентичный результат."""
 
-    def test_same_seed_same_result(self):
+    def test_same_seed_same_result(self) -> None:
         attacker = _make_snapshot("a")
         defender = _make_snapshot("d", dexterity=30.0)
         defender["modifiers"]["ac"] = -100  # Гарантируем попадание

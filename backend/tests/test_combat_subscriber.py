@@ -86,7 +86,7 @@ def _make_ctx(all_npcs_raw: list | None = None) -> Phase8Context:
 class TestCombatSubscriberSubscription:
     """Подписка на боевые события."""
 
-    def test_subscribes_to_player_attacks(self):
+    def test_subscribes_to_player_attacks(self) -> None:
         """PLAYER_ATTACKS → подписан."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -95,7 +95,7 @@ class TestCombatSubscriberSubscription:
         drained = sub.drain_events()
         assert len(drained) == 1
 
-    def test_subscribes_to_combat(self):
+    def test_subscribes_to_combat(self) -> None:
         """COMBAT → подписан."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -104,7 +104,7 @@ class TestCombatSubscriberSubscription:
         drained = sub.drain_events()
         assert len(drained) == 1
 
-    def test_ignores_non_combat_events(self):
+    def test_ignores_non_combat_events(self) -> None:
         """PLAYER_SPOKE → НЕ подписан."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -117,7 +117,7 @@ class TestCombatSubscriberSubscription:
 class TestCombatSubscriberHandle:
     """Обработка событий и генерация Physiology-дельт."""
 
-    def test_attack_generates_physiology_deltas(self):
+    def test_attack_generates_physiology_deltas(self) -> None:
         """Атака → Physiology-дельты для цели."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -140,7 +140,7 @@ class TestCombatSubscriberHandle:
         for d in result.deltas:
             assert d.domain == DeltaDomain.PHYSIOLOGY
 
-    def test_deltas_have_correct_npc_ids(self):
+    def test_deltas_have_correct_npc_ids(self) -> None:
         """Дельты адресованы цели и атакующему."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -162,7 +162,7 @@ class TestCombatSubscriberHandle:
         assert "npc_1" in npc_ids  # Цель получила урон
         # "player" может получить fatigue_delta
 
-    def test_no_target_id_skips_event(self):
+    def test_no_target_id_skips_event(self) -> None:
         """Нет target_id → событие пропущено."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -180,7 +180,7 @@ class TestCombatSubscriberHandle:
         assert len(result.deltas) == 0
         assert result.events_processed == 0
 
-    def test_empty_events_returns_empty_result(self):
+    def test_empty_events_returns_empty_result(self) -> None:
         """Пустой список событий → пустой результат."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -195,7 +195,7 @@ class TestCombatSubscriberHandle:
 class TestCombatSubscriberPlayerFallback:
     """Игрок как атакующий — идеальный снапшот."""
 
-    def test_player_attacker_uses_fallback_snapshot(self):
+    def test_player_attacker_uses_fallback_snapshot(self) -> None:
         """Игрок не в all_npcs_raw → fallback снапшот."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -221,7 +221,7 @@ class TestCombatSubscriberPlayerFallback:
 class TestCombatSubscriberDrain:
     """drain_events() — буфер и очистка."""
 
-    def test_drain_clears_buffer(self):
+    def test_drain_clears_buffer(self) -> None:
         """drain_events() очищает буфер после снятия."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -235,7 +235,7 @@ class TestCombatSubscriberDrain:
         second_drain = sub.drain_events()
         assert len(second_drain) == 0
 
-    def test_name_property(self):
+    def test_name_property(self) -> None:
         """name = 'combat'."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -245,7 +245,7 @@ class TestCombatSubscriberDrain:
 class TestCombatSubscriberIntentExtraction:
     """Извлечение ImpactIntentDTO из payload."""
 
-    def test_extracts_damage_type_from_payload(self):
+    def test_extracts_damage_type_from_payload(self) -> None:
         """damage_type из payload используется."""
         bus = EventBus()
         sub = CombatSubscriber(bus)
@@ -272,7 +272,7 @@ class TestCombatSubscriberIntentExtraction:
                 if d.payload.blood_loss_delta > 0:
                     break
 
-    def test_fallback_to_blunt_without_damage_type(self):
+    def test_fallback_to_blunt_without_damage_type(self) -> None:
         """Нет damage_type → fallback 'blunt'."""
         bus = EventBus()
         sub = CombatSubscriber(bus)

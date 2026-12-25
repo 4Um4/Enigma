@@ -16,7 +16,7 @@ from app.models.state_delta import DeltaDomain
 from app.services.combat.physiology_decay_handler import PhysiologyDecayHandler
 
 
-def test_perception_decay_reduces_threat():
+def test_perception_decay_reduces_threat() -> None:
     """ДОКАЗЫВАЕТ: Активные причины (угроза/неопределённость) затухают во времени (Rule 38, ADR-138).
 
     Без этого PerceptualKernel застревает в состоянии вечного страха ("вечный двигатель страха").

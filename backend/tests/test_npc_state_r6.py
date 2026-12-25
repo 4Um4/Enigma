@@ -17,7 +17,7 @@ from app.models.npc_state import NPCState, NPCStateAdapter
 # =========================================================
 
 
-def test_r6_default_values():
+def test_r6_default_values() -> None:
     """
     Проверяет:
     Новые параметры личности имеют корректные дефолты.
@@ -39,7 +39,7 @@ def test_r6_default_values():
 # =========================================================
 
 
-def test_r6_value_clamping():
+def test_r6_value_clamping() -> None:
     """
     Проверяет:
     Значения автоматически ограничиваются диапазоном.
@@ -67,7 +67,7 @@ def test_r6_value_clamping():
 # =========================================================
 
 
-def test_r6_snapshot_contains_fields():
+def test_r6_snapshot_contains_fields() -> None:
     """
     Проверяет:
     snapshot() возвращает новые параметры личности.
@@ -94,7 +94,7 @@ def test_r6_snapshot_contains_fields():
 # =========================================================
 
 
-def test_r6_legacy_adapter_defaults():
+def test_r6_legacy_adapter_defaults() -> None:
     """
     Проверяет:
     Старые данные корректно получают новые параметры.
@@ -117,7 +117,7 @@ def test_r6_legacy_adapter_defaults():
 # =========================================================
 
 
-def test_r6_life_project_round_trip():
+def test_r6_life_project_round_trip() -> None:
     """
     Проверяет:
     life_project и life_project_state корректно сериализуются и десериализуются.

@@ -16,7 +16,7 @@ class _MemStub:
     """Счётчик STM-записей: продюсер пишет через публичный API —
     объект реальности не нужен (§13.4, фабрика/стаб вместо конструктора мечты)."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.turns = []
 
     def add_dialogue_turn(self, *, campaign_id, npc_id, speaker, text, **_):
@@ -36,7 +36,7 @@ def _subscribe_recorder():
     return _seen
 
 
-def test_empty_reaction_skipped():
+def test_empty_reaction_skipped() -> None:
     """FT-3: «Имя:» и «Имя:   » — не речь; ни публикации, ни STM-хода."""
     _seen = _subscribe_recorder()
     mem = _MemStub()
@@ -46,7 +46,7 @@ def test_empty_reaction_skipped():
     assert mem.turns == [], "пустой ход записан в STM-сессию (FT-3 жив)"
 
 
-def test_nonempty_reaction_written():
+def test_nonempty_reaction_written() -> None:
     """FT-3 guard не режет легитимную речь: оба стока работают."""
     _seen = _subscribe_recorder()
     mem = _MemStub()

@@ -37,13 +37,13 @@ def _grep(pattern: str, path: str = BACKEND_DIR) -> int:
 
 
 class TestStage0Invariants:
-    def test_I0_2_no_runtime_top_level_keys(self):
+    def test_I0_2_no_runtime_top_level_keys(self) -> None:
         assert _grep(r"_RUNTIME_TOP_LEVEL_KEYS\s*=") == 0
 
-    def test_I0_3_no_write_to_legacy_in_services(self):
+    def test_I0_3_no_write_to_legacy_in_services(self) -> None:
         assert _grep(r"write_to_legacy", os.path.join(BACKEND_DIR, "services")) == 0
 
-    def test_I0_4_no_belief_writers_outside_engine(self):
+    def test_I0_4_no_belief_writers_outside_engine(self) -> None:
         # Stage 0 Task 0.6: state_applicator.apply_belief_delta — легальный writer
         _count = _grep(r"state\.beliefs\.(update|set)", os.path.join(BACKEND_DIR, "services"))
         _applicator_count = _grep(
@@ -51,18 +51,18 @@ class TestStage0Invariants:
         )
         assert _count - _applicator_count == 0
 
-    def test_I0_5_no_wt_dirty(self):
+    def test_I0_5_no_wt_dirty(self) -> None:
         assert _grep(r"wt_dirty") == 0
 
-    def test_I0_10_no_avatar_body_state_mutation(self):
+    def test_I0_10_no_avatar_body_state_mutation(self) -> None:
         assert _grep(r'_avatar\.body_state\["money"\]') == 0
 
 
 class TestStage1Invariants:
-    def test_I1_2_provenance_required(self):
+    def test_I1_2_provenance_required(self) -> None:
         # Проверяем, что класс MissingProvenanceError доступен
         assert MissingProvenanceError is not None
 
-    def test_I1_4_causal_ledger_api_exists(self):
+    def test_I1_4_causal_ledger_api_exists(self) -> None:
         assert hasattr(NPCState, "query_ledger")
         assert hasattr(NPCState, "trace_causal_chain")

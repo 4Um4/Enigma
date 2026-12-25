@@ -70,7 +70,7 @@ def make_event_dto(event_type, source, payload):
 # ===================================================================
 
 
-def test_homeostasis_isolation_drops_satiation():
+def test_homeostasis_isolation_drops_satiation() -> None:
     """Экстраверт в изоляции должен терять насыщение."""
     npc_data = [{"npc_id": "npc_1", "psyche": {"gregariousness": 0.8}, "social_input_ema": 0.1}]
     deltas = HomeostasisProjector.compute_isolation_decay(npc_data)
@@ -81,7 +81,7 @@ def test_homeostasis_isolation_drops_satiation():
     assert payload.social_input_ema_delta < 0.0, "Изоляция должна понижать насыщение"
 
 
-def test_homeostasis_overload_rises_satiation():
+def test_homeostasis_overload_rises_satiation() -> None:
     """Интроверт в толпе: EMA затухает к 0 (память о социальном входе растворяется)."""
     npc_data = [{"npc_id": "npc_1", "psyche": {"gregariousness": 0.2}, "social_input_ema": 0.9}]
     deltas = HomeostasisProjector.compute_isolation_decay(npc_data)
@@ -97,7 +97,7 @@ def test_homeostasis_overload_rises_satiation():
 # ===================================================================
 
 
-def test_social_input_projector_generates_ema_deltas():
+def test_social_input_projector_generates_ema_deltas() -> None:
     """Событие разговора должно генерировать EMA-дельты для спикера и слушателей."""
     event = make_event_dto(
         EventType.NPC_SPOKE, source="npc_1", payload={"speaker_id": "npc_1", "listener_ids": ["npc_2"]}
@@ -122,7 +122,7 @@ def test_social_input_projector_generates_ema_deltas():
 # ===================================================================
 
 
-def test_social_target_resolver_picks_nearest_when_hungry():
+def test_social_target_resolver_picks_nearest_when_hungry() -> None:
     """Голодный NPC должен выбрать ближайшего NPC для общения."""
     state = types.SimpleNamespace(
         npc_id="npc_1",

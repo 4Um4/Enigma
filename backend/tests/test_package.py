@@ -13,7 +13,7 @@ if str(BACKEND_DIR) not in sys.path:
     sys.path.insert(0, str(BACKEND_DIR))
 
 
-def test_app_imports():
+def test_app_imports() -> None:
     """Test core app.services imports succeed."""
     try:
         from app.services.error_interpreter import get_error_interpreter
@@ -27,7 +27,7 @@ def test_app_imports():
         raise
 
 
-def test_main_imports():
+def test_main_imports() -> None:
     """Test app.main imports for FastAPI startup."""
     try:
         from app.core.config import settings

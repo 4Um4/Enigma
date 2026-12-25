@@ -43,7 +43,7 @@ def _spoke_event(acts, event_id="evt-1", target_id="merchant_goran"):
     )
 
 
-def test_self_intro_creates_claim_and_reaches_prompt_block():
+def test_self_intro_creates_claim_and_reaches_prompt_block() -> None:
     mem = _SessionMemory()
     sub = PlayerSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T")
     sub.on_player_spoke(_spoke_event([{"type": "SELF_INTRODUCTION", "params": {"name": "Мю"}}]))
@@ -58,7 +58,7 @@ def test_self_intro_creates_claim_and_reaches_prompt_block():
     assert "Мю" in session.to_prompt_block()
 
 
-def test_no_self_intro_no_claim():
+def test_no_self_intro_no_claim() -> None:
     mem = _SessionMemory()
     sub = PlayerSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T")
     sub.on_player_spoke(
@@ -70,7 +70,7 @@ def test_no_self_intro_no_claim():
     assert len(session.claims) == 0
 
 
-def test_duplicate_event_id_single_claim():
+def test_duplicate_event_id_single_claim() -> None:
     mem = _SessionMemory()
     sub = PlayerSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T")
     sub.on_player_spoke(_spoke_event([{"type": "SELF_INTRODUCTION", "params": {"name": "Мю"}}]))
@@ -79,7 +79,7 @@ def test_duplicate_event_id_single_claim():
     assert len(session.claims) == 1
 
 
-def test_invalid_name_rejected():
+def test_invalid_name_rejected() -> None:
     mem = _SessionMemory()
     sub = PlayerSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T")
     sub.on_player_spoke(_spoke_event([{"type": "SELF_INTRODUCTION", "params": {"name": "   "}}]))
@@ -87,7 +87,7 @@ def test_invalid_name_rejected():
     assert len(session.claims) == 0
 
 
-def test_no_target_no_claim():
+def test_no_target_no_claim() -> None:
     mem = _SessionMemory()
     sub = PlayerSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T")
     sub.on_player_spoke(_spoke_event([{"type": "SELF_INTRODUCTION", "params": {"name": "Мю"}}], target_id=""))

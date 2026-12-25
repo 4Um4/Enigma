@@ -24,7 +24,7 @@ _search_dirs = [
 ]
 
 
-def test_guard_borko_finds_guard_post_via_workplace_tag():
+def test_guard_borko_finds_guard_post_via_workplace_tag() -> None:
     """Борко должен находить узел guard_post через тег workplace:guard, а не случайно."""
     editor = load_editor_json("Open_road", "city_gate", search_dirs=_search_dirs)
     graph, conns, alias_map, _, _, _, _, _ = compile_graph(editor, "city_gate")
@@ -49,7 +49,7 @@ def test_guard_borko_finds_guard_post_via_workplace_tag():
     print("PASS: Борко нашёл guard_post через тег workplace:guard")
 
 
-def test_maid_lusya_finds_kitchen_via_workplace_tag():
+def test_maid_lusya_finds_kitchen_via_workplace_tag() -> None:
     """Люся должна находить узел kitchen через тег workplace:maid."""
     editor = load_editor_json("Open_road", "tavern", search_dirs=_search_dirs)
     graph, conns, alias_map, _, _, _, _, _ = compile_graph(editor, "tavern")

@@ -22,11 +22,11 @@ def _validator() -> ResponseValidator:
     return ResponseValidator(_StubContract())
 
 
-def test_instruction_phrase_passes():
+def test_instruction_phrase_passes() -> None:
     """«Я не буду описывать их действия» — отказ-фраза не нарушение."""
     assert _validator()._check_forbidden("Я не буду описывать их действия.") is None
 
 
-def test_marker_phrase_rejected():
+def test_marker_phrase_rejected() -> None:
     hit = _validator()._check_forbidden("Ты будто внутри симуляции, странно всё это.")
     assert hit is not None and "симуляцию" in hit

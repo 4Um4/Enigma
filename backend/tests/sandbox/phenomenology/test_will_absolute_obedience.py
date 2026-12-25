@@ -12,7 +12,7 @@ from app.models.will import IntentPressureProfile
 from app.services.will import resolve_intent_pressure
 
 
-def test_will_absolute_obedience():
+def test_will_absolute_obedience() -> None:
     intent_approach = IntentDTO(action="player_moves", target="npc_test")
     pressure_1 = resolve_intent_pressure(intent_approach)
     assert isinstance(pressure_1, IntentPressureProfile)

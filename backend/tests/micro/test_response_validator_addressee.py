@@ -31,7 +31,7 @@ def _make_validator() -> ResponseValidator:
     return ResponseValidator(contract)
 
 
-def test_addressee_present_passes():
+def test_addressee_present_passes() -> None:
     """Addressee name present in text -> validation passes (no fallback)."""
     v = _make_validator()
     text = "Люся смотрит на игрока. Привет, говорит она."
@@ -39,7 +39,7 @@ def test_addressee_present_passes():
     assert not result.is_fallback, f"Expected pass, got fallback: {result.violation}"
 
 
-def test_addressee_absent_fallback():
+def test_addressee_absent_fallback() -> None:
     """Addressee name absent from text (different NPC speaks) -> wrong_addressee fallback."""
     v = _make_validator()
     text = "Борко смотрит на игрока. Привет, говорит он."
@@ -48,7 +48,7 @@ def test_addressee_absent_fallback():
     assert result.violation == "wrong_addressee", f"Expected wrong_addressee, got: {result.violation}"
 
 
-def test_addressee_none_skips_check():
+def test_addressee_none_skips_check() -> None:
     """addressee=None -> check skipped, no wrong_addressee false positive."""
     v = _make_validator()
     text = "Борко говорит: Привет."
@@ -56,7 +56,7 @@ def test_addressee_none_skips_check():
     assert result.violation != "wrong_addressee", "addressee=None should skip addressee check"
 
 
-def test_addressee_case_insensitive():
+def test_addressee_case_insensitive() -> None:
     """_addressee_present uses .lower() — case-insensitive match."""
     v = _make_validator()
     assert v._addressee_present("ЛЮСЯ говорит", "люся") is True

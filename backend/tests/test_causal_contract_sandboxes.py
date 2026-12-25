@@ -28,21 +28,21 @@ def read_file(path):
 class TestArchitecturalTaboos:
     """Проверка §4 ЗАПРЕТЫ (HARD CONSTRAINTS) из CAUSAL CONTRACT v2.0"""
 
-    def test_hp_double_truth_invariant(self):
+    def test_hp_double_truth_invariant(self) -> None:
         """Запрет 4.6.43: Прямая запись в state.hp в обход body_state["current_hp"] (HP Double Truth)."""
         content = read_file(GAME_LOOP_PATH)
         # Ищем прямое присваивание, исключая чтение и свойства
         matches = re.findall(r"state\.hp\s*=(?!\s*property)", content)
         assert len(matches) == 0, "HP Double Truth: Обнаружена прямая запись в state.hp!"
 
-    def test_l3_ephemeral_invariant(self):
+    def test_l3_ephemeral_invariant(self) -> None:
         """Запрет 4.4.27: Кэширование EffectiveDrives (L3) запрещено."""
         content = read_file(NPC_PIPELINE_PATH)
         # Проверяем, что нет сохранения L3 в кэш или персистентное поле
         assert "self._l3_cache" not in content, "L3-P1: Обнаружено кэширование EffectiveDrives!"
         assert "state.persisted_drives = " not in content, "L3-P1: Обнаружена попытка сериализации L3!"
 
-    def test_no_wall_clock_in_simulation(self):
+    def test_no_wall_clock_in_simulation(self) -> None:
         """Запрет 4.5.31: Wall-clock (time.time()) в симуляции запрещен, кроме §15.2 (Infrastructure)."""
         files_to_check = [TICK_ORCH_PATH, LIFE_ENGINE_PATH, NPC_PIPELINE_PATH]
         for f in files_to_check:
@@ -64,12 +64,12 @@ class TestArchitecturalTaboos:
                 f"Wall-Clock Isolation: Обнаружен нелегальный time.time() в {f}! Lines: {violations}"
             )
 
-    def test_no_direct_scene_change_in_resolver(self):
+    def test_no_direct_scene_change_in_resolver(self) -> None:
         """Запрет 4.1.4: SceneChange как триггер — scene_manager.apply_changes() из подписчика запрещен."""
         content = read_file(NPC_PIPELINE_PATH)
         assert "scene_manager.apply_changes" not in content, "4.1.4: apply_changes вызывается из подписчика (pipeline)!"
 
-    def test_traversal_state_ownership(self):
+    def test_traversal_state_ownership(self) -> None:
         """Запрет 4.1.6: Перезапись активного транзита (status='MOVING') в apply_changes."""
         content = read_file(SSM_PATH)
         # Проверяем, что существует логика проверки статуса MOVING (ADR-130 Guard)
@@ -81,7 +81,7 @@ class TestArchitecturalTaboos:
 class TestIPTInvariants:
     """Инварианты из backend/tests/IPT.py (проверка структуры)"""
 
-    def test_trav_dict_invariant(self):
+    def test_trav_dict_invariant(self) -> None:
         """INV-TRAV-DICT: active_traversals должен быть dict, не list."""
         # Инициализация пустого корня переехала в SceneFactory (SSM — fallback);
         # греп следует за владельцем (прецедент relationship_state M1a).

@@ -19,7 +19,7 @@ sys.path.insert(0, str(ROOT / "backend"))
 from app.services.memory.dialogue_session import DialogueSession
 
 
-def test_r1_npc_speaker_attributed_not_owner():
+def test_r1_npc_speaker_attributed_not_owner() -> None:
     """R-1: реплика NPC-партнёра подписана его ID, не ID владельца сессии."""
     # Сессия владельца maid_lusya, партнёр tavern_keeper_tornin
     session = DialogueSession(npc_id="maid_lusya", partner_id="tavern_keeper_tornin")
@@ -65,7 +65,7 @@ def test_r1_npc_speaker_attributed_not_owner():
     )
 
 
-def test_r1_player_speaker_still_igrok():
+def test_r1_player_speaker_still_igrok() -> None:
     """R-1: реплика игрока по-прежнему подписана 'Игрок' (не 'player')."""
     session = DialogueSession(npc_id="maid_lusya", partner_id="player")
     session.add_turn(
@@ -89,7 +89,7 @@ def test_r1_player_speaker_still_igrok():
     assert "maid_lusya" in block, f"R-1 FAIL: реплика Люси не подписана её ID. Block:\n{block}"
 
 
-def test_r1_three_way_attribution():
+def test_r1_three_way_attribution() -> None:
     """R-1: три разные реплики от трёх разных говорящих — все подписаны корректно."""
     session = DialogueSession(npc_id="maid_lusya", partner_id="tavern_keeper_tornin")
     # Торнин говорит

@@ -38,33 +38,33 @@ def _proposal(**extra):
     return TraversalProposal(**base)
 
 
-def test_proposal_carries_final_into_traversal_dict():
+def test_proposal_carries_final_into_traversal_dict() -> None:
     d = build_traversal_dict(_proposal(final_location_id="d3_market", final_node_id="stall"))
     assert d["final_location_id"] == "d3_market"
     assert d["final_node_id"] == "stall"
     assert d["status"] == "MOVING"
 
 
-def test_proposal_default_empty_final_is_valid():
+def test_proposal_default_empty_final_is_valid() -> None:
     d = build_traversal_dict(_proposal())
     assert d["final_location_id"] == ""
     assert d["final_node_id"] == ""
     assert d["status"] == "MOVING"
 
 
-def test_legacy_dict_without_final_keys_is_valid():
+def test_legacy_dict_without_final_keys_is_valid() -> None:
     d = build_traversal_dict(_proposal(final_location_id="x", final_node_id="y"))
     del d["final_location_id"]
     del d["final_node_id"]
     assert validate_traversal_dict(d) == []
 
 
-def test_required_keys_not_extended():
+def test_required_keys_not_extended() -> None:
     assert "final_location_id" not in TRAVERSAL_REQUIRED_KEYS
     assert "final_node_id" not in TRAVERSAL_REQUIRED_KEYS
 
 
-def test_target_node_stays_the_leg_not_final():
+def test_target_node_stays_the_leg_not_final() -> None:
     # Различие сущностей: target_node — шаг (граница), final_* — конец маршрута
     d = build_traversal_dict(_proposal(final_location_id="d3_market", final_node_id="stall"))
     assert d["target_node"] == "d3_inn:exit_east"

@@ -12,7 +12,7 @@ from app.domain.intent_profile import ActionType, IntentSemanticField, TargetZon
 from app.services.game_loop.phase_1_input import resolve_player_intent
 
 
-def test_schema_fields_reach_dto():
+def test_schema_fields_reach_dto() -> None:
     sf = IntentSemanticField(
         action=ActionType.ATTACK,
         raw_text="ткни ножом в глаз",
@@ -45,7 +45,7 @@ def test_schema_fields_reach_dto():
     assert p.addressee is None  # источника нет — догадка запрещена
 
 
-def test_unknown_stays_none():
+def test_unknown_stays_none() -> None:
     sf = IntentSemanticField(action=ActionType.UNCERTAIN, raw_text="привет")
     resolution = resolve_player_intent(
         raw_action="привет",
@@ -62,7 +62,7 @@ def test_unknown_stays_none():
     assert p.proposition_predicate is None
 
 
-def test_addressee_and_zone_raw_reach_dto():
+def test_addressee_and_zone_raw_reach_dto() -> None:
     sf = IntentSemanticField(
         action=ActionType.DIALOGUE,
         raw_text="Орм, стой",
