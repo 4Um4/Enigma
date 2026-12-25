@@ -56,7 +56,6 @@ Production-путь (НЕ подменён):
 """
 
 import logging
-import types
 from typing import Any, List, Optional
 
 import pytest
@@ -103,6 +102,20 @@ def _spy_comm_claim(event: Any) -> None:
     )
 
 
+def _sync_future(fn, *args, **kwargs):
+    """Future, исполненный синхронно: полный контракт executor-пула
+    (result/exception/add_done_callback) без потоков. Прод-код зовёт
+    add_done_callback на результате submit (task_scheduler:761)."""
+    import concurrent.futures as _cf
+
+    _fut = _cf.Future()
+    try:
+        _fut.set_result(fn(*args, **kwargs))
+    except Exception as _exc:
+        _fut.set_exception(_exc)
+    return _fut
+
+
 class _SyncPool:
     def __init__(self) -> None:
         self._shutdown = False
@@ -110,8 +123,7 @@ class _SyncPool:
     def submit(self, fn: Any, *args: Any, **kwargs: Any) -> Any:
         if self._shutdown:
             raise RuntimeError("cannot schedule new futures after shutdown")
-        fn(*args, **kwargs)
-        return types.SimpleNamespace(result=lambda: None)
+        return _sync_future(fn, *args, **kwargs)
 
     def shutdown(self, wait: bool = True) -> None:
         self._shutdown = True

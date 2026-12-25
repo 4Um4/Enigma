@@ -48,6 +48,20 @@ def _publish_player_insults(harness: TavernGameplayHarness, victim: str, radius:
     )
 
 
+def _sync_future(fn, *args, **kwargs):
+    """Future, исполненный синхронно: полный контракт executor-пула
+    (result/exception/add_done_callback) без потоков. Прод-код зовёт
+    add_done_callback на результате submit (task_scheduler:761)."""
+    import concurrent.futures as _cf
+
+    _fut = _cf.Future()
+    try:
+        _fut.set_result(fn(*args, **kwargs))
+    except Exception as _exc:
+        _fut.set_exception(_exc)
+    return _fut
+
+
 def _install_sync_pool_llm_free(harness: TavernGameplayHarness) -> None:
     """LLM-free setup (mirror _install_sync_pool from test_butterfly).
 
@@ -70,7 +84,7 @@ def _install_sync_pool_llm_free(harness: TavernGameplayHarness) -> None:
         "_SyncPool",
         (),
         {
-            "submit": lambda self, fn, *a, **kw: fn(*a, **kw),
+            "submit": lambda self, fn, *a, **kw: _sync_future(fn, *a, **kw),
             "shutdown": lambda self: None,
         },
     )()
