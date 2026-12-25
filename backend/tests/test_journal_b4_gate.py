@@ -129,9 +129,13 @@ class TestJournalB4Gate(unittest.TestCase):
         self.assertEqual(len(avatar.journal), 1)
 
     def test_distance_membrane_unchanged(self):
-        """Свежий снимок, но реплика далеко — журнал по-прежнему молчит."""
+        """Мембрана расстояний: свежий снимок, но свидетельская реплика далеко
+        (target - не игрок, dist >= порога) - журнал молчит. Прямая реплика
+        игроку (target=player) мембраной не гейтится (DEF-KNOW)."""
         sub, avatar = _subscriber(tick=10, sq=_SQ(tick_id=10, dist=20.0))
-        sub.on_npc_spoke(_event(event_tick=4))
+        ev = _event(event_tick=4)
+        ev["payload"]["target_id"] = "npc_b"
+        sub.on_npc_spoke(ev)
         self.assertEqual(avatar.journal, [])
 
 

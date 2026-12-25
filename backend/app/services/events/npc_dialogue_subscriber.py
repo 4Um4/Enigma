@@ -269,7 +269,10 @@ class NpcDialogueSubscriber:
                 # обоих реестров = мусорный адресат (tavern:exit_south) —
                 # skip остаётся. Правило для новых подписчиков: «актор ли X»
                 # решает реестр акторов, не пространственный снимок.
-                _states_f2 = self._get_npc_state() or []
+                # Провайдер может отсутствовать (конструктор без npc_states_provider):
+                # контракт fail-open выше — без реестра акторов ветка skip просто
+                # не сработает, но и краша быть не должно (паттерн :417).
+                _states_f2 = (self._get_npc_state() if callable(self._get_npc_state) else []) or []
                 _is_actor_f2 = any(
                     isinstance(_n, dict) and listener in (_n.get("npc_id"), _n.get("id")) for _n in _states_f2
                 )
