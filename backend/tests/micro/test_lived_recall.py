@@ -40,7 +40,8 @@ def test_duration_around_5_years():
     # «сколько ты работаешь» находит «около 5 лет»: top-1 — факт с датой
     # прихода (day=-1825, давность 1825/365 = 5.0); сентинел-запись фактом
     # с датой не является и буст не получает — она проигрывает даже при
-    # лексическом совпадении («торни»).
+    # лексическом совпадении («торни»). Урок r11: давность заземлена в
+    # строке («примерно 5 лет назад») — модель цитирует число из канона.
     sel = select_lived_memories(
         (_mem(**_M_INDUCT), _mem(**_M_BEAT)),
         {"сколько", "работаешь", "торнина"},
@@ -49,7 +50,45 @@ def test_duration_around_5_years():
     )
     assert sel.lines, sel
     assert "отдали" in sel.lines[0], sel.lines
+    assert "примерно 5 лет назад" in sel.lines[0], sel.lines
     assert round(1825 / 365) == 5
+
+
+def test_duration_recency_forms():
+    # Счётная форма «год/года/лет» и под-годовая давность.
+    from app.services.verbalization.lived_recall import _recency_words
+
+    assert _recency_words(-365) == "примерно 1 год назад"
+    assert _recency_words(-730) == "примерно 2 года назад"
+    assert _recency_words(-1825) == "примерно 5 лет назад"
+    assert _recency_words(-11) == "менее года назад"
+    assert _recency_words(-400) == "примерно 1 год назад"
+
+
+def test_perceptual_tick_events_excluded():
+    # Урок r11: перцептивные события тика (moved/proximity) — сырая
+    # перцепция встречи, не «прожитая жизнь»; в lived-блоке они вытесняли
+    # автобиографию (сид прихода). Совпадение токенов не тянет их в
+    # выборку, даже когда их лексика поднимает score.
+    sel = select_lived_memories(
+        (
+            _mem(
+                event_type="npc_proximity_close", target_id="", emotion_tag="neutral",
+                day=0, importance=0.5, summary="[npc_proximity_close] maid_lusya",
+            ),
+            _mem(
+                event_type="npc_moved", target_id="", emotion_tag="neutral",
+                day=0, importance=0.5, summary="[npc_moved] maid_lusya",
+            ),
+            _mem(**_M_INDUCT),
+        ),
+        {"сколько", "работаешь", "торнина", "lusya"},
+        {"сколь", "работ", "торни"},
+        "", "player", None, RecallQuestionKind.DURATION,
+    )
+    assert sel.lines, sel
+    assert all("npc_proximity" not in ln and "npc_moved" not in ln for ln in sel.lines), sel.lines
+    assert "отдали" in sel.lines[0], sel.lines
 
 
 def test_desire_boost():

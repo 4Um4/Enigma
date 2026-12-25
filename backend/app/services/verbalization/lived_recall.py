@@ -54,6 +54,47 @@ def _summary_lemmas(summary: str) -> frozenset[str]:
 # с датой: давность из него вычислять нельзя — конфабуляция.
 SENTINEL_DAY: Final[int] = -1000
 
+# Урок r11 (live-сценарий 4): перцептивные события тика (перемещение/близость)
+# — сырая перцепция встречи, не «прожитая жизнь»; в lived-блоке они съедают
+# бюджет K≤5 и вытесняют автобиографию (сид прихода вытеснялся
+# proximity/moved-строками). Их место — STM-блок «воспоминания об этой встрече».
+_PERCEPTUAL_EVENT_TYPES: Final[frozenset[str]] = frozenset(
+    {"npc_moved", "npc_proximity_close", "npc_proximity_leave"}
+)
+
+
+def _year_word(years: int) -> str:
+    """Счётная форма «год» (≈N год/года/лет). pymorphy3 — приоритет
+    (протокол: морфология через библиотеки); suppletive «лет» (5+)
+    словарём не восстанавливается («годов» — родительный, не счётная
+    форма), поэтому заменяется канонической; при отсутствии библиотеки —
+    правило последней цифры."""
+    if _morph is not None and 1 <= years <= 4 and not 11 <= years <= 14:
+        try:
+            w = _morph.parse("год")[0].make_agree_with_number(years).word
+            if w in ("год", "года"):
+                return w
+        except Exception:
+            pass
+    last, tens = years % 10, years % 100
+    if last == 1 and tens != 11:
+        return "год"
+    if 2 <= last <= 4 and not 12 <= tens <= 14:
+        return "года"
+    return "лет"
+
+
+def _recency_words(day: int) -> str:
+    """Детерминированная давность словами из дня записи. Числа приходят
+    в реплику только отсюда (из канона), а не из выдумки LLM — урок r11:
+    без аннотации модель конфабулировала стаж («три года» вместо
+    канонных «с девяти лет / около 5 лет»)."""
+    d = abs(int(day))
+    if d < 365:
+        return "менее года назад"
+    years = (d + 182) // 365  # целочисленное округление к ближайшему
+    return f"примерно {years} {_year_word(years)} назад"
+
 
 @dataclass(frozen=True)
 class LivedSelection:
@@ -86,8 +127,13 @@ def select_lived_memories(
       DESIRE   -> desire +3 / fantasy +2 (п.4 подшаг 2, инертен вне мечтаний);
       DURATION -> факт с датой: реальный day < 0 (не SENTINEL) +2,
                   давность >= года ещё +1 («сколько работаешь» -> старт стажа);
+                  disclose-записи аннотируются вычисленной давностью
+                  («примерно 5 лет назад») — числа в реплику приходят
+                  из канона, не из выдумки LLM (урок r11);
       PAST     -> эпизод прошлого: day < 0 +1;
       OTHER    -> только лексика (запасной путь, эталон инертен).
+    Вне выборки: verbal-акты игрока (В3) и перцептивные события тика
+    (moved/proximity — урок r11).
     """
     scored: list[tuple[int, float, str]] = []
     suppressed: list[str] = []
@@ -110,6 +156,8 @@ def select_lived_memories(
         # игрока (атаки/дары/угрозы) остаются — это события жизни NPC.
         _evt = str(loud_getattr(mem, "event_type", "") or "").lower()
         if _evt in ("player_interacts", "player_spoke"):
+            continue
+        if _evt in _PERCEPTUAL_EVENT_TYPES:
             continue
         score = sum(2 for w in tokens if w in summary) + sum(1 for st in stems if st in summary)
         # Ш4.3: леммы — запасной путь против падежей, где основа [:5] слепа
@@ -143,8 +191,15 @@ def select_lived_memories(
                 summary, asker_id=asker_id, known_ids=known, trust=asker_trust
             )
             if verdict == "disclose":
+                # Урок r11: при DURATION-вопросе факт с датой заземляется
+                # вычисленной давностью — модель цитирует её вместо
+                # конфабуляции стажа. Аннотация только у disclose-записей
+                # (suppressed содержимое в промпт не попадает вовсе).
+                text = summary
+                if q_kind is RecallQuestionKind.DURATION and day < 0 and day != SENTINEL_DAY:
+                    text = f"{summary} ({_recency_words(day)})"
                 scored.append(
-                    (score, float(loud_getattr(mem, "importance", 0.0) or 0.0), summary)
+                    (score, float(loud_getattr(mem, "importance", 0.0) or 0.0), text)
                 )
             else:
                 suppressed.append(summary)
