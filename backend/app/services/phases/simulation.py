@@ -169,6 +169,32 @@ def run_phase_0_simulation(ctx: Any, orchestrator: Any) -> None:
                     f"schedule intents (hub=observe, attention fresh)"
                 )
             life_intents = _kept
+        # D3-FIX: резолв target_intent для life-интентов. Раньше резолв жил
+        # только в Гейте ② (movement_bridge) — интенты LifeEngine с семантической
+        # целью (random:wanders_to_bar) доходили до движка с пустым target_node_id:
+        # 93 SILENT_DROP/прогон, «намерение без исполнения» каждый тик.
+        # Арбитраж уже выполнен выше (Гейт ①); здесь только адрес.
+        if _spatial_svc and life_intents:
+            from app.services.phases.movement_bridge import resolve_target_intent
+            from app.services.spatial.spatial_target_resolver import SpatialTargetResolver
+
+            _resolver = SpatialTargetResolver(_spatial_svc)
+            _npc_pos = ctx.scene_state.get("npc_positions", {})
+            _resolved_life: list = []
+            for _i in life_intents:
+                if getattr(_i, "target_intent", None):
+                    _res = resolve_target_intent(_i, _resolver, _npc_pos)
+                    if _res[0] is None:
+                        logger.warning(
+                            f"[GATE_1_TARGET] npc={getattr(_i, 'actor_id', '?')} "
+                            f"target_intent unresolved: {_res[1].resolution_reason} — дроп"
+                        )
+                        continue
+                    _resolved_life.append(_res[0])
+                else:
+                    _resolved_life.append(_i)
+            life_intents = _resolved_life
+
         # DRF: Претензии уже собраны напрямую в ctx.claim_field через Side-Channel Bus
         from app.services.spatial.movement_engine import MovementEngine
 
