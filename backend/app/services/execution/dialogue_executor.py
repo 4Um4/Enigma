@@ -29,24 +29,6 @@ logger = logging.getLogger(__name__)
 
 _L_TIMEOUT_SEC: float = 30.0  # 021 calibration (ARCH-022 timeout)
 
-# 2.20 (D3): детерминированные внутриролевые отказы вместо телесного
-# молчания при secret_leak — NPC человек, а не пустое место: отказ
-# словами, без раскрытия тайны. Выбор — md5 контекста реплики
-# (прецедент К0-б / ADR-O-399 Iter2): replay-детерминизм, без LLM.
-_D3_REFUSALS: tuple[str, ...] = (
-    "Об этом я говорить не стану.",
-    "Не для чужих ушей.",
-    "Спроси о чём-нибудь другом.",
-    "На такие вопросы я не отвечаю.",
-    "Эту тему лучше не трогать.",
-)
-
-
-def _d3_pick_refusal(key: str) -> str:
-    import hashlib
-
-    return _D3_REFUSALS[int(hashlib.md5(key.encode("utf-8")).hexdigest(), 16) % len(_D3_REFUSALS)]
-
 
 class DialogueContractViolation(Exception):
     """Нарушение контракта диалоговой системы (например, отсутствие STM)."""
@@ -955,6 +937,8 @@ class DialogueExecutor:
         # Fail-open: любая ошибка -> реплика без директивы, как прежде.
         _forbidden_stems: frozenset[str] = frozenset()  # FIX-K19-2: решето тайны
         _secret_directive = ""
+        _sg_spec = None  # ADR-O-454A: каркас охраны — им же питается резерв (Д)
+        _sg_gender = ""  # пол говорящего: выбор из пар m/f в резервных клаузах
         try:
             if (req.target_id or "") != "player":
                 logger.debug("[SECRET-GATE] skip: target=%r (не разговор с игроком)", req.target_id)
@@ -1147,18 +1131,18 @@ class DialogueExecutor:
                                 str(_loud_getattr(_sg_items[0], "summary", "") or "")
                             )
                             _sg_drives = _sg_state.drives_runtime or {}
-                            _secret_directive = _sa.spec_to_directive(
-                                _sa.spec_from_signals(
-                                    "withhold",
-                                    _sg_cat,
-                                    stress=float(_sg_state.stress or 0.0),
-                                    emotion_tag=getattr(_sg_state, "emotion", "") or "",
-                                    threat=float(_sg_state.perceptual_kernel.threat_gradient or 0.0),
-                                    fear_drive=float(_sg_drives.get("fear", 0.0) or 0.0),
-                                    resentment=float(_sg_state.resentment or 0.0),
-                                    trust=_sg_trust,
-                                )
+                            _sg_spec = _sa.spec_from_signals(
+                                "withhold",
+                                _sg_cat,
+                                stress=float(_sg_state.stress or 0.0),
+                                emotion_tag=getattr(_sg_state, "emotion", "") or "",
+                                threat=float(_sg_state.perceptual_kernel.threat_gradient or 0.0),
+                                fear_drive=float(_sg_drives.get("fear", 0.0) or 0.0),
+                                resentment=float(_sg_state.resentment or 0.0),
+                                trust=_sg_trust,
                             )
+                            _secret_directive = _sa.spec_to_directive(_sg_spec)
+                            _sg_gender = str(getattr(_sg_state, "gender", "") or "")
                             # FIX-K19-2: решето тайны — основы слов из
                             # секретных бирок становятся запретными.
 
@@ -1754,18 +1738,31 @@ class DialogueExecutor:
                     logger.warning("[K23-IMPULSE] queue failed for %s: %s", task.owner_id, _k23_err)
             if validation.is_fallback:
                 # 2.20 (D3): при secret_leak телесное молчание «…» заменено
-                # внутриролевым отказом (детерминированный пул _D3_REFUSALS).
-                # Остальные нарушения — прежний контракт молчания (FIX-K15).
+                # внутриролевым отказом. ADR-O-454A.2 (Д): отказ собирает
+                # резервный конструктор из целых клауз по Voice-профилю NPC
+                # (тот же SpeechActSpec, что в директиве охраны; без LLM;
+                # ключ md5 — прежний, прецедент К0-б). Остальные нарушения —
+                # прежний контракт молчания (FIX-K15).
                 _final_violation = str(_loud_getattr(validation, "violation", None) or "")
                 if _final_violation.startswith("secret_leak"):
-                    _refusal = _d3_pick_refusal(
-                        "{0}:{1}:{2}:{3}:{4}".format(
+                    from app.services.verbalization.refusal_builder import (
+                        build_refusal as _d3_build,
+                    )
+                    from app.services.verbalization.speech_act import (
+                        spec_for_verdict as _d3_default_spec,
+                    )
+
+                    _refusal = _d3_build(
+                        _sg_spec if _sg_spec is not None else _d3_default_spec("withhold"),
+                        npc_id=str(task.owner_id or ""),
+                        gender=_sg_gender,
+                        key="{0}:{1}:{2}:{3}:{4}".format(
                             task.campaign_id,
                             task.owner_id,
                             req.target_id,
                             req.topic,
                             _loud_getattr(task, "tick", 0),
-                        )
+                        ),
                     )
                     logger.info(
                         "[D3-REFUSAL] %s: %s -> внутриролевой отказ (не «…»)",
