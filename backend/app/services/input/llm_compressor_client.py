@@ -102,7 +102,7 @@ class LlamaCppCompressorClient:
                 content = resp_data["choices"][0]["message"]["content"]
                 # [PERF-LLM] зонд снят (PERF-C закрыт: cache_prompt подтверждён)
 
-                # [DET-TRACE] (вердикт Мастера, DEBT-INFERENCE-NONDET):
+                # [DET-TRACE] (вердикт Мастера, S316):
                 # наблюдаемость identity запроса/ответа за env-флагом.
                 # По умолчанию выключен — нулевой эффект на production.
                 # Хэш — сырой ответ ДО markdown-чистки и JSON-парсинга:

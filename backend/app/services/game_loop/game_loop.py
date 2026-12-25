@@ -1866,7 +1866,7 @@ class GameLoop:
             "status": result.status,
             "changes": result.changes_count,
             "npc_positions": _npc_pos_dict,  # DEPRECATED: читать из world_snapshot
-            # DEBT-FE-DELTAS закрыт (Rule 11, Устав §6.3/§10.3-18): сырые
+            # FE-DELTAS долг закрыт S328 (Rule 11, Устав §6.3/§10.3-18): сырые
             # StateDeltas (stress/trust/fear — ментальные поля NPC) не покидают
             # ядро — бессрочно. Возрождение канона состоялось (ADR-O-420,
             # каталог LC 2026-10-05): 'events' = честная наблюдаемая проекция
