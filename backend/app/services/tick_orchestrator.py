@@ -1576,8 +1576,14 @@ class TickOrchestrator:
                             "npc_id": "player",
                             "id": "player",
                             "name": "Игрок",
-                            "position": _player_pos.get("local_position", (0.0, 0.0)),
-                            "local_position": _player_pos.get("local_position", (0.0, 0.0)),
+                            # T5-FIX (AUDIT_MOVEMENT_OWNERSHIP): position — имя узла
+                            # (строка, единый формат с npc_positions), а не координаты;
+                            # local_position — dict {x, y}, не кортеж (потребители зовут
+                            # .get("x") — у кортежа его нет). Читателей position у этой
+                            # записи нет: все пространственные чтения идут через
+                            # npc_positions/spatial_query (проверено аудитом 2026-12-25).
+                            "position": _player_pos.get("position", ""),
+                            "local_position": _player_pos.get("local_position", {"x": 0.0, "y": 0.0}),
                             "current_node": _player_pos.get("current_node", ""),
                             "location_id": _player_pos.get("location_id", ctx.campaign_id),
                         }
