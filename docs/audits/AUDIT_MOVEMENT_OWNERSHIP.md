@@ -34,7 +34,7 @@
 | # | Строки | Что пишет | Когда |
 |---|---|---|---|
 | S1 | apply_change 1007–1090 | NPC_POSITION: entry[field]=value + синхронизация local_position через SpatialService (1070/1075); идемпотентность 1027–1032 (same position → skip); ATOMIC-GUARD 1015 (torn-write) | каждый SceneChange от MovementEngine (легальный путь §22.1) |
-| S2 | update_npc_position 1891–1935 | position+activity+local_position | **МЁРТВЫЙ МЕТОД: 0 вызовов в prod** (оживлялся ADR-O-142 для activity_overrides; сейчас нет) — кандидат на удаление (§5 гигиена) |
+| S2 | update_npc_position 1891–1935 | position+activity+local_position | **МЁРТВЫЙ МЕТОД: 0 вызовов в prod** (оживлялся ADR-O-142 для activity_overrides; сейчас нет) — УДАЛЁН (2026-12-25, малая уборка 2/2; аудит 4/4: вызовы/динамика/импорты/тесты = 0) |
 | S3 | _enrich_local_positions 1662–1889 | восстановление local_position при загрузке (editor coords → node snap → safe node) | загрузка сцены |
 | S4 | 579–588, 1724–1732 | SC-3 сброс position/current_node при чужом префиксе | загрузка/enrich |
 | S5 | 1541–1612 | W5-миграция local_position в мировой фрейм (ADR-O-439) | одноразовая |
@@ -72,7 +72,7 @@
 1. **Двойная запись «ProjectionEngine → SSM»** в одном тике легализована комментарием, но формально нарушает И-8/«один писатель факта движения» — ядро работы этапа 2 ADR-O-458 (Physical Substeps) и Ф5 Этапа 2 WORLD-CENTRIC (единый механизм мутаций).
 2. **Мир уже в цикле двунаправленно** (FIX-6 mirror + FIX-8 enforcement, приоритет «мир старше») — готовая база переноса владения; S186/_pending_transfers пока RAM-only (transitions WorldStateStore не подключён).
 3. **Т5**: семантическое смешение position/local_position у аватара — кандидат-дефект (регистрируется, не чинится в этом шаге).
-4. **update_npc_position** — мёртвый метод (0 вызовов) — кандидат на удаление отдельным шагом гигиены.
+4. **update_npc_position** — УДАЛЁН (2026-12-25): аудит 4/4 чист, канал activity_overrides живёт через SceneChange(NPC_METADATA).
 5. **player_avatar_service** — не писатель (исключён).
 6. Двойная запись координат «по-настоящему» (два независимых вычислителя) отсутствует: все писатели либо один путь SceneChange→SSM, либо синхронизация кэша, либо один дуальный контур с идемпотентностью. Гейт этапа 1 «двойная запись координат отсутствует» — УСЛОВНО ВЫПОЛНЕН: дуальный контур ProjectionEngine/SSM — единственное исключение, задокументировано.
 
