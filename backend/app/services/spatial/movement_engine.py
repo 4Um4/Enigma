@@ -1011,10 +1011,15 @@ class MovementEngine:
             # Н-55 (ТЗДНЯ): временный print-зонд снят (Э-3 завершена, S215).
             # Диагностическая ценность сохранена через logger.warning (L4):
             # молчаливый дроп цели остаётся наблюдаемым в CDS-логах.
+            # D3-PROBE: reason+target_intent в диагностике — источник пустых
+            # целей (93/прогон) без этого поля неопределим (5 создателей
+            # MacroMovementGoal; подозреваемый — target_intent-интенты
+            # LifeEngine, минующие резолв Гейта ②).
             logger.warning(
                 f"[MOVEMENT][DIAG] SILENT_DROP npc={intent.actor_id} reason=NO_TARGET "
                 f"target={intent.target_node_id!r} short={_target_node_id_short!r} "
-                f"cur_pos={current_pos!r}"
+                f"cur_pos={current_pos!r} intent_reason={getattr(intent, 'reason', '')!r} "
+                f"has_target_intent={bool(getattr(intent, 'target_intent', None))}"
             )
             return []
 
