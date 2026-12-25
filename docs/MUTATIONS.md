@@ -1807,3 +1807,10 @@ A10 event_tick (f54c0348), SPEAKER_BIND жанровое различение (0
 - Хук «ADR IMPACT AUDIT REQUIRED» на commitment_resolver (коммит 4ac2d50d) — записать факт L4-фикса в его ADR (LIFE-1) — хвост.
 - Дрифт-гейт ТЗ: chunk_migration оборван на 50% (INVALID); перепрогон replay_determinism в тишине — релей.
 - Итог дня: 54 -> 31 красных (замороженные + интерференция + глубокие: f1_trade закрыт, экономика/RE — по факту чужих правок).
+
+
+## 2026-12-25 — RECONCILIATION C1: транзит помнит финальную цель (final_* в TraversalProposal/traversal_dict, паритет Dual Rail)
+
+Этап C1 контракта RECONCILIATION (Этап B утверждён Мастером: APPROVE WITH CHANGES). TraversalProposal + final_location_id/final_node_id (пустые = TARGET_UNKNOWN); build_traversal_dict пишет оба всегда (write-all-read-all §12.2; TRAVERSAL_REQUIRED_KEYS не расширен — legacy валиден); заполнение из intent в обоих местах создания (movement_engine: _fallback_to_astar + _compile_traversal_plan; fallback = цель интента); паритет shadow-рельса (event_compiler traversal_fields). Различие сущностей: target_node = точка текущего лега, final_node_id = конец маршрута, final_location_id = конечная локация. Микротесты 5 (перенос/пустые-легальны/legacy-валиден/REQUIRED-не-расширен/различие шаг-финал).
+Регресс: test_traversal_final_target + test_boundary_transition + test_workplace_affordance + test_sleep_bed_binding — зелёные. Тест test_d3_cross_location_intent_continuity — приёмочный для C2, в регресс C1 НЕ включён: red и до C1 (трассировка 25.12.2026: t1 транзит room→door_out создан MOVING с заполненными final_*; t2 — S273-supersede безусловно прерывает его (reason '+relocation', movement_engine:252), новый proposal отбрасывается no-op-гейтом SSM (:1027, old_position == value), gc удаляет CANCELLED-зомби → active_traversals пуст → вечная переэмиссия без перемещения). C1-данные в этой цепи ветвлений не меняют — сравнения появляются только в C2.
+Следующий шаг C2: B1.5 → RECONCILIATION (CONTINUE по строгой паре final_* / RECONCILE через арбитра / TARGET_UNKNOWN не прерывает) + учёт no-op-гейта SSM (валидный proposal не теряется).

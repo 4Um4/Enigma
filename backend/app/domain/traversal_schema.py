@@ -136,6 +136,13 @@ class TraversalProposal:
     planning_source: str = "LOCAL_TRAVERSAL"
     # S132.1: Высота дуги для каждого сегмента (0.0 для WALK, max_jump_height для JUMP).
     segment_arc_heights: tuple[float, ...] = (0.0,)
+    # C1/RECONCILIATION (Дефект №3, вердикт Мастера 2026-12-25): финальная цель
+    # ВСЕГО перемещения — не текущий шаг (target_node). Идентичность маршрута
+    # для согласования повторных эмиссий: та же пара (final_location, final_node)
+    # = CONTINUE (дубликат отклоняется, транзит живёт). Пустые = не известна
+    # (TARGET_UNKNOWN: legacy-записи/неустановленная цель — не прерывать по reason).
+    final_location_id: str = ""
+    final_node_id: str = ""
 
 
 class MovementPlanStatus(Enum):
@@ -317,6 +324,10 @@ def build_traversal_dict(proposal: "TraversalProposal") -> Dict[str, Any]:
         "current_waypoint_idx": 0,
         "segment_modes": list(proposal.segment_modes),  # S132.1: Сохраняем семантику сегментов
         "segment_arc_heights": list(proposal.segment_arc_heights),  # S132.1: Сохраняем высоту дуги
+        # C1: финал маршрута (write-all-read-all, §12.2); legacy-записи без
+        # ключей остаются валидны (TRAVERSAL_REQUIRED_KEYS не расширен)
+        "final_location_id": proposal.final_location_id,
+        "final_node_id": proposal.final_node_id,
     }
     # S203.1 (Н-49): fail-fast против silent-PENDING. Игнорирование отказа
     # порождает мёртвую запись: TES не двигает не-MOVING, zombie-GC не чистит

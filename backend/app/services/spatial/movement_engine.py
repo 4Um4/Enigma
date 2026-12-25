@@ -388,6 +388,8 @@ class MovementEngine:
                     # для Phase D Exploration.
                     if intent.actor_id not in (npc_positions or {}):
                         logger.debug(f"[PERSONAL_ROUTE] npc={intent.actor_id} offscreen — gate skipped")
+                        # D3-FIX: без личного маршрута лег = прямая цель (прежнее поведение)
+                        _leg_target = target_loc
                     else:
                         from app.services.npc.personal_route_resolver import (
                             resolve_personal_route,
@@ -434,18 +436,27 @@ class MovementEngine:
                         _sig_entry = (npc_positions or {}).get(intent.actor_id)
                         if isinstance(_sig_entry, dict):
                             _sig_entry.pop("_unknown_route", None)
+                        # D3-FIX (маршрутная семантика, Дефект №3): cross-loc движение
+                        # идёт ПО МАРШРУТУ — цель ЭТОГО шага = следующий хоп личного
+                        # графа, не финал. Раньше boundary искалась напрямик к цели:
+                        # маршрут из 2+ рёбер (цель через промежуточную локацию) давал
+                        # «No boundary node» и вечную переэмиссию без перемещения.
+                        # Одиночное ребро: path[1] == target_loc — поведение прежнее.
+                        # Финал сохранён отдельно: final_* (I-MV2) + target_loc гейта.
+                        _leg_target = _route.path[1] if len(_route.path) > 1 else target_loc
                     current_svc = self._resolve_spatial_service(current_loc, campaign_id, scene_state)
                     if current_svc:
                         logger.debug(
-                            f"[DIAG_BOUNDARY] npc={intent.actor_id} current_loc={current_loc} target_loc={target_loc}"
+                            f"[DIAG_BOUNDARY] npc={intent.actor_id} current_loc={current_loc} "
+                            f"target_loc={target_loc} leg={_leg_target}"
                         )
-                        boundary_node = current_svc.get_boundary_to_neighbor(target_loc)
+                        boundary_node = current_svc.get_boundary_to_neighbor(_leg_target)
 
                         logger.debug(f"[DIAG_BOUNDARY] result={boundary_node}")
                         if boundary_node:
-                            if not target_loc:
+                            if not _leg_target:
                                 logger.error(
-                                    f"[CROSS_LOC_MATERIALIZE] target_loc is empty for {intent.actor_id}! Skipping."
+                                    f"[CROSS_LOC_MATERIALIZE] leg target is empty for {intent.actor_id}! Skipping."
                                 )
                                 continue
                             # S-04: Проверяем, не стоит ли NPC уже на boundary node.
@@ -473,7 +484,7 @@ class MovementEngine:
                                 if intent.actor_id not in _dwell_map:
                                     _dwell_map[intent.actor_id] = {
                                         "ready_tick": tick + BOUNDARY_DWELL_TICKS,
-                                        "neighbor": target_loc,
+                                        "neighbor": _leg_target,
                                         "via": boundary_node.node_id,
                                     }
                                     logger.info(
@@ -491,7 +502,7 @@ class MovementEngine:
                                 if intent.actor_id not in _dwell_near:
                                     _dwell_near[intent.actor_id] = {
                                         "ready_tick": tick + BOUNDARY_DWELL_TICKS,
-                                        "neighbor": target_loc,
+                                        "neighbor": _leg_target,
                                         "via": boundary_node.node_id,
                                     }
                                     logger.info(
@@ -642,7 +653,7 @@ class MovementEngine:
                             target_loc = current_loc
                         else:
                             logger.warning(
-                                f"[CROSS_LOC_INTERCEPT] No boundary node in {current_loc} to {target_loc} for {intent.actor_id}"
+                                f"[CROSS_LOC_INTERCEPT] No boundary node in {current_loc} to {_leg_target} (final: {target_loc}) for {intent.actor_id}"
                             )
                             # ADR-O-314: Нет boundary node — кросс-локационный роутинг невозможен.
                             # Дропаем интент, чтобы предотвратить невалидный SceneChange (SHADOW_COMPILER FAILED).
@@ -857,6 +868,9 @@ class MovementEngine:
             segment_modes=tuple(segment_modes) if segment_modes else ("WALK",),
             planning_source="ASTAR_FALLBACK",
             segment_arc_heights=tuple(segment_arc_heights) if segment_arc_heights else (0.0,),
+            # C1: финал маршрута из намерения (I-MV2 final_*; fallback — цель интента)
+            final_location_id=getattr(intent, "final_location_id", "") or (getattr(intent, "location_id", "") or ""),
+            final_node_id=getattr(intent, "final_node_id", "") or intent.target_node_id.split(":")[-1],
         )
 
         return MovementPlanResult(
@@ -942,6 +956,9 @@ class MovementEngine:
             topology_version=topology_version,
             segment_modes=tuple(segment_modes) if segment_modes else ("WALK",),  # S131: Сохраняем семантику
             planning_source="LOCAL_TRAVERSAL",
+            # C1: финал маршрута из намерения (I-MV2 final_*; fallback — цель интента)
+            final_location_id=getattr(intent, "final_location_id", "") or (getattr(intent, "location_id", "") or ""),
+            final_node_id=getattr(intent, "final_node_id", "") or intent.target_node_id.split(":")[-1],
             segment_arc_heights=tuple(segment_arc_heights) if segment_arc_heights else (0.0,),
         )
 
