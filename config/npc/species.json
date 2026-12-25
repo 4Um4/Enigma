@@ -1,0 +1,44 @@
+{
+  "_meta": {
+    "назначение": "Профили жизненного цикла видов (ADR-O-461, PE Этап 2). Данные, не код: новый вид — запись здесь, возрастная математика не меняется (age_math.py — единственная конверсия года).",
+    "правила": [
+      "life_expectancy_years — СТАТИСТИЧЕСКАЯ характеристика вида, не таймер смерти: гном может прожить дольше, человек умереть раньше; механизм смерти — причинный (состояние тела), не возрастной",
+      "stages — возрастные этапы; последний этап открытый (until_years: null); этап вычисляется life_stage(), не хранится",
+      "зарезервированные поля (maturation_curve, aging_curve, senescence_onset_years) — формат под будущие механизмы, сейчас не реализованы и не читаются",
+      "возраст персонажа ≠ внешний возраст: видовое старение тела — будущий контур (aging_curve)"
+    ],
+    "источник_чисел": "черновик от авторских дел персонажей (Орм 146 лет жив и в силе; масштабы приблизительные — уточнять автором)"
+  },
+  "human": {
+    "label": "человек",
+    "life_expectancy_years": 60,
+    "stages": [
+      { "name": "child", "label": "детство", "until_years": 12 },
+      { "name": "youth", "label": "юность", "until_years": 18 },
+      { "name": "adult", "label": "зрелость", "until_years": 45 },
+      { "name": "elder", "label": "старость", "until_years": 60 },
+      { "name": "aged", "label": "глубокая старость", "until_years": null }
+    ],
+    "_reserved": {
+      "maturation_curve": null,
+      "aging_curve": null,
+      "senescence_onset_years": null
+    }
+  },
+  "gnome": {
+    "label": "гном",
+    "life_expectancy_years": 250,
+    "stages": [
+      { "name": "child", "label": "детство", "until_years": 30 },
+      { "name": "youth", "label": "юность", "until_years": 60 },
+      { "name": "adult", "label": "зрелость", "until_years": 160 },
+      { "name": "elder", "label": "старость", "until_years": 220 },
+      { "name": "aged", "label": "глубокая старость", "until_years": null }
+    ],
+    "_reserved": {
+      "maturation_curve": null,
+      "aging_curve": null,
+      "senescence_onset_years": null
+    }
+  }
+}
