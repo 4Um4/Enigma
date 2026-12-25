@@ -225,6 +225,12 @@ def _contradiction_in_tick(
         try:
             other_urgency = float(other.get("urgency", 0.0) or 0.0)
         except (TypeError, ValueError):
+            # Громкий skip (L4): нечисловая urgency в desire - аномалия данных;
+            # поведение прежнее (пропуск в проверке противоречия), но факт наблюдаем.
+            logger.warning(
+                "[GLC] desire с нечисловой urgency пропущен в проверке противоречия: npc=%r desire=%r",
+                npc.get("npc_id"), other.get("id"),
+            )
             continue
         if other_urgency <= own_urgency:
             continue
