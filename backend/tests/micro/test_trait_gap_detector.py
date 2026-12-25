@@ -43,7 +43,7 @@ def _trait(eid: str, name: str) -> ChronicleEntry:
     )
 
 
-def test_collect_and_status():
+def test_collect_and_status() -> None:
     docs = {
         "maid_lusya": _doc(
             "maid_lusya",
@@ -65,7 +65,7 @@ def test_collect_and_status():
     assert '"records"' in js
 
 
-def test_neighbors_cooccurrence():
+def test_neighbors_cooccurrence() -> None:
     docs = {
         "a": _doc("a", [_portret("p1", "x", ["страсть", "вожделение"])]),
     }

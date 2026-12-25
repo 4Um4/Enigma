@@ -38,7 +38,7 @@ def _make_minimal_game_loop():
 class TestPlayerTurnTimeGate:
     """ADR-O-407: 4 точки контракта — проверка поведения через мок."""
 
-    def test_field_declared_in_init(self):
+    def test_field_declared_in_init(self) -> None:
         """Поле _player_turn_in_flight объявлено в __init__."""
         from app.services.game_loop.game_loop import GameLoop
         import inspect
@@ -46,7 +46,7 @@ class TestPlayerTurnTimeGate:
         src = inspect.getsource(GameLoop.__init__)
         assert "self._player_turn_in_flight" in src, "ADR-O-407: поле _player_turn_in_flight не объявлено в __init__"
 
-    def test_run_turn_adds_campaign_to_set(self):
+    def test_run_turn_adds_campaign_to_set(self) -> None:
         """run_turn try добавляет campaign_id в _player_turn_in_flight."""
         gl = _make_minimal_game_loop()
         # Симуляция: run_turn только начал try-блок
@@ -54,7 +54,7 @@ class TestPlayerTurnTimeGate:
         gl._player_turn_in_flight.add("campaign_A")
         assert "campaign_A" in gl._player_turn_in_flight
 
-    def test_run_turn_finally_discards_campaign(self):
+    def test_run_turn_finally_discards_campaign(self) -> None:
         """run_turn finally всегда сбрасывает флаг, даже при exception."""
         gl = _make_minimal_game_loop()
         gl._player_turn_in_flight.add("campaign_A")
@@ -67,14 +67,14 @@ class TestPlayerTurnTimeGate:
             gl._player_turn_in_flight.discard("campaign_A")
         assert "campaign_A" not in gl._player_turn_in_flight, "ADR-O-407: finally не сбросил флаг при exception"
 
-    def test_discard_idempotent_when_not_present(self):
+    def test_discard_idempotent_when_not_present(self) -> None:
         """discard идемпотентен — safe при отсутствии в сете (возможно при timeout-abort)."""
         gl = _make_minimal_game_loop()
         # discard от отсутствующего campaign_id не падает
         gl._player_turn_in_flight.discard("nonexistent_campaign")
         assert "nonexistent_campaign" not in gl._player_turn_in_flight
 
-    def test_per_campaign_isolation(self):
+    def test_per_campaign_isolation(self) -> None:
         """Флаг для campaign A не блокирует idle_tick campaign B."""
         gl = _make_minimal_game_loop()
         gl._player_turn_in_flight.add("campaign_A")

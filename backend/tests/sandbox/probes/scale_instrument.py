@@ -119,7 +119,7 @@ class ScaleInstrument:
                 self._orig_setup()
                 self._apply_population()
 
-            self._lab._setup = _setup_patched  # type: ignore[method-assign]
+            self._lab._setup = _setup_patched
 
         # Врезка 1: per-tick время вокруг единственной точки всех режимов
         self._orig_tick = self._lab._run_idle_tick_direct
@@ -134,7 +134,7 @@ class ScaleInstrument:
             self._tick_no += 1
             self._emit(ms)
 
-        self._lab._run_idle_tick_direct = _timed  # type: ignore[method-assign]
+        self._lab._run_idle_tick_direct = _timed
 
         # Врезка 2: L1-методы (класс-уровень, probe-процесс, restore в finally)
         cls = _l1_mod.L1Chronicle
@@ -142,7 +142,7 @@ class ScaleInstrument:
             orig = getattr(cls, name)
             self._l1_orig[name] = orig
 
-            def _wrap(*a, _name=name, _orig=orig, **kw):  # type: ignore[misc]
+            def _wrap(*a, _name=name, _orig=orig, **kw):
                 self._l1_calls += 1
                 self._l1_by_name[_name] = self._l1_by_name.get(_name, 0) + 1
                 if _name == "query_raw":
@@ -151,7 +151,7 @@ class ScaleInstrument:
                     self._qraw_callers[_key] = self._qraw_callers.get(_key, 0) + 1
                 return _orig(*a, **kw)
 
-            setattr(cls, name, _wrap)  # type: ignore[assignment]
+            setattr(cls, name, _wrap)
 
     def _patch_bus(self) -> None:
         bus = get_event_bus()
@@ -161,7 +161,7 @@ class ScaleInstrument:
             self._events += 1
             return self._bus_orig(ev)  # type: ignore[misc]
 
-        bus.publish = _count  # type: ignore[method-assign]
+        bus.publish = _count
 
     def _emit(self, ms: float) -> None:
         dlg = -1

@@ -41,23 +41,23 @@ def _resolve(**ov):
 # ═══ T-группа: пины ═══
 
 
-def test_t1_cold_pair_no_care():
+def test_t1_cold_pair_no_care() -> None:
     """T1 (CS17): холодная пара → None — забота = проекция тепла."""
     assert _resolve(rel={B: {"trust": 10.0, "attraction": 5.0}}) is None
 
 
-def test_t2_beloved_fed_no_change():
+def test_t2_beloved_fed_no_change() -> None:
     """T2: B сыт → нет желаемого изменения → None."""
     assert _resolve(others_state={B: {"hunger": 20.0}}) is None
 
 
-def test_t3_no_capacity_no_action():
+def test_t3_no_capacity_no_action() -> None:
     """T3 (CS19): B голоден, связь тёплая, но A пуст (ни еды, ни денег
     выше цены) → None: желание без возможности не действие."""
     assert _resolve(own_profile=_profile(A, goods={}), food_price=100.0) is None
 
 
-def test_t4_contract_who_ne_target():
+def test_t4_contract_who_ne_target() -> None:
     """T4: СТРУКТУРНОЕ различение — who=A, target_of_change=B,
     addressee=B: впервые агент меняет состояние ДРУГОГО."""
     dc = _resolve()
@@ -72,7 +72,7 @@ def test_t4_contract_who_ne_target():
 # ═══ W-группа: контрфакты (мир меняется → структура меняется) ═══
 
 
-def test_w1_warm_pair_with_food_talk_dominates():
+def test_w1_warm_pair_with_food_talk_dominates() -> None:
     """W1: тёплая пара + A имеет еду → talk (подойти, разделить трапезу)
     доминирует над торговыми способами."""
     dc = _resolve()
@@ -81,7 +81,7 @@ def test_w1_warm_pair_with_food_talk_dominates():
     assert w["talk"] > w.get("call_for_help", 0.0)
 
 
-def test_w2_money_no_food_trade_alive():
+def test_w2_money_no_food_trade_alive() -> None:
     """W2: A без еды, но при деньгах → торговый путь жив (купить ДЛЯ B):
     контрфакт меняет доступный набор, не только вес."""
     dc = _resolve(own_profile=_profile(A, goods={}))  # wealth-дефолт ~51G
@@ -91,12 +91,12 @@ def test_w2_money_no_food_trade_alive():
     assert w["talk"] < w["trade"] or w["talk"] > 0.0  # talk жив, trade доминирует без своего ресурса
 
 
-def test_w3_unreachable_beloved_none():
+def test_w3_unreachable_beloved_none() -> None:
     """W3: B далеко (12м) → забота без пути → None (зеркало W5)."""
     assert _resolve(distances={B: 12.0}) is None
 
 
-def test_w4_warmth_gradation():
+def test_w4_warmth_gradation() -> None:
     """W4: глубина тепла градуирует заботу: affection 70 vs 40 —
     веса глубже (фактор живой, не бинарный)."""
     deep = _resolve().method_weights["talk"]
@@ -104,7 +104,7 @@ def test_w4_warmth_gradation():
     assert deep > mild
 
 
-def test_w5_distress_gradation():
+def test_w5_distress_gradation() -> None:
     """W5: лёгкий голод B (55) vs тяжёлый (85) — сильнее distress,
     сильнее давление заботы."""
     strong = _resolve(others_state={B: {"hunger": 85.0}}).method_weights["talk"]
@@ -115,5 +115,5 @@ def test_w5_distress_gradation():
 # ═══ A/A ═══
 
 
-def test_aa_noop_projection():
+def test_aa_noop_projection() -> None:
     assert AffectionDesiredChangeProducer.to_modifiers(None) == {}

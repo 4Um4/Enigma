@@ -27,7 +27,7 @@ from app.services.error_interpreter import get_error_interpreter
 
 class FullErrorLoggingTests(unittest.TestCase):
     @classmethod
-    def setUpClass(cls):
+    def setUpClass(cls) -> None:
         cls.interpreter = get_error_interpreter()
         cls.initial_logs = len(cls.interpreter.get_recent_logs())
 
@@ -55,16 +55,16 @@ class FullErrorLoggingTests(unittest.TestCase):
         self.assertIn(error_name, latest["error_code"] or latest["error_message"].lower())
         print(f"✅ {error_name}: Logged '{latest['error_code']}' - {latest['recommendation'][:100]}")
 
-    def test_timeout_logging(self):
+    def test_timeout_logging(self) -> None:
         self._simulate_and_check("timeout", asyncio.TimeoutError, "LLM timeout")
 
-    def test_oom_logging(self):
+    def test_oom_logging(self) -> None:
         self._simulate_and_check("oom", MemoryError, "VRAM OOM")
 
-    def test_syntax_error_logging(self):
+    def test_syntax_error_logging(self) -> None:
         self._simulate_and_check("syntax", SyntaxError, "Model parse fail")
 
-    def test_generic_model_fail(self):
+    def test_generic_model_fail(self) -> None:
         self._simulate_and_check("model_fail", Exception, "Provider crash")
 
     @patch("app.services.error_interpreter.LOG_FILE")

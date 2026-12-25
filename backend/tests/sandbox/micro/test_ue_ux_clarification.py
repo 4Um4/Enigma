@@ -31,17 +31,17 @@ def _response() -> ChatTurnResponse:
 
 
 @pytest.mark.xfail(strict=True, reason="UX-UE-01 ②: поле clarification не реализовано (Этап 2)")
-def test_response_model_has_clarification_field():
+def test_response_model_has_clarification_field() -> None:
     assert "clarification" in _fields(ChatTurnResponse)
 
 
-def test_resolved_default_clarification_none():
+def test_resolved_default_clarification_none() -> None:
     # Регресс-нуль (R2): RESOLVED-ход ничего не добавляет — уже зелёный
     resp = _response()
     assert getattr(resp, "clarification", None) is None
 
 
-def test_clarification_shape_contract():
+def test_clarification_shape_contract() -> None:
     # Форма (R2): {reason, text, candidates}; reason ≠ RESOLVED;
     # candidates — null | непустой список {npc_id, name} (None ≠ []).
     def check(c: dict) -> None:

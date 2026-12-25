@@ -34,7 +34,7 @@ def _container(state: str):
 # ── door ────────────────────────────────────────────────────────────
 
 
-def test_door_open_closed():
+def test_door_open_closed() -> None:
     res = transition_object(_door("CLOSED"), WorldActionType.OPEN)
     assert res.verdict == TransitionVerdict.PASS
     assert res.new_obj.state == "OPEN"
@@ -43,13 +43,13 @@ def test_door_open_closed():
     assert res2.new_obj.state == "CLOSED"
 
 
-def test_door_no_op_open():
+def test_door_no_op_open() -> None:
     res = transition_object(_door("OPEN"), WorldActionType.OPEN)
     assert res.verdict == TransitionVerdict.NO_OP
     assert res.new_obj is not None and res.new_obj.state == "OPEN"
 
 
-def test_door_lock_unlock():
+def test_door_lock_unlock() -> None:
     res = transition_object(_door("CLOSED"), WorldActionType.LOCK)
     assert res.verdict == TransitionVerdict.PASS
     assert res.new_obj.state == "LOCKED"
@@ -58,7 +58,7 @@ def test_door_lock_unlock():
     assert res2.new_obj.state == "CLOSED"
 
 
-def test_door_close_from_locked_rejected():
+def test_door_close_from_locked_rejected() -> None:
     """ТЗ §22.1: LOCKED→CLOSED только через UNLOCK."""
     res = transition_object(_door("LOCKED"), WorldActionType.CLOSE)
     assert res.verdict == TransitionVerdict.REJECT
@@ -66,7 +66,7 @@ def test_door_close_from_locked_rejected():
     assert res.new_obj is None
 
 
-def test_door_break_repair_resets_damage():
+def test_door_break_repair_resets_damage() -> None:
     res = transition_object(_door("CLOSED"), WorldActionType.BREAK)
     assert res.verdict == TransitionVerdict.PASS
     assert res.new_obj.state == "BROKEN"
@@ -77,7 +77,7 @@ def test_door_break_repair_resets_damage():
     assert res2.new_obj.damage == 0.0
 
 
-def test_door_open_from_broken_keeps_damage():
+def test_door_open_from_broken_keeps_damage() -> None:
     """ТЗ §22.1: BROKEN→OPEN легален; damage-track — физика (О6)."""
     broken = transition_object(_door("CLOSED"), WorldActionType.BREAK).new_obj
     res = transition_object(broken, WorldActionType.OPEN)
@@ -89,12 +89,12 @@ def test_door_open_from_broken_keeps_damage():
 # ── container ───────────────────────────────────────────────────────
 
 
-def test_container_no_op_open():
+def test_container_no_op_open() -> None:
     res = transition_object(_container("OPEN"), WorldActionType.OPEN)
     assert res.verdict == TransitionVerdict.NO_OP
 
 
-def test_container_destroyed_terminal():
+def test_container_destroyed_terminal() -> None:
     res = transition_object(_container("DESTROYED"), WorldActionType.OPEN)
     assert res.verdict == TransitionVerdict.REJECT
     res2 = transition_object(_container("DESTROYED"), WorldActionType.REPAIR)
@@ -104,7 +104,7 @@ def test_container_destroyed_terminal():
 # ── chair (О2: политика над отношениями) ────────────────────────────
 
 
-def test_chair_sit_stand_up():
+def test_chair_sit_stand_up() -> None:
     res = transition_object(_chair(), WorldActionType.SIT, actor_id="npc_1")
     assert res.verdict == TransitionVerdict.PASS
     assert res.new_obj.occupancy == "npc_1"
@@ -113,28 +113,28 @@ def test_chair_sit_stand_up():
     assert res2.new_obj.occupancy is None
 
 
-def test_chair_sit_occupied_rejected():
+def test_chair_sit_occupied_rejected() -> None:
     sat = transition_object(_chair(), WorldActionType.SIT, actor_id="npc_1").new_obj
     res = transition_object(sat, WorldActionType.SIT, actor_id="npc_2")
     assert res.verdict == TransitionVerdict.REJECT
     assert "OCCUPIED" in res.reason
 
 
-def test_chair_take_occupied_rejected():
+def test_chair_take_occupied_rejected() -> None:
     """ТЗ §22.1: OCCUPIED→{AVAILABLE} — взять занятое нельзя."""
     sat = transition_object(_chair(), WorldActionType.SIT, actor_id="npc_1").new_obj
     res = transition_object(sat, WorldActionType.TAKE, actor_id="npc_2")
     assert res.verdict == TransitionVerdict.REJECT
 
 
-def test_chair_break_occupied_rejected():
+def test_chair_break_occupied_rejected() -> None:
     sat = transition_object(_chair(), WorldActionType.SIT, actor_id="npc_1").new_obj
     res = transition_object(sat, WorldActionType.BREAK)
     assert res.verdict == TransitionVerdict.REJECT
     assert "OCCUPIED" in res.reason
 
 
-def test_chair_take_drop():
+def test_chair_take_drop() -> None:
     res = transition_object(_chair(), WorldActionType.TAKE, actor_id="npc_1")
     assert res.verdict == TransitionVerdict.PASS
     assert res.new_obj.holder == "npc_1"
@@ -143,19 +143,19 @@ def test_chair_take_drop():
     assert res2.new_obj.holder is None
 
 
-def test_chair_drop_not_held_rejected():
+def test_chair_drop_not_held_rejected() -> None:
     res = transition_object(_chair(), WorldActionType.DROP)
     assert res.verdict == TransitionVerdict.REJECT
     assert "NOT_HELD" in res.reason
 
 
-def test_chair_stand_up_not_occupied_rejected():
+def test_chair_stand_up_not_occupied_rejected() -> None:
     res = transition_object(_chair(), WorldActionType.STAND_UP)
     assert res.verdict == TransitionVerdict.REJECT
     assert "NOT_OCCUPIED" in res.reason
 
 
-def test_chair_break_then_repair_preserves_relations():
+def test_chair_break_then_repair_preserves_relations() -> None:
     """Auto-release запрещён (ADR-O-371): held-сломанный-починенный
     проецируется как HELD — модель W1 богаче ТЗ (О2)."""
     held = transition_object(_chair(), WorldActionType.TAKE, actor_id="npc_1").new_obj
@@ -170,14 +170,14 @@ def test_chair_break_then_repair_preserves_relations():
     assert repaired.new_obj.holder == "npc_1"
 
 
-def test_chair_move_is_spatial_rejected():
+def test_chair_move_is_spatial_rejected() -> None:
     """О3: MOVED — legacy; перемещение = relocate, не FSM."""
     res = transition_object(_chair(), WorldActionType.MOVE)
     assert res.verdict == TransitionVerdict.REJECT
     assert res.reason == "SPATIAL_OPERATION"
 
 
-def test_unknown_archetype_rejected():
+def test_unknown_archetype_rejected() -> None:
     """О4: bed — до W4 честный отказ."""
     bed = build_world_object("bed_1", "bed", "loc_1", (1.0, 1.0))
     res = transition_object(bed, WorldActionType.OPEN)
@@ -188,13 +188,13 @@ def test_unknown_archetype_rejected():
 # ── damage (О6) ─────────────────────────────────────────────────────
 
 
-def test_damage_object_to_broken():
+def test_damage_object_to_broken() -> None:
     new_door = damage_object(_door("CLOSED"), 1.0)
     assert new_door.state == "BROKEN"
     assert new_door.damage == 1.0
 
 
-def test_damage_accumulates():
+def test_damage_accumulates() -> None:
     mid = damage_object(_door("CLOSED"), 0.4)
     assert mid.state == "CLOSED"
     assert abs(mid.damage - 0.4) < 1e-9
@@ -203,7 +203,7 @@ def test_damage_accumulates():
     assert full.state == "BROKEN"
 
 
-def test_damage_negative_raises():
+def test_damage_negative_raises() -> None:
     with pytest.raises(ValueError):
         damage_object(_door("CLOSED"), -0.5)
 
@@ -211,14 +211,14 @@ def test_damage_negative_raises():
 # ── О6 (вердикт Мастера): archetype-specific damage policy ──────────
 
 
-def test_damage_container_to_destroyed():
+def test_damage_container_to_destroyed() -> None:
     """ТЗ §22.1: терминальное состояние container — DESTROYED, не BROKEN."""
     new_box = damage_object(_container("CLOSED"), 1.0)
     assert new_box.state == "DESTROYED"
     assert new_box.damage == 1.0
 
 
-def test_damage_door_still_broken():
+def test_damage_door_still_broken() -> None:
     new_door = damage_object(_door("CLOSED"), 1.0)
     assert new_door.state == "BROKEN"
 
@@ -226,13 +226,13 @@ def test_damage_door_still_broken():
 # ── О8 (вердикт Мастера): факт перехода + topology-контракт ────────
 
 
-def test_transition_result_carries_old_state():
+def test_transition_result_carries_old_state() -> None:
     res = transition_object(_door("CLOSED"), WorldActionType.OPEN)
     assert res.old_state == "CLOSED"
     assert res.new_obj.state == "OPEN"
 
 
-def test_topology_effect_door_pass_only():
+def test_topology_effect_door_pass_only() -> None:
     door_res = transition_object(_door("CLOSED"), WorldActionType.OPEN)
     assert door_res.topology_effect is True
     chair_res = transition_object(_chair(), WorldActionType.SIT, actor_id="npc_1")
@@ -247,7 +247,7 @@ def test_topology_effect_door_pass_only():
 # ── О7/L4: структурный вердикт ──────────────────────────────────────
 
 
-def test_reject_always_carries_reason():
+def test_reject_always_carries_reason() -> None:
     rejects = [
         transition_object(_door("LOCKED"), WorldActionType.CLOSE),
         transition_object(_chair(), WorldActionType.DROP),
@@ -263,7 +263,7 @@ def test_reject_always_carries_reason():
 # ── store (apply: домен → scene_state) ─────────────────────────────
 
 
-def test_store_apply_transition():
+def test_store_apply_transition() -> None:
     scene_state: dict = {"world_objects": {}}
     WorldObjectStore.spawn(scene_state, "door_1", "door", "loc_1", (1.0, 1.0), state="CLOSED")
     res = WorldObjectStore.apply_transition(scene_state, "door_1", WorldActionType.OPEN)
@@ -271,7 +271,7 @@ def test_store_apply_transition():
     assert WorldObjectStore.get(scene_state, "door_1").state == "OPEN"
 
 
-def test_store_apply_transition_reject_does_not_mutate():
+def test_store_apply_transition_reject_does_not_mutate() -> None:
     scene_state: dict = {"world_objects": {}}
     WorldObjectStore.spawn(scene_state, "door_1", "door", "loc_1", (1.0, 1.0), state="CLOSED")
     res = WorldObjectStore.apply_transition(scene_state, "door_1", WorldActionType.CLOSE)
@@ -279,14 +279,14 @@ def test_store_apply_transition_reject_does_not_mutate():
     assert WorldObjectStore.get(scene_state, "door_1").state == "CLOSED"
 
 
-def test_store_apply_damage():
+def test_store_apply_damage() -> None:
     scene_state: dict = {"world_objects": {}}
     WorldObjectStore.spawn(scene_state, "door_1", "door", "loc_1", (1.0, 1.0), state="CLOSED")
     WorldObjectStore.apply_damage(scene_state, "door_1", 1.0)
     assert WorldObjectStore.get(scene_state, "door_1").state == "BROKEN"
 
 
-def test_store_chair_relation_transition():
+def test_store_chair_relation_transition() -> None:
     """О2-интеграция: chair-переход через relations в scene_state."""
     scene_state: dict = {"world_objects": {}}
     WorldObjectStore.spawn(scene_state, "chair_1", "chair", "loc_1", (1.0, 1.0), state="AVAILABLE")

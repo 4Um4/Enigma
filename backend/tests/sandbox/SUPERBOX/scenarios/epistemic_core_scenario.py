@@ -40,7 +40,7 @@ class MockReliabilityProvider:
         return self.trust_map.get((observer, source), 0.5)
 
 
-def run_tests():
+def run_tests() -> None:
     print("\n" + "=" * 60)
     print("🧪 СУПЕРБОКС-002: Тесты Эпистемического Ядра")
     print("=" * 60)

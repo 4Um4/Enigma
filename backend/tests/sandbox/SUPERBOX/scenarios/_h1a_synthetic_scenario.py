@@ -111,7 +111,7 @@ class _AnyObject:
     pass
 
 
-def _call_score_all_on_mock(npc_id: str, tap, behavior):
+def _call_score_all_on_mock(npc_id: str, tap, behavior) -> None:
     """Вызывает DecisionHub._score_all (через wrapper) с mock-аргументами.
 
     КЛЮЧЕВОЙ ТРЮК: временно подменяем tap._orig_score_all на behavior,
@@ -283,7 +283,7 @@ def main() -> int:
     # === Сценарий 5: исключение внутри execute() ===
     print("=== Scenario 5: exception inside execute() ===")
 
-    def execute_5():
+    def execute_5() -> None:
         raise RuntimeError("execute failed")
 
     orch5 = MockTickOrchestrator(execute_5)

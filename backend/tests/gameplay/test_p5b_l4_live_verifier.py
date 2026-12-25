@@ -142,7 +142,7 @@ def _make_dialogue_artifact(text: str, proposition: dict | None = PROP_INSULT):
     )
 
 
-def _capture_events(events: list, trace: ArtifactTrace):
+def _capture_events(events: list, trace: ArtifactTrace) -> None:
     """Extract NPC_SPOKE + COMMUNICATION_CLAIM from events list."""
     from app.services.events.event_types import EventType
 
@@ -161,7 +161,7 @@ def _capture_events(events: list, trace: ArtifactTrace):
 class TestL4LiveVerifier:
     """P5-B Step 5+6: real-LLM verifier tests."""
 
-    def test_l4_positive_verifier_confirms_rumor(self):
+    def test_l4_positive_verifier_confirms_rumor(self) -> None:
         """Step 5 positive: Люся сообщает слух → verifier YES."""
         from app.services.cognition.proposition_verifier import PropositionVerifier
 
@@ -175,7 +175,7 @@ class TestL4LiveVerifier:
             f"Expected Hermes-3 to confirm proposition in rumor text, but verifier returned {confirmed}."
         )
 
-    def test_l4_negative_verifier_rejects_off_topic(self):
+    def test_l4_negative_verifier_rejects_off_topic(self) -> None:
         """Step 6 negative: Люся off-topic → verifier NO."""
         from app.services.cognition.proposition_verifier import PropositionVerifier
 
@@ -187,7 +187,7 @@ class TestL4LiveVerifier:
         print(f"[NEGATIVE off-topic] confirmed={confirmed}")
         assert confirmed is False, f"Expected Hermes-3 to REJECT off-topic text, but verifier returned {confirmed}."
 
-    def test_l4_negative_verifier_rejects_negation(self):
+    def test_l4_negative_verifier_rejects_negation(self) -> None:
         """Step 6 negative: Люся отрицает → verifier NO."""
         from app.services.cognition.proposition_verifier import PropositionVerifier
 
@@ -203,7 +203,7 @@ class TestL4LiveVerifier:
 class TestL4LiveMaterializer:
     """P5-B Step 5+6: materializer + verifier integration with audit."""
 
-    def test_l4_positive_materializer_emits_both_events(self):
+    def test_l4_positive_materializer_emits_both_events(self) -> None:
         """Positive: materializer with real LLM → NPC_SPOKE + COMMUNICATION_CLAIM."""
         trace = ArtifactTrace()
         mat = _build_materializer_with_spy(trace)
@@ -223,7 +223,7 @@ class TestL4LiveMaterializer:
         assert trace.candidate_proposition == PROP_INSULT
         assert trace.llm_text == text
 
-    def test_l4_negative_materializer_suppresses_claim_no_bypass(self):
+    def test_l4_negative_materializer_suppresses_claim_no_bypass(self) -> None:
         """Negative + no-bypass: off-topic → NPC_SPOKE only, COMMUNICATION_CLAIM suppressed.
 
         Master no-bypass contract: candidate proposition НЕ попадает слушателю
@@ -265,7 +265,7 @@ class TestL4LiveMaterializer:
         print("\n[NO-BYPASS] OK: NPC_SPOKE has no proposition, COMMUNICATION_CLAIM suppressed")
         print("[NO-BYPASS] Listener EpistemicStore will NOT receive this proposition")
 
-    def test_l4_audit_artifacts_all_four_persisted(self):
+    def test_l4_audit_artifacts_all_four_persisted(self) -> None:
         """Master audit requirement: 4 artifacts persisted in trace."""
         trace = ArtifactTrace()
         mat = _build_materializer_with_spy(trace)

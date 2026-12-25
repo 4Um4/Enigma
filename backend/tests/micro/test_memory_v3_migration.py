@@ -67,7 +67,7 @@ def _v2_db(tmp_path, n_rows: int = 2):
     return db
 
 
-def test_v3_spec_chain_validates_head3():
+def test_v3_spec_chain_validates_head3() -> None:
     register_enigma_memory_v3()
     heads = dict(mr.validate_registry())
     assert heads["enigma_memory"] == 3

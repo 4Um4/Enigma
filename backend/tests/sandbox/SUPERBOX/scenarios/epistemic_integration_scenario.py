@@ -25,7 +25,7 @@ from app.domain.decision_context import DecisionContext
 from app.domain.epistemology import EpistemicContext
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("🔗 СУПЕРБОКС-007: Интеграция EpistemicContext -> DecisionContext")
     print("=" * 60)

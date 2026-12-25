@@ -25,7 +25,7 @@ LOG_PATH = OUT / "run_log.txt"
 
 
 class EventCapture:
-    def __init__(self):
+    def __init__(self) -> None:
         self.npc_spoke = []
         self.comm_claims = []
         self.all_events = []
@@ -213,7 +213,7 @@ def parse_decision_traces(log_text):
     return traces
 
 
-def main():
+def main() -> None:
     # Redirect ALL stdout/stderr to run_log.txt
     log_file = open(LOG_PATH, "w", encoding="utf-8")
     old_out, old_err = sys.stdout, sys.stderr

@@ -104,7 +104,7 @@ def _spy(event):
         print(f"[S2-PAYLOAD] source_attr={getattr(event, 'source', '?')!r} keys={sorted(_pl.keys())}")
 
 
-def _quiet():
+def _quiet() -> None:
     import logging
 
     logging.basicConfig(level=logging.WARNING)
@@ -221,7 +221,7 @@ def main() -> int:
     import logging
 
     class _TailHandler(logging.Handler):
-        def __init__(self):
+        def __init__(self) -> None:
             super().__init__()
             self.records = []
 

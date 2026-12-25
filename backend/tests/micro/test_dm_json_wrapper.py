@@ -43,7 +43,7 @@ def test_dm_json_wrapper_table(case, raw, expected):
     assert "dm_response" not in out.dm_text, f"[{case}] wrapper leaked"
 
 
-def test_plain_text_with_brace_stays_text():
+def test_plain_text_with_brace_stays_text() -> None:
     """Depth-guard: строка с '{' но не валидный JSON — не разваливается,
     поведение прежнее (декодирование не рекурсивное)."""
     raw = "{непонятно что"

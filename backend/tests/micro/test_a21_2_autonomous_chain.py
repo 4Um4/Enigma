@@ -67,7 +67,7 @@ def _make_profile(archetype):
     return p
 
 
-def test_autonomous_rumor_chain_trajectory():
+def test_autonomous_rumor_chain_trajectory() -> None:
     """
     Цепочка: A (вор) -> C (служанка) -> D (страж) -> E (торговец).
     Фиксируем уверенность и реальный выбор интента на каждом этапе.

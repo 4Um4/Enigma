@@ -148,7 +148,7 @@ def patch_resolver(loop: Any):
         _stamp(f"RES.resolve:POST agent={agent_id}", context=rec_summary)
         return result
 
-    resolver.resolve = _spy_resolve  # type: ignore
+    resolver.resolve = _spy_resolve
 
     # Wrap to_modifiers (staticmethod, but accessible via instance)
     orig_mods = resolver.to_modifiers
@@ -166,7 +166,7 @@ def patch_resolver(loop: Any):
             )
         return mods
 
-    resolver.to_modifiers = _spy_mods  # type: ignore
+    resolver.to_modifiers = _spy_mods
     return resolver
 
 
@@ -218,7 +218,7 @@ def patch_decision_hub():
             _stamp(f"DH.compute:EXIT npc={npc_id}", decision=dec_summary, communication=comm_summary)
         return result
 
-    DecisionHub.compute = _spy_compute  # type: ignore
+    DecisionHub.compute = _spy_compute
 
 
 def attach_spies(loop: Any):
@@ -235,7 +235,7 @@ def attach_spies(loop: Any):
             )
             return orig_oc(event)
 
-        sub.on_claim_event = _spy_oc  # type: ignore
+        sub.on_claim_event = _spy_oc
 
     # Wrap bus.publish for NPC_SPOKE + all events
     bus = get_event_bus()
@@ -253,10 +253,10 @@ def attach_spies(loop: Any):
             )
         return orig_pub(evt)
 
-    bus.publish = _spy_pub  # type: ignore
+    bus.publish = _spy_pub
 
 
-def publish_insult(target_id: str = "maid_lusya"):
+def publish_insult(target_id: str = "maid_lusya") -> None:
     payload = {
         "action_type": "player_insults",
         "target_id": target_id,

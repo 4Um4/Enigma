@@ -15,7 +15,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..",
 from app.services.game_loop.speech_scheduler import SpeechScheduler
 
 
-def test_pacing_and_deduplication():
+def test_pacing_and_deduplication() -> None:
     """Сценарий: 6 NPC / 11 быстрых idle ticks не должны порождать лавину LLM-вызовов."""
     scheduler = SpeechScheduler()
 
@@ -43,7 +43,7 @@ def test_pacing_and_deduplication():
     print(f"✅ PASS: Pacing & Deduplication. Admitted {admitted_count} out of 66 requests.")
 
 
-def test_dialogue_cadence():
+def test_dialogue_cadence() -> None:
     """Сценарий: A -> B -> A -> B, а не A -> A -> A."""
     scheduler = SpeechScheduler()
 
@@ -75,7 +75,7 @@ def test_dialogue_cadence():
     print("✅ PASS: Dialogue Cadence A->B allowed, A->A denied.")
 
 
-def test_duplicate_suppression():
+def test_duplicate_suppression() -> None:
     """Сценарий: один и тот же каузальный контекст не порождает несколько вызовов."""
     scheduler = SpeechScheduler()
 

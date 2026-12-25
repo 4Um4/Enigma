@@ -67,7 +67,7 @@ REG_OK = CanonicalRegistry(
 # ---- СЛУЧАЙ 1: согласованный объект проходит ----
 
 
-def test_case1_consistent_document_passes():
+def test_case1_consistent_document_passes() -> None:
     """Документ без CONTRADICTION → гейт пропускает (нет ValueError)."""
     doc = _doc(
         "maid_lusya",
@@ -87,7 +87,7 @@ def test_case1_consistent_document_passes():
 # ---- СЛУЧАЙ 2: CONTRADICTION canon-level блокирует ----
 
 
-def test_case2_contradiction_blocks_with_fix_hint():
+def test_case2_contradiction_blocks_with_fix_hint() -> None:
     """RESOLVED EntityRef на несуществующего NPC → ValueError с fix_hint."""
     doc = _doc(
         "maid_lusya",
@@ -115,7 +115,7 @@ def test_case2_contradiction_blocks_with_fix_hint():
 # ---- СЛУЧАЙ 3: диагностическое нарушение НЕ блокирует ----
 
 
-def test_case3_diagnostic_finding_does_not_block():
+def test_case3_diagnostic_finding_does_not_block() -> None:
     """GAP/MERGE_CANDIDATE/QUESTION/QUESTION/CANON_SYNC/INFO — не блокируют."""
     # Документ с GAP (событие без даты между якорями) — не CONTRADICTION
     doc = _doc(
@@ -133,7 +133,7 @@ def test_case3_diagnostic_finding_does_not_block():
 # ---- СЛУЧАЙ 4: техническая ошибка сервиса → не маскируется под успех ----
 
 
-def test_case4_service_exception_not_masked():
+def test_case4_service_exception_not_masked() -> None:
     """Если ConsistencyService.check бросает Exception — пробрасывается как 500."""
     doc = _doc("maid_lusya", [_entry("maid_lusya", eid="e1", historical_age=10)])
 

@@ -48,13 +48,13 @@ def _resolve(hub, intent="trade", event=None):
     )
 
 
-def test_causal_addressee_beats_proximity_fallback():
+def test_causal_addressee_beats_proximity_fallback() -> None:
     """Причина знает цель: голодный trade → tavern_keeper_tornin,
     даже когда резолверу некого найти (изоляция — кейс p7_e1)."""
     assert _resolve(_hub("tavern_keeper_tornin")) == "tavern_keeper_tornin"
 
 
-def test_explicit_target_beats_causal():
+def test_explicit_target_beats_causal() -> None:
     """Реактивность выше причины: явная цель события побеждает."""
     res = _resolve(
         _hub("tavern_keeper_tornin"),
@@ -63,7 +63,7 @@ def test_explicit_target_beats_causal():
     assert res == "player"
 
 
-def test_self_addressee_ignored():
+def test_self_addressee_ignored() -> None:
     """Адресат == сам агент (защита от самотаргетинга)."""
     res = _resolve(_hub("hungry_npc"))
     assert res != "hungry_npc"

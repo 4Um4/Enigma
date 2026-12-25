@@ -37,7 +37,7 @@ NPC_A = "guard_borko"
 NPC_B = "thief_shadow"
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("SUPERBOX-014: Эпистемическое замыкание для игрока")
     print("=" * 60)

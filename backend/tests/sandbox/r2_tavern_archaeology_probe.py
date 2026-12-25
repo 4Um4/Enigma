@@ -132,7 +132,7 @@ def _load_map_file(path: Path) -> Tuple[Optional[Any], str]:
             return None, "json-error"
     elif suffix in (".yaml", ".yml"):
         try:
-            import yaml  # type: ignore
+            import yaml
 
             return yaml.safe_load(raw), "yaml"
         except ImportError:
@@ -146,7 +146,7 @@ def _load_map_file(path: Path) -> Tuple[Optional[Any], str]:
             return tomllib.loads(raw), "toml"
         except Exception:
             try:
-                import toml  # type: ignore
+                import toml
 
                 return toml.loads(raw), "toml"
             except Exception:

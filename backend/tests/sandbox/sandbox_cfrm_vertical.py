@@ -247,7 +247,7 @@ def run_cfrm_sandbox() -> bool:
 
 
 @pytest.mark.parametrize("run_id", range(8))
-def test_cfrm_sandbox_deterministic(run_id: int):
+def test_cfrm_sandbox_deterministic(run_id: int) -> None:
     """Pytest обёртка: 8/10 зелёных прогонов гарантируют детерминизм."""
     assert run_cfrm_sandbox() is True
 

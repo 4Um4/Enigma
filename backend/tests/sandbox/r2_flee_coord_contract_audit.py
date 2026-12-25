@@ -63,7 +63,7 @@ class TeeStream:
             except Exception:
                 pass
 
-    def flush(self):
+    def flush(self) -> None:
         for s in self.streams:
             try:
                 s.flush()

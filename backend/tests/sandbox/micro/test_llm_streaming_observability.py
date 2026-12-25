@@ -25,7 +25,7 @@ from diagnostics.pattern_registry import COMPILED
 class TestRouterStreamingObservability:
     """Router.notify_stream_start/end — корректность маркеров."""
 
-    def test_notify_stream_start_returns_context(self):
+    def test_notify_stream_start_returns_context(self) -> None:
         r = ModelRouter()
         ctx = r.notify_stream_start("dm_narrative", "narrative")
         assert "start_time" in ctx
@@ -55,21 +55,21 @@ class TestRouterStreamingObservability:
 class TestPatternRegistryStreaming:
     """Pattern registry распознаёт [R4A_STREAM] маркеры."""
 
-    def test_llm_stream_call_pattern_matches(self):
+    def test_llm_stream_call_pattern_matches(self) -> None:
         line = "[R4A_STREAM] calling stream_tokens(), agent=dm_narrative, capability=narrative"
         assert COMPILED["llm_stream_call"].search(line) is not None
 
-    def test_llm_stream_call_pattern_no_false_positive(self):
+    def test_llm_stream_call_pattern_no_false_positive(self) -> None:
         line = "[R4A_POOL] calling complete() on lumimaid_v02_8b..."
         assert COMPILED["llm_stream_call"].search(line) is None
 
-    def test_llm_stream_response_pattern_extracts_chars(self):
+    def test_llm_stream_response_pattern_extracts_chars(self) -> None:
         line = "[R4A_STREAM] stream complete, 247 chars in 1523ms"
         m = COMPILED["llm_stream_response"].search(line)
         assert m is not None
         assert m.group(1) == "247"
 
-    def test_llm_stream_response_pattern_no_false_positive(self):
+    def test_llm_stream_response_pattern_no_false_positive(self) -> None:
         line = "[R4A_WORKER] returned 100 chars"
         assert COMPILED["llm_stream_response"].search(line) is None
 
@@ -85,26 +85,26 @@ class TestCausalObserverStreaming:
         obs._tick_checker = MagicMock(spec=TickHealthChecker)
         return obs
 
-    def test_stream_call_dispatches_on_llm_call(self):
+    def test_stream_call_dispatches_on_llm_call(self) -> None:
         obs = self._make_observer()
         line = "2026-06-11 22:50:00 app.services.llm.router INFO: [R4A_STREAM] calling stream_tokens(), agent=dm_narrative, capability=narrative"
         obs._dispatch(line)
         obs._tick_checker.on_llm_call.assert_called_once()
 
-    def test_stream_response_dispatches_on_llm_response(self):
+    def test_stream_response_dispatches_on_llm_response(self) -> None:
         obs = self._make_observer()
         line = "2026-06-11 22:50:03 app.services.llm.router INFO: [R4A_STREAM] stream complete, 247 chars in 3100ms"
         obs._dispatch(line)
         obs._tick_checker.on_llm_response.assert_called_once_with(247)
 
-    def test_pool_call_still_works(self):
+    def test_pool_call_still_works(self) -> None:
         """Регрессионный: [R4A_POOL] маркеры по-прежнему работают."""
         obs = self._make_observer()
         line = "2026-06-11 22:50:00 app.services.llm.router INFO: [R4A_POOL] calling complete() on lumimaid_v02_8b..."
         obs._dispatch(line)
         obs._tick_checker.on_llm_call.assert_called_once()
 
-    def test_worker_response_still_works(self):
+    def test_worker_response_still_works(self) -> None:
         """Регрессионный: [R4A_WORKER] маркеры по-прежнему работают."""
         obs = self._make_observer()
         line = "2026-06-11 22:50:01 app.services.llm.router INFO: [R4A_WORKER] returned 500 chars"

@@ -59,7 +59,7 @@ class TeeStream:
             except Exception:
                 pass
 
-    def flush(self):
+    def flush(self) -> None:
         for s in self.streams:
             try:
                 s.flush()
@@ -246,7 +246,7 @@ def main() -> int:
         from app.services.events.event_types import EventType
         from app.domain.events import EventDTO
         from app.services.events.claim_event_subscriber import ClaimEventSubscriber
-        from app.domain.epistemology import Proposition, Predicate  # type: ignore
+        from app.domain.epistemology import Proposition, Predicate
 
         settings.saves_dir = str(temp_dir)
         settings.environment = "development"

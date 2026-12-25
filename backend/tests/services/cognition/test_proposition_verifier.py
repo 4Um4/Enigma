@@ -62,7 +62,7 @@ PROP_INSULT = {
 }
 
 
-def test_correct_transmission_returns_true():
+def test_correct_transmission_returns_true() -> None:
     """Master случай 1: LLM-реплика действительно сообщает proposition → YES."""
     text = "Торнин, я слышала от Люси, что этот Open_road оскорбил вас за спиной. Говорил неприятные вещи."
     llm = _StubLLM("YES")
@@ -78,7 +78,7 @@ def test_correct_transmission_returns_true():
     assert llm.calls[0][1]["timeout"] is not None
 
 
-def test_silence_returns_false():
+def test_silence_returns_false() -> None:
     """Master случай 2: LLM-реплика говорит о погоде → proposition не затронут → NO."""
     text = "Сегодня славная погода, не правда ли? Я слышала, лорд мэр устраивает бал на следующей неделе."
     llm = _StubLLM("NO")
@@ -89,7 +89,7 @@ def test_silence_returns_false():
     assert confirmed is False
 
 
-def test_negation_returns_false():
+def test_negation_returns_false() -> None:
     """Master случай 3: LLM-реплика явно отрицает proposition → NO."""
     text = "Торнин, не верьте слухам. Ничего подобного не было — Open_road вас не оскорблял, это кто-то напутал."
     llm = _StubLLM("NO")
@@ -100,7 +100,7 @@ def test_negation_returns_false():
     assert confirmed is False
 
 
-def test_distortion_returns_false():
+def test_distortion_returns_false() -> None:
     """Master случай 4: LLM-реплика говорит про другой объект → искажение → NO."""
     text = "Я слышала, что Open_road оскорбил горана. Вот негодяй!"
     llm = _StubLLM("NO")
@@ -111,7 +111,7 @@ def test_distortion_returns_false():
     assert confirmed is False
 
 
-def test_empty_text_returns_false_without_llm_call():
+def test_empty_text_returns_false_without_llm_call() -> None:
     """Пустая реплика → барьер в верификаторе → NO, без LLM-вызова."""
     llm = _StubLLM("YES")
     verifier = PropositionVerifier(llm)
@@ -122,7 +122,7 @@ def test_empty_text_returns_false_without_llm_call():
     assert llm.calls == [], "LLM не должен вызываться на пустом тексте"
 
 
-def test_whitespace_only_text_returns_false_without_llm_call():
+def test_whitespace_only_text_returns_false_without_llm_call() -> None:
     """Текст из одних пробелов → тоже считается пустым → NO, без LLM."""
     llm = _StubLLM("YES")
     verifier = PropositionVerifier(llm)
@@ -133,7 +133,7 @@ def test_whitespace_only_text_returns_false_without_llm_call():
     assert llm.calls == []
 
 
-def test_llm_runtime_failure_is_fail_closed():
+def test_llm_runtime_failure_is_fail_closed() -> None:
     """LLM-клиент бросает RuntimeError → fail-closed → verify=False (без паники)."""
     llm = _StubLLM("YES", fail=True)
     verifier = PropositionVerifier(llm)
@@ -143,7 +143,7 @@ def test_llm_runtime_failure_is_fail_closed():
     assert confirmed is False
 
 
-def test_llm_timeout_is_fail_closed():
+def test_llm_timeout_is_fail_closed() -> None:
     """Master условие A+D: LLM-клиент бросает TimeoutError → fail-closed=False."""
     llm = _StubLLM("YES", fail_with_timeout=True)
     verifier = PropositionVerifier(llm, timeout=2.0)
@@ -171,7 +171,7 @@ def test_llm_timeout_is_fail_closed():
         ("I think yes", False),
     ],
 )
-def test_verdict_parsing(raw_response: str, expected: bool):
+def test_verdict_parsing(raw_response: str, expected: bool) -> None:
     """Парсинг LLM-вердикта устойчив к регистру, пробелам и «мусорным» ответам."""
     llm = _StubLLM(raw_response)
     verifier = PropositionVerifier(llm)
@@ -179,7 +179,7 @@ def test_verdict_parsing(raw_response: str, expected: bool):
     assert verifier.verify(PROP_INSULT, "Open_road оскорбил вас.") is expected
 
 
-def test_passthrough_verifier_is_test_only_contract():
+def test_passthrough_verifier_is_test_only_contract() -> None:
     """PassthroughVerifier — legacy-контракт для ЯВНОГО внедрения в P1-P4 тестах."""
     pv = PassthroughVerifier()
 
@@ -188,7 +188,7 @@ def test_passthrough_verifier_is_test_only_contract():
     assert pv.verify({}, "любой текст") is True
 
 
-def test_negative_polarity_negation_confirmed():
+def test_negative_polarity_negation_confirmed() -> None:
     """Master условие C: polarity=False — реплика, выражающая ОТРИЦАНИЕ → YES."""
     prop_negative = {
         "subject": "Open_road",
@@ -206,7 +206,7 @@ def test_negative_polarity_negation_confirmed():
     assert "отрицательное" in llm.calls[0][0]
 
 
-def test_negative_polarity_confirmation_rejected():
+def test_negative_polarity_confirmation_rejected() -> None:
     """Master условие C: polarity=False, но реплика подтверждает отношение → NO."""
     prop_negative = {
         "subject": "Open_road",
@@ -223,7 +223,7 @@ def test_negative_polarity_confirmation_rejected():
     assert confirmed is False
 
 
-def test_positive_polarity_rejects_negating_replica():
+def test_positive_polarity_rejects_negating_replica() -> None:
     """Master условие C (обратный случай): polarity=True, реплика отрицает → NO."""
     text = "Open_road вас не оскорблял, Торнин. Это клевета."
     llm = _StubLLM("NO")

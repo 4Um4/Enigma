@@ -33,7 +33,7 @@ from app.services.npc.kernel_rng import KernelRNG
 from app.services.npc.npc_loader import load_npc_profiles_from_config
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("🧮 СУПЕРБОКС-011: Композиция Модификаторов")
     print("=" * 60)

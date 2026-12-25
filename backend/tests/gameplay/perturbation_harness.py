@@ -101,11 +101,11 @@ class _TapRegistry:
             _registry.stash.append(_result)
             return _result
 
-        _orch.execute = _tapped_execute  # type: ignore[method-assign]
+        _orch.execute = _tapped_execute
 
     def detach(self) -> None:
         if self._orig is not None:
-            self._orch.execute = self._orig  # type: ignore[method-assign]
+            self._orch.execute = self._orig
             self._orig = None
             self._orch = None
 

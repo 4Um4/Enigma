@@ -93,7 +93,7 @@ def _get_epistemic_store(harness: TavernGameplayHarness) -> Any:
 class TestP5ACognitionBlock:
     """P5-A Step 1: verify cognition block contains belief after rumor propagation."""
 
-    def test_belief_reaches_tornin_cognition(self):
+    def test_belief_reaches_tornin_cognition(self) -> None:
         """Player insults Tornin → Lusya tells Tornin → belief in EpistemicStore(tornin).
 
         Cognition block (CognitionContextResolver.resolve_block) содержит belief
@@ -169,7 +169,7 @@ class TestP5ACognitionBlock:
         print("\n[P5-A Step 1] PASSED: Tornin's cognition contains belief about insult")
         print("[P5-A Step 1] Belief reached cognition block — ready for LLM to use it")
 
-    def test_control_no_insult_no_belief(self):
+    def test_control_no_insult_no_belief(self) -> None:
         """Control: no insult → no belief in EpistemicStore(tornin)."""
         _h = TavernGameplayHarness(seed=42, location="tavern")
         _h.new_game()

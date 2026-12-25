@@ -61,7 +61,7 @@ def _make_traversal(target_node="tavern:exit_east", from_node="tavern:main_hall"
 # ── Тест 1: Boundary traversal создаёт SceneChange с target_location_id ──
 
 
-def test_boundary_traversal_emits_transition_scene_change():
+def test_boundary_traversal_emits_transition_scene_change() -> None:
     """Traversal через boundary edge создаёт SceneChange с target_location_id."""
     from app.services.tick_orchestrator import TickOrchestrator
 
@@ -135,7 +135,7 @@ def test_boundary_traversal_emits_transition_scene_change():
 # ── Тест 2: MovementEngine не переключает чанк напрямую ──
 
 
-def test_movement_engine_does_not_switch_chunk():
+def test_movement_engine_does_not_switch_chunk() -> None:
     """MovementEngine не знает про чанки — только SceneChange."""
     from app.domain.movement import MacroMovementGoal
     from app.services.spatial.movement_engine import MovementEngine
@@ -170,7 +170,7 @@ def test_movement_engine_does_not_switch_chunk():
 # ── Тест 3: apply_changes выполняет snap при boundary transition ──
 
 
-def test_runtime_applies_boundary_snap():
+def test_runtime_applies_boundary_snap() -> None:
     """SceneStateManager.apply_changes() материализует NPC в новом чанке."""
     from app.services.scene_state_manager import SceneStateManager
 
@@ -239,7 +239,7 @@ def test_runtime_applies_boundary_snap():
 # ── Тест 4 (опциональный): Non-boundary traversal не триггерит transition ──
 
 
-def test_non_boundary_traversal_emits_no_transition():
+def test_non_boundary_traversal_emits_no_transition() -> None:
     """Обычный traversal внутри чанка НЕ заполняет target_location_id."""
     from app.services.tick_orchestrator import TickOrchestrator
 
@@ -273,7 +273,7 @@ def test_non_boundary_traversal_emits_no_transition():
 # ── Тест 5 (FIX-I, DEF-I): boundary resolvitsya v grafe tselevoy lokatsii ──
 
 
-def test_fix_i_boundary_resolution_uses_target_location_service():
+def test_fix_i_boundary_resolution_uses_target_location_service() -> None:
     """Nochnaya scena DEF-I: orchestrator._spatial_service — servis AKTIVNOY
     lokatsii (tavern), traversal zavershaetsya na boundary-uzle CHUZOY lokatsii
     (city_gate:exit_west). FIX-I: servis resolvitsya po prefiksu target_node,

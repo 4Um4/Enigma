@@ -65,7 +65,7 @@ class GameLoopBridge:
 
     def __init__(self, data_dir: str = "data") -> None:
         self._data_dir = Path(data_dir)
-        self._loop = None  # type: ignore[assignment]  # backend GameLoop, создаётся в initialize()
+        self._loop = None  # backend GameLoop, создаётся в initialize()
         self._ready = False
         # E.1: Persistent event loop для устранения asyncio.run() на каждый ход
         self._async_loop: Optional[asyncio.AbstractEventLoop] = None

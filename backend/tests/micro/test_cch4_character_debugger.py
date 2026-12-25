@@ -147,7 +147,7 @@ def test_cch4_debug_returns_canon_sources_when_present(tmp_path):
     assert sources["cause_candidates_count"] == 0
 
 
-def test_cch4_debug_isolation_from_hud():
+def test_cch4_debug_isolation_from_hud() -> None:
     """T-CCH-08: Debugger endpoint НЕ входит в WorldSnapshotDTO.
 
     Греп-инвариант: WorldSnapshotDTO не содержит character_debug ключа.
@@ -180,7 +180,7 @@ def test_cch4_debug_read_only_does_not_mutate(tmp_path):
     assert result1 == result2  # read-only — нет side effects
 
 
-def test_cch4_debug_endpoint_registered_on_router():
+def test_cch4_debug_endpoint_registered_on_router() -> None:
     """Маршрут GET /chronicle/{campaign}/{npc}/debug зарегистрирован."""
     paths = [r.path for r in chronicle_router.routes]
     debug_path = "/chronicle/{campaign_id}/{npc_id}/debug"

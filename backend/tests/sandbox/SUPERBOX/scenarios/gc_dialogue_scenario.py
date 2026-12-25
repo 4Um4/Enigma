@@ -56,7 +56,7 @@ def _spy(event):
 class _SchedCapture(logging.Handler):
     """Пассивный сбор логов TaskScheduler (D2: маркер liveness-gate)."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(level=logging.INFO)
         self.records = []
 

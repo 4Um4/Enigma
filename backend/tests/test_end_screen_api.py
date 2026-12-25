@@ -23,7 +23,7 @@ class TestEndScreenApiContract:
         c.init_campaign("Open_road")
         return c
 
-    def test_end_screen_contract_fields(self, controller: MvpTavernController):
+    def test_end_screen_contract_fields(self, controller: MvpTavernController) -> None:
         """Тест: EndScreenData содержит все поля, нужные для отрисовки UI."""
         # Симулируем действие игрока (шантаж Люси подвалом)
         action = PlayerAction(

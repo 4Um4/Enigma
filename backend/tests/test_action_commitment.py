@@ -59,7 +59,7 @@ def _mk(initial_status="PROPOSED", npc_id="npc1", tick=1, ordinal=1):
 
 
 class TestCommitmentFSM:
-    def test_matrix_allowed_and_forbidden(self):
+    def test_matrix_allowed_and_forbidden(self) -> None:
         """Каждый разрешённый переход проходит, каждый неразрешённый — отклонён."""
         all_targets = {s for targets in COMMITMENT_TRANSITIONS.values() for s in targets}
         for frm, allowed in COMMITMENT_TRANSITIONS.items():
@@ -79,10 +79,10 @@ class TestCommitmentFSM:
                 )
                 assert ok == (to in allowed), f"{frm}->{to}: got {ok}, allowed={to in allowed}"
 
-    def test_terminals_have_no_exits(self):
+    def test_terminals_have_no_exits(self) -> None:
         assert COMMITMENT_TERMINAL_STATUSES == {"COMPLETED", "FAILED", "INTERRUPTED", "EXPIRED", "CANCELLED"}
 
-    def test_interrupted_requires_reason(self):
+    def test_interrupted_requires_reason(self) -> None:
         """INTERRUPTED без причины прекращения = отказ, запись не мутирована."""
         record = _mk(initial_status="EXECUTING")
         assert transition_commitment(record, "INTERRUPTED") is False
@@ -92,14 +92,14 @@ class TestCommitmentFSM:
         assert transition_commitment(record, "INTERRUPTED", interrupt_reason="THREAT") is True
         assert record["interrupt_reason"] == "THREAT"
 
-    def test_cancel_from_any_active_phase(self):
+    def test_cancel_from_any_active_phase(self) -> None:
         """S203.1: CANCELLED доступен из каждого не-терминального статуса —
         сознательное снятие не зависит от фазы исполнения."""
         for phase in ("PROPOSED", "COMMITTED", "EXECUTING", "BLOCKED"):
             record = _mk(initial_status=phase)
             assert transition_commitment(record, "CANCELLED", tick=5) is True, phase
 
-    def test_rejected_transition_does_not_mutate(self):
+    def test_rejected_transition_does_not_mutate(self) -> None:
         record = _mk(initial_status="COMMITTED")
         assert transition_commitment(record, "COMPLETED") is False  # нет пути COMMITTED->COMPLETED
         assert record["status"] == "COMMITTED"
@@ -109,24 +109,24 @@ class TestCommitmentFSM:
 
 
 class TestCommitmentId:
-    def test_deterministic(self):
+    def test_deterministic(self) -> None:
         assert build_commitment_id(100, "n", "MOVE", 1) == build_commitment_id(100, "n", "MOVE", 1)
 
-    def test_unique_across_inputs(self):
+    def test_unique_across_inputs(self) -> None:
         ids = {build_commitment_id(t, "n", "MOVE", o) for t in range(3) for o in range(3)}
         assert len(ids) == 9
 
 
 class TestBuildDict:
-    def test_empty_cause_forbidden(self):
+    def test_empty_cause_forbidden(self) -> None:
         with pytest.raises(ValueError):
             build_commitment_dict(tick=1, npc_id="n", action="MOVE", ordinal=1, cause="")
 
-    def test_unknown_status_forbidden(self):
+    def test_unknown_status_forbidden(self) -> None:
         with pytest.raises(ValueError):
             build_commitment_dict(tick=1, npc_id="n", action="MOVE", ordinal=1, cause="c", initial_status="MOVING")
 
-    def test_id_matches_formula(self):
+    def test_id_matches_formula(self) -> None:
         record = _mk(tick=7, npc_id="npcX", ordinal=3)
         assert record["commitment_id"] == build_commitment_id(7, "npcX", "MOVE", 3)
 
@@ -263,7 +263,7 @@ class TestSweep:
 class TestBehavioralOwnerProjection:
     """S203.2: миграция has_active_commitment (Мастер: сейчас, проекция+fallback)."""
 
-    def test_registry_entry_active_states(self):
+    def test_registry_entry_active_states(self) -> None:
         """Каждый ACTIVE-статус занимает владельца; терминалы — нет."""
         from app.domain.action_commitment import (
             ACTIVE_COMMITMENT_STATUSES,
@@ -277,22 +277,22 @@ class TestBehavioralOwnerProjection:
             ss = {"active_commitments": {"n1": {"status": status}}}  # гипотетически
             assert CommitmentRegistry.has_behavioral_owner(ss, "n1") is False, status
 
-    def test_fallback_traversal_moving(self):
+    def test_fallback_traversal_moving(self) -> None:
         """Нет записи в реестре → legacy-формула (Н-35): NEW == OLD."""
         ss = {"active_traversals": {"n1": {"status": "MOVING"}}}
         assert CommitmentRegistry.has_behavioral_owner(ss, "n1") is True
 
-    def test_fallback_traversal_not_moving(self):
+    def test_fallback_traversal_not_moving(self) -> None:
         ss = {"active_traversals": {"n1": {"status": "PENDING"}}}
         assert CommitmentRegistry.has_behavioral_owner(ss, "n1") is False
 
-    def test_noop_contract_flag_off(self):
+    def test_noop_contract_flag_off(self) -> None:
         """No-op контракт: пустой реестр (FLAG=OFF) + MOVING traversal →
         fallback=True — поведение идентично старой формуле."""
         ss = {"active_traversals": {"n1": {"status": "MOVING"}}}
         assert CommitmentRegistry.has_behavioral_owner(ss, "n1") is True
 
-    def test_commitment_wins_over_missing_traversal(self):
+    def test_commitment_wins_over_missing_traversal(self) -> None:
         """Запись реестра приоритетна: COMMITTED без traversal (окно будущего
         S203.3/4) занимает владельца — commitment race Мастера исключён."""
         ss = {
@@ -308,7 +308,7 @@ class TestBehavioralOwnerProjection:
 class TestS2034PriorityPolicy:
     """Шкала v1 + pure-функция приоритета (D-5: результат policy, не онтология)."""
 
-    def test_scale_ordering_v1(self):
+    def test_scale_ordering_v1(self) -> None:
         from app.domain.action_priority import (
             PRIORITY_EXPLORATION,
             PRIORITY_ROUTINE,
@@ -322,7 +322,7 @@ class TestS2034PriorityPolicy:
         assert PRIORITY_SOCIAL < PRIORITY_SLEEP == PRIORITY_SURVIVAL
         assert PRIORITY_SURVIVAL < PRIORITY_WINDOWED
 
-    def test_resolve_windowed_actions(self):
+    def test_resolve_windowed_actions(self) -> None:
         from app.domain.action_priority import (
             PRIORITY_WINDOWED,
             resolve_candidate_priority,
@@ -331,7 +331,7 @@ class TestS2034PriorityPolicy:
         assert resolve_candidate_priority(intent_type="attack") == PRIORITY_WINDOWED
         assert resolve_candidate_priority(intent_type="steal") == PRIORITY_WINDOWED
 
-    def test_resolve_by_intent_domain(self):
+    def test_resolve_by_intent_domain(self) -> None:
         from app.domain.action_priority import (
             PRIORITY_EXPLORATION,
             PRIORITY_ROUTINE,
@@ -345,7 +345,7 @@ class TestS2034PriorityPolicy:
         assert resolve_candidate_priority(intent_domain="Routine") == PRIORITY_ROUTINE
         assert resolve_candidate_priority(intent_domain="EXPLORATION") == PRIORITY_EXPLORATION
 
-    def test_resolve_unknown_defaults_to_routine(self):
+    def test_resolve_unknown_defaults_to_routine(self) -> None:
         from app.domain.action_priority import (
             PRIORITY_ROUTINE,
             resolve_candidate_priority,
@@ -356,7 +356,7 @@ class TestS2034PriorityPolicy:
         assert resolve_candidate_priority() == PRIORITY_ROUTINE
         assert resolve_candidate_priority(intent_domain="UNHEARD_OF") == PRIORITY_ROUTINE
 
-    def test_resolve_deterministic(self):
+    def test_resolve_deterministic(self) -> None:
         from app.domain.action_priority import resolve_candidate_priority
 
         first = resolve_candidate_priority(intent_type="attack", intent_domain="SOCIAL")
@@ -367,7 +367,7 @@ class TestS2034PriorityPolicy:
 class TestS2034CommitmentContract:
     """Расширение фабрики (priority/версия/executor_ref) и reason-контракты."""
 
-    def test_factory_default_fields_are_legacy_neutral(self):
+    def test_factory_default_fields_are_legacy_neutral(self) -> None:
         from app.domain.action_commitment import build_commitment_dict
 
         cm = build_commitment_dict(tick=1, npc_id="n1", action="MOVE", ordinal=1, cause="schedule:patrol")
@@ -377,7 +377,7 @@ class TestS2034CommitmentContract:
         assert cm["blocked_since_tick"] is None
         assert cm["fail_reason"] is None
 
-    def test_factory_priority_passthrough(self):
+    def test_factory_priority_passthrough(self) -> None:
         from app.domain.action_commitment import build_commitment_dict
         from app.domain.action_priority import (
             PRIORITY_POLICY_VERSION,
@@ -398,7 +398,7 @@ class TestS2034CommitmentContract:
         assert cm["priority_policy_version"] == PRIORITY_POLICY_VERSION
         assert cm["executor_ref"] == "task-1-n1-0-dlg"
 
-    def test_commitment_id_independent_of_priority(self):
+    def test_commitment_id_independent_of_priority(self) -> None:
         """D-5: приоритет НЕ входит в commitment_id — смена policy-шкалы не
         меняет ретроактивно идентичности (INV-REPLAY-DETERMINISM)."""
         from app.domain.action_commitment import build_commitment_dict
@@ -407,7 +407,7 @@ class TestS2034CommitmentContract:
         b = build_commitment_dict(tick=1, npc_id="n1", action="MOVE", ordinal=3, cause="c", priority=7)
         assert a["commitment_id"] == b["commitment_id"]
 
-    def test_fail_reason_constants_fixed(self):
+    def test_fail_reason_constants_fixed(self) -> None:
         """D-6: fail_reason — отдельный контракт; константы реестра (№16)."""
         from app.domain.action_commitment import (
             FAIL_BLOCKED_TIMEOUT,
@@ -419,7 +419,7 @@ class TestS2034CommitmentContract:
         assert FAIL_TASK_ERROR == "TASK_ERROR"
         assert FAIL_TASK_CRASH == "TASK_CRASH"
 
-    def test_interrupted_accepts_priority_supersede(self):
+    def test_interrupted_accepts_priority_supersede(self) -> None:
         from app.domain.action_commitment import (
             INTERRUPT_PRIORITY_SUPERSEDE,
             build_commitment_dict,
@@ -457,7 +457,7 @@ class TestS2034CommitmentContract:
 class TestS2034FailReasonContract:
     """D-6: FAILED обязан нести причину; Ц5: часы BLOCKED-фазы."""
 
-    def test_failed_without_fail_reason_rejected(self):
+    def test_failed_without_fail_reason_rejected(self) -> None:
         from app.domain.action_commitment import build_commitment_dict, transition_commitment
 
         cm = build_commitment_dict(
@@ -471,7 +471,7 @@ class TestS2034FailReasonContract:
         assert transition_commitment(cm, "FAILED", tick=2) is False
         assert cm["status"] == "EXECUTING"  # ничего не мутировано
 
-    def test_failed_with_reason_sets_field(self):
+    def test_failed_with_reason_sets_field(self) -> None:
         from app.domain.action_commitment import (
             FAIL_TASK_ERROR,
             build_commitment_dict,
@@ -495,7 +495,7 @@ class TestS2034FailReasonContract:
         ss = {}
         CommitmentRegistry.commit(ss, tick=1, npc_id="n1", action="EAT", cause="c")
         with _pytest.raises(TypeError):
-            CommitmentRegistry.fail(ss, "n1", 2)  # type: ignore[call-arg]
+            CommitmentRegistry.fail(ss, "n1", 2)
 
     def test_registry_fail_persists_reason_in_history(self, flag_on):
         from app.domain.action_commitment import FAIL_TASK_CRASH
@@ -506,7 +506,7 @@ class TestS2034FailReasonContract:
         assert CommitmentRegistry.fail(ss, "n1", 2, FAIL_TASK_CRASH)
         assert ss["commitment_history"]["n1"][-1]["fail_reason"] == FAIL_TASK_CRASH
 
-    def test_blocked_clock_maintenance(self):
+    def test_blocked_clock_maintenance(self) -> None:
         from app.domain.action_commitment import (
             FAIL_BLOCKED_TIMEOUT,
             build_commitment_dict,
@@ -529,7 +529,7 @@ class TestS2034FailReasonContract:
         assert transition_commitment(cm, "FAILED", tick=9, fail_reason=FAIL_BLOCKED_TIMEOUT)
         assert cm["fail_reason"] == FAIL_BLOCKED_TIMEOUT
 
-    def test_blocked_entry_without_tick_leaves_clock_unwound(self):
+    def test_blocked_entry_without_tick_leaves_clock_unwound(self) -> None:
         from app.domain.action_commitment import build_commitment_dict, transition_commitment
 
         cm = build_commitment_dict(
@@ -543,7 +543,7 @@ class TestS2034FailReasonContract:
         assert transition_commitment(cm, "BLOCKED")  # tick=None
         assert cm["blocked_since_tick"] is None  # часы не заведены — Э7-sweep скипает
 
-    def test_preview_parity_failed_contract(self):
+    def test_preview_parity_failed_contract(self) -> None:
         from app.domain.action_commitment import build_commitment_dict
         from app.domain.traversal_schema import transition_commitment_preview
 
@@ -771,7 +771,7 @@ class TestS2034ArbiterInterrupt:
         finally:
             arb.ARBITER_ENFORCEMENT, arb.S203_4_ARBITER_INTERRUPT = saved
 
-    def test_resolve_accepts_intent_domain_enum(self):
+    def test_resolve_accepts_intent_domain_enum(self) -> None:
         from app.domain.action_priority import PRIORITY_SURVIVAL, resolve_candidate_priority
         from app.domain.movement import IntentDomain
 
@@ -788,7 +788,7 @@ class TestS2034OwnershipMirrors:
         cr.S203_4_OWNERSHIP_MIRRORS = on
         return cr, saved
 
-    def test_mirrors_flag_off_noop(self):
+    def test_mirrors_flag_off_noop(self) -> None:
         cr, saved = self._mirrors(False)
         try:
             ss = {}
@@ -892,7 +892,7 @@ class TestS2034TaskOutbox:
         finally:
             cr.S203_4_OWNERSHIP_MIRRORS = saved
 
-    def test_drain_empty_outbox_noop(self):
+    def test_drain_empty_outbox_noop(self) -> None:
         from app.services.game_loop.task_scheduler import TaskScheduler
 
         sched = TaskScheduler()
@@ -983,7 +983,7 @@ class TestS2B6CanonicalCoupling:
     ни в фикстуры. Прецедент вечных греп-инвариантов — S231 (M1b.2.7).
     """
 
-    def test_predicate_truth_table(self):
+    def test_predicate_truth_table(self) -> None:
         from app.domain.body import CouplingMode, is_sleep_coupling
 
         # Реальные сон-режимы (enum и строки)
@@ -1000,7 +1000,7 @@ class TestS2B6CanonicalCoupling:
         for _lit in ("SLEEPING", "AWAKE", "sleeping", "awake"):
             assert not is_sleep_coupling(_lit)
 
-    def test_coupling_enum_membership_pinned(self):
+    def test_coupling_enum_membership_pinned(self) -> None:
         """Реестр CouplingMode заморожен: новый член = явное решение —
         он обязан пройти через предикат, иначе получит молчаливый
         default-False (класс тихой смерти)."""
@@ -1014,7 +1014,7 @@ class TestS2B6CanonicalCoupling:
             "REM",
         }
 
-    def test_no_phantom_coupling_literals_in_app(self):
+    def test_no_phantom_coupling_literals_in_app(self) -> None:
         """Вечный греп-гвард: tuple-членство/сравнение по фантомным
         coupling-литералам в backend/app запрещено — только канонический
         предикат is_sleep_coupling (domain/body.py)."""
@@ -1055,21 +1055,21 @@ class TestS2B6OnsetGatedCoupling:
 
         return CouplingResolver()
 
-    def test_no_onset_caps_sleep_modes(self):
+    def test_no_onset_caps_sleep_modes(self) -> None:
         """Инверсия Phase A закрыта: без факта SLEEP/DEEP/REM недостижимы."""
         _r = self._resolver()
         assert _r.resolve({"sleep_pressure": 0.95, "arousal": 0.0}).coupling_mode.value == "DROWSY"
         assert _r.resolve({"sleep_pressure": 0.8, "arousal": 0.7}).coupling_mode.value == "DROWSY"
         assert _r.resolve({"sleep_pressure": 0.8, "arousal": 0.0}).coupling_mode.value == "DROWSY"
 
-    def test_onset_unlocks_sleep_modes(self):
+    def test_onset_unlocks_sleep_modes(self) -> None:
         _r = self._resolver()
         _on = {"sleep_onset_tick": 42}
         assert _r.resolve({"sleep_pressure": 0.95, "arousal": 0.0, **_on}).coupling_mode.value == "DEEP_SLEEP"
         assert _r.resolve({"sleep_pressure": 0.8, "arousal": 0.7, **_on}).coupling_mode.value == "REM"
         assert _r.resolve({"sleep_pressure": 0.8, "arousal": 0.0, **_on}).coupling_mode.value == "SLEEP"
 
-    def test_onset_survives_pressure_decay(self):
+    def test_onset_survives_pressure_decay(self) -> None:
         """Факт сна переживает decay sp: ×3-окно = весь эпизод (класс F2).
         Также пол-инвариант: низкое давление при живом факте — не бодрство."""
         _r = self._resolver()
@@ -1078,12 +1078,12 @@ class TestS2B6OnsetGatedCoupling:
         )
         assert _r.resolve({"sleep_pressure": 0.05, "arousal": 0.7, "sleep_onset_tick": 42}).coupling_mode.value == "REM"
 
-    def test_onset_tick_zero_is_valid_fact(self):
+    def test_onset_tick_zero_is_valid_fact(self) -> None:
         """Тик 0 — валидный факт (ловушка falsy: строго is not None)."""
         _r = self._resolver()
         assert _r.resolve({"sleep_pressure": 0.8, "arousal": 0.0, "sleep_onset_tick": 0}).coupling_mode.value == "SLEEP"
 
-    def test_axes_independent_of_onset(self):
+    def test_axes_independent_of_onset(self) -> None:
         """Оси S189 не зависят от факта: рестрикция без сна-физиологии."""
         _r = self._resolver()
         _no = _r.resolve({"sleep_pressure": 0.95, "arousal": 0.0})
@@ -1092,7 +1092,7 @@ class TestS2B6OnsetGatedCoupling:
         assert _no.external_vision_mult == _yes.external_vision_mult
         assert _no.motor_output_mult < 1.0  # рестрикция есть; не критерий иммобилизации
 
-    def test_bidirectional_invariant_no_awake_label_with_fact(self):
+    def test_bidirectional_invariant_no_awake_label_with_fact(self) -> None:
         _r = self._resolver()
         assert _r.resolve({"sleep_pressure": 0.2, "arousal": 0.0}).coupling_mode.value == "FULL_WAKE"
         assert (
@@ -1123,31 +1123,31 @@ class TestS2B6OnsetEligibility:
 
         return SleepOnsetResolver.resolve(npc, tick, bed_ok, settled)
 
-    def test_eligible_when_all_conditions_met(self):
+    def test_eligible_when_all_conditions_met(self) -> None:
         _e = self._resolve(self._npc())
         assert _e.eligible and _e.reason == "" and _e.tick == 10
 
-    def test_no_intent_blocks(self):
+    def test_no_intent_blocks(self) -> None:
         _e = self._resolve(self._npc(routine={"current": "working"}))
         assert not _e.eligible and _e.reason == "no_intent"
 
-    def test_no_bed_blocks(self):
+    def test_no_bed_blocks(self) -> None:
         _e = self._resolve(self._npc(), bed_ok=False)
         assert not _e.eligible and _e.reason == "no_bed"
 
-    def test_travelling_blocks(self):
+    def test_travelling_blocks(self) -> None:
         _e = self._resolve(self._npc(), settled=False)
         assert not _e.eligible and _e.reason == "travelling"
 
-    def test_dead_blocks(self):
+    def test_dead_blocks(self) -> None:
         _e = self._resolve(self._npc(body_state={"life_status": "DEAD"}))
         assert not _e.eligible and _e.reason == "dead"
 
-    def test_gap9_threat_blocks(self):
+    def test_gap9_threat_blocks(self) -> None:
         _e = self._resolve(self._npc(perceptual_kernel={"threat_gradient": 0.4, "initiative_suppression": 0.0}))
         assert not _e.eligible and _e.reason == "blocked_threat"
 
-    def test_gap9_stress_does_not_block(self):
+    def test_gap9_stress_does_not_block(self) -> None:
         # FIX-C: стресс-гейт сна снят (ночной цикл при time_scale>1;
         # probe3m: orm/goran со стрессом 100.0 засыпают). Пороги
         # остаются только у threat (blocked_threat) и paralysis
@@ -1155,7 +1155,7 @@ class TestS2B6OnsetEligibility:
         _e = self._resolve(self._npc(psyche={"stress": 60.0}))
         assert _e.eligible and _e.reason == ""
 
-    def test_paralysis_blocks(self):
+    def test_paralysis_blocks(self) -> None:
         _e = self._resolve(self._npc(perceptual_kernel={"threat_gradient": 0.0, "initiative_suppression": 0.8}))
         assert not _e.eligible and _e.reason == "blocked_paralysis"
 
@@ -1164,7 +1164,7 @@ class TestS2B6OnsetTransition:
     """S2B6-B: eligibility → ФАКТ; обе wake-причины; В3-динамика."""
 
     class _Bus:
-        def __init__(self):
+        def __init__(self) -> None:
             self.events = []
 
         def publish(self, e):
@@ -1197,7 +1197,7 @@ class TestS2B6OnsetTransition:
 
         return SleepOnsetEligibility(eligible=eligible, tick=tick)
 
-    def test_eligible_onset_writes_fact(self):
+    def test_eligible_onset_writes_fact(self) -> None:
         _svc = self._svc()
         _n = self._awake()
         _svc.process_sleep_lifecycle(_n, 7, self._elig(tick=7))
@@ -1205,20 +1205,20 @@ class TestS2B6OnsetTransition:
         assert _n["body_state"]["wake_duration"] == 0
         assert _n["body_state"]["coupling_profile"]["coupling_mode"] in ("SLEEP", "DEEP_SLEEP", "REM")
 
-    def test_no_eligibility_no_onset(self):
+    def test_no_eligibility_no_onset(self) -> None:
         _svc = self._svc()
         _n = self._awake()
         _svc.process_sleep_lifecycle(_n, 7)
         assert "sleep_onset_tick" not in _n["body_state"]
         assert _n["body_state"]["wake_duration"] == 1  # wd растёт
 
-    def test_ineligible_blocks_onset(self):
+    def test_ineligible_blocks_onset(self) -> None:
         _svc = self._svc()
         _n = self._awake()
         _svc.process_sleep_lifecycle(_n, 7, self._elig(eligible=False))
         assert "sleep_onset_tick" not in _n["body_state"]
 
-    def test_intent_withdrawal_wakes(self):
+    def test_intent_withdrawal_wakes(self) -> None:
         _svc = self._svc()
         _n = self._awake(
             routine={"current": "working"},
@@ -1238,7 +1238,7 @@ class TestS2B6OnsetTransition:
         assert _n["body_state"]["wake_duration"] == 0
         assert any(getattr(e, "type", "") == "sleep_end" for e in _svc._event_bus.events)
 
-    def test_arousal_wake_clears_fact(self):
+    def test_arousal_wake_clears_fact(self) -> None:
         _svc = self._svc()
         _n = self._awake(
             body_state={
@@ -1256,7 +1256,7 @@ class TestS2B6OnsetTransition:
         assert _n["body_state"]["wake_duration"] == 0
         assert not _n["routine"]["current"]  # routine сброшен гейтом
 
-    def test_fatigue_doubles_pressure_rate(self):
+    def test_fatigue_doubles_pressure_rate(self) -> None:
         _svc = self._svc()
         _a = self._awake()
         _b = self._awake()
@@ -1266,14 +1266,14 @@ class TestS2B6OnsetTransition:
         assert _a["body_state"]["sleep_pressure"] == 0.005
         assert _b["body_state"]["sleep_pressure"] == 0.01  # ×2 при coeff=1.0
 
-    def test_wake_duration_accumulates(self):
+    def test_wake_duration_accumulates(self) -> None:
         _svc = self._svc()
         _n = self._awake()
         _svc.process_sleep_lifecycle(_n, 1)
         _svc.process_sleep_lifecycle(_n, 2)
         assert _n["body_state"]["wake_duration"] == 2
 
-    def test_differential_positive_onset_to_x3_chain(self):
+    def test_differential_positive_onset_to_x3_chain(self) -> None:
         """S2B6-B: ПОЛОЖИТЕЛЬНАЯ половина дифференциального теста (Мастер,
         §13 вердикта): факт onset → coupling SLEEP → BodyEngine ×3.
         Отрицательная половина доказана production-зондом Wave 5
@@ -1305,7 +1305,7 @@ class TestS2B6OnsetTransition:
         assert _p.fatigue_delta == -0.245  # режим → ×3 (Phase A)
         assert _p.energy_delta == 0.76
 
-    def test_wara_body_state_keys_survive_json_roundtrip(self):
+    def test_wara_body_state_keys_survive_json_roundtrip(self) -> None:
         import json
 
         _bs = {"sleep_onset_tick": 42, "wake_duration": 17.0, "sleep_pressure": 0.5}
@@ -1315,7 +1315,7 @@ class TestS2B6OnsetTransition:
 class TestS2034WindupSerialization:
     """Э6: ActionWindup round-trip (§12 WARA)."""
 
-    def test_windup_roundtrip(self):
+    def test_windup_roundtrip(self) -> None:
         from app.domain.action_windup import ActionWindup, WindupStatus
 
         _orig = ActionWindup(
@@ -1331,7 +1331,7 @@ class TestS2034WindupSerialization:
         _restored = ActionWindup.from_dict(_d)
         assert _restored == _orig
 
-    def test_windup_roundtrip_interrupted(self):
+    def test_windup_roundtrip_interrupted(self) -> None:
         from app.domain.action_windup import ActionWindup, WindupStatus
 
         _orig = ActionWindup(
@@ -1346,7 +1346,7 @@ class TestS2034WindupSerialization:
         assert _restored == _orig
         assert _restored.status == WindupStatus.INTERRUPTED
 
-    def test_communication_intent_roundtrip(self):
+    def test_communication_intent_roundtrip(self) -> None:
         from app.domain.communication import CommunicationIntent, ExposureLevel
         from app.domain.epistemology import Predicate, Proposition
 
@@ -1374,7 +1374,7 @@ class TestS2034WindupSerialization:
         assert _restored.proposition is not None
         assert _restored.proposition.predicate == Predicate.STOLE
 
-    def test_communication_intent_roundtrip_no_proposition(self):
+    def test_communication_intent_roundtrip_no_proposition(self) -> None:
         from app.domain.communication import CommunicationIntent, ExposureLevel
 
         _orig = CommunicationIntent(
@@ -1394,7 +1394,7 @@ class TestS2034WindupSerialization:
 class TestS2B1BodyEngine:
     """S2B.1: BodyEngine pipeline proof (energy as artificial variable)."""
 
-    def test_expenditure_when_active(self):
+    def test_expenditure_when_active(self) -> None:
         from app.services.body.body_engine import BodyEngine
 
         _engine = BodyEngine()
@@ -1403,7 +1403,7 @@ class TestS2B1BodyEngine:
         assert len(_deltas) == 1
         assert _deltas[0].payload.energy_delta == -0.1  # S2B.2: load=0.5 → exp=0.25 rec=0.15 → -0.10
 
-    def test_recovery_when_idle(self):
+    def test_recovery_when_idle(self) -> None:
         from app.services.body.body_engine import BodyEngine
 
         _engine = BodyEngine()
@@ -1412,14 +1412,14 @@ class TestS2B1BodyEngine:
         assert len(_deltas) == 1
         assert _deltas[0].payload.energy_delta == 0.3  # S2B.2: load=0.0 → rec=0.30 exp=0 → +0.30
 
-    def test_skip_dead(self):
+    def test_skip_dead(self) -> None:
         from app.services.body.body_engine import BodyEngine
 
         _engine = BodyEngine()
         _npc = {"npc_id": "n1", "life_status": "DEAD"}
         assert _engine.handle([_npc], "test", 1) == []
 
-    def test_pipeline_through_applicator(self):
+    def test_pipeline_through_applicator(self) -> None:
         """Full: BodyEngine → StateDeltas → StateApplicator → body_state."""
         from app.services.body.body_engine import BodyEngine
         from app.services.npc.state_applicator import StateApplicator
@@ -1461,7 +1461,7 @@ class TestS2B1BodyEngine:
         )
         assert _state.body_state["energy"] == 99.9  # 100 - 0.1
 
-    def test_energy_clamp_to_zero(self):
+    def test_energy_clamp_to_zero(self) -> None:
         """Boundary: energy can't go below 0 (valid range semantics)."""
         from app.services.npc.state_applicator import StateApplicator
 
@@ -1520,7 +1520,7 @@ class TestS2B2EnergyDynamics:
         return _d
 
     # A: determinism — same input → same output
-    def test_a_determinism(self):
+    def test_a_determinism(self) -> None:
         _e = self._engine()
         _npc = self._npc(activity="working")
         _d1 = _e.handle([_npc], "t", 1)
@@ -1528,7 +1528,7 @@ class TestS2B2EnergyDynamics:
         assert _d1[0].payload.energy_delta == _d2[0].payload.energy_delta
 
     # B: monotonicity — IDLE < WALK < RUN
-    def test_b_monotonicity(self):
+    def test_b_monotonicity(self) -> None:
         _e = self._engine()
         _idle = self._engine().handle([self._npc(activity="")], "t", 1)[0].payload.energy_delta
         _walk = _e.handle([self._npc(velocity=(0.3, 0.0))], "t", 1)[0].payload.energy_delta
@@ -1537,19 +1537,19 @@ class TestS2B2EnergyDynamics:
         assert _idle > _walk > _run
 
     # C: recovery — rest/sleep → positive delta
-    def test_c_recovery(self):
+    def test_c_recovery(self) -> None:
         _e = self._engine()
         _idle_delta = _e.handle([self._npc(activity="")], "t", 1)[0].payload.energy_delta
         assert _idle_delta > 0  # recovery exceeds expenditure at idle
 
-    def test_c_sleep_recovery_bonus(self):
+    def test_c_sleep_recovery_bonus(self) -> None:
         _e = self._engine()
         _awake_idle = _e.handle([self._npc(activity="")], "t", 1)[0].payload.energy_delta
         _sleeping = _e.handle([self._npc(activity="sleeping", coupling_mode="SLEEP")], "t", 1)[0].payload.energy_delta
         assert _sleeping > _awake_idle  # sleep bonus
 
     # D: replay — pure function → same inputs → same outputs (replay by construction)
-    def test_d_replay_determinism(self):
+    def test_d_replay_determinism(self) -> None:
         _e = self._engine()
         _npc = self._npc(activity="guarding_gate", body_mass=1.2)
         _d1 = _e.handle([_npc], "t", 10)[0].payload.energy_delta
@@ -1558,7 +1558,7 @@ class TestS2B2EnergyDynamics:
         assert _d1 == _d2 == _d3  # no hidden state, no wall-clock → replay-safe
 
     # E: body sensitivity — same activity, different body_mass → different cost
-    def test_e_body_sensitivity(self):
+    def test_e_body_sensitivity(self) -> None:
         _e = self._engine()
         _light = _e.handle([self._npc(activity="working", body_mass=0.8)], "t", 1)[0].payload.energy_delta
         _heavy = _e.handle([self._npc(activity="working", body_mass=1.2)], "t", 1)[0].payload.energy_delta
@@ -1587,13 +1587,13 @@ class TestS2B3Hydration:
         _d.update(kw)
         return _d
 
-    def test_baseline_loss_at_idle(self):
+    def test_baseline_loss_at_idle(self) -> None:
         """Even at rest, hydration decreases (respiration, basal loss)."""
         _e = self._engine()
         _d = _e.handle([self._npc(activity="")], "t", 1)[0].payload
         assert _d.hydration_delta < 0  # always negative (one-way drain)
 
-    def test_monotonicity_load(self):
+    def test_monotonicity_load(self) -> None:
         """IDLE < WALK < RUN → hydration loss increases."""
         _e = self._engine()
         _idle = _e.handle([self._npc(activity="")], "t", 1)[0].payload.hydration_delta
@@ -1601,14 +1601,14 @@ class TestS2B3Hydration:
         _run = _e.handle([self._npc(velocity=(0.8, 0.0))], "t", 1)[0].payload.hydration_delta
         assert _idle > _walk > _run  # more negative = more loss
 
-    def test_determinism(self):
+    def test_determinism(self) -> None:
         _e = self._engine()
         _npc = self._npc(activity="working")
         _d1 = _e.handle([_npc], "t", 1)[0].payload.hydration_delta
         _d2 = _e.handle([_npc], "t", 1)[0].payload.hydration_delta
         assert _d1 == _d2
 
-    def test_body_sensitivity(self):
+    def test_body_sensitivity(self) -> None:
         """Heavier body → more hydration loss."""
         _e = self._engine()
         _light = _e.handle([self._npc(activity="working", body_mass=0.8)], "t", 1)[0].payload.hydration_delta
@@ -1638,13 +1638,13 @@ class TestS2B4Nutrition:
         _d.update(kw)
         return _d
 
-    def test_baseline_loss_at_idle(self):
+    def test_baseline_loss_at_idle(self) -> None:
         """Покой: delta == -BASE_NUTRITION_LOSS (load=0, body_mass=1.0)."""
         _e = self._engine()
         _d = _e.handle([self._npc(activity="")], "t", 1)[0].payload
         assert _d.nutrition_delta == round(-_e.BASE_NUTRITION_LOSS, 4)
 
-    def test_monotonicity_load(self):
+    def test_monotonicity_load(self) -> None:
         """IDLE < WALK < RUN → потеря питания строго растёт."""
         _e = self._engine()
         _idle = _e.handle([self._npc(activity="")], "t", 1)[0].payload.nutrition_delta
@@ -1652,7 +1652,7 @@ class TestS2B4Nutrition:
         _run = _e.handle([self._npc(velocity=(0.8, 0.0))], "t", 1)[0].payload.nutrition_delta
         assert _idle > _walk > _run  # more negative = more loss
 
-    def test_determinism(self):
+    def test_determinism(self) -> None:
         """Pure function: same inputs → same outputs (replay by construction)."""
         _e = self._engine()
         _npc = self._npc(activity="working")
@@ -1660,14 +1660,14 @@ class TestS2B4Nutrition:
         _d2 = _e.handle([_npc], "t", 1)[0].payload.nutrition_delta
         assert _d1 == _d2
 
-    def test_body_sensitivity(self):
+    def test_body_sensitivity(self) -> None:
         """Тяжелее тело (body_mass) → больше расход питания."""
         _e = self._engine()
         _light = _e.handle([self._npc(activity="working", body_mass=0.8)], "t", 1)[0].payload.nutrition_delta
         _heavy = _e.handle([self._npc(activity="working", body_mass=1.2)], "t", 1)[0].payload.nutrition_delta
         assert _heavy < _light  # more negative
 
-    def test_slower_than_hydration_invariant(self):
+    def test_slower_than_hydration_invariant(self) -> None:
         """Инвариант Мастера (S2B.4 v1 calibration): питание истощается
         МЕДЛЕННЕЕ воды при ЛЮБЫХ (load, body_mass) — по базовой ставке И по
         load-коэффициенту ОТДЕЛЬНО. Калибровка не может инвертировать
@@ -1683,7 +1683,7 @@ class TestS2B4Nutrition:
             _p = _e.handle([self._npc(**_kw)], "t", 1)[0].payload
             assert _p.nutrition_delta > _p.hydration_delta  # менее отрицательный
 
-    def test_nutrition_clamp_to_zero(self):
+    def test_nutrition_clamp_to_zero(self) -> None:
         """Boundary (зеркало S2B.1 test_energy_clamp_to_zero): nutrition
         не уходит ниже 0 — семантика валидного диапазона 0-100, не -0.5."""
         from app.services.npc.state_applicator import StateApplicator
@@ -1741,7 +1741,7 @@ class TestS2B5ProjectionContract:
         "routine": {"current": "working"},
     }
 
-    def test_snapshot_carries_flat_body_fields(self):
+    def test_snapshot_carries_flat_body_fields(self) -> None:
         from app.services.tick_utils import build_npc_snapshots
 
         _snap = build_npc_snapshots([dict(self.RAW)])[0]
@@ -1752,7 +1752,7 @@ class TestS2B5ProjectionContract:
         assert _snap["velocity"] == (0.0, 0.0)
         assert _snap["fatigue"] == 0.0  # flat SSOT-проекция читается
 
-    def test_engine_emits_on_real_projection(self):
+    def test_engine_emits_on_real_projection(self) -> None:
         """THE FLAT-regression: снапшот → BodyEngine → дельты ЕСТЬ."""
         from app.services.body.body_engine import BodyEngine
         from app.services.tick_utils import build_npc_snapshots
@@ -1794,7 +1794,7 @@ class TestS2B7ProjectionContract:
         "routine": {"current": "idle"},
     }
 
-    def test_snapshot_carries_injury_contract(self):
+    def test_snapshot_carries_injury_contract(self) -> None:
         from app.services.tick_utils import build_npc_snapshots
 
         _snap = build_npc_snapshots([dict(self.RAW)])[0]
@@ -1802,7 +1802,7 @@ class TestS2B7ProjectionContract:
         assert _snap["life_status"] == "ALIVE"
         assert _snap["blood_loss"] == 0.1
 
-    def test_processor_emits_on_real_projection(self):
+    def test_processor_emits_on_real_projection(self) -> None:
         """Процессор ЖИВ на production-снапшоте: рана → хронические дельты."""
         from app.services.combat.injury_processor import InjuryProcessor
         from app.services.tick_utils import build_npc_snapshots
@@ -1813,7 +1813,7 @@ class TestS2B7ProjectionContract:
         assert _deltas[0].payload.blood_loss_delta > 0.0
         assert _deltas[0].payload.pain_delta > 0.0
 
-    def test_dead_npc_produces_no_deltas(self):
+    def test_dead_npc_produces_no_deltas(self) -> None:
         """ADR-127 DEATH LOCK: мёртвый с ранами НЕ получает физиологии.
         До S2B.7 DEAD-check читал несуществующий ключ — был мёртв."""
         from app.services.combat.injury_processor import InjuryProcessor
@@ -1825,7 +1825,7 @@ class TestS2B7ProjectionContract:
         assert _snaps[0]["life_status"] == "DEAD"
         assert InjuryProcessor().handle(_snaps, "t", 1) == []
 
-    def test_processor_reads_only_snapshot_contract(self):
+    def test_processor_reads_only_snapshot_contract(self) -> None:
         """ВЕЧНЫЙ гвард: каждое npc.get(...) в InjuryProcessor.handle обязано
         читать ключ из NPCStateSnapshot. Новый reader мимо контракта = красный
         ДО первого юнит-зелёного прогона (класс закрыт структурно)."""
@@ -1874,7 +1874,7 @@ class TestS2B7CapabilityDegradation:
             "critical_effects": (),
         }
 
-    def test_locomotion_combined_not_summed(self):
+    def test_locomotion_combined_not_summed(self) -> None:
         from app.domain.vital_state import locomotion_impairment
 
         assert locomotion_impairment([]) == 0.0
@@ -1884,7 +1884,7 @@ class TestS2B7CapabilityDegradation:
         # рука не влияет на locomotion
         assert locomotion_impairment([self._inj("arm_r", 0.9)]) == 0.0
 
-    def test_manipulation_is_best_arm(self):
+    def test_manipulation_is_best_arm(self) -> None:
         from app.domain.vital_state import manipulation_impairment
 
         # одна целая рука сохраняет действия (лучшая = min потерь)
@@ -1892,7 +1892,7 @@ class TestS2B7CapabilityDegradation:
         assert manipulation_impairment([self._inj("arm_l", 0.6), self._inj("arm_r", 0.3)]) == 0.3
         assert manipulation_impairment([]) == 0.0
 
-    def test_is_capable_structural_arm_veto(self):
+    def test_is_capable_structural_arm_veto(self) -> None:
         from app.domain.vital_state import is_capable
 
         _base = {"pain": 0.0, "shock_impulse": 0.0}
@@ -1930,7 +1930,7 @@ class TestS2B7CapabilityDegradation:
         assert is_capable({"pain": 80.0, "shock_impulse": 0.0, "injuries": []}) is False
         assert is_capable({"pain": 0.0, "shock_impulse": 0.8, "injuries": []}) is False
 
-    def test_view_contrast_wounded_vs_healthy(self):
+    def test_view_contrast_wounded_vs_healthy(self) -> None:
         """Дифференциальный гейт §4.4 (ось capability): контраст."""
         from app.domain.body_state_view import build_body_state_view
 
@@ -1943,7 +1943,7 @@ class TestS2B7CapabilityDegradation:
         assert build_body_state_view(_healthy, "h1").is_capable is True
         assert build_body_state_view(_wounded, "w1").is_capable is False
 
-    def test_is_capable_predicate_injury_aware(self):
+    def test_is_capable_predicate_injury_aware(self) -> None:
         """F-контур: предикат IS_CAPABLE (реестр W2) injury-aware через ось
         vital_state. Реестр не расширялся (мини-ADR ADR-O-372 не нужен):
         раненый теряет объектные действия — вето через affordances."""
@@ -1963,7 +1963,7 @@ class TestS2B7CapabilityDegradation:
         assert _pred(None, _healthy, (0.0, 0.0), ()) is True
         assert _pred(None, _wounded, (0.0, 0.0), ()) is False
 
-    def test_body_engine_movement_cost_differential(self):
+    def test_body_engine_movement_cost_differential(self) -> None:
         """S2B.7-5: рана ног → движение дороже (износ + расход).
         Здоровый байт-идентичен калибровке S2B.5 — регрессии нет."""
         from app.services.body.body_engine import BodyEngine
@@ -2019,17 +2019,17 @@ class TestS2B5Fatigue:
         _d.update(kw)
         return _d
 
-    def test_run_accumulates_wear(self):
+    def test_run_accumulates_wear(self) -> None:
         """RUN (load 0.9): wear 0.225 − recovery 0.01 = +0.215/тик."""
         _p = self._engine().handle([self._snap(velocity=(0.8, 0.0))], "t", 1)[0].payload
         assert _p.fatigue_delta == 0.215
 
-    def test_idle_recovery_strictly_negative(self):
+    def test_idle_recovery_strictly_negative(self) -> None:
         """Пассивный отдых слабый: idle → −0.1 (~1000 тиков без сна)."""
         _p = self._engine().handle([self._snap()], "t", 1)[0].payload
         assert _p.fatigue_delta == -0.1
 
-    def test_sleep_recovery_beats_idle(self):
+    def test_sleep_recovery_beats_idle(self) -> None:
         """Сон (load 0.1, ×3): −0.245; строго глубже idle-восстановления."""
         _e = self._engine()
         _idle = _e.handle([self._snap()], "t", 1)[0].payload.fatigue_delta
@@ -2037,7 +2037,7 @@ class TestS2B5Fatigue:
         assert _sleep == -0.245
         assert _sleep < _idle
 
-    def test_monotonicity_load_inverted_sign(self):
+    def test_monotonicity_load_inverted_sign(self) -> None:
         """Знак ОБРАТЕН energy-тестам: износ растёт с нагрузкой —
         delta(RUN) > delta(WALK) > delta(IDLE) (кодирование по формуле §4.2)."""
         _e = self._engine()
@@ -2046,27 +2046,27 @@ class TestS2B5Fatigue:
         _run = _e.handle([self._snap(velocity=(0.8, 0.0))], "t", 1)[0].payload.fatigue_delta
         assert _run > _walk > _idle
 
-    def test_wear_slower_than_fuel_invariant(self):
+    def test_wear_slower_than_fuel_invariant(self) -> None:
         """Инвариант Мастера (закон №11-аналог): износ медленнее топлива —
         0.25 < 0.5. Отдельный тест: калибровка не инвертирует иерархию молча."""
         _e = self._engine()
         assert _e.BASE_FATIGUE_RATE < _e.BASE_EXPENDITURE_RATE
 
-    def test_body_sensitivity(self):
+    def test_body_sensitivity(self) -> None:
         """Тяжелее тело → больше износ → delta более положительный."""
         _e = self._engine()
         _light = _e.handle([self._snap(activity="working", body_mass=0.8)], "t", 1)[0].payload.fatigue_delta
         _heavy = _e.handle([self._snap(activity="working", body_mass=1.2)], "t", 1)[0].payload.fatigue_delta
         assert _heavy > _light
 
-    def test_determinism(self):
+    def test_determinism(self) -> None:
         _e = self._engine()
         _npc = self._snap(activity="guarding_gate")
         _d1 = _e.handle([_npc], "t", 7)[0].payload.fatigue_delta
         _d2 = _e.handle([_npc], "t", 7)[0].payload.fatigue_delta
         assert _d1 == _d2
 
-    def test_composition_with_combat_producer(self):
+    def test_composition_with_combat_producer(self) -> None:
         """Двух-продюсерная модель (вердикт Мастера: два producer'а допустимы,
         два per-tick physiological engines — нет). PHYSICS_COMPOSITE =
         PASS-THROUGH на агрегации (не «складывает»): дельты сохраняются как
@@ -2150,7 +2150,7 @@ class TestDeltaPolicyIdentity:
     (last-wins). Пиннится IDENTITY объектов (is), не равенство значений:
     два одинаковых enum'а — разные классы — снова дадут тихий split."""
 
-    def test_single_policy_and_registry_identity(self):
+    def test_single_policy_and_registry_identity(self) -> None:
         from app.models.state_delta import (
             DELTA_POLICY_REGISTRY as CanonicalRegistry,
         )
@@ -2163,7 +2163,7 @@ class TestDeltaPolicyIdentity:
         assert DtoPolicy is CanonicalPolicy  # identity, не ==
         assert DtoRegistry is CanonicalRegistry
 
-    def test_physiology_policy_is_physics_composite(self):
+    def test_physiology_policy_is_physics_composite(self) -> None:
         from app.models.state_delta import (
             DELTA_POLICY_REGISTRY,
             DeltaDomain,
@@ -2174,7 +2174,7 @@ class TestDeltaPolicyIdentity:
 
 
 class TestFlagNeutrality:
-    def test_disabled_flag_full_noop(self):
+    def test_disabled_flag_full_noop(self) -> None:
         """Rollback-контракт S203.1: флаг OFF = реестр не пишет, поведение байтово прежнее."""
         cr_module.COMMITMENT_REGISTRY_ENABLED = False
         try:
@@ -2214,7 +2214,7 @@ class TestJsonRoundTrip:
 
 
 class TestCommitmentArbiter:
-    def test_pass_when_no_incumbent(self):
+    def test_pass_when_no_incumbent(self) -> None:
         from app.services.action.commitment_arbiter import (
             VERDICT_PASS,
         )
@@ -2223,7 +2223,7 @@ class TestCommitmentArbiter:
         r = CommitmentArbiter.arbitrate(ss, "n1", "bar", "schedule:eating", 5)
         assert r.verdict == VERDICT_PASS and r.reason is None
 
-    def test_reject_duplicate_same_target(self):
+    def test_reject_duplicate_same_target(self) -> None:
         from app.services.action.commitment_arbiter import (
             REASON_DUPLICATE,
             VERDICT_REJECT,
@@ -2236,7 +2236,7 @@ class TestCommitmentArbiter:
         assert r.verdict == VERDICT_REJECT and r.reason == REASON_DUPLICATE
         assert r.incumbent_target == "bar"
 
-    def test_reject_incumbent_different_target(self):
+    def test_reject_incumbent_different_target(self) -> None:
         from app.services.action.commitment_arbiter import (
             REASON_INCUMBENT,
             VERDICT_REJECT,
@@ -2248,7 +2248,7 @@ class TestCommitmentArbiter:
         r = CommitmentArbiter.arbitrate(ss, "n1", "kitchen", "proactive_offer_job", 2)
         assert r.verdict == VERDICT_REJECT and r.reason == REASON_INCUMBENT
 
-    def test_committed_counts_as_occupied(self):
+    def test_committed_counts_as_occupied(self) -> None:
         """Мастер, критическое: COMMITTED без traversal — кандидат отвергнут
         (commitment race исключён), даже если traversal ещё не материализован."""
         from app.services.action.commitment_arbiter import (
@@ -2263,7 +2263,7 @@ class TestCommitmentArbiter:
         r = CommitmentArbiter.arbitrate(ss, "n1", "kitchen", "any", 1)
         assert r.verdict == VERDICT_REJECT and r.reason == REASON_INCUMBENT
 
-    def test_orphaned_terminal_incumbent_passes(self):
+    def test_orphaned_terminal_incumbent_passes(self) -> None:
         """Осиротевший терминальный инкумбент (sweep не прошёл) — PASS:
         суперсессию выполнит mirror; арбитр не создаёт starvation."""
         from app.services.action.commitment_arbiter import (
@@ -2274,7 +2274,7 @@ class TestCommitmentArbiter:
         r = CommitmentArbiter.arbitrate(ss, "n1", "kitchen", "any", 3)
         assert r.verdict == VERDICT_PASS
 
-    def test_log_only_always_permits_enforcement_blocks(self):
+    def test_log_only_always_permits_enforcement_blocks(self) -> None:
         """Режимы: LOG_ONLY — True всегда; ENFORCEMENT — True только при PASS."""
         import app.services.action.commitment_arbiter as ca
 
@@ -2324,7 +2324,7 @@ class TestInterruptTraversal:
             CommitmentRegistry.mark_executing(ss, "n1", 1)
         return ss
 
-    def test_atomic_success_both_rails(self):
+    def test_atomic_success_both_rails(self) -> None:
         """True → ОБА рельса terminal; запись живёт до GC (не pop)."""
         from app.domain.traversal_schema import interrupt_traversal
 
@@ -2337,7 +2337,7 @@ class TestInterruptTraversal:
         assert hist[-1]["interrupt_reason"] == "CROSS_LOCATION_TRANSFER"
         assert "n1" not in ss["active_commitments"]  # ownership released
 
-    def test_already_terminal_noop(self):
+    def test_already_terminal_noop(self) -> None:
         """CANCELLED traversal → False, БЕЗ мутаций (ALREADY_TERMINAL)."""
         from app.domain.traversal_schema import interrupt_traversal
 
@@ -2348,7 +2348,7 @@ class TestInterruptTraversal:
         assert ok2 is False
         assert len(ss["commitment_history"]["n1"]) == hist_len  # ни одной новой записи
 
-    def test_not_found_distinct_from_already(self):
+    def test_not_found_distinct_from_already(self) -> None:
         """NOT_FOUND (записи нет) — отдельная семантика: ни ошибок, ни мутаций."""
         from app.domain.traversal_schema import interrupt_traversal
 
@@ -2356,7 +2356,7 @@ class TestInterruptTraversal:
         ss["active_traversals"] = {}
         assert interrupt_traversal(ss, "n1", "CROSS_LOCATION_TRANSFER", 5) is False
 
-    def test_rejected_invalid_no_mutation(self):
+    def test_rejected_invalid_no_mutation(self) -> None:
         """Commitment в не-прерываемом статусе (COMPLETED-осиротевший в active —
         гипотетически) → False; НИ ОДИН слой не мутирован."""
         from app.domain.traversal_schema import interrupt_traversal
@@ -2369,7 +2369,7 @@ class TestInterruptTraversal:
         assert ok is False
         assert ss["active_traversals"]["n1"]["status"] == "MOVING"  # не тронут
 
-    def test_unknown_reason_raises(self):
+    def test_unknown_reason_raises(self) -> None:
         """Причина вне реестра → ValueError (расширение = мини-ADR)."""
         from app.domain.traversal_schema import interrupt_traversal
 
@@ -2380,7 +2380,7 @@ class TestInterruptTraversal:
         except ValueError:
             pass
 
-    def test_executor_stopped_by_status(self):
+    def test_executor_stopped_by_status(self) -> None:
         """Гарантия executor stopped: CANCELLED-запись не двигается TES
         (advance пропускает не-MOVING) — физика остановлена статусом."""
         from app.services.spatial.traversal_execution_system import (
@@ -2395,7 +2395,7 @@ class TestInterruptTraversal:
         # запись всё ещё CANCELLED (GC не запускался — advance не удаляет)
         assert ss["active_traversals"]["n1"]["status"] == "CANCELLED"
 
-    def test_g6_cross_scene_continuity(self):
+    def test_g6_cross_scene_continuity(self) -> None:
         """G6 (Мастер): старая сцена — terminal до GC; новая — новая собственность.
         Инвариант: не существует old MOVING при новом MOVING (эмуляция границы
         сцен в одном dict — контракт идентичен, т.к. сцены разделяют только

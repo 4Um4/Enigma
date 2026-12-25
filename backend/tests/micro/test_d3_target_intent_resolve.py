@@ -31,7 +31,7 @@ def _resolver_returning(resolved):
     return _R()
 
 
-def test_nav_node_fills_target_node_id():
+def test_nav_node_fills_target_node_id() -> None:
     intent = _intent()
     resolved = SimpleNamespace(
         resolution_status=TargetResolutionStatus.RESOLVED,
@@ -46,7 +46,7 @@ def test_nav_node_fills_target_node_id():
     assert res.resolution_reason == "ok"
 
 
-def test_local_position_returns_micro_goal():
+def test_local_position_returns_micro_goal() -> None:
     from app.domain.movement import LocalSteeringGoal
 
     intent = _intent()
@@ -63,7 +63,7 @@ def test_local_position_returns_micro_goal():
     assert result.actor_id == "npc_a"
 
 
-def test_unresolved_returns_none():
+def test_unresolved_returns_none() -> None:
     intent = _intent()
     resolved = SimpleNamespace(
         resolution_status=TargetResolutionStatus.UNAVAILABLE,
@@ -77,7 +77,7 @@ def test_unresolved_returns_none():
     assert res.resolution_reason == "Anchor bar not found in graph"
 
 
-def test_local_without_position_returns_none():
+def test_local_without_position_returns_none() -> None:
     intent = _intent()
     resolved = SimpleNamespace(
         resolution_status=TargetResolutionStatus.RESOLVED,

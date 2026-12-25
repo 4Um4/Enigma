@@ -28,48 +28,48 @@ def _npc(needs, current=""):
 
 
 class TestNeedSatisfactionMode(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self._old_a = os.environ.pop("ACTIVITY_LIFECYCLE_ENABLED", None)
         self._old_d = os.environ.pop("DESIRES_ENABLED", None)
         self._le = LifeEngine()
 
-    def tearDown(self):
+    def tearDown(self) -> None:
         os.environ.pop("ACTIVITY_LIFECYCLE_ENABLED", None)
         os.environ.pop("DESIRES_ENABLED", None)
         for _k, _v in (("ACTIVITY_LIFECYCLE_ENABLED", self._old_a), ("DESIRES_ENABLED", self._old_d)):
             if _v is not None:
                 os.environ[_k] = _v
 
-    def _on(self):
+    def _on(self) -> None:
         os.environ["ACTIVITY_LIFECYCLE_ENABLED"] = "1"
         os.environ["DESIRES_ENABLED"] = "1"
 
-    def test_off_label_resets_hunger_legacy(self):
+    def test_off_label_resets_hunger_legacy(self) -> None:
         npc = _npc({"hunger": 0.5}, current="eating")
         self._le._tick_needs(npc)
         self.assertEqual(npc["needs"]["hunger"], 0.0)  # легаси байт-идентично
 
-    def test_on_label_does_not_reset_hunger(self):
+    def test_on_label_does_not_reset_hunger(self) -> None:
         self._on()
         npc = _npc({"hunger": 0.4}, current="eating")
         self._le._tick_needs(npc)
         self.assertAlmostEqual(npc["needs"]["hunger"], 0.48)  # рост, ярлык мёртв
 
-    def test_suppression_only_for_catalogued_needs(self):
+    def test_suppression_only_for_catalogued_needs(self) -> None:
         self._on()
         self.assertTrue(als.legacy_need_suppressed("hunger"))  # food → EAT
         self.assertFalse(als.legacy_need_suppressed("social_urge"))  # нет записи
         os.environ["ACTIVITY_LIFECYCLE_ENABLED"] = ""
         self.assertFalse(als.legacy_need_suppressed("hunger"))  # частичный ON не подавляет
 
-    def test_need_driven_movement_on_prefers_unsuppressed(self):
+    def test_need_driven_movement_on_prefers_unsuppressed(self) -> None:
         self._on()
         npc = _npc({"hunger": 0.9, "social_urge": 0.6})
         goal, _changes = self._le._check_need_driven_movement(npc, tick=0)  # контракт: (Goal, List[SceneChange])
         self.assertIsNotNone(goal)
         self.assertIn("social_urge", str(goal.reason))  # hunger забран конвертером
 
-    def test_need_driven_movement_off_targets_hunger(self):
+    def test_need_driven_movement_off_targets_hunger(self) -> None:
         npc = _npc({"hunger": 0.9, "social_urge": 0.6})
         goal, _changes = self._le._check_need_driven_movement(npc, tick=0)  # контракт: (Goal, List[SceneChange])
         self.assertIsNotNone(goal)

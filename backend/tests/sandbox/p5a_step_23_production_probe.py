@@ -166,7 +166,7 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
             )
             return result
 
-        BeliefRevisionEngine.revise = spy_revise  # type: ignore
+        BeliefRevisionEngine.revise = spy_revise
         refs["engine_class_patched"] = True
     except Exception as e:
         _stamp("A4.attach", status="FAILED", error=str(e)[:200])
@@ -203,7 +203,7 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
         _stamp("BUS.publish", event_type=et, source=src, target_id=tgt)
         return orig_pub(evt)
 
-    bus.publish = spy_publish  # type: ignore
+    bus.publish = spy_publish
 
     return refs
 

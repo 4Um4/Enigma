@@ -105,6 +105,6 @@ class TestP713WorldDiff:
         assert diff.secrets_exposed.get("lusya_basement") == True
         assert diff.secrets_exposed.get("tornin_debt") == False
 
-    def test_default_continuity_is_isolated(self):
+    def test_default_continuity_is_isolated(self) -> None:
         """Инвариант: По умолчанию режим ISOLATED (мир не наследуется)."""
         assert WorldContinuityMode.ISOLATED.value == "isolated"

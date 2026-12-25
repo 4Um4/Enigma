@@ -17,7 +17,7 @@ class TestP702ObservationLog:
     def log(self) -> ObservationLog:
         return ObservationLog()
 
-    def test_add_raw_observation(self, log: ObservationLog):
+    def test_add_raw_observation(self, log: ObservationLog) -> None:
         """Сырое наблюдение добавляется без секретов и уверенности."""
         obs = log.add(
             tick=1,
@@ -32,7 +32,7 @@ class TestP702ObservationLog:
         assert not hasattr(obs, "secret_hint"), "Сырое наблюдение не должно содержать secret_hint"
         assert not hasattr(obs, "confidence"), "Сырое наблюдение не должно содержать confidence"
 
-    def test_add_evidence_link(self, log: ObservationLog):
+    def test_add_evidence_link(self, log: ObservationLog) -> None:
         """Доказательство связывает наблюдение с секретом."""
         obs = log.add(
             tick=1,
@@ -47,7 +47,7 @@ class TestP702ObservationLog:
         assert ev.secret_id == "lusya_basement"
         assert ev.evidence_strength == 0.3
 
-    def test_filter_by_source(self, log: ObservationLog):
+    def test_filter_by_source(self, log: ObservationLog) -> None:
         """Фильтрация по источнику (NPC)."""
         log.add(
             tick=1,
@@ -68,7 +68,7 @@ class TestP702ObservationLog:
         assert len(lusya_obs) == 1
         assert lusya_obs[0].source_id == "maid_lusya"
 
-    def test_filter_evidence_by_secret(self, log: ObservationLog):
+    def test_filter_evidence_by_secret(self, log: ObservationLog) -> None:
         """Фильтрация доказательств по секрету."""
         obs1 = log.add(
             tick=1,
@@ -93,7 +93,7 @@ class TestP702ObservationLog:
         assert len(basement_ev) == 2
         assert all(e.secret_id == "lusya_basement" for e in basement_ev)
 
-    def test_observation_validation(self, log: ObservationLog):
+    def test_observation_validation(self, log: ObservationLog) -> None:
         """Валидация: tick >= 0, content не пустой."""
         with pytest.raises(ValueError):
             log.add(
@@ -102,7 +102,7 @@ class TestP702ObservationLog:
         with pytest.raises(ValueError):
             log.add(tick=1, observation_type="x", content="   ", source_id="y", source_type=ObservationSourceType.NPC)
 
-    def test_evidence_validation(self, log: ObservationLog):
+    def test_evidence_validation(self, log: ObservationLog) -> None:
         """Валидация: strength в [0, 1], observation_id существует."""
         obs = log.add(
             tick=1, observation_type="x", content="valid", source_id="y", source_type=ObservationSourceType.NPC

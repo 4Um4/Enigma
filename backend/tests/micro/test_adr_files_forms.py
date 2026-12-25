@@ -42,6 +42,6 @@ def test_files_atlas_full_form(tmp_path):
     assert node.files == ["dom/x.py", "svc/y.py"]
 
 
-def test_regex_matches_atlas_form_directly():
+def test_regex_matches_atlas_form_directly() -> None:
     assert _FILES_REGEX.search("Files (full: A-1.md): a.py, b.py") is not None
     assert _FILES_REGEX.search("Files: a.py") is not None

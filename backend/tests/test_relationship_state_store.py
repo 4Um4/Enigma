@@ -76,7 +76,7 @@ def applicator() -> StateApplicator:
 
 
 class TestNeedContracts:
-    def test_registry_closed_attachment_absent(self):
+    def test_registry_closed_attachment_absent(self) -> None:
         assert set(RE_NEED_SLOTS) == {NEED_ID_SEXUAL, NEED_ID_INTIMACY}
 
     @pytest.mark.parametrize("bad_value", [float("nan"), -0.1, 1.5])
@@ -84,11 +84,11 @@ class TestNeedContracts:
         with pytest.raises(ContractValidationError):
             NeedLevel(need_id=NEED_ID_SEXUAL, current_intensity=bad_value)
 
-    def test_need_level_rejects_unknown_need(self):
+    def test_need_level_rejects_unknown_need(self) -> None:
         with pytest.raises(ContractValidationError):
             NeedLevel(need_id="attachment", current_intensity=0.1)
 
-    def test_need_slot_rejects_f2_violation(self):
+    def test_need_slot_rejects_f2_violation(self) -> None:
         with pytest.raises(ContractValidationError):
             NeedSlot(need_id=NEED_ID_INTIMACY, target_pressure=0.9, deficit_threshold=0.3)
 
@@ -97,18 +97,18 @@ class TestNeedContracts:
         with pytest.raises(ContractValidationError):
             PreferenceModel(pref_id="scenario_x", strength=f)
 
-    def test_exclusivity_rejects_unknown_scope(self):
+    def test_exclusivity_rejects_unknown_scope(self) -> None:
         with pytest.raises(ContractValidationError):
             ExclusivityRequirement(scope="total")
 
-    def test_hard_constraint_rejects_bad_necessity(self):
+    def test_hard_constraint_rejects_bad_necessity(self) -> None:
         with pytest.raises(ContractValidationError):
             HardConstraint(constraint_id="honesty", necessity=1.5)
 
-    def test_need_level_is_frozen(self):
+    def test_need_level_is_frozen(self) -> None:
         lvl = NeedLevel(need_id=NEED_ID_SEXUAL)
         with pytest.raises(dataclasses.FrozenInstanceError):
-            lvl.current_intensity = 0.5  # type: ignore[misc]
+            lvl.current_intensity = 0.5
 
 
 # ── 2. Read-контракт стора (вердикт Мастера п.4) ──
@@ -124,15 +124,15 @@ class TestStoreReadContract:
     def test_read_returns_frozen_dto(self, scene_state):
         levels = RelationshipStateStore.get_need_levels(scene_state, NPC_ID)
         with pytest.raises(dataclasses.FrozenInstanceError):
-            levels[NEED_ID_SEXUAL].current_intensity = 0.9  # type: ignore[misc]
+            levels[NEED_ID_SEXUAL].current_intensity = 0.9
 
-    def test_old_save_without_key(self):
+    def test_old_save_without_key(self) -> None:
         ss: Dict[str, Any] = {"tick": 7}  # старый сейв без relationship_state
         levels = RelationshipStateStore.get_need_levels(ss, NPC_ID)
         assert levels[NEED_ID_SEXUAL].current_intensity == 0.0
         assert "relationship_state" not in ss  # чтение не создаёт ключ
 
-    def test_corrupted_structure_fails_loud(self):
+    def test_corrupted_structure_fails_loud(self) -> None:
         ss: Dict[str, Any] = {"relationship_state": "corrupted"}
         with pytest.raises(ContractValidationError):
             RelationshipStateStore.get_need_levels(ss, NPC_ID)
@@ -210,15 +210,15 @@ class TestRoundTrip:
             pytest.approx(0.75),
         )
 
-    def test_preference_roundtrip(self):
+    def test_preference_roundtrip(self) -> None:
         d = preference_to_dict(PreferenceModel(pref_id="evening_talk", strength=-0.3))
         assert preference_from_dict(d) == PreferenceModel(pref_id="evening_talk", strength=-0.3)
 
-    def test_hard_constraint_roundtrip(self):
+    def test_hard_constraint_roundtrip(self) -> None:
         c = HardConstraint(constraint_id="honesty")
         assert hard_constraint_from_dict(hard_constraint_to_dict(c)) == c
 
-    def test_exclusivity_roundtrip(self):
+    def test_exclusivity_roundtrip(self) -> None:
         e = ExclusivityRequirement(scope="sexual")
         assert exclusivity_requirement_from_dict(exclusivity_requirement_to_dict(e)) == e
 
@@ -227,7 +227,7 @@ class TestRoundTrip:
 
 
 class TestSubstrateIsDormant:
-    def test_tear_down_init_contains_empty_relationship_state(self):
+    def test_tear_down_init_contains_empty_relationship_state(self) -> None:
         """Пустой корень новых сцен — интеграция M1a. Инициатор переезжал:
         сейчас это SceneFactory (scene_factory.py); SSM делает только lazy
         setdefault (_sync_relationship_directed). Греп следует за владельцем."""
@@ -404,7 +404,7 @@ class TestM1b1MigrationAdapter:
             "relationship_state", {}
         )  # частичной миграции нет
 
-    def test_real_testdata_format_smoke(self):
+    def test_real_testdata_format_smoke(self) -> None:
         """§12.4: REAL DATA — фактический test_data/test_campaign/npc_relationships.json
         (если присутствует в репо) мигрируется без ошибок. Пишем в temp-копию,
         репо-файл не трогаем; маркер в temp — идемпотентность репо не ломает."""
@@ -827,7 +827,7 @@ class TestSingleWriterInvariant:
         r"_relationships\.update\(",
     )
 
-    def test_no_direct_store_writers_outside_gate(self):
+    def test_no_direct_store_writers_outside_gate(self) -> None:
         import re as _re
         from pathlib import Path as _P
 
@@ -849,7 +849,7 @@ class TestSingleWriterInvariant:
             "или расширение allowlist = только через ADR):\n  " + "\n  ".join(violations)
         )
 
-    def test_no_attraction_cache_surgery_outside_applicator(self):
+    def test_no_attraction_cache_surgery_outside_applicator(self) -> None:
         """§8.6 / M1b.2.6: кэш-хирургия attraction запрещена (обходной путь
         вокруг SSOT закрыт; гидратация кэша — StateApplicator, M1b.3-зона)."""
         import re as _re
@@ -953,7 +953,7 @@ class TestV2BackendD3Parity:
         # Побочных файлов не создано:
         assert not list(tmp_path.rglob("npc_relationships*"))
 
-    def test_reset_campaign_clears_directed(self):
+    def test_reset_campaign_clears_directed(self) -> None:
         from app.services.social.v2_relationship_backend import V2RelationshipBackend
 
         ss = {"relationship_state": {"directed": {"a→b": {"trust": 1.0}, "c→d": {"fear": -2.0}}}}
@@ -963,7 +963,7 @@ class TestV2BackendD3Parity:
         assert v2._directed_ram == {}  # RAM сброшен
         assert ss["relationship_state"]["directed"] == {}  # проекция сброшена
 
-    def test_get_all_for_source_normalizes(self):
+    def test_get_all_for_source_normalizes(self) -> None:
         from app.services.social.v2_relationship_backend import V2RelationshipBackend
 
         ss = {"relationship_state": {"directed": {"a→b": {"trust": 10.0}}}}
@@ -982,7 +982,7 @@ class TestV2CutoverLifecycle:
     без маркера); (3) legacy JSON заморожен после cutover; (4) directed
     идентичен во всех локациях; (5) смена локации не теряет отношения."""
 
-    def test_late_bind_semantics(self):
+    def test_late_bind_semantics(self) -> None:
         """RAM-GO-контракт (смена от провайдер-версии): lazy-bind срабатывает
         на первом API-вызове БЕЗ сцены (pre-scene записи живут —
         IPT-инвариант); смена кампании после привязки — громкий отказ."""
@@ -1038,7 +1038,7 @@ class TestV2CutoverLifecycle:
         # v2-значения живут в scene_state, не в JSON:
         assert v2.get_pair("c", "a", "b")["trust"] > 10.0
 
-    def test_directed_sync_across_locations(self):
+    def test_directed_sync_across_locations(self) -> None:
         """Синхронизация Фазы 10: directed копируется во все локации."""
         # воспроизводим приватную логику через публичный контракт SSM:
         from app.services.scene_state_manager import SceneStateManager
@@ -1087,7 +1087,7 @@ class TestRAMAuthorityLifecycle:
     pre-scene тест: update ДО сцены → bind → сцена содержит точные
     значения → save → reload → точные значения."""
 
-    def test_pre_scene_write_survives_full_lifecycle(self):
+    def test_pre_scene_write_survives_full_lifecycle(self) -> None:
         from app.services.social.v2_relationship_backend import V2RelationshipBackend
 
         # Pre-scene: провайдер мёртв (сцены нет) — IPT-контракт
@@ -1115,7 +1115,7 @@ class TestRAMAuthorityLifecycle:
         assert v2_reloaded.get_pair("camp", "player", "npc_friend")["trust"] == 80.0
         assert v2_reloaded.get_pair("camp", "player", "npc_enemy")["trust"] == -50.0
 
-    def test_sync_into_idempotent(self):
+    def test_sync_into_idempotent(self) -> None:
         from app.services.social.v2_relationship_backend import V2RelationshipBackend
 
         scene = {"relationship_state": {"directed": {"stale→old": {"trust": 1.0}}}}
@@ -1127,7 +1127,7 @@ class TestRAMAuthorityLifecycle:
         assert scene["relationship_state"]["directed"] == _first
         assert "stale→old" not in scene["relationship_state"]["directed"]  # полная замена, не merge
 
-    def test_hydrate_does_not_overwrite_pre_scene_ram(self):
+    def test_hydrate_does_not_overwrite_pre_scene_ram(self) -> None:
         from app.services.social.v2_relationship_backend import V2RelationshipBackend
 
         v2 = V2RelationshipBackend(lambda: {})
@@ -1138,7 +1138,7 @@ class TestRAMAuthorityLifecycle:
         assert v2.get_pair("camp", "player", "npc_friend")["trust"] == 80.0
         assert "x→y" not in v2._directed_ram
 
-    def test_lazy_bind_bootstraps_via_npc_provider(self):
+    def test_lazy_bind_bootstraps_via_npc_provider(self) -> None:
         """Второй прод-путь (idle/resume, init_scene_state минует): первый
         API-вызов → lazy-bind + автоматический bootstrap из npc_provider."""
         from app.services.social.v2_relationship_backend import V2RelationshipBackend
@@ -1160,7 +1160,7 @@ class TestDecisionHubFallbackRemoved:
     отсутствии записи в V2-store. Доказательство архитектурное:
     греп-инвариант по исходнику decision_hub (fallback-фразы удалены)."""
 
-    def test_no_fallback_phrases_in_decision_hub(self):
+    def test_no_fallback_phrases_in_decision_hub(self) -> None:
         import re as _re
         from pathlib import Path as _P
 
@@ -1226,7 +1226,7 @@ class TestBootstrapFromNpcDicts:
         v2.bind("boot")
         return v2
 
-    def test_bootstrap_lifts_only_five_scalars(self):
+    def test_bootstrap_lifts_only_five_scalars(self) -> None:
         v2 = self._v2()
         lifted = v2.bootstrap_from_npc_dicts(self.ENRICHED)
         assert lifted == 3  # 3 пары: lusya→goran, lusya→player, borko→shadow
@@ -1236,7 +1236,7 @@ class TestBootstrapFromNpcDicts:
         assert "base_trust" not in got and "nature" not in got
         assert "base_trust" not in v2._directed_ram["maid_lusya→merchant_goran"]
 
-    def test_existing_ram_wins(self):
+    def test_existing_ram_wins(self) -> None:
         v2 = self._v2()
         # RAM уже имеет пару (runtime-запись):
         v2.update("boot", "maid_lusya", "merchant_goran", {"trust": 80.0})
@@ -1244,19 +1244,19 @@ class TestBootstrapFromNpcDicts:
         # Bootstrap НЕ перезаписал (loader-семантика setdefault):
         assert v2.get_pair("boot", "maid_lusya", "merchant_goran")["trust"] == 80.0
 
-    def test_vacuum_for_unknown_pair_after_bootstrap(self):
+    def test_vacuum_for_unknown_pair_after_bootstrap(self) -> None:
         v2 = self._v2()
         v2.bootstrap_from_npc_dicts(self.ENRICHED)
         # Пары не было в enrichment → Vacuum:
         assert v2.get_pair("boot", "merchant_goran", "maid_lusya") == {}
 
-    def test_unbound_adapter_rejects_bootstrap(self):
+    def test_unbound_adapter_rejects_bootstrap(self) -> None:
         from app.services.social.v2_relationship_backend import V2RelationshipBackend
 
         v2 = V2RelationshipBackend(lambda: {})
         assert v2.bootstrap_from_npc_dicts(self.ENRICHED) == 0  # guard: не привязан
 
-    def test_base_values_never_enter_ram(self):
+    def test_base_values_never_enter_ram(self) -> None:
         v2 = self._v2()
         v2.bootstrap_from_npc_dicts(self.ENRICHED)
         for _entry in v2._directed_ram.values():
@@ -1280,7 +1280,7 @@ class TestSnapshotV2Hydration:
             "base_values": {"player": 50.0},
         }
 
-    def test_snapshot_cache_hydrates_from_v2(self):
+    def test_snapshot_cache_hydrates_from_v2(self) -> None:
         from app.services.social.v2_relationship_backend import V2RelationshipBackend
         from app.services.tick_utils import build_npc_snapshots
 
@@ -1296,7 +1296,7 @@ class TestSnapshotV2Hydration:
         # base_values НЕ из V2 (drift-конфиг):
         assert snaps[0]["base_values"]["player"] == 50.0
 
-    def test_snapshot_without_store_legacy_path(self):
+    def test_snapshot_without_store_legacy_path(self) -> None:
         from app.services.tick_utils import build_npc_snapshots
 
         snaps = build_npc_snapshots([self._npc()])
@@ -1304,7 +1304,7 @@ class TestSnapshotV2Hydration:
         assert rc["stale_ghost"]["trust"] == 99.0  # легаси-путь (смоуки/тесты)
         assert rc["player"]["trust"] == 1.0  # social_stats-дефолт
 
-    def test_decay_drifts_to_v2_current(self):
+    def test_decay_drifts_to_v2_current(self) -> None:
         """Интеграционный: decay-дельта дрейфует к V2-base, снапшот-текущее
         = V2-значение (не кэш-призрак 99.0)."""
         from app.services.social.social_decay_handler import SocialDecayHandler

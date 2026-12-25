@@ -46,7 +46,7 @@ def src(p):
 
 
 # ---------- T1 (№1): битый импорт удалён, request пробрасывается ----------
-def test_t1_reset_relationships():
+def test_t1_reset_relationships() -> None:
     tree = ast.parse(src(RD))
     mods = [n.module for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module]
     assert not any(m.startswith("app.core.game_loop") for m in mods), mods
@@ -60,7 +60,7 @@ def test_t1_reset_relationships():
 
 
 # ---------- T2 (№2a): поле контракта существует, getattr шва жив ----------
-def test_t2_contract_field():
+def test_t2_contract_field() -> None:
     from dataclasses import fields
 
     from app.services.npc.npc_tick_contracts import NpcTickServices
@@ -76,7 +76,7 @@ def test_t2_contract_field():
 
 
 # ---------- T3 (№2b+№3): проводка в оркестрации и обоих idle-путях ----------
-def test_t3_wiring():
+def test_t3_wiring() -> None:
     assert "crystallized_belief_store=_cryst_store" in src(ORCH)
     t = src(GL)
     assert len(re.findall(r"npc_services=_npc_svc", t)) == 2, "ожидается ровно 2 точки проброса"
@@ -88,12 +88,12 @@ def test_t3_wiring():
 
 
 # ---------- T4 (№4): мёртвый API continuity исчез полностью ----------
-def test_t4_continuity_api_removed():
+def test_t4_continuity_api_removed() -> None:
     assert "set_continuity_mode" not in src(APIF)
 
 
 # ---------- T5 (№22/#5): порт уважается, отказ экрана больше не молчаливый ----------
-def test_t5_gateway_and_refusal():
+def test_t5_gateway_and_refusal() -> None:
     fab = src(APIF)
     assert "ENIGMA_BACKEND_URL" in fab and "http://127.0.0.1:8000" in fab
     la = src(LAUN)
@@ -166,7 +166,7 @@ def _scale_inventory(path):
 # SCALE-ROOT-CAUSE: editor_core SCALE=40 был historical workaround для UI elements,
 # но также влиял на camera/zoom (BUG). Fix: unified to 20; UI padding separate.
 # Drag не менялся (всегда 20 — отдельная константа event_handler).
-def test_t7_single_scale():
+def test_t7_single_scale() -> None:
     inv_eh, inv_ec = _scale_inventory(EH), _scale_inventory(EC)
     assert inv_eh and {v for _, _, v in inv_eh} == {20}, f"event_handler.py SCALE: {inv_eh}"
     assert inv_ec and {v for _, _, v in inv_ec} == {20}, f"editor_core.py SCALE: {inv_ec}"
@@ -174,7 +174,7 @@ def test_t7_single_scale():
 
 
 # ---------- T8 (№11): баннер старта честный ----------
-def test_t8_vram_banner_honest():
+def test_t8_vram_banner_honest() -> None:
     m = src(MAIN)
     assert "ЗАГЛУШКА" in m
     assert not re.search(r"✓ ErrorInterpreter \+ VRAMMonitor", m)
@@ -183,7 +183,7 @@ def test_t8_vram_banner_honest():
 _ALL = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
 
 
-def main():
+def main() -> None:
     npass = nfail = 0
     for fn in _ALL:
         name = fn.__name__

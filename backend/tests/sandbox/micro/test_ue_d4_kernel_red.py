@@ -109,22 +109,22 @@ def _attack_events(bus: _SpyBus) -> list:
 # ── (1) S122-труба ─────────────────────────────────────────────────
 
 
-def test_red_s122_partial_attack_not_published():
+def test_red_s122_partial_attack_not_published() -> None:
     bus = _run_player_action("ATTACK", "PARTIAL")
     assert not _attack_events(bus), "PLAYER_ATTACKED опубликован при PARTIAL (NEG-04) — обход fail-closed S346"
 
 
-def test_red_s122_reference_ambiguous_attack_not_published():
+def test_red_s122_reference_ambiguous_attack_not_published() -> None:
     bus = _run_player_action("ATTACK", "REFERENCE_AMBIGUOUS")
     assert not _attack_events(bus), "PLAYER_ATTACKED при REFERENCE_AMBIGUOUS (REF-01)"
 
 
-def test_control_s122_resolved_attack_published():
+def test_control_s122_resolved_attack_published() -> None:
     bus = _run_player_action("ATTACK", "RESOLVED")
     assert _attack_events(bus), "RESOLVED-атака обязана исполняться (регрессия боя)"
 
 
-def test_control_s122_live_partial_resolution():
+def test_control_s122_live_partial_resolution() -> None:
     res = _partial_resolution()
     assert res.original_intent.parameters.intent_readiness == "PARTIAL"
 
@@ -173,11 +173,11 @@ def _run_help(readiness: str) -> list:
     return calls
 
 
-def test_red_m1_partial_help_not_compiled():
+def test_red_m1_partial_help_not_compiled() -> None:
     assert not _run_help("PARTIAL"), "ActionConsequenceCompiler вызван при PARTIAL HELP"
 
 
-def test_control_m1_resolved_help_compiled():
+def test_control_m1_resolved_help_compiled() -> None:
     assert _run_help("RESOLVED"), "RESOLVED HELP обязан компилироваться (регрессия)"
 
 

@@ -56,7 +56,7 @@ def get_warn_score(state, personality, effective_drives, event, social_mods=None
     return None
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("📐 СУПЕРБОКС-012: Инварианты Композиции Модификаторов")
     print("=" * 60)

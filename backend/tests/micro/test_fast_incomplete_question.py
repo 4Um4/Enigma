@@ -22,19 +22,19 @@ def _field(action=ActionType.DIALOGUE, acts=None, speech_act="question", raw="в
     )
 
 
-def test_question_without_acts_is_incomplete():
+def test_question_without_acts_is_incomplete() -> None:
     c = IntentCompressor.__new__(IntentCompressor)  # без LLM-клиента
     f = _field()
     assert c._fast_incomplete(f, {}) is True
 
 
-def test_assert_without_acts_is_complete():
+def test_assert_without_acts_is_complete() -> None:
     c = IntentCompressor.__new__(IntentCompressor)
     f = _field(speech_act="assert", raw="утверждение")
     assert c._fast_incomplete(f, {}) is False
 
 
-def test_question_with_acts_is_complete():
+def test_question_with_acts_is_complete() -> None:
     c = IntentCompressor.__new__(IntentCompressor)
     f = _field(acts=[{"type": "QUESTION", "params": {"topic": "provenance"}}])
     assert c._fast_incomplete(f, {}) is False

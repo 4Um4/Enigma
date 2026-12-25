@@ -35,7 +35,7 @@ NPC_A = "guard_borko"
 NPC_B = "thief_shadow"
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("SUPERBOX-015: Runtime Epistemic Closure for Player")
     print("=" * 60)

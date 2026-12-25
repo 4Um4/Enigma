@@ -65,7 +65,7 @@ def _apply(deltas: StateDeltas, dicts: list) -> None:
 # ── Контракт 1: валидный intent_tick=0 ──────────────────────────────────
 
 
-def test_1_valid_zero_tick_writes_zero():
+def test_1_valid_zero_tick_writes_zero() -> None:
     """intent_tick=0 — валидный тик 0, должен записаться как 0.
 
     До W2: int(0 or 0) = 0 — случайно корректно, но маскировало None.
@@ -90,7 +90,7 @@ def test_1_valid_zero_tick_writes_zero():
 # ── Контракт 2: валидный положительный tick ─────────────────────────────
 
 
-def test_2_valid_positive_tick_writes_tick():
+def test_2_valid_positive_tick_writes_tick() -> None:
     """intent_tick=5 — валидный тик 5, должен записаться как 5."""
     dicts = _empty_npc()
     _apply(
@@ -110,7 +110,7 @@ def test_2_valid_positive_tick_writes_tick():
 # ── Контракт 3: отсутствующий intent_tick (default None) ────────────────
 
 
-def test_3_missing_intent_tick_preserves_formed_at():
+def test_3_missing_intent_tick_preserves_formed_at() -> None:
     """intent_tick не задан (default None) — formed_at не трогать.
 
     Сцена: NPC на тике 99 имеет intent=FLEE, formed_at=99.
@@ -136,7 +136,7 @@ def test_3_missing_intent_tick_preserves_formed_at():
 # ── Контракт 4: явный None ──────────────────────────────────────────────
 
 
-def test_4_explicit_none_intent_tick_preserves_formed_at():
+def test_4_explicit_none_intent_tick_preserves_formed_at() -> None:
     """intent_tick=None — явно отсутствует, formed_at не трогать.
 
     Семантически идентичен контракт 3, но проверяет явную передачу None
@@ -161,7 +161,7 @@ def test_4_explicit_none_intent_tick_preserves_formed_at():
 # ── Контракт 5: повтор того же intent ───────────────────────────────────
 
 
-def test_5_same_intent_does_not_touch_formed_at():
+def test_5_same_intent_does_not_touch_formed_at() -> None:
     """Тот же intent — инерция: duration+1, formed_at не трогать.
 
     _apply_deltas L771-776 (same-intent branch): только duration += 1
@@ -188,7 +188,7 @@ def test_5_same_intent_does_not_touch_formed_at():
 # ── Контракт 6: смена intent с tick ─────────────────────────────────────
 
 
-def test_6_intent_change_with_tick_updates_formed_at():
+def test_6_intent_change_with_tick_updates_formed_at() -> None:
     """Смена intent + intent_tick=10 → formed_at=10, last_change=10."""
     dicts = _npc_with_intent(intent="flee", formed_at=99)
     _apply(
@@ -209,7 +209,7 @@ def test_6_intent_change_with_tick_updates_formed_at():
 # ── Контракт 7: смена intent БЕЗ tick — duration/progress всё равно сбрасываются ──
 
 
-def test_7_intent_change_without_tick_still_resets_duration():
+def test_7_intent_change_without_tick_still_resets_duration() -> None:
     """Смена intent + intent_tick=None → formed_at preserved,
     но duration=0 и progress*0.3 (guard защищает только formed_at/last_change).
 
@@ -238,7 +238,7 @@ def test_7_intent_change_without_tick_still_resets_duration():
 # ── Контракт 8: last_intent_change зеркалит intent_formed_at ────────────
 
 
-def test_8_last_intent_change_mirrors_intent_formed_at():
+def test_8_last_intent_change_mirrors_intent_formed_at() -> None:
     """При любом обновлении formed_at, last_intent_change = same value.
 
     W2 guard записывает оба поля из единой _w2_tick переменной.

@@ -38,19 +38,19 @@ def _state(npc_id="maid_lusya", threat=0.6, drives=None, hp=1.0, archetype="maid
 
 
 class TestProducer:
-    def test_t1_no_threat_no_desired_change(self):
+    def test_t1_no_threat_no_desired_change(self) -> None:
         """T1 (ПИН, CS1-гейт): threat ниже порога → производитель
         молчит — срез аддитивен, мир без угроз не меняется."""
         dc = ThreatDesiredChangeProducer.resolve(_state(threat=0.1), rel={}, disposition={}, allies=0)
         assert dc is None
 
-    def test_t2_threat_without_attribution_no_change(self):
+    def test_t2_threat_without_attribution_no_change(self) -> None:
         """T2 (ПИН): угроза есть, атрибуции нет (нет fear-пары, нет
         belief) → None: причина без «кого менять» не рождает цель."""
         dc = ThreatDesiredChangeProducer.resolve(_state(threat=0.8), rel={}, disposition={}, allies=0)
         assert dc is None
 
-    def test_t3_desired_change_contract(self):
+    def test_t3_desired_change_contract(self) -> None:
         """T3 (CS3): форма R4 — reason/state_type/target_of_change/
         addressee различены; desired_change существует ДО способа."""
         dc = ThreatDesiredChangeProducer.resolve(
@@ -66,7 +66,7 @@ class TestProducer:
         assert dc.addressee == "guard_borko"
         assert "flee" in dc.method_weights or dc.method_weights
 
-    def test_t4_attribution_from_belief(self):
+    def test_t4_attribution_from_belief(self) -> None:
         """T4: второй источник атрибуции — belief (Proposition
         ATTACKED, object_id) живёт в epistemic-контуре."""
         prop = MagicMock()
@@ -81,7 +81,7 @@ class TestProducer:
         )
         assert dc is not None and dc.target_of_change == "guard_borko"
 
-    def test_t5_weak_isolated_flee_dominant(self):
+    def test_t5_weak_isolated_flee_dominant(self) -> None:
         """T5 (ЯДРО-ЭКСПЕРИМЕНТ): слабый, раненый, один, страшащийся
         → FLEE-вес доминирует над конфронтационными."""
         dc = ThreatDesiredChangeProducer.resolve(
@@ -93,7 +93,7 @@ class TestProducer:
         assert dc.method_weights["flee"] > dc.method_weights.get("intimidate", 0.0)
         assert dc.method_weights["flee"] > dc.method_weights.get("attack", 0.0)
 
-    def test_t6_guard_with_allies_calls_help(self):
+    def test_t6_guard_with_allies_calls_help(self) -> None:
         """T6 (ЯДРО): та же цель, другой профиль — стражник с
         союзниками и легитимностью → CALL_FOR_HELP/INTIMIDATE
         доминирует над FLEE. Один DesiredChange → разные способы."""
@@ -106,7 +106,7 @@ class TestProducer:
         assert dc.method_weights["call_for_help"] > dc.method_weights["flee"]
         assert dc.method_weights["intimidate"] > dc.method_weights["flee"]
 
-    def test_t7_pure_function_determinism(self):
+    def test_t7_pure_function_determinism(self) -> None:
         """T7 (A/A): одинаковые входы → байт-идентичный результат."""
         args = dict(
             state=_state(),
@@ -120,7 +120,7 @@ class TestProducer:
         assert a.method_weights == b.method_weights
         assert a == b  # frozen dataclass
 
-    def test_t8_modifiers_contract(self):
+    def test_t8_modifiers_contract(self) -> None:
         """T8 (CS2): to_modifiers — чистые числа по Modifier Contract;
         None → пустой dict (no-op для DecisionHub)."""
         dc = ThreatDesiredChangeProducer.resolve(

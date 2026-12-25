@@ -34,25 +34,25 @@ def _ev(tick=100, target="maid_lusya", source="trauma:test", effect=-0.5, etype=
 # --- (1) контракт axes ---
 
 
-def test_axes_frozen_after_creation():
+def test_axes_frozen_after_creation() -> None:
     ev = _ev(axes={"fear": 0.6, "control": 0.4})
     with pytest.raises(TypeError):
-        ev.axes["fear"] = 99.0  # type: ignore[index]
+        ev.axes["fear"] = 99.0
     with pytest.raises(Exception):
-        ev.axes = {"fear": 1.0}  # type: ignore[misc]  # frozen
+        ev.axes = {"fear": 1.0}  # frozen
 
 
-def test_axes_sum_over_one_rejected():
+def test_axes_sum_over_one_rejected() -> None:
     with pytest.raises(ValueError):
         _ev(axes={"fear": 0.7, "control": 0.7})  # Σ|·| = 1.4 > 1.05
 
 
-def test_axes_component_out_of_range_rejected():
+def test_axes_component_out_of_range_rejected() -> None:
     with pytest.raises(ValueError):
         _ev(axes={"fear": 1.5})
 
 
-def test_empty_axes_is_legacy_compatible():
+def test_empty_axes_is_legacy_compatible() -> None:
     ev = _ev()  # как legacy-события из SQLite (без расклада)
     assert dict(ev.axes) == {}
 
@@ -137,7 +137,7 @@ def test_legacy_row_without_axes_loads_empty(tmp_path):
 # --- (3) заполнение создателями ---
 
 
-def test_tifl_events_unique_per_drive():
+def test_tifl_events_unique_per_drive() -> None:
     """Починка потери 3/4: четыре драйва — четыре события с различным
     event_type (pressure:{drive}); все долижили до хроники."""
     from app.domain.identity_events import EffectiveDrives, TraitDriftEvent

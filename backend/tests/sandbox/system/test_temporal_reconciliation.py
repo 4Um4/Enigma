@@ -21,10 +21,10 @@ from app.services.npc.life_engine import LifeEngine
 class TestTemporalReconciliation:
     """ADR-047: Аналитический декэй вместо ретро-симуляции."""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         self.engine = LifeEngine()
 
-    def test_zero_elapsed_no_changes(self):
+    def test_zero_elapsed_no_changes(self) -> None:
         npc = {"npc_id": "test", "psyche": {"stress": 50.0}, "body_state": {"hunger": 10.0, "fatigue": 10.0}}
         self.engine._npc_cache["camp"] = [npc]
 
@@ -33,7 +33,7 @@ class TestTemporalReconciliation:
         assert npc["psyche"]["stress"] == 50.0
         assert npc["body_state"]["hunger"] == 10.0
 
-    def test_stress_exponential_decay(self):
+    def test_stress_exponential_decay(self) -> None:
         npc = {"npc_id": "test", "psyche": {"stress": 80.0}, "body_state": {}}
         self.engine._npc_cache["camp"] = [npc]
 
@@ -44,7 +44,7 @@ class TestTemporalReconciliation:
         assert npc["psyche"]["stress"] < 80.0
         assert npc["psyche"]["stress"] == pytest.approx(47.9, abs=0.5)
 
-    def test_hunger_grows_fatigue_frozen_on_skip(self):
+    def test_hunger_grows_fatigue_frozen_on_skip(self) -> None:
         """ADR-O-373 (вердикт Q2): hunger-reconcile жив (LEGACY до S2B.10);
         fatigue-reconcile DORMANT — вторая временная шкала усталости
         (+8.0/тик при skip) устранена, catch-up физиологии = S2B.6/S2B.8.
@@ -61,7 +61,7 @@ class TestTemporalReconciliation:
         # fatigue заморожена на skip: per-tick проекция — только BodyEngine
         assert npc["body_state"]["fatigue"] == 0.0
 
-    def test_hunger_capped_at_100(self):
+    def test_hunger_capped_at_100(self) -> None:
         npc = {"npc_id": "test", "psyche": {}, "body_state": {"hunger": 99.9, "fatigue": 0.0}}
         self.engine._npc_cache["camp"] = [npc]
 

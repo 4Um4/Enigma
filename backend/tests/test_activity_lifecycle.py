@@ -106,23 +106,23 @@ def _activity_dict(npc_id, step_index, started, step_started, target=_FOOD_ID):
 
 
 class TestActivityLifecycle(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self._old = os.environ.pop("ACTIVITY_LIFECYCLE_ENABLED", None)
         os.environ["ACTIVITY_LIFECYCLE_ENABLED"] = "1"
 
-    def tearDown(self):
+    def tearDown(self) -> None:
         os.environ.pop("ACTIVITY_LIFECYCLE_ENABLED", None)
         if self._old is not None:
             os.environ["ACTIVITY_LIFECYCLE_ENABLED"] = self._old
 
-    def test_off_is_byte_identical_noop(self):
+    def test_off_is_byte_identical_noop(self) -> None:
         os.environ["ACTIVITY_LIFECYCLE_ENABLED"] = ""
         npc = _npc()
         goals = als.run_activity_lifecycle(_ctx(_scene_with_food(), [npc]), _OrchStub())
         self.assertEqual(goals, [])
         self.assertNotIn("activity_state", npc)
 
-    def test_onset_born_with_cause_and_emits_goal(self):
+    def test_onset_born_with_cause_and_emits_goal(self) -> None:
         # ACTIVITY_ONSET_FACT: рождение = желание+адрес, не ярлык
         scene = _scene_with_food()
         npc = _npc()
@@ -135,7 +135,7 @@ class TestActivityLifecycle(unittest.TestCase):
         self.assertEqual(st["target_ref"], _FOOD_ID)
         self.assertEqual(st["steps"][0]["target_ref"], "bar_area")
 
-    def test_onset_without_food_keeps_desire_pressing(self):
+    def test_onset_without_food_keeps_desire_pressing(self) -> None:
         scene = {"location_id": "tavern"}  # еда не спавнена
         npc = _npc()
         goals = als.run_activity_lifecycle(_ctx(scene, [npc]), _OrchStub())
@@ -143,7 +143,7 @@ class TestActivityLifecycle(unittest.TestCase):
         self.assertNotIn("activity_state", npc)
         self.assertEqual(npc["desires"][0]["urgency"], 0.9)  # давление живо
 
-    def test_take_step_establishes_held_by(self):
+    def test_take_step_establishes_held_by(self) -> None:
         # G3: ревалидация W2 прошла → типизированная мутация стора
         scene = _scene_with_food()
         npc = _npc(
@@ -155,7 +155,7 @@ class TestActivityLifecycle(unittest.TestCase):
         self.assertEqual(obj.holder, "npc_hungry")
         self.assertEqual(npc["activity_state"]["step_index"], 2)
 
-    def test_consume_terminal_resets_need_depletes_releases(self):
+    def test_consume_terminal_resets_need_depletes_releases(self) -> None:
         scene = _scene_with_food()
         WorldObjectStore.establish_relation(scene, _FOOD_ID, ObjectRelationKind.HELD_BY, "npc_hungry")
         npc = _npc(
@@ -169,14 +169,14 @@ class TestActivityLifecycle(unittest.TestCase):
         self.assertNotIn("activity_state", npc)
         self.assertEqual(npc["desires"][0]["last_fulfilled_tick"], 100)
 
-    def test_timeout_failure_keeps_need_pressing(self):
+    def test_timeout_failure_keeps_need_pressing(self) -> None:
         scene = _scene_with_food()
         npc = _npc(activity_state=_activity_dict("npc_hungry", 0, 10, 10))
         als.run_activity_lifecycle(_ctx(scene, [npc], tick=100), _OrchStub())
         self.assertNotIn("activity_state", npc)
         self.assertEqual(npc["needs"]["hunger"], 0.9)  # сброса нет — только outcome
 
-    def test_reconcile_born_executing_commitment(self):
+    def test_reconcile_born_executing_commitment(self) -> None:
         scene = _scene_with_food()
         # Шаг тела ещё В ПРОЦЕССЕ (100-99 < 3): иначе конвертер легально
         # завершит деятельность ДО reconcile — фикстур не должен врать
@@ -192,7 +192,7 @@ class TestActivityLifecycle(unittest.TestCase):
         self.assertEqual(cm.get("executor"), "activity")
         self.assertIn(cm.get("status"), ("EXECUTING", "COMMITTED"))
 
-    def test_reconcile_completes_when_activity_finished(self):
+    def test_reconcile_completes_when_activity_finished(self) -> None:
         scene = _scene_with_food()
         # Рождение (tick 100, еда в процессе) → факт удалён → COMPLETED
         npc = _npc(activity_state=_activity_dict("npc_hungry", 2, 90, 99))

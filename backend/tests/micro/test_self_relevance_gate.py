@@ -70,7 +70,7 @@ def _resolve_for(records, agent_id="maid_lusya"):
 # ── R1: развязка каналов разрешения контекста ──────────────────────────────
 
 
-def test_self_claim_routed_to_about_self_channel():
+def test_self_claim_routed_to_about_self_channel() -> None:
     ctx = _resolve_for([_make_claim("maid_lusya")])
     assert len(ctx.claims_about_self) == 1
     assert ctx.claims_about_self[0].subject_id == "maid_lusya"
@@ -79,21 +79,21 @@ def test_self_claim_routed_to_about_self_channel():
     assert ctx.max_self_confidence == pytest.approx(_RELIABILITY)
 
 
-def test_self_claim_excluded_from_own_threats_and_violations():
+def test_self_claim_excluded_from_own_threats_and_violations() -> None:
     ctx = _resolve_for([_make_claim("maid_lusya")])
     assert ctx.perceived_threats.count("maid_lusya") == 0
     assert ctx.perceived_threats == ()
     assert ctx.perceived_violations == 0
 
 
-def test_self_claim_not_trigger_proposition():
+def test_self_claim_not_trigger_proposition() -> None:
     # Epistemic Targeting (DecisionHub S197) целился бы warn-ом в subject_id:
     # self-клейм не имеет права становиться триггером — самонаведение запрещено.
     ctx = _resolve_for([_make_claim("maid_lusya")])
     assert ctx.trigger_proposition is None
 
 
-def test_third_party_claim_legacy_behavior_untouched():
+def test_third_party_claim_legacy_behavior_untouched() -> None:
     ctx = _resolve_for([_make_claim("thief_shadow")])
     assert ctx.perceived_threats == ("thief_shadow",)
     assert ctx.perceived_violations == 1
@@ -103,7 +103,7 @@ def test_third_party_claim_legacy_behavior_untouched():
     assert ctx.trigger_proposition.subject_id == "thief_shadow"
 
 
-def test_mixed_claims_channels_independent():
+def test_mixed_claims_channels_independent() -> None:
     ctx = _resolve_for([_make_claim("maid_lusya"), _make_claim("thief_shadow")])
     assert ctx.perceived_threats == ("thief_shadow",)
     assert len(ctx.claims_about_self) == 1
@@ -115,7 +115,7 @@ def test_mixed_claims_channels_independent():
 # ── R2: модификаторная развязка ────────────────────────────────────────────
 
 
-def test_self_claim_yields_talk_modifier_only():
+def test_self_claim_yields_talk_modifier_only() -> None:
     ctx = _resolve_for([_make_claim("maid_lusya")])
     mods = EpistemicContextResolver.to_modifiers(ctx)
     assert "talk" in mods
@@ -125,7 +125,7 @@ def test_self_claim_yields_talk_modifier_only():
     assert "attack" not in mods
 
 
-def test_third_party_claim_decoupled_from_self_channel():
+def test_third_party_claim_decoupled_from_self_channel() -> None:
     """GC-RELEVANCE-01 core: third-party клейм НЕ попадает в self-канал.
 
     A21.2: STOLE добавлен в REPORT_PREDICATES -> report-канал теперь даёт
@@ -143,13 +143,13 @@ def test_third_party_claim_decoupled_from_self_channel():
     assert "spread_rumor" in mods
 
 
-def test_empty_context_neutral():
+def test_empty_context_neutral() -> None:
     ctx = _resolve_for([])
     mods = EpistemicContextResolver.to_modifiers(ctx)
     assert mods == {}
 
 
-def test_self_modifier_survives_apply_modifiers():
+def test_self_modifier_survives_apply_modifiers() -> None:
     # Ключ обязан совпадать со словарём scores (Intent.TALK.value = "talk"):
     # apply_modifiers молча бросает чужой ключ (decision_hub:401) — канал
     # не имеет права родиться мёртвым.
@@ -189,7 +189,7 @@ def _geo_record(agent_id: str = "maid_lusya") -> EpistemicRecord:
     )
 
 
-def test_geo_exits_to_never_trigger_proposition():
+def test_geo_exits_to_never_trigger_proposition() -> None:
     # Ядро фикса: дверь — не угроза, не цель WARN (шторм ~60/мин пресечён
     # на источнике, раунды 2-4 приёмки).
     ctx = EpistemicContextResolver(_StoreSpy([_geo_record()])).resolve("maid_lusya")
@@ -198,7 +198,7 @@ def test_geo_exits_to_never_trigger_proposition():
     assert ctx.perceived_threats == ()
 
 
-def test_helped_higher_conf_does_not_steal_threat_trigger():
+def test_helped_higher_conf_does_not_steal_threat_trigger() -> None:
     # Развязка трекеров: HELPED conf=0.9 шёл раньше STOLE conf=0.7 —
     # старый код (условие на max_conf) терял триггер угрозы вовсе.
     helped = EpistemicRecord(
@@ -236,7 +236,7 @@ def test_helped_higher_conf_does_not_steal_threat_trigger():
     assert ctx.max_confidence == pytest.approx(0.9)
 
 
-def test_threat_predicates_legacy_trigger_untouched():
+def test_threat_predicates_legacy_trigger_untouched() -> None:
     # STOLE и ATTACKED — прежнее поведение (условие Мастера).
     att = EpistemicRecord(
         agent_id="maid_lusya",

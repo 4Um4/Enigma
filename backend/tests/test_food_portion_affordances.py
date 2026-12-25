@@ -24,25 +24,25 @@ from app.services.world.world_object_store import WorldObjectStore
 
 
 class TestFoodPortionEffectiveState(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self._scene: dict = {}
         WorldObjectStore.spawn(self._scene, "wo_test_food", "food_portion", "tavern", (4.2, 4.3))
         self._obj = WorldObjectStore.get(self._scene, "wo_test_food")
 
-    def test_fresh_spawn_is_available(self):
+    def test_fresh_spawn_is_available(self) -> None:
         self.assertEqual(effective_state(self._obj), "AVAILABLE")
 
-    def test_holder_derives_held(self):
+    def test_holder_derives_held(self) -> None:
         held = dataclass_replace(self._obj, holder="npc_test")
         self.assertEqual(effective_state(held), "HELD")
 
-    def test_damage_track_is_honest(self):
+    def test_damage_track_is_honest(self) -> None:
         destroyed = dataclass_replace(self._obj, state="DESTROYED")
         self.assertEqual(effective_state(destroyed), "DESTROYED")
 
 
 class TestFoodPortionW2Rows(unittest.TestCase):
-    def test_available_row_take_move(self):
+    def test_available_row_take_move(self) -> None:
         row = _AFFORDANCE_TABLE[("food_portion", "AVAILABLE")]
         verbs = {a.action_type for a in row}
         self.assertIn(WorldActionType.TAKE, verbs)
@@ -52,7 +52,7 @@ class TestFoodPortionW2Rows(unittest.TestCase):
             self.assertIn("STATE_IS", names)
             self.assertIn("IS_ADJACENT_TO", names)
 
-    def test_held_row_place_drop_discard(self):
+    def test_held_row_place_drop_discard(self) -> None:
         row = _AFFORDANCE_TABLE[("food_portion", "HELD")]
         verbs = {a.action_type for a in row}
         self.assertEqual(
@@ -63,16 +63,16 @@ class TestFoodPortionW2Rows(unittest.TestCase):
             names = {p.predicate for p in a.preconditions}
             self.assertIn("HOLDER_IS", names)
 
-    def test_consumed_terminal_has_no_actions(self):
+    def test_consumed_terminal_has_no_actions(self) -> None:
         # Истощённая порция — честная пустая строка (как container/LOCKED)
         self.assertNotIn(("food_portion", "DESTROYED"), _AFFORDANCE_TABLE)
 
 
 class TestFoodPortionSpawn(unittest.TestCase):
-    def test_spawn_mapping_registered(self):
+    def test_spawn_mapping_registered(self) -> None:
         self.assertEqual(_EDITOR_TYPE_TO_ARCHETYPE.get("food_portion"), "food_portion")
 
-    def test_editor_flow_spawns_food(self):
+    def test_editor_flow_spawns_food(self) -> None:
         scene: dict = {}
         editor_data = {
             "objects": [
@@ -90,7 +90,7 @@ class TestFoodPortionSpawn(unittest.TestCase):
         self.assertEqual(obj.archetype, "food_portion")
         self.assertEqual(obj.state, "INTACT")
 
-    def test_identity_deterministic(self):
+    def test_identity_deterministic(self) -> None:
         self.assertEqual(
             _deterministic_object_id("c", "tavern", "obj_42"),
             _deterministic_object_id("c", "tavern", "obj_42"),

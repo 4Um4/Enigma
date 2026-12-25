@@ -17,7 +17,7 @@ from app.services.npc.decision_hub import DecisionResult, StateDeltas
 from app.services.npc.state_applicator import StateApplicator
 
 
-def test_pipeline_stress_increases_in_dict():
+def test_pipeline_stress_increases_in_dict() -> None:
     """Стресс NPC должен увеличиться в legacy dict после StateApplicator."""
     # 1. Исходное состояние
     state = NPCState(
@@ -68,7 +68,7 @@ def test_pipeline_stress_increases_in_dict():
     assert legacy_dict["psyche"]["stress"] > 10.0
 
 
-def test_pipeline_intent_written_to_dict():
+def test_pipeline_intent_written_to_dict() -> None:
     """Intent NPC должен записаться в legacy dict."""
     state = NPCState(
         npc_id="test_npc",

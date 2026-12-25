@@ -135,11 +135,11 @@ def _make_snapshot(svc=None, scene_state=None):
 class TestBoundaryDriftDetection:
     """Верифицирует: boundary drift = Class D (Causal)."""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         self.validator = EquivalenceValidator()
         self.snapshot_id = uuid4()
 
-    def test_boundary_agreement_both_boundary(self):
+    def test_boundary_agreement_both_boundary(self) -> None:
         """Оба pipeline согласны: boundary → нет drift."""
         drifts = self.validator.validate_boundary(
             snapshot_id=self.snapshot_id,
@@ -152,7 +152,7 @@ class TestBoundaryDriftDetection:
         )
         assert len(drifts) == 0
 
-    def test_boundary_agreement_both_non_boundary(self):
+    def test_boundary_agreement_both_non_boundary(self) -> None:
         """Оба pipeline согласны: не boundary → нет drift."""
         drifts = self.validator.validate_boundary(
             snapshot_id=self.snapshot_id,
@@ -165,7 +165,7 @@ class TestBoundaryDriftDetection:
         )
         assert len(drifts) == 0
 
-    def test_causal_drift_legacy_boundary_shadow_not(self):
+    def test_causal_drift_legacy_boundary_shadow_not(self) -> None:
         """Legacy пересёк boundary, shadow — нет → Class D Causal drift."""
         drifts = self.validator.validate_boundary(
             snapshot_id=self.snapshot_id,
@@ -180,7 +180,7 @@ class TestBoundaryDriftDetection:
         assert drifts[0].drift_class == DriftClass.CAUSAL
         assert drifts[0].field == "boundary"
 
-    def test_causal_drift_shadow_boundary_legacy_not(self):
+    def test_causal_drift_shadow_boundary_legacy_not(self) -> None:
         """Shadow пересёк boundary, legacy — нет → Class D Causal drift."""
         drifts = self.validator.validate_boundary(
             snapshot_id=self.snapshot_id,
@@ -194,7 +194,7 @@ class TestBoundaryDriftDetection:
         assert len(drifts) == 1
         assert drifts[0].drift_class == DriftClass.CAUSAL
 
-    def test_topological_drift_different_target_location(self):
+    def test_topological_drift_different_target_location(self) -> None:
         """Оба boundary, но разные target locations → Class C Topological drift."""
         drifts = self.validator.validate_boundary(
             snapshot_id=self.snapshot_id,
@@ -218,11 +218,11 @@ class TestBoundaryDriftDetection:
 class TestTraversalDriftDetection:
     """Верифицирует: traversal drift обнаруживается на 3 уровнях."""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         self.validator = EquivalenceValidator()
         self.snapshot_id = uuid4()
 
-    def test_no_drift_both_no_traversal(self):
+    def test_no_drift_both_no_traversal(self) -> None:
         """Оба без traversal → нет drift."""
         drifts = self.validator.validate_traversal(
             snapshot_id=self.snapshot_id,
@@ -233,7 +233,7 @@ class TestTraversalDriftDetection:
         )
         assert len(drifts) == 0
 
-    def test_no_drift_both_active_equivalent(self):
+    def test_no_drift_both_active_equivalent(self) -> None:
         """Legacy MOVING ≈ Shadow NEW → нет status drift."""
         _legacy = {"status": "MOVING", "target_node": "tavern:kitchen", "duration_ticks": 12}
         _shadow = TraversalContract(status="NEW", fields={"target_node": "tavern:kitchen", "duration_ticks": 12})
@@ -248,7 +248,7 @@ class TestTraversalDriftDetection:
         _causal = [d for d in drifts if d.drift_class == DriftClass.CAUSAL and d.field == "traversal_status"]
         assert len(_causal) == 0
 
-    def test_causal_drift_legacy_has_traversal_shadow_not(self):
+    def test_causal_drift_legacy_has_traversal_shadow_not(self) -> None:
         """Legacy создал traversal, shadow — нет → Class D."""
         _legacy = {"status": "MOVING", "target_node": "tavern:kitchen"}
         drifts = self.validator.validate_traversal(
@@ -262,7 +262,7 @@ class TestTraversalDriftDetection:
         _causal = [d for d in drifts if d.drift_class == DriftClass.CAUSAL and d.field == "traversal_exists"]
         assert len(_causal) == 1
 
-    def test_causal_drift_shadow_has_traversal_legacy_not(self):
+    def test_causal_drift_shadow_has_traversal_legacy_not(self) -> None:
         """Shadow создал traversal, legacy — нет → Class D."""
         _shadow = TraversalContract(status="NEW", fields={"target_node": "tavern:kitchen"})
         drifts = self.validator.validate_traversal(
@@ -276,7 +276,7 @@ class TestTraversalDriftDetection:
         _causal = [d for d in drifts if d.drift_class == DriftClass.CAUSAL and d.field == "traversal_exists"]
         assert len(_causal) == 1
 
-    def test_topological_drift_different_target_node(self):
+    def test_topological_drift_different_target_node(self) -> None:
         """Оба создали traversal, но разные target nodes → Class C."""
         _legacy = {"status": "MOVING", "target_node": "tavern:kitchen", "duration_ticks": 12}
         _shadow = TraversalContract(status="NEW", fields={"target_node": "tavern:cellar", "duration_ticks": 12})
@@ -291,7 +291,7 @@ class TestTraversalDriftDetection:
         assert len(_topo) >= 1
         assert _topo[0].field == "traversal_target_node"
 
-    def test_projection_drift_different_duration(self):
+    def test_projection_drift_different_duration(self) -> None:
         """Оба создали traversal, но разная duration → Class B (projection)."""
         _legacy = {"status": "MOVING", "target_node": "tavern:kitchen", "duration_ticks": 12}
         _shadow = TraversalContract(status="NEW", fields={"target_node": "tavern:kitchen", "duration_ticks": 8})
@@ -306,7 +306,7 @@ class TestTraversalDriftDetection:
         assert len(_proj) >= 1
         assert _proj[0].field == "traversal_duration"
 
-    def test_no_drift_both_completed(self):
+    def test_no_drift_both_completed(self) -> None:
         """Оба COMPLETED → нет status drift."""
         _legacy = {"status": "COMPLETED", "target_node": "tavern:kitchen"}
         _shadow = TraversalContract(status="COMPLETED", fields={"target_node": "tavern:kitchen"})
@@ -329,7 +329,7 @@ class TestTraversalDriftDetection:
 class TestDeprecationLayer:
     """Верифицирует: DEPRECATION warnings привязаны к drift классам."""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         self.validator = EquivalenceValidator()
         self.snapshot_id = uuid4()
 
@@ -404,7 +404,7 @@ class TestDeprecationLayer:
 class TestPhase3Readiness:
     """Верифицирует: критерий переключения ФАЗА 2→3."""
 
-    def test_ready_when_zero_structural_drift(self):
+    def test_ready_when_zero_structural_drift(self) -> None:
         """0 C/D/E drift + 100k+ comparisons → READY."""
         # Readiness вычисляется по формуле, не через импорт оркестратора
         # Имитируем статистику без структурного drift
@@ -421,7 +421,7 @@ class TestPhase3Readiness:
         _ready = "READY" if _structural == 0 and _total >= 100000 else "NOT_READY"
         assert _ready == "READY"
 
-    def test_not_ready_with_causal_drift(self):
+    def test_not_ready_with_causal_drift(self) -> None:
         """C/D/E > 0 → NOT_READY."""
         _stats = {
             "total_comparisons": 100000,
@@ -436,7 +436,7 @@ class TestPhase3Readiness:
         _ready = "READY" if _structural == 0 and _total >= 100000 else "NOT_READY"
         assert _ready == "NOT_READY"
 
-    def test_not_ready_insufficient_observations(self):
+    def test_not_ready_insufficient_observations(self) -> None:
         """< 100k comparisons → NOT_READY (даже при 0 drift)."""
         _stats = {
             "total_comparisons": 99999,

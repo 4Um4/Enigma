@@ -63,7 +63,7 @@ def _all_clauses() -> list:
 # --- (1) грамматическое покрытие: перебор всех сборок каждого NPC ---
 
 
-def test_every_build_is_wellformed_for_both_genders():
+def test_every_build_is_wellformed_for_both_genders() -> None:
     for npc in NPC_IDS:
         for gender in ("male", "female"):
             for text in enumerate_refusals(npc, gender, data=DATA):
@@ -78,7 +78,7 @@ def test_every_build_is_wellformed_for_both_genders():
                 assert text.count("«") == text.count("»"), (npc, text)
 
 
-def test_gender_pair_selection():
+def test_gender_pair_selection() -> None:
     data = {
         "_archetype": {
             "core": {"холод": [{"m": "Я бы не сказал.", "f": "Я бы не сказала."}]},
@@ -89,7 +89,7 @@ def test_gender_pair_selection():
     assert build_refusal(spec, "x", "female", "k1", data=data) == "Я бы не сказала."
 
 
-def test_pymorphy_parses_all_clause_words():
+def test_pymorphy_parses_all_clause_words() -> None:
     """Орфография-лайт (Р3b): каждое слово разбирается словарём; исключения —
     междометия из авторских манер ( перечислены явно, не «на всякий случай»)."""
     try:
@@ -112,7 +112,7 @@ def test_pymorphy_parses_all_clause_words():
 # --- (2) семантическая совместимость: слот — функция от spec ---
 
 
-def test_core_follows_emotion_not_chance():
+def test_core_follows_emotion_not_chance() -> None:
     data = {"_archetype": {"core": {"холод": ["ХОЛОДНАЯ."], "страх": ["СТРАШНАЯ."]}}}
     cold = SpeechActSpec(act="withhold", emotion="холод")
     fear = SpeechActSpec(act="withhold", emotion="страх")
@@ -120,7 +120,7 @@ def test_core_follows_emotion_not_chance():
     assert build_refusal(fear, "x", "male", "k", data=data) == "СТРАШНАЯ."
 
 
-def test_reason_and_address_follow_spec():
+def test_reason_and_address_follow_spec() -> None:
     data = {
         "_archetype": {
             "core": {"холод": ["Ядро."]},
@@ -147,7 +147,7 @@ def test_reason_and_address_follow_spec():
     assert b == "СВОЙ, Ядро. НЕМОГУ. Финал."
 
 
-def test_data_keys_are_from_closed_sets():
+def test_data_keys_are_from_closed_sets() -> None:
     """Опечатка ключа («страх последсивий») не должна молча уходить в архетип."""
     for npc in NPC_IDS:
         prof = DATA[npc]
@@ -159,7 +159,7 @@ def test_data_keys_are_from_closed_sets():
             assert k in _ADDRESS_KEYS, (npc, k)
 
 
-def test_archetype_is_complete():
+def test_archetype_is_complete() -> None:
     """Архетип полный: без него «пустая сборка» стала бы возможной."""
     arch = DATA["_archetype"]
     assert set(arch["core"]) == _CORE_KEYS
@@ -170,7 +170,7 @@ def test_archetype_is_complete():
 # --- (3) безопасность: клаузы не несут секретов и имён канона ---
 
 
-def test_clauses_leak_nothing():
+def test_clauses_leak_nothing() -> None:
     from app.services.verbalization.lived_recall import _summary_lemmas
 
     secrets_texts: list = []
@@ -238,7 +238,7 @@ def test_clauses_leak_nothing():
 # --- детерминизм и реальное разнообразие (перебором) ---
 
 
-def test_same_key_same_refusal():
+def test_same_key_same_refusal() -> None:
     spec = SpeechActSpec(act="withhold", emotion="страх", basis="не могу говорить", address_form="чужой")
     for npc in NPC_IDS:
         assert build_refusal(spec, npc, "male", "K", data=DATA) == build_refusal(
@@ -246,7 +246,7 @@ def test_same_key_same_refusal():
         )
 
 
-def test_variety_is_real_for_every_npc():
+def test_variety_is_real_for_every_npc() -> None:
     """Разные ключи дают разные сборки; порог — минимальная честная планка,
     фактическое число уникальных сборок считается перебором (см. отчёт)."""
     spec = SpeechActSpec(act="withhold", emotion="страх", basis="не могу говорить", address_form="чужой")
@@ -255,7 +255,7 @@ def test_variety_is_real_for_every_npc():
         assert len(variants) >= 3, (npc, len(variants))
 
 
-def test_build_stays_within_enumerated_combinations():
+def test_build_stays_within_enumerated_combinations() -> None:
     """Замкнутость: любая сборка конструктора — из перебора допустимых."""
     import itertools
 
@@ -271,7 +271,7 @@ def test_build_stays_within_enumerated_combinations():
                 assert text in allowed, (npc, text)
 
 
-def test_generic_voice_fallback_works():
+def test_generic_voice_fallback_works() -> None:
     """Новый NPC без персонального профиля — архетипный пул (инвариант 5:
     без ручного наполнения библиотек), сборка валидна."""
     spec = SpeechActSpec(act="withhold", emotion="страх", basis="не могу говорить")

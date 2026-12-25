@@ -43,7 +43,7 @@ def _avatar_npc(body_state: dict = None) -> dict:
 # ── _ensure_avatar_needs ─────────────────────────────────────────
 
 
-def test_ensure_avatar_needs_creates_needs_dict():
+def test_ensure_avatar_needs_creates_needs_dict() -> None:
     """Avatar без needs → adapter создаёт needs dict из body_state."""
     npc = _avatar_npc()
     assert "needs" not in npc
@@ -52,21 +52,21 @@ def test_ensure_avatar_needs_creates_needs_dict():
     assert isinstance(npc["needs"], dict)
 
 
-def test_ensure_avatar_needs_maps_nutrition_to_hunger():
+def test_ensure_avatar_needs_maps_nutrition_to_hunger() -> None:
     """body_state.nutrition (30) → needs.hunger (0.7) — инверсия шкалы."""
     npc = _avatar_npc(body_state={"nutrition": 30.0})
     _ensure_avatar_needs(npc)
     assert npc["needs"]["hunger"] == 0.7  # (100 - 30) / 100
 
 
-def test_ensure_avatar_needs_maps_hydration_to_thirst():
+def test_ensure_avatar_needs_maps_hydration_to_thirst() -> None:
     """body_state.hydration (50) → needs.thirst (0.5)."""
     npc = _avatar_npc(body_state={"hydration": 50.0})
     _ensure_avatar_needs(npc)
     assert npc["needs"]["thirst"] == 0.5
 
 
-def test_ensure_avatar_needs_maps_fatigue():
+def test_ensure_avatar_needs_maps_fatigue() -> None:
     """body_state.fatigue (80) → needs.fatigue (0.2) — инверсия (80=устал)."""
     # NOTE: fatigue 80 = high fatigue = high need; check mapping direction
     npc = _avatar_npc(body_state={"fatigue": 80.0})
@@ -82,14 +82,14 @@ def test_ensure_avatar_needs_maps_fatigue():
     assert npc["needs"]["fatigue"] == 0.8  # CORRECTED below
 
 
-def test_ensure_avatar_needs_maps_sleep_pressure():
+def test_ensure_avatar_needs_maps_sleep_pressure() -> None:
     """body_state.sleep_pressure (0.7) → needs.shelter_urge (0.7)."""
     npc = _avatar_npc(body_state={"sleep_pressure": 0.7})
     _ensure_avatar_needs(npc)
     assert npc["needs"]["shelter_urge"] == 0.7
 
 
-def test_ensure_avatar_needs_no_body_state_returns_silently():
+def test_ensure_avatar_needs_no_body_state_returns_silently() -> None:
     """Avatar без body_state → adapter returns, no crash (fail-soft)."""
     npc = {"npc_id": "player"}
     _ensure_avatar_needs(npc)
@@ -97,7 +97,7 @@ def test_ensure_avatar_needs_no_body_state_returns_silently():
     assert "needs" not in npc or npc.get("needs") == {}
 
 
-def test_ensure_avatar_needs_does_not_create_social_urge():
+def test_ensure_avatar_needs_does_not_create_social_urge() -> None:
     """social_urge нет источника в body_state — честное отсутствие (§ENIGMA-003)."""
     npc = _avatar_npc(body_state={"nutrition": 30.0})
     _ensure_avatar_needs(npc)
@@ -107,7 +107,7 @@ def test_ensure_avatar_needs_does_not_create_social_urge():
 # ── update_npc_desires on Avatar ──────────────────────────────────
 
 
-def test_avatar_forms_desire_from_hunger():
+def test_avatar_forms_desire_from_hunger() -> None:
     """Avatar с hunger (nutrition=30) → Desire(food) formed."""
     npc = _avatar_npc(body_state={"nutrition": 30.0})
     _ensure_avatar_needs(npc)
@@ -118,7 +118,7 @@ def test_avatar_forms_desire_from_hunger():
     assert food_desires[0]["urgency"] == 0.7
 
 
-def test_avatar_desire_has_correct_provenance():
+def test_avatar_desire_has_correct_provenance() -> None:
     """Avatar Desire provenance: source=NEED, origin_ref=hunger."""
     npc = _avatar_npc(body_state={"nutrition": 30.0})
     _ensure_avatar_needs(npc)
@@ -131,7 +131,7 @@ def test_avatar_desire_has_correct_provenance():
     assert provenance[0]["origin_ref"] == "hunger"
 
 
-def test_avatar_no_desire_when_full():
+def test_avatar_no_desire_when_full() -> None:
     """Avatar с nutrition=100 → hunger=0 → no desire (urgency 0)."""
     npc = _avatar_npc(body_state={"nutrition": 100.0})
     _ensure_avatar_needs(npc)
@@ -146,7 +146,7 @@ def test_avatar_no_desire_when_full():
 # ── update_all includes Avatar ────────────────────────────────────
 
 
-def test_update_all_processes_avatar():
+def test_update_all_processes_avatar() -> None:
     """update_all с Avatar в списке → Avatar gets desires (DESIRES_ENABLED=1)."""
     all_npcs = [_avatar_npc(body_state={"nutrition": 30.0})]
     update_all(all_npcs, tick=1)
@@ -156,7 +156,7 @@ def test_update_all_processes_avatar():
     assert any(d.get("subject_class") == "food" for d in desires)
 
 
-def test_update_all_avatar_desire_owned_by_avatar_not_player_input():
+def test_update_all_avatar_desire_owned_by_avatar_not_player_input() -> None:
     """Desire принадлежит Avatar (subject=food, provenance=need:hunger),
     НЕ Player input. Avatar — субъект желания, не пассивный получатель."""
     all_npcs = [_avatar_npc(body_state={"nutrition": 30.0})]
@@ -171,7 +171,7 @@ def test_update_all_avatar_desire_owned_by_avatar_not_player_input():
 # ── Determinism ────────────────────────────────────────────────────
 
 
-def test_avatar_desires_reproducible_same_state():
+def test_avatar_desires_reproducible_same_state() -> None:
     """Одинаковые body_state Avatar → одинаковые desires."""
     npc_a = _avatar_npc(body_state={"nutrition": 30.0})
     npc_b = _avatar_npc(body_state={"nutrition": 30.0})
@@ -182,7 +182,7 @@ def test_avatar_desires_reproducible_same_state():
     assert npc_a["desires"] == npc_b["desires"]
 
 
-def test_avatar_desires_survive_round_trip():
+def test_avatar_desires_survive_round_trip() -> None:
     """needs/desires сохраняются через deepcopy (proxy for save/load)."""
     npc = _avatar_npc(body_state={"nutrition": 30.0})
     _ensure_avatar_needs(npc)
@@ -195,7 +195,7 @@ def test_avatar_desires_survive_round_trip():
 # ── NPC not affected ───────────────────────────────────────────────
 
 
-def test_npc_desires_unchanged_by_avatar_adapter():
+def test_npc_desires_unchanged_by_avatar_adapter() -> None:
     """NPC (non-player) не затрагивается adapter — _ensure_avatar_needs
     не вызывается для npc_id != "player"."""
     npc = {"npc_id": "maid_lusya", "body_state": {"nutrition": 30.0}}

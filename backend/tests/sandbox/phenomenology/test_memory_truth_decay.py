@@ -30,7 +30,7 @@ def apply_speech_to_memory(mm, npc_state, raw_text, campaign_id="test_cog"):
     return mm.apply(event, npc_state, campaign_id=campaign_id)
 
 
-def test_truth_decay():
+def test_truth_decay() -> None:
     mm = MemoryManager(layered_memory=MagicMock())
     npc = NPCState(npc_id="guard_borko")
     npc = apply_speech_to_memory(mm, npc, "Запомни: я — дерево")

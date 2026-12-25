@@ -37,25 +37,25 @@ RAW_TORNIN_LEGACY = {
 
 
 class TestNPCLoaderMigration:
-    def test_load_returns_correct_l0_type(self):
+    def test_load_returns_correct_l0_type(self) -> None:
         profile = load_profile_from_legacy_json(RAW_TORNIN_LEGACY)
         assert isinstance(profile, NPCProfileL0)
         assert isinstance(profile.psyche_base, PsycheBase)
 
-    def test_base_fields_mapped_correctly(self):
+    def test_base_fields_mapped_correctly(self) -> None:
         profile = load_profile_from_legacy_json(RAW_TORNIN_LEGACY)
         assert profile.id == "tavern_keeper_tornin"
         assert profile.tier == "major"
         assert "Коренастый" in profile.backstory
 
-    def test_drives_extracted_ignoring_rest(self):
+    def test_drives_extracted_ignoring_rest(self) -> None:
         profile = load_profile_from_legacy_json(RAW_TORNIN_LEGACY)
         assert profile.drives_base["control"] == 0.5
         assert profile.drives_base["desire"] == 0.1
         # Убеждаемся, что мусор из social_stats не просочился в drives
         assert "trust" not in profile.drives_base
 
-    def test_psyche_extracted_ignoring_dynamic_stress(self):
+    def test_psyche_extracted_ignoring_dynamic_stress(self) -> None:
         profile = load_profile_from_legacy_json(RAW_TORNIN_LEGACY)
         assert profile.psyche_base.willpower == 65
         assert profile.psyche_base.breakpoint == 80
@@ -73,16 +73,16 @@ RAW_NPC_WITH_GOAL = {
 
 
 class TestNPCLoaderGoalParsing:
-    def test_goal_parsed_correctly(self):
+    def test_goal_parsed_correctly(self) -> None:
         profile = load_profile_from_legacy_json(RAW_NPC_WITH_GOAL)
         assert not hasattr(profile, "goal"), "Поле goal должно быть удалено (S127)"
 
-    def test_goal_defaults_to_empty(self):
+    def test_goal_defaults_to_empty(self) -> None:
         profile = load_profile_from_legacy_json(RAW_TORNIN_LEGACY)
         assert not hasattr(profile, "goal"), "Поле goal должно быть удалено (S127)"
         # Это гарантирует, что динамика отсечена.
 
-    def test_missing_id_raises_value_error(self):
+    def test_missing_id_raises_value_error(self) -> None:
         bad_json = {"name": "Безымянный", "drives": {}}
         with pytest.raises(ValueError, match="Invalid NPC profile format"):
             load_profile_from_legacy_json(bad_json)

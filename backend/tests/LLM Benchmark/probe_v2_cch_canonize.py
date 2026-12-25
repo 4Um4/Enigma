@@ -729,7 +729,7 @@ def run_test(
         print("[TEST] FAILED to spawn server")
         return None
 
-    def _cleanup():
+    def _cleanup() -> None:
         try:
             proc.terminate()
             time.sleep(3)

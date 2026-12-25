@@ -18,7 +18,7 @@ class _Store:
     """Шпион под production-контракт on_claim_event (№183):
     get(listener, prop) → engine.revise(listener, claim, existing) → upsert(record)."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.records = []
 
     def get(self, listener_id, proposition):
@@ -62,7 +62,7 @@ def _evt(speech, target="merchant_goran", target_id=None, radius=6.0):
     )
 
 
-def test_player_speech_claim_in_radius_creates_belief():
+def test_player_speech_claim_in_radius_creates_belief() -> None:
     # C2-контроль: ACCUSE с вектором, Люся в 2 м от игрока → belief о target
     store = _Store()
     sub = ClaimEventSubscriber(
@@ -88,7 +88,7 @@ def test_player_speech_claim_in_radius_creates_belief():
     assert _c.proposition.predicate.value == "stole"
 
 
-def test_player_speech_claim_out_of_radius_silence():
+def test_player_speech_claim_out_of_radius_silence() -> None:
     # C1: ACCUSE, адресат (Люся) сам за радиусом 9 м И присутствует в мире —
     # даже S198-target-фоллбек уважает мембрану для присутствующих (№123:
     # in-positions → can_observe). Форма ACCUSE при этом — subject=Люся.
@@ -109,7 +109,7 @@ def test_player_speech_claim_out_of_radius_silence():
     assert not store.records, "C1: за радиусом — 0 ClaimEvent (мембрана)"
 
 
-def test_player_speech_no_vector_noop():
+def test_player_speech_no_vector_noop() -> None:
     # C2-контроль: обычный dialogue (без DM-вектора) → no-op: LISTEN-дельты
     # живы, убеждений нет — граница Stage-1.5 (не-понимание)
     from app.domain.events import EventDTO
@@ -126,7 +126,7 @@ def test_player_speech_no_vector_noop():
     assert not store.records, "C2: без вектора — 0 belief"
 
 
-def test_player_speech_threaten_predicate_and_player_subject():
+def test_player_speech_threaten_predicate_and_player_subject() -> None:
     # Предикат THREATEN: subject=player (зеркало NPC-фоллбека)
     store = _Store()
     # S202 (№123): predicate=attacked переносит origin на target — дистанции

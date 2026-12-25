@@ -183,7 +183,7 @@ def test_pressure_resistance_behavior(npc_state):
 # ====================== Defaults ======================
 
 
-def test_default_values_when_state_empty():
+def test_default_values_when_state_empty() -> None:
     state = MinimalNPCState()
 
     deltas = BreakProgressEngine.calculate(state)
@@ -196,7 +196,7 @@ def test_default_values_when_state_empty():
 # ====================== Immutability ======================
 
 
-def test_break_deltas_immutability():
+def test_break_deltas_immutability() -> None:
     deltas = BreakDeltas(
         identity_integrity_delta=-0.05, pressure_resistance_delta=0.01, stage="cracks", will_state_override=None
     )

@@ -29,7 +29,7 @@ def apply_speech_to_memory(mm, npc_state, raw_text, campaign_id="test_cog"):
     return mm.apply(event, npc_state, campaign_id=campaign_id)
 
 
-def test_absurd_fact_storage():
+def test_absurd_fact_storage() -> None:
     mm = MemoryManager(layered_memory=MagicMock())
     npc = NPCState(npc_id="thief_shadow")
     npc = apply_speech_to_memory(mm, npc, "2 яблока + 3 яблока = груша")

@@ -69,7 +69,7 @@ def _start_llama_server(settings) -> subprocess.Popen:
     raise RuntimeError("LLM Server failed to start")
 
 
-def run_epistemology_test():
+def run_epistemology_test() -> None:
     try:
         from app.core.config import settings
         from app.models.schemas import ChatTurnRequest, PlayerAction

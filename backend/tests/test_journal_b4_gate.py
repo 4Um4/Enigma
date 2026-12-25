@@ -36,7 +36,7 @@ class _Store:
 
 
 class _Avatar:
-    def __init__(self):
+    def __init__(self) -> None:
         self.journal = []
 
     def get_known_name(self, cid, nid):
@@ -94,7 +94,7 @@ def _subscriber(tick, sq):
 
 
 class TestJournalB4Gate(unittest.TestCase):
-    def test_fresh_snapshot_writes_journal_despite_submit_lag(self):
+    def test_fresh_snapshot_writes_journal_despite_submit_lag(self) -> None:
         """event_tick=4 (submit), мир и SQ на 10-м тике — реплика пишется."""
         sub, avatar = _subscriber(tick=10, sq=_SQ(tick_id=10, dist=2.0))
         sub.on_npc_spoke(_event(event_tick=4))
@@ -102,13 +102,13 @@ class TestJournalB4Gate(unittest.TestCase):
         self.assertEqual(avatar.journal[0]["channel"], "direct")
         self.assertEqual(avatar.journal[0]["npc_id"], "npc_x")
 
-    def test_one_tick_behind_is_tolerated(self):
+    def test_one_tick_behind_is_tolerated(self) -> None:
         """Отставание снимка ровно на допуск — пишем (артефакт turn-пайплайна)."""
         sub, avatar = _subscriber(tick=10, sq=_SQ(tick_id=10 - _JOURNAL_SQ_STALE_TICKS, dist=2.0))
         sub.on_npc_spoke(_event(event_tick=4))
         self.assertEqual(len(avatar.journal), 1)
 
-    def test_stale_snapshot_skips_journal(self):
+    def test_stale_snapshot_skips_journal(self) -> None:
         """Снимок старше мира за пределом допуска — skip + диагностируемый WARN."""
         sub, avatar = _subscriber(tick=10, sq=_SQ(tick_id=10 - _JOURNAL_SQ_STALE_TICKS - 1, dist=2.0))
         with self.assertLogs("app.services.events.npc_dialogue_subscriber", level="WARNING") as cm:
@@ -116,7 +116,7 @@ class TestJournalB4Gate(unittest.TestCase):
         self.assertEqual(avatar.journal, [])
         self.assertTrue(any("journal SKIP (stale SQ" in line for line in cm.output))
 
-    def test_no_tick_provider_fail_open(self):
+    def test_no_tick_provider_fail_open(self) -> None:
         """Без tick_provider (тестовый dict-контракт) гейт отключён — паритет."""
         avatar = _Avatar()
         sub = NpcDialogueSubscriber(
@@ -128,7 +128,7 @@ class TestJournalB4Gate(unittest.TestCase):
         sub.on_npc_spoke(_event(event_tick=4))
         self.assertEqual(len(avatar.journal), 1)
 
-    def test_distance_membrane_unchanged(self):
+    def test_distance_membrane_unchanged(self) -> None:
         """Мембрана расстояний: свежий снимок, но свидетельская реплика далеко
         (target - не игрок, dist >= порога) - журнал молчит. Прямая реплика
         игроку (target=player) мембраной не гейтится (DEF-KNOW)."""

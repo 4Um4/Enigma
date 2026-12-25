@@ -87,7 +87,7 @@ class TeeStream:
             except Exception:
                 pass
 
-    def flush(self):
+    def flush(self) -> None:
         for s in self.streams:
             try:
                 s.flush()
@@ -111,7 +111,7 @@ def _print_section(title: str) -> None:
 # Log capture infrastructure
 # ============================================================================
 class _LogCapture(logging.Handler):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(level=logging.DEBUG)
         self.records: List[logging.LogRecord] = []
 
@@ -491,7 +491,7 @@ def main() -> int:
             from app.services.events.event_bus import get_event_bus
             from app.services.events.claim_event_subscriber import ClaimEventSubscriber
             from app.services.npc.epistemic_context_resolver import EpistemicContextResolver
-            from app.domain.epistemology import Proposition, Predicate  # type: ignore
+            from app.domain.epistemology import Proposition, Predicate
 
             loop_a = _build_fresh_loop(temp_a)
             scene_a = loop_a.scene_manager.get_scene_state("Open_road", "tavern")
@@ -602,7 +602,7 @@ def main() -> int:
             from app.domain.events import EventDTO
             from app.services.events.claim_event_subscriber import ClaimEventSubscriber
             from app.services.npc.epistemic_context_resolver import EpistemicContextResolver
-            from app.domain.epistemology import Proposition, Predicate  # type: ignore
+            from app.domain.epistemology import Proposition, Predicate
 
             loop_b = _build_fresh_loop(temp_b)
             scene_b = loop_b.scene_manager.get_scene_state("Open_road", "tavern")

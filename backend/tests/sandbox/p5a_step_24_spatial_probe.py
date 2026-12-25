@@ -126,12 +126,12 @@ def patch_subscriber_for_capture(loop: Any) -> Dict[str, Any]:
                 print(f"[DIST] {a} -> {b}: dist={d:.4f}")
                 return d
 
-            sq.distance = _spy_distance  # type: ignore
+            sq.distance = _spy_distance
             sq._distance_wrapped = True
             _stamp("PATCH.distance", sq_id=id(sq), wrapped=True)
         return sq
 
-    sub._get_spatial_query = _spy_provider  # type: ignore
+    sub._get_spatial_query = _spy_provider
     return {"sub": sub}
 
 
@@ -173,16 +173,16 @@ def patch_on_claim_event(loop: Any) -> Optional[Any]:
             )
             return result
 
-        PerceptualKernel.can_observe = staticmethod(_spy_co)  # type: ignore
+        PerceptualKernel.can_observe = staticmethod(_spy_co)
         try:
             result = orig(event)
         finally:
             # Restore immediately after call
-            PerceptualKernel.can_observe = orig_co  # type: ignore
+            PerceptualKernel.can_observe = orig_co
         _stamp("A3.on_claim_event:EXIT", result_type=type(result).__name__)
         return result
 
-    sub.on_claim_event = _spy_on_claim  # type: ignore
+    sub.on_claim_event = _spy_on_claim
     return sub
 
 
@@ -202,7 +202,7 @@ def patch_engine_revise():
         _stamp("A4.revise:EXIT", conf=getattr(result, "confidence", None))
         return result
 
-    BeliefRevisionEngine.revise = _spy_revise  # type: ignore
+    BeliefRevisionEngine.revise = _spy_revise
 
 
 # === Patch bus.publish for trace ===
@@ -219,7 +219,7 @@ def patch_bus():
         )
         return orig_pub(evt)
 
-    bus.publish = _spy_pub  # type: ignore
+    bus.publish = _spy_pub
 
 
 # === Initialize scene explicitly ===
@@ -257,7 +257,7 @@ def init_scene(loop: Any, campaign_id: str = "Open_road", location: str = "taver
 
 
 # === Publish PLAYER_INSULTS ===
-def publish_insult(target_id: str = "maid_lusya"):
+def publish_insult(target_id: str = "maid_lusya") -> None:
     _stamp("=== TRACK A: PLAYER_INSULTS ===", target=target_id)
     payload = {
         "action_type": "player_insults",
@@ -330,7 +330,7 @@ def main() -> int:
                 )
                 return orig_up(record)
 
-            store.upsert = _spy_upsert  # type: ignore
+            store.upsert = _spy_upsert
 
         _stamp("HARNESS.spies", all_attached=True)
 

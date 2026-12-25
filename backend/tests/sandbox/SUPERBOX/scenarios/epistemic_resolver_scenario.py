@@ -28,7 +28,7 @@ from app.services.npc.epistemic_context_resolver import EpistemicContextResolver
 from app.services.npc.epistemic_store import EpistemicStore
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("⚙️ СУПЕРБОКС-008: EpistemicContextResolver")
     print("=" * 60)

@@ -41,34 +41,34 @@ def _outbox(s):
 # ── хелпер: предикат + fail-open ────────────────────────────────────────────
 
 
-def test_flee_helper_true_for_flee():
+def test_flee_helper_true_for_flee() -> None:
     s = _scheduler(lambda cid: [_row(intent="flee")])
     assert s._owner_intent_flees("t", "npc_a") is True
 
 
-def test_flee_helper_false_for_talk():
+def test_flee_helper_false_for_talk() -> None:
     s = _scheduler(lambda cid: [_row(intent="talk")])
     assert s._owner_intent_flees("t", "npc_a") is False
 
 
-def test_flee_helper_false_for_attack_scope_v1():
+def test_flee_helper_false_for_attack_scope_v1() -> None:
     # Приказ Мастера: attack — отдельный проверяемый вариант, НЕ v1-предикат.
     s = _scheduler(lambda cid: [_row(intent="attack")])
     assert s._owner_intent_flees("t", "npc_a") is False
 
 
-def test_flee_helper_none_intent_false():
+def test_flee_helper_none_intent_false() -> None:
     s = _scheduler(lambda cid: [_row(intent=None)])
     assert s._owner_intent_flees("t", "npc_a") is False
 
 
-def test_flee_helper_fail_open_no_provider():
+def test_flee_helper_fail_open_no_provider() -> None:
     s = TaskScheduler()
     s._executor_pool = MagicMock()
     assert s._owner_intent_flees("t", "npc_a") is False
 
 
-def test_flee_helper_fail_open_provider_error():
+def test_flee_helper_fail_open_provider_error() -> None:
     def _boom(cid):
         raise RuntimeError("provider down")
 
@@ -76,7 +76,7 @@ def test_flee_helper_fail_open_provider_error():
     assert s._owner_intent_flees("t", "npc_a") is False
 
 
-def test_flee_helper_not_found_false():
+def test_flee_helper_not_found_false() -> None:
     s = _scheduler(lambda cid: [_row(npc_id="other")])
     assert s._owner_intent_flees("t", "npc_a") is False
 
@@ -124,7 +124,7 @@ def test_drain_backward_compat_legacy_three_tuple(monkeypatch):
 # переехали на fast-path execute_pending (мок _process_tasks_async = «не диспетчеризуется»).
 
 
-def test_fast_path_flee_owner_interrupted_not_dispatched():
+def test_fast_path_flee_owner_interrupted_not_dispatched() -> None:
     s = _scheduler(lambda cid: [_row(intent="flee")])
     _td = _task()
     _td["payload"]["intent_type"] = "warn"  # fast-path (не требует LLM)
@@ -135,7 +135,7 @@ def test_fast_path_flee_owner_interrupted_not_dispatched():
     assert ("npc_a", "INTERRUPTED", None, "TASK_STALE_INTENT") in _outbox(s)
 
 
-def test_fast_path_talk_owner_dispatched():
+def test_fast_path_talk_owner_dispatched() -> None:
     # talk (requires LLM) живого владельца доходит до DialogueQueue; при
     # game_time=0 dequeue держит на cooldown (№156) → задача ждёт в очереди.
     s = _scheduler(lambda cid: [_row(intent="talk")])
@@ -145,7 +145,7 @@ def test_fast_path_talk_owner_dispatched():
     assert not any(e[1] == "INTERRUPTED" for e in _outbox(s))
 
 
-def test_fast_path_dead_beats_flee():
+def test_fast_path_dead_beats_flee() -> None:
     # Смерть сильнее: DEAD + flee → EXPIRED (ADR-O-365), не INTERRUPTED.
     s = _scheduler(lambda cid: [_row(intent="flee", life="DEAD")])
     _td = _task()

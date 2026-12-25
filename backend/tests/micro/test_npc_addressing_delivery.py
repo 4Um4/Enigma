@@ -85,7 +85,7 @@ def _set_ctx(campaign_id: str = "camp_A", tick_id: int = 100):
 # ── Контракт 1: событие попадает в канал после Phase 10 ─────────────────
 
 
-def test_1_event_reaches_delivery_after_commit():
+def test_1_event_reaches_delivery_after_commit() -> None:
     """publish + commit_staged → drain возвращает событие."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -104,7 +104,7 @@ def test_1_event_reaches_delivery_after_commit():
 # ── Контракт 2: нет события без NPC_ADDRESSES_PLAYER ────────────────────
 
 
-def test_2_no_event_without_addressing():
+def test_2_no_event_without_addressing() -> None:
     """Обычный tick (без addressing) → drain = []."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -127,7 +127,7 @@ def test_2_no_event_without_addressing():
 # ── Контракт 3: три NPC → три события ───────────────────────────────────
 
 
-def test_3_three_npcs_three_events():
+def test_3_three_npcs_three_events() -> None:
     """3 NPC обратились → 3 события в drain."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -146,7 +146,7 @@ def test_3_three_npcs_three_events():
 # ── Контракт 4: изоляция кампаний ───────────────────────────────────────
 
 
-def test_4_campaign_isolation():
+def test_4_campaign_isolation() -> None:
     """drain("A") не возвращает события "B"."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -174,13 +174,13 @@ def test_4_campaign_isolation():
 # ── Контракт 5: параллельные тики не смешивают ─────────────────────────
 
 
-def test_5_parallel_ticks_no_cross_contamination():
+def test_5_parallel_ticks_no_cross_contamination() -> None:
     """Параллельные execute("A"), execute("B") → изоляция через ContextVar."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
     errors = []
 
-    def _tick_campaign(campaign_id: str, npc_id: str):
+    def _tick_campaign(campaign_id: str, npc_id: str) -> None:
         try:
             token = _set_ctx(campaign_id, 100)
             try:
@@ -208,7 +208,7 @@ def test_5_parallel_ticks_no_cross_contamination():
 # ── Контракт 6: tick не крадёт staging другого tick ────────────────────
 
 
-def test_6_tick_does_not_steal_other_tick_staging():
+def test_6_tick_does_not_steal_other_tick_staging() -> None:
     """Staging tick B не появляется в staging tick A.
 
     Примечание: ранее закоммиченные, но не ACKed события ДОЛЖНЫ
@@ -242,7 +242,7 @@ def test_6_tick_does_not_steal_other_tick_staging():
 # ── Контракт 7: повторная выдача до ACK — тот же event_id ──────────────
 
 
-def test_7_repeat_drain_before_ack_same_event_id():
+def test_7_repeat_drain_before_ack_same_event_id() -> None:
     """drain дважды → тот же event_id (queue не очищается)."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -261,7 +261,7 @@ def test_7_repeat_drain_before_ack_same_event_id():
 # ── Контракт 8: ACK удаляет только подтверждённое ──────────────────────
 
 
-def test_8_ack_removes_only_acked():
+def test_8_ack_removes_only_acked() -> None:
     """ack(event_A) → drain возвращает event_B, не A."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -282,7 +282,7 @@ def test_8_ack_removes_only_acked():
 # ── Контракт 9: повторный ACK безопасен ────────────────────────────────
 
 
-def test_9_repeat_ack_safe():
+def test_9_repeat_ack_safe() -> None:
     """ack дважды → no error, second returns False."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -299,7 +299,7 @@ def test_9_repeat_ack_safe():
 # ── Контракт 10: exception в Phase 10 не загрязняет ───────────────────
 
 
-def test_10_phase10_failure_does_not_enqueue():
+def test_10_phase10_failure_does_not_enqueue() -> None:
     """publish + Phase 10 crash → commit_staged НЕ вызывается → drain = []."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -317,7 +317,7 @@ def test_10_phase10_failure_does_not_enqueue():
 # ── Контракт 11: новый ctx не наследует старые события ─────────────────
 
 
-def test_11_new_ctx_no_inheritance():
+def test_11_new_ctx_no_inheritance() -> None:
     """Новый execute() → новый TickCampaignContext, staged_events пуст."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -342,7 +342,7 @@ def test_11_new_ctx_no_inheritance():
 # ── Контракт 12: EXCLUDED projection не нарушен ────────────────────────
 
 
-def test_12_excluded_projection_intact():
+def test_12_excluded_projection_intact() -> None:
     """NPC_ADDRESSES_PLAYER остаётся в EXCLUDED_EVENT_TYPES (regression)."""
     from app.services.game_loop.idle_event_projection import EXCLUDED_EVENT_TYPES
 
@@ -352,7 +352,7 @@ def test_12_excluded_projection_intact():
 # ── Контракт 13: NPCState.intent = SSOT ────────────────────────────────
 
 
-def test_13_intent_ssot_preserved():
+def test_13_intent_ssot_preserved() -> None:
     """Subscriber хранит проекцию EventDTO, не intent (regression)."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -374,7 +374,7 @@ def test_13_intent_ssot_preserved():
 # ── Контракт 14: нет новых persistent NPC-полей ────────────────────────
 
 
-def test_14_no_new_persistent_fields():
+def test_14_no_new_persistent_fields() -> None:
     """NPCState не получила новых полей (regression)."""
     from app.models.npc_state import NPCState
 
@@ -388,7 +388,7 @@ def test_14_no_new_persistent_fields():
 # ── Контракт 15: другие events/subscribers не затронуты ───────────────
 
 
-def test_15_other_events_subscribers_unchanged():
+def test_15_other_events_subscribers_unchanged() -> None:
     """NPC_SPOKE и другие EventType не затрагиваются delivery subscriber."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -412,7 +412,7 @@ def test_15_other_events_subscribers_unchanged():
 # ── Контракт 16: Phase 10 failure → нет доставки (интеграционный) ──────
 
 
-def test_16_phase10_failure_does_not_enqueue_address():
+def test_16_phase10_failure_does_not_enqueue_address() -> None:
     """Публикация + падение Phase 10 → событие не попадает в delivery queue."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -432,7 +432,7 @@ def test_16_phase10_failure_does_not_enqueue_address():
 # ── Контракт 17: commit failure → нет доставки ─────────────────────────
 
 
-def test_17_commit_failure_does_not_enqueue_address():
+def test_17_commit_failure_does_not_enqueue_address() -> None:
     """Ошибка scene_manager.commit → событие не доставляется."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -451,7 +451,7 @@ def test_17_commit_failure_does_not_enqueue_address():
 # ── Контракт 18: staged недоступен через drain до commit ──────────────
 
 
-def test_18_staged_not_drainable_before_commit():
+def test_18_staged_not_drainable_before_commit() -> None:
     """До commit_staged → drain = [] (событие в staging, не в delivery queue)."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -471,7 +471,7 @@ def test_18_staged_not_drainable_before_commit():
 # ── Контракт 19: вложенный ContextVar reset ───────────────────────────
 
 
-def test_19_contextvar_nested_reset():
+def test_19_contextvar_nested_reset() -> None:
     """Вложенный контекст восстанавливает предыдущий."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -500,7 +500,7 @@ def test_19_contextvar_nested_reset():
 # ── Контракт 20: конкурентные операции над очередью ───────────────────
 
 
-def test_20_parallel_same_campaign_queue_operations():
+def test_20_parallel_same_campaign_queue_operations() -> None:
     """Конкурентные drain + ack не повреждают данные."""
     bus = _make_bus()
     sub = _make_subscriber(bus)
@@ -516,7 +516,7 @@ def test_20_parallel_same_campaign_queue_operations():
     # Now do concurrent drain + ack
     errors = []
 
-    def _worker():
+    def _worker() -> None:
         try:
             for e in events:
                 sub.ack("camp_A", str(e.id))
@@ -537,7 +537,7 @@ def test_20_parallel_same_campaign_queue_operations():
 # ── Контракт 21: ACK чужой кампании = no-op ───────────────────────────
 
 
-def test_21_ack_wrong_campaign_noop():
+def test_21_ack_wrong_campaign_noop() -> None:
     """Нельзя подтвердить событие другой кампании."""
     bus = _make_bus()
     sub = _make_subscriber(bus)

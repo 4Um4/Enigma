@@ -17,13 +17,13 @@ def _mk_state():
     }
 
 
-def test_epoch_immutable():
+def test_epoch_immutable() -> None:
     e = WorldEpoch(100, _mk_state())
     with pytest.raises(AttributeError):
         e.epoch_id = 999
 
 
-def test_view_read_compat():
+def test_view_read_compat() -> None:
     e = WorldEpoch(100, _mk_state())
     v = e.view()
     assert v["tick"] == 100
@@ -31,7 +31,7 @@ def test_view_read_compat():
     assert "npc_positions" in v
 
 
-def test_view_nested_mutation_blocked():
+def test_view_nested_mutation_blocked() -> None:
     """S269 (Мастер-гейт перед снятием входного deepcopy): вложенные
     структуры исторически были причиной deepcopy — их защита обязана
     быть доказана рантаймом, а не договорённостью."""
@@ -49,7 +49,7 @@ def test_view_nested_mutation_blocked():
     # легальная точка чтения фаз — она запечатана по построению.
 
 
-def test_epoch_npcs_sealed():
+def test_epoch_npcs_sealed() -> None:
     e = WorldEpoch(1, {}, npcs=[{"npc_id": "borko", "x": 1.0}])
     with pytest.raises(TypeError):
         e.npcs[0]["x"] = 99.0
@@ -59,7 +59,7 @@ def test_epoch_npcs_sealed():
     assert len(e.npcs) == 1
 
 
-def test_view_write_forbidden():
+def test_view_write_forbidden() -> None:
     e = WorldEpoch(100, _mk_state())
     v = e.view()
     with pytest.raises(AttributeError):
@@ -68,7 +68,7 @@ def test_view_write_forbidden():
         v.new_field = "x"
 
 
-def test_epoch_state_not_isolated_dict():
+def test_epoch_state_not_isolated_dict() -> None:
     """КОНТРАКТ: Epoch владеет переданным dict (move-semantics).
     Вызывающий, мутирующий после создания, нарушает контракт —
     это ловится INV-TEMPORAL-ISOLATION на границе фаз."""
@@ -81,7 +81,7 @@ def test_epoch_state_not_isolated_dict():
     # Доказательство: НЕТ скрытой копии. Честность вместо иллюзии.
 
 
-def test_view_no_copy():
+def test_view_no_copy() -> None:
     """Чтение view = ноль копий (ссылка на epoch-state)."""
     e = WorldEpoch(100, _mk_state())
     v = e.view()

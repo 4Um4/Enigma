@@ -55,7 +55,7 @@ class _FakeGateway:
 class TestR6StateMachine:
     """R6: state machine transitions."""
 
-    def test_1_default_inactive(self):
+    def test_1_default_inactive(self) -> None:
         """После создания — INACTIVE (opt-in, не персистится)."""
         gw = _FakeGateway()
         ctrl = AutonomousSimulationController(lambda: gw)
@@ -63,7 +63,7 @@ class TestR6StateMachine:
         assert not ctrl.is_active
         assert not ctrl.is_pending
 
-    def test_2_f10_inactive_to_pending(self):
+    def test_2_f10_inactive_to_pending(self) -> None:
         """F10 из INACTIVE → PENDING (предупреждение)."""
         gw = _FakeGateway()
         ctrl = AutonomousSimulationController(lambda: gw)
@@ -72,7 +72,7 @@ class TestR6StateMachine:
         assert ctrl.is_pending
         assert ctrl.campaign_id == "Open_road"
 
-    def test_3_f10_pending_to_inactive_cancel(self):
+    def test_3_f10_pending_to_inactive_cancel(self) -> None:
         """F10 из PENDING → INACTIVE (отмена)."""
         gw = _FakeGateway()
         ctrl = AutonomousSimulationController(lambda: gw)
@@ -80,7 +80,7 @@ class TestR6StateMachine:
         ctrl.handle_f10("Open_road")  # → INACTIVE
         assert ctrl.state == AutonomousState.INACTIVE
 
-    def test_4_confirm_pending_to_active(self):
+    def test_4_confirm_pending_to_active(self) -> None:
         """confirm из PENDING → ACTIVE (API start вызывается)."""
         gw = _FakeGateway()
         ctrl = AutonomousSimulationController(lambda: gw)
@@ -94,7 +94,7 @@ class TestR6StateMachine:
         time.sleep(0.1)
         assert "Open_road" in gw.start_calls
 
-    def test_5_cancel_pending_to_inactive(self):
+    def test_5_cancel_pending_to_inactive(self) -> None:
         """cancel из PENDING → INACTIVE."""
         gw = _FakeGateway()
         ctrl = AutonomousSimulationController(lambda: gw)
@@ -102,7 +102,7 @@ class TestR6StateMachine:
         ctrl.cancel()
         assert ctrl.state == AutonomousState.INACTIVE
 
-    def test_6_f10_active_to_inactive_stop(self):
+    def test_6_f10_active_to_inactive_stop(self) -> None:
         """F10 из ACTIVE → INACTIVE (API stop вызывается)."""
         gw = _FakeGateway()
         ctrl = AutonomousSimulationController(lambda: gw)
@@ -115,14 +115,14 @@ class TestR6StateMachine:
         time.sleep(0.1)
         assert "Open_road" in gw.stop_calls
 
-    def test_7_confirm_in_inactive_noop(self):
+    def test_7_confirm_in_inactive_noop(self) -> None:
         """confirm в INACTIVE — no-op."""
         gw = _FakeGateway()
         ctrl = AutonomousSimulationController(lambda: gw)
         ctrl.confirm()
         assert ctrl.state == AutonomousState.INACTIVE
 
-    def test_8_no_api_calls_without_f10(self):
+    def test_8_no_api_calls_without_f10(self) -> None:
         """Без F10 — никакой фоновой симуляции (никаких API вызовов)."""
         gw = _FakeGateway()
         AutonomousSimulationController(lambda: gw)
@@ -130,7 +130,7 @@ class TestR6StateMachine:
         assert gw.start_calls == []
         assert gw.stop_calls == []
 
-    def test_9_campaign_change_stops_active(self):
+    def test_9_campaign_change_stops_active(self) -> None:
         """При смене кампании — активная симуляция останавливается."""
         gw = _FakeGateway()
         ctrl = AutonomousSimulationController(lambda: gw)
@@ -143,7 +143,7 @@ class TestR6StateMachine:
         time.sleep(0.1)
         assert "Open_road" in gw.stop_calls
 
-    def test_10_app_shutdown_stops_active(self):
+    def test_10_app_shutdown_stops_active(self) -> None:
         """При закрытии приложения — гарантированная остановка."""
         gw = _FakeGateway()
         ctrl = AutonomousSimulationController(lambda: gw)
@@ -156,7 +156,7 @@ class TestR6StateMachine:
         time.sleep(0.1)
         assert "Open_road" in gw.stop_calls
 
-    def test_11_state_change_callback(self):
+    def test_11_state_change_callback(self) -> None:
         """Callback вызывается при смене состояния."""
         gw = _FakeGateway()
         ctrl = AutonomousSimulationController(lambda: gw)
@@ -167,7 +167,7 @@ class TestR6StateMachine:
         assert AutonomousState.PENDING in _states
         assert AutonomousState.ACTIVE in _states
 
-    def test_12_api_error_rolls_back_to_inactive(self):
+    def test_12_api_error_rolls_back_to_inactive(self) -> None:
         """Ошибка API start → откат в INACTIVE."""
 
         class _ErrorGateway(_FakeGateway):
@@ -183,7 +183,7 @@ class TestR6StateMachine:
         time.sleep(0.1)
         assert ctrl.state == AutonomousState.INACTIVE  # откат
 
-    def test_13_sync_status_from_backend_running(self):
+    def test_13_sync_status_from_backend_running(self) -> None:
         """sync_status: если backend running, контроллер становится ACTIVE."""
         gw = _FakeGateway()
         gw.status_returns["Open_road"] = {"is_running": True}
@@ -191,7 +191,7 @@ class TestR6StateMachine:
         ctrl.sync_status_from_backend("Open_road")
         assert ctrl.state == AutonomousState.ACTIVE
 
-    def test_14_sync_status_from_backend_stopped(self):
+    def test_14_sync_status_from_backend_stopped(self) -> None:
         """sync_status: если backend stopped, контроллер становится INACTIVE."""
         gw = _FakeGateway()
         gw.status_returns["Open_road"] = {"is_running": False}
@@ -199,7 +199,7 @@ class TestR6StateMachine:
         ctrl.sync_status_from_backend("Open_road")
         assert ctrl.state == AutonomousState.INACTIVE
 
-    def test_15_gateway_none_safe(self):
+    def test_15_gateway_none_safe(self) -> None:
         """gateway_provider возвращает None — нет crash."""
         ctrl = AutonomousSimulationController(lambda: None)
         ctrl.handle_f10("Open_road")

@@ -58,7 +58,7 @@ def _types(actions) -> set:
 # ── 1. Замыкание реестров (структурные) ──────────────────────────────
 
 
-def test_precondition_registry_closure():
+def test_precondition_registry_closure() -> None:
     """Каждый предикат таблицы зарегистрирован; реестр = ровно 7 имён v1."""
     for row in _AFFORDANCE_TABLE.values():
         for action in row:
@@ -67,7 +67,7 @@ def test_precondition_registry_closure():
     assert len(PRECONDITION_REGISTRY) == 7
 
 
-def test_base_trio_and_state_is_on_every_action():
+def test_base_trio_and_state_is_on_every_action() -> None:
     """В9 + ревалидация W3: базовая тройка и STATE_IS на каждом действии."""
     for row in _AFFORDANCE_TABLE.values():
         for action in row:
@@ -78,12 +78,12 @@ def test_base_trio_and_state_is_on_every_action():
             assert "STATE_IS" in names
 
 
-def test_world_object_has_no_stored_affordances():
+def test_world_object_has_no_stored_affordances() -> None:
     """ADR-O-371: производная не хранится на объекте."""
     assert not any(f.name == "affordances" for f in dataclasses.fields(_chair()))
 
 
-def test_semantic_action_field_set_closed():
+def test_semantic_action_field_set_closed() -> None:
     """W0-инвариант: поле-сет SemanticAction закрыт (ноль presentation)."""
     expected = {
         "action_type",
@@ -97,7 +97,7 @@ def test_semantic_action_field_set_closed():
             assert {f.name for f in dataclasses.fields(action)} == expected
 
 
-def test_reserved_actions_never_issued():
+def test_reserved_actions_never_issued() -> None:
     """INSERT/REMOVE_ITEM — в enum, но таблицей v1 не выдаются (W3)."""
     for row in _AFFORDANCE_TABLE.values():
         issued = _types(row)
@@ -108,7 +108,7 @@ def test_reserved_actions_never_issued():
 # ── 2. Таблица v1 (ТЗ §19.2 + В10-правка) ────────────────────────────
 
 
-def test_door_closed_full_set():
+def test_door_closed_full_set() -> None:
     actions = AffordanceResolver.resolve(_door("CLOSED"), _healthy(), _HERE)
     assert _types(actions) == {
         WorldActionType.OPEN,
@@ -119,7 +119,7 @@ def test_door_closed_full_set():
     }
 
 
-def test_door_open_pair_rule():
+def test_door_open_pair_rule() -> None:
     """В10-правка: FSM door допускает оба перехода → пара OPEN+CLOSE."""
     actions = AffordanceResolver.resolve(_door("OPEN"), _healthy(), _HERE)
     assert _types(actions) == {
@@ -130,13 +130,13 @@ def test_door_open_pair_rule():
     }
 
 
-def test_container_open_pair_rule_and_reserved():
+def test_container_open_pair_rule_and_reserved() -> None:
     """В10-правка: пара OPEN+CLOSE; INSERT/REMOVE зарезервированы (W3)."""
     actions = AffordanceResolver.resolve(_container("OPEN"), _healthy(), _HERE)
     assert _types(actions) == {WorldActionType.OPEN, WorldActionType.CLOSE}
 
 
-def test_door_locked_and_broken():
+def test_door_locked_and_broken() -> None:
     assert _types(AffordanceResolver.resolve(_door("LOCKED"), _healthy(), _HERE)) == {
         WorldActionType.UNLOCK,
         WorldActionType.BREAK,
@@ -148,7 +148,7 @@ def test_door_locked_and_broken():
     }
 
 
-def test_chair_available():
+def test_chair_available() -> None:
     actions = AffordanceResolver.resolve(_chair(), _healthy(), _HERE)
     assert _types(actions) == {
         WorldActionType.SIT,
@@ -158,7 +158,7 @@ def test_chair_available():
     }
 
 
-def test_chair_occupied_stand_up_scoped_to_occupant():
+def test_chair_occupied_stand_up_scoped_to_occupant() -> None:
     chair = dataclass_replace(_chair(), occupancy=_NPC)
     mine = AffordanceResolver.resolve(chair, _healthy(_NPC), _HERE)
     other = AffordanceResolver.resolve(chair, _healthy(_NPC_OTHER), _HERE)
@@ -167,7 +167,7 @@ def test_chair_occupied_stand_up_scoped_to_occupant():
     assert WorldActionType.KICK in _types(other)
 
 
-def test_chair_held_scoped_to_holder():
+def test_chair_held_scoped_to_holder() -> None:
     chair = dataclass_replace(_chair(), holder=_NPC)
     mine = AffordanceResolver.resolve(chair, _healthy(_NPC), _FAR)
     other = AffordanceResolver.resolve(chair, _healthy(_NPC_OTHER), _HERE)
@@ -183,23 +183,23 @@ def test_chair_held_scoped_to_holder():
 # ── 3. Body-гейты (В9) и sentinel ───────────────────────────────────
 
 
-def test_unconscious_npc_gets_nothing():
+def test_unconscious_npc_gets_nothing() -> None:
     body = build_body_state_view({**BODY_STATE_HEALTHY, "consciousness": 0.05}, _NPC)
     assert AffordanceResolver.resolve(_door(), body, _HERE) == ()
     assert AffordanceResolver.resolve(_chair(), body, _HERE) == ()
 
 
-def test_dead_npc_gets_nothing():
+def test_dead_npc_gets_nothing() -> None:
     body = build_body_state_view({**BODY_STATE_HEALTHY, "life_status": "DEAD"}, _NPC)
     assert AffordanceResolver.resolve(_door(), body, _HERE) == ()
 
 
-def test_incapacitated_npc_gets_nothing():
+def test_incapacitated_npc_gets_nothing() -> None:
     body = build_body_state_view({**BODY_STATE_HEALTHY, "pain": 80.0}, _NPC)
     assert AffordanceResolver.resolve(_container(), body, _HERE) == ()
 
 
-def test_disabled_sentinel_gets_nothing():
+def test_disabled_sentinel_gets_nothing() -> None:
     """Реальный NPIC-sentinel: оси False через сами функции ADR-123."""
     body = build_body_state_view(dict(BODY_STATE_DISABLED_DATA), _NPC)
     assert not body.is_conscious
@@ -210,7 +210,7 @@ def test_disabled_sentinel_gets_nothing():
 # ── 4. Смежность (В6) и краевые ──────────────────────────────────────
 
 
-def test_adjacency_threshold_boundary():
+def test_adjacency_threshold_boundary() -> None:
     door = build_world_object("door_2", "door", "tavern", (6.5, 3.0), "CLOSED")
     # дистанция ровно 1.5 → включительно
     assert WorldActionType.OPEN in _types(AffordanceResolver.resolve(door, _healthy(), _HERE))
@@ -218,7 +218,7 @@ def test_adjacency_threshold_boundary():
     assert AffordanceResolver.resolve(door_far, _healthy(), _HERE) == ()
 
 
-def test_unknown_archetype_and_state_yield_empty():
+def test_unknown_archetype_and_state_yield_empty() -> None:
     lever = build_world_object("lever_1", "lever", "tavern", _NEAR, "CLOSED")
     assert AffordanceResolver.resolve(lever, _healthy(), _HERE) == ()
     ajar = build_world_object("door_9", "door", "tavern", _NEAR, "AJAR")
@@ -228,7 +228,7 @@ def test_unknown_archetype_and_state_yield_empty():
 # ── 5. Purity / детерминизм / W3-ревалидация ────────────────────────
 
 
-def test_resolve_deterministic_and_pure():
+def test_resolve_deterministic_and_pure() -> None:
     door = _door()
     body = _healthy()
     a1 = AffordanceResolver.resolve(door, body, _HERE)
@@ -236,7 +236,7 @@ def test_resolve_deterministic_and_pure():
     assert a1 == AffordanceResolver.resolve(door, body, _HERE)
 
 
-def test_preconditions_enable_w3_revalidation():
+def test_preconditions_enable_w3_revalidation() -> None:
     """STATE_IS в кортеже ловит устаревшее действие (механизм W3)."""
     door = _door("CLOSED")
     (open_action,) = [
@@ -251,7 +251,7 @@ def test_preconditions_enable_w3_revalidation():
             assert verdict is False
 
 
-def test_effective_state_chair_derivation():
+def test_effective_state_chair_derivation() -> None:
     assert effective_state(_chair()) == "AVAILABLE"
     assert effective_state(dataclass_replace(_chair(), occupancy=_NPC)) == "OCCUPIED"
     assert effective_state(dataclass_replace(_chair(), holder=_NPC)) == "HELD"
@@ -259,7 +259,7 @@ def test_effective_state_chair_derivation():
     assert effective_state(broken) == "BROKEN"
 
 
-def test_open_close_pair_rule_formal():
+def test_open_close_pair_rule_formal() -> None:
     """В10-правка (формально): паре в состоянии OPEN обладают только
     архетипы, чей FSM (ТЗ §22.1) допускает оба перехода (door, container)."""
     assert WorldActionType.OPEN in _types(_AFFORDANCE_TABLE[("door", "OPEN")])
@@ -273,14 +273,14 @@ def test_open_close_pair_rule_formal():
             assert WorldActionType.CLOSE not in _types(row)
 
 
-def test_body_view_factory_rejects_empty_body():
+def test_body_view_factory_rejects_empty_body() -> None:
     with pytest.raises(ValueError):
         build_body_state_view({}, _NPC)
     with pytest.raises(ValueError):
         build_body_state_view(None, _NPC)
 
 
-def test_world_action_type_members_distinct():
+def test_world_action_type_members_distinct() -> None:
     """Регрессия S231-инцидента: stranded-декоратор @dataclass(frozen=True)
     на enum (однострочный якорь патча перед декорированным классом) генерил
     zero-field dataclass __eq__ (всегда True) и __hash__ (константа) —

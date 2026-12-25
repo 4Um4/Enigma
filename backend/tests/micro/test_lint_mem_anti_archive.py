@@ -291,6 +291,6 @@ def test_allowlist_orphan_entry_is_crit(tmp_path):
 
 
 # Baseline — B10 strict
-def test_baseline_production_is_empty_strict():
+def test_baseline_production_is_empty_strict() -> None:
     result = run_lint()
     assert result == [], f"production baseline != []: {result[:5]}"

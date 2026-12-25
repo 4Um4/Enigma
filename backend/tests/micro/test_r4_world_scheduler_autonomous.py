@@ -87,28 +87,28 @@ def _make_scheduler(game_loop: Any = None) -> WorldScheduler:
 class TestSetGameLoopAndRunAutonomousTick:
     """R4: WorldScheduler делегирует в game_loop.idle_tick."""
 
-    def test_1_set_game_loop_enables_autonomous_tick(self):
+    def test_1_set_game_loop_enables_autonomous_tick(self) -> None:
         gl = _FakeGameLoop()
         sched = _make_scheduler()
         assert sched._game_loop is None
         sched.set_game_loop(gl)
         assert sched._game_loop is gl
 
-    def test_2_run_autonomous_tick_without_game_loop_safe(self):
+    def test_2_run_autonomous_tick_without_game_loop_safe(self) -> None:
         """Нет game_loop — честный отказ, не crash."""
         sched = _make_scheduler()
         result = sched.run_autonomous_tick("campaign_A")
         assert result["status"] == "no_game_loop"
         assert result["npc_positions"] == {}
 
-    def test_3_run_autonomous_tick_calls_idle_tick(self):
+    def test_3_run_autonomous_tick_calls_idle_tick(self) -> None:
         gl = _FakeGameLoop()
         sched = _make_scheduler(gl)
         result = sched.run_autonomous_tick("campaign_A")
         assert result["status"] == "ok"
         assert gl.idle_tick_calls == ["campaign_A"]
 
-    def test_4_run_autonomous_tick_error_safe(self):
+    def test_4_run_autonomous_tick_error_safe(self) -> None:
         """idle_tick упал — честный error, не crash scheduler'а."""
 
         class _CrashingGameLoop:
@@ -132,7 +132,7 @@ class TestConcurrencyGuard:
     """R4: _running_ticks защищает от двойного автономного тика одной кампании."""
 
     @pytest.mark.asyncio
-    async def test_5_double_run_autonomous_tick_skipped(self):
+    async def test_5_double_run_autonomous_tick_skipped(self) -> None:
         """Параллельный вызов run_autonomous_tick для той же кампании — второй skip."""
         gl = _SlowGameLoop()
         sched = _make_scheduler(gl)
@@ -147,7 +147,7 @@ class TestConcurrencyGuard:
         assert result["status"] == "already_running"
 
     @pytest.mark.asyncio
-    async def test_6_running_ticks_cleared_after_tick(self):
+    async def test_6_running_ticks_cleared_after_tick(self) -> None:
         """После тика _running_ticks очищается (finally блок)."""
         gl = _FakeGameLoop()
         sched = _make_scheduler(gl)
@@ -155,7 +155,7 @@ class TestConcurrencyGuard:
         assert "campaign_A" not in sched._running_ticks
         assert sched.running_ticks == []
 
-    def test_7_different_campaigns_no_conflict(self):
+    def test_7_different_campaigns_no_conflict(self) -> None:
         """Разные кампании тикают независимо (не блокируют друг друга)."""
         gl = _FakeGameLoop()
         sched = _make_scheduler(gl)
@@ -175,7 +175,7 @@ class TestBackgroundLoop:
     """R4: start_background_loop / stop_background_loop."""
 
     @pytest.mark.asyncio
-    async def test_8_background_loop_ticks_multiple_campaigns(self):
+    async def test_8_background_loop_ticks_multiple_campaigns(self) -> None:
         """Фоновый цикл тикает несколько кампаний последовательно."""
         gl = _FakeGameLoop()
         sched = _make_scheduler(gl)
@@ -190,7 +190,7 @@ class TestBackgroundLoop:
             assert cid in gl.idle_tick_calls, f"{cid} not ticked: {gl.idle_tick_calls}"
 
     @pytest.mark.asyncio
-    async def test_9_stop_background_loop_corrept(self):
+    async def test_9_stop_background_loop_corrept(self) -> None:
         """stop_background_loop корректно останавливает цикл."""
         gl = _FakeGameLoop()
         sched = _make_scheduler(gl)
@@ -202,7 +202,7 @@ class TestBackgroundLoop:
         assert not sched.is_loop_running
 
     @pytest.mark.asyncio
-    async def test_10_double_start_skipped(self):
+    async def test_10_double_start_skipped(self) -> None:
         gl = _FakeGameLoop()
         sched = _make_scheduler(gl)
         await sched.start_background_loop(["A"], interval_seconds=0.1)
@@ -212,14 +212,14 @@ class TestBackgroundLoop:
         # Второй старт не создал второй цикл (вызовов не в 2 раза больше)
 
     @pytest.mark.asyncio
-    async def test_11_start_without_game_loop_safe(self):
+    async def test_11_start_without_game_loop_safe(self) -> None:
         """Нет game_loop — background loop не стартует."""
         sched = _make_scheduler()  # без game_loop
         await sched.start_background_loop(["A"])
         assert not sched.is_loop_running
 
     @pytest.mark.asyncio
-    async def test_12_stop_without_start_safe(self):
+    async def test_12_stop_without_start_safe(self) -> None:
         """stop без start — не crash."""
         sched = _make_scheduler(_FakeGameLoop())
         await sched.stop_background_loop()  # не падает
@@ -234,7 +234,7 @@ class TestBackgroundLoop:
 class TestStatePersistenceBetweenTicks:
     """R4: автономные тики последовательны — каждый видит результат предыдущего."""
 
-    def test_13_sequential_ticks_each_sees_previous(self):
+    def test_13_sequential_ticks_each_sees_previous(self) -> None:
         """Три тика подряд — каждый вызывает idle_tick (game_loop хранит состояние)."""
         gl = _FakeGameLoop(
             tick_results=[
@@ -255,7 +255,7 @@ class TestStatePersistenceBetweenTicks:
         assert gl.idle_tick_calls == ["A", "A", "A"]
 
     @pytest.mark.asyncio
-    async def test_14_background_loop_persists_state(self):
+    async def test_14_background_loop_persists_state(self) -> None:
         """Фоновый цикл вызывает idle_tick многократно — состояние персистится в game_loop."""
         gl = _FakeGameLoop()
         sched = _make_scheduler(gl)
@@ -276,7 +276,7 @@ class TestStatePersistenceBetweenTicks:
 class TestMaybeTickLegacy:
     """R4: maybe_tick сохранён (legacy shared_context), не вызывает idle_tick."""
 
-    def test_15_maybe_tick_does_not_call_idle_tick(self):
+    def test_15_maybe_tick_does_not_call_idle_tick(self) -> None:
         """maybe_tick генерирует метаданные, но не вызывает idle_tick."""
         gl = _FakeGameLoop()
         sched = _make_scheduler(gl)

@@ -33,7 +33,7 @@ from app.services.events.event_types import EventType
 from app.services.npc.decision_hub import DecisionHub, EventContext
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("🔌 СУПЕРБОКС-009: Разрыв EpistemicContext -> DecisionHub")
     print("=" * 60)

@@ -59,7 +59,7 @@ def _event(
     )
 
 
-def test_hub_event_uses_canonical_intent_target_not_deprecated_parameter():
+def test_hub_event_uses_canonical_intent_target_not_deprecated_parameter() -> None:
     resolution = _dialogue_resolution(_NPC_ID)
     assert resolution.original_intent.parameters.target_id == ""
 
@@ -79,7 +79,7 @@ def test_hub_event_uses_canonical_intent_target_not_deprecated_parameter():
     assert projected.payload["preserved"] is True
 
 
-def test_unresolved_intent_clears_stale_hub_target():
+def test_unresolved_intent_clears_stale_hub_target() -> None:
     projected = project_intent_to_hub_event(
         _event(target_id="stale_target"),
         _dialogue_resolution(""),
@@ -89,7 +89,7 @@ def test_unresolved_intent_clears_stale_hub_target():
     assert "target_id" not in projected.payload
 
 
-def test_explicit_player_dialogue_does_not_fabricate_reply_without_decision():
+def test_explicit_player_dialogue_does_not_fabricate_reply_without_decision() -> None:
     state = SimpleNamespace(
         hub_event=_event(),
         raw_input="Привет, Торнин!",
@@ -101,7 +101,7 @@ def test_explicit_player_dialogue_does_not_fabricate_reply_without_decision():
     assert intents == []
 
 
-def test_direct_player_dialogue_routes_npc_verbal_intent_to_player():
+def test_direct_player_dialogue_routes_npc_verbal_intent_to_player() -> None:
     hub = DecisionHub.__new__(DecisionHub)
     state = SimpleNamespace(npc_id=_NPC_ID)
 
@@ -114,7 +114,7 @@ def test_direct_player_dialogue_routes_npc_verbal_intent_to_player():
     assert resolved_target == "player"
 
 
-def test_explicit_player_dialogue_normalizes_decision_created_reply():
+def test_explicit_player_dialogue_normalizes_decision_created_reply() -> None:
     state = SimpleNamespace(
         hub_event=_event(),
         raw_input="Привет, Торнин!",
@@ -180,12 +180,12 @@ def test_nonverbal_idle_or_other_target_does_not_create_reply(event_type, target
     assert intents == []
 
 
-def test_player_reply_is_first_turn_llm_dialogue_without_stm_requirement():
+def test_player_reply_is_first_turn_llm_dialogue_without_stm_requirement() -> None:
     assert requires_llm_materialization("player_reply") is True
     assert requires_dialogue_context("player_reply") is False
 
 
-def test_rce_reply_from_addressed_npc_is_not_duplicated():
+def test_rce_reply_from_addressed_npc_is_not_duplicated() -> None:
     reactions = [
         "Торнин Серебряная Луна: Старый ответ из повествования.",
         "tavern_keeper_tornin: ещё одна старая реплика",
@@ -201,7 +201,7 @@ def test_rce_reply_from_addressed_npc_is_not_duplicated():
     assert filtered == ["Люся: Я здесь."]
 
 
-def test_direct_reply_is_exposed_as_named_ui_reaction():
+def test_direct_reply_is_exposed_as_named_ui_reaction() -> None:
     dm_result = {"npc_reactions": []}
 
     _append_direct_reply_reactions(
@@ -228,7 +228,7 @@ def test_direct_reply_is_exposed_as_named_ui_reaction():
 )
 def test_player_reply_is_materialized_and_delivered_to_player(monkeypatch, reply_text, expected_count):
     class EventBus:
-        def __init__(self):
+        def __init__(self) -> None:
             self.events = []
 
         def publish(self, event):

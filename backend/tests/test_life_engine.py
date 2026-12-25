@@ -133,39 +133,39 @@ def scene_state_night():
 
 
 class TestTimeUtils:
-    def test_time_to_minutes_normal(self):
+    def test_time_to_minutes_normal(self) -> None:
         assert _time_to_minutes("12:00") == 720
         assert _time_to_minutes("06:00") == 360
         assert _time_to_minutes("22:30") == 1350
 
-    def test_time_to_minutes_midnight(self):
+    def test_time_to_minutes_midnight(self) -> None:
         assert _time_to_minutes("00:00") == 0
 
-    def test_time_to_minutes_invalid(self):
+    def test_time_to_minutes_invalid(self) -> None:
         assert _time_to_minutes("invalid") == 0
         assert _time_to_minutes("") == 0
 
-    def test_in_time_range_day(self):
+    def test_in_time_range_day(self) -> None:
         # Торнин работает 06:00-22:00
         assert _in_time_range("06:00-22:00", _time_to_minutes("14:00")) is True
         assert _in_time_range("06:00-22:00", _time_to_minutes("05:59")) is False
         assert _in_time_range("06:00-22:00", _time_to_minutes("22:00")) is False
 
-    def test_in_time_range_night_crosses_midnight(self):
+    def test_in_time_range_night_crosses_midnight(self) -> None:
         # Ночной диапазон: 22:00-06:00
         assert _in_time_range("22:00-06:00", _time_to_minutes("23:00")) is True
         assert _in_time_range("22:00-06:00", _time_to_minutes("02:00")) is True
         assert _in_time_range("22:00-06:00", _time_to_minutes("14:00")) is False
 
-    def test_parse_game_time_precise(self):
+    def test_parse_game_time_precise(self) -> None:
         scene = {"environment": {"time_of_day": "15:30"}}
         assert _parse_game_time(scene) == "15:30"
 
-    def test_parse_game_time_verbal(self):
+    def test_parse_game_time_verbal(self) -> None:
         scene = {"environment": {"time_of_day": "вечер"}}
         assert _parse_game_time(scene) == "20:00"
 
-    def test_parse_game_time_none(self):
+    def test_parse_game_time_none(self) -> None:
         assert _parse_game_time(None) == "12:00"
         assert _parse_game_time({}) == "12:00"
 

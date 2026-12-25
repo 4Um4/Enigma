@@ -22,7 +22,7 @@ class MockProfile:
         self.archetype = archetype
 
 
-def test_semantic_roles_thief_vs_victim():
+def test_semantic_roles_thief_vs_victim() -> None:
     """
     C знает, что X украл у Y.
     1. Взаимодействие с X (вор, subject_id) -> получает модификатор.

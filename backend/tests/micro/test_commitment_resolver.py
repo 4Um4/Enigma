@@ -80,7 +80,7 @@ def flag_on(monkeypatch):
     monkeypatch.setenv("LIFE_COMMITMENTS_ENABLED", "1")
 
 
-def test_flag_default_off():
+def test_flag_default_off() -> None:
     """Default OFF = полный no-op (INV-GLC-NOOP)."""
     import os
 
@@ -247,7 +247,7 @@ def test_guarded_swallows_errors(monkeypatch, flag_on):
     run_commitment_formation_guarded(ctx=ctx)  # не должно упасть
 
 
-def test_gate_validates_form_not_topic():
+def test_gate_validates_form_not_topic() -> None:
     """Гейт = аудит ФОРМЫ: любая тема проходит, форма — fail-loud."""
     ok = CommitmentProposal(
         npc_id="x",
@@ -283,7 +283,7 @@ def test_gate_validates_form_not_topic():
         )
 
 
-def test_gate_rejects_bad_dict():
+def test_gate_rejects_bad_dict() -> None:
     with pytest.raises(ValueError, match="glc_"):
         validate_life_commitment_dict({"life_commitment_id": "xx", "npc_id": "x", "focus": "solitude", "provenance": [1]})
     with pytest.raises(ValueError, match="фокус"):
@@ -376,7 +376,7 @@ def test_reader_off_returns_none(monkeypatch):
     assert commitment_utility_modifiers(npc) is None
 
 
-def test_apply_modifiers_contract_with_commitment():
+def test_apply_modifiers_contract_with_commitment() -> None:
     """Modifier Contract (Этап 3): commitment_modifiers аддитивны, вход не мутируется."""
     from app.services.npc.decision_hub import DecisionHub
 

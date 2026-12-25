@@ -23,7 +23,7 @@ def _state_l2():
 class TestPerceptionEventTick:
     """A10: фабрики перцептивной памяти штампуют event_tick от источника."""
 
-    def test_apply_perception_memory_stamps_tick(self):
+    def test_apply_perception_memory_stamps_tick(self) -> None:
         from app.services.npc.npc_tick_pipeline import apply_perception_memory
 
         hub_event = types.SimpleNamespace(event_type="player_interacts", actor_id="player", payload={})
@@ -40,7 +40,7 @@ class TestPerceptionEventTick:
         assert evt is not None
         assert evt.payload["event_tick"] == 42, "A10: перцептивный DTO без event_tick — память не пишет запись"
 
-    def test_create_memory_event_stamps_tick(self):
+    def test_create_memory_event_stamps_tick(self) -> None:
         from app.services.npc.npc_tick_pipeline import create_memory_event
 
         decision = types.SimpleNamespace(intent=_FakeIntent.TALK, intent_target="merchant_goran", deltas=[])
@@ -65,7 +65,7 @@ class TestSpatialDetectorEventTick:
     """A10: детектор штампует event_tick из тика сцены — его список уходит
     в Фазу 3 в обход шины, штамп шины на возвращённые DTO не попадает."""
 
-    def test_npc_moved_stamps_scene_tick(self):
+    def test_npc_moved_stamps_scene_tick(self) -> None:
         from app.services.spatial.spatial_event_detector import SpatialEventDetector
 
         old_positions = {"npc_a": (0.0, 0.0, "tavern:bar")}

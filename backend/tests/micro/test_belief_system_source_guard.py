@@ -57,7 +57,7 @@ def _crystallize_from_events(events: list) -> dict:
     return {(b.source_id, b.trait): b.weight for b in beliefs}
 
 
-def test_system_sources_never_crystallize():
+def test_system_sources_never_crystallize() -> None:
     """Ни один системный источник не становится содержанием убеждения."""
     sources = [f"sys_{i}" for i in range(0)] + list(_SYSTEM_SOURCE_REGISTRY)
     for src in sources:
@@ -66,13 +66,13 @@ def test_system_sources_never_crystallize():
             assert beliefs == {}, (src, effect, beliefs)
 
 
-def test_system_prefixes_never_crystallize():
+def test_system_prefixes_never_crystallize() -> None:
     """События стадий слома (break_progress:*) — телеметрия процесса."""
     beliefs = _crystallize_from_events(_events("break_progress:WARY", -0.7))
     assert beliefs == {}, beliefs
 
 
-def test_real_sources_still_crystallize():
+def test_real_sources_still_crystallize() -> None:
     """Не потерять реальный опыт: люди, игрок и пережитые обстоятельства
     кристаллизуются как прежде (негативный поток -> fear)."""
     for src in ("tavern_keeper_tornin", "player", "trauma:will_broken"):
@@ -81,13 +81,13 @@ def test_real_sources_still_crystallize():
         assert beliefs[(src, "fear")] > 0.0, (src, beliefs)
 
 
-def test_real_positive_source_crystallizes_trust():
+def test_real_positive_source_crystallizes_trust() -> None:
     """Позитивный опыт -> trust (не только страх-ветка)."""
     beliefs = _crystallize_from_events(_events("guard_borko", 0.9))
     assert ("guard_borko", "trust") in beliefs, beliefs
 
 
-def test_pattern_detector_invalid_source_still_fails_loud():
+def test_pattern_detector_invalid_source_still_fails_loud() -> None:
     """Защита ADR-O-305 от скалярного страха (unknown/пусто) не тронута."""
     import pytest
 
@@ -96,7 +96,7 @@ def test_pattern_detector_invalid_source_still_fails_loud():
             PatternDetector().detect(_events(bad, -0.9))
 
 
-def test_registry_is_single_source_of_truth():
+def test_registry_is_single_source_of_truth() -> None:
     """Потребитель обязан использовать реестр, а не локальные списки
     (двойная правда фильтра запрещена)."""
     import app.services.npc.belief_crystallization_engine as bce
@@ -105,7 +105,7 @@ def test_registry_is_single_source_of_truth():
     assert not hasattr(bce, "_SYSTEM_SOURCE_PREFIXES")
 
 
-def test_registry_members_documented():
+def test_registry_members_documented() -> None:
     """Каждый член реестра имеет владельца и обоснование — без «на всякий случай»."""
     for src, owner in _SYSTEM_SOURCE_REGISTRY.items():
         assert isinstance(src, str) and src, src

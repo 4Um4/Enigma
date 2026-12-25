@@ -20,7 +20,7 @@ from app.services.perception.behavior_manifestation_service import BehaviorManif
 from app.services.perception.phenomenology_projection_service import PhenomenologyProjectionService
 
 
-def test_embodied_signal_flow():
+def test_embodied_signal_flow() -> None:
     """
     Тест: Инъекция pain=80 в body_state NPC должна пройти до cue_key=WINCING
     и попасть в DM-контракт.

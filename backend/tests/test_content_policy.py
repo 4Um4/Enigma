@@ -16,7 +16,7 @@ from app.services.verbalization.dm_response_normalizer import DMResponseNormaliz
 # --- Тест 1: Глобальный фильтр мата ---
 
 
-def test_profanity_filter_blocks_when_off():
+def test_profanity_filter_blocks_when_off() -> None:
     """Если ContentPolicy OFF, мат заменяется на fallback."""
     # Создаём мок settings, у которого content_policy возвращает OFF
     mock_settings = MagicMock()
@@ -35,7 +35,7 @@ def test_profanity_filter_blocks_when_off():
         ]
 
 
-def test_profanity_filter_allows_when_explicit():
+def test_profanity_filter_allows_when_explicit() -> None:
     """Если ContentPolicy EXPLICIT, мат проходит."""
     mock_settings = MagicMock()
     mock_settings.content_policy = ContentPolicy.preset_explicit()
@@ -49,7 +49,7 @@ def test_profanity_filter_allows_when_explicit():
 # --- Тест 2: Интеграция VoiceArchetype в NPC ---
 
 
-def test_tornin_loads_gruff_veteran_archetype():
+def test_tornin_loads_gruff_veteran_archetype() -> None:
     """Проверяет, что npc_loader подменяет voice_profile Торнина на YAML из архетипа gruff_veteran."""
     from app.services.npc.npc_loader import load_npc_profiles_from_config
 
@@ -69,7 +69,7 @@ def test_tornin_loads_gruff_veteran_archetype():
     )
 
 
-def test_shadow_loads_cold_professional_archetype():
+def test_shadow_loads_cold_professional_archetype() -> None:
     """Проверяет, что Тень получает холодный профиль."""
     from app.services.npc.npc_loader import load_npc_profiles_from_config
 

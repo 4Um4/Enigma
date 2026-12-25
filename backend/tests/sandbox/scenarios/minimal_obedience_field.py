@@ -19,7 +19,7 @@ from tests.sandbox.runtime.causal_trace import CausalTrace
 from tests.sandbox.runtime.deterministic_clock import DeterministicClock
 
 
-def test_directive_pressure_materializes_traversal():
+def test_directive_pressure_materializes_traversal() -> None:
     # 1. Инициализация Осциллографа
     clock = DeterministicClock()
     trace = CausalTrace()

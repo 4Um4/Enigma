@@ -91,7 +91,7 @@ def run_tick(game_loop):
     return result
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("🛡️ СУПЕРБОКС-008: Упрочнение Перцептивной Мембраны")
     print("=" * 60)

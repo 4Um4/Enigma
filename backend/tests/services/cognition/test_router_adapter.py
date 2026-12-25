@@ -38,7 +38,7 @@ class _FakeRouter:
         )
         return self._response
 
-    def _abort_generation(self):
+    def _abort_generation(self) -> None:
         self.abort_calls += 1
 
 
@@ -54,7 +54,7 @@ class _TextObjectRouter:
         return obj
 
 
-def test_adapter_calls_request_for_agent_with_correct_params():
+def test_adapter_calls_request_for_agent_with_correct_params() -> None:
     router = _FakeRouter("YES")
     adapter = RouterAdapter(router, agent_name="verifier")
 
@@ -69,21 +69,21 @@ def test_adapter_calls_request_for_agent_with_correct_params():
     assert call["priority"] == "canonical"
 
 
-def test_adapter_returns_string_directly():
+def test_adapter_returns_string_directly() -> None:
     router = _FakeRouter("NO")
     adapter = RouterAdapter(router)
 
     assert adapter.complete("prompt") == "NO"
 
 
-def test_adapter_normalizes_text_attribute():
+def test_adapter_normalizes_text_attribute() -> None:
     router = _TextObjectRouter("ДА")
     adapter = RouterAdapter(router)
 
     assert adapter.complete("prompt") == "ДА"
 
 
-def test_adapter_schedules_timeout_timer_when_abort_available():
+def test_adapter_schedules_timeout_timer_when_abort_available() -> None:
     router = _FakeRouter("YES")
     adapter = RouterAdapter(router, agent_name="verifier")
 
@@ -94,7 +94,7 @@ def test_adapter_schedules_timeout_timer_when_abort_available():
 
 def test_adapter_works_without_abort_generation():
     class _MinimalRouter:
-        def __init__(self):
+        def __init__(self) -> None:
             self.calls = 0
 
         def request_for_agent(self, agent_name, prompt, params=None, system_prompt=None, priority="canonical"):
@@ -120,7 +120,7 @@ def test_adapter_returns_empty_string_for_none_response():
     assert adapter.complete("prompt") == ""
 
 
-def test_adapter_handles_zero_timeout_gracefully():
+def test_adapter_handles_zero_timeout_gracefully() -> None:
     router = _FakeRouter("YES")
     adapter = RouterAdapter(router)
 
@@ -130,7 +130,7 @@ def test_adapter_handles_zero_timeout_gracefully():
     assert router.abort_calls == 0
 
 
-def test_adapter_propagates_custom_agent_name():
+def test_adapter_propagates_custom_agent_name() -> None:
     router = _FakeRouter("YES")
     adapter = RouterAdapter(router, agent_name="proposition_verifier")
 

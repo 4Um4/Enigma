@@ -43,7 +43,7 @@ def _glc(focus="solitude", **kw) -> GlobalLifeCommitment:
     return GlobalLifeCommitment(**params)
 
 
-def test_universal_any_desire():
+def test_universal_any_desire() -> None:
     """Вердикт Мастера: решение может быть о ЛЮБОМ желании — форма одна,
     темы не перечислимы; два разных фокуса — два разных решения."""
     hermit = _glc(focus="solitude")
@@ -52,7 +52,7 @@ def test_universal_any_desire():
     assert hermit.life_commitment_id != merchant.life_commitment_id
 
 
-def test_class_profile_known_vs_unknown():
+def test_class_profile_known_vs_unknown() -> None:
     """Класс в профиле — stance+эффект; класс вне профиля — биография БЕЗ
     веса (пустой effect валиден — «возможность, не обязанность»)."""
     prof = glc_profile_for("solitude")
@@ -61,20 +61,20 @@ def test_class_profile_known_vs_unknown():
     assert _glc(focus="wealth").effect == ()
 
 
-def test_roundtrip_full():
+def test_roundtrip_full() -> None:
     """§12.2: to_dict → from_dict — поле-в-поле (вкл. лексикон и эффект)."""
     src_obj = _glc(goal_lexicon=("уедин", "тишин"), effect=(("talk", -0.4), ("trade", -0.2)))
     restored = GlobalLifeCommitment.from_dict(json.loads(json.dumps(src_obj.to_dict())))
     assert restored == src_obj
 
 
-def test_id_determinism():
+def test_id_determinism() -> None:
     assert build_glc_id(7, "a", "solitude", 1) == build_glc_id(7, "a", "solitude", 1)
     assert build_glc_id(7, "a", "solitude", 1) != build_glc_id(8, "a", "solitude", 1)
     assert build_glc_id(7, "a", "solitude", 1).startswith("glc_")
 
 
-def test_fail_loud_form():
+def test_fail_loud_form() -> None:
     """Закрытая ФОРМА (не тема): id-префикс, пустой фокус, фокус с пробелом,
     пустое происхождение, неверная stance, SUPERSEDED без преемника,
     effect вне границ."""
@@ -98,12 +98,12 @@ def test_fail_loud_form():
         _glc(effect=(("talk", -1.5),))
 
 
-def test_state_normalization_from_string():
+def test_state_normalization_from_string() -> None:
     g = _glc(state="SUPERSEDED", superseded_by="glc_" + "0" * 28 + "1")
     assert g.state is LifeCommitmentState.SUPERSEDED and g.superseded_by
 
 
-def test_reinforcement_and_contradiction():
+def test_reinforcement_and_contradiction() -> None:
     g = _glc(born_tick=42)
     r = g.with_reinforcement(50)
     assert r.last_reinforced_tick == 50 and r.born_tick == 42 and r.contradiction_count == 0
@@ -113,7 +113,7 @@ def test_reinforcement_and_contradiction():
     assert c.contradiction_count == 1 and c.state is LifeCommitmentState.ACTIVE
 
 
-def test_supersession_chain():
+def test_supersession_chain() -> None:
     """Пересмотр: смена = НОВОЕ решение; старое SUPERSEDED с ссылкой;
     цепь происхождения сохраняется; реактивация старого не предусмотрена."""
     old = _glc()

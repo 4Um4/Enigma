@@ -171,7 +171,7 @@ def _install_mov_wrapper():
         )
         return _res
 
-    _me.MovementEngine.process_intents = _w  # type: ignore[method-assign]
+    _me.MovementEngine.process_intents = _w
     return {"orig": orig, "mod": _me}
 
 
@@ -179,7 +179,7 @@ def _restore_mov(w):
     w["mod"].MovementEngine.process_intents = w["orig"]
 
 
-def _print_tape_row(r, focus: str = ""):
+def _print_tape_row(r, focus: str = "") -> None:
     marks = []
     for n in ALL_NPC if not focus else (focus,):
         marks.append(

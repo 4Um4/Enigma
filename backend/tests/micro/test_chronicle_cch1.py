@@ -100,7 +100,7 @@ def _doc_with_ws():
 # ── Запрет 4: два времени ────────────────────────────────────────────────────
 
 
-def test_taboo4_two_times_invariant_fail_loud():
+def test_taboo4_two_times_invariant_fail_loud() -> None:
     event = _entry(entry_id="ev", historical_age=11)
     link = KnowledgeLink(
         event_ref="ev",
@@ -116,7 +116,7 @@ def test_taboo4_two_times_invariant_fail_loud():
 # ── Запрет 3: причина без происхождения ──────────────────────────────────────
 
 
-def test_taboo3_cause_requires_origin():
+def test_taboo3_cause_requires_origin() -> None:
     CauseRef(cause_kind=CauseKind.UNKNOWN)
     with pytest.raises(ValueError):
         CauseRef(cause_kind=CauseKind.EVENT, origin_ref=None)
@@ -124,12 +124,12 @@ def test_taboo3_cause_requires_origin():
         CauseRef(cause_kind=CauseKind.UNKNOWN, origin_ref="e1")
 
 
-def test_entry_id_deterministic():
+def test_entry_id_deterministic() -> None:
     assert make_entry_id("c", 0, 1) == make_entry_id("c", 0, 1)
     assert make_entry_id("c", 0, 1) != make_entry_id("c", 0, 2)
 
 
-def test_domain_invariants_fail_loud():
+def test_domain_invariants_fail_loud() -> None:
     with pytest.raises(ValueError):
         EntityRef(ref_kind=EntityRefKind.RESOLVED)
     with pytest.raises(ValueError):
@@ -143,7 +143,7 @@ def test_domain_invariants_fail_loud():
 # ── Store: WARA + гейты канона ───────────────────────────────────────────────
 
 
-def test_wara_round_trip():
+def test_wara_round_trip() -> None:
     d = document_to_dict(_canon_doc())
     assert document_to_dict(document_from_dict(d)) == d
 
@@ -204,7 +204,7 @@ def test_dangling_white_spot_rejected(tmp_path):
         store.save_canonical(doc)
 
 
-def test_schema_version_fail_loud():
+def test_schema_version_fail_loud() -> None:
     with pytest.raises(ValueError, match="schema_version"):
         document_from_dict({"schema_version": 2})
 
@@ -212,12 +212,12 @@ def test_schema_version_fail_loud():
 # ── Запрет 2: WhiteSpot guard ────────────────────────────────────────────────
 
 
-def test_taboo2_resolution_guard_d_attack():
+def test_taboo2_resolution_guard_d_attack() -> None:
     with pytest.raises(ArchitecturalViolationError):
         WhiteSpotRegistry.resolve(_doc_with_ws(), "ws_g", "guard_x")
 
 
-def test_resolution_relinks_refs_and_payload():
+def test_resolution_relinks_refs_and_payload() -> None:
     d2 = WhiteSpotRegistry._resolve_impl(_doc_with_ws(), "ws_g", "guard_x")
     ws = WhiteSpotRegistry.find(d2, "ws_g")
     assert ws.resolution_state.value == "RESOLVED_AS_NPC"
@@ -229,7 +229,7 @@ def test_resolution_relinks_refs_and_payload():
         WhiteSpotRegistry._resolve_impl(d2, "ws_g", "x")
 
 
-def test_resolution_unknown_person_path():
+def test_resolution_unknown_person_path() -> None:
     d3 = WhiteSpotRegistry._resolve_impl(_doc_with_ws(), "ws_g", None)
     assert WhiteSpotRegistry.find(d3, "ws_g").resolution_state.value == "RESOLVED_AS_UNKNOWN"
     assert d3.entries[0].subject_id.ref_kind.value == "UNKNOWN_PERSON"
@@ -241,7 +241,7 @@ _LUSYA = BASE_DIR / "config" / "npc" / "individuals" / "lusya.json"
 
 
 @pytest.mark.skipif(not _LUSYA.is_file(), reason="эталонная Люся отсутствует")
-def test_tcch01_lusya_origin_roundtrip():
+def test_tcch01_lusya_origin_roundtrip() -> None:
     raw = json.loads(_LUSYA.read_text(encoding="utf-8-sig"))
     origins = raw["origin_events"]
     assert len(origins) == 5
@@ -254,7 +254,7 @@ def test_tcch01_lusya_origin_roundtrip():
         assert a == b
 
 
-def test_tcch01_synthetic_roundtrip_deterministic():
+def test_tcch01_synthetic_roundtrip_deterministic() -> None:
     origins = [
         {
             "summary": "s1",

@@ -30,7 +30,7 @@ from app.services.chronicle.demographics import (
 _YEAR = SECONDS_PER_YEAR
 
 
-def test_age_grows_with_game_time_without_player():
+def test_age_grows_with_game_time_without_player() -> None:
     """Возраст — чистая функция времени: растёт сам, никто не инкрементирует."""
     birth = resolve_birth_epoch("maid_lusya", age_at_game_start=14)
     a0 = resolve_current_age(birth, 0)
@@ -39,7 +39,7 @@ def test_age_grows_with_game_time_without_player():
     assert a_year == a0 + 1  # спустя год игры — старше ровно на год
 
 
-def test_age_restored_deterministically_from_canon():
+def test_age_restored_deterministically_from_canon() -> None:
     """Один и тот же NPC всегда восстанавливается в одну дату рождения;
     разные NPC — в разные фазы года (не слипаются в одну дату)."""
     b1 = resolve_birth_epoch("maid_lusya", age_at_game_start=14)
@@ -52,27 +52,27 @@ def test_age_restored_deterministically_from_canon():
     assert len(phases) > 1, "фаза года рождения не должна слипаться у всех"
 
 
-def test_birth_and_age_both_set_is_forbidden():
+def test_birth_and_age_both_set_is_forbidden() -> None:
     """Два независимых источника рождения запрещены (будущий конфликт)."""
     with pytest.raises(ValueError):
         resolve_birth_epoch("x", age_at_game_start=30, birth_total_seconds=-30 * _YEAR)
 
 
-def test_explicit_birth_is_canonical():
+def test_explicit_birth_is_canonical() -> None:
     """Явная дата рождения — канон без восстановления."""
     birth = -40 * _YEAR - 100 * SECONDS_PER_DAY
     assert resolve_birth_epoch("x", birth_total_seconds=birth) == birth
     assert resolve_current_age(birth, 0) == 40
 
 
-def test_negative_age_rejected():
+def test_negative_age_rejected() -> None:
     with pytest.raises(ValueError):
         resolve_birth_epoch("x", age_at_game_start=-1)
     with pytest.raises(ValueError):
         life_stage(-1, load_species_profiles()["human"])
 
 
-def test_life_stage_boundaries_and_open_last():
+def test_life_stage_boundaries_and_open_last() -> None:
     profiles = load_species_profiles()
     human = profiles["human"]
     assert life_stage(0, human) == "child"
@@ -84,7 +84,7 @@ def test_life_stage_boundaries_and_open_last():
     assert life_stage(146, profiles["gnome"]) == "adult"  # Орм ещё в зрелости
 
 
-def test_new_species_is_data_only():
+def test_new_species_is_data_only() -> None:
     """Новый вид — запись данных (свой профиль цикла), без правки математики."""
     profiles = dict(load_species_profiles())
     profiles["elf"] = {
@@ -97,7 +97,7 @@ def test_new_species_is_data_only():
     assert life_stage(150, profiles["elf"]) == "adult"
 
 
-def test_age_from_canon_end_to_end():
+def test_age_from_canon_end_to_end() -> None:
     """Сквозной: канон-поля (как в individuals/*.json) → возраст + этап."""
     canon = {"age_at_game_start": 14, "species": "human", "age_approximate": False}
     now = 10 * _YEAR  # десять игровых лет спустя
@@ -110,6 +110,6 @@ def test_age_from_canon_end_to_end():
     assert approx["age_approximate"] is True
 
 
-def test_unknown_species_is_loud():
+def test_unknown_species_is_loud() -> None:
     with pytest.raises(ValueError):
         resolve_age_from_canon("x", {"age_at_game_start": 30, "species": "elf"}, 0)

@@ -28,7 +28,7 @@ def _event(prop_data):
     )
 
 
-def test_reject_none_object_and_polarity():
+def test_reject_none_object_and_polarity() -> None:
     # Точный кейс из живого корпуса: 'stole' + object_id=None + polarity=None
     sub = _make_subscriber()
     sub.on_claim_event(_event({"subject_id": "player", "predicate": "stole", "object_id": None, "polarity": None}))
@@ -36,13 +36,13 @@ def test_reject_none_object_and_polarity():
     sub._store.upsert.assert_not_called()
 
 
-def test_reject_empty_object_id():
+def test_reject_empty_object_id() -> None:
     sub = _make_subscriber()
     sub.on_claim_event(_event({"subject_id": "player", "predicate": "attacked", "object_id": "", "polarity": True}))
     sub._engine.revise.assert_not_called()
 
 
-def test_valid_proposition_passes():
+def test_valid_proposition_passes() -> None:
     sub = _make_subscriber()
     sub.on_claim_event(
         _event({"subject_id": "player", "predicate": "attacked", "object_id": "maid_lusya", "polarity": True})

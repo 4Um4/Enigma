@@ -98,7 +98,7 @@ def _profiles(world):
     return world.game_loop._svc.get_or_create_economic_profiles(CAMPAIGN)
 
 
-def _quiet():
+def _quiet() -> None:
     import logging
 
     logging.basicConfig(level=logging.WARNING)

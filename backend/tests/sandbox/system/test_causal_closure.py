@@ -60,7 +60,7 @@ def _print_causal_trace(
     result_score: float,
     competing: str,
     comp_score: float,
-):
+) -> None:
     """Вывод в формате Causal Trace Report (ТЗ Спринт 29)."""
     print(f"\nTick {tick}")
     print(f"├── [FIELD] origin=command axis=DOMINANCE intensity={pk.threat_gradient:.2f}")

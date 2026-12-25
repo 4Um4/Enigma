@@ -70,7 +70,7 @@ class _Tap:
             registry.stash.append(result)
             return result
 
-        self._orch.execute = _tapped_execute  # type: ignore[method-assign]
+        self._orch.execute = _tapped_execute
 
     def detach(self) -> None:
         if self._orig is not None:

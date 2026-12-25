@@ -108,7 +108,7 @@ def _make_scene_state():
 class TestDualRailPipeline:
     """Тесты pipeline: snapshot → compile → legacy apply → validate."""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         from unittest.mock import MagicMock, patch
 
         self.compiler = EventCompiler()
@@ -123,10 +123,10 @@ class TestDualRailPipeline:
         self._mock_factory = self._factory_patch.start()
         self._mock_factory.build_for_campaign = MagicMock(return_value=self.svc)
 
-    def teardown_method(self):
+    def teardown_method(self) -> None:
         self._factory_patch.stop()
 
-    def test_no_drift_same_node_movement(self):
+    def test_no_drift_same_node_movement(self) -> None:
         """Legacy и shadow совпадают при перемещении в известный узел."""
         ss = _make_scene_state()
         snapshot = build_snapshot(
@@ -175,7 +175,7 @@ class TestDualRailPipeline:
         assert DriftClass.CAUSAL not in _classes, "No causal drift expected"
         assert DriftClass.ONTOLOGICAL not in _classes, "No ontological drift expected"
 
-    def test_ontological_drift_npc_missing_in_shadow(self):
+    def test_ontological_drift_npc_missing_in_shadow(self) -> None:
         """NPC существует в legacy, но shadow не смог скомпилировать."""
         ss = _make_scene_state()
         snapshot = build_snapshot(
@@ -211,7 +211,7 @@ class TestDualRailPipeline:
         assert len(drifts) == 1
         assert drifts[0].drift_class == DriftClass.ONTOLOGICAL
 
-    def test_cosmetic_drift_from_jitter(self):
+    def test_cosmetic_drift_from_jitter(self) -> None:
         """Cosmetic drift: target_xy отличается из-за jitter, но узел тот же."""
         ss = _make_scene_state()
         snapshot = build_snapshot(
@@ -252,7 +252,7 @@ class TestDualRailPipeline:
                     f"Expected A or B drift, got {d.drift_class}: {d.description}"
                 )
 
-    def test_non_spatial_passthrough_no_drift(self):
+    def test_non_spatial_passthrough_no_drift(self) -> None:
         """Не-пространственные изменения не вызывают drift."""
         ss = _make_scene_state()
         snapshot = build_snapshot(
@@ -276,7 +276,7 @@ class TestDualRailPipeline:
         assert thick is not None, "Passthrough should succeed"
         assert thick.spatial is None, "Non-spatial change has no spatial resolution"
 
-    def test_topology_drift_different_nodes(self):
+    def test_topology_drift_different_nodes(self) -> None:
         """Legacy и shadow резолвят разные узлы — Class C drift."""
         ss = _make_scene_state()
         snapshot = build_snapshot(
@@ -297,7 +297,7 @@ class TestDualRailPipeline:
         assert len(drifts) == 1
         assert drifts[0].drift_class == DriftClass.TOPOLOGICAL
 
-    def test_no_drift_same_boundary(self):
+    def test_no_drift_same_boundary(self) -> None:
         """Оба pipeline согласны на boundary — нет drift."""
         drifts = self.validator.validate_boundary(
             snapshot_id=type("obj", (object,), {"snapshot_id": type("obj", (object,), {"hex": "test"})})(),

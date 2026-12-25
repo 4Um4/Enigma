@@ -43,12 +43,12 @@ def _load(npc_file: str) -> dict:
     return json.loads(path.read_text(encoding="utf-8-sig"))
 
 
-def test_a5_dossiers_exist():
+def test_a5_dossiers_exist() -> None:
     for npc_file in _EXPECTED:
         assert (_INDIVIDUALS / npc_file).exists(), npc_file
 
 
-def test_a5_backstory_anchors_present():
+def test_a5_backstory_anchors_present() -> None:
     for npc_file, anchors in _EXPECTED.items():
         backstory = _load(npc_file).get("backstory", "")
         assert backstory, f"{npc_file}: пустой backstory"
@@ -56,19 +56,19 @@ def test_a5_backstory_anchors_present():
             assert anchor in backstory, f"{npc_file}: нет якоря канона {anchor!r} в {backstory!r}"
 
 
-def test_a6_markers_absent():
+def test_a6_markers_absent() -> None:
     for npc_file, markers in _FORBIDDEN.items():
         backstory = _load(npc_file).get("backstory", "")
         for marker in markers:
             assert marker not in backstory, f"{npc_file}: А6-маркер {marker!r} в {backstory!r}"
 
 
-def test_a5_backstory_length():
+def test_a5_backstory_length() -> None:
     for npc_file in _EXPECTED:
         backstory = _load(npc_file).get("backstory", "")
         assert len(backstory) <= 200, f"{npc_file}: backstory длиннее 200 ({len(backstory)})"
 
 
-def test_a5_shadow_species_human():
+def test_a5_shadow_species_human() -> None:
     # Вердикт А1 (2026-12-21): species human x5; Тень — male/human.
     assert _load("shadow.json").get("species") == "human"

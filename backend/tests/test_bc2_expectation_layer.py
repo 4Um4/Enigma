@@ -43,7 +43,7 @@ def _concl(**kw) -> ConclusionRecord:
     return ConclusionRecord(**defaults)
 
 
-def test_dto_frozen_and_identity():
+def test_dto_frozen_and_identity() -> None:
     e = ExpectationRecord(
         owner_id="maid_lusya",
         subject="player",
@@ -59,14 +59,14 @@ def test_dto_frozen_and_identity():
     assert e.status == ExpectationStatus.ACTIVE
 
 
-def test_bridge_no_signal_returns_empty():
+def test_bridge_no_signal_returns_empty() -> None:
     """HANDOFF §2: IS_DANGEROUS != автоматическое ожидание."""
     c = _concl()
     ctx = ExpectationContext()  # все None / ()
     assert conclusion_to_expectations(c, ctx, current_tick=5) == []
 
 
-def test_bridge_physical_harm_requires_both_signals():
+def test_bridge_physical_harm_requires_both_signals() -> None:
     c = _concl()
     # Только subject — не достаточно.
     ctx = ExpectationContext(subject_physical_strength=1.5)
@@ -83,7 +83,7 @@ def test_bridge_physical_harm_requires_both_signals():
     assert out[0].formed_tick == 5
 
 
-def test_bridge_force_in_conflict_requires_past_aggression():
+def test_bridge_force_in_conflict_requires_past_aggression() -> None:
     c = _concl()
     # Пусто — нет сигнала.
     assert conclusion_to_expectations(c, ExpectationContext(), 5) == []
@@ -94,7 +94,7 @@ def test_bridge_force_in_conflict_requires_past_aggression():
     assert out[0].predicate == ExpectationPredicate.MAY_USE_FORCE_IN_CONFLICT
 
 
-def test_bridge_two_predicates_from_one_conclusion():
+def test_bridge_two_predicates_from_one_conclusion() -> None:
     """HANDOFF §2: один Conclusion может породить оба предиката."""
     c = _concl()
     ctx = ExpectationContext(
@@ -111,7 +111,7 @@ def test_bridge_two_predicates_from_one_conclusion():
     }
 
 
-def test_bridge_max_count_5():
+def test_bridge_max_count_5() -> None:
     c = _concl()
     ctx = ExpectationContext(
         subject_physical_strength=2.0,
@@ -122,14 +122,14 @@ def test_bridge_max_count_5():
     assert len(out) == 1
 
 
-def test_bridge_non_is_dangerous_returns_empty():
+def test_bridge_non_is_dangerous_returns_empty() -> None:
     _concl(predicate=ConclusionPredicate.IS_DANGEROUS)  # единственный в MVP
     # Расширение predicate-реестра — будущая задача; здесь демонстрируем,
     # что bridge работает по предикату Conclusion.
     # (Заглушка: если появятся другие ConclusionPredicate — они дадут [].)
 
 
-def test_bridge_pure_same_input_same_output():
+def test_bridge_pure_same_input_same_output() -> None:
     c = _concl()
     ctx = ExpectationContext(
         subject_physical_strength=2.0,
@@ -261,7 +261,7 @@ def test_store_get_by_parent(store):
     assert len(store.get_by_parent("cid_unknown")) == 0
 
 
-def test_store_caller_guard():
+def test_store_caller_guard() -> None:
     """INV-EXPECTATION-GATE: apply мимо разрешённого writer'а → ArchitecturalViolationError."""
     store = ContextualExpectationStore()
     e = ExpectationRecord(

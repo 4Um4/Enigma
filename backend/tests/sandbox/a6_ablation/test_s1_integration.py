@@ -37,7 +37,7 @@ from tests.sandbox.a6_ablation.s1_harness import (
 )
 
 
-def test_s1_integration_downstream_receives_none():
+def test_s1_integration_downstream_receives_none() -> None:
     """Real DriftLab 1 tick. Assert all apply_modifiers calls received None."""
     lab = DriftLaboratory(DriftConfig())
     captured = []

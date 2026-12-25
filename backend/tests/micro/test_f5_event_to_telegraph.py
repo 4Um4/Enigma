@@ -125,7 +125,7 @@ def _capture_projection(captured_events: List[Dict[str, Any]]) -> Dict[str, Any]
 # ── Тесты: v1-словарь + projection ──────────────────────────────────────────
 
 
-def test_f5_theft_event_in_v1_dictionary():
+def test_f5_theft_event_in_v1_dictionary() -> None:
     """A. THEFT-событие проходит через v1-словарь → cause='theft', value=target_id."""
     _setup_env(theft=True, activity=False, projection=True)
     result = _capture_projection(
@@ -145,7 +145,7 @@ def test_f5_theft_event_in_v1_dictionary():
     assert evt["value"] == "wo_gold_chest", f"value должен быть target_id, получено {evt['value']}"
 
 
-def test_f5_activity_outcome_event_in_v1_dictionary():
+def test_f5_activity_outcome_event_in_v1_dictionary() -> None:
     """B. ACTIVITY_OUTCOME-событие проходит через v1-словарь → cause='activity_outcome', value='eat:ok'/'eat:fail'."""
     _setup_env(theft=False, activity=True, projection=True)
     result = _capture_projection(
@@ -165,7 +165,7 @@ def test_f5_activity_outcome_event_in_v1_dictionary():
     assert evt["value"] == "eat:ok", f"value должен быть 'eat:ok', получено {evt['value']}"
 
 
-def test_f5_activity_outcome_fail_value():
+def test_f5_activity_outcome_fail_value() -> None:
     """B.2. ACTIVITY_OUTCOME с success=False → value='eat:fail'."""
     _setup_env(theft=False, activity=True, projection=True)
     result = _capture_projection(
@@ -182,7 +182,7 @@ def test_f5_activity_outcome_fail_value():
     assert events[0]["value"] == "eat:fail"
 
 
-def test_f5_off_control_projection_disabled():
+def test_f5_off_control_projection_disabled() -> None:
     """C. OFF-контроль: IDLE_EVENTS_PROJECTION_ENABLED=0 → events=[] (события в шине есть, проекция отключена)."""
     _setup_env(theft=True, activity=True, projection=False)
     # При projection=False, _capture_projection возвращает {"events": []}
@@ -198,7 +198,7 @@ def test_f5_off_control_projection_disabled():
     assert result["events"] == [], f"OFF-контроль: events должен быть пуст, получено {result['events']}"
 
 
-def test_f5_theft_and_activity_outcome_distinct():
+def test_f5_theft_and_activity_outcome_distinct() -> None:
     """D. Изоляция: THEFT-событие ≠ ACTIVITY_OUTCOME (различимость источников)."""
     _setup_env(theft=True, activity=True, projection=True)
     result = _capture_projection(
@@ -229,7 +229,7 @@ def test_f5_theft_and_activity_outcome_distinct():
     assert activity_evt["value"] == "eat:ok"
 
 
-def test_f5_v1_dictionary_excludes_other_event_types():
+def test_f5_v1_dictionary_excludes_other_event_types() -> None:
     """v1-словарь УЗКИЙ: NPC_MOVED, NPC_SPOKE и др. — НЕ входят в проекцию."""
     _setup_env(theft=True, activity=True, projection=True)
     result = _capture_projection(
@@ -248,7 +248,7 @@ def test_f5_v1_dictionary_excludes_other_event_types():
 # ── Тесты: game_screen structural (без pygame) ──────────────────────────────
 
 
-def test_f5_game_screen_reads_events_key():
+def test_f5_game_screen_reads_events_key() -> None:
     """E. game_screen читает _tick_data.get("events") — структурная проверка."""
     import inspect
 
@@ -267,7 +267,7 @@ def test_f5_game_screen_reads_events_key():
     assert "_value" in content
 
 
-def test_f5_game_screen_telegraph_log_format():
+def test_f5_game_screen_telegraph_log_format() -> None:
     """E.2. game_screen логирует cause/target/value в формате [TELEGRAPH]."""
     _project_root = Path(__file__).resolve().parents[3]
     game_screen_path = _project_root / "frontend" / "game_screen.py"
@@ -281,7 +281,7 @@ def test_f5_game_screen_telegraph_log_format():
 # ── Тесты: IntentEventAdapter mapping (THEFT path) ─────────────────────────
 
 
-def test_f5_intent_event_adapter_maps_steal_to_theft():
+def test_f5_intent_event_adapter_maps_steal_to_theft() -> None:
     """THEFT path: IntentEventAdapter._INTENT_EVENT_MAP['steal'] = EventType.THEFT."""
     from app.services.events.intent_event_adapter import IntentEventAdapter
     from app.services.events.event_types import EventType
@@ -291,7 +291,7 @@ def test_f5_intent_event_adapter_maps_steal_to_theft():
     )
 
 
-def test_f5_activity_lifecycle_publishes_activity_outcome_event_type():
+def test_f5_activity_lifecycle_publishes_activity_outcome_event_type() -> None:
     """ACTIVITY_OUTCOME path: _publish_outcome публикует event_type='activity_outcome'."""
     import inspect
     from app.services.npc import activity_lifecycle_service

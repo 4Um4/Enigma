@@ -50,7 +50,7 @@ def _spy(event):
 class _BeliefTap(logging.Handler):
     """Пассивный сбор BELIEF_REVISE-строк (S2: belief третьего слушателя)."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(level=logging.INFO)
         self.lines = []
 

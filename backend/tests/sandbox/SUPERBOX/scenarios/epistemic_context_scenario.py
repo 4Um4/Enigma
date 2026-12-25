@@ -53,7 +53,7 @@ def project_beliefs_to_context(agent_id: str, beliefs: list) -> EpistemicContext
     )
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("🧩 СУПЕРБОКС-006: Контракт EpistemicContext")
     print("=" * 60)

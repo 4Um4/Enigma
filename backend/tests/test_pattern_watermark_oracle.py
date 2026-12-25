@@ -57,25 +57,25 @@ def _run_oracle(events: list, split: int) -> None:
 # ─── Фиксированные edge-кейсы ───────────────────────────────────────
 
 
-def test_oracle_empty_and_below_threshold():
+def test_oracle_empty_and_below_threshold() -> None:
     # 0 событий; 1-2 события (< MIN_EVENTS=3) — пустые списки в обоих путях
     _run_oracle([], 0)
     _run_oracle([_ev("a", 0.5), _ev("a", -0.5)], 1)
 
 
-def test_oracle_exactly_three_events():
+def test_oracle_exactly_three_events() -> None:
     # Ровно MIN_EVENTS: гейт проходит в обоих путях
     _run_oracle([_ev("a", 0.1), _ev("a", 0.2), _ev("a", 0.3)], 2)
 
 
-def test_oracle_zero_and_negative_zero():
+def test_oracle_zero_and_negative_zero() -> None:
     # Знак нуля: math.copysign(1, -0.0) == -1.0 — класс скрытой развилки.
     # Если candidate теряет знак -0.0 через Fraction — оракул падает ЗДЕСЬ.
     _run_oracle([_ev("a", 0.0), _ev("a", -0.0), _ev("a", 0.0), _ev("a", 1.0)], 2)
     _run_oracle([_ev("a", -0.0), _ev("a", -0.0), _ev("a", -0.0)], 1)
 
 
-def test_oracle_multi_source_order():
+def test_oracle_multi_source_order() -> None:
     # Порядок evidence_list = порядок первого появления source (order contract)
     events = [
         _ev("b", 0.3),
@@ -92,7 +92,7 @@ def test_oracle_multi_source_order():
     _run_oracle(events, 1)
 
 
-def test_oracle_weighted_cumulative():
+def test_oracle_weighted_cumulative() -> None:
     # cumulative = Σ(effect × weight) — последовательный float; weights ≠ 1
     events = [
         _ev("w", 0.1, 0.5),
@@ -103,7 +103,7 @@ def test_oracle_weighted_cumulative():
     _run_oracle(events, 2)
 
 
-def test_oracle_invalid_source_raises_both_paths():
+def test_oracle_invalid_source_raises_both_paths() -> None:
     # ADR-O-305 guard: invalid source → ValueError в ОБОИХ путях (семантика исключения тоже эквивалентна)
     bad = [_ev("unknown", 0.1), _ev("unknown", 0.2), _ev("unknown", 0.3)]
     try:
@@ -142,7 +142,7 @@ def test_oracle_pbt_splits(data, seed):
 # ─── Watermark (ветка 2): монотонность + tail-read + round-trip ─────
 
 
-def test_watermark_tail_equals_full():
+def test_watermark_tail_equals_full() -> None:
     # Tail-read (t_from=last+1) + ingest_tail == полное чтение + update.
     # События с МОНТОННЫМИ tick (контракт ветки 2: писатели коммитят с текущим тиком).
     events = [
@@ -162,7 +162,7 @@ def test_watermark_tail_equals_full():
     _assert_evidence_equal(baseline, state.to_evidence())
 
 
-def test_watermark_monotonicity_raises():
+def test_watermark_monotonicity_raises() -> None:
     # Событие со stale tick → RuntimeError (не молчаливая потеря)
     import pytest as _pytest
 
@@ -172,7 +172,7 @@ def test_watermark_monotonicity_raises():
         state.ingest_tail([_ev("a", 0.3, tick=4)])
 
 
-def test_watermark_roundtrip_with_tick():
+def test_watermark_roundtrip_with_tick() -> None:
     events = [_ev("a", 0.1, tick=3), _ev("a", 0.2, tick=7), _ev("b", 0.4, tick=9)]
     state = WatermarkState()
     state.ingest_tail(events)
@@ -184,7 +184,7 @@ def test_watermark_roundtrip_with_tick():
 # ─── Persistence round-trip (§12/ADR-O-400 контракт 3) ──────────────
 
 
-def test_oracle_roundtrip():
+def test_oracle_roundtrip() -> None:
     events = [
         _ev("a", 0.1),
         _ev("b", -0.2),

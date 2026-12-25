@@ -16,7 +16,7 @@ def _ctx_with_report(agent="maid_lusya", victim="tavern_keeper_tornin"):
     )
 
 
-def test_build_communication_carries_report_proposition():
+def test_build_communication_carries_report_proposition() -> None:
     hub = DecisionHub.__new__(DecisionHub)
     ctx = _ctx_with_report()
     with patch("app.domain.control_source.resolve_control_source", return_value=ControlSource.NPC_DECISION):
@@ -34,7 +34,7 @@ def test_build_communication_carries_report_proposition():
     assert intent.proposition.object_id == "tavern_keeper_tornin"
 
 
-def test_build_communication_trigger_priority_over_report():
+def test_build_communication_trigger_priority_over_report() -> None:
     hub = DecisionHub.__new__(DecisionHub)
     trigger = Proposition(subject_id="guard_borko", predicate=Predicate.STOLE, object_id="merchant_goran")
     report = Proposition(subject_id="player", predicate=Predicate.INSULTED, object_id="tavern_keeper_tornin")
@@ -52,7 +52,7 @@ def test_build_communication_trigger_priority_over_report():
     assert intent.proposition == trigger
 
 
-def test_resolve_target_report_returns_victim():
+def test_resolve_target_report_returns_victim() -> None:
     hub = DecisionHub.__new__(DecisionHub)
     ctx = _ctx_with_report(agent="maid_lusya", victim="tavern_keeper_tornin")
     state = SimpleNamespace(npc_id="maid_lusya")
@@ -69,7 +69,7 @@ def test_resolve_target_report_returns_victim():
     assert target == "tavern_keeper_tornin"
 
 
-def test_resolve_target_no_report_no_crash():
+def test_resolve_target_no_report_no_crash() -> None:
     hub = DecisionHub.__new__(DecisionHub)
     ctx = EpistemicContext(agent_id="maid_lusya")
     state = SimpleNamespace(npc_id="maid_lusya")

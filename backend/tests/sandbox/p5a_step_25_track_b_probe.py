@@ -134,7 +134,7 @@ def attach_all_spies(loop: Any) -> Dict[str, Any]:
             _stamp("A3.on_claim_event:EXIT")
             return result
 
-        sub.on_claim_event = _spy_oc  # type: ignore
+        sub.on_claim_event = _spy_oc
 
         # store
         store = getattr(sub, "_store", None)
@@ -148,7 +148,7 @@ def attach_all_spies(loop: Any) -> Dict[str, Any]:
                 )
                 return orig_up(record)
 
-            store.upsert = _spy_up  # type: ignore
+            store.upsert = _spy_up
 
     # 2. BeliefRevisionEngine — class-level wrap revise
     orig_revise = BeliefRevisionEngine.revise
@@ -165,7 +165,7 @@ def attach_all_spies(loop: Any) -> Dict[str, Any]:
         _stamp("A4.revise:EXIT", conf=getattr(result, "confidence", None))
         return result
 
-    BeliefRevisionEngine.revise = _spy_revise  # type: ignore
+    BeliefRevisionEngine.revise = _spy_revise
 
     # 3. DecisionHub.compute — class-level wrap (capture chosen intent for maid_lusya)
     orig_compute = DecisionHub.compute
@@ -215,7 +215,7 @@ def attach_all_spies(loop: Any) -> Dict[str, Any]:
             )
         return result
 
-    DecisionHub.compute = _spy_compute  # type: ignore
+    DecisionHub.compute = _spy_compute
 
     # 4. post_decision.run_phase_6_post_decision — module-level wrap
     orig_pd6 = run_phase_6_post_decision
@@ -235,7 +235,7 @@ def attach_all_spies(loop: Any) -> Dict[str, Any]:
 
     import app.services.phases.post_decision as pd_mod
 
-    pd_mod.run_phase_6_post_decision = _spy_pd6  # type: ignore
+    pd_mod.run_phase_6_post_decision = _spy_pd6
 
     # 5. TaskScheduler.execute_pending — instance wrap
     try:
@@ -251,7 +251,7 @@ def attach_all_spies(loop: Any) -> Dict[str, Any]:
             _stamp("B2.execute_pending:EXIT", post_pending=post)
             return result
 
-        ts.execute_pending = _spy_ep  # type: ignore
+        ts.execute_pending = _spy_ep
     except Exception as e:
         _stamp("B2.attach", status="FAILED", error=str(e)[:200])
 
@@ -286,7 +286,7 @@ def attach_all_spies(loop: Any) -> Dict[str, Any]:
 
                     return _spy_exe
 
-                ex.execute = _make_spy(orig_exe, kind)  # type: ignore
+                ex.execute = _make_spy(orig_exe, kind)
     except Exception as e:
         _stamp("B4.attach", status="FAILED", error=str(e)[:200])
 
@@ -306,14 +306,14 @@ def attach_all_spies(loop: Any) -> Dict[str, Any]:
             )
         return orig_pub(evt)
 
-    bus.publish = _spy_pub  # type: ignore
+    bus.publish = _spy_pub
     refs["bus"] = bus
 
     return refs
 
 
 # === Publish PLAYER_INSULTS ===
-def publish_insult(target_id: str = "maid_lusya"):
+def publish_insult(target_id: str = "maid_lusya") -> None:
     _stamp("=== A: PLAYER_INSULTS ===", target=target_id)
     payload = {
         "action_type": "player_insults",

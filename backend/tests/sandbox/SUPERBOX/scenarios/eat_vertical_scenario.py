@@ -96,7 +96,7 @@ def _foods(scene):
     return out
 
 
-def _quiet():
+def _quiet() -> None:
     """LLM-free прогон: глушим фоновый шум воркеров/роутера/очередей
     (модель в окружении отсутствует — домен S217; gates от LLM не зависят)."""
     import logging

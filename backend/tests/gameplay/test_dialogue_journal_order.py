@@ -16,7 +16,7 @@ except ImportError:
 _TEXT = "Ты Торнин?"
 
 
-def test_self_entry_precedes_world_entries_in_journal():
+def test_self_entry_precedes_world_entries_in_journal() -> None:
     h = TavernGameplayHarness()
     h.new_game()
     try:

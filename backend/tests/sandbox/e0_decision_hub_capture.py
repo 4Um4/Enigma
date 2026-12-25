@@ -189,7 +189,7 @@ def install_dh_wrapper():
     return DecisionHub
 
 
-def restore_dh_wrapper():
+def restore_dh_wrapper() -> None:
     global DH_ORIGINAL
     if DH_ORIGINAL is not None:
         from app.services.npc.decision_hub import DecisionHub
@@ -303,7 +303,7 @@ def get_relationships_via_rel_store(gl, cid):
     return result
 
 
-def main():
+def main() -> None:
     log_file = open(LOG_PATH, "w", encoding="utf-8")
     old_out, old_err = sys.stdout, sys.stderr
     sys.stdout = log_file

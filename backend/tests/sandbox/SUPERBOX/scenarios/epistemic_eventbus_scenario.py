@@ -40,7 +40,7 @@ class MockReliabilityProvider:
         return 0.5
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("🚌 СУПЕРБОКС-003: Интеграция EventBus")
     print("=" * 60)

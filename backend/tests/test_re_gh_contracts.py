@@ -40,4 +40,4 @@ class TestGenRateContract:
 
     def test_gen_rate_non_number_rejected(self) -> None:
         with pytest.raises(ContractValidationError, match="gen_rate"):
-            NeedSlot(need_id=NEED_ID_SEXUAL, gen_rate="fast")  # type: ignore[arg-type]
+            NeedSlot(need_id=NEED_ID_SEXUAL, gen_rate="fast")

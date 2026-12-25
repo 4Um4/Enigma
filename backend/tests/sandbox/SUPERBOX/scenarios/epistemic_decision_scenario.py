@@ -31,7 +31,7 @@ from app.services.npc.decision_hub import DecisionHub, EventContext
 from app.services.npc.epistemic_store import EpistemicStore
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("🎯 СУПЕРБОКС-005: Изолированный тест Belief -> Decision")
     print("=" * 60)

@@ -88,7 +88,7 @@ def make_context(**overrides) -> SceneContext:
 class TestDMFrameFocusSplit:
     """DMFrame должен разделять NPC на focus (top 2) и background."""
 
-    def test_two_npcs_both_in_focus(self):
+    def test_two_npcs_both_in_focus(self) -> None:
         """2 NPC → оба в focus, background пуст."""
         builder = SceneOutcomeBuilder()
 
@@ -106,7 +106,7 @@ class TestDMFrameFocusSplit:
         assert len(frame.focus_npcs) == 2
         assert len(frame.background_npcs) == 0
 
-    def test_five_npcs_two_focus_three_background(self):
+    def test_five_npcs_two_focus_three_background(self) -> None:
         """5 NPC → 2 в focus, 3 в background."""
         builder = SceneOutcomeBuilder()
 
@@ -123,7 +123,7 @@ class TestDMFrameFocusSplit:
         assert len(frame.focus_npcs) == 2
         assert len(frame.background_npcs) == 3
 
-    def test_focus_npcs_have_higher_salience(self):
+    def test_focus_npcs_have_higher_salience(self) -> None:
         """Focus NPC имеют выше salience чем background."""
         builder = SceneOutcomeBuilder()
 
@@ -151,7 +151,7 @@ class TestDMFrameFocusSplit:
 class TestTensionInterpretation:
     """tension_line должна быть перцептивной строкой, не числом."""
 
-    def test_zero_tension_gives_calm(self):
+    def test_zero_tension_gives_calm(self) -> None:
         """Нулевое напряжение → 'Сцена спокойная'."""
         builder = SceneOutcomeBuilder()
 
@@ -167,7 +167,7 @@ class TestTensionInterpretation:
 
         assert "спокойн" in result.lower()
 
-    def test_spike_gives_critical(self):
+    def test_spike_gives_critical(self) -> None:
         """Spike → 'критический момент'."""
         builder = SceneOutcomeBuilder()
 
@@ -183,7 +183,7 @@ class TestTensionInterpretation:
 
         assert "скачок" in result.lower() or "критич" in result.lower()
 
-    def test_rising_gives_ascending(self):
+    def test_rising_gives_ascending(self) -> None:
         """Rising → 'нарастает'."""
         builder = SceneOutcomeBuilder()
 
@@ -199,7 +199,7 @@ class TestTensionInterpretation:
 
         assert "нараста" in result.lower()
 
-    def test_falling_gives_descending(self):
+    def test_falling_gives_descending(self) -> None:
         """Falling → 'спадает'."""
         builder = SceneOutcomeBuilder()
 
@@ -215,7 +215,7 @@ class TestTensionInterpretation:
 
         assert "спада" in result.lower()
 
-    def test_stable_high_gives_potential_conflict(self):
+    def test_stable_high_gives_potential_conflict(self) -> None:
         """Stable + high level → 'потенциальный конфликт'."""
         builder = SceneOutcomeBuilder()
 
@@ -240,7 +240,7 @@ class TestTensionInterpretation:
 class TestPromptBlockFormatting:
     """to_dm_prompt_block должен генерировать текст для DM промпта."""
 
-    def test_empty_frame_gives_default(self):
+    def test_empty_frame_gives_default(self) -> None:
         """Пустой фрейм → дефолтная строка."""
         builder = SceneOutcomeBuilder()
 
@@ -258,7 +258,7 @@ class TestPromptBlockFormatting:
 
         assert "не предпринимают" in result
 
-    def test_focus_npcs_in_output(self):
+    def test_focus_npcs_in_output(self) -> None:
         """Focus NPC появляются в блоке."""
         builder = SceneOutcomeBuilder()
 
@@ -272,7 +272,7 @@ class TestPromptBlockFormatting:
         assert "Торнин" in result
         assert "подался вперёд" in result.lower()
 
-    def test_emotion_in_output(self):
+    def test_emotion_in_output(self) -> None:
         """Эмоция NPC появляется в блоке."""
         builder = SceneOutcomeBuilder()
 
@@ -285,7 +285,7 @@ class TestPromptBlockFormatting:
 
         assert "злится" in result.lower()
 
-    def test_tension_not_shown_when_calm(self):
+    def test_tension_not_shown_when_calm(self) -> None:
         """Спокойное напряжение НЕ появляется в блоке."""
         builder = SceneOutcomeBuilder()
 
@@ -303,7 +303,7 @@ class TestPromptBlockFormatting:
 
         assert "Напряжение" not in result
 
-    def test_tension_shown_when_not_calm(self):
+    def test_tension_shown_when_not_calm(self) -> None:
         """Неспокойное напряжение появляется в блоке."""
         builder = SceneOutcomeBuilder()
 
@@ -321,7 +321,7 @@ class TestPromptBlockFormatting:
 
         assert "Напряжение" in result
 
-    def test_scene_changes_in_output(self):
+    def test_scene_changes_in_output(self) -> None:
         """Изменения сцены появляются в блоке."""
         builder = SceneOutcomeBuilder()
 
@@ -340,7 +340,7 @@ class TestPromptBlockFormatting:
         assert "стул опрокинут" in result
         assert "кто-то кричит" in result
 
-    def test_hidden_pressure_only_critical(self):
+    def test_hidden_pressure_only_critical(self) -> None:
         """Скрытое давление — только при intensity >= 0.7."""
         builder = SceneOutcomeBuilder()
 
@@ -374,7 +374,7 @@ class TestPromptBlockFormatting:
         # Высокая интенсивность проходит
         assert "тяжёлая травма" in result
 
-    def test_background_npcs_as_list(self):
+    def test_background_npcs_as_list(self) -> None:
         """Фоновые NPC — список имён."""
         builder = SceneOutcomeBuilder()
 
@@ -401,7 +401,7 @@ class TestPromptBlockFormatting:
 class TestDMFrameImmutability:
     """DMFrame — frozen dataclass."""
 
-    def test_cannot_modify_focus_npcs(self):
+    def test_cannot_modify_focus_npcs(self) -> None:
         """Нельзя изменить focus_npcs после создания."""
         frame = DMFrame(
             focus_npcs=[],

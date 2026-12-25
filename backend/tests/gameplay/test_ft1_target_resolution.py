@@ -20,7 +20,7 @@ def _target_of(harness) -> str:
     return _scene.get("player_target_npc", "")
 
 
-def test_ft1_id_addressing():
+def test_ft1_id_addressing() -> None:
     """FT-1 главный: id-адресация «[обращаясь к maid_lusya] привет» при
     ближайшем Торнине обязана резолвить maid_lusya (не sticky-Торнина)."""
     _h = TavernGameplayHarness(seed=42)
@@ -45,7 +45,7 @@ def test_ft1_id_addressing():
         _h.dispose()
 
 
-def test_ft1_cyrillic_control():
+def test_ft1_cyrillic_control() -> None:
     """Контроль: кириллическая адресация матчится (вне досягаемости бага)."""
     _h = TavernGameplayHarness(seed=42)
     _h.new_game()
@@ -60,7 +60,7 @@ def test_ft1_cyrillic_control():
         _h.dispose()
 
 
-def test_ft1_id_symmetry():
+def test_ft1_id_symmetry() -> None:
     """Симметрия: id-адресация к Торнину при ближайшей Люсе → Торнин."""
     _h = TavernGameplayHarness(seed=42)
     _h.new_game()

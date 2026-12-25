@@ -79,7 +79,7 @@ def _world(trav):
     return me, ssm, scene_state
 
 
-def test_continue_duplicate_emission_keeps_traversal():
+def test_continue_duplicate_emission_keeps_traversal() -> None:
     me, _ssm, scene_state = _world(_living_traversal())
     changes = me.process_intents(
         [_relocation_intent()],
@@ -95,7 +95,7 @@ def test_continue_duplicate_emission_keeps_traversal():
     assert trav["final_node_id"] == "stall"
 
 
-def test_target_unknown_legacy_traversal_not_interrupted():
+def test_target_unknown_legacy_traversal_not_interrupted() -> None:
     trav = _living_traversal()
     del trav["final_location_id"]
     del trav["final_node_id"]
@@ -111,7 +111,7 @@ def test_target_unknown_legacy_traversal_not_interrupted():
     assert scene_state["active_traversals"][NPC_ID]["status"] == "MOVING"
 
 
-def test_reconcile_different_final_supersedes():
+def test_reconcile_different_final_supersedes() -> None:
     me, _ssm, scene_state = _world(_living_traversal(final_location_id="d3_tavern", final_node_id="bar"))
     me.process_intents(
         [_relocation_intent()],
@@ -159,7 +159,7 @@ class _FakeFactory:
         return _FakeSvc()
 
 
-def test_ssm_noop_gate_does_not_discard_proposal():
+def test_ssm_noop_gate_does_not_discard_proposal() -> None:
     ssm = SceneStateManager()
     ssm._persistence = None
     scene_state = {
@@ -185,7 +185,7 @@ def test_ssm_noop_gate_does_not_discard_proposal():
     assert trav["final_node_id"] == ""
 
 
-def test_ssm_noop_gate_without_proposal_still_short_circuits():
+def test_ssm_noop_gate_without_proposal_still_short_circuits() -> None:
     ssm = SceneStateManager()
     ssm._persistence = None
     scene_state = {

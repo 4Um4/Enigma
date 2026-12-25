@@ -27,7 +27,7 @@ def _apply(mm, etype, payload):
     return mm._layered.store.save_event_memory.call_args.kwargs["mem_data"]
 
 
-def test_apply_links_claim_line_from_payload():
+def test_apply_links_claim_line_from_payload() -> None:
     mm = _mm()
     mem = _apply(
         mm, "npc_spoke",
@@ -38,13 +38,13 @@ def test_apply_links_claim_line_from_payload():
     assert mem.day == 2 and mem.tick == 2 * TICKS_PER_DAY + 5
 
 
-def test_apply_without_claim_links_nothing():
+def test_apply_without_claim_links_nothing() -> None:
     mm = _mm()
     mem = _apply(mm, "npc_moved", {"npc_id": "npc_b", "event_tick": 10})
     assert mem.related_claim_ids == ()  # выдумывать линию запрещено (ТЗ 4.3)
 
 
-def test_link_survives_load_roundtrip_a14():
+def test_link_survives_load_roundtrip_a14() -> None:
     mm = _mm()
     mem = _apply(mm, "npc_spoke", {"npc_id": "npc_b", "text": "меч", "claim_id": "claim-9", "event_tick": 5})
     store = SqliteMemoryStore(tempfile.mktemp(suffix=".sqlite"))
@@ -57,7 +57,7 @@ def test_link_survives_load_roundtrip_a14():
     assert r.provenance == "direct_dialogue" and r.tick == 5
 
 
-def test_fallback_synthetic_carries_claim_id():
+def test_fallback_synthetic_carries_claim_id() -> None:
     from app.services.events.npc_dialogue_subscriber import NpcDialogueSubscriber
 
     sig = inspect.signature(NpcDialogueSubscriber.__init__)
@@ -82,7 +82,7 @@ def _bridge():
     return claim_bridge
 
 
-def test_bridge_links_minted_claim_for_player_speech():
+def test_bridge_links_minted_claim_for_player_speech() -> None:
     br = _bridge()
     mm = _mm()
     content = "мой меч называется Заря Юга"
@@ -98,7 +98,7 @@ def test_bridge_links_minted_claim_for_player_speech():
     assert mem.provenance == "direct_dialogue"
 
 
-def test_bridge_without_mint_links_nothing():
+def test_bridge_without_mint_links_nothing() -> None:
     _bridge()
     mm = _mm()
     ev = EventDTO.create(
@@ -111,7 +111,7 @@ def test_bridge_without_mint_links_nothing():
     assert mem.related_claim_ids == ()  # нет минта — нет линии (выдумывать запрещено)
 
 # 4.3/ЭТАП-5 live-fix: порядок диспатча — минт клейма раньше памяти.
-def test_bridge_mint_dispatched_before_memory_writer():
+def test_bridge_mint_dispatched_before_memory_writer() -> None:
     from app.services.events.event_bus import EventBus
     from app.services.events.event_types import EventType
 
@@ -143,7 +143,7 @@ def _subscriber():
     return sub
 
 
-def test_bridge_mints_assert_for_dialogue_vector():
+def test_bridge_mints_assert_for_dialogue_vector() -> None:
     _bridge()
     sub = _subscriber()
     content = "мой меч называется Заря Юга"
@@ -166,7 +166,7 @@ def test_bridge_mints_assert_for_dialogue_vector():
     assert mem.provenance == "direct_dialogue"
 
 
-def test_bridge_does_not_mint_for_action_vectors():
+def test_bridge_does_not_mint_for_action_vectors() -> None:
     _bridge()
     sub = _subscriber()
     ev = EventDTO.create(

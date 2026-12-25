@@ -50,7 +50,7 @@ def _make_subscriber():
 # ── 1. Free ASSERT path (главный тест USL-1.4) ──────────────────────────────
 
 
-def test_free_assert_builds_correct_proposition():
+def test_free_assert_builds_correct_proposition() -> None:
     """Free ASSERT (без DM-вектора) → proposition(player, ASSERTS, content)."""
     sub, engine, store = _make_subscriber()
 
@@ -76,7 +76,7 @@ def test_free_assert_builds_correct_proposition():
     assert captured[0].payload["speech_act"] == "assert"
 
 
-def test_free_assert_creates_epistemic_record():
+def test_free_assert_creates_epistemic_record() -> None:
     """Free ASSERT → on_claim_event вызван (делегация в BeliefRevisionEngine)."""
     sub, engine, store = _make_subscriber()
 
@@ -101,7 +101,7 @@ def test_free_assert_creates_epistemic_record():
     assert call_count[0] == 1
 
 
-def test_free_assert_empty_content_skipped():
+def test_free_assert_empty_content_skipped() -> None:
     """Empty content → no proposition built, on_claim_event не вызывается."""
     sub, engine, store = _make_subscriber()
 
@@ -119,7 +119,7 @@ def test_free_assert_empty_content_skipped():
     assert len(captured) == 0
 
 
-def test_free_assert_no_content_key_skipped():
+def test_free_assert_no_content_key_skipped() -> None:
     """Нет ключа content в payload → no-op (defensive)."""
     sub, engine, store = _make_subscriber()
 
@@ -139,7 +139,7 @@ def test_free_assert_no_content_key_skipped():
 # ── 2. DM-vector path не затронут (регрессия ADR-O-388) ─────────────────────
 
 
-def test_dm_vector_accuse_still_works():
+def test_dm_vector_accuse_still_works() -> None:
     """DM-vector ACCUSE → Proposition(STOLE) — работает как прежде."""
     sub, engine, store = _make_subscriber()
 
@@ -163,7 +163,7 @@ def test_dm_vector_accuse_still_works():
     assert prop["subject_id"] == "orm"
 
 
-def test_dm_vector_threaten_still_works():
+def test_dm_vector_threaten_still_works() -> None:
     """DM-vector THREATEN → Proposition(ATTACKED) — работает как прежде."""
     sub, engine, store = _make_subscriber()
 
@@ -187,7 +187,7 @@ def test_dm_vector_threaten_still_works():
     assert prop["subject_id"] == "player"
 
 
-def test_dm_vector_help_still_works():
+def test_dm_vector_help_still_works() -> None:
     """DM-vector HELP → Proposition(HELPED) — работает как прежде."""
     sub, engine, store = _make_subscriber()
 
@@ -213,7 +213,7 @@ def test_dm_vector_help_still_works():
 # ── 3. USL-2: PLAYER_ASSERTION → CANON запрещён ────────────────────────────
 
 
-def test_free_assert_does_not_touch_canon():
+def test_free_assert_does_not_touch_canon() -> None:
     """Free ASSERT не пишет в TruthState/канон (USL-2).
     ClaimEventSubscriber не имеет reference на TruthState/canon — архитектурно невозможно.
     """
@@ -228,7 +228,7 @@ def test_free_assert_does_not_touch_canon():
 # ── 4. Детерминизм (USL-6) ──────────────────────────────────────────────────
 
 
-def test_free_assert_deterministic_proposition():
+def test_free_assert_deterministic_proposition() -> None:
     """Одинаковый event → одинаковая proposition (USL-6)."""
     sub, engine, store = _make_subscriber()
 
@@ -249,7 +249,7 @@ def test_free_assert_deterministic_proposition():
 # ── 5. claim_id уникален per event ─────────────────────────────────────────
 
 
-def test_claim_id_includes_event_id():
+def test_claim_id_includes_event_id() -> None:
     """claim_id = 'player-claim-{event.id}' — детерминирован от event."""
     sub, engine, store = _make_subscriber()
 

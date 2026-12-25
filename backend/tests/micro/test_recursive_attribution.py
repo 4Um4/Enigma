@@ -11,7 +11,7 @@ from app.services.npc.epistemic_store import EpistemicStore
 class TestRecursiveAttribution:
     """Тесты рекурсивной модели атрибуции убеждений (EPISTEMIC-005)."""
 
-    def test_first_order_belief(self):
+    def test_first_order_belief(self) -> None:
         """Собственное убеждение агента (без атрибуции)."""
         prop = Proposition(subject_id="C", predicate=Predicate.STOLE, object_id="X")
         record = EpistemicRecord(
@@ -28,7 +28,7 @@ class TestRecursiveAttribution:
         assert record.attribution_chain is None
         assert record.proposition == prop
 
-    def test_depth_1_attribution(self):
+    def test_depth_1_attribution(self) -> None:
         """Атрибуция глубины 1: A верит, что B верит в X."""
         prop = Proposition(subject_id="C", predicate=Predicate.STOLE, object_id="X")
         chain = AttributedBelief(holder_id="B", content=prop)
@@ -48,7 +48,7 @@ class TestRecursiveAttribution:
         assert record.attribution_chain.holder_id == "B"
         assert record.attribution_chain.content == prop
 
-    def test_depth_2_attribution(self):
+    def test_depth_2_attribution(self) -> None:
         """Атрибуция глубины 2: A верит, что B верит, что C верит в X."""
         prop = Proposition(subject_id="D", predicate=Predicate.STOLE, object_id="Y")
         inner_chain = AttributedBelief(holder_id="C", content=prop)
@@ -69,7 +69,7 @@ class TestRecursiveAttribution:
         assert record.attribution_chain.content.holder_id == "C"
         assert record.attribution_chain.content.content == prop
 
-    def test_depth_5_attribution(self):
+    def test_depth_5_attribution(self) -> None:
         """Атрибуция глубины 5: A → B → C → D → E → X."""
         prop = Proposition(subject_id="F", predicate=Predicate.HELPED, object_id="G")
 
@@ -97,7 +97,7 @@ class TestRecursiveAttribution:
         assert chain.content.content.content.holder_id == "E"
         assert chain.content.content.content.content == prop
 
-    def test_large_depth_attribution(self):
+    def test_large_depth_attribution(self) -> None:
         """Атрибуция значительной глубины (50 уровней) — проверка отсутствия лимита."""
         prop = Proposition(subject_id="Z", predicate=Predicate.ATTACKED, object_id="W")
 
@@ -125,7 +125,7 @@ class TestRecursiveAttribution:
             chain = chain.content
         assert depth == 49  # 50 уровней минус 1 (последний holder верит в proposition)
 
-    def test_round_trip_serialization(self):
+    def test_round_trip_serialization(self) -> None:
         """Round-trip сериализации без потери данных."""
         prop = Proposition(subject_id="C", predicate=Predicate.STOLE, object_id="X")
         inner_chain = AttributedBelief(holder_id="C", content=prop)
@@ -167,7 +167,7 @@ class TestRecursiveAttribution:
         assert restored.attribution_chain.content.holder_id == "C"
         assert restored.attribution_chain.content.content == prop
 
-    def test_backward_compatibility_old_format(self):
+    def test_backward_compatibility_old_format(self) -> None:
         """Десериализация старого формата без attribution_chain."""
         old_data = {
             "agent_id": "A",
@@ -190,7 +190,7 @@ class TestRecursiveAttribution:
         assert record.confidence == 0.8
         assert record.attribution_chain is None
 
-    def test_proposition_chain_mismatch_rejected(self):
+    def test_proposition_chain_mismatch_rejected(self) -> None:
         """Несовпадение proposition и содержания цепочки должно быть отклонено."""
         prop_x = Proposition(subject_id="X", predicate=Predicate.STOLE, object_id="item")
         prop_y = Proposition(subject_id="Y", predicate=Predicate.STOLE, object_id="item")
@@ -210,7 +210,7 @@ class TestRecursiveAttribution:
                 attribution_chain=chain,
             )
 
-    def test_holder_id_repetition_allowed(self):
+    def test_holder_id_repetition_allowed(self) -> None:
         """Повторение holder_id в цепочке допустимо."""
         prop = Proposition(subject_id="Z", predicate=Predicate.HELPED, object_id="W")
 
@@ -233,7 +233,7 @@ class TestRecursiveAttribution:
         assert record.attribution_chain.holder_id == "B"
         assert record.attribution_chain.content.holder_id == "B"
 
-    def test_structural_cycle_protection(self):
+    def test_structural_cycle_protection(self) -> None:
         """Защита от структурного цикла при создании записи (fail-fast)."""
         prop = Proposition(subject_id="X", predicate=Predicate.STOLE, object_id="Y")
 
@@ -259,7 +259,7 @@ class TestRecursiveAttribution:
                 attribution_chain=chain2,
             )
 
-    def test_two_records_same_proposition_different_chains(self):
+    def test_two_records_same_proposition_different_chains(self) -> None:
         """Две записи с одинаковым proposition, но разными цепочками не перезаписывают друг друга."""
         prop = Proposition(subject_id="X", predicate=Predicate.STOLE, object_id="item")
 
@@ -305,7 +305,7 @@ class TestRecursiveAttribution:
         assert found_ac is not None
         assert found_ac.attribution_chain.holder_id == "C"
 
-    def test_epistemic_store_no_regression(self):
+    def test_epistemic_store_no_regression(self) -> None:
         """Отсутствие регрессий старого EpistemicStore."""
         prop = Proposition(subject_id="B", predicate=Predicate.STOLE, object_id="X")
 

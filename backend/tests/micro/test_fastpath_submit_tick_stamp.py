@@ -48,7 +48,7 @@ def _scene(tick: int) -> dict:
     }
 
 
-def test_fastpath_submit_tick_is_scene_tick():
+def test_fastpath_submit_tick_is_scene_tick() -> None:
     # Дефект S271: fast-path вызывал _process_tasks_async без submit_tick →
     # дефолт 0 → _TaskArtifactRecord.submit_tick=0 → event_tick=0 в drain.
     sched = TaskScheduler()
@@ -99,7 +99,7 @@ def test_spread_rumor_with_proposition_uses_worker_pool(monkeypatch):
         direct_calls.append((args, kwargs))
 
     class _PoolSpy:
-        def __init__(self):
+        def __init__(self) -> None:
             self.calls = []
 
         def submit(self, fn, *args, **kwargs):
@@ -131,7 +131,7 @@ def test_spread_rumor_without_proposition_keeps_fastpath(monkeypatch):
         direct_calls.append((args, kwargs))
 
     class _PoolSpy:
-        def __init__(self):
+        def __init__(self) -> None:
             self.calls = []
 
         def submit(self, fn, *args, **kwargs):

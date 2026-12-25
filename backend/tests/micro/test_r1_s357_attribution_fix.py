@@ -74,7 +74,7 @@ from app.services.npc.npc_tick_pipeline import (
 class TestCreateMemoryEventAttribution:
     """R1: create_memory_event получает правильный target_id."""
 
-    def test_1_autonomous_no_target(self):
+    def test_1_autonomous_no_target(self) -> None:
         """Случай 1: автономное событие без адресата.
 
         player_target_id="" (WORLD_TICK), intent_target=None.
@@ -110,7 +110,7 @@ class TestCreateMemoryEventAttribution:
             f"получен {evt!r} — если EventDTO, проверь что target_id не 'player' (S357)"
         )
 
-    def test_2_autonomous_with_real_target(self):
+    def test_2_autonomous_with_real_target(self) -> None:
         """Случай 2: автономное событие с реальным адресатом.
 
         player_target_id="" (WORLD_TICK), intent_target="merchant_goran".
@@ -142,7 +142,7 @@ class TestCreateMemoryEventAttribution:
             f"Автономное событие с target: должен быть 'merchant_goran', получен {evt.payload['target_id']!r}"
         )
 
-    def test_3_player_action_preserved(self):
+    def test_3_player_action_preserved(self) -> None:
         """Случай 3: обычное действие игрока.
 
         player_target_id="guard_borko" (ход игрока).
@@ -184,7 +184,7 @@ class TestCreateMemoryEventAttribution:
 class TestApplyPerceptionMemoryAttribution:
     """R1: apply_perception_memory получает правильный target_id."""
 
-    def test_4_perception_autonomous_no_target(self):
+    def test_4_perception_autonomous_no_target(self) -> None:
         """Случай 1: восприятие автономного события без адресата.
 
         player_target_id="" (WORLD_TICK), hub_event.target_id=None.
@@ -213,7 +213,7 @@ class TestApplyPerceptionMemoryAttribution:
             f"получен {evt.payload['target_id']!r} — fallback на 'player' не устранён (S357)"
         )
 
-    def test_5_perception_autonomous_with_target(self):
+    def test_5_perception_autonomous_with_target(self) -> None:
         """Случай 2: восприятие автономного события с адресатом.
 
         player_target_id="" (WORLD_TICK), hub_event.target_id="merchant_goran".
@@ -242,7 +242,7 @@ class TestApplyPerceptionMemoryAttribution:
             f"Восприятие с target: должен быть 'merchant_goran', получен {evt.payload['target_id']!r}"
         )
 
-    def test_6_perception_player_action_preserved(self):
+    def test_6_perception_player_action_preserved(self) -> None:
         """Случай 3: восприятие действия игрока.
 
         player_target_id="guard_borko" (ход игрока).
@@ -281,7 +281,7 @@ class TestApplyPerceptionMemoryAttribution:
 class TestCallSiteResolutionLogic:
     """R1: логика разрешения target в call sites (точки 1226 и 208)."""
 
-    def test_7_resolution_priority_player_first(self):
+    def test_7_resolution_priority_player_first(self) -> None:
         """Ход игрока имеет приоритет: player_target_id > intent_target > ""."""
         # Симулирует точку 1226
         player_target_id = "guard_borko"
@@ -289,7 +289,7 @@ class TestCallSiteResolutionLogic:
         result = player_target_id or intent_target or ""
         assert result == "guard_borko"
 
-    def test_8_resolution_autonomous_uses_intent_target(self):
+    def test_8_resolution_autonomous_uses_intent_target(self) -> None:
         """Автономный тик: intent_target используется, когда player_target_id пуст."""
         # Симулирует точку 1226
         player_target_id = ""
@@ -297,7 +297,7 @@ class TestCallSiteResolutionLogic:
         result = player_target_id or intent_target or ""
         assert result == "merchant_goran"
 
-    def test_9_resolution_autonomous_no_target_empty(self):
+    def test_9_resolution_autonomous_no_target_empty(self) -> None:
         """Автономный тик без target: честное '', НЕ 'player'."""
         # Симулирует точку 1226
         player_target_id = ""
@@ -306,7 +306,7 @@ class TestCallSiteResolutionLogic:
         assert result == ""
         assert result != "player", "S357: fallback на 'player' запрещён"
 
-    def test_10_resolution_perception_uses_hub_target(self):
+    def test_10_resolution_perception_uses_hub_target(self) -> None:
         """Точка 208: hub_event.target_id используется, когда player_target_id пуст."""
         # Симулирует точку 208
         player_target_id = ""
@@ -314,7 +314,7 @@ class TestCallSiteResolutionLogic:
         result = player_target_id or hub_target_id or ""
         assert result == "merchant_goran"
 
-    def test_11_resolution_perception_no_target_empty(self):
+    def test_11_resolution_perception_no_target_empty(self) -> None:
         """Точка 208 без target: честное '', НЕ 'player'."""
         # Симулирует точку 208
         player_target_id = ""

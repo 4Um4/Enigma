@@ -53,7 +53,7 @@ OUT_FILE = OUT_FILE_DIR / "r2_b5_d2_cog_block_diagnosis.txt"
 class LogCapture:
     """Capture all log records during a code block."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.records: list[logging.LogRecord] = []
         self.handler = logging.Handler()
         self.handler.emit = self._emit
@@ -91,7 +91,7 @@ class TeeStream:
             except Exception:
                 pass
 
-    def flush(self):
+    def flush(self) -> None:
         for s in self.streams:
             try:
                 s.flush()

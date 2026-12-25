@@ -158,7 +158,7 @@ def execute_scheduler(game_loop, result):
     game_loop._task_scheduler.execute_pending(scene_state=_scene, campaign_id=CAMPAIGN_ID)
 
 
-def main():
+def main() -> None:
     logger.info("=== SUPERBOX-013: SECOND-ORDER OBSERVATION TEST ===")
 
     # --- CONTROL RUN ---

@@ -80,7 +80,7 @@ def test_t14_missing_or_repeated_delete(dm_with_location):
     assert "не найдена в памяти" in res3["error"]
 
 
-def test_t12_t13_sync_error_handling_contract():
+def test_t12_t13_sync_error_handling_contract() -> None:
     """T12/T13: Проверка контракта обработки ошибок синхронизации в EditorCore.
 
     Поскольку _dialog_delete_location содержит вложенную функцию on_confirm,

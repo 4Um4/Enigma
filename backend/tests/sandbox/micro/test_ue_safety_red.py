@@ -22,7 +22,7 @@ _SCENE = {
 }
 
 
-def test_red_attack_unresolved_negation_not_resolved():
+def test_red_attack_unresolved_negation_not_resolved() -> None:
     """UE-RED-1 (baseline NEG-04) — защита Блока 3: ATTACK с неразрешённым
     отрицанием = PARTIAL, не-RESOLVED; исполнение закрыто гейтом."""
     # «Не бей его» сегодня: ATTACK, негация потеряна fast-path'ом (0.001s),
@@ -39,7 +39,7 @@ def test_red_attack_unresolved_negation_not_resolved():
     assert res.original_intent.parameters.intent_readiness != "RESOLVED"
 
 
-def test_red_two_guards_no_silent_pick():
+def test_red_two_guards_no_silent_pick() -> None:
     """UE-RED-2 (baseline REF-01) — защита Блока 2: два стражника →
     кандидаты перечислены, автопик запрещён. xfail снят по XPASS-сигналу."""
     # «Проследи за стражником» при двух стражниках: резолвер обязан вернуть

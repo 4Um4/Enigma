@@ -386,7 +386,7 @@ def test_scope_unannotated_param_unknown(tmp_path):
 # ============================================================
 # Authority extraction
 # ============================================================
-def test_extraction_authority_loaded():
+def test_extraction_authority_loaded() -> None:
     auth, errs = lint_module._extract_all()
     assert errs == [], errs
     npc_reg = auth.get("NPCState")
@@ -403,7 +403,7 @@ def test_extraction_authority_loaded():
 # ============================================================
 # Construction snapshot
 # ============================================================
-def test_construction_snapshot_modules():
+def test_construction_snapshot_modules() -> None:
     assert lint_module.AUTHORIZED_CONSTRUCTION_MODULES["NPCState"] == frozenset(
         {
             "app.models.npc_state",
@@ -422,7 +422,7 @@ def test_construction_snapshot_modules():
 # ============================================================
 # Baseline — MEM-TRIPLE-DEBT-01 (10 CRIT in life_project_resolver)
 # ============================================================
-def test_baseline_crit_debt_closed():
+def test_baseline_crit_debt_closed() -> None:
     """MEM-TRIPLE-DEBT-01 closed: 0 CRIT project-wide (was 10 in life_project_resolver).
 
     Debt retired in prod; this lock keeps the lint clean (Master verdict).

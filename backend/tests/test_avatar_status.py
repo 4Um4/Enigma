@@ -32,7 +32,7 @@ def _make_need(need_type: NeedType, neglected_ticks: int) -> Need:
     )
 
 
-def test_mapper_hides_minor_needs(mapper: NeedPresentationMapper):
+def test_mapper_hides_minor_needs(mapper: NeedPresentationMapper) -> None:
     """Потребности ниже 0.2 должны быть скрыты."""
     # FOOD decay_rate = 0.08. 2 ticks = 0.16 urgency
     needs = [_make_need(NeedType.FOOD, 2)]
@@ -40,7 +40,7 @@ def test_mapper_hides_minor_needs(mapper: NeedPresentationMapper):
     assert len(dtos) == 0
 
 
-def test_mapper_maps_severity(mapper: NeedPresentationMapper):
+def test_mapper_maps_severity(mapper: NeedPresentationMapper) -> None:
     """Проверка правильности перевода urgency в NeedSeverity."""
     # FOOD decay_rate = 0.08
     # 5 ticks = 0.40 urgency -> MODERATE (т.к. 0.40 < 0.6)
@@ -60,7 +60,7 @@ def test_mapper_maps_severity(mapper: NeedPresentationMapper):
     assert social_dto.severity == NeedSeverity.MAJOR
 
 
-def test_builder_returns_empty_on_none(builder: AvatarStatusBuilder):
+def test_builder_returns_empty_on_none(builder: AvatarStatusBuilder) -> None:
     """Если профиль не передан, билдер должен вернуть пустой DTO, а не None."""
     dto = builder.build(None)
     assert dto is not None
@@ -71,7 +71,7 @@ def test_builder_returns_empty_on_none(builder: AvatarStatusBuilder):
     assert len(dto.active_needs) == 0
 
 
-def test_builder_assembles_profile(builder: AvatarStatusBuilder):
+def test_builder_assembles_profile(builder: AvatarStatusBuilder) -> None:
     """Проверка сборки DTO из реального профиля."""
     profile = EconomicProfile(npc_id="player", gold=42.5, goods={"food": 3.0})
     # 9 ticks * 0.08 = 0.72 urgency -> MAJOR (т.к. 0.72 < 0.8)

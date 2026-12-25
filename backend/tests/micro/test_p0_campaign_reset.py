@@ -198,7 +198,7 @@ def test_p0_x2_delete_campaign_uses_exact_collection_match(tmp_path):
     assert store.recent("world_canon_W_A", limit=10) != []
 
 
-def test_p0_3_pending_dialogue_memories_deferred():
+def test_p0_3_pending_dialogue_memories_deferred() -> None:
     pytest.skip(
         "P0-3 deferred: EventDTO does not carry campaign_id; "
         "add_pending_dialogue_memory contract unchanged; "

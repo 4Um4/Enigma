@@ -16,7 +16,7 @@ from app.domain.tick import create_tick_state
 from app.domain.world_epoch import WorldEpoch
 
 
-def test_worldview_read():
+def test_worldview_read() -> None:
     ep = WorldEpoch(7, {"location_id": "tavern", "tick": 7}, [{"npc_id": "a"}])
     wv = ep.view()
     assert wv.epoch_id == 7
@@ -26,7 +26,7 @@ def test_worldview_read():
     assert wv.npcs[0]["npc_id"] == "a"
 
 
-def test_worldview_write_guard():
+def test_worldview_write_guard() -> None:
     """Мутация committed-мира через WorldView невозможна ПО ПОСТРОЕНИЮ."""
     ep = WorldEpoch(1, {"x": 1})
     wv = ep.view()
@@ -46,7 +46,7 @@ def test_worldview_write_guard():
     assert ep.state["x"] == 1  # мир не тронут
 
 
-def test_tick_state_carrier():
+def test_tick_state_carrier() -> None:
     """TickState несёт epoch_id + world_view; дефолты нейтральны."""
     ts = create_tick_state(
         tick_id=42,
@@ -71,7 +71,7 @@ def test_tick_state_carrier():
     assert ts2.epoch_id == 42 and ts2.world_view.epoch_id == 42
 
 
-def test_tick_overlay_pr6():
+def test_tick_overlay_pr6() -> None:
     """PR-6a: overlay изолирован от epoch, shadow-read, журнал, commit."""
     from app.domain.world_epoch import TickOverlay
 
@@ -98,7 +98,7 @@ def test_tick_overlay_pr6():
     assert isinstance(ov, dict)  # isinstance-гварды сцены обязаны пропускать
 
 
-def test_deepcopy_contracts():
+def test_deepcopy_contracts() -> None:
     """S268: immutable → self; overlay → материализованный dict."""
     import copy
 
@@ -121,7 +121,7 @@ def test_deepcopy_contracts():
     assert snap["a"] == 1  # снимок оторван от overlay
 
 
-def test_nested_mutation_DOCUMENTED_LIMITATION():
+def test_nested_mutation_DOCUMENTED_LIMITATION() -> None:
     """S268 (требование Мастера): ФИКСАЦИЯ известной границы.
 
     Гвард WorldView покрывает только ВЕРХНИЙ уровень: вложенные

@@ -32,7 +32,7 @@ from tests.sandbox.SUPERBOX.drift_laboratory import (
 from tests.sandbox.a6_ablation.s3_proxy import s3_fail_loud_logger
 
 
-def test_s3_integration_fail_loud_proxy_during_tick():
+def test_s3_integration_fail_loud_proxy_during_tick() -> None:
     """Real DriftLab 1 tick with fail-loud proxy installed on npc_tick_pipeline."""
     lab = DriftLaboratory(DriftConfig())
     setup_ok = False

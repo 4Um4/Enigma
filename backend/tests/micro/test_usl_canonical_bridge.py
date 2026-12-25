@@ -15,35 +15,35 @@ from app.services.input.intent_compressor import (
 )
 
 
-def test_canonical_registry_cache_built():
+def test_canonical_registry_cache_built() -> None:
     """_ensure_registry_cache возвращает dict (alias_to_npc extracted)."""
     cache = _ensure_registry_cache()
     assert isinstance(cache, dict)
     assert len(cache) > 0
 
 
-def test_ormu_resolves_via_canonical():
+def test_ormu_resolves_via_canonical() -> None:
     """«Орму» (падеж) → blacksmith_orm via CanonicalRegistry."""
     assert _resolve_npc_by_name("Орму") == "blacksmith_orm"
     assert _resolve_npc_by_name("орму") == "blacksmith_orm"
 
 
-def test_orm_resolves_via_canonical():
+def test_orm_resolves_via_canonical() -> None:
     """«Орм» (nominative) → blacksmith_orm."""
     assert _resolve_npc_by_name("Орм") == "blacksmith_orm"
 
 
-def test_orma_resolves_via_canonical():
+def test_orma_resolves_via_canonical() -> None:
     """«Орма» (genitive) → blacksmith_orm — падеж из name_forms."""
     assert _resolve_npc_by_name("Орма") == "blacksmith_orm"
 
 
-def test_unknown_name_returns_none():
+def test_unknown_name_returns_none() -> None:
     """Неизвестное имя → None."""
     assert _resolve_npc_by_name("несуществующий_npc_123") is None
 
 
-def test_stem_fallback_still_works():
+def test_stem_fallback_still_works() -> None:
     """Stem-based fallback работает для имён не в alias_to_npc.
     «Люсе» (падеж от «Люся») — если «люсе» не в alias_to_npc, stem
     («люс» ⊂ «люсе») находит maid_lusya. Оба пути валидны."""
@@ -52,7 +52,7 @@ def test_stem_fallback_still_works():
         assert _result == "maid_lusya"
 
 
-def test_player_and_author_same_resolution():
+def test_player_and_author_same_resolution() -> None:
     """USL-1 §5.4: «Орму» автора и «Орму» игрока — один npc_id.
     Автор: chronicle normalizer использует alias_to_npc.get("орму").
     Игрок: _resolve_npc_by_name("Орму") → _ensure_registry_cache().get("орму").

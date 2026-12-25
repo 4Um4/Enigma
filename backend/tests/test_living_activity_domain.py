@@ -58,12 +58,12 @@ REAL_ACTIVITY_DICT = {
 
 
 class TestDesireRoundTrip(unittest.TestCase):
-    def test_round_trip_preserves_all_fields(self):
+    def test_round_trip_preserves_all_fields(self) -> None:
         d = Desire.from_dict(REAL_DESIRE_DICT)
         d2 = Desire.from_dict(d.to_dict())
         self.assertEqual(d, d2)
 
-    def test_multi_cause_provenance_survives_round_trip(self):
+    def test_multi_cause_provenance_survives_round_trip(self) -> None:
         # L-M1: множественная причинность — с рождения, переживает сериализацию
         d = dataclasses.replace(
             Desire.from_dict(REAL_DESIRE_DICT),
@@ -76,18 +76,18 @@ class TestDesireRoundTrip(unittest.TestCase):
         self.assertEqual(len(d2.provenance), 2)
         self.assertEqual(d2.dominant_source, DesireSource.NEED)
 
-    def test_stable_id_deterministic(self):
+    def test_stable_id_deterministic(self) -> None:
         self.assertEqual(Desire.stable_id("food"), Desire.stable_id("food"))
         self.assertNotEqual(Desire.stable_id("food"), Desire.stable_id("money"))
 
-    def test_bounds_clamped_before_commit(self):
+    def test_bounds_clamped_before_commit(self) -> None:
         # ADR-O-207: кламп — до коммита, не после
         hot = dataclasses.replace(Desire.from_dict(REAL_DESIRE_DICT), urgency=5.0)
         self.assertEqual(hot.urgency, 1.0)
 
 
 class TestActivityRoundTrip(unittest.TestCase):
-    def test_round_trip_preserves_steps(self):
+    def test_round_trip_preserves_steps(self) -> None:
         a = ActivityState.from_dict(REAL_ACTIVITY_DICT)
         a2 = ActivityState.from_dict(a.to_dict())
         self.assertEqual(a, a2)
@@ -96,13 +96,13 @@ class TestActivityRoundTrip(unittest.TestCase):
         self.assertEqual(a2.steps[2].step_kind, StepKind.BODY_ACTION)
         self.assertEqual(a2.steps[2].duration_ticks, 3)
 
-    def test_step_index_is_resume_token(self):
+    def test_step_index_is_resume_token(self) -> None:
         # INTERRUPTION_PRESERVES_GOAL: step_index — персистентный resume-токен
         a = ActivityState.from_dict(REAL_ACTIVITY_DICT)
         mid = dataclasses.replace(a, step_index=2)
         self.assertEqual(ActivityState.from_dict(mid.to_dict()).step_index, 2)
 
-    def test_build_id_deterministic(self):
+    def test_build_id_deterministic(self) -> None:
         self.assertEqual(
             ActivityState.build_id("npc_a", ActivityType.EAT, 124),
             ActivityState.build_id("npc_a", ActivityType.EAT, 124),
@@ -112,7 +112,7 @@ class TestActivityRoundTrip(unittest.TestCase):
             ActivityState.build_id("npc_a", ActivityType.EAT, 125),
         )
 
-    def test_onset_fact_required(self):
+    def test_onset_fact_required(self) -> None:
         # ACTIVITY_ONSET_FACT: факт без причины — громкий отказ, не тихий None
         broken = dict(REAL_ACTIVITY_DICT)
         broken["desire_id"] = ""

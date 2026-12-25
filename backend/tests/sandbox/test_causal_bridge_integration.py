@@ -304,7 +304,7 @@ def test_spatial_data_for_dm_includes_nearby_npcs(scene_state):
 # ── ТЕСТ 5: tick_decisions возвращает movement_intents ───────────────────
 
 
-def test_tick_decisions_returns_movement_intents():
+def test_tick_decisions_returns_movement_intents() -> None:
     """tick_decisions возвращает 3-й элемент: movement_intents."""
     engine = LifeEngine()
     # Пустой кэш → должен вернуть ([], [], [])

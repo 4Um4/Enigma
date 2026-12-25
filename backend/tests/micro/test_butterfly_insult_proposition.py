@@ -41,7 +41,7 @@ def _make_subscriber() -> tuple[ClaimEventSubscriber, EpistemicStore]:
     return ClaimEventSubscriber(engine, store), store
 
 
-def test_player_insults_creates_insulted_belief():
+def test_player_insults_creates_insulted_belief() -> None:
     """CC-01 базовый: PLAYER_INSULTS → EpistemicRecord с Predicate.INSULTED."""
     sub, store = _make_subscriber()
     event = MockEvent(
@@ -63,7 +63,7 @@ def test_player_insults_creates_insulted_belief():
     assert record.original_source_id == "player"
 
 
-def test_player_insults_no_target_no_belief():
+def test_player_insults_no_target_no_belief() -> None:
     """Guard: оскорбление без target_id → нет записи."""
     sub, store = _make_subscriber()
     event = MockEvent(
@@ -79,7 +79,7 @@ def test_player_insults_no_target_no_belief():
     assert len(all_records) == 0, f"Запись создана без target_id: {all_records}"
 
 
-def test_insulted_belief_round_trip():
+def test_insulted_belief_round_trip() -> None:
     """Сериализация: to_dict → from_dict сохраняет INSULTED + provenance."""
     sub, store = _make_subscriber()
     event = MockEvent(
@@ -100,7 +100,7 @@ def test_insulted_belief_round_trip():
     assert record.original_source_id == "player"
 
 
-def test_repeated_insult_same_source_boost():
+def test_repeated_insult_same_source_boost() -> None:
     """Повторное оскорбление → та же запись, confidence растёт (same-source boost)."""
     sub, store = _make_subscriber()
     for i in range(2):

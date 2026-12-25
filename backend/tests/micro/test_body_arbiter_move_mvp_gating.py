@@ -67,7 +67,7 @@ def _simulated_move_gate(arb_result, wv_rejected: bool = False) -> bool:
 # ── Tests ──────────────────────────────────────────────────────────
 
 
-def test_deferred_blocks_move():
+def test_deferred_blocks_move() -> None:
     """1: BodyArbiter DEFERRED → MOVE не передаётся."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)
@@ -77,7 +77,7 @@ def test_deferred_blocks_move():
     assert _simulated_move_gate(result) is False
 
 
-def test_deferred_blocks_mvp_controller():
+def test_deferred_blocks_mvp_controller() -> None:
     """2: BodyArbiter DEFERRED → MvpController не вызывается."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)
@@ -87,7 +87,7 @@ def test_deferred_blocks_mvp_controller():
     assert _simulated_move_gate(result) is False
 
 
-def test_authorized_plus_wv_pass_allows_move():
+def test_authorized_plus_wv_pass_allows_move() -> None:
     """3: AUTHORIZED + WV not rejected → existing path preserved."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -97,7 +97,7 @@ def test_authorized_plus_wv_pass_allows_move():
     assert _simulated_move_gate(result, wv_rejected=False) is True
 
 
-def test_repeated_tick_uses_same_intent_id():
+def test_repeated_tick_uses_same_intent_id() -> None:
     """9: Повторный тик использует тот же intent_id (continuity).
     Pipeline не имеет явной защиты от повторного исполнения —
     intent_id сохраняется, но effect_status ещё не реализован.
@@ -123,7 +123,7 @@ def test_repeated_tick_uses_same_intent_id():
     # разрешает повторный MOVE. Это известное ограничение (Stage C2 future).
 
 
-def test_authorized_but_wv_rejected_blocks_move():
+def test_authorized_but_wv_rejected_blocks_move() -> None:
     """4: AUTHORIZED + WV rejected → both paths blocked."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -132,7 +132,7 @@ def test_authorized_but_wv_rejected_blocks_move():
     assert _simulated_move_gate(result, wv_rejected=True) is False
 
 
-def test_no_player_intent_no_move():
+def test_no_player_intent_no_move() -> None:
     """5: Нет Player Intent → исполнитель не получает фиктивное действие."""
     scene, uuids = _fresh_scene_with_uuids()
     arb = BodyArbiter()
@@ -141,7 +141,7 @@ def test_no_player_intent_no_move():
     assert _simulated_move_gate(result) is False
 
 
-def test_repeated_tick_no_double_execution():
+def test_repeated_tick_no_double_execution() -> None:
     """6: Повторный тик не исполняет уже обработанный Intent повторно."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -152,7 +152,7 @@ def test_repeated_tick_no_double_execution():
     assert result2.player_decision == AuthorizationDecision.AUTHORIZED
 
 
-def test_arbiter_fault_blocks_move():
+def test_arbiter_fault_blocks_move() -> None:
     """7: Ошибка BodyArbiter блокирует MOVE (fail-closed)."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -160,7 +160,7 @@ def test_arbiter_fault_blocks_move():
     assert _simulated_move_gate(result) is False
 
 
-def test_arbiter_fault_blocks_mvp_controller():
+def test_arbiter_fault_blocks_mvp_controller() -> None:
     """8: Ошибка BodyArbiter блокирует MvpController (fail-closed)."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)

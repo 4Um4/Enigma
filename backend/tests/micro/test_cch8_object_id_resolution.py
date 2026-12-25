@@ -30,7 +30,7 @@ _ROSTER = {
 # ── Unit: resolve_object_ref_from_roster ────────────────────────────────────
 
 
-def test_exact_full_name_match_resolves():
+def test_exact_full_name_match_resolves() -> None:
     """Полное имя из roster → EntityRef(RESOLVED, npc_id)."""
     from app.services.chronicle.decomposition_normalizer import (
         resolve_object_ref_from_roster,
@@ -42,7 +42,7 @@ def test_exact_full_name_match_resolves():
     assert ref.npc_id == "tavern_keeper_tornin"
 
 
-def test_exact_full_name_case_insensitive():
+def test_exact_full_name_case_insensitive() -> None:
     """Case-insensitive exact match."""
     from app.services.chronicle.decomposition_normalizer import (
         resolve_object_ref_from_roster,
@@ -53,7 +53,7 @@ def test_exact_full_name_case_insensitive():
     assert ref.npc_id == "tavern_keeper_tornin"
 
 
-def test_exact_npc_id_match_resolves():
+def test_exact_npc_id_match_resolves() -> None:
     """npc_id из roster → EntityRef(RESOLVED)."""
     from app.services.chronicle.decomposition_normalizer import (
         resolve_object_ref_from_roster,
@@ -65,7 +65,7 @@ def test_exact_npc_id_match_resolves():
     assert ref.npc_id == "tavern_keeper_tornin"
 
 
-def test_partial_short_name_no_match():
+def test_partial_short_name_no_match() -> None:
     """Короткое имя (частичное) НЕ должно auto-resolve'иться.
     «Торнин» ≠ «Торнин Серебряная Луна» → None.
     Автор должен разрешить через ClarificationQuestion."""
@@ -78,7 +78,7 @@ def test_partial_short_name_no_match():
     assert resolve_object_ref_from_roster("Орм", _ROSTER) is None
 
 
-def test_short_name_equal_to_roster_name_resolves():
+def test_short_name_equal_to_roster_name_resolves() -> None:
     """«Тень» — короткое имя, но exact match с roster name='Тень' → resolve.
     Здесь семантика: roster name='Тень' — это полное имя персонажа."""
     from app.services.chronicle.decomposition_normalizer import (
@@ -90,7 +90,7 @@ def test_short_name_equal_to_roster_name_resolves():
     assert ref.npc_id == "thief_shadow"
 
 
-def test_inflected_form_no_match():
+def test_inflected_form_no_match() -> None:
     """Падежные формы НЕ должны auto-resolve'иться (exact match only)."""
     from app.services.chronicle.decomposition_normalizer import (
         resolve_object_ref_from_roster,
@@ -100,7 +100,7 @@ def test_inflected_form_no_match():
     assert resolve_object_ref_from_roster("Торниным", _ROSTER) is None
 
 
-def test_non_string_and_empty_no_match():
+def test_non_string_and_empty_no_match() -> None:
     """Non-string hint → None (type-guarded, не crash). Пустая строка → None."""
     from app.services.chronicle.decomposition_normalizer import (
         resolve_object_ref_from_roster,
@@ -112,7 +112,7 @@ def test_non_string_and_empty_no_match():
     assert resolve_object_ref_from_roster("   ", _ROSTER) is None
 
 
-def test_empty_roster_returns_none():
+def test_empty_roster_returns_none() -> None:
     """Пустой roster → None для любого hint."""
     from app.services.chronicle.decomposition_normalizer import (
         resolve_object_ref_from_roster,

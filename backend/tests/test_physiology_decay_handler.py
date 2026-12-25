@@ -79,7 +79,7 @@ def _make_snapshot(
 class TestPainDecay:
     """Боль экспоненциально затухает."""
 
-    def test_pain_decays_exponentially(self):
+    def test_pain_decays_exponentially(self) -> None:
         """Pain_t = Pain_{t-1} * exp(-lambda)."""
         handler = PhysiologyDecayHandler()
         npc = _make_snapshot(pain=50.0)
@@ -92,7 +92,7 @@ class TestPainDecay:
         expected = 50.0 * math.exp(-PAIN_DECAY_LAMBDA) - 50.0
         assert abs(delta.payload.pain_delta - round(expected, 4)) < 0.01
 
-    def test_zero_pain_no_delta(self):
+    def test_zero_pain_no_delta(self) -> None:
         """Нет боли → нет дельты."""
         handler = PhysiologyDecayHandler()
         npc = _make_snapshot(pain=0.0)
@@ -107,7 +107,7 @@ class TestFatigueDecay:
     усталости консолидировано в BodyEngine (S2B.5). Вторая per-tick
     fatigue-проекция = нарушение закона №6."""
 
-    def test_fatigue_branch_dormant(self):
+    def test_fatigue_branch_dormant(self) -> None:
         """fatigue=40 без прочей физиологии → НИ ОДНОЙ дельты."""
         handler = PhysiologyDecayHandler()
         npc = _make_snapshot(fatigue=40.0)
@@ -120,7 +120,7 @@ class TestFatigueDecay:
 class TestBloodLossDecay:
     """Кровопотеря экспоненциально затухает (медленнее)."""
 
-    def test_blood_loss_decays_slowly(self):
+    def test_blood_loss_decays_slowly(self) -> None:
         """Blood_t = Blood_{t-1} * exp(-lambda_blood)."""
         handler = PhysiologyDecayHandler()
         npc = _make_snapshot(blood_loss=0.5)
@@ -136,7 +136,7 @@ class TestBloodLossDecay:
 class TestConsciousnessRecovery:
     """Сознание восстанавливается при низкой боли."""
 
-    def test_consciousness_recovers_when_low_pain(self):
+    def test_consciousness_recovers_when_low_pain(self) -> None:
         """Низкая боль → сознание восстанавливается."""
         handler = PhysiologyDecayHandler()
         npc = _make_snapshot(consciousness=0.5, pain=0.0)
@@ -152,7 +152,7 @@ class TestConsciousnessRecovery:
 class TestClosingDrift:
     """Closing drift: малые значения обнуляются напрямую."""
 
-    def test_tiny_pain_zeroed_out(self):
+    def test_tiny_pain_zeroed_out(self) -> None:
         """Боль < EPSILON → обнуляется."""
         handler = PhysiologyDecayHandler()
         # Очень малая боль, после decay будет < EPSILON
@@ -167,7 +167,7 @@ class TestClosingDrift:
 class TestNoInjuryNoDelta:
     """NPC без повреждений не генерирует дельт."""
 
-    def test_healthy_npc_no_delta(self):
+    def test_healthy_npc_no_delta(self) -> None:
         """HP=100, pain=0, fatigue=0, blood=0, consciousness=1 → нет дельт."""
         handler = PhysiologyDecayHandler()
         npc = _make_snapshot()
@@ -179,7 +179,7 @@ class TestNoInjuryNoDelta:
 class TestEmergentStates:
     """Фазовые переходы: STAGGER и COLLAPSE."""
 
-    def test_high_pain_adds_stagger(self):
+    def test_high_pain_adds_stagger(self) -> None:
         """Боль > STAGGER_THRESHOLD → add stagger."""
         handler = PhysiologyDecayHandler()
         # Высокая боль (после decay всё ещё > порога)
@@ -189,7 +189,7 @@ class TestEmergentStates:
         assert len(results) == 1
         assert "stagger" in results[0].payload.add_statuses
 
-    def test_low_pain_removes_stagger(self):
+    def test_low_pain_removes_stagger(self) -> None:
         """Боль < STAGGER_THRESHOLD → remove stagger."""
         handler = PhysiologyDecayHandler()
         # Малая боль + есть статус stagger
@@ -199,7 +199,7 @@ class TestEmergentStates:
         assert len(results) == 1
         assert "stagger" in results[0].payload.remove_statuses
 
-    def test_low_consciousness_adds_unconscious(self):
+    def test_low_consciousness_adds_unconscious(self) -> None:
         """Consciousness < COLLAPSE_THRESHOLD → add unconscious."""
         handler = PhysiologyDecayHandler()
         # Очень низкое сознание (после recovery всё ещё < порога)
@@ -209,7 +209,7 @@ class TestEmergentStates:
         assert len(results) == 1
         assert "unconscious" in results[0].payload.add_statuses
 
-    def test_recovered_consciousness_removes_unconscious(self):
+    def test_recovered_consciousness_removes_unconscious(self) -> None:
         """Consciousness > COLLAPSE_THRESHOLD → remove unconscious."""
         handler = PhysiologyDecayHandler()
         # Высокое сознание + статус unconscious
@@ -223,7 +223,7 @@ class TestEmergentStates:
 class TestMultipleNPCs:
     """Обработка нескольких NPC."""
 
-    def test_multiple_npcs_with_different_pain(self):
+    def test_multiple_npcs_with_different_pain(self) -> None:
         """2 NPC с разной болью → 2 дельты."""
         handler = PhysiologyDecayHandler()
         npc1 = _make_snapshot("npc_1", pain=30.0)

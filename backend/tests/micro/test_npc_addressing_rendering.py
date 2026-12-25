@@ -29,22 +29,22 @@ def _read_game_screen_source() -> str:
     return gs_path.read_text(encoding="utf-8-sig")
 
 
-def test_1_draw_addressing_indicators_exists():
+def test_1_draw_addressing_indicators_exists() -> None:
     src = _read_focus_renderer_source()
     assert "def draw_addressing_indicators" in src
 
 
-def test_1b_draw_addressing_indicators_called_in_game_screen():
+def test_1b_draw_addressing_indicators_called_in_game_screen() -> None:
     src = _read_game_screen_source()
     assert "draw_addressing_indicators(" in src
 
 
-def test_2_method_accepts_npc_coords_and_indicators():
+def test_2_method_accepts_npc_coords_and_indicators() -> None:
     src = _read_focus_renderer_source()
     assert "npc_coords" in src and "addressing_indicators" in src
 
 
-def test_3_iterates_npc_coords():
+def test_3_iterates_npc_coords() -> None:
     src = _read_focus_renderer_source()
     idx = src.index("def draw_addressing_indicators")
     method_end = src.index("def ", idx + 10)
@@ -52,7 +52,7 @@ def test_3_iterates_npc_coords():
     assert "for" in method_src and "npc_coords" in method_src
 
 
-def test_4_multiple_events_per_npc():
+def test_4_multiple_events_per_npc() -> None:
     src = _read_focus_renderer_source()
     idx = src.index("def draw_addressing_indicators")
     method_end = src.index("def ", idx + 10)
@@ -60,12 +60,12 @@ def test_4_multiple_events_per_npc():
     assert "setdefault" in method_src or "append" in method_src
 
 
-def test_5_dedup_by_event_id():
+def test_5_dedup_by_event_id() -> None:
     src = _read_game_screen_source()
     assert "_addr_eid not in self.npc_addressing_indicators" in src
 
 
-def test_6_missing_npc_no_data_loss():
+def test_6_missing_npc_no_data_loss() -> None:
     src = _read_focus_renderer_source()
     idx = src.index("def draw_addressing_indicators")
     method_end = src.index("def ", idx + 10)
@@ -74,7 +74,7 @@ def test_6_missing_npc_no_data_loss():
     assert "continue" in method_src
 
 
-def test_7_separate_from_manifestations():
+def test_7_separate_from_manifestations() -> None:
     src = _read_focus_renderer_source()
     assert "def draw_manifestations" in src
     assert "def draw_addressing_indicators" in src
@@ -84,7 +84,7 @@ def test_7_separate_from_manifestations():
     assert "addressing_indicators" not in manif_src
 
 
-def test_8_existing_methods_intact():
+def test_8_existing_methods_intact() -> None:
     src = _read_focus_renderer_source()
     assert "def draw_manifestations" in src
     assert "def draw_action_markers" in src
@@ -92,7 +92,7 @@ def test_8_existing_methods_intact():
     assert src.count("def draw_") >= 3
 
 
-def test_8b_game_screen_calls_all_three():
+def test_8b_game_screen_calls_all_three() -> None:
     src = _read_game_screen_source()
     assert "draw_manifestations(" in src
     assert "draw_addressing_indicators(" in src

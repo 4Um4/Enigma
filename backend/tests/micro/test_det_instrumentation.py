@@ -23,7 +23,7 @@ if str(_REPO_ROOT) not in sys.path:
     sys.path.insert(0, str(_REPO_ROOT))
 
 
-def test_build_prompts_no_diag_prompt_probe():
+def test_build_prompts_no_diag_prompt_probe() -> None:
     """[DIAG-PROMPT] удалён: stdout промпт-сборки чист (behavioral lock)."""
     from app.services.input.llm_compressor_client import LlamaCppCompressorClient
 
@@ -35,7 +35,7 @@ def test_build_prompts_no_diag_prompt_probe():
     assert "[DIAG-PROMPT]" not in out, f"зонд жив в _build_prompts: {out[:200]}"
 
 
-def test_det_trace_gated_by_env_flag():
+def test_det_trace_gated_by_env_flag() -> None:
     """[DET-TRACE] закрыт env-флагом (source lock — default OFF)."""
     import inspect
 
@@ -46,7 +46,7 @@ def test_det_trace_gated_by_env_flag():
     assert 'os.environ.get("ENIGMA_DET_TRACE")' in src, "det-зонд не закрыт env-флагом"
 
 
-def test_reuse_marker_and_port_pid_contract():
+def test_reuse_marker_and_port_pid_contract() -> None:
     """REUSE-маркировка менеджера + честный PID-контракт свободного порта."""
     import inspect
 

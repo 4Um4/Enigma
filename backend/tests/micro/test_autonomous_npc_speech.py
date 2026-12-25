@@ -15,7 +15,7 @@ if str(_BACKEND) not in sys.path:
 from app.services.game_loop.task_scheduler import TaskScheduler
 
 
-def test_enqueued_keys_cleanup_on_successful_submit():
+def test_enqueued_keys_cleanup_on_successful_submit() -> None:
     """
     Сценарий: Задача диалога успешно передается в пул исполнителей.
     Ожидаемое поведение: Ключ (speaker_id, intent_type) удаляется из _enqueued_keys,
@@ -35,7 +35,7 @@ def test_enqueued_keys_cleanup_on_successful_submit():
     assert ("npc_1", "talk") not in scheduler._enqueued_keys
 
 
-def test_enqueued_keys_cleanup_on_expired():
+def test_enqueued_keys_cleanup_on_expired() -> None:
     """
     Сценарий: Владелец задачи умирает до исполнения.
     Ожидаемое поведение: Задача получает EXPIRED, ключ удаляется из _enqueued_keys.
@@ -52,7 +52,7 @@ def test_enqueued_keys_cleanup_on_expired():
     assert ("npc_1", "talk") not in scheduler._enqueued_keys
 
 
-def test_autonomous_speech_not_blocked_after_cleanup():
+def test_autonomous_speech_not_blocked_after_cleanup() -> None:
     """
     Ключевой тест: после очистки ключа новая задача того же типа НЕ блокируется дедупом.
     Это прямое доказательство исправления утечки.
@@ -75,7 +75,7 @@ def test_autonomous_speech_not_blocked_after_cleanup():
     assert _enq_key in scheduler._enqueued_keys
 
 
-def test_negative_rejected_intent_no_fake_spoke():
+def test_negative_rejected_intent_no_fake_spoke() -> None:
     """
     Отрицательный сценарий: если intent отклонён (DEDUP/EXPIRED/INTERRUPTED),
     ключ должен быть очищен, и фиктивное NPC_SPOKE не создаётся.

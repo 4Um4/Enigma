@@ -19,23 +19,23 @@ def _npc(needs=None):
 
 
 class TestDesireGeneratorGuard(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self._old = os.environ.pop("DESIRES_ENABLED", None)
         os.environ["DESIRES_ENABLED"] = "1"
 
-    def tearDown(self):
+    def tearDown(self) -> None:
         os.environ.pop("DESIRES_ENABLED", None)
         if self._old is not None:
             os.environ["DESIRES_ENABLED"] = self._old
 
-    def test_off_is_byte_identical_noop(self):
+    def test_off_is_byte_identical_noop(self) -> None:
         os.environ["DESIRES_ENABLED"] = ""
         npc = _npc()
         dg.update_all([npc], tick=100)
         # Ключ даже не создаётся: полный no-op
         self.assertNotIn("desires", npc)
 
-    def test_hunger_births_food_desire_with_provenance(self):
+    def test_hunger_births_food_desire_with_provenance(self) -> None:
         npc = _npc({"hunger": 0.56})
         dg.update_all([npc], tick=118)
         d = npc["desires"][0]
@@ -45,7 +45,7 @@ class TestDesireGeneratorGuard(unittest.TestCase):
         self.assertEqual(d["provenance"][0]["origin_ref"], "hunger")
         self.assertEqual(d["born_tick"], 118)
 
-    def test_upsert_updates_urgency_preserves_history(self):
+    def test_upsert_updates_urgency_preserves_history(self) -> None:
         # L-M1: born-структура причинности не перезаписывается upsert'ом
         npc = _npc({"hunger": 0.56})
         dg.update_all([npc], tick=118)
@@ -56,18 +56,18 @@ class TestDesireGeneratorGuard(unittest.TestCase):
         self.assertEqual(desires[0]["urgency"], 0.9)
         self.assertEqual(desires[0]["born_tick"], 118)  # история не тронута
 
-    def test_no_needs_no_crash_no_key(self):
+    def test_no_needs_no_crash_no_key(self) -> None:
         npc = {"npc_id": "player"}
         dg.update_all([npc], tick=1)
         self.assertNotIn("desires", npc)
 
-    def test_all_four_need_sources_complete(self):
+    def test_all_four_need_sources_complete(self) -> None:
         npc = _npc({"hunger": 0.8, "shelter_urge": 0.3, "social_urge": 0.6, "fatigue": 0.4})
         dg.update_all([npc], tick=1)
         ids = {d["desire_id"] for d in npc["desires"]}
         self.assertEqual(ids, {"d:food", "d:shelter", "d:social", "d:rest"})
 
-    def test_bounds_clamped_before_write(self):
+    def test_bounds_clamped_before_write(self) -> None:
         npc = _npc({"hunger": 5.0})
         dg.update_all([npc], tick=1)
         self.assertEqual(npc["desires"][0]["urgency"], 1.0)

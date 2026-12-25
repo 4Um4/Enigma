@@ -75,7 +75,7 @@ class TeeStream:
             except Exception:
                 pass
 
-    def flush(self):
+    def flush(self) -> None:
         for s in self.streams:
             try:
                 s.flush()
@@ -99,7 +99,7 @@ def _print_section(title: str) -> None:
 # Log capture
 # ============================================================================
 class _LogCapture(logging.Handler):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(level=logging.DEBUG)
         self.records: List[logging.LogRecord] = []
 
@@ -151,7 +151,7 @@ def _reset_log_capture() -> None:
 # EventBus spy
 # ============================================================================
 class _EventBusSpy:
-    def __init__(self):
+    def __init__(self) -> None:
         self.published_events: List[Tuple[str, Any]] = []
         self._installed = False
         self._orig_publish = None
@@ -192,7 +192,7 @@ _event_bus_spy = _EventBusSpy()
 class _ExecutorSpy:
     """Wrap DialogueExecutor.execute to capture input, return value, exception."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.calls: List[Dict[str, Any]] = []
         self._installed = False
         self._orig_execute = None
@@ -248,7 +248,7 @@ _executor_spy = _ExecutorSpy()
 class _AdapterSpy:
     """Wrap IntentEventAdapter.to_event to capture input/output."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.calls: List[Dict[str, Any]] = []
         self._installed = False
         self._orig_to_event = None
@@ -463,7 +463,7 @@ def main() -> int:
         from app.domain.events import EventDTO
         from app.services.events.claim_event_subscriber import ClaimEventSubscriber
         from app.services.npc.epistemic_context_resolver import EpistemicContextResolver
-        from app.domain.epistemology import Proposition, Predicate  # type: ignore
+        from app.domain.epistemology import Proposition, Predicate
 
         settings.saves_dir = str(temp_dir)
         settings.environment = "development"

@@ -7,7 +7,7 @@ from backend.app.models.cfrm import PsychologicalPressure
 from backend.app.services.cfrm.pressure_translator import translate_pressure_to_context
 
 
-def test_command_pressure_crushes_attack_utility():
+def test_command_pressure_crushes_attack_utility() -> None:
     """
     Сценарий: Источник власти отдаёт приказ.
     Ожидание: Агрессия подавляется топологически, подход усиливается.

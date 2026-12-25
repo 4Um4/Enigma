@@ -25,7 +25,7 @@ def _make_engine_with_reliability(value: float = 0.5) -> BeliefRevisionEngine:
     return BeliefRevisionEngine(reliability_provider=mock_provider)
 
 
-def test_first_claim_creates_belief():
+def test_first_claim_creates_belief() -> None:
     """Первый claim создаёт убеждение с корректным seen_claim_ids."""
     store = EpistemicStore()
     engine = _make_engine_with_reliability(0.5)
@@ -43,7 +43,7 @@ def test_first_claim_creates_belief():
     assert result.last_updated_tick == 1
 
 
-def test_repeat_claim_no_changes():
+def test_repeat_claim_no_changes() -> None:
     """Повторная доставка claim_1 не меняет ни confidence, ни last_updated_tick."""
     store = EpistemicStore()
     engine = _make_engine_with_reliability(0.5)
@@ -69,7 +69,7 @@ def test_repeat_claim_no_changes():
     )
 
 
-def test_sequence_claim1_claim2_claim1():
+def test_sequence_claim1_claim2_claim1() -> None:
     """Последовательность claim_1 → claim_2 → claim_1: только claim_2 повышает confidence."""
     store = EpistemicStore()
     engine = _make_engine_with_reliability(0.5)
@@ -100,7 +100,7 @@ def test_sequence_claim1_claim2_claim1():
     assert "claim_2" in result.seen_claim_ids
 
 
-def test_persistence_roundtrip():
+def test_persistence_roundtrip() -> None:
     """Идемпотентность переживает сериализацию/десериализацию."""
     store = EpistemicStore()
     engine = _make_engine_with_reliability(0.5)
@@ -131,7 +131,7 @@ def test_persistence_roundtrip():
     assert final_conf == conf_before, "Идемпотентность должна переживать перезапуск"
 
 
-def test_backward_compatibility_old_save():
+def test_backward_compatibility_old_save() -> None:
     """Старые сохранения без seen_claim_ids загружаются с защитой последнего claim."""
     old_data = [
         {
@@ -157,7 +157,7 @@ def test_backward_compatibility_old_save():
     )
 
 
-def test_backward_compatibility_empty_source_claim():
+def test_backward_compatibility_empty_source_claim() -> None:
     """Старые сохранения без source_claim_id загружаются с пустым seen_claim_ids."""
     old_data = [
         {

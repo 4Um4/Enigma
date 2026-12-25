@@ -5,7 +5,7 @@ from pathlib import Path
 from app.services.scene_state_manager import SceneStateManager
 
 
-def test_new_8_scene_manager_preserves_recognition():
+def test_new_8_scene_manager_preserves_recognition() -> None:
     db_path = Path(tempfile.gettempdir()) / "test_scene_mgr_recognition.db"
     if db_path.exists():
         db_path.unlink()

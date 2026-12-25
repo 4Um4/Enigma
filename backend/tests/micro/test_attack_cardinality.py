@@ -17,7 +17,7 @@ from app.services.game_loop.phase_1_input import publish_classified_player_event
 class _Bus:
     """Перехват публикаций phase_1 (шину подменяем через get_event_bus patch)."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.published = []
 
     def publish(self, event):
@@ -72,7 +72,7 @@ def test_other_types_still_published(monkeypatch):
     assert any(e.type == "PLAYER_SPOKE" for e in bus.published)
 
 
-def test_orchestrator_payload_carries_semantics():
+def test_orchestrator_payload_carries_semantics() -> None:
     """Единственное событие боевой трубы несёт все semantic fields
     (контракт consumers: claim_sub:103 semantic_action, Combat target_id/
     actor_id/intensity, decision_hub intensity)."""
@@ -88,7 +88,7 @@ def test_orchestrator_payload_carries_semantics():
         assert payload.get(key), f"payload потерял {key} — consumer оглохнет"
 
 
-def test_attack_event_id_deterministic():
+def test_attack_event_id_deterministic() -> None:
     """F3-1: same (tick, actor, target) → same id (rng_seed-детерминизм)."""
     seed1 = f"evt:{100}:player:maid_lusya:attack"
     seed2 = f"evt:{100}:player:maid_lusya:attack"

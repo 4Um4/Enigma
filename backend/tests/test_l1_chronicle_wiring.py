@@ -9,7 +9,7 @@ V8-PSY-1: Тест прокидывания L1Chronicle через TickOrchestra
 from unittest.mock import MagicMock
 
 
-def test_state_applicator_accepts_l1_chronicle():
+def test_state_applicator_accepts_l1_chronicle() -> None:
     """Проверяет, что StateApplicator корректно принимает и хранит l1_chronicle."""
     from app.services.npc.state_applicator import StateApplicator
 
@@ -26,7 +26,7 @@ def test_state_applicator_accepts_l1_chronicle():
     )
 
 
-def test_tick_state_has_l1_chronicle_field():
+def test_tick_state_has_l1_chronicle_field() -> None:
     """Проверяет, что TickState имеет поле l1_chronicle и оно передаётся."""
     from app.domain.tick import TickState
 

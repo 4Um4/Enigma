@@ -123,7 +123,7 @@ def run_tick(game_loop):
     return result
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("⚡ СУПЕРБОКС-011: Каузальное Действие (Археология)")
     print("=" * 60)

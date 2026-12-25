@@ -193,7 +193,7 @@ def _dpos(row, npc) -> float:
     return -1.0
 
 
-def _print_row(r, focus: str = ""):
+def _print_row(r, focus: str = "") -> None:
     targets = (focus,) if focus else ALL_NPC
     marks = []
     for n in targets:
@@ -225,8 +225,8 @@ def _install():
         )
         return _res
 
-    _dh.DecisionHub.compute = _w_hub  # type: ignore[method-assign]
-    _me.MovementEngine.process_intents = _w_mov  # type: ignore[method-assign]
+    _dh.DecisionHub.compute = _w_hub
+    _me.MovementEngine.process_intents = _w_mov
     return {"orig": orig, "mods": (_dh, _me)}
 
 

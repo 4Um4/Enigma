@@ -91,7 +91,7 @@ REG = CanonicalRegistry(
 # ── 1. Явная самонаправленная связь — сохраняется ───────────────────────────
 
 
-def test_explicit_self_reference_no_finding():
+def test_explicit_self_reference_no_finding() -> None:
     """Явное self (object_id=RESOLVED, npc_id=subject) — consistency не порождает
     SELF_REFERENCE_UNRESOLVED Finding. Автор явно выбрал subject — допустимо."""
     e = _entry(
@@ -132,7 +132,7 @@ def test_erroneous_self_resolution_caught(monkeypatch):
 # ── 3. Неоднозначная цель — target_span=target_hint, не summary ─────────────
 
 
-def test_ambiguous_target_span_is_hint_not_summary():
+def test_ambiguous_target_span_is_hint_not_summary() -> None:
     """target_span в ClarificationQuestion для self-ref = target_hint (не summary).
     /resolve matcher ищет по name_hint=target_hint; placeholder EntityRef создаётся
     с name_hint=target_hint. summary доступен автору через author_text по ordinal."""
@@ -150,7 +150,7 @@ def test_ambiguous_target_span_is_hint_not_summary():
 # ── 4. Обычное отношение между двумя NPC — нет вопроса ──────────────────────
 
 
-def test_normal_relationship_no_question():
+def test_normal_relationship_no_question() -> None:
     """target_hint=другой NPC (Люся) при subject=blacksmith_orm — нормальная
     связь, normalizer не создаёт self-reference вопрос."""
     items = _normalize(_rel("Люся"), ROSTER, subject_id="blacksmith_orm")
@@ -165,7 +165,7 @@ def test_normal_relationship_no_question():
 # ── 5. Self-reference, пропущенная seeder — skip_detail ──────────────────────
 
 
-def test_seeder_self_relation_skip_detail():
+def test_seeder_self_relation_skip_detail() -> None:
     """RELATIONSHIP с object_id=RESOLVED(subject) → seeder skip с skip_reason=
     'self_relation' и заполненным skip_detail (entry_id, subject, target, summary)."""
     e = _entry(
@@ -195,7 +195,7 @@ def test_seeder_self_relation_skip_detail():
 # ── 6. Отсутствие Finding для допустимой self-reference ─────────────────────
 
 
-def test_no_finding_for_resolved_self_reference():
+def test_no_finding_for_resolved_self_reference() -> None:
     """object_id=RESOLVED(subject) → не порождает SELF_REFERENCE_UNRESOLVED.
     Finding ловит только object_id=None + target_hint resolves to subject."""
     e_resolved = _entry(
@@ -226,7 +226,7 @@ def test_no_finding_for_resolved_self_reference():
 # ── 7. Отсутствие автоматической миграции существующих записей ───────────────
 
 
-def test_no_automatic_canon_migration():
+def test_no_automatic_canon_migration() -> None:
     """Канон с записями Орма (object_id=null, target_hint="Орм") не мутируется
     при consistency check. ConsistencyService — read-only."""
     e1 = _entry(
@@ -279,7 +279,7 @@ def test_no_automatic_canon_migration():
     assert doc.entries[0].payload["target_hint"] == "Орм", "payload must be untouched"
 
 
-def test_effect_trauma_with_triggers_seeds_5tuple():
+def test_effect_trauma_with_triggers_seeds_5tuple() -> None:
     """EFFECT trauma + triggers → _classify_seed_entry возвращает 5-tuple со статусом SEEDED.
 
     Адресная проверка ветки EFFECT trauma+triggers (L570): до фикса возвращала

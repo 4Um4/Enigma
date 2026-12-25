@@ -39,7 +39,7 @@ def test_negative_forms_inert() -> None:
         assert not is_desire_question(q), q
 
 
-def test_roots_are_lowercase_stems():
+def test_roots_are_lowercase_stems() -> None:
     for root in _DESIRE_Q_ROOTS:
         assert root == root.lower()
         assert len(root) >= 4

@@ -26,7 +26,7 @@ def _make_test_proposal(npc_id="test_npc", topology_version=0, distance=14.14) -
     )
 
 
-def test_traversal_proposal_is_immutable():
+def test_traversal_proposal_is_immutable() -> None:
     """ADR-O-323: TraversalProposal должен быть immutable (frozen dataclass)."""
     proposal = _make_test_proposal()
 
@@ -37,7 +37,7 @@ def test_traversal_proposal_is_immutable():
         proposal.path_waypoints = ((0.0, 0.0),)
 
 
-def test_movement_plan_result_accepted_requires_proposal():
+def test_movement_plan_result_accepted_requires_proposal() -> None:
     """ADR-O-323: ACCEPTED результат обязан содержать proposal (инвариант DTO)."""
     with pytest.raises(ValueError, match="ACCEPTED result requires proposal"):
         MovementPlanResult(
@@ -46,7 +46,7 @@ def test_movement_plan_result_accepted_requires_proposal():
         )
 
 
-def test_movement_plan_result_rejected_cannot_contain_proposal():
+def test_movement_plan_result_rejected_cannot_contain_proposal() -> None:
     """ADR-O-323: REJECTED результат не может содержать proposal (инвариант DTO)."""
     proposal = _make_test_proposal()
     with pytest.raises(ValueError, match="REJECTED result cannot contain proposal"):
@@ -57,7 +57,7 @@ def test_movement_plan_result_rejected_cannot_contain_proposal():
         )
 
 
-def test_proposal_topology_revision_is_required():
+def test_proposal_topology_revision_is_required() -> None:
     """ADR-O-323: topology_version обязателен в DTO."""
     with pytest.raises(TypeError):
         TraversalProposal(
@@ -74,7 +74,7 @@ def test_proposal_topology_revision_is_required():
         )
 
 
-def test_scene_change_carries_traversal_proposal():
+def test_scene_change_carries_traversal_proposal() -> None:
     """ADR-O-323: SceneChange должен переносить TraversalProposal без модификаций."""
     proposal = _make_test_proposal()
 
@@ -95,7 +95,7 @@ def test_scene_change_carries_traversal_proposal():
     assert change.target_local_xy == (10.0, 10.0)
 
 
-def test_scene_manager_materializes_exact_proposal():
+def test_scene_manager_materializes_exact_proposal() -> None:
     """ADR-O-323: SceneStateManager материализует traversal_dict строго из proposal."""
     proposal = _make_test_proposal()
 
@@ -111,7 +111,7 @@ def test_scene_manager_materializes_exact_proposal():
     assert _traversal_dict["path_waypoints"] == [list(wp) for wp in proposal.path_waypoints]
 
 
-def test_shadow_validator_rejects_invalid_source():
+def test_shadow_validator_rejects_invalid_source() -> None:
     """ADR-O-323: Shadow валидатор отклоняет proposal с неверным source_node."""
     proposal = _make_test_proposal()
     # Имитируем несовпадение source_node
@@ -119,7 +119,7 @@ def test_shadow_validator_rejects_invalid_source():
     # В реальном коде _validate_traversal_proposal вернёт False
 
 
-def test_shadow_validator_rejects_invalid_distance():
+def test_shadow_validator_rejects_invalid_distance() -> None:
     """ADR-O-323: Shadow валидатор отклоняет proposal с неконсистентной distance."""
     proposal = _make_test_proposal(distance=999.0)
     # Независимый пересчёт:
@@ -133,7 +133,7 @@ def test_shadow_validator_rejects_invalid_distance():
     assert abs(proposal.distance - calc_distance) > 1.0  # Должен быть отклонён
 
 
-def test_shadow_validator_rejects_stale_topology():
+def test_shadow_validator_rejects_stale_topology() -> None:
     """ADR-O-323: Shadow валидатор отклоняет proposal с устаревшей topology_version."""
     proposal = _make_test_proposal(topology_version=42)
     current_topology_version = 43  # Симулируем изменение графа

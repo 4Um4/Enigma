@@ -56,7 +56,7 @@ class TeeStream:
             except Exception:
                 pass
 
-    def flush(self):
+    def flush(self) -> None:
         for s in self.streams:
             try:
                 s.flush()
@@ -77,7 +77,7 @@ def _print_section(title: str) -> None:
 
 
 class _LogCapture(logging.Handler):
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__(level=logging.DEBUG)
         self.records: List[logging.LogRecord] = []
 
@@ -107,7 +107,7 @@ def _reset_log_capture() -> None:
 
 
 class _EventBusSpy:
-    def __init__(self):
+    def __init__(self) -> None:
         self.published_events: List[Tuple[str, Any]] = []
         self._installed = False
         self._orig_publish = None
@@ -160,7 +160,7 @@ def main() -> int:
         from app.services.events.event_types import EventType
         from app.domain.events import EventDTO
         from app.services.events.claim_event_subscriber import ClaimEventSubscriber
-        from app.domain.epistemology import Proposition, Predicate  # type: ignore
+        from app.domain.epistemology import Proposition, Predicate
 
         settings.saves_dir = str(temp_dir)
         settings.environment = "development"

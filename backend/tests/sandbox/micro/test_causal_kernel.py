@@ -80,7 +80,7 @@ def _make_scene_state():
 class TestWorldSnapshot:
     """Верификация: snapshot создаётся из scene_state и immutable."""
 
-    def test_build_snapshot_creates_valid_snapshot(self):
+    def test_build_snapshot_creates_valid_snapshot(self) -> None:
         """Snapshot содержит все данные из scene_state."""
         ss = _make_scene_state()
         snap = build_snapshot(
@@ -99,7 +99,7 @@ class TestWorldSnapshot:
         assert len(snap.active_traversals) == 1
         assert snap.rng_seed == 42
 
-    def test_snapshot_npc_positions_is_frozen_copy(self):
+    def test_snapshot_npc_positions_is_frozen_copy(self) -> None:
         """Мутация исходного scene_state НЕ влияет на snapshot (Rule 125)."""
         ss = _make_scene_state()
         snap = build_snapshot(
@@ -116,7 +116,7 @@ class TestWorldSnapshot:
         ss["npc_positions"]["npc_1"] = {"local_position": {"x": 999.0, "y": 5.0}}
         assert snap.npc_positions["npc_1"]["local_position"]["x"] == 10.0
 
-    def test_snapshot_active_traversals_is_frozen_copy(self):
+    def test_snapshot_active_traversals_is_frozen_copy(self) -> None:
         """Мутация исходных traversals НЕ влияет на snapshot."""
         ss = _make_scene_state()
         snap = build_snapshot(
@@ -132,7 +132,7 @@ class TestWorldSnapshot:
         # Snapshot не изменился
         assert snap.active_traversals["npc_3"]["status"] == "MOVING"
 
-    def test_snapshot_is_immutable(self):
+    def test_snapshot_is_immutable(self) -> None:
         """frozen=True: переназначение полей запрещено (Rule 125)."""
         ss = _make_scene_state()
         snap = build_snapshot(
@@ -144,9 +144,9 @@ class TestWorldSnapshot:
             rng_seed=0,
         )
         with pytest.raises(AttributeError):
-            snap.tick = 200  # type: ignore[misc]
+            snap.tick = 200
 
-    def test_snapshot_handles_empty_scene_state(self):
+    def test_snapshot_handles_empty_scene_state(self) -> None:
         """Пустой scene_state не крашит build_snapshot."""
         snap = build_snapshot(
             tick=0,
@@ -160,7 +160,7 @@ class TestWorldSnapshot:
         assert snap.active_traversals == {}
         assert snap.tick == 0
 
-    def test_snapshot_preserves_spatial_service_reference(self):
+    def test_snapshot_preserves_spatial_service_reference(self) -> None:
         """SpatialService передаётся по ссылке (не rebuild)."""
 
         class FakeSpatialService:
@@ -237,7 +237,7 @@ class TestThickSceneChange:
             ),
         )
 
-    def test_thick_change_construction(self):
+    def test_thick_change_construction(self) -> None:
         """ThickSceneChange создаётся со всеми полями."""
         tc = self._make_thick_change()
         assert tc.target == "npc_1"
@@ -246,7 +246,7 @@ class TestThickSceneChange:
         assert tc.boundary.is_boundary is False
         assert tc.traversal.status == "NEW"
 
-    def test_thick_change_is_spatial(self):
+    def test_thick_change_is_spatial(self) -> None:
         """is_spatial property: npc_position = True, object_state = False."""
         tc = self._make_thick_change()
         assert tc.is_spatial is True
@@ -261,7 +261,7 @@ class TestThickSceneChange:
         )
         assert non_spatial.is_spatial is False
 
-    def test_thick_change_needs_traversal(self):
+    def test_thick_change_needs_traversal(self) -> None:
         """needs_traversal: NEW и COMPLETED = True, пустой = False."""
         tc = self._make_thick_change()
         assert tc.needs_traversal is True
@@ -277,13 +277,13 @@ class TestThickSceneChange:
         )
         assert no_traversal.needs_traversal is False
 
-    def test_thick_change_is_immutable(self):
+    def test_thick_change_is_immutable(self) -> None:
         """frozen=True: переназначение полей запрещено."""
         tc = self._make_thick_change()
         with pytest.raises(AttributeError):
-            tc.target = "npc_2"  # type: ignore[misc]
+            tc.target = "npc_2"
 
-    def test_thick_change_boundary_transition(self):
+    def test_thick_change_boundary_transition(self) -> None:
         """ThickSceneChange для boundary transition (ДОЛГ 6.2)."""
         tc = ThickSceneChange(
             change_type="npc_position",
@@ -320,13 +320,13 @@ class TestThickSceneChange:
 class TestEquivalenceValidator:
     """Верификация: классификация drift (5 классов, 4 уровня)."""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         self.validator = EquivalenceValidator()
         self.snap_id = UUID("12345678-1234-5678-1234-567812345678")
 
     # ── Class A: Cosmetic ─────────────────────────────────────────
 
-    def test_cosmetic_drift_small_position_diff(self):
+    def test_cosmetic_drift_small_position_diff(self) -> None:
         """A: Cosmetic — позиция отличается < 0.5 единиц."""
         drifts = self.validator.validate_position(
             snapshot_id=self.snap_id,
@@ -341,7 +341,7 @@ class TestEquivalenceValidator:
 
     # ── Class B: Projection ───────────────────────────────────────
 
-    def test_projection_drift_large_position_diff(self):
+    def test_projection_drift_large_position_diff(self) -> None:
         """B: Projection — позиция отличается > 0.5 единиц."""
         drifts = self.validator.validate_position(
             snapshot_id=self.snap_id,
@@ -354,7 +354,7 @@ class TestEquivalenceValidator:
 
     # ── Class C: Topological ──────────────────────────────────────
 
-    def test_topological_drift_different_nodes(self):
+    def test_topological_drift_different_nodes(self) -> None:
         """C: Topological — разные узлы графа."""
         drifts = self.validator.validate_topology(
             snapshot_id=self.snap_id,
@@ -367,7 +367,7 @@ class TestEquivalenceValidator:
         assert drifts[0].drift_class == DriftClass.TOPOLOGICAL
         assert drifts[0].drift_level == DriftLevel.TOPOLOGY
 
-    def test_topological_drift_canonical_prefix_normalization(self):
+    def test_topological_drift_canonical_prefix_normalization(self) -> None:
         """C: Topological — canonical ID с префиксом локации (нормализация)."""
         drifts = self.validator.validate_topology(
             snapshot_id=self.snap_id,
@@ -381,7 +381,7 @@ class TestEquivalenceValidator:
 
     # ── Class D: Causal ───────────────────────────────────────────
 
-    def test_causal_drift_boundary_mismatch(self):
+    def test_causal_drift_boundary_mismatch(self) -> None:
         """D: Causal — legacy boundary, shadow non-boundary."""
         drifts = self.validator.validate_boundary(
             snapshot_id=self.snap_id,
@@ -399,7 +399,7 @@ class TestEquivalenceValidator:
 
     # ── Class E: Ontological ──────────────────────────────────────
 
-    def test_ontological_drift_npc_missing_in_legacy(self):
+    def test_ontological_drift_npc_missing_in_legacy(self) -> None:
         """E: Ontological — NPC отсутствует в legacy, но есть в shadow."""
         drifts = self.validator.validate_position(
             snapshot_id=self.snap_id,
@@ -413,7 +413,7 @@ class TestEquivalenceValidator:
         assert drifts[0].drift_level == DriftLevel.IDENTITY
         assert drifts[0].is_fatal is True
 
-    def test_ontological_drift_npc_missing_in_shadow(self):
+    def test_ontological_drift_npc_missing_in_shadow(self) -> None:
         """E: Ontological — NPC есть в legacy, но отсутствует в shadow."""
         drifts = self.validator.validate_position(
             snapshot_id=self.snap_id,
@@ -427,7 +427,7 @@ class TestEquivalenceValidator:
 
     # ── No drift ──────────────────────────────────────────────────
 
-    def test_no_drift_identical_positions(self):
+    def test_no_drift_identical_positions(self) -> None:
         """Нет drift при идентичных позициях."""
         drifts = self.validator.validate_position(
             snapshot_id=self.snap_id,
@@ -438,7 +438,7 @@ class TestEquivalenceValidator:
         )
         assert len(drifts) == 0
 
-    def test_no_drift_both_missing(self):
+    def test_no_drift_both_missing(self) -> None:
         """Нет drift когда NPC отсутствует в обоих."""
         drifts = self.validator.validate_position(
             snapshot_id=self.snap_id,
@@ -449,7 +449,7 @@ class TestEquivalenceValidator:
         )
         assert len(drifts) == 0
 
-    def test_no_drift_same_boundary(self):
+    def test_no_drift_same_boundary(self) -> None:
         """Нет drift при одинаковых boundary resolutions."""
         drifts = self.validator.validate_boundary(
             snapshot_id=self.snap_id,

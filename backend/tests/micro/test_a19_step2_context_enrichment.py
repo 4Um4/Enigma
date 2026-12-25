@@ -17,7 +17,7 @@ from app.services.npc.epistemic_store import EpistemicStore
 from app.services.npc.epistemic_context_resolver import EpistemicContextResolver
 
 
-def test_belief_summary_structure():
+def test_belief_summary_structure() -> None:
     """BeliefSummary содержит все необходимые поля."""
     prop = Proposition(subject_id="X", predicate=Predicate.STOLE, object_id="Y")
     belief = BeliefSummary(proposition=prop, confidence=0.8, source_id="B", subject_id="X", object_id="Y")
@@ -27,14 +27,14 @@ def test_belief_summary_structure():
     assert belief.source_id == "B"
 
 
-def test_epistemic_context_has_recent_beliefs():
+def test_epistemic_context_has_recent_beliefs() -> None:
     """EpistemicContext содержит поле recent_beliefs."""
     ctx = EpistemicContext(agent_id="C")
     assert hasattr(ctx, "recent_beliefs")
     assert ctx.recent_beliefs == ()
 
 
-def test_resolver_populates_recent_beliefs():
+def test_resolver_populates_recent_beliefs() -> None:
     """EpistemicContextResolver заполняет recent_beliefs топ-3 убеждениями."""
     store = EpistemicStore()
 
@@ -83,7 +83,7 @@ def test_resolver_populates_recent_beliefs():
     assert ctx.recent_beliefs[0].object_id == "Y5"
 
 
-def test_resolver_empty_store():
+def test_resolver_empty_store() -> None:
     """EpistemicContextResolver корректно обрабатывает пустой store."""
     store = EpistemicStore()
     resolver = EpistemicContextResolver(store=store)
@@ -92,7 +92,7 @@ def test_resolver_empty_store():
     assert len(ctx.recent_beliefs) == 0
 
 
-def test_resolver_single_belief():
+def test_resolver_single_belief() -> None:
     """EpistemicContextResolver корректно обрабатывает одно убеждение."""
     store = EpistemicStore()
     prop = Proposition(subject_id="X", predicate=Predicate.STOLE, object_id="Y")

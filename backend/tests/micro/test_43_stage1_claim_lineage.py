@@ -44,7 +44,7 @@ def _claim_event(event_id, source, claim_id=None, target="npc_b", tick=5):
     return SimpleNamespace(id=event_id, source=source, payload=payload)
 
 
-def test_relay_preserves_claim_line():
+def test_relay_preserves_claim_line() -> None:
     """В2: ретрансляция сохраняет claim_id; одна реплика - одна линия у всех слушателей."""
     sub = _subscriber()
     sub.on_claim_event(_claim_event("ev-1", "npc_a", claim_id="claim-1"))
@@ -54,7 +54,7 @@ def test_relay_preserves_claim_line():
         assert rec.source_claim_id == "claim-1", f"{agent}: линия подменена на {rec.source_claim_id}"
 
 
-def test_relay_does_not_mint_new_claim():
+def test_relay_does_not_mint_new_claim() -> None:
     """Повторная ретрансляция той же линии не минтит новый claim."""
     sub = _subscriber()
     sub.on_claim_event(_claim_event("ev-1", "npc_a", claim_id="claim-1"))
@@ -64,7 +64,7 @@ def test_relay_does_not_mint_new_claim():
     assert "ev-2" not in (rec.seen_claim_ids or ())
 
 
-def test_first_utterance_mints_own_claim():
+def test_first_utterance_mints_own_claim() -> None:
     """Отсутствие claim_id в payload = первое высказывание: легитимный минт по event.id."""
     sub = _subscriber()
     sub.on_claim_event(_claim_event("ev-3", "npc_d", tick=7))

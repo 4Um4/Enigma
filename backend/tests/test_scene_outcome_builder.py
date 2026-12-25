@@ -111,7 +111,7 @@ def make_context(
 class TestSalienceCalculation:
     """Salience определяет приоритет внимания DM в сцене."""
 
-    def test_close_npc_has_higher_salience_than_far(self):
+    def test_close_npc_has_higher_salience_than_far(self) -> None:
         """Близкий NPC должен иметь выше salience, чем далёкий."""
         builder = SceneOutcomeBuilder()
 
@@ -136,7 +136,7 @@ class TestSalienceCalculation:
 
         assert close_outcome.salience > far_outcome.salience
 
-    def test_emotional_npc_has_higher_salience(self):
+    def test_emotional_npc_has_higher_salience(self) -> None:
         """NPC с сильной эмоцией должен иметь выше salience."""
         builder = SceneOutcomeBuilder()
 
@@ -161,7 +161,7 @@ class TestSalienceCalculation:
 
         assert emotional_outcome.salience > calm_outcome.salience
 
-    def test_targeting_player_increases_salience(self):
+    def test_targeting_player_increases_salience(self) -> None:
         """NPC, направляющий intent на игрока, имеет выше salience."""
         builder = SceneOutcomeBuilder()
 
@@ -188,7 +188,7 @@ class TestSalienceCalculation:
 
         assert hostile_outcome.salience > neutral_outcome.salience
 
-    def test_major_tier_gets_bonus(self):
+    def test_major_tier_gets_bonus(self) -> None:
         """MAJOR NPC получает бонус к salience."""
         builder = SceneOutcomeBuilder()
 
@@ -208,7 +208,7 @@ class TestSalienceCalculation:
 
         assert major_outcome.salience > minor_outcome.salience
 
-    def test_salience_is_bounded_0_to_1(self):
+    def test_salience_is_bounded_0_to_1(self) -> None:
         """Salience всегда в диапазоне [0, 1]."""
         builder = SceneOutcomeBuilder()
 
@@ -239,7 +239,7 @@ class TestSalienceCalculation:
 class TestTensionCalculation:
     """Tension определяет уровень напряжения сцены."""
 
-    def test_empty_decisions_gives_zero_tension(self):
+    def test_empty_decisions_gives_zero_tension(self) -> None:
         """Пустой список решений → нулевое напряжение."""
         builder = SceneOutcomeBuilder()
 
@@ -249,7 +249,7 @@ class TestTensionCalculation:
         assert outcome.tension.trend == TensionTrend.STABLE
         assert outcome.tension.focus == "environment"
 
-    def test_stress_increases_tension(self):
+    def test_stress_increases_tension(self) -> None:
         """Стресс NPC увеличивает уровень tension."""
         builder = SceneOutcomeBuilder()
 
@@ -267,7 +267,7 @@ class TestTensionCalculation:
 
         assert high_outcome.tension.level > low_outcome.tension.level
 
-    def test_trauma_causes_spike(self):
+    def test_trauma_causes_spike(self) -> None:
         """Новая травма вызывает TensionTrend.SPIKE."""
         builder = SceneOutcomeBuilder()
 
@@ -280,7 +280,7 @@ class TestTensionCalculation:
 
         assert outcome.tension.trend == TensionTrend.SPIKE
 
-    def test_will_override_causes_spike(self):
+    def test_will_override_causes_spike(self) -> None:
         """Смена воли (will_state_override) вызывает TensionTrend.SPIKE."""
         builder = SceneOutcomeBuilder()
 
@@ -293,7 +293,7 @@ class TestTensionCalculation:
 
         assert outcome.tension.trend == TensionTrend.SPIKE
 
-    def test_sources_contains_contributors(self):
+    def test_sources_contains_contributors(self) -> None:
         """Tension.sources содержит только NPC с вкладом > 0.01."""
         builder = SceneOutcomeBuilder()
 
@@ -312,7 +312,7 @@ class TestTensionCalculation:
         assert "silent" not in outcome.tension.sources
         assert outcome.tension.sources["contributor"] == pytest.approx(0.3, abs=0.01)
 
-    def test_tension_focus_is_highest_contributor(self):
+    def test_tension_focus_is_highest_contributor(self) -> None:
         """Tension.focus = NPC с максимальным вкладом."""
         builder = SceneOutcomeBuilder()
 
@@ -323,7 +323,7 @@ class TestTensionCalculation:
 
         assert outcome.tension.focus == "high"
 
-    def test_low_stress_gives_falling_trend(self):
+    def test_low_stress_gives_falling_trend(self) -> None:
         """Минимальный стресс → FALLING trend."""
         builder = SceneOutcomeBuilder()
 
@@ -342,7 +342,7 @@ class TestTensionCalculation:
 class TestVisibilityMapping:
     """Visibility определяет, как NPC виден игроку."""
 
-    def test_close_visible_npc_is_direct(self):
+    def test_close_visible_npc_is_direct(self) -> None:
         """Близкий видимый NPC → DIRECT."""
         builder = SceneOutcomeBuilder()
 
@@ -356,7 +356,7 @@ class TestVisibilityMapping:
 
         assert outcome.actors[0].visibility == Visibility.DIRECT
 
-    def test_far_visible_npc_is_indirect(self):
+    def test_far_visible_npc_is_indirect(self) -> None:
         """Далёкий видимый NPC → INDIRECT."""
         builder = SceneOutcomeBuilder()
 
@@ -370,7 +370,7 @@ class TestVisibilityMapping:
 
         assert outcome.actors[0].visibility == Visibility.INDIRECT
 
-    def test_hidden_npc_is_hidden(self):
+    def test_hidden_npc_is_hidden(self) -> None:
         """NPC вне LOS → HIDDEN."""
         builder = SceneOutcomeBuilder()
 
@@ -384,7 +384,7 @@ class TestVisibilityMapping:
 
         assert outcome.actors[0].visibility == Visibility.HIDDEN
 
-    def test_very_far_npc_is_hidden(self):
+    def test_very_far_npc_is_hidden(self) -> None:
         """NPC дальше HIDDEN_DISTANCE → HIDDEN."""
         builder = SceneOutcomeBuilder()
 
@@ -407,7 +407,7 @@ class TestVisibilityMapping:
 class TestLatentExtraction:
     """Latent — скрытые сигналы для DM (не для игрока)."""
 
-    def test_trauma_creates_latent_signal(self):
+    def test_trauma_creates_latent_signal(self) -> None:
         """Травма создаёт LatentSignal с типом TRAUMA."""
         builder = SceneOutcomeBuilder()
 
@@ -423,7 +423,7 @@ class TestLatentExtraction:
         assert trauma_signals[0].source == "wounded"
         assert "ранение" in trauma_signals[0].description
 
-    def test_will_override_creates_latent_signal(self):
+    def test_will_override_creates_latent_signal(self) -> None:
         """Смена воли создаёт LatentSignal с типом WILL_OVERRIDE."""
         builder = SceneOutcomeBuilder()
 
@@ -438,7 +438,7 @@ class TestLatentExtraction:
         assert len(will_signals) == 1
         assert will_signals[0].intensity == 0.9  # всегда критично
 
-    def test_integrity_crack_creates_latent_signal(self):
+    def test_integrity_crack_creates_latent_signal(self) -> None:
         """Трещины в личности (integrity < -0.2) создают LatentSignal."""
         builder = SceneOutcomeBuilder()
 
@@ -453,7 +453,7 @@ class TestLatentExtraction:
         assert len(crack_signals) == 1
         assert crack_signals[0].source == "cracking"
 
-    def test_small_integrity_drop_no_signal(self):
+    def test_small_integrity_drop_no_signal(self) -> None:
         """Маленькое падение integrity (> -0.2) НЕ создаёт сигнал."""
         builder = SceneOutcomeBuilder()
 
@@ -467,7 +467,7 @@ class TestLatentExtraction:
         crack_signals = [s for s in outcome.latent if s.signal_type == LatentSignalType.INTEGRITY_CRACK]
         assert len(crack_signals) == 0
 
-    def test_no_latent_for_calm_npc(self):
+    def test_no_latent_for_calm_npc(self) -> None:
         """Спокойный NPC без травм → пустой latent."""
         builder = SceneOutcomeBuilder()
 
@@ -489,7 +489,7 @@ class TestLatentExtraction:
 class TestActorsSorting:
     """Actors должны быть отсортированы по salience (высокие первые)."""
 
-    def test_actors_sorted_by_salience_descending(self):
+    def test_actors_sorted_by_salience_descending(self) -> None:
         """Список actors отсортирован по salience (убывание)."""
         builder = SceneOutcomeBuilder()
 
@@ -518,7 +518,7 @@ class TestActorsSorting:
         saliences = [a.salience for a in outcome.actors]
         assert saliences == sorted(saliences, reverse=True)
 
-    def test_first_actor_has_highest_salience(self):
+    def test_first_actor_has_highest_salience(self) -> None:
         """Первый элемент actors имеет максимальный salience."""
         builder = SceneOutcomeBuilder()
 
@@ -543,7 +543,7 @@ class TestActorsSorting:
 class TestPlayerOutcome:
     """PlayerOutcome отражает действие игрока."""
 
-    def test_success_outcome_on_true(self):
+    def test_success_outcome_on_true(self) -> None:
         """player_success=True → outcome='success'."""
         builder = SceneOutcomeBuilder()
 
@@ -551,7 +551,7 @@ class TestPlayerOutcome:
 
         assert outcome.player.outcome == "success"
 
-    def test_fail_outcome_on_false(self):
+    def test_fail_outcome_on_false(self) -> None:
         """player_success=False → outcome='fail'."""
         builder = SceneOutcomeBuilder()
 
@@ -559,7 +559,7 @@ class TestPlayerOutcome:
 
         assert outcome.player.outcome == "fail"
 
-    def test_player_action_text_preserved(self):
+    def test_player_action_text_preserved(self) -> None:
         """Текст действия игрока сохраняется в PlayerOutcome."""
         builder = SceneOutcomeBuilder()
 
@@ -576,7 +576,7 @@ class TestPlayerOutcome:
 class TestSceneChanges:
     """SceneChanges извлекаются из narrative_facts."""
 
-    def test_narrative_fact_becomes_scene_change(self):
+    def test_narrative_fact_becomes_scene_change(self) -> None:
         """narrative_fact из DecisionResult → scene_changes."""
         builder = SceneOutcomeBuilder()
 
@@ -589,7 +589,7 @@ class TestSceneChanges:
 
         assert "стул опрокинут" in outcome.scene_changes
 
-    def test_no_fact_no_change(self):
+    def test_no_fact_no_change(self) -> None:
         """Без narrative_fact → пустой scene_changes."""
         builder = SceneOutcomeBuilder()
 
@@ -608,7 +608,7 @@ class TestSceneChanges:
 class TestEdgeCases:
     """Граничные случаи."""
 
-    def test_empty_decisions_gives_empty_actors(self):
+    def test_empty_decisions_gives_empty_actors(self) -> None:
         """Пустой список решений → пустой actors."""
         builder = SceneOutcomeBuilder()
 
@@ -616,7 +616,7 @@ class TestEdgeCases:
 
         assert len(outcome.actors) == 0
 
-    def test_npc_not_in_context_distances_gets_default(self):
+    def test_npc_not_in_context_distances_gets_default(self) -> None:
         """NPC без записи в distances не падает, получает дефолт."""
         builder = SceneOutcomeBuilder()
 
@@ -629,7 +629,7 @@ class TestEdgeCases:
         assert len(outcome.actors) == 1
         assert outcome.actors[0].npc_id == "unknown_npc"
 
-    def test_immutable_output(self):
+    def test_immutable_output(self) -> None:
         """SceneOutcome и вложенные структуры — frozen (иммутабельны)."""
         builder = SceneOutcomeBuilder()
 
@@ -643,7 +643,7 @@ class TestEdgeCases:
         with pytest.raises(AttributeError):
             outcome.tension.level = 999.0
 
-    def test_visibility_confidence_default_is_1(self):
+    def test_visibility_confidence_default_is_1(self) -> None:
         """visibility_confidence по умолчанию = 1.0."""
         builder = SceneOutcomeBuilder()
 

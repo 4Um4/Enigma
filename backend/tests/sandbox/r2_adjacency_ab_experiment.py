@@ -86,7 +86,7 @@ class TeeStream:
             except Exception:
                 pass
 
-    def flush(self):
+    def flush(self) -> None:
         for s in self.streams:
             try:
                 s.flush()
@@ -129,7 +129,7 @@ def _dump_json(obj: Any, max_chars: int = 0) -> str:
 def _try_import_graph_compiler():
     """Try importing graph_compiler from frontend/map_editor."""
     try:
-        from app.services.spatial.graph_compiler import compile_graph  # type: ignore
+        from app.services.spatial.graph_compiler import compile_graph
 
         return compile_graph, "app.services.spatial.graph_compiler"
     except Exception:
@@ -141,7 +141,7 @@ def _try_import_graph_compiler():
 
         # Try direct import from frontend/map_editor
         sys.path.insert(0, str(_FRONTEND_ME))
-        from graph_compiler import compile_graph  # type: ignore
+        from graph_compiler import compile_graph
 
         return compile_graph, "graph_compiler (frontend/map_editor)"
     except Exception as e:
@@ -192,13 +192,13 @@ def _compile_map(compile_fn, map_data: dict, location_id: str = "tavern") -> dic
 
             # Extract boundary nodes (role == BOUNDARY)
             try:
-                from app.models.spatial_contracts import NodeRole  # type: ignore
+                from app.models.spatial_contracts import NodeRole
 
                 boundary_role = NodeRole.BOUNDARY
             except Exception:
                 # Try frontend path
                 try:
-                    from models.spatial_contracts import NodeRole  # type: ignore
+                    from models.spatial_contracts import NodeRole
 
                     boundary_role = NodeRole.BOUNDARY
                 except Exception:

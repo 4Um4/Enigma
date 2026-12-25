@@ -22,7 +22,7 @@ except ImportError as e:
     sys.exit(1)
 
 
-def test_multimodel():
+def test_multimodel() -> None:
     """Test multimodel LLM system using ModelRouter."""
     print("=" * 50)
     print("   Enigma Multimodel LLM Test")

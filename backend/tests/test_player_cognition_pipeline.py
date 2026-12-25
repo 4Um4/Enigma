@@ -233,7 +233,7 @@ def _make_scene_with_visible_npc(npc_id: str = "test_npc", distance: float = 3.0
 class TestPipelineSynthetic:
     """Синтетические данные — полный контроль над layout"""
 
-    def test_visible_npc_recognized(self):
+    def test_visible_npc_recognized(self) -> None:
         scene = _make_scene_with_visible_npc("guard_1", distance=3.0)
         config = PerceptionConfig(
             player_focus=PlayerFocus(focus_entity_id="guard_1"),
@@ -251,7 +251,7 @@ class TestPipelineSynthetic:
         assert guard.display_name, "NPC должен иметь display_name"
         assert guard.recognition_confidence > 0, "Узнавание должно быть > 0"
 
-    def test_npc_with_activity_gets_interpretation(self):
+    def test_npc_with_activity_gets_interpretation(self) -> None:
         scene = _make_scene_with_visible_npc("guard_1", distance=2.0)
         scene["npc_positions"]["guard_1"]["activity"] = "fighting"
         config = PerceptionConfig(
@@ -267,7 +267,7 @@ class TestPipelineSynthetic:
         inference_types = [inf.inference_type for inf in guard.inferences]
         assert "combat" in inference_types, "fighting activity должен дать combat inference"
 
-    def test_npc_behind_wall_not_visible(self):
+    def test_npc_behind_wall_not_visible(self) -> None:
         scene = _make_scene_with_visible_npc("guard_1", distance=3.0)
         # Ставим стену между игроком и NPC
         scene["spatial_walls"].append({"x1": 6.0, "y1": 0.0, "x2": 6.0, "y2": 10.0})
@@ -282,7 +282,7 @@ class TestPipelineSynthetic:
         assert not guard.visible, "NPC за стеной не должен быть видим"
         assert guard.los_blocked_by == "wall", "LOS должен быть заблокирован стеной"
 
-    def test_armed_npc_gets_physical_inference(self):
+    def test_armed_npc_gets_physical_inference(self) -> None:
         scene = _make_scene_with_visible_npc("guard_1", distance=3.0)
         scene["npc_positions"]["guard_1"]["visible_markers"] = ["sword", "armor"]
         scene["npc_positions"]["guard_1"]["activity"] = ""

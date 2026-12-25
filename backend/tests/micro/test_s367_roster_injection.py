@@ -50,14 +50,14 @@ def _qid(item):
     return q.question_id if q is not None else None
 
 
-def test_known_npc_no_question():
+def test_known_npc_no_question() -> None:
     items = _normalize(_rel("Люся"), ROSTER)
     assert len(items) == 1
     qid = _qid(items[0])
     assert qid is None or not qid.startswith("roster_mismatch"), "known NPC; got %r" % qid
 
 
-def test_unknown_npc_gets_question():
+def test_unknown_npc_gets_question() -> None:
     items = _normalize(_rel("старый пьянчужка"), ROSTER)
     assert len(items) == 1
     q = items[0].question
@@ -69,20 +69,20 @@ def test_unknown_npc_gets_question():
     assert items[0].needs_confirmation is True
 
 
-def test_ambiguous_phrase_gets_question():
+def test_ambiguous_phrase_gets_question() -> None:
     items = _normalize(_rel("старая Люся"), ROSTER)
     q = items[0].question
     assert q is not None and q.question_id == "roster_mismatch_0"
     assert q.target_span == "старая Люся"
 
 
-def test_absent_roster_disables_backstop():
+def test_absent_roster_disables_backstop() -> None:
     items = _normalize(_rel("старый пьянчужка"), None)
     qid = _qid(items[0])
     assert qid is None or not qid.startswith("roster_mismatch"), "roster=None disables; got %r" % qid
 
 
-def test_llm_identity_question_no_duplicate():
+def test_llm_identity_question_no_duplicate() -> None:
     raw = json.dumps(
         {
             "items": [
@@ -110,7 +110,7 @@ def test_llm_identity_question_no_duplicate():
     assert not any(it.question and it.question.question_id.startswith("roster_mismatch") for it in items)
 
 
-def test_prompt_contains_roster_block():
+def test_prompt_contains_roster_block() -> None:
     d = BiographyDecomposer()
     p = d.build_user_prompt("фрагмент биографии", [16], ROSTER)
     assert "ИЗВЕСТНЫЕ NPC (roster):" in p
@@ -121,13 +121,13 @@ def test_prompt_contains_roster_block():
     assert "ФРАГМЕНТ:" in p2
 
 
-def test_location_name_hint_not_backstopped():
+def test_location_name_hint_not_backstopped() -> None:
     items = _normalize(_loc("Серебряный волк"), ROSTER)
     qid = _qid(items[0])
     assert qid is None or not qid.startswith("roster_mismatch"), "name_hint place; got %r" % qid
 
 
-def test_effect_null_target_hint_not_backstopped():
+def test_effect_null_target_hint_not_backstopped() -> None:
     items = _normalize(_eff(None), ROSTER)
     qid = _qid(items[0])
     assert qid is None or not qid.startswith("roster_mismatch"), "null target_hint skip; got %r" % qid

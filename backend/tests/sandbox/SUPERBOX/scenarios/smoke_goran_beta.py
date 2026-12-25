@@ -512,7 +512,7 @@ def analyze_results(ctrl_res: dict, exp_res: dict) -> None:
     print("=" * 40)
 
 
-def run_smoke_beta():
+def run_smoke_beta() -> None:
     logging.basicConfig(level=logging.INFO)
     print("=" * 64)
     print(" SMOKE-GORAN (β): CONTROL (Goran вне LOS)")

@@ -68,7 +68,7 @@ def _simulated_social_action_gate(arb_result, wv_rejected: bool = False) -> bool
 # ── Tests ──────────────────────────────────────────────────────────
 
 
-def test_deferred_blocks_social_action():
+def test_deferred_blocks_social_action() -> None:
     """1: DEFERRED → SOCIAL_ACTION не публикуется."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)
@@ -78,7 +78,7 @@ def test_deferred_blocks_social_action():
     assert _simulated_social_action_gate(result) is False
 
 
-def test_wv_rejected_blocks_social_action():
+def test_wv_rejected_blocks_social_action() -> None:
     """2: WV rejected → SOCIAL_ACTION не публикуется."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -88,7 +88,7 @@ def test_wv_rejected_blocks_social_action():
     assert _simulated_social_action_gate(result, wv_rejected=True) is False
 
 
-def test_arbiter_fault_blocks_social_action():
+def test_arbiter_fault_blocks_social_action() -> None:
     """3: BodyArbiter fault → SOCIAL_ACTION не публикуется (fail-closed)."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -96,7 +96,7 @@ def test_arbiter_fault_blocks_social_action():
     assert _simulated_social_action_gate(result) is False
 
 
-def test_authorized_plus_wv_pass_allows_social_action():
+def test_authorized_plus_wv_pass_allows_social_action() -> None:
     """4: AUTHORIZED + WV pass → SOCIAL_ACTION публикуется."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -106,7 +106,7 @@ def test_authorized_plus_wv_pass_allows_social_action():
     assert _simulated_social_action_gate(result, wv_rejected=False) is True
 
 
-def test_no_avatar_intent_allows_social_action():
+def test_no_avatar_intent_allows_social_action() -> None:
     """4b: Нет Avatar → Player AUTHORIZED → SOCIAL_ACTION публикуется."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -116,7 +116,7 @@ def test_no_avatar_intent_allows_social_action():
     assert _simulated_social_action_gate(result) is True
 
 
-def test_compatible_intents_allow_social_action():
+def test_compatible_intents_allow_social_action() -> None:
     """4c: COMPATIBLE → Player AUTHORIZED → SOCIAL_ACTION публикуется."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)
@@ -127,7 +127,7 @@ def test_compatible_intents_allow_social_action():
     assert _simulated_social_action_gate(result) is True
 
 
-def test_repeated_tick_no_double_publish():
+def test_repeated_tick_no_double_publish() -> None:
     """6: Повторный тик → одна авторизация, нет двойной публикации.
     Pipeline continuity сохраняет intent_id — SOCIAL_ACTION published
     once per AUTHORIZED intent (effect_status должен предотвращать дубль).
@@ -146,7 +146,7 @@ def test_repeated_tick_no_double_publish():
     assert player["intent_id"] is not None
 
 
-def test_downstream_projections_only_after_authorization():
+def test_downstream_projections_only_after_authorization() -> None:
     """7: Projections (ACTOR_ATTACKS, COMMUNICATION_CLAIM) создаются
     только если SOCIAL_ACTION опубликован (AUTHORIZED)."""
     scene, uuids = _fresh_scene_with_uuids()
@@ -162,7 +162,7 @@ def test_downstream_projections_only_after_authorization():
     # (SocialActionSubscriber only fires on SOCIAL_ACTION event)
 
 
-def test_no_player_intent_blocks_social_action():
+def test_no_player_intent_blocks_social_action() -> None:
     """8: Нет Player Intent → SOCIAL_ACTION не публикуется."""
     scene, uuids = _fresh_scene_with_uuids()
     arb = BodyArbiter()

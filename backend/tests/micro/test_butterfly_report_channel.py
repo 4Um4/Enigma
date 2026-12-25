@@ -30,7 +30,7 @@ def _record(agent: str, subj: str, pred: Predicate, obj: str, conf: float = 0.5,
     )
 
 
-def test_witness_gets_report_proposition():
+def test_witness_gets_report_proposition() -> None:
     """Люся (свидетель) знает об оскорблении Торнина → report_proposition + spread_rumor boost."""
     store = EpistemicStore()
     store.upsert(_record("maid_lusya", "player", Predicate.INSULTED, "tavern_keeper_tornin", conf=0.5))
@@ -49,7 +49,7 @@ def test_witness_gets_report_proposition():
     assert mods.get("talk", 0) > 0
 
 
-def test_victim_no_report_but_self_channel():
+def test_victim_no_report_but_self_channel() -> None:
     """Торнин (жертва) — report_proposition is None, но claims_about_self растёт talk."""
     store = EpistemicStore()
     store.upsert(_record("tavern_keeper_tornin", "player", Predicate.INSULTED, "tavern_keeper_tornin", conf=0.5))
@@ -65,7 +65,7 @@ def test_victim_no_report_but_self_channel():
     assert mods.get("talk", 0) > 0, f"self-boost talk missing: {mods}"
 
 
-def test_below_threshold_no_report():
+def test_below_threshold_no_report() -> None:
     """Запись ниже REPORT_CONFIDENCE_THRESHOLD не даёт report."""
     store = EpistemicStore()
     store.upsert(
@@ -79,7 +79,7 @@ def test_below_threshold_no_report():
     assert ctx.report_proposition is None
 
 
-def test_stole_enters_report_and_threat():
+def test_stole_enters_report_and_threat() -> None:
     """A21.2 (bee87a5c): STOLE третьего лица попадает в report (слух о краже)
     и остаётся в threat-канале — разделение каналов сохранено."""
     store = EpistemicStore()

@@ -37,7 +37,7 @@ def _make_task(speaker, audience, topic):
     )
 
 
-def test_t2b_production_dialogue_execution_path():
+def test_t2b_production_dialogue_execution_path() -> None:
     mock_router = _make_mock_router()
     executor = DialogueExecutor(
         router=mock_router,

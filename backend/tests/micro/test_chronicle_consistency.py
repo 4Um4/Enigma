@@ -41,7 +41,7 @@ REG = CanonicalRegistry(
 )
 
 
-def test_wara_old_document_without_new_fields():
+def test_wara_old_document_without_new_fields() -> None:
     d = document_to_dict(_doc("a", 20, []))
     d.pop("game_start_age", None)
     d.pop("event_groups", None)
@@ -50,7 +50,7 @@ def test_wara_old_document_without_new_fields():
     assert document_to_dict(back) == document_to_dict(document_from_dict(document_to_dict(back)))
 
 
-def test_intra_gap_window_between_anchors():
+def test_intra_gap_window_between_anchors() -> None:
     # ordinal различны — иначе сортировка dated схлопывает порядок (дефолт 0)
     doc = _doc(
         "a",
@@ -66,7 +66,7 @@ def test_intra_gap_window_between_anchors():
     assert len(gaps) == 1 and gaps[0].payload["window"] == [10, 14]
 
 
-def test_cross_age_math_merge_candidate():
+def test_cross_age_math_merge_candidate() -> None:
     # start: Люся 14 / Торнин 45 → delta = -31; её 9 ↔ его 40 (9-40=-31 ✓)
     lusya = _doc("maid_lusya", 14, [_entry("maid_lusya", eid="l1", historical_age=9)])
     tornin = _doc("tavern_keeper_tornin", 45, [_entry("tavern_keeper_tornin", eid="t1", historical_age=40)])
@@ -77,7 +77,7 @@ def test_cross_age_math_merge_candidate():
     assert all("maid" not in f.payload.get("shared_roles", []) for f in merges)
 
 
-def test_cross_shared_role_guard_known_vs_unknown():
+def test_cross_shared_role_guard_known_vs_unknown() -> None:
     # «стражник»-неизвестный у Люси ↔ guard_borko-именованный у Борко: роли совместимы
     lusya = _doc(
         "maid_lusya",
@@ -101,7 +101,7 @@ def test_cross_shared_role_guard_known_vs_unknown():
     assert len(merges) == 1 and "guard" in merges[0].payload["shared_roles"]
 
 
-def test_cross_time_incompatible_no_candidate():
+def test_cross_time_incompatible_no_candidate() -> None:
     lusya = _doc(
         "maid_lusya",
         14,
@@ -119,7 +119,7 @@ def test_cross_time_incompatible_no_candidate():
     assert rep.by_kind("MERGE_CANDIDATE") == ()
 
 
-def test_canon_alias_resolution_and_unknown_npc_contradiction():
+def test_canon_alias_resolution_and_unknown_npc_contradiction() -> None:
     doc = _doc(
         "maid_lusya",
         None,
@@ -135,7 +135,7 @@ def test_canon_alias_resolution_and_unknown_npc_contradiction():
     assert any(f.kind == "CONTRADICTION" and "ghost_none" in f.message for f in rep.findings)
 
 
-def test_canon_secret_known_by_mismatch():
+def test_canon_secret_known_by_mismatch() -> None:
     reg = CanonicalRegistry(
         alias_to_npc={},
         archetype_of={"maid_lusya": "maid"},
@@ -157,7 +157,7 @@ def test_canon_secret_known_by_mismatch():
     assert len(sync) == 1 and sync[0].payload["secret_id"] == "lusya_orm_borko"
 
 
-def test_tail_window_uses_game_start_age():
+def test_tail_window_uses_game_start_age() -> None:
     """Недатированное событие ПОСЛЕ последнего якоря: правая граница = game_start_age."""
     doc = _doc(
         "a",
@@ -169,7 +169,7 @@ def test_tail_window_uses_game_start_age():
     assert len(gaps) == 1 and gaps[0].payload["window"] == [10, 30]
 
 
-def test_canon_unknown_name_question():
+def test_canon_unknown_name_question() -> None:
     """Имя вне канона и вне словаря ролей («Лом») → QUESTION-карточка автору."""
     doc = _doc(
         "maid_lusya",

@@ -17,7 +17,7 @@ from app.services.combat.injury_processor import InjuryProcessor
 from app.services.combat.physiology_decay_handler import PhysiologyDecayHandler
 
 
-def test_chronic_pain_equilibrium():
+def test_chronic_pain_equilibrium() -> None:
     """
     ADR-141: InjuryProcessor генерирует pain_delta, компенсирующий Decay.
     Pipeline симулирует TickOrchestrator: all_npcs_raw (вложенный) -> projection (плоский) -> handlers.

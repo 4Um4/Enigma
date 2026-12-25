@@ -38,7 +38,7 @@ NPC_A = "guard_borko"
 NPC_B = "thief_shadow"
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("SUPERBOX-016: Runtime TaskScheduler Epistemic Closure")
     print("=" * 60)

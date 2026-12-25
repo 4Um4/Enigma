@@ -41,7 +41,7 @@ def test_intro_forms(text, expected):
     assert _intro_name(text) == expected
 
 
-def test_greeting_and_crowd_flags():
+def test_greeting_and_crowd_flags() -> None:
     c = _comp()
     fast = c._fast_path_parse("Здравствуйте, народ! Я Дав12 если что.", None)
     types = [str(a["type"]) for a in (fast.semantic_acts or [])]
@@ -49,7 +49,7 @@ def test_greeting_and_crowd_flags():
     assert fast.target_reference == "народ"
 
 
-def test_inert_on_etalon_question():
+def test_inert_on_etalon_question() -> None:
     # Эталонная фраза сценария 4: якорь молчит — прежний путь (LLM).
     fast = _comp()._fast_path_parse("Люся, сколько ты уже работаешь у Торнина?", None)
     if fast is not None:
@@ -57,7 +57,7 @@ def test_inert_on_etalon_question():
         assert "SELF_INTRODUCTION" not in types
 
 
-def test_inert_on_verb_after_ya():
+def test_inert_on_verb_after_ya() -> None:
     # «я хочу» — после «я» слово с малой буквы: не имя.
     fast = _comp()._fast_path_parse("Я хочу чаю.", None)
     if fast is not None:
@@ -65,6 +65,6 @@ def test_inert_on_verb_after_ya():
         assert "SELF_INTRODUCTION" not in types
 
 
-def test_refusal_form_is_not_name():
+def test_refusal_form_is_not_name() -> None:
     # «Моё имя — тайна» — «тайна» в стоп-словаре: имени нет.
     assert _intro_name("Моё имя — тайна.") in (None,)

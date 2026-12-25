@@ -72,7 +72,7 @@ def _pressure_updates(result):
 
 
 # ── T1: WARA round-trip (to_persistence_dict ↔ from_legacy) ──
-def test_pressure_accumulator_wara_roundtrip():
+def test_pressure_accumulator_wara_roundtrip() -> None:
     real_dict = _make_base_dict(pressure_accumulator={"idle|flee": 0.4, "observe|approach": 0.9})
     state = NPCStateAdapter.from_legacy(real_dict)
     assert state.pressure_accumulator == {
@@ -92,7 +92,7 @@ def test_pressure_accumulator_wara_roundtrip():
 
 
 # ── T2: apply_batch применяет pressure из дельты ──
-def test_apply_batch_applies_pressure_update():
+def test_apply_batch_applies_pressure_update() -> None:
     app = StateApplicator(relationship_store=MagicMock())
     npc_dict = _make_base_dict()
     app.apply_batch(
@@ -110,7 +110,7 @@ def test_apply_batch_applies_pressure_update():
 
 
 # ── T3: None pressure → no write ──
-def test_apply_batch_skips_none_pressure():
+def test_apply_batch_skips_none_pressure() -> None:
     app = StateApplicator(relationship_store=MagicMock())
     npc_dict = _make_base_dict()
     app.apply_batch(
@@ -122,7 +122,7 @@ def test_apply_batch_skips_none_pressure():
 
 
 # ── T4: StateDeltas accepts optional pressure field ──
-def test_state_deltas_pressure_field_optional():
+def test_state_deltas_pressure_field_optional() -> None:
     d = StateDeltas(npc_id="x", pressure_accumulator_update={("a", "b"): 0.5})
     assert d.pressure_accumulator_update == {("a", "b"): 0.5}
     d2 = StateDeltas(npc_id="x")
@@ -130,7 +130,7 @@ def test_state_deltas_pressure_field_optional():
 
 
 # ── T5: compute() does NOT mutate state.pressure_accumulator ──
-def test_compute_does_not_mutate_pressure_accumulator():
+def test_compute_does_not_mutate_pressure_accumulator() -> None:
     real_dict = _make_base_dict(
         intent=Intent.OBSERVE.value,
         pressure_accumulator={"observe|flee": 0.4},

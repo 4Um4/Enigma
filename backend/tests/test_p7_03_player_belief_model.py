@@ -23,11 +23,11 @@ class TestP703PlayerBeliefModel:
     def model(self) -> PlayerBeliefModel:
         return PlayerBeliefModel()
 
-    def test_initial_state_is_empty(self, model: PlayerBeliefModel):
+    def test_initial_state_is_empty(self, model: PlayerBeliefModel) -> None:
         assert model.get_confidence_for_secret("lusya_basement") == 0.0
         assert model.get_belief_for_secret("lusya_basement") is None
 
-    def test_support_accumulates(self, log: ObservationLog, model: PlayerBeliefModel):
+    def test_support_accumulates(self, log: ObservationLog, model: PlayerBeliefModel) -> None:
         """Поддержка накапливается симметрично (без насыщения)."""
         obs1 = log.add(tick=1, observation_type="x", content="y", source_id="z", source_type=ObservationSourceType.NPC)
         ev1 = log.add_evidence(obs1.observation_id, "sec1", 0.6, EvidencePolarity.SUPPORTS)
@@ -41,7 +41,7 @@ class TestP703PlayerBeliefModel:
 
         assert model.get_belief_for_secret("sec1").support_mass == 1.2
 
-    def test_contradiction_reduces_confidence(self, log: ObservationLog, model: PlayerBeliefModel):
+    def test_contradiction_reduces_confidence(self, log: ObservationLog, model: PlayerBeliefModel) -> None:
         """Противоречие снижает уверенность."""
         obs1 = log.add(tick=1, observation_type="x", content="y", source_id="z", source_type=ObservationSourceType.NPC)
         ev1 = log.add_evidence(obs1.observation_id, "sec1", 0.8, EvidencePolarity.SUPPORTS)
@@ -55,7 +55,7 @@ class TestP703PlayerBeliefModel:
 
         assert model.get_confidence_for_secret("sec1") == pytest.approx(0.3)
 
-    def test_belief_reversal_to_false(self, log: ObservationLog, model: PlayerBeliefModel):
+    def test_belief_reversal_to_false(self, log: ObservationLog, model: PlayerBeliefModel) -> None:
         """Сильное противоречие меняет убеждение на FALSE."""
         obs1 = log.add(tick=1, observation_type="x", content="y", source_id="z", source_type=ObservationSourceType.NPC)
         ev1 = log.add_evidence(obs1.observation_id, "sec1", 0.9, EvidencePolarity.SUPPORTS)
@@ -73,7 +73,7 @@ class TestP703PlayerBeliefModel:
         # support=0.9, contradiction=1.8 -> net=-0.9 -> FALSE
         assert model.get_belief_for_secret("sec1").belief_value == BeliefValue.FALSE
 
-    def test_evidence_idempotency(self, log: ObservationLog, model: PlayerBeliefModel):
+    def test_evidence_idempotency(self, log: ObservationLog, model: PlayerBeliefModel) -> None:
         """Повторная обработка того же наблюдения не меняет массы."""
         obs1 = log.add(tick=1, observation_type="x", content="y", source_id="z", source_type=ObservationSourceType.NPC)
         ev1 = log.add_evidence(obs1.observation_id, "sec1", 0.5, EvidencePolarity.SUPPORTS)
@@ -84,7 +84,7 @@ class TestP703PlayerBeliefModel:
         model.update_from_evidence(obs1, ev1)  # Повтор
         assert model.get_belief_for_secret("sec1").support_mass == initial_mass
 
-    def test_contradictory_evidence_preserves_history(self, log: ObservationLog, model: PlayerBeliefModel):
+    def test_contradictory_evidence_preserves_history(self, log: ObservationLog, model: PlayerBeliefModel) -> None:
         """Противоречивые доказательства не стирают историю, а суммируются (support vs contradiction)."""
         obs1 = log.add(tick=1, observation_type="x", content="y", source_id="z", source_type=ObservationSourceType.NPC)
         ev1 = log.add_evidence(obs1.observation_id, "sec1", 0.9, EvidencePolarity.SUPPORTS)
@@ -105,7 +105,7 @@ class TestP703PlayerBeliefModel:
         assert model.get_belief_for_secret("sec1").belief_value == BeliefValue.TRUE
         assert model.get_belief_for_secret("sec1").support_mass == 1.8
 
-    def test_direct_evidence_blackmail(self, model: PlayerBeliefModel):
+    def test_direct_evidence_blackmail(self, model: PlayerBeliefModel) -> None:
         """Прямое доказательство (шантаж) добавляет поддержку. Требует evidence_id."""
         model.register_direct_evidence("goran_contraband", EvidencePolarity.SUPPORTS, 1.0, evidence_id="blackmail_001")
         belief = model.get_belief_for_secret("goran_contraband")

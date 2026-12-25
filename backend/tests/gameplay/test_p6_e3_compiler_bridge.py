@@ -43,7 +43,7 @@ def _fixtures():
     return compiler, log, truth, state
 
 
-def test_t6_blackmail_discovery_via_bridge():
+def test_t6_blackmail_discovery_via_bridge() -> None:
     """BLACKMAIL: golden-паритет (ассерты фазы 1 неизменны) + P6-владение."""
     compiler, log, truth, state = _fixtures()
     compiler.process_action(
@@ -69,7 +69,7 @@ def test_t6_blackmail_discovery_via_bridge():
     assert state.observations[0].source_id == "maid_lusya"
 
 
-def test_t6_dialogue_discovery_via_bridge():
+def test_t6_dialogue_discovery_via_bridge() -> None:
     """DIALOGUE с secret_id: golden-паритет + P6-владение (контур 2)."""
     compiler, log, truth, state = _fixtures()
     compiler.process_action(

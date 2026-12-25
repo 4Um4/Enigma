@@ -17,7 +17,7 @@ from app.domain.intent_profile import ActionType
 from app.services.input.intent_compressor import IntentCompressor
 
 
-def test_fast_path_emotional_vector_injection():
+def test_fast_path_emotional_vector_injection() -> None:
     """ДОКАЗЫВАЕТ: Fast path инжектит ненулевой EmotionalVector для ATTACK (ADR-088).
 
     Без этого NPC не испытывают агрессию при атаке — тихий каузальный сбой.

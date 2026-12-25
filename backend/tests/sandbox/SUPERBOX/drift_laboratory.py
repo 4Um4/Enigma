@@ -2176,7 +2176,7 @@ class _Tee:
             f.write(obj)
             f.flush()
 
-    def flush(self):
+    def flush(self) -> None:
         for f in self.files:
             f.flush()
 

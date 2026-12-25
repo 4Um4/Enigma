@@ -352,13 +352,13 @@ def test_d72_prune_atomicity_on_error(tmp_path: Path) -> None:
                 return self._real.execute(sql)
             return self._real.execute(sql, params)
 
-        def commit(self):
+        def commit(self) -> None:
             self._real.commit()
 
-        def rollback(self):
+        def rollback(self) -> None:
             self._real.rollback()
 
-        def close(self):
+        def close(self) -> None:
             self._real.close()
 
         def __getattr__(self, name):
@@ -368,13 +368,13 @@ def test_d72_prune_atomicity_on_error(tmp_path: Path) -> None:
     # транзакция уже открыта (BEGIN IMMEDIATE в prune), часть
     # сессий уже удалена в RAM-логике, но в БД ещё не закоммичена.
     proxy = _FailingConnProxy(real_conn, fail_on=8)
-    store.conn = proxy  # type: ignore[method-assign]
+    store.conn = proxy
     try:
         with pytest.raises(sqlite3.OperationalError, match="simulated"):
             store.prune_old_sessions(keep_last=2)
     finally:
         # Восстановим настоящий conn для проверок ниже
-        store.conn = real_conn  # type: ignore[method-assign]
+        store.conn = real_conn
     assert store.count_sessions() == 5, "atomicity broken: sessions deleted"
     dependent_tables = [
         "tick_snapshots",

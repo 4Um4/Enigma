@@ -10,7 +10,7 @@ from app.models.npc_state import NPCState
 
 
 class TestBeliefSingleWriter:
-    def test_direct_write_raises_error(self):
+    def test_direct_write_raises_error(self) -> None:
         """Попытка прямой записи в beliefs из произвольного модуля должна поднять ArchitecturalViolationError."""
         # Создаём валидный NPCState через конструктор (допустимо в тесте)
         state = NPCState(npc_id="test_npc")

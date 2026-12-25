@@ -98,7 +98,7 @@ def attach_persistence_spies(loop: Any) -> Dict[str, Any]:
         _stamp("PERSIST.commit_tick_result:EXIT")
         return result
 
-    sm.commit_tick_result = _spy_ctr  # type: ignore
+    sm.commit_tick_result = _spy_ctr
     refs["sm"] = sm
 
     # 2. SceneStateManager.save_scene_state
@@ -116,7 +116,7 @@ def attach_persistence_spies(loop: Any) -> Dict[str, Any]:
         _stamp("PERSIST.save_scene_state:EXIT")
         return result
 
-    sm.save_scene_state = _spy_sss  # type: ignore
+    sm.save_scene_state = _spy_sss
 
     # 3. SqlitePersistenceAdapter.atomic_commit / atomic_commit_all
     spa = getattr(sm, "_persistence", None)
@@ -136,7 +136,7 @@ def attach_persistence_spies(loop: Any) -> Dict[str, Any]:
             _stamp("PERSIST.atomic_commit:EXIT", result=result)
             return result
 
-        spa.atomic_commit = _spy_ac  # type: ignore
+        spa.atomic_commit = _spy_ac
 
         orig_aca = spa.atomic_commit_all
 
@@ -159,7 +159,7 @@ def attach_persistence_spies(loop: Any) -> Dict[str, Any]:
             _stamp("PERSIST.atomic_commit_all:EXIT", result=result)
             return result
 
-        spa.atomic_commit_all = _spy_aca  # type: ignore
+        spa.atomic_commit_all = _spy_aca
         refs["spa"] = spa
     return refs
 
@@ -265,7 +265,7 @@ def snapshot_scene_state_epistemic(loop: Any) -> Dict[str, Any]:
 
 
 # === Publish PLAYER_INSULTS ===
-def publish_insult(target_id: str = "maid_lusya"):
+def publish_insult(target_id: str = "maid_lusya") -> None:
     payload = {
         "action_type": "player_insults",
         "target_id": target_id,

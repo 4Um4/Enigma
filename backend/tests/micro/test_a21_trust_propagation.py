@@ -30,7 +30,7 @@ class MockRelationshipStore:
         return rel
 
 
-def test_trust_propagation_chain_dampening():
+def test_trust_propagation_chain_dampening() -> None:
     """
     Сценарий: A (вор) рассказывает C (служанке) о краже. C рассказывает D (стражу).
     D очень доверяет C (0.9), но не доверяет A (0.1).

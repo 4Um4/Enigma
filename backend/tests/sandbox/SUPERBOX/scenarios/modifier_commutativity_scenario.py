@@ -25,7 +25,7 @@ logger = logging.getLogger("COMMUTATIVITY_TEST")
 from app.services.npc.decision_hub import DecisionHub
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("🔄 СУПЕРБОКС-013: Коммутативность Модификаторов")
     print("=" * 60)

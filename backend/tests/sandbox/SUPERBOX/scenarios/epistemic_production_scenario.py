@@ -46,7 +46,7 @@ NPC_B = "merchant_goran"  # Жертва (субъект лжи)
 NPC_C = "blacksmith_orm"  # Слушатель, находящийся рядом в таверне
 
 
-def setup_world(game_loop, inject_lie: bool):
+def setup_world(game_loop, inject_lie: bool) -> None:
     """Инициализирует мир и очищает EpistemicStore для чистого эксперимента."""
     from app.services.game_loop.scene_init import ensure_scene_initialized
 

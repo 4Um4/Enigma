@@ -155,7 +155,7 @@ def run_will_sandbox() -> bool:
 
 
 @pytest.mark.parametrize("run_id", range(8))
-def test_will_sandbox_deterministic(run_id: int):
+def test_will_sandbox_deterministic(run_id: int) -> None:
     """Pytest обёртка: 8 прогонов гарантируют детерминизм."""
     assert run_will_sandbox() is True
 

@@ -41,7 +41,7 @@ def _event(seq, tick, day, related=(), prov="direct_dialogue"):
     )
 
 
-def test_a6_compressed_carries_time_and_links():
+def test_a6_compressed_carries_time_and_links() -> None:
     events = [
         _event(1, 100, 3, related=("c1",)),
         _event(2, 101, 3, related=("c2",)),
@@ -57,7 +57,7 @@ def test_a6_compressed_carries_time_and_links():
     assert set(results[0].removed_ids) == {"seq_1", "seq_2", "seq_3"}
 
 
-def test_a6_guard_compressed_without_flag_fails_loud():
+def test_a6_guard_compressed_without_flag_fails_loud() -> None:
     with pytest.raises(ValueError):
         EventMemory(
             event_type="fight",
@@ -70,7 +70,7 @@ def test_a6_guard_compressed_without_flag_fails_loud():
         )
 
 
-def test_a6_unknown_provenance_still_legal():
+def test_a6_unknown_provenance_still_legal() -> None:
     e = EventMemory(
         event_type="fight",
         target_id="player",
@@ -81,7 +81,7 @@ def test_a6_unknown_provenance_still_legal():
     assert e.provenance == "unknown" and not e.is_compressed
 
 
-def test_a6_decay_preserves_time_and_links():
+def test_a6_decay_preserves_time_and_links() -> None:
     e = _event(7, 77, 5, related=("c9",))
     d = e.decayed(game_days=2.0)
     assert d.tick == 77

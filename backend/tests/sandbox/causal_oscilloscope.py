@@ -35,28 +35,28 @@ class CausalProbe:
         self.domain = domain
         self.trace: List[CausalFrame] = []
 
-    def observe(self, tick: int, entity_id: str, event: str, data: Dict[str, Any]):
+    def observe(self, tick: int, entity_id: str, event: str, data: Dict[str, Any]) -> None:
         self.trace.append(CausalFrame(tick=tick, domain=self.domain, entity_id=entity_id, event=event, data=data))
 
 
 class PressureProbe(CausalProbe):
     """Наблюдает за возникновением психологического давления (Физика Власти)."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__("PressureProbe", "PRESSURE")
 
 
 class UtilityProbe(CausalProbe):
     """Наблюдает за искажением пространства решений NPC."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__("UtilityProbe", "UTILITY")
 
 
 class TraversalProbe(CausalProbe):
     """Наблюдает за материализацией решения в физическое движение."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         super().__init__("TraversalProbe", "TRAVERSAL")
 
 
@@ -66,13 +66,13 @@ class CausalOscilloscope:
     Собирает данные с пробников и визуализирует каузальную цепь.
     """
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.pressure = PressureProbe()
         self.utility = UtilityProbe()
         self.traversal = TraversalProbe()
         self._current_tick: int = 0
 
-    def set_tick(self, tick: int):
+    def set_tick(self, tick: int) -> None:
         self._current_tick = tick
 
     def trace_flow(self) -> str:

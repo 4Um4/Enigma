@@ -34,7 +34,7 @@ def _ctx(tick_number: int, shared=None) -> SimpleNamespace:
     )
 
 
-def test_midgame_scale_switch_increments_exact_10_per_ts():
+def test_midgame_scale_switch_increments_exact_10_per_ts() -> None:
     """1x->2x->6x->12x в середине прогона: каждый тик несёт ровно 10*ts
     игр.сек, независимо от предыдущих масштабов."""
     orch = _orch()
@@ -59,7 +59,7 @@ def test_guard_invalid_scale_falls_back_to_1(bad):
     assert ctx.scene_state["game_time_seconds"] == GAME_TICK_INTERVAL_SECONDS
 
 
-def test_missing_key_defaults_to_1():
+def test_missing_key_defaults_to_1() -> None:
     """Ключа time_scale нет в scene_state — обычный тик."""
     orch = _orch()
     ctx = _ctx(tick_number=1)
@@ -67,7 +67,7 @@ def test_missing_key_defaults_to_1():
     assert ctx.scene_state["game_time_seconds"] == GAME_TICK_INTERVAL_SECONDS
 
 
-def test_time_independent_of_tick_counter():
+def test_time_independent_of_tick_counter() -> None:
     """BUG-P0-01: время берётся из scene_state; номер тика скорость не
     задаёт — одинаковый масштаб с разными tick_number даёт одно время."""
     a, b = _orch(), _orch()
@@ -79,7 +79,7 @@ def test_time_independent_of_tick_counter():
     assert ca.scene_state["game_time_seconds"] == cb.scene_state["game_time_seconds"] == 120
 
 
-def test_freeze_invariant_holds_across_scale_changes():
+def test_freeze_invariant_holds_across_scale_changes() -> None:
     """INV-TIME-FREEZE: при смене масштаба время монотонно растёт —
     _advance_idle_time не бросает SimulationIntegrityError."""
     orch = _orch()
@@ -93,7 +93,7 @@ def test_freeze_invariant_holds_across_scale_changes():
     assert ctx.scene_state["game_time_seconds"] == GAME_TICK_INTERVAL_SECONDS * total_scales
 
 
-def test_shared_context_synced():
+def test_shared_context_synced() -> None:
     """Idle-путь синхронизирует время и в shared_context."""
     orch = _orch()
     shared = SimpleNamespace(game_time_seconds=0)

@@ -124,7 +124,7 @@ def execute_scheduler(game_loop, result):
     return _events
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("🌍 СУПЕРБОКС-012: Каузальное Событие Мира")
     print("=" * 60)

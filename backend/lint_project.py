@@ -62,7 +62,7 @@ def _check_orphan_methods(tree: ast.AST, file: str) -> list[LintIssue]:
                         names.add(kw.value.id)
         return names
 
-    def _walk(node: ast.AST, parent_path: str = ""):
+    def _walk(node: ast.AST, parent_path: str = "") -> None:
         # Если внутри функции, собираем имена-аргументы, чтобы не ругаться на моки
         passed_names = _get_used_names_as_args(node) if parent_path else set()
 

@@ -129,7 +129,7 @@ def phi_stable_check(
 # =====================================================================
 
 
-def test_social_phase_transition():
+def test_social_phase_transition() -> None:
     """
     Доказывает:
     1. Дискретность (1 commit event)

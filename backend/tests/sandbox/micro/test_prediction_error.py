@@ -125,4 +125,4 @@ def test_10_no_observability() -> None:
     # маскировал бы баг источника данных. Фиксируем громкость как контракт.
     assert prediction_error([], 0, 0, scale_m=_SCALE) is None
     with pytest.raises(TypeError):
-        prediction_error(None, 0, 0, scale_m=_SCALE)  # type: ignore[arg-type]
+        prediction_error(None, 0, 0, scale_m=_SCALE)

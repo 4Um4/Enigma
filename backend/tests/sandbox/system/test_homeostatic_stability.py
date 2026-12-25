@@ -16,7 +16,7 @@ _INPUT_LISTEN = 0.15
 logging.basicConfig(level=logging.WARNING, format="%(message)s")
 
 
-def run_stability_test():
+def run_stability_test() -> None:
     npc_state = {"npc_id": "extrovert", "gregariousness": 0.8, "social_satiation": 50.0, "social_input_ema": 0.0}
 
     setpoint = 0.2 + (0.6 * npc_state["gregariousness"])

@@ -62,30 +62,30 @@ def _make_task(can_speak: bool = True) -> QueuedTask:
 # ── Уровень 1: гейт тела (derive_can_speak) ──────────────────────────
 
 
-def test_speak_gate_healthy_body_can_speak():
+def test_speak_gate_healthy_body_can_speak() -> None:
     si = StateInterpreter()
     assert si.derive_can_speak("standing", {}) is True
 
 
-def test_speak_gate_prone_blocks_speech():
+def test_speak_gate_prone_blocks_speech() -> None:
     si = StateInterpreter()
     assert si.derive_can_speak("prone", {}) is False
 
 
-def test_speak_gate_speech_blocking_conditions_block():
+def test_speak_gate_speech_blocking_conditions_block() -> None:
     si = StateInterpreter()
     for cond_type in ("stunned", "silenced"):
         conditions = {cond_type: Condition(type=cond_type, severity=0.5)}
         assert si.derive_can_speak("standing", conditions) is False, cond_type
 
 
-def test_speak_gate_condition_below_threshold_allows_speech():
+def test_speak_gate_condition_below_threshold_allows_speech() -> None:
     si = StateInterpreter()
     conditions = {"stunned": Condition(type="stunned", severity=0.2)}
     assert si.derive_can_speak("standing", conditions) is True
 
 
-def test_speak_gate_confused_blocks_above_threshold():
+def test_speak_gate_confused_blocks_above_threshold() -> None:
     si = StateInterpreter()
     conditions = {"confused": Condition(type="confused", severity=0.5)}
     assert si.derive_can_speak("standing", conditions) is False
@@ -94,14 +94,14 @@ def test_speak_gate_confused_blocks_above_threshold():
 # ── Уровень 2: валидатор (чек-бокс O1) ───────────────────────────────
 
 
-def test_speak_gate_validator_rejects_speech_when_blocked():
+def test_speak_gate_validator_rejects_speech_when_blocked() -> None:
     validator = ResponseValidator(_StubContract())
     result = validator.validate("Здравствуй, друг мой.", can_speak=False)
     assert result.is_fallback is True
     assert result.violation == "cannot_speak"
 
 
-def test_speak_gate_validator_allows_speech_when_able():
+def test_speak_gate_validator_allows_speech_when_able() -> None:
     validator = ResponseValidator(_StubContract())
     result = validator.validate("Здравствуй, друг мой.")
     assert result.is_fallback is False

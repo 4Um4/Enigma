@@ -40,7 +40,7 @@ LLM_URL = settings.llama_cpp_server_url
 
 
 @pytest.fixture(scope="module", autouse=True)
-def check_llm_alive():
+def check_llm_alive() -> None:
     """Проверяет, что LLM сервер запущен перед тестами."""
     # Этап 4.1.13: migrated to Host broker SDK. ensure_llm handles start.
     from app.services.llm.runtime.client import ensure_llm
@@ -51,7 +51,7 @@ def check_llm_alive():
         pytest.skip(f"LLM недоступна ({_e}). Каузальный тест пропущен.")
 
 
-def test_llm_extracts_move_intent():
+def test_llm_extracts_move_intent() -> None:
     """Шаг 1: LLM должен извлечь MOVE intent из текста 'Борко, иди сюда!'"""
     payload = json.dumps(
         {
@@ -79,7 +79,7 @@ def test_llm_extracts_move_intent():
     assert "MOVE" in content, f"LLM не распознал MOVE intent в команде. Ответ: {content}"
 
 
-def test_legitimacy_gate_allows_high_fear():
+def test_legitimacy_gate_allows_high_fear() -> None:
     """Шаг 2: Стражник Борко (fear=0.8) должен подчиниться приказу подойти."""
     npc_borko = {
         "id": "guard_borko",
@@ -110,7 +110,7 @@ def test_legitimacy_gate_allows_high_fear():
     assert payload.compliance_bias_delta > 0, "compliance_bias_delta должен быть > 0 при подчинении"
 
 
-def test_legitimacy_gate_blocks_low_fear_thief():
+def test_legitimacy_gate_blocks_low_fear_thief() -> None:
     """Шаг 3: Тень (fear=0.1, trust=0.1) должен ОТКЛОНИТЬ приказ и разозлиться."""
     npc_shadow = {
         "id": "thief_shadow",

@@ -25,7 +25,7 @@ class TestP704SocialFabric:
         )
         return t
 
-    def test_snapshot_validation(self):
+    def test_snapshot_validation(self) -> None:
         """Инвариант: Невалидные значения отклоняются."""
         with pytest.raises(ValueError):
             RelationshipSnapshot("A", "B", trust=101.0, fear=0.0, affection=0.0, debt=0.0, respect=0.0)
@@ -34,7 +34,7 @@ class TestP704SocialFabric:
         with pytest.raises(ValueError):
             RelationshipSnapshot("A", "A", trust=0.0, fear=0.0, affection=0.0, debt=0.0, respect=0.0)
 
-    def test_baseline_is_immutable(self, tracker: SocialFabricTracker):
+    def test_baseline_is_immutable(self, tracker: SocialFabricTracker) -> None:
         """V8-MVP-9 FIX: Baseline идемпотентен (перезапись тихо игнорируется)."""
         tracker.set_baseline(
             "maid_lusya",
@@ -46,7 +46,7 @@ class TestP704SocialFabric:
         # Проверяем, что оригинальный baseline не перезаписан
         assert tracker.get_current("maid_lusya", "player").trust == 20.0
 
-    def test_directional_independence(self, tracker: SocialFabricTracker):
+    def test_directional_independence(self, tracker: SocialFabricTracker) -> None:
         """Инвариант: A->B != B->A."""
         tracker.set_baseline(
             "player",
@@ -58,14 +58,14 @@ class TestP704SocialFabric:
         assert tracker.get_current("maid_lusya", "player").trust == 20.0
         assert tracker.get_current("player", "maid_lusya").trust == 80.0
 
-    def test_baseline_isolation_from_current(self, tracker: SocialFabricTracker):
+    def test_baseline_isolation_from_current(self, tracker: SocialFabricTracker) -> None:
         """Инвариант: Изменения current не затрагивают baseline."""
         tracker.apply_delta(tick=1, source_id="maid_lusya", target_id="player", trust_delta=-30.0, cause="blackmail")
         assert tracker.get_current("maid_lusya", "player").trust == -10.0
         # Проверяем, что baseline не изменился
         assert tracker._baseline[("maid_lusya", "player")].trust == 20.0
 
-    def test_apply_delta_updates_current(self, tracker: SocialFabricTracker):
+    def test_apply_delta_updates_current(self, tracker: SocialFabricTracker) -> None:
         """Дельта обновляет текущее состояние."""
         tracker.apply_delta(
             tick=1, source_id="maid_lusya", target_id="player", trust_delta=-30.0, fear_delta=20.0, cause="blackmail"
@@ -75,7 +75,7 @@ class TestP704SocialFabric:
         assert snap.trust == -10.0  # 20 - 30
         assert snap.fear == 30.0  # 10 + 20
 
-    def test_apply_delta_clamps_values(self, tracker: SocialFabricTracker):
+    def test_apply_delta_clamps_values(self, tracker: SocialFabricTracker) -> None:
         """Значения ограничиваются диапазонами (-100..100, 0..100)."""
         tracker.apply_delta(tick=1, source_id="maid_lusya", target_id="player", trust_delta=-200.0, fear_delta=200.0)
 
@@ -83,7 +83,7 @@ class TestP704SocialFabric:
         assert snap.trust == -100.0
         assert snap.fear == 100.0
 
-    def test_delta_history_recorded(self, tracker: SocialFabricTracker):
+    def test_delta_history_recorded(self, tracker: SocialFabricTracker) -> None:
         """История изменений сохраняется."""
         tracker.apply_delta(tick=1, source_id="maid_lusya", target_id="player", trust_delta=-10.0, cause="action1")
         tracker.apply_delta(tick=2, source_id="guard_borko", target_id="player", fear_delta=10.0, cause="action2")

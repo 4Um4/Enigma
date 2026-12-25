@@ -70,28 +70,28 @@ def _make_npc(
 class TestSocialStatsMapping:
     """social_stats → relationship_cache["player"]."""
 
-    def test_trust_mapped_to_player_trust(self):
+    def test_trust_mapped_to_player_trust(self) -> None:
         npc = _make_npc(trust=40.0)
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
         assert snapshots[0]["relationship_cache"]["player"]["trust"] == 40.0
 
-    def test_fear_mapped_to_player_fear(self):
+    def test_fear_mapped_to_player_fear(self) -> None:
         npc = _make_npc(fear_of_player=15.0)
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
         assert snapshots[0]["relationship_cache"]["player"]["fear"] == 15.0
 
-    def test_debt_mapped_to_player_debt(self):
+    def test_debt_mapped_to_player_debt(self) -> None:
         npc = _make_npc(debt=200.0)
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
         assert snapshots[0]["relationship_cache"]["player"]["debt"] == 200.0
 
-    def test_zero_social_stats_no_player_entry(self):
+    def test_zero_social_stats_no_player_entry(self) -> None:
         """Все нули → нет записи "player" (нет данных для дрейфа)."""
         npc = _make_npc(trust=0.0, fear_of_player=0.0, debt=0.0)
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
         assert "player" not in snapshots[0]["relationship_cache"]
 
-    def test_non_dict_skipped(self):
+    def test_non_dict_skipped(self) -> None:
         """Не-dict элементы пропускаются."""
         snapshots = TickOrchestrator._build_npc_snapshots(["not_a_dict", 42])
         assert len(snapshots) == 0
@@ -103,18 +103,18 @@ class TestSocialStatsMapping:
 class TestBaseValuesMapping:
     """loyalty_true → base_values["player"]."""
 
-    def test_loyalty_mapped_to_base_player(self):
+    def test_loyalty_mapped_to_base_player(self) -> None:
         npc = _make_npc(loyalty_true=60.0)
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
         assert snapshots[0]["base_values"]["player"] == 60.0
 
-    def test_missing_loyalty_defaults_to_50(self):
+    def test_missing_loyalty_defaults_to_50(self) -> None:
         npc = _make_npc()
         del npc["psyche"]["loyalty_true"]
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
         assert snapshots[0]["base_values"]["player"] == 50.0
 
-    def test_existing_base_values_preserved(self):
+    def test_existing_base_values_preserved(self) -> None:
         npc = _make_npc()
         npc["base_values"] = {"player": 70.0, "npc_other": 30.0}
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
@@ -128,19 +128,19 @@ class TestBaseValuesMapping:
 class TestFactionAffiliations:
     """faction_rank → faction_affiliations."""
 
-    def test_faction_rank_to_affiliations(self):
+    def test_faction_rank_to_affiliations(self) -> None:
         npc = _make_npc(faction_rank={"гильдия_воров": -1, "городская_стража": 2})
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
         fa = snapshots[0]["faction_affiliations"]
         assert "гильдия_воров" in fa
         assert "городская_стража" in fa
 
-    def test_no_faction_rank_empty_affiliations(self):
+    def test_no_faction_rank_empty_affiliations(self) -> None:
         npc = _make_npc()
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
         assert snapshots[0]["faction_affiliations"] == []
 
-    def test_existing_affiliations_preserved(self):
+    def test_existing_affiliations_preserved(self) -> None:
         npc = _make_npc()
         npc["faction_affiliations"] = ["test_faction"]
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
@@ -153,12 +153,12 @@ class TestFactionAffiliations:
 class TestStressMapping:
     """psyche.stress → NPCStateSnapshot.stress."""
 
-    def test_stress_from_psyche(self):
+    def test_stress_from_psyche(self) -> None:
         npc = _make_npc(stress=45.0)
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
         assert snapshots[0]["stress"] == 45.0
 
-    def test_missing_stress_defaults_to_zero(self):
+    def test_missing_stress_defaults_to_zero(self) -> None:
         npc = {"id": "minimal"}
         snapshots = TickOrchestrator._build_npc_snapshots([npc])
         assert snapshots[0]["stress"] == 0.0
@@ -170,7 +170,7 @@ class TestStressMapping:
 class TestExistingNestedCache:
     """Если relationship_cache уже во вложенном формате — используется как есть."""
 
-    def test_nested_cache_preserved(self):
+    def test_nested_cache_preserved(self) -> None:
         npc = _make_npc()
         npc["relationship_cache"] = {
             "player": {"trust": 50.0, "fear": 10.0},
@@ -182,7 +182,7 @@ class TestExistingNestedCache:
         assert "npc_other" in rc
         assert rc["player"]["trust"] == 50.0
 
-    def test_flat_cache_replaced_by_social_stats(self):
+    def test_flat_cache_replaced_by_social_stats(self) -> None:
         """Плоский кэш {trust: ..., fear: ...} → маппинг из social_stats."""
         npc = _make_npc(trust=25.0, fear_of_player=8.0)
         npc["relationship_cache"] = {"trust": 25.0, "fear": 8.0}  # плоский, не вложенный
@@ -199,7 +199,7 @@ class TestExistingNestedCache:
 class TestSocialDecayIntegration:
     """Snapshots с правильным маппингом → SocialDecayHandler производит дрейф."""
 
-    def test_decay_produces_deltas_with_mapped_data(self):
+    def test_decay_produces_deltas_with_mapped_data(self) -> None:
         from app.services.social.social_decay_handler import SocialDecayHandler
 
         npc = _make_npc(trust=30.0, loyalty_true=50.0)
@@ -212,7 +212,7 @@ class TestSocialDecayIntegration:
         trust_deltas = [d for d in deltas if d.trust_delta != 0.0]
         assert len(trust_deltas) > 0, f"Ожидался дрейф trust (current=30, base=50), но дельт нет. snapshots={snapshots}"
 
-    def test_no_decay_when_trust_equals_base(self):
+    def test_no_decay_when_trust_equals_base(self) -> None:
         from app.services.social.social_decay_handler import SocialDecayHandler
 
         npc = _make_npc(trust=50.0, loyalty_true=50.0)

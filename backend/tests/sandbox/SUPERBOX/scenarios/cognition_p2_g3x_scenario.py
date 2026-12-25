@@ -109,7 +109,7 @@ def _moving_ids(world) -> set:
     return {nid for nid, tr in (ss.get("active_traversals") or {}).items() if (tr or {}).get("status") == "MOVING"}
 
 
-def _idle_tics(world, n: int):
+def _idle_tics(world, n: int) -> None:
     for _ in range(n):
         world.game_loop.idle_tick(CAMPAIGN)
 

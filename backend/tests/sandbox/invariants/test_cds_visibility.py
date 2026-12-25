@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[4]))
 from diagnostics.causal_observer import CausalObserver
 
 
-def test_cds_shi_not_zero_when_decisions_exist():
+def test_cds_shi_not_zero_when_decisions_exist() -> None:
     """Если в логе есть [DECISION_HUB], SHI должен быть > 0."""
     log_content = (
         "[TICK_DECISIONS] start\n"

@@ -250,7 +250,7 @@ def test_t29_binary_encoding_crit(tmp_path):
     assert any(("UNREADABLE" in v or "PARSE_ERROR" in v) for v in _crit(r)), f"bad encoding must CRIT: {r}"
 
 
-def test_t30_baseline_production_empty():
+def test_t30_baseline_production_empty() -> None:
     result = run_lint()
     assert result == [], f"production baseline != []: {result[:5]}"
 
@@ -258,7 +258,7 @@ def test_t30_baseline_production_empty():
 # ============================================================
 # Frozen baseline
 # ============================================================
-def test_t31_allowlist_frozen_keys():
+def test_t31_allowlist_frozen_keys() -> None:
     expected = {
         ("services/memory/sqlite_store.py", "SqliteMemoryStore"),
         ("services/memory/layered_memory.py", "JsonMemoryStore"),
@@ -276,7 +276,7 @@ def test_t31_allowlist_frozen_keys():
     assert set(lint_module.ALLOWLIST.keys()) == expected
 
 
-def test_t32_allowlist_frozen_roles():
+def test_t32_allowlist_frozen_roles() -> None:
     expected_roles = {
         ("services/memory/sqlite_store.py", "SqliteMemoryStore"): "memory_backend_primary",
         ("services/memory/layered_memory.py", "JsonMemoryStore"): "memory_backend_legacy",
@@ -295,7 +295,7 @@ def test_t32_allowlist_frozen_roles():
     assert actual == expected_roles
 
 
-def test_t37_legacy_baseline_frozen_keys():
+def test_t37_legacy_baseline_frozen_keys() -> None:
     expected = {
         ("services/memory/sqlite_store.py", "SqliteMemoryStore"),
         ("services/memory/layered_memory.py", "JsonMemoryStore"),
@@ -355,7 +355,7 @@ def test_t39_orphan_comment_or_docstring(tmp_path):
 # ============================================================
 # Production sanity (B9)
 # ============================================================
-def test_t40_production_sanity_default_no_mismatch():
+def test_t40_production_sanity_default_no_mismatch() -> None:
     r = run_lint()  # production=True, consistent config
     assert not any("KEYS_MISMATCH" in v for v in r), f"unexpected KEYS_MISMATCH: {r}"
 

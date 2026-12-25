@@ -36,7 +36,7 @@ def _mem(**kw):
     return EventMemory(**kw)
 
 
-def test_duration_around_5_years():
+def test_duration_around_5_years() -> None:
     # «сколько ты работаешь» находит «около 5 лет»: top-1 — факт с датой
     # прихода (day=-1825, давность 1825/365 = 5.0); сентинел-запись фактом
     # с датой не является и буст не получает — она проигрывает даже при
@@ -54,7 +54,7 @@ def test_duration_around_5_years():
     assert round(1825 / 365) == 5
 
 
-def test_duration_recency_forms():
+def test_duration_recency_forms() -> None:
     # Счётная форма «год/года/лет» и под-годовая давность.
     from app.services.verbalization.lived_recall import _recency_words
 
@@ -65,7 +65,7 @@ def test_duration_recency_forms():
     assert _recency_words(-400) == "примерно 1 год назад"
 
 
-def test_perceptual_tick_events_excluded():
+def test_perceptual_tick_events_excluded() -> None:
     # Урок r11: перцептивные события тика (moved/proximity) — сырая
     # перцепция встречи, не «прожитая жизнь»; в lived-блоке они вытесняли
     # автобиографию (сид прихода). Совпадение токенов не тянет их в
@@ -91,7 +91,7 @@ def test_perceptual_tick_events_excluded():
     assert "отдали" in sel.lines[0], sel.lines
 
 
-def test_desire_boost():
+def test_desire_boost() -> None:
     # «мечтаешь» находит мечту: desire-запись поднимается даже без
     # лексических совпадений с текстом записи.
     sel = select_lived_memories(
@@ -104,7 +104,7 @@ def test_desire_boost():
     assert "мечта" in sel.lines[0], sel.lines
 
 
-def test_past_boost():
+def test_past_boost() -> None:
     # «что было» поднимает эпизод прошлого (day<0) без лексики.
     sel = select_lived_memories(
         (_mem(**_M_BEAT),), set(), set(), "", "player", None, RecallQuestionKind.PAST
@@ -112,7 +112,7 @@ def test_past_boost():
     assert sel.lines and "кружку" in sel.lines[0], sel.lines
 
 
-def test_other_lexical_only():
+def test_other_lexical_only() -> None:
     # вне категорий — только лексика (запасной путь); старая запись без
     # совпадений не поднимается (инертность эталона rules).
     sel = select_lived_memories(
@@ -121,7 +121,7 @@ def test_other_lexical_only():
     assert sel.lines == () and sel.suppressed == ()
 
 
-def test_suppressed_guard():
+def test_suppressed_guard() -> None:
     # насилие постороннему: запись закрыта, охрана встаёт (п.3 ревизии)
     sel = select_lived_memories(
         (
@@ -139,7 +139,7 @@ def test_suppressed_guard():
     assert sel.suppressed and sel.guard_directive.strip()
 
 
-def test_lemma_bridge_case():
+def test_lemma_bridge_case() -> None:
     # Ш4.3: леммы бьют там, где стем [:5] слеп («дням» против «дня»).
     sel = select_lived_memories(
         (
@@ -155,7 +155,7 @@ def test_lemma_bridge_case():
     assert sel.lines, "лемма не сработала"
 
 
-def test_player_verbal_acts_excluded():
+def test_player_verbal_acts_excluded() -> None:
     # В3 (урок r9): реплики игрока (перцептивные копии player_interacts) —
     # не «прожитая жизнь» NPC: они живут в STM-блоке диалога. Совпадение
     # токенов не тянет их в выборку; не-verbal акты игрока (атаки) остаются.

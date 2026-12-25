@@ -34,7 +34,7 @@ class InvariantHealthChecker:
 
     WINDOW_SIZE = 10
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._window: list = []
         self._violations: List[InvariantViolation] = []
         self._runtime_violations: List[InvariantViolation] = []

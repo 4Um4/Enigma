@@ -88,7 +88,7 @@ def run_tick(game_loop):
     return result
 
 
-def run_test():
+def run_test() -> None:
     print("\n" + "=" * 60)
     print("🧮 СУПЕРБОКС-005: Эпистемическая Атрибуция Модификатора")
     print("=" * 60)

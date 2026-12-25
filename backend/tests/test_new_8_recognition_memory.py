@@ -5,7 +5,7 @@ from pathlib import Path
 from app.services.state.sqlite_persistence_adapter import SqlitePersistenceAdapter
 
 
-def test_new_8_player_recognition_survives_save_load():
+def test_new_8_player_recognition_survives_save_load() -> None:
     db_path = Path(tempfile.gettempdir()) / "test_recognition.db"
     if db_path.exists():
         db_path.unlink()

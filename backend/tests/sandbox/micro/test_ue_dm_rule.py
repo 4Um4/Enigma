@@ -39,35 +39,35 @@ def _ctx(readiness: str, acts: list) -> dict:
 
 
 @pytest.mark.xfail(strict=True, reason="UX-UE-01 ③: DM-правило не реализовано (Этап 2)")
-def test_dm_description_marks_nonresolved_partial():
+def test_dm_description_marks_nonresolved_partial() -> None:
     out = _presentation()(_ctx("PARTIAL", []), [])
     assert _MARKER in out.lower()
 
 
 @pytest.mark.xfail(strict=True, reason="UX-UE-01 ③: DM-правило не реализовано (Этап 2)")
-def test_dm_description_marks_nonresolved_reference_ambiguous():
+def test_dm_description_marks_nonresolved_reference_ambiguous() -> None:
     out = _presentation()(_ctx("REFERENCE_AMBIGUOUS", []), [])
     assert _MARKER in out.lower()
 
 
-def test_dm_description_resolved_no_marker():
+def test_dm_description_resolved_no_marker() -> None:
     out = _presentation()(_ctx("RESOLVED", [{"type": "QUESTION", "params": {"topic": "эль"}}]), [])
     assert _MARKER not in out.lower()
 
 
-def test_dm_question_act_not_suppressed():
+def test_dm_question_act_not_suppressed() -> None:
     # R3-негативный контроль: обычные вопросы не задеваются
     out = _presentation()(_ctx("RESOLVED", [{"type": "QUESTION", "params": {"topic": "эль"}}]), [])
     assert "вопрос" in out.lower()
 
 
-def test_dm_greeting_act_not_suppressed():
+def test_dm_greeting_act_not_suppressed() -> None:
     # R3-негативный контроль: приветствия не задеваются
     out = _presentation()(_ctx("RESOLVED", [{"type": "GREETING", "params": {}}]), [])
     assert _MARKER not in out.lower()
 
 
-def test_dm_no_projection_degradation_lock():
+def test_dm_no_projection_degradation_lock() -> None:
     # Замок существующего поведения (dm_agent:714): без проекции — нейтральный факт
     out = _presentation()({}, [])
     assert "недоступны" in out.lower()

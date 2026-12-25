@@ -27,7 +27,7 @@ def _scene() -> Dict[str, Any]:
 
 
 class TestG3StatusVocabulary:
-    def test_members_distinct_and_canonical(self):
+    def test_members_distinct_and_canonical(self) -> None:
         assert {s.value for s in G3Status} == {
             "G3_PASS",
             "G3_NO_OP",
@@ -35,7 +35,7 @@ class TestG3StatusVocabulary:
             "G3_SKIP",
         }
 
-    def test_skip_is_not_pass(self):
+    def test_skip_is_not_pass(self) -> None:
         # Вердикт Мастера: G3_SKIP ≠ G3_PASS — отказ от ownership,
         # не исполнение.
         assert G3Status.G3_SKIP is not G3Status.G3_PASS
@@ -111,7 +111,7 @@ class TestG3Verdicts:
 
 
 class TestG4Guard:
-    def test_foreign_caller_denied(self):
+    def test_foreign_caller_denied(self) -> None:
         """Г4-замок: write из модуля вне цензуса → ArchitecturalViolationError.
         Экзаменационный паттерн (D-атака); test_g3_executor в цензусе —
         поэтому атака идёт из синтетического чужого модуля."""

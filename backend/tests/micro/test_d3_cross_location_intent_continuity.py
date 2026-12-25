@@ -166,7 +166,7 @@ def _build_world():
     return store, npc_dict, scene_state, orch, me, ssm
 
 
-def test_cross_location_intent_continuity():
+def test_cross_location_intent_continuity() -> None:
     """Сквозной переход d3_inn -> d3_mid -> d3_market: намерение непрерывно,
     старый интент очищается на каждой границе, новый строится от актуальной
     позиции, дублей и переэмиссий без перемещения нет, цель достигнута."""

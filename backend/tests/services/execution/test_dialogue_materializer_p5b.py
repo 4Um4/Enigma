@@ -81,7 +81,7 @@ PROP_NEGATIVE = {
 }
 
 
-def test_confirmed_proposition_emits_both_npc_spoke_and_claim():
+def test_confirmed_proposition_emits_both_npc_spoke_and_claim() -> None:
     verifier = _RecordingVerifier(verdict=True)
     mat = DialogueMaterializer(proposition_verifier=verifier)
 
@@ -96,7 +96,7 @@ def test_confirmed_proposition_emits_both_npc_spoke_and_claim():
     assert "Open_road" in called_text
 
 
-def test_rejected_proposition_emits_only_npc_spoke():
+def test_rejected_proposition_emits_only_npc_spoke() -> None:
     verifier = _RecordingVerifier(verdict=False)
     mat = DialogueMaterializer(proposition_verifier=verifier)
 
@@ -108,7 +108,7 @@ def test_rejected_proposition_emits_only_npc_spoke():
     assert len(verifier.calls) == 1
 
 
-def test_no_proposition_emits_only_npc_spoke_no_verifier_call():
+def test_no_proposition_emits_only_npc_spoke_no_verifier_call() -> None:
     verifier = _RecordingVerifier(verdict=True)
     mat = DialogueMaterializer(proposition_verifier=verifier)
 
@@ -119,7 +119,7 @@ def test_no_proposition_emits_only_npc_spoke_no_verifier_call():
     assert verifier.calls == []
 
 
-def test_empty_text_with_proposition_suppresses_claim():
+def test_empty_text_with_proposition_suppresses_claim() -> None:
     verifier = PropositionVerifier(_NeverLLM())
     mat = DialogueMaterializer(proposition_verifier=verifier)
 
@@ -131,7 +131,7 @@ def test_empty_text_with_proposition_suppresses_claim():
     assert EventType.COMMUNICATION_CLAIM.value not in event_types
 
 
-def test_no_verifier_production_misconfig_suppresses_claim():
+def test_no_verifier_production_misconfig_suppresses_claim() -> None:
     mat = DialogueMaterializer()
 
     events = list(mat.materialize(_make_dialogue_artifact(proposition=PROP)))
@@ -141,7 +141,7 @@ def test_no_verifier_production_misconfig_suppresses_claim():
     assert EventType.COMMUNICATION_CLAIM.value not in event_types
 
 
-def test_no_verifier_with_no_proposition_still_emits_npc_spoke():
+def test_no_verifier_with_no_proposition_still_emits_npc_spoke() -> None:
     mat = DialogueMaterializer()
 
     events = list(mat.materialize(_make_dialogue_artifact(proposition=None)))
@@ -150,7 +150,7 @@ def test_no_verifier_with_no_proposition_still_emits_npc_spoke():
     assert event_types == [EventType.NPC_SPOKE.value]
 
 
-def test_verifier_raises_runtime_error_suppresses_claim():
+def test_verifier_raises_runtime_error_suppresses_claim() -> None:
     verifier = _RaisingVerifier(RuntimeError("test-induced failure"))
     mat = DialogueMaterializer(proposition_verifier=verifier)
 
@@ -162,7 +162,7 @@ def test_verifier_raises_runtime_error_suppresses_claim():
     assert len(verifier.calls) == 1
 
 
-def test_verifier_raises_timeout_suppresses_claim():
+def test_verifier_raises_timeout_suppresses_claim() -> None:
     verifier = _RaisingVerifier(TimeoutError("LLM timed out"))
     mat = DialogueMaterializer(proposition_verifier=verifier)
 
@@ -173,7 +173,7 @@ def test_verifier_raises_timeout_suppresses_claim():
     assert EventType.COMMUNICATION_CLAIM.value not in event_types
 
 
-def test_speaker_id_preserved_in_both_events():
+def test_speaker_id_preserved_in_both_events() -> None:
     verifier = _RecordingVerifier(verdict=True)
     mat = DialogueMaterializer(proposition_verifier=verifier)
 
@@ -195,7 +195,7 @@ def test_speaker_id_preserved_in_both_events():
     assert claim.payload["proposition"]["subject"] == "Open_road"
 
 
-def test_target_id_preserved_in_both_events():
+def test_target_id_preserved_in_both_events() -> None:
     verifier = _RecordingVerifier(verdict=True)
     mat = DialogueMaterializer(proposition_verifier=verifier)
 
@@ -216,7 +216,7 @@ def test_target_id_preserved_in_both_events():
     assert claim.payload["target_id"] == "tornin"
 
 
-def test_proposition_payload_not_mutated():
+def test_proposition_payload_not_mutated() -> None:
     verifier = _RecordingVerifier(verdict=True)
     mat = DialogueMaterializer(proposition_verifier=verifier)
 
@@ -231,7 +231,7 @@ def test_proposition_payload_not_mutated():
     assert claim.payload["proposition"]["subject"] == "Open_road"
 
 
-def test_claim_inherits_visibility_and_radius_from_speech():
+def test_claim_inherits_visibility_and_radius_from_speech() -> None:
     verifier = _RecordingVerifier(verdict=True)
     mat = DialogueMaterializer(proposition_verifier=verifier)
 
@@ -259,7 +259,7 @@ def test_claim_inherits_visibility_and_radius_from_speech():
     assert claim.visibility == "whisper"
 
 
-def test_explicit_passthrough_verifier_emits_claim():
+def test_explicit_passthrough_verifier_emits_claim() -> None:
     mat = DialogueMaterializer(proposition_verifier=PassthroughVerifier())
 
     events = list(mat.materialize(_make_dialogue_artifact(proposition=PROP)))
@@ -269,7 +269,7 @@ def test_explicit_passthrough_verifier_emits_claim():
     assert EventType.COMMUNICATION_CLAIM.value in event_types
 
 
-def test_npc_spoke_payload_does_not_contain_proposition():
+def test_npc_spoke_payload_does_not_contain_proposition() -> None:
     verifier = _RecordingVerifier(verdict=True)
     mat = DialogueMaterializer(proposition_verifier=verifier)
 

@@ -12,12 +12,12 @@ import pytest
 from app.domain.intent_profile import IntentReadiness, IntentSemanticField, ActionType
 
 
-def test_readiness_enum_five_values():
+def test_readiness_enum_five_values() -> None:
     values = {e.value for e in IntentReadiness}
     assert values == {"RESOLVED", "REFERENCE_AMBIGUOUS", "SEMANTIC_AMBIGUOUS", "PARTIAL", "FAILED"}
 
 
-def test_field_accepts_comprehension_facts_and_frozen():
+def test_field_accepts_comprehension_facts_and_frozen() -> None:
     f = IntentSemanticField(
         action=ActionType.DIALOGUE,
         raw_text="x",
@@ -28,14 +28,14 @@ def test_field_accepts_comprehension_facts_and_frozen():
         f.comprehension_facts = {"has_acts": True}  # frozen-модель: мутация запрещена
 
 
-def test_field_without_new_members_valid():
+def test_field_without_new_members_valid() -> None:
     # Совместимость: старый конструктор (все новые поля — дефолт None)
     f = IntentSemanticField(action=ActionType.DIALOGUE, raw_text="привет")
     assert f.comprehension_facts is None
     assert f.semantic_acts == []
 
 
-def test_per_act_keys_pass_through_field():
+def test_per_act_keys_pass_through_field() -> None:
     # Ключи per-act контракта проходят в поле (Dict-контракт; валидация — Блок 4)
     acts = [
         {"type": "ORDER", "params": {}, "negated": True, "modality": None, "quoted": False, "quoted_speaker_hint": None}
