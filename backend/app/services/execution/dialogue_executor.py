@@ -1566,6 +1566,109 @@ class DialogueExecutor:
                                 raw = _retry_raw
                 except Exception as _retry_e:
                     logger.warning("[DIALOGUE_EXEC] non_russian retry failed: %s", _retry_e)
+
+            # ADR-O-454B V1: детектор прямого противоречия клеймам. Валидный
+            # черновик против клейма имени игрока (NAME, polarity=True) в
+            # ЭПИСТЕМИКЕ САМОГО адресата (§17: чужие store не читаются).
+            # Порядок: pass -> лог; противоречие -> ОДНА перегенерация с
+            # прицельной директивой (только клейм самого NPC); снова
+            # противоречие/брак -> детерминированная безопасная клауза.
+            # Логи [CLAIM-CONTRADICTION] без тихих пропусков.
+            _cc_name = None
+            if (
+                (not validation.is_fallback)
+                and (req.target_id or "") == "player"
+                and self._epistemic_store is not None
+            ):
+                try:
+                    from app.services.verbalization.claim_contradiction import (
+                        detect_claim_contradiction as _cc_detect,
+                    )
+                    from app.services.verbalization.claim_contradiction import (
+                        fallback_name_reply as _cc_fallback,
+                    )
+                    from app.services.verbalization.claim_contradiction import (
+                        resolve_known_name as _cc_resolve,
+                    )
+
+                    _cc_name = _cc_resolve(
+                        self._epistemic_store.get_all_for_agent(task.owner_id),
+                        str(req.target_id or "player"),
+                    )
+                    if _cc_name:
+                        _cc_verdict = _cc_detect(
+                            str(_loud_getattr(validation, "text", "") or raw), _cc_name
+                        )
+                        if not _cc_verdict:
+                            logger.info(
+                                "[CLAIM-CONTRADICTION] npc=%s claim=name:%s verdict=pass",
+                                task.owner_id,
+                                _cc_name,
+                            )
+                        else:
+                            logger.info(
+                                "[CLAIM-CONTRADICTION] npc=%s claim=name:%s verdict=retry (%s)",
+                                task.owner_id,
+                                _cc_name,
+                                _cc_verdict,
+                            )
+                            _cc_retry_prompt = (
+                                user_prompt
+                                + f"\n\n[СТРОГО: тебе известно имя собеседника — он представился как «{_cc_name}». "
+                                + "НЕ отрицай это знание, не переспрашивай имя и не говори, что не знаешь его. "
+                                + "Отвечай по существу вопроса.]"
+                            )
+                            _cc_raw = self._router.request_for_agent(
+                                agent_name="npc",
+                                prompt=_cc_retry_prompt,
+                                system_prompt=system_prompt,
+                                params=GenerationParams(max_tokens=220, repeat_penalty=1.2),
+                            )
+                            if isinstance(_cc_raw, str) and _cc_raw.strip():
+                                _cc_val = self._validator.validate(
+                                    _cc_raw,
+                                    recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
+                                    forbidden_stems=_forbidden_stems,
+                                    direct_address=True,
+                                    player_prefix=(str(_target_name or "").lower() or None),
+                                    can_speak=getattr(req, "can_speak", True),
+                                    can_move=getattr(req, "can_move", True),
+                                )
+                                _cc_again = _cc_detect(str(_cc_val.text or ""), _cc_name)
+                                if not _cc_val.is_fallback and not _cc_again:
+                                    validation, raw = _cc_val, _cc_raw
+                                    logger.info(
+                                        "[CLAIM-CONTRADICTION] npc=%s claim=name:%s verdict=pass (after retry)",
+                                        task.owner_id,
+                                        _cc_name,
+                                    )
+                                else:
+                                    _cc_fb = _cc_fallback(str(task.campaign_id or ""), str(task.owner_id), _cc_name)
+                                    _cc_fb_val = self._validator.validate(
+                                        _cc_fb,
+                                        recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
+                                        forbidden_stems=_forbidden_stems,
+                                        direct_address=True,
+                                        player_prefix=(str(_target_name or "").lower() or None),
+                                        can_speak=getattr(req, "can_speak", True),
+                                        can_move=getattr(req, "can_move", True),
+                                    )
+                                    if not _cc_fb_val.is_fallback:
+                                        validation, raw = _cc_fb_val, _cc_fb
+                                    logger.info(
+                                        "[CLAIM-CONTRADICTION] npc=%s claim=name:%s verdict=fallback",
+                                        task.owner_id,
+                                        _cc_name,
+                                    )
+                            else:
+                                logger.info(
+                                    "[CLAIM-CONTRADICTION] npc=%s claim=name:%s verdict=fallback (retry empty)",
+                                    task.owner_id,
+                                    _cc_name,
+                                )
+                except Exception as _cc_e:
+                    # D5-паттерн: деградация канала, не тика (честный лог)
+                    logger.warning("[CLAIM-CONTRADICTION] gate failed (fail-open): %s", _cc_e)
             if validation.is_fallback:
                 # IPT-CLEANUP: WARNING → INFO. IPT использует fallback/stub LLM, который может возвращать не-русский текст.
                 # В production это останется WARNING, но для IPT-лога это ожидаемый шум.
