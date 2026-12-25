@@ -1211,7 +1211,20 @@ class DialogueExecutor:
                                 _sg_trust,
                             )
         except Exception as _sg_e:
-            logger.warning("[SECRET-GATE] failed (fail-open): %s", _sg_e)
+            # ADR-O-460 (Fail-Closed, вердикт Мастера 2026-12-25): сбой охранника
+            # НЕ снимает охрану. Независимый предохранитель — статический канон
+            # охраны ставится ДО генерации (просьба к LLM «не раскрывай» сама по
+            # себе мерой не считается); обычные темы не блокируются, защищаемые
+            # и неопределённые — блокируются без догадок. Восстановление =
+            # следующий успешный engaged (логируется в основном пути).
+            import app.services.verbalization.disclosure_policy as _sg_dpm_fc
+
+            _secret_directive = _sg_dpm_fc.GUARD_DIRECTIVE
+            logger.warning(
+                "[SECRET-GATE][FAIL-CLOSED] npc=%s охрана в аварийном режиме (общая охрана вместо резолва): %s",
+                task.owner_id,
+                _sg_e,
+            )
         # DEF-MEM-LIVE (FIX-K7): lived-memory блок — воспоминания, которые
         # РЕАЛЬНО есть у НПС, отобранные по контексту разговора (topic +
         # адресат + нить диалога). Закон Мастера: знание только из прожитой
