@@ -76,6 +76,35 @@ class CrystallizedBelief:
     last_updated_tick: int
 
 
+# ── Реестр внутренних источников (ADR-O-461) ─────────────────────────────
+# Граница «системная телеметрия / опыт NPC»: NPC формирует убеждения только о
+# пережитом опыте — субъекты мира (имена NPC, "player") и обстоятельства
+# ("trauma:*"). Событие с системным source_id — телеметрия симулятора, она не
+# может стать содержанием убеждения (иначе двойной учёт давления: система
+# влияет на NPC, NPC «формирует убеждение о системе», убеждение влияет снова).
+# Владелец подсистемы, порождающей события деформации, ОБЯЗАН зарегистрировать
+# свой системный source_id здесь: ключ — source_id (или префикс), значение —
+# владелец и почему это телеметрия. Опыт реального мира регистрировать нельзя.
+_SYSTEM_SOURCE_REGISTRY: Dict[str, str] = {
+    "combat": "боевой канал — урон/страх без актора (npc_orchestration, integration, reduction); телеметрия: реальный противник не проставлен (хвост — проставить актора)",
+    "world_tick": "фоновый пульс тика (tick_orchestrator:3071, npc_tick_pipeline:1487); телеметрия времени",
+    "tifl_pressure_model": "непрерывный дрейф TIFL (phases/integration:330); телеметрия: давление уже конвертируется в убеждения через PatternDetector per-source — двойной учёт",
+    "physiology_decay": "затухание физиологии (phases/idle_services:145); телеметрия тела",
+    "will_break_system": "слом воли (state_applicator:363); внутреннее состояние, не субъект мира: последствия через will_state (L2)",
+}
+_SYSTEM_SOURCE_PREFIXES: tuple = ("break_progress:",)  # стадии слома (phases/decision)
+
+
+def is_system_source(source_id: object) -> bool:
+    """Граница «системная телеметрия / опыт NPC» (ADR-O-461).
+
+    Единственная точка проверки; потребители (BeliefCrystallizationEngine,
+    будущие агрегаторы L1) обязаны использовать её, а не локальные списки.
+    """
+    s = str(source_id or "")
+    return s in _SYSTEM_SOURCE_REGISTRY or s.startswith(_SYSTEM_SOURCE_PREFIXES)
+
+
 class L1EventStream(Protocol):
     """Append-only causal trace of identity deformation.
 
