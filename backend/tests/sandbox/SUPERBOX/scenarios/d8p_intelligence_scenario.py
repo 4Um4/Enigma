@@ -1,7 +1,7 @@
 """
 path: /project/backend/tests/sandbox/SUPERBOX/scenarios/d8p_intelligence_test.py
 Назначение: AG1-D8p/ADR-O-382 — приёмочный фальсификатор Intelligence Queue
-    (методология causal_state_test/bc1: группы A–E, громкие падения, метрика
+    (методология causal_state_scenario/bc1: группы A–E, громкие падения, метрика
     = session-содержимое + lifecycle-счётчики очереди + трейс extractor'а,
     НЕ intent). Оффлайн-детерминизм: RecordingExtractor вместо LLM (урок
     bc1: доказательство каузальности не требует интеллекта); РЕАЛЬНЫЕ

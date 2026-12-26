@@ -16,6 +16,7 @@ path: backend/tests/sandbox/micro/test_single_writer_position.py
 
 import math
 from types import SimpleNamespace
+from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest

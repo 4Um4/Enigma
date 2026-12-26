@@ -178,11 +178,12 @@ class TestTraumaMarkersAdapter:
 class TestSingleWriter:
     def test_single_writer_gate(self) -> None:
         """Единственная точка записи body_state["conditions"] — apply_condition_changes
-        (grep-гейт по app/: только body_state-контекстные чтения/записи и
-        setdefault; локальные переменные conditions / state.conditions — другой
-        домен, не матчятся). Новые писатели роняют тест — fail-loud."""
+        (grep-гейт по ПРОД-КОДУ backend/app: только body_state-контекстные
+        чтения/записи и setdefault; локальные переменные conditions /
+        state.conditions — другой домен, не матчятся; тесты/доки — вне гейта,
+        там свободное чтение своих фикстур). Новые прод-писатели роняют тест."""
         out = subprocess.run(
-            ["git", "grep", "-l", "-E", r'body_state\.get\("conditions"|body_state\["conditions"\]|setdefault\("conditions"'],
+            ["git", "grep", "-l", "-E", r'body_state\.get\("conditions"|body_state\["conditions"\]|setdefault\("conditions"', "--", "backend/app"],
             cwd=_BACKEND.parent, capture_output=True, text=True,
         ).stdout.splitlines()
         allowed = {"backend/app/domain/body_conditions.py"}

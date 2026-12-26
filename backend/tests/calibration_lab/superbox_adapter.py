@@ -25,7 +25,7 @@ _REPO_ROOT = Path(__file__).resolve().parents[3]
 _SCENARIOS_DIR = _REPO_ROOT / "backend" / "tests" / "sandbox" / "SUPERBOX" / "scenarios"
 
 # LLM-зависимые сценарии: в offline-контуре дают ложно-красные результаты.
-_LLM_DEPENDENT: frozenset = frozenset({"semantic_torture_test.py"})
+_LLM_DEPENDENT: frozenset = frozenset({"semantic_torture_scenario.py"})
 
 
 @dataclass(frozen=True)
