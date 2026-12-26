@@ -2281,6 +2281,31 @@ class DecisionHub:
             return event.actor_id
 
         # 1. Приоритет: Явная цель (игрок атаковал/приказал)
+        # COV-D97 FIX (ADR-O-464 ACCEPTED, вердикт Мастера 2026-12-26):
+        # при НАСИЛИИ event.target_id = Victim (факт события), а не противник —
+        # прежний возврат цели давал «вся сцена атакует жертву» + self-attack.
+        # Response target для боевых intent'ов = Perceived threat source:
+        # убеждение NPC о источнике угрозы. v1 — гипотеза «наивного свидетеля»
+        # (threat source = Actor события) — ПРЕДПОЛОЖЕНИЕ, не достоверное
+        # знание (убеждения-искажения — следующий шаг трека beliefs).
+        # Самонацеливание/неизвестный источник → None = безопасный отказ от
+        # атаки через BUG-01-деградацию (НЕ возврат старой ошибки через fallback).
+        # Свидетель без ATTACK-скора сюда не попадает: FLEE/помощь — своими
+        # ветками; автоконверсия страха в атаку запрещена (§4 ADR-O-464).
+        _d97_et = event.event_type
+        _d97_et_val = _d97_et.value if hasattr(_d97_et, "value") else str(_d97_et)
+        if intent in (Intent.ATTACK.value, Intent.INTIMIDATE.value) and _d97_et_val in (
+            "player_attacks",
+            "PLAYER_ATTACKED",
+            "actor_attacks",
+            "ACTOR_ATTACKS",
+            "combat",
+            "capture",
+        ):
+            _perceived_threat_source = event.actor_id  # v1: наивное восприятие
+            if _perceived_threat_source and _perceived_threat_source != state.npc_id:
+                return _perceived_threat_source
+            return None  # анти-самонацеливание / неизвестный источник угрозы
         if event.target_id and event.event_type != EventType.WORLD_TICK:
             return event.target_id
 
