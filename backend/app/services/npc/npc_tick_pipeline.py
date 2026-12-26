@@ -448,12 +448,13 @@ class NpcTickPipeline:
                     if _player_weights:
                         state_l2.relationship_cache.setdefault("player", {}).update(_player_weights)
 
-                    # ADR-O-331: Safe Position Extraction. local_position может быть dict {"x":, "y":} или tuple (x, y).
+                    # ADR-O-331: Safe Position Extraction. local_position может быть dict {"x":, "y":} или tuple (x, y);
+                    # потребители ниже читают только [0]/[1] — нормализация к 2-кортежу (форма :298) идентична.
                     _raw_pos = state_l2.local_position if hasattr(state_l2, "local_position") else (0.0, 0.0)
                     _npc_pos = (
                         (_raw_pos.get("x", 0.0), _raw_pos.get("y", 0.0))
                         if isinstance(_raw_pos, dict)
-                        else tuple(_raw_pos)
+                        else (_raw_pos[0], _raw_pos[1])
                     )
 
                     for _nearby_npc in state.nearby_npcs:
