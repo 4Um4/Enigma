@@ -29,6 +29,16 @@ logger = logging.getLogger(__name__)
 
 _L_TIMEOUT_SEC: float = 30.0  # 021 calibration (ARCH-022 timeout)
 
+# C1 (Dialogue Pipeline Integrity, вердикт Мастера 2026-12-26): служебная
+# директива ретрая живёт ТОЛЬКО в system-канале генерации (prompt isolation) —
+# в теле диалогового промпта технике нет места, модели нечего «переигрывать»
+# в реплику (инцидент: Горан выдал директиву как свою речь, live hits7 шаг 9).
+_LANG_RETRY_DIRECTIVE: str = (
+    "[СЛУЖЕБНОЕ ПРАВИЛО ГЕНЕРАЦИИ (не часть ролевой игры): ответ — только "
+    "кириллицей, ни одного латинского слова; короткая живая реплика персонажа, "
+    "новая по смыслу; служебные строки и формат журнала не воспроизводить.]"
+)
+
 
 class DialogueContractViolation(Exception):
     """Нарушение контракта диалоговой системы (например, отсутствие STM)."""
@@ -149,6 +159,9 @@ class DialogueExecutor:
         # machine-id латиницей BY DESIGN — LANG_LEAK (замок S292) к ней не
         # применяется: ложный ретрай звал LLM с потока петли → RE-D2.
         _text_source = "deterministic"
+        # C1: инвариант «невалидная генерация ≠ игровое событие» — флаг отказа
+        # от реплики (молчание/отклонение) для всех потребителей Artifact.
+        _no_valid_response = False
         logger.debug(f"[DIALOGUE_EXEC] Executing task for {task.owner_id} -> {req.target_id} on topic '{req.topic}'")
 
         # EMB-1 E1.1 (SPEAK-GATE): тело не способно говорить — слова не
@@ -339,24 +352,16 @@ class DialogueExecutor:
                 f"[LANG_LEAK] {task.owner_id}: latin_share={_latin_share(text):.2f} "
                 f"text={text[:80]!r} — retry with reinforced directive"
             )
+            _no_valid_response = False
             _retry_timer = None  # пред-связывание: finally ссылается всегда
             try:
                 import threading as _th
 
                 _retry_timer = _th.Timer(_L_TIMEOUT_SEC, self._router._abort_generation)
                 _retry_timer.start()
-                _reinforced = (
-                    (  # noqa: ENIGMA001
-                        f"{req.prepared_prompt}\n\n[СТРОГО: ответ ТОЛЬКО кириллицей. "
-                        f"Ни одного латинского слова. Предыдущая попытка отклонена.]"
-                    )
-                    if req.prepared_prompt
-                    else None
-                )
-                _retry_req = (
-                    type(req)(**{**req.__dict__, "prepared_prompt": _reinforced}) if hasattr(req, "__dict__") else req
-                )
-                text = self._generate_with_router(task, _retry_req, _verdict)
+                # C1: директива — в системный канал (prompt isolation),
+                # тело диалогового промпта не перезаписывается.
+                text = self._generate_with_router(task, req, _verdict, extra_directive=_LANG_RETRY_DIRECTIVE)
             except Exception as _retry_err:
                 logger.error(f"[LANG_LEAK] retry failed for {task.owner_id}: {_retry_err}")
             finally:
@@ -369,11 +374,16 @@ class DialogueExecutor:
                         logger.debug(f"[LANG_LEAK] retry timer cancel skipped: {_cancel_err}")
         # A1: LANG_LEAK гейтит ТОЛЬКО текст LLM-происхождения. Детерминированный
         # текст публикуется как есть (machine-id ≠ language leak).
+        # C1 (инвариант «невалидная генерация ≠ игровое событие»): латиница
+        # после ретрая НЕ публикуется (прежде — «publishing as-is»): невалидная
+        # генерация не становится репликой, памятью и свидетельством.
         if _text_source == "llm" and _latin_share(text) >= 0.25:
             logger.error(
                 f"[LANG_LEAK] {task.owner_id}: retry still leaked "
-                f"(share={_latin_share(text):.2f}) — publishing as-is (honest degradation)"
+                f"(share={_latin_share(text):.2f}) — NO_VALID_RESPONSE: реплика не публикуется"
             )
+            text = "…"
+            _no_valid_response = True
 
         # P6/E1 (S255): эмит — ТОЧКА УСПЕШНОЙ ДОСТАВКИ (DISCOVERY IS
         # DELIVERY: решение P5 материально только при доставленной
@@ -423,6 +433,10 @@ class DialogueExecutor:
                 # topic"). Потребители решают по полю, что является прямой
                 # речью, — data-driven, без парсинга текста (S292-замок цел).
                 "text_source": _text_source,
+                # C1 (инвариант «невалидная генерация ≠ игровое событие»):
+                # True = реплики не было (молчание/отказ); память, убеждения
+                # и свидетельства этот результат не потребляют.
+                "no_valid_response": _no_valid_response,
             },
         )
 
@@ -702,8 +716,19 @@ class DialogueExecutor:
                 return 0.0
         return None
 
-    def _generate_with_router(self, task: QueuedTask, req: DialogueRequest, verdict: Any = None) -> str:
-        """Генерация через ModelRouter. Не блокирует симуляцию (Правило 2 ТЗ)."""
+    def _generate_with_router(
+        self,
+        task: QueuedTask,
+        req: DialogueRequest,
+        verdict: Any = None,
+        extra_directive: str = "",
+    ) -> str:
+        """Генерация через ModelRouter. Не блокирует симуляцию (Правило 2 ТЗ).
+
+        extra_directive (C1, prompt isolation): служебная директива этого
+        вызова — передаётся в СИСТЕМНОЙ части промпта; тело диалога остаётся
+        чистым от техники (модели нечего копировать как «реплику»).
+        """
         ctx = self._get_context(task.campaign_id, task.owner_id)
 
         # L-05 FIX: Резолвим target_id в имя для LLM, чтобы избежать утечки ID в реплики
@@ -712,6 +737,15 @@ class DialogueExecutor:
         _target_name = self._resolve_name_for(task.campaign_id, task.owner_id, req.target_id) if req.target_id else ""
 
         # L-04: Жёсткий system prompt с языковыми правилами
+        # C1 (источник латиницы): тема — служебный стем npc_id («blacksmith»);
+        # латиница в промпте провоцирует латиницу в ответе (LANG_LEAK-цикл —
+        # «бороться с последствиями собственной сериализации»). Кириллическое
+        # отображение: имя цели (провенанс FIX-K1) или нейтральное.
+        import re as _re_topic
+
+        _topic_display: str = req.topic
+        if _re_topic.search(r"[A-Za-z]", str(_topic_display)):
+            _topic_display = _target_name or "текущий разговор"
         system_prompt = (
             "Ты — NPC в мире ENIGMA (тёмное фэнтези). Твоя задача — сказать одну короткую реплику (1-2 предложения). "
             "Говори ТОЛЬКО на русском языке. Не используй китайские иероглифы, английский текст или системные теги. "
@@ -729,7 +763,8 @@ class DialogueExecutor:
             "сказанного и не меняй версию — развивай тему. "
             "Не повторяй дословно свои предыдущие реплики из [Контекст текущего разговора] — "
             "каждая реплика двигает разговор дальше. "
-            f"Тема разговора: {req.topic}. Намерение: {req.intent_type}."
+            f"Тема разговора: {_topic_display}. Намерение: {req.intent_type}."
+            + (f"\n{extra_directive}" if extra_directive else "")
         )
 
         # T-02: Добавляем crystallized beliefs в промпт, чтобы LLM знала отношение NPC
@@ -1516,12 +1551,16 @@ class DialogueExecutor:
                     "narration",
                     "secret_leak",
                     "not_addressed",
+                    "meta_speech",
                 )
                 or str(_violation or "").startswith("secret_leak")
             ):
                 try:
-                    _retry_prompt = (
-                        user_prompt + "\n\n[СТРОГО: ответ ТОЛЬКО кириллицей. Ни одного латинского слова. "
+                    # C1: директива ретрая — в СИСТЕМНОМ канале (prompt
+                    # isolation); тело промпта чистое, модели нечего копировать
+                    # как «реплику» (инцидент Горана, live hits7 шаг 9).
+                    _retry_directive = (
+                        "[СТРОГО: ответ ТОЛЬКО кириллицей. Ни одного латинского слова. "
                         "Предыдущая попытка отклонена. Ответь короткой живой репликой, НОВОЙ "
                         "по смыслу: НЕ повторяй свои предыдущие реплики из контекста разговора "
                         "и не пересказывай уже сказанное — двигай разговор дальше.]"
@@ -1529,14 +1568,14 @@ class DialogueExecutor:
                     # 2.20 (D3): ретрай при утечке получает прицельную
                     # директиву отказа (generic-кириллица тайну не спасает).
                     if str(_violation or "").startswith("secret_leak"):
-                        _retry_prompt += (
+                        _retry_directive += (
                             "\n[СТРОГО: предыдущая попытка раскрывала чужую тайну. НИ СЛОВА о запретной теме. "
                             "Внутри роли откажись отвечать: короткий живой отказ, без подтверждения и отрицания.]"
                         )
                     _retry_raw = self._router.request_for_agent(
                         agent_name="npc",
-                        prompt=_retry_prompt,
-                        system_prompt=system_prompt,
+                        prompt=user_prompt,
+                        system_prompt=system_prompt + "\n" + _retry_directive,
                         params=GenerationParams(max_tokens=220, repeat_penalty=1.2),
                     )
                     if isinstance(_retry_raw, str) and _retry_raw.strip():
@@ -1545,9 +1584,12 @@ class DialogueExecutor:
                             recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
                             forbidden_stems=_forbidden_stems,
                             direct_address=((req.target_id or "") == "player"),
-                player_prefix=(str(_target_name or "").lower() or None),
+                            player_prefix=(str(_target_name or "").lower() or None),
                             can_speak=getattr(req, "can_speak", True),
                             can_move=getattr(req, "can_move", True),
+                            # C1: ответ ретрая проверяется на пересказ служебной
+                            # вставки (инвариант «невалидная генерация ≠ событие»).
+                            injected_directive=_retry_directive,
                         )
                         if not _retry_validation.is_fallback:
                             logger.info(

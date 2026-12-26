@@ -62,8 +62,15 @@ class ResponseValidator:
         addressee: Optional[str] = None,
         forbidden_stems: Optional[frozenset] = None,
         direct_address: bool = False,
+        injected_directive: Optional[str] = None,
     ) -> ValidationResult:
-        """Основной метод валидации."""
+        """Основной метод валидации.
+
+        injected_directive: текст служебной вставки, добавленной в промпт
+        этого вызова (retry-директива). Инвариант Мастера «невалидная
+        генерация не является игровым событием»: ответ, копирующий/мими-
+        кирующий служебную вставку, — не реплика и в мир не публикуется.
+        """
         text = raw_response.strip() if raw_response else ""
 
         # 1. Пустой ответ
@@ -73,6 +80,13 @@ class ResponseValidator:
         # 2. Не-русский текст (китайские иероглифы, мусор)
         if self._contains_non_russian(text):
             return self._fallback("non_russian")
+
+        # 2.1 Мета-речь: ответ обращён к валидатору/генератору/правилам
+        # генерации, а не к игровому собеседнику (P0: директива в речи
+        # Горана, live hits7). До прочих проверок: протечка протокола
+        # не должна доживать до жанровых гейтов.
+        if self._is_meta_speech(text, injected_directive):
+            return self._fallback("meta_speech")
 
         # FIX-K18 (DEF-NOTATION): модель 8B списывает формат журнала
         # («Игрок → thief_shadow [dialogue]:», «- Торнин Серебряная Луна →
@@ -185,6 +199,55 @@ class ResponseValidator:
         )
 
     _CJK_PATTERN = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf\uff00-\uffef]")
+
+    # ── Мета-речь (P0: инвариант «невалидная генерация ≠ игровое событие») ──
+    # Технические реестры (разрешены Мастером): маркеры объекта-генерации и
+    # императива к генератору. Это грамматический класс задачи, не словарь
+    # готовых фраз; нормальная речь NPC («Игнорируй его слова») не матчится:
+    # её объект — мир/чужие слова, а не сама реплика/попытка/правила.
+    _GEN_OBJECT_RE = re.compile(
+        r"\b(реплик\w*|ответ\w*|попытк\w*|правил\w*|контекст\w*|протокол\w*|"
+        r"формат\w*|инструкц\w*|валидатор\w*|генерац\w*|систем\w*|директив\w*)\b",
+        re.IGNORECASE,
+    )
+    _GEN_IMPERATIVE_RE = re.compile(
+        r"\b(выбирай\w*|игнорир\w*|не\s+(?:повторяй\w*|пересказывай\w*|воспроизводи\w*)|"
+        r"двига\w*|напиши\w*|перепиши\w*|соблюдай\w*|считаться\s+нарушением)\b",
+        re.IGNORECASE,
+    )
+    _SELF_NPC_RE = re.compile(r"\b(я|мне|меня|мой|моя|моё|мои|мимо)\b", re.IGNORECASE)
+
+    @staticmethod
+    def _word_ngrams(text: str, n: int = 3) -> set:
+        import re as _re_n
+
+        words = _re_n.findall(r"[а-яёa-z0-9]+", text.lower())
+        return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
+
+    def _is_meta_speech(self, text: str, injected_directive: Optional[str] = None) -> bool:
+        """Ответ обращён к системе/генератору, а не к игровому собеседнику.
+
+        Два структурных признака (сигналы, не окончательный критерий —
+        вердикт Мастера; комбинация грамматики, не буквальные фразы):
+        (а) ответ пересказывает служебную вставку этого вызова — высокий
+            пересловный overlap с injected_directive (модель эхом вернула
+            директиву как «реплику», live hits7 шаг 9);
+        (б) императив к генератору + лексика процесса генерации как объект
+            («твоя реплика», «правила», «попытка») при полном отсутствии
+            1-го лица персонажа — разговор ведут С моделью, не персонаж.
+        Нормальная речь с императивом («Игнорируй его слова») не матчится:
+        объекта-генерации в ней нет.
+        """
+        if injected_directive:
+            common = self._word_ngrams(injected_directive) & self._word_ngrams(text)
+            if len(common) >= 2:
+                return True
+        gen_objects = self._GEN_OBJECT_RE.findall(text)
+        imperatives = self._GEN_IMPERATIVE_RE.findall(text)
+        if gen_objects and imperatives and not self._SELF_NPC_RE.search(text):
+            return True
+        return False
+
     # BUG-DLG-018 FIX: Убраны "игрок", "игроки". DM-агент легально использует их в нарративе.
     _FOURTH_WALL_WORDS = [
         "симуляция",
