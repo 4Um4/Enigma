@@ -661,6 +661,30 @@ class LifeEngine:
                 if _ss_pos and npc.get("position") != _ss_pos:
                     npc.update({"position": _ss_pos})
 
+                # STEP-A (ADR-O-458 «Physical State Projection Integrity»):
+                # проекция физического состояния тела из SSOT сцены в npc-dict.
+                # npc-dict — проекция, не второй SSOT: значения копируются
+                # как есть; дефолт (0.0, 0.0) при отсутствии носителя — канон
+                # читателей scene_state (motion_pipeline:67, tick_utils:151),
+                # не вымышленное значение. Без этого BodyEngine (нагрузка
+                # WALK/RUN, S2B.5) и NPCStateSnapshot всегда видели нулевой
+                # дефолт — физиология движения не получала факт скорости.
+                # exertion_level: носитель SSOT существует (SSM-ветка,
+                # scene_state_manager:1190–1196); живого источника НЕТ
+                # (ETKE-писатель мёртв до отдельного архитектурного решения —
+                # BUILD_MAP Фаза 2, разрыв 4) — проекция честно переносит
+                # фактическое значение носителя, ничего не генерируя.
+                _ss_vel = _ss_data.get("velocity", (0.0, 0.0))
+                if isinstance(_ss_vel, (tuple, list)) and len(_ss_vel) >= 2:
+                    _vel_proj = (float(_ss_vel[0]), float(_ss_vel[1]))
+                else:
+                    _vel_proj = (0.0, 0.0)
+                if npc.get("velocity") != _vel_proj:
+                    npc["velocity"] = _vel_proj
+                _ss_exertion = float(_ss_data.get("exertion_level", 0.0) or 0.0)
+                if npc.get("exertion_level") != _ss_exertion:
+                    npc["exertion_level"] = _ss_exertion
+
         for npc in npcs:
             tier = npc.get("tier", "major")
             npc_id = npc.get("id", "?")
