@@ -6,6 +6,8 @@
   "_mixins": [],
   "id": "maid_lusya",
   "name": "Люся",
+  "occupation": "Официантка",
+  "identity_schema": "v2",
   "name_forms": [
     "люся",
     "люси",

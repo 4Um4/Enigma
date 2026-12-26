@@ -6,6 +6,8 @@
   "_mixins": [],
   "id": "thief_shadow",
   "name": "Тень",
+  "occupation": "Вор",
+  "identity_schema": "v2",
   "name_forms": [
     "тень",
     "тени",

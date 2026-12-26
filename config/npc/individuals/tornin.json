@@ -7,7 +7,10 @@
     "veteran"
   ],
   "id": "tavern_keeper_tornin",
-  "name": "Торнин Серебряная Луна",
+  "name": "Торнин",
+  "occupation": "Тавернщик",
+  "epithet": "Серебряная Луна",
+  "identity_schema": "v2",
   "name_forms": [
     "торнин",
     "торнина",

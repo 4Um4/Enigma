@@ -101,6 +101,35 @@ class NPCProfileL0:
     age_at_game_start: Optional[int] = None
     """Возраст NPC (полных лет) на первый тик кампании. None = не задан.
     Задаётся только из канонической хроники (ADR-O-420)."""
+    # C3 Identity Schema (docs/audits/C3_IDENTITY_SCHEMA_DECISION.md):
+    # каноническая идентичность. occupation — ТЕКУЩАЯ профессия (изменяемое
+    # состояние социального профиля; значение в анкете = начальный сид,
+    # runtime-смена и история — будущий контур), НЕ социальный слой и НЕ
+    # ранг организации. epithet — устойчивое прозвище, дополнительное к имени.
+    occupation: Optional[str] = None
+    """Текущая профессия автора («Кузнец», «Вор»). None = не задана —
+    Vacuum, не пустая заглушка (§ENIGMA-003)."""
+    epithet: Optional[str] = None
+    """Устойчивый эпитет («Серебряная Луна»). None = отсутствует —
+    отсутствие эпитета лучше выдуманного."""
+    identity_schema: str = ""
+    """Маркер режима анкеты: "v2" = name/occupation/epithet раздельны
+    (автор нормализовал); "" = legacy — name читается сырой строкой,
+    личность загрузчиком НЕ угадывается."""
+
+    @property
+    def display_name(self) -> str:
+        """Производное представление (C3 §4): name + epithet + occupation.
+        В legacy-режиме — сырая строка name без разреза. Без смены регистра;
+        обратное восстановление канона из display запрещено."""
+        if self.identity_schema != "v2":
+            return self.name
+        parts = self.name
+        if self.epithet:
+            parts = f"{parts} {self.epithet}"
+        if self.occupation:
+            parts = f"{parts} — {self.occupation}"
+        return parts
 
 
 # --- СЛОЙ L1: ИДЕНТИЧНОСТЬ (MEDIAN DYNAMICS) ---

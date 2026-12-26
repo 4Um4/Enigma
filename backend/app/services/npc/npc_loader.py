@@ -547,6 +547,12 @@ def load_profile_from_legacy_json(raw_data: Dict[str, Any]) -> NPCProfileL0:
             voice_archetype_id=_archetype_id,
             birth_epoch=_birth_epoch,
             age_at_game_start=_age_at_start,
+            # C3 Identity Schema: раздельные поля читаются только в v2-анкетах.
+            # Legacy (без маркера) — сырая строка name, occupation/epithet = None,
+            # никакой нормализации составного имени (досье C3 §5.3).
+            occupation=str(_occ) if (_occ := raw_data.get("occupation")) else None,
+            epithet=str(_epi) if (_epi := raw_data.get("epithet")) else None,
+            identity_schema=str(raw_data.get("identity_schema", "") or ""),
         )
 
         return profile

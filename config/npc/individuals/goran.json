@@ -5,7 +5,9 @@
   "voice_archetype_id": "smiling_hypocrite",
   "_mixins": [],
   "id": "merchant_goran",
-  "name": "Купец Горан",
+  "name": "Горан",
+  "occupation": "Купец",
+  "identity_schema": "v2",
   "name_forms": [
     "горан",
     "горана",
