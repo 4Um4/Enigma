@@ -1,5 +1,7 @@
 # ADR-O-458 — ETKE Dependency Map (read-only разведка; удаления в этом шаге НЕТ)
 
+<!-- doc-drift: historical-snapshot (срез до ETKE Cleanup; motion-файлы удалены 29f7a1f5) -->
+
 > **Статус:** PARTIALLY VERIFIED (2026-12-26, HEAD `d09e5000`+). Мандат Мастера: карта импортов/вызовов/тестов/persistence/внешних интерфейсов; перечень безопасного удаления и полезных формул для Locomotion Controller. Код не менялся, ничего не удалялось.
 > **Контекст вердикта:** самостоятельный producer DriveVector не создаётся; ETKE-формулы — временные внутренние вычисления будущего Locomotion Controller (этап 3 ADR-O-458).
 

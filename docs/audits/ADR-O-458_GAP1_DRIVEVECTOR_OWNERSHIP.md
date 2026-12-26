@@ -1,5 +1,7 @@
 # ADR-O-458 — Gap 1: DriveVector Ownership & Producer Contract (разведка, реализация запрещена)
 
+<!-- doc-drift: historical-snapshot (срез до ETKE Cleanup; motion-файлы удалены 29f7a1f5) -->
+
 > **СТАТУС ПОСЛЕ ВЕРДИКТА МАСТЕРА (2026-12-26): CLOSED BY ARCHITECTURAL DECISION — NO PRODUCER REQUIRED.**
 > Самостоятельный producer DriveVector НЕ СОЗДАЁТСЯ; DriveVector — временное внутреннее вычислительное представление будущего Locomotion Controller, не самостоятельное намерение NPC. Архитектура трёх уровней: (1) Decision Intent — DecisionHub/LifeEngine; (2) Locomotion Execution — будущий единый Locomotion Controller; (3) Physical Result — Physical Backend/Book of World (SSM — единственный писатель). Инварианты: контроллер не волит и не конкурирует с хабом; отмена/supersede — только через существующий арбитраж; векторы — не SSOT; нет цели — нет команды; backend определяет фактическое перемещение; невозможность исполнения передаётся наверх как результат, но не даёт контроллеру менять цель; RNG — только изолированный детерминированный механизм (KernelRNG). Gap 1 не считать реализованным физическим контроллером. Locomotion Controller — NOT IMPLEMENTED.
 

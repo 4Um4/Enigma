@@ -1,5 +1,7 @@
 # ADR-O-458 — Step A: Physical State Projection Integrity — IMPACT
 
+<!-- doc-drift: historical-snapshot (срез до ETKE Cleanup; motion-файлы удалены 29f7a1f5) -->
+
 > **Статус:** PARTIALLY VERIFIED (2026-12-26) — velocity спроецирован и доходит до потребителей; exertion: носитель SSOT существует, живого источника НЕТ (ETKE-писатель мёртв до отдельного вердикта) — проекция переносит фактическое значение носителя, ничего не генерируя.
 > **Основание:** вердикт Мастера «Step A: Physical State Projection Integrity» (IMPLEMENTATION AUTHORIZED, FIX_SCOPE 2–3); BUILD_MAP Фаза 2 — `ADR-O-458_PHASE2_DYNAMIC_OWNERSHIP_MAP.md` (разрывы 2 и 4).
 > **База:** HEAD `a6200aa9` (параллельная сессия: SP-1/COV-D23/DL-4 — зоны не пересечены).

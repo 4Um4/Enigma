@@ -41,6 +41,10 @@ SCAN_DIRS = [
 # Директории, исключаемые из сканирования (архивные исторические снимки)
 EXCLUDE_DIRS = ["Архив"]  # directory names to exclude (platform-independent via Path.parts)
 
+# Маркер исторического снимка (в первых 40 строках файла): якоря file:line —
+# координаты эпохи снимка, не текущего дерева; сверка лишена смысла.
+HISTORICAL_SNAPSHOT_MARKERS = ("doc-drift: historical-snapshot",)
+
 # Корень проекта для резолва относительных путей
 PROJECT_ROOT = Path(__file__).parent.parent
 
@@ -165,6 +169,16 @@ def run() -> int:
             continue
         for md_file in dir_path.rglob("*.md"):
             if any(exc in md_file.parts for exc in EXCLUDE_DIRS):
+                continue
+            # Исторический снимок (маркер в шапке): файл фиксирует состояние
+            # эпохи — файлы-якоря могли быть удалены ПОСЛЕ снимка (демонтаж,
+            # рефакторинг); сверка якорей с текущим деревом для него лишена
+            # смысла. Прецедент исключений — EXCLUDE_DIRS («Архив»).
+            try:
+                _head = "\n".join(md_file.read_text(encoding="utf-8", errors="ignore").splitlines()[:40])
+            except OSError:
+                _head = ""
+            if any(marker in _head for marker in HISTORICAL_SNAPSHOT_MARKERS):
                 continue
             all_refs.extend(find_refs(md_file))
 
