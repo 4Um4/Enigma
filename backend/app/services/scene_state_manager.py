@@ -1155,12 +1155,12 @@ class SceneStateManager:
                                                         f"[ACTIVITY_TRUTH] npc={change.target}: label cleared — "
                                                         f"body departed (target={_traversal_dict.get('target_node')})"
                                                     )
-                                                # S203.1 (Stage 2A, ADR-O-363): FALLBACK-зеркало.
-                                                # В dual-rail compiled-изменения пишет ProjectionEngine
-                                                # РАНЬШЕ (ADR-O-204) — тогда traversal уже MOVING,
-                                                # guard выше блокирует эту ветку, и зеркало не
-                                                # срабатывает (двойной commit исключён guard'ом).
-                                                # Здесь — материализации, миновавшие shadow-компиляцию.
+                                                # S203.1 (Stage 2A, ADR-O-363) + ADR-O-458 этап 2:
+                                                # SSM — ЕДИНСТВЕННЫЙ писатель факта движения
+                                                # в реальный scene_state (dual-rail PE-запись
+                                                # устранена), поэтому это зеркало — единственный
+                                                # канал материализации обязательства;
+                                                # guard in-flight выше исключает двойной commit.
                                                 from app.services.action.commitment_registry import CommitmentRegistry
 
                                                 CommitmentRegistry.mirror_traversal_materialized(

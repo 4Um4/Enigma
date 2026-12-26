@@ -52,8 +52,10 @@ def _scene() -> dict:
 class TestG1TraversalClearsLabel(unittest.TestCase):
     """G1: тело отправилось — ярлык деятельности гаснет.
 
-    Dual-rail: основной писатель traversals — ProjectionEngine (ADR-O-204,
-    shadow-rail ДО legacy). Тест идёт через его контракт.
+    ADR-O-458 этап 2: единственный писатель факта движения в реальном
+    scene_state — SSM (прод-гейт G1 — там); ProjectionEngine — чистая
+    проекция/верификатор. Тест фиксирует контракт PE-проекции
+    (shadow-рельс); прод-гейт — backend/tests/sandbox/micro/test_single_writer_position.py.
     """
 
     def setUp(self) -> None:
