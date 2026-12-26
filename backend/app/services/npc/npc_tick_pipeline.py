@@ -1826,6 +1826,8 @@ def build_verbalization_context(
     return VerbalizationContext(
         npc_id=profile_l0.id,
         npc_name=profile_l0.name,
+        # C3: профессия идёт в промпт раздельно от имени (dossier C3 §4.2)
+        occupation=profile_l0.occupation or "",
         tier=profile_l0.tier,
         emotion=state_for_llm.emotion.value,
         will_state=state_for_llm.will_state.value,

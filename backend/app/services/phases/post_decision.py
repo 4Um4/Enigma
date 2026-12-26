@@ -231,10 +231,17 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
 
                         # V8-DLG-10 FIX: Собираем статическую часть промпта из VerbalizationContext.
                         # Динамическая часть (STM, beliefs) будет добавлена в DialogueExecutor.
+                        # C3: имя и профессия раздельно («Твоё имя: Орм. Ты — Кузнец.»).
                         _prepared_prompt = (
                             f"Твоё имя: {_v_ctx.npc_name}. "
                             f"Краткое описание твоей натуры: {_v_ctx.backstory or 'неизвестно'}. "
                         )
+                        if _v_ctx.occupation:
+                            _prepared_prompt = (
+                                f"Твоё имя: {_v_ctx.npc_name}. "
+                                f"Ты — {_v_ctx.occupation}. "
+                                f"Краткое описание твоей натуры: {_v_ctx.backstory or 'неизвестно'}. "
+                            )
                         if _v_ctx.voice_profile:
                             _prepared_prompt += f"Твоя манера речи: {_v_ctx.voice_profile}. "
                         if _v_ctx.author_notes:

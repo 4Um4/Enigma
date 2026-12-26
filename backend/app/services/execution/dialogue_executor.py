@@ -923,7 +923,11 @@ class DialogueExecutor:
             logger.warning("[SCENE-BLK] fail-open: %s", _sc_err)
 
         # V8-DLG-10 FIX: Используем prepared_prompt (из VerbalizationContext) или fallback на ручную сборку
+        # C3: имя и профессия раздельно; npc_id как естественное имя не подставляем.
+        _occupation = str(ctx.get("occupation", "") or "").strip()
         _identity_block = f"[Кто ты] Твоё имя: {ctx.get('name', task.owner_id)}."
+        if _occupation:
+            _identity_block += f" Ты — {_occupation}."
         _desc = str(ctx.get("description", "") or "").strip()
         if _desc:
             _identity_block += f" Кратко о тебе: {_desc[:200]}."
@@ -937,6 +941,12 @@ class DialogueExecutor:
                 f"Твоё имя: {ctx.get('name', task.owner_id)}. "
                 f"Краткое описание твоей натуры: {ctx.get('description', 'неизвестно')}. "
             )
+            if _occupation:
+                user_prompt = (
+                    f"Твоё имя: {ctx.get('name', task.owner_id)}. "
+                    f"Ты — {_occupation}. "
+                    f"Краткое описание твоей натуры: {ctx.get('description', 'неизвестно')}. "
+                )
             if ctx.get("voice_profile"):
                 user_prompt += f"Твоя манера речи: {ctx['voice_profile']}. "
             if ctx.get("backstory"):

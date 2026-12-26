@@ -46,6 +46,9 @@ class VerbalizationContext:
     emotion: str
     will_state: str
     intent: str
+    # C3: текущая профессия — отдельное поле, в промпт идёт раздельно от имени
+    # («Твоё имя: Орм. Ты — Кузнец.»); "" = не задана (Vacuum, не подделка).
+    occupation: str = ""
     intent_target: Optional[str] = None  # ADR-103: default для безопасности field order
     physical_state: str = "unharmed"  # GAP5 FIX: vitality — pain/shock override HP. L10n in prompt builder
     topic: str = ""  # Phase 4 (TopicExtractor). Empty = wire not connected

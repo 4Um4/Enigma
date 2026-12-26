@@ -819,9 +819,11 @@ def list_individual_ids() -> List[str]:
 
 def get_display_names() -> Dict[str, str]:
     """CCH-4/S345: человеческие имена NPC («Люся», «Орм») для резолвера
-    импорта сборника. Источник — config individuals (имя/описание-шапка),
-    единый читатель — этот модуль. Формат name-поля определяю фактом
-    (guede-фолбэк: id)."""
+    импорта сборника. Источник — config individuals, единый читатель —
+    этот модуль. C3: display — производная сборка из канонических полей
+    (v2-анкета) или сырая legacy-строка; id-фолбэк сохранён."""
+    from app.models.npc_profile import assemble_display_name
+
     out: Dict[str, str] = {}
     individuals_dir = _CONFIG_NPC_ROOT / "individuals"
     if not individuals_dir.exists():
@@ -837,8 +839,15 @@ def get_display_names() -> Dict[str, str]:
         _id = data.get("id")
         if not _id:
             continue
-        # Имя: name / display_name / description-шапка — по факту конфига
-        _name = data.get("name") or data.get("display_name") or str(data.get("description", ""))[:40] or str(_id)
+        # C3: v2-анкета → сборка из канонических полей; legacy → сырая строка
+        if data.get("identity_schema") == "v2":
+            _name = assemble_display_name(
+                str(data.get("name") or ""),
+                data.get("occupation"),
+                data.get("epithet"),
+            ) or str(_id)
+        else:
+            _name = data.get("name") or data.get("display_name") or str(data.get("description", ""))[:40] or str(_id)
         out[str(_id)] = str(_name)
     return out
 

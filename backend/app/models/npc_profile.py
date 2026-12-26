@@ -24,6 +24,21 @@ from typing import Dict, Optional, Tuple
 
 # --- СЛОЙ L0: ШАБЛОН (IMMUTABLE) ---
 
+# C3: единый алгоритм сборки производного представления (dossier C3 §4.1).
+# Живёт в models, чтобы services (npc_loader) и DTO использовали одну
+# реализацию — дублирование логики сборки запрещено.
+# Регистр авторский, пустые поля пропускаются, обратного разбора нет.
+
+
+def assemble_display_name(name: str, occupation: Optional[str], epithet: Optional[str]) -> str:
+    """name + (" " + epithet) + (" — " + occupation); legacy name проходит как есть."""
+    parts = name
+    if epithet:
+        parts = f"{parts} {epithet}"
+    if occupation:
+        parts = f"{parts} — {occupation}"
+    return parts
+
 
 @dataclass(frozen=True)
 class InventoryProfile:
@@ -124,12 +139,7 @@ class NPCProfileL0:
         обратное восстановление канона из display запрещено."""
         if self.identity_schema != "v2":
             return self.name
-        parts = self.name
-        if self.epithet:
-            parts = f"{parts} {self.epithet}"
-        if self.occupation:
-            parts = f"{parts} — {self.occupation}"
-        return parts
+        return assemble_display_name(self.name, self.occupation, self.epithet)
 
 
 # --- СЛОЙ L1: ИДЕНТИЧНОСТЬ (MEDIAN DYNAMICS) ---

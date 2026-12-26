@@ -1195,6 +1195,8 @@ class LifeEngine:
             if n.get("npc_id") == npc_id or n.get("id") == npc_id:
                 return {
                     "name": n.get("name", npc_id),
+                    # C3: профессия для fallback-промпта (раздельно от имени)
+                    "occupation": n.get("occupation", ""),
                     "description": n.get("description", ""),
                     "voice_profile": n.get("voice_profile", ""),
                     "backstory": n.get("backstory", ""),
