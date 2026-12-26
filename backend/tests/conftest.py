@@ -212,3 +212,28 @@ def _d8p_off_by_default(monkeypatch):
     """Убирает утечку D8P_ENABLED из ambient-окружения (канон micro-конфеста)."""
     monkeypatch.delenv("D8P_ENABLED", raising=False)
     yield
+
+
+# === БАРЬЕР ГЛОБАЛЬНОГО РЕЕСТРА EPISTEMIC_DISPOSITIONS (урок 2026-12-26) ===
+# Тесты-мутаторы (gc05 guard, butterfly maid, r2-диагностика) перезаписывают
+# записи EPISTEMIC_DISPOSITIONS на весь pytest-процесс: get_epistemic_disposition
+# возвращает живую ссылку, restore в мутаторах не написан (сохранение _orig_guard
+# есть, восстановления нет) -> последующие тесты (a19 semantic roles) читают
+# порченые веса и падают только в полном прогоне (соло GREEN / полный RED).
+# Канон: pytest -> чистая известная конфигурация на каждый тест (тот же паттерн,
+# что _isolate_world_state_writes/_d8p_off_by_default): снапшот до теста,
+# восстановление после. Мутации внутри теста легальны — утечки наружу нет.
+@pytest.fixture(autouse=True)
+def _protect_epistemic_dispositions():
+    import copy
+
+    from app.domain import epistemic_dispositions as _ed
+
+    _snapshot = copy.deepcopy(_ed.EPISTEMIC_DISPOSITIONS)
+    yield
+    _ed.EPISTEMIC_DISPOSITIONS.clear()
+    _ed.EPISTEMIC_DISPOSITIONS.update(_snapshot)
+    # _DEFAULT_DISPOSITION — ссылка на dict commoner; после восстановления
+    # объект новый — возвращаем ссылку на восстановленную запись.
+    if "commoner" in _ed.EPISTEMIC_DISPOSITIONS:
+        _ed._DEFAULT_DISPOSITION = _ed.EPISTEMIC_DISPOSITIONS["commoner"]
