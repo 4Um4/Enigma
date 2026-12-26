@@ -50,37 +50,37 @@ class TraitInfo:
 
 
 TRAIT_REGISTRY: Dict[str, TraitInfo] = {
-    # — attitude-черты: писатель резонанс (memory_manager.apply_identity_weights:912,
+    # — attitude-черты: писатель резонанс (memory_manager.commit_identity_deltas,
     #   через phases/memory.py Блок 4, каждый тик, actor="player" — V-2: отношение к игроку,
     #   в оси диспозиций не уложится) —
     "distrust_player": TraitInfo(
-        "distrust_player", TraitGroup.ATTITUDE, "memory_manager.py:912",
+        "distrust_player", TraitGroup.ATTITUDE, "memory_manager.commit_identity_deltas",
         ("decision_hub.py:1892",), "недоверие к игроку", TraitStatus.ALIVE),
     "paranoid": TraitInfo(
-        "paranoid", TraitGroup.ATTITUDE, "memory_manager.py:912",
+        "paranoid", TraitGroup.ATTITUDE, "memory_manager.commit_identity_deltas",
         ("decision_hub.py:1892",), "подозрительность к окружению", TraitStatus.ALIVE),
     "vindictive": TraitInfo(
-        "vindictive", TraitGroup.ATTITUDE, "memory_manager.py:912",
+        "vindictive", TraitGroup.ATTITUDE, "memory_manager.commit_identity_deltas",
         (), "мстительность", TraitStatus.GHOST,
         "живого читателя нет — запись в песок; читатель по вердикту (Шаг C/C.5)"),
     "trust_bias": TraitInfo(
-        "trust_bias", TraitGroup.ATTITUDE, "memory_manager.py:912",
+        "trust_bias", TraitGroup.ATTITUDE, "memory_manager.commit_identity_deltas",
         ("decision_hub.py:1892", "promotion_engine.py:68"),
         "предрасположенность доверять", TraitStatus.ALIVE,
         "единственный живой поведенческий эффект L1 (OBSERVE/TRADE) + promotion-правило"),
     "dependent": TraitInfo(
-        "dependent", TraitGroup.ATTITUDE, "memory_manager.py:912",
+        "dependent", TraitGroup.ATTITUDE, "memory_manager.commit_identity_deltas",
         (), "зависимость от игрока", TraitStatus.GHOST,
         "читателя нет; promotion-правило читает ДРУГОЕ имя 'dependency' — мисматч (T4)"),
     "obligated": TraitInfo(
-        "obligated", TraitGroup.ATTITUDE, "memory_manager.py:912",
+        "obligated", TraitGroup.ATTITUDE, "memory_manager.commit_identity_deltas",
         (), "чувство обязанности перед игроком", TraitStatus.GHOST,
         "читателя нет — запись в песок; потребители по вердикту (Шаг C.2 классификация)"),
     "suspicious": TraitInfo(
-        "suspicious", TraitGroup.ATTITUDE, "memory_manager.py:912",
+        "suspicious", TraitGroup.ATTITUDE, "memory_manager.commit_identity_deltas",
         ("decision_hub.py:1892",), "настороженность к незнакомцам", TraitStatus.ALIVE),
     "hypervigilant": TraitInfo(
-        "hypervigilant", TraitGroup.ATTITUDE, "memory_manager.py:912",
+        "hypervigilant", TraitGroup.ATTITUDE, "memory_manager.commit_identity_deltas",
         (), "гипербдительность", TraitStatus.GHOST,
         "читателя нет — запись в песок; читатель по вердикту (Шаг C.2 классификация)"),
     "grateful": TraitInfo(

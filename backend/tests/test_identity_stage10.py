@@ -114,8 +114,8 @@ def test_multiple_rules_fire() -> None:
 def test_promotion_applies_to_cache() -> None:
     """check_identity_promotion записывает новые черты в identity_cache."""
     mm = _make_manager()
-    # Предзаполняем кэш через apply_identity_weights
-    mm.apply_identity_weights(
+    # Предзаполняем кэш через commit_identity_deltas
+    mm.commit_identity_deltas(
         "camp_1",
         "npc_01",
         [
@@ -140,7 +140,7 @@ def test_promotion_applies_to_cache() -> None:
 def test_promotion_empty_when_no_rules() -> None:
     """Нет подходящих правил → пустой список, кэш не меняется."""
     mm = _make_manager()
-    mm.apply_identity_weights("camp_1", "npc_01", [("resentment", 0.1)])
+    mm.commit_identity_deltas("camp_1", "npc_01", [("resentment", 0.1)])
     new_traits = mm.check_identity_promotion("camp_1", "npc_01")
     assert new_traits == []
     assert "distrusts_strangers" not in mm.get_identity_traits("camp_1", "npc_01")

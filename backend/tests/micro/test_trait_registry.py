@@ -56,7 +56,7 @@ def test_resonance_attitude_alive_group():
     for name in ("distrust_player", "paranoid", "vindictive", "trust_bias", "dependent",
                  "obligated", "suspicious", "hypervigilant"):
         info = get_trait(name)
-        assert info.group is TraitGroup.ATTITUDE and info.writer == "memory_manager.py:912", name
+        assert info.group is TraitGroup.ATTITUDE and info.writer == "memory_manager.commit_identity_deltas", name
     # живой поведенческий эффект L1 — только suspicious (аудит условия 8 §3)
     assert "decision_hub.py:1892" in get_trait("suspicious").readers
 

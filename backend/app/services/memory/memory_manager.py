@@ -59,7 +59,7 @@ class MemoryManager:
         self._resonance = ResonanceEngine()
         # Накопленные черты из ResonanceEngine — фактический NPCIdentityL1 (in-memory)
         # Ключ: f"{campaign_id}:{npc_id}", значение: {trait_name: weight}
-        # WRITE: только через apply_identity_weights()
+        # WRITE: только через commit_identity_deltas() — единственная точка (T1/V-4)
         # V8-MEM-7 FIX: Загружаем identity_cache из SQLite/JSON при старте
         # Safe call: SqliteMemoryStore может не иметь load_state (legacy gap)
         self._identity_cache: Dict[str, Dict[str, float]] = (
@@ -909,15 +909,18 @@ class MemoryManager:
         patterns = self._resonance.detect(em_events, actor_id=actor_id)
         return [(p.trait_name, p.trait_delta) for p in patterns]
 
-    def apply_identity_weights(
+    def commit_identity_deltas(
         self,
         campaign_id: str,
         npc_id: str,
         weights: List[Tuple[str, float]],
+        provenance: str = "resonance",
     ) -> None:
         """
-        Применяет trait-дельты из ResonanceEngine в identity_cache.
-        WRITE: только этот метод пишет в _identity_cache.
+        Единственный write-path черт (T1 поглощение + V-4): резонанс,
+        promotion и pe_disposition — поставщики дельт, самостоятельной
+        записи личности нет. provenance — источник дельты для истории
+        формирования (Решение 1 ADR-O-461); применение журналируется.
         """
         key = f"{campaign_id}:{npc_id}"
         # V8-MEM-16 FIX: Обёрнут в RLock для безопасного read-modify-write
@@ -931,6 +934,9 @@ class MemoryManager:
             self._layered.store.save_state(
                 "identity_cache", self._identity_cache
             )  # S313: реализация store шире Protocol
+        logger.info(
+            f"[IDENTITY] commit provenance={provenance} npc={npc_id} deltas={weights}"
+        )
 
     def get_identity_traits(
         self,
@@ -959,5 +965,5 @@ class MemoryManager:
         engine = MemoryPromotionEngine()
         new_traits = engine.check_identity(current)
         if new_traits:
-            self.apply_identity_weights(campaign_id, npc_id, new_traits)
+            self.commit_identity_deltas(campaign_id, npc_id, new_traits, provenance="promotion")
         return new_traits

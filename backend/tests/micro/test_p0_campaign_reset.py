@@ -36,7 +36,7 @@ def _make_manager(tmp_path):
 
 
 def _seed_identity(manager, campaign, npc, trait):
-    manager.apply_identity_weights(campaign, npc, [(trait, 0.5)])
+    manager.commit_identity_deltas(campaign, npc, [(trait, 0.5)])
 
 
 def _seed_crystal(store, campaign, subject):

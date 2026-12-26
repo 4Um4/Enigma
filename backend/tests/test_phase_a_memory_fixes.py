@@ -70,11 +70,11 @@ def test_sqlite_store_kv_contract(tmp_path: Path) -> None:
     assert store.load_state("no_such_collection") == {}
 
 
-def test_apply_identity_weights_no_attribute_error(tmp_path: Path) -> None:
+def test_commit_identity_deltas_no_attribute_error(tmp_path: Path) -> None:
     """Регрессия AttributeError: save_state существовал только у JSON-стора —
-    запись черт роняла apply_identity_weights (три пути вызова)."""
+    запись черт роняла commit_identity_deltas (три пути вызова)."""
     mm = _make_manager(tmp_path)
-    mm.apply_identity_weights("camp", "npc1", [("resentment", 0.25)])
+    mm.commit_identity_deltas("camp", "npc1", [("resentment", 0.25)])
     assert mm.get_identity_traits("camp", "npc1") == {"resentment": 0.25}
 
 
@@ -82,8 +82,8 @@ def test_identity_cache_survives_manager_restart(tmp_path: Path) -> None:
     """V8-MEM-7 + §12.2 round-trip: черты переживают пересоздание
     MemoryManager на том же сторе (раньше: load_state нет → тихий ноль)."""
     mm1 = _make_manager(tmp_path)
-    mm1.apply_identity_weights("camp", "npc1", [("resentment", 0.25)])
-    mm1.apply_identity_weights("camp", "npc1", [("resentment", 0.25)])
+    mm1.commit_identity_deltas("camp", "npc1", [("resentment", 0.25)])
+    mm1.commit_identity_deltas("camp", "npc1", [("resentment", 0.25)])
 
     mm2 = _make_manager(tmp_path)
     assert mm2.get_identity_traits("camp", "npc1") == {"resentment": 0.5}
@@ -92,7 +92,7 @@ def test_identity_cache_survives_manager_restart(tmp_path: Path) -> None:
 def test_identity_traits_isolated_per_npc(tmp_path: Path) -> None:
     """V8-MEM-13: черты одного NPC не попадают другому (анти-контаминация)."""
     mm = _make_manager(tmp_path)
-    mm.apply_identity_weights("camp", "npc1", [("resentment", 0.25)])
+    mm.commit_identity_deltas("camp", "npc1", [("resentment", 0.25)])
     assert mm.get_identity_traits("camp", "npc2") == {}
     assert mm.get_identity_traits("other_campaign", "npc1") == {}
 

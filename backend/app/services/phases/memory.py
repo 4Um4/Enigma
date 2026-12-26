@@ -116,7 +116,9 @@ def execute_memory_phase(ctx: _TickContext, memory_manager: Any) -> int:
                     _resonance = memory_manager.detect_resonance(ctx.campaign_id, npc_id, actor_id="player")
                     if not _resonance:
                         continue
-                    memory_manager.apply_identity_weights(ctx.campaign_id, npc_id, _resonance)
+                    memory_manager.commit_identity_deltas(
+                        ctx.campaign_id, npc_id, _resonance, provenance="resonance"
+                    )
         except Exception as e:
             logger.error(
                 f"[PHASE_3_MEMORY] decay/resonance (run_decay_if_needed) failed: {e}. Пробрасываем исключение.",

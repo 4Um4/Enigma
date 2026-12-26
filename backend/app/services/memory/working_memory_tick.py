@@ -171,4 +171,4 @@ def run_decay_and_resonance(
             resonance = memory_manager.detect_resonance(campaign_id, npc_id, actor_id="player")
             if not resonance:
                 continue
-            memory_manager.apply_identity_weights(campaign_id, npc_id, resonance)
+            memory_manager.commit_identity_deltas(campaign_id, npc_id, resonance, provenance="resonance")
