@@ -76,7 +76,7 @@ class TestP709CognitiveDissonance:
         assert len(tracker.get_all_contradictions()) >= 3
         assert tracker.has_critical_dissonance
 
-    def test_validation_emotional_weight(self):
+    def test_validation_emotional_weight(self) -> None:
         """Валидация веса противоречия."""
         from app.models.cognitive_dissonance import Contradiction
 

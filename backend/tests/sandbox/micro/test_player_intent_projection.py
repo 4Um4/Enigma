@@ -57,11 +57,11 @@ def _make_resolution():
     )
 
 
-def test_none_resolution_projects_none():
+def test_none_resolution_projects_none() -> None:
     assert build_intent_projection(None) is None
 
 
-def test_factory_projection_structure():
+def test_factory_projection_structure() -> None:
     proj = build_intent_projection(_make_resolution())
     assert proj is not None
     assert set(proj.keys()) <= _ALLOWED_KEYS
@@ -75,7 +75,7 @@ def test_factory_projection_structure():
     assert proj["actor_id"] == "player"  # дефолт резолвера актора
 
 
-def test_projection_does_not_mutate_source():
+def test_projection_does_not_mutate_source() -> None:
     resolution = _make_resolution()
     before = copy.deepcopy(resolution)
     proj = build_intent_projection(resolution)
@@ -84,14 +84,14 @@ def test_projection_does_not_mutate_source():
     assert resolution == before  # проекция не держит живых ссылок
 
 
-def test_projection_rebuild_equal_not_identical():
+def test_projection_rebuild_equal_not_identical() -> None:
     p1 = build_intent_projection(_make_resolution())
     p2 = build_intent_projection(_make_resolution())
     assert p1 == p2
     assert p1 is not p2
 
 
-def test_uncertain_fallback_pair_and_key_omission():
+def test_uncertain_fallback_pair_and_key_omission() -> None:
     # UNCERTAIN → classifier-fallback: action берётся из action_type,
     # semantic_action остаётся "UNCERTAIN". Пара видна в проекции —
     # диагностическая ценность (оговорка Мастера по патчу 7).

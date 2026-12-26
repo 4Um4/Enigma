@@ -75,7 +75,7 @@ def _warn_task() -> QueuedTask:
     )
 
 
-def test_deterministic_warn_published_without_llm_call():
+def test_deterministic_warn_published_without_llm_call() -> None:
     router = _ReDF2Router()
     executor = DialogueExecutor(router=router)
     artifacts = list(executor.execute(_warn_task()))
@@ -93,7 +93,7 @@ def test_deterministic_warn_published_without_llm_call():
     assert "thief_shadow" in art.data["text"]
 
 
-def test_llm_text_still_gated_by_lang_leak():
+def test_llm_text_still_gated_by_lang_leak() -> None:
     router = _OkRouter()
     executor = DialogueExecutor(router=router)
     executor._validator = _PassValidator()  # инъекция стаба валидатора

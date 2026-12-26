@@ -43,7 +43,7 @@ def _belief(eid: str, statement: str, btype=None, prov=EntryProvenance.AUTHOR_CO
     )
 
 
-def test_three_statuses_rules():
+def test_three_statuses_rules() -> None:
     docs = {
         "a_canon": _doc(
             "a_canon",
@@ -68,7 +68,7 @@ def test_three_statuses_rules():
     assert by[("b_draft", "b1")] == belief_export.STATUS_NEEDS
 
 
-def test_order_deterministic_and_renders():
+def test_order_deterministic_and_renders() -> None:
     docs = {
         "zz": _doc("zz", True, [_belief("b1", "зета")]),
         "aa": _doc("aa", True, [_belief("b1", "альфа")]),

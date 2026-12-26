@@ -37,7 +37,7 @@ def _npc_dicts() -> list:
 # ── E1: projection / round-trip ─────────────────────────────────────────────
 
 
-def test_projection_writes_full_six_field_block():
+def test_projection_writes_full_six_field_block() -> None:
     d: dict = {}
     NPCState.to_persistence_dict(_state_with_block(), d)
     assert d["intent"] == "flee"
@@ -48,13 +48,13 @@ def test_projection_writes_full_six_field_block():
     assert d["last_intent_change"] == 42
 
 
-def test_projection_shape_is_flat_string():
+def test_projection_shape_is_flat_string() -> None:
     d: dict = {}
     NPCState.to_persistence_dict(_state_with_block(), d)
     assert isinstance(d["intent"], str)
 
 
-def test_roundtrip_restores_full_block():
+def test_roundtrip_restores_full_block() -> None:
     d: dict = {}
     NPCState.to_persistence_dict(_state_with_block(), d)
     restored = load_l2_state_from_runtime_dict(d)
@@ -66,7 +66,7 @@ def test_roundtrip_restores_full_block():
     assert restored.last_intent_change == 42
 
 
-def test_prefix_save_without_block_yields_defaults():
+def test_prefix_save_without_block_yields_defaults() -> None:
     restored = load_l2_state_from_runtime_dict(_raw_dict())
     assert restored.intent is None
     assert restored.intent_target is None
@@ -76,14 +76,14 @@ def test_prefix_save_without_block_yields_defaults():
     assert restored.last_intent_change == 0
 
 
-def test_garbage_intent_string_fails_soft():
+def test_garbage_intent_string_fails_soft() -> None:
     raw = _raw_dict()
     raw["intent"] = "definitely_not_an_intent"
     restored = load_l2_state_from_runtime_dict(raw)
     assert restored.intent is None
 
 
-def test_none_intent_roundtrips_as_none():
+def test_none_intent_roundtrips_as_none() -> None:
     st = load_l2_state_from_runtime_dict(_raw_dict())
     assert st.intent is None
     d: dict = {}
@@ -106,7 +106,7 @@ def _applicator() -> StateApplicator:
     return StateApplicator(relationship_store=_store)
 
 
-def test_intent_delta_writes_state_via_applicator():
+def test_intent_delta_writes_state_via_applicator() -> None:
     dicts = _npc_dicts()
     _applicator().apply_batch(
         [StateDeltas(npc_id="npc_test", intent=Intent.FLEE, target="player", intent_tick=41, source="decision_hub")],
@@ -118,14 +118,14 @@ def test_intent_delta_writes_state_via_applicator():
     assert dicts[0]["intent_formed_at"] == 41
 
 
-def test_intent_delta_merge_survives_aggregation():
+def test_intent_delta_merge_survives_aggregation() -> None:
     d1 = StateDeltas(npc_id="npc_test", intent=Intent.TALK, intent_tick=40, target="player")
     d2 = StateDeltas(npc_id="npc_test", stress_delta=0.1)
     merged = aggregate_deltas([d1, d2])
     assert any(getattr(m, "intent", None) == Intent.TALK for m in merged)
 
 
-def test_intent_inertia_over_two_applications():
+def test_intent_inertia_over_two_applications() -> None:
     dicts = _npc_dicts()
     app = _applicator()
     app.apply_batch(
@@ -136,7 +136,7 @@ def test_intent_inertia_over_two_applications():
     assert dicts[0]["intent_duration"] == 1
 
 
-def test_from_legacy_restores_intent_block():
+def test_from_legacy_restores_intent_block() -> None:
     d = dict(_raw_dict())
     d.update(
         {

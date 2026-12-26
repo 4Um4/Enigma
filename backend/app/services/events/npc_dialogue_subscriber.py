@@ -21,6 +21,7 @@ from app.services.memory.intelligence_queue import (
     d8p_enabled,
     get_intelligence_queue,
 )
+from app.services.verbalization.speaker_binding import is_silence_text
 
 logger = logging.getLogger(__name__)
 
@@ -269,7 +270,10 @@ class NpcDialogueSubscriber:
                 # обоих реестров = мусорный адресат (tavern:exit_south) —
                 # skip остаётся. Правило для новых подписчиков: «актор ли X»
                 # решает реестр акторов, не пространственный снимок.
-                _states_f2 = self._get_npc_state() or []
+                # Провайдер может отсутствовать (конструктор без npc_states_provider):
+                # контракт fail-open выше — без реестра акторов ветка skip просто
+                # не сработает, но и краша быть не должно (паттерн :417).
+                _states_f2 = (self._get_npc_state() if callable(self._get_npc_state) else []) or []
                 _is_actor_f2 = any(
                     isinstance(_n, dict) and listener in (_n.get("npc_id"), _n.get("id")) for _n in _states_f2
                 )
@@ -658,6 +662,27 @@ class NpcDialogueSubscriber:
         )
 
         try:
+            # C1 (инвариант «невалидная генерация не является игровым
+            # событием»): реплика-отказ не подлежит агентной обработке —
+            # в память/свидетельства/отношения не попадает. Журнал игрока
+            # (выше) остаётся отображением молчания. Легаси-издатели без
+            # флага — прежнее поведение (fail-open).
+            if payload.get("no_valid_response") in (True, "True", "true"):
+                logger.info(
+                    "[NO_VALID_RESPONSE] агентная обработка пропущена (не событие): "
+                    f"speaker={speaker} listener={listener}"
+                )
+                return
+            # C2 (канон молчания BN-SILENCE): «…» — отсутствие реплики, не
+            # слова. Журнал игрока выше — отображение молчания (легитимно);
+            # агентная обработка (память/свидетельства/отношения) молчанию
+            # не подлежит. Страховой слой против любых издателей — прецедент
+            # C1 (факт live: summary='…' в памяти как слова NPC).
+            if is_silence_text(str(text or "")):
+                logger.info(
+                    f"[SILENCE] молчание без агентной обработки: speaker={speaker} listener={listener}"
+                )
+                return
             if is_canonical:
                 # AG1-D8p Шаг 3.2 (ADR-O-382): event.id (UUID EventDTO) —
                 # ключ Q5-идемпотентности очереди; для dict-событий (тесты)
@@ -880,6 +905,15 @@ class NpcDialogueSubscriber:
             if self._l1_chronicle:
                 from app.domain.identity_events import TraitDriftEvent
 
+                # ADR-O-461 (PE Этап 3): семантика диалога — расклад давления по
+                # осям (доверие → привязанность, страх → настороженность),
+                # нормированный по сумме абсолютов; масштаб — effect_value.
+                _sum_abs = abs(delta_trust) + abs(delta_fear)
+                _axes = (
+                    {"desire": delta_trust / _sum_abs, "fear": delta_fear / _sum_abs}
+                    if _sum_abs > 0
+                    else {}
+                )
                 _drift_event = TraitDriftEvent(
                     tick_id=tick,
                     target_id=listener,
@@ -887,6 +921,7 @@ class NpcDialogueSubscriber:
                     effect_value=delta_trust,
                     observation_weight=1.0,
                     event_type=f"social_dialogue:{tone}",
+                    axes=_axes,
                 )
                 # ADR-O-399 Iter1: L1 — event-time (submit), не arrival
                 self._l1_chronicle.commit_tick_buffer([_drift_event], event_tick or tick)
@@ -946,6 +981,13 @@ class NpcDialogueSubscriber:
             if self._l1_chronicle:
                 from app.domain.identity_events import TraitDriftEvent
 
+                # ADR-O-461 (PE Этап 3): расклад давления по осям — как в прямом пути.
+                _sum_abs = abs(delta_trust) + abs(delta_fear)
+                _axes = (
+                    {"desire": delta_trust / _sum_abs, "fear": delta_fear / _sum_abs}
+                    if _sum_abs > 0
+                    else {}
+                )
                 _drift_event = TraitDriftEvent(
                     tick_id=tick,
                     target_id=listener,
@@ -953,6 +995,7 @@ class NpcDialogueSubscriber:
                     effect_value=delta_trust,
                     observation_weight=1.0,
                     event_type=f"social_dialogue:{tone}",
+                    axes=_axes,
                 )
                 # ADR-O-399 Iter1: L1 — event-time (submit), не arrival
                 self._l1_chronicle.commit_tick_buffer([_drift_event], event_tick or tick)

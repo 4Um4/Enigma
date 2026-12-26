@@ -12,7 +12,7 @@ path: /project/backend/tests/sandbox/system/test_t06_belief_pipeline.py
 from unittest.mock import MagicMock, patch
 
 
-def test_belief_modifies_decision():
+def test_belief_modifies_decision() -> None:
     """
     Если NPC имеет кристаллизованное убеждение fear=0.8 к игроку,
     DecisionHub должен выбрать FLEE, а не APPROACH, потому что

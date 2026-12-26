@@ -31,7 +31,7 @@ def _make_event(target_id="npc_ghost", semantic_action="MOVE", social_pressure=0
 class TestDirectiveNPCStateRequired:
     """Rule 10: DirectiveInterpretationSubscriber не работает без валидного npc_state."""
 
-    def test_directive_subscriber_requires_npc_state(self):
+    def test_directive_subscriber_requires_npc_state(self) -> None:
         """ДОКАЗЫВАЕТ: Если целевой NPC отсутствует в npc_states, директива отклоняется."""
         sub = DirectiveInterpretationSubscriber()
         event = _make_event(target_id="npc_missing")
@@ -41,7 +41,7 @@ class TestDirectiveNPCStateRequired:
 
         assert deltas == [], "Rule 10 Нарушено: Директива обработана без состояния NPC (логический призрак)"
 
-    def test_directive_subscriber_requires_body_state(self):
+    def test_directive_subscriber_requires_body_state(self) -> None:
         """ДОКАЗЫВАЕТ: Если у NPC нет body_state (бестелесный призрак), директива отклоняется."""
         sub = DirectiveInterpretationSubscriber()
         event = _make_event(target_id="npc_bodiless")
@@ -56,7 +56,7 @@ class TestDirectiveNPCStateRequired:
 
         assert deltas == [], "NPIC Gate Нарушен: Директива обработана для бестелесного NPC"
 
-    def test_directive_subscriber_blocks_shocked_npc(self):
+    def test_directive_subscriber_blocks_shocked_npc(self) -> None:
         """ДОКАЗЫВАЕТ: NPC в состоянии шока (shock > 0.7) не может интерпретировать директивы."""
         sub = DirectiveInterpretationSubscriber()
         event = _make_event(target_id="npc_shocked")
@@ -72,7 +72,7 @@ class TestDirectiveNPCStateRequired:
 
         assert deltas == [], "Somatic Gate Нарушен: Шокированный NPC обрабатывает директиву"
 
-    def test_directive_subscriber_blocks_disabled_body(self):
+    def test_directive_subscriber_blocks_disabled_body(self) -> None:
         """ДОКАЗЫВАЕТ: NPC с disabled body_state не может интерпретировать директивы."""
         sub = DirectiveInterpretationSubscriber()
         event = _make_event(target_id="npc_disabled")

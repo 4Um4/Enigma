@@ -25,12 +25,12 @@ def _imports_of_intent():
     return found
 
 
-def test_intent_imported_at_module_level():
+def test_intent_imported_at_module_level() -> None:
     tops = [ln for ln, col in _imports_of_intent() if col == 0]
     assert tops, "нет канонического модульного импорта Intent (регрессия X1)"
 
 
-def test_no_function_level_intent_imports():
+def test_no_function_level_intent_imports() -> None:
     shadowed = [(ln, col) for ln, col in _imports_of_intent() if col > 0]
     assert not shadowed, (
         f"веточные импорты Intent создают локальную тень внутри run() "

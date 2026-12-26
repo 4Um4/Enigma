@@ -58,13 +58,13 @@ def _avatar_record(tick: int = 1) -> AvatarIntentRecord:
 # ── IdentityUUIDs invariants ───────────────────────────────────────
 
 
-def test_player_and_avatar_have_different_owner_uuid():
+def test_player_and_avatar_have_different_owner_uuid() -> None:
     """1: Player UUID != Avatar UUID."""
     scene, uuids = _fresh_scene_with_uuids()
     assert uuids.player_consciousness != uuids.avatar_consciousness
 
 
-def test_both_have_same_body_uuid():
+def test_both_have_same_body_uuid() -> None:
     """2: Player body_id == Avatar body_id (общее тело)."""
     scene, uuids = _fresh_scene_with_uuids()
     store_player_intent(scene, "alice", "attack", "goran", 1)
@@ -77,7 +77,7 @@ def test_both_have_same_body_uuid():
     assert player["body_id"] == avatar["body_id"]
 
 
-def test_no_owner_equals_body():
+def test_no_owner_equals_body() -> None:
     """3: Ни один owner UUID не совпадает с body UUID."""
     scene, uuids = _fresh_scene_with_uuids()
     store_player_intent(scene, "alice", "attack", "goran", 1)
@@ -91,7 +91,7 @@ def test_no_owner_equals_body():
     assert avatar["owner"] != avatar["body_id"]
 
 
-def test_player_and_avatar_owners_differ():
+def test_player_and_avatar_owners_differ() -> None:
     """4: Player owner UUID != Avatar owner UUID (разные сознания)."""
     scene, uuids = _fresh_scene_with_uuids()
     store_player_intent(scene, "alice", "attack", "goran", 1)
@@ -104,7 +104,7 @@ def test_player_and_avatar_owners_differ():
     assert player["owner"] != avatar["owner"]
 
 
-def test_player_and_avatar_have_independent_ordinal_counters():
+def test_player_and_avatar_have_independent_ordinal_counters() -> None:
     """5: Player и Avatar — независимые ordinal counters (через UUID owner)."""
     scene, uuids = _fresh_scene_with_uuids()
 
@@ -116,7 +116,7 @@ def test_player_and_avatar_have_independent_ordinal_counters():
     assert scene["intent_ordinals"][uuids.avatar_consciousness] == 1
 
 
-def test_changing_player_name_does_not_change_identity():
+def test_changing_player_name_does_not_change_identity() -> None:
     """6: Изменение player_name не меняет UUID-P (identity stable)."""
     scene, uuids = _fresh_scene_with_uuids()
     store_player_intent(scene, "alice", "attack", "goran", 1)
@@ -130,7 +130,7 @@ def test_changing_player_name_does_not_change_identity():
     assert active2["owner"] == uuids.player_consciousness
 
 
-def test_intent_continuity_preserved_with_uuids():
+def test_intent_continuity_preserved_with_uuids() -> None:
     """7: Intent continuity сохраняется с UUID owner."""
     scene, uuids = _fresh_scene_with_uuids()
     id1 = store_player_intent(scene, "alice", "attack", "goran", 1)
@@ -139,7 +139,7 @@ def test_intent_continuity_preserved_with_uuids():
     assert id1 == id2
 
 
-def test_avatar_continuity_preserved_with_uuids():
+def test_avatar_continuity_preserved_with_uuids() -> None:
     """7b: Avatar Intent continuity сохраняется с UUID owner."""
     scene, uuids = _fresh_scene_with_uuids()
     store_avatar_intent(scene, _avatar_record(tick=1), 1)
@@ -154,7 +154,7 @@ def test_avatar_continuity_preserved_with_uuids():
     assert len(entries) == 1
 
 
-def test_npc_path_not_affected_by_uuids():
+def test_npc_path_not_affected_by_uuids() -> None:
     """8: NPC execution path не затронут (only player_input + avatar_initiative)."""
     scene, uuids = _fresh_scene_with_uuids()
     store_player_intent(scene, "alice", "attack", "goran", 1)
@@ -167,7 +167,7 @@ def test_npc_path_not_affected_by_uuids():
 # ── IdentityUUIDs persistence ──────────────────────────────────────
 
 
-def test_identity_uuids_survive_save_load():
+def test_identity_uuids_survive_save_load() -> None:
     """9: Повторная загрузка не меняет UUID."""
     with tempfile.TemporaryDirectory() as tmp:
         svc = PlayerAvatarService(Path(tmp))
@@ -181,7 +181,7 @@ def test_identity_uuids_survive_save_load():
         assert uuids1.body == uuids2.body
 
 
-def test_old_save_without_uuids_gets_them_on_first_load():
+def test_old_save_without_uuids_gets_them_on_first_load() -> None:
     """10: Старое сохранение без identity_uuids получает их при первой загрузке."""
     with tempfile.TemporaryDirectory() as tmp:
         camp_dir = Path(tmp) / "camp1"
@@ -207,7 +207,7 @@ def test_old_save_without_uuids_gets_them_on_first_load():
 # ── IdentityUUIDs dataclass validation ─────────────────────────────
 
 
-def test_identity_uuids_rejects_equal_player_and_avatar():
+def test_identity_uuids_rejects_equal_player_and_avatar() -> None:
     """11: IdentityUUIDs rejects player == avatar."""
     import pytest
 
@@ -215,7 +215,7 @@ def test_identity_uuids_rejects_equal_player_and_avatar():
         IdentityUUIDs("same", "same", "other")
 
 
-def test_identity_uuids_rejects_player_equals_body():
+def test_identity_uuids_rejects_player_equals_body() -> None:
     """11b: IdentityUUIDs rejects player == body."""
     import pytest
 
@@ -223,7 +223,7 @@ def test_identity_uuids_rejects_player_equals_body():
         IdentityUUIDs("p", "a", "p")
 
 
-def test_identity_uuids_rejects_avatar_equals_body():
+def test_identity_uuids_rejects_avatar_equals_body() -> None:
     """11c: IdentityUUIDs rejects avatar == body."""
     import pytest
 

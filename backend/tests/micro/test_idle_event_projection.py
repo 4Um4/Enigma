@@ -38,7 +38,7 @@ def _evt(
         event_type=event_type,
         source=source,
         payload=payload or {},
-        visibility=visibility,  # type: ignore[arg-type]
+        visibility=visibility,
     )
 
 

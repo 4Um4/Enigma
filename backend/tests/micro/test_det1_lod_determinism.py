@@ -24,7 +24,7 @@ def _seeded(npc_count: int, duration_ms: float) -> AdaptiveTickLoader:
     return loader
 
 
-def test_det1_same_world_same_lod_regardless_of_machine_speed():
+def test_det1_same_world_same_lod_regardless_of_machine_speed() -> None:
     """Ядро DET-1: один и тот же мир (npc_count=15) — быстрый и медленный
     тик дают ОДИНАКОВОЕ LOD-решение (до фикса M-24 это было ложно:
     медленная машина активировала LOD, быстрая — нет)."""
@@ -33,14 +33,14 @@ def test_det1_same_world_same_lod_regardless_of_machine_speed():
     assert slow_machine.is_lod_active() == fast_machine.is_lod_active() is True
 
 
-def test_det1_wall_clock_alone_cannot_flip_lod():
+def test_det1_wall_clock_alone_cannot_flip_lod() -> None:
     """Wall-clock не является входом решения: драматическая длительность
     (999999 мс × активационная выборка) при малом мире НЕ активирует LOD."""
     heavy_but_small = _seeded(3, duration_ms=999999.0)
     assert heavy_but_small.is_lod_active() is False
 
 
-def test_det1_world_size_is_the_sole_decision_input():
+def test_det1_world_size_is_the_sole_decision_input() -> None:
     """Обратное направление: большой мир активирует LOD даже на нулевой
     длительности; малый — нет; гистерезис (5/50) соблюдается."""
     big_fast = _seeded(20, duration_ms=0.0)
@@ -52,7 +52,7 @@ def test_det1_world_size_is_the_sole_decision_input():
     assert loader.is_lod_active() is False
 
 
-def test_det1_should_tick_fully_topology_unchanged():
+def test_det1_should_tick_fully_topology_unchanged() -> None:
     """Топология решений не тронута фиксом: LOD активен → только активная
     локация и её соседи тикают полностью; LOD не активен → все полностью."""
     loader = _seeded(20, duration_ms=0.0)

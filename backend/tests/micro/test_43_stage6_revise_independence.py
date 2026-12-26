@@ -41,21 +41,21 @@ def _claim(event_id, speaker, claim_id, tick, prop=_PROP):
     )
 
 
-def test_a4_same_claim_new_event_idempotent():
+def test_a4_same_claim_new_event_idempotent() -> None:
     eng = _engine()
     r1 = eng.revise("npc_b", _claim("ev-1", "npc_v", "claim-1", 5), None)
     r2 = eng.revise("npc_b", _claim("ev-2", "npc_a", "claim-1", 6), r1)
     assert r2 is r1  # тот же claim_id: новый event_id не меняет запись
 
 
-def test_a4_claim_line_recorded_once():
+def test_a4_claim_line_recorded_once() -> None:
     eng = _engine()
     r1 = eng.revise("npc_b", _claim("ev-1", "npc_v", "claim-1", 5), None)
     r2 = eng.revise("npc_b", _claim("ev-2", "npc_a", "claim-1", 6), r1)
     assert r2.seen_claim_ids == ("claim-1",)  # повтор линии не дублируется
 
 
-def test_drift_fixed_canonical_line_survives():
+def test_drift_fixed_canonical_line_survives() -> None:
     eng = _engine()
     r1 = eng.revise("npc_b", _claim("ev-1", "npc_v", "claim-1", 5), None)
     r2 = eng.revise("npc_b", _claim("ev-2", "npc_a", "claim-2", 6), r1)
@@ -64,7 +64,7 @@ def test_drift_fixed_canonical_line_survives():
     assert "claim-2" in r2.seen_claim_ids
 
 
-def test_a15_independent_sources_boost_more_than_same_source():
+def test_a15_independent_sources_boost_more_than_same_source() -> None:
     eng = _engine()
     # Путь 1: повтор от ТОГО ЖЕ источника (новая линия, малый буст)
     ra = eng.revise("npc_x", _claim("ev-1", "npc_v", "claim-1", 5), None)
@@ -78,7 +78,7 @@ def test_a15_independent_sources_boost_more_than_same_source():
     assert ind_delta > 0.0 and same_delta > 0.0
 
 
-def test_a11_same_source_different_propositions_not_suppressed():
+def test_a11_same_source_different_propositions_not_suppressed() -> None:
     """A11: один источник передаёт разные утверждения — второе не подавляется
     первым; идентичность утверждения независима от идентичности источника."""
     eng = _engine()
@@ -91,7 +91,7 @@ def test_a11_same_source_different_propositions_not_suppressed():
     assert r1.source_claim_id == "claim-1" and r2.source_claim_id == "claim-2"
 
 
-def test_a16_unknown_origin_no_independent_boost():
+def test_a16_unknown_origin_no_independent_boost() -> None:
     """A16 (Gate 0): unknown НИКОГДА не независимое подтверждение."""
     eng = _engine()
     r1 = eng.revise("npc_b", _claim("ev-1", "npc_v", "claim-1", 5), None)
@@ -103,7 +103,7 @@ def test_a16_unknown_origin_no_independent_boost():
     assert r2.seen_claim_ids == ("claim-1", "claim-2")  # линия учтена
 
 
-def test_a16_unknown_origin_repeat_never_double_counts():
+def test_a16_unknown_origin_repeat_never_double_counts() -> None:
     eng = _engine()
     r1 = eng.revise("npc_b", _claim("ev-1", "npc_v", "claim-1", 5), None)
     r2 = eng.revise(
@@ -117,7 +117,7 @@ def test_a16_unknown_origin_repeat_never_double_counts():
     assert r3.confidence == r1.confidence           # повтор неизвестной линии не учитывается вновь
 
 
-def test_a16_known_distinct_origin_still_boosts():
+def test_a16_known_distinct_origin_still_boosts() -> None:
     """Известное и отличное происхождение — буст легален (A15-путь жив)."""
     eng = _engine()
     r1 = eng.revise("npc_b", _claim("ev-1", "npc_v", "claim-1", 5), None)

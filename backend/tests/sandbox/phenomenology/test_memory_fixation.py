@@ -93,6 +93,10 @@ def apply_speech_to_memory(mm: MemoryManager, npc_state: NPCState, raw_text: str
         payload={
             "raw_input": raw_text,
             "action_type": "dialogue",
+            # A10 (memory_manager:277): время события фиксируется ИСТОЧНИКОМ
+            # (payload["event_tick"]); отсутствие времени = fail-loud без записи —
+            # тесты отстали от контракта ЭТАП-4 и ловили пустой narrative_cache.
+            "event_tick": 100,
             "npc_id": npc_state.npc_id,
             "target_id": npc_state.npc_id,
         },

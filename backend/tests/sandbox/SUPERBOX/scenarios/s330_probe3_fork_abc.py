@@ -106,7 +106,7 @@ def _taps() -> None:
                 )
         return _out
 
-    _tts.TransitionTopologySolver.solve_jump_candidates = _sjc  # type: ignore[method-assign]
+    _tts.TransitionTopologySolver.solve_jump_candidates = _sjc
 
     _orig_ctp = _me.MovementEngine._compile_traversal_plan
 
@@ -122,7 +122,7 @@ def _taps() -> None:
                 )
                 for _a, _b in zip(_chain, _chain[1:]):
                     _geo = svc.get_local_geometry(_a, perception_radius=_PERC)
-                    _pl = self._planner.compile_plan(  # type: ignore[attr-defined]
+                    _pl = self._planner.compile_plan(
                         TraversalQuery(
                             source_pose=Pose(_a[0], _a[1]),
                             target_pose=Pose(_b[0], _b[1]),
@@ -140,7 +140,7 @@ def _taps() -> None:
                 _BUF.write(f"[P3][HOP-ERR] {type(_e).__name__}: {_e}\n")
         return _orig_ctp(self, intent, svc, current_pos, tick, source_xy, target_xy, target_node_obj)
 
-    _me.MovementEngine._compile_traversal_plan = _ctp  # type: ignore[method-assign]
+    _me.MovementEngine._compile_traversal_plan = _ctp
 
 
 def main() -> int:

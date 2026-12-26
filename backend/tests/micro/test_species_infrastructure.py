@@ -24,7 +24,7 @@ from app.services.npc.npc_loader import load_profile_from_legacy_json
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 
 
-def test_npc_profile_without_species_defaults_to_empty():
+def test_npc_profile_without_species_defaults_to_empty() -> None:
     """Инвариант 1: NPCProfileL0 без species → "" (UNKNOWN, не "Человек")."""
     profile = NPCProfileL0(
         id="test",
@@ -39,7 +39,7 @@ def test_npc_profile_without_species_defaults_to_empty():
     assert profile.species == "", "отсутствие species должно быть UNKNOWN (''), не 'human'"
 
 
-def test_npc_loader_reads_species_from_orm_json():
+def test_npc_loader_reads_species_from_orm_json() -> None:
     """Инвариант 2: load_profile_from_legacy_json читает species из orm.json → 'gnome'.
 
     Реальный вертикальный proof: raw_data (config/npc/individuals/orm.json) →
@@ -54,7 +54,7 @@ def test_npc_loader_reads_species_from_orm_json():
     )
 
 
-def test_orm_has_gnome_species():
+def test_orm_has_gnome_species() -> None:
     """Инвариант 3: orm.json содержит species='gnome' (авторское решение Мастера).
 
     Авторская истина: основной вид Орма — гном. Человеческое происхождение (1/4
@@ -70,7 +70,7 @@ def test_orm_has_gnome_species():
     )
 
 
-def test_other_npcs_species_match_author_canon():
+def test_other_npcs_species_match_author_canon() -> None:
     """Инвариант 4 (ревизия 2026-12-21): species соответствуют авторскому канону.
 
     Источник вида — авторский материал: заголовки «Все.md» (исправленная

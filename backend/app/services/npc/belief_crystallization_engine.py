@@ -9,7 +9,11 @@ import logging
 import math
 from typing import Dict, List, Tuple
 
-from app.domain.identity_events import CrystallizedBelief, EvidenceOfPersistence
+from app.domain.identity_events import (
+    CrystallizedBelief,
+    EvidenceOfPersistence,
+    is_system_source,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -22,14 +26,16 @@ BELIEF_DECAY_TAU: float = 100.0
 # Порог забывания: если вес упал ниже этого значения, убеждение стирается.
 BELIEF_FORGET_THRESHOLD: float = 0.05
 
-# FIX-RC3 (P0/P1): системные источники телеметрии — НЕ сущности.
+# FIX-RC3 (P0/P1) / ADR-O-461: системные источники телеметрии — НЕ сущности.
 # Убеждение (L2.5) — это отношение к источнику давления. Телеметрия движков
-# (стадии BreakProgressEngine, combat-события) кристаллизовалась как
-# "персистентный источник fear" → 7×fear(weight=1.0) на NPC → драйв fear 0.82
-# → flee-цикл каждый тик → S139-байпас расписания (P1) и churn (P0).
-# Расширение реестра — только через мини-ADR (прецедент ADR-O-362).
-_SYSTEM_SOURCE_PREFIXES: tuple[str, ...] = ("break_progress:",)
-_SYSTEM_SOURCE_IDS: frozenset = frozenset({"combat"})
+# (стадии BreakProgressEngine, combat-события, TIFL-давление, фоновый тик,
+# затухание физиологии, слом воли) кристаллизовалась как "персистентный
+# источник fear" → 7×fear(weight=1.0) на NPC → драйв fear 0.82 → flee-цикл
+# каждый тик → S139-байпас расписания (P1) и churn (P0).
+# Реестр — ЕДИНАЯ точка границы «телеметрия / опыт» (domain/identity_events.py,
+# is_system_source): владелец подсистемы регистрирует свой системный source_id
+# там, с комментарием-владельцем. Расширение реестра — через владельца канала;
+# локальные списки здесь запрещены (двойная правда фильтра).
 
 
 class BeliefCrystallizationEngine:
@@ -79,10 +85,11 @@ class BeliefCrystallizationEngine:
                 )
 
         for evidence in evidence_list:
-            # FIX-RC3 (P0/P1): телеметрия движков не является сущностью —
-            # кристаллизация убеждений из неё запрещена (мембрана L1.5 → L2.5).
+            # FIX-RC3 (P0/P1) / ADR-O-461: телеметрия движков не является сущностью —
+            # кристаллизация убеждений из неё запрещена (мембрана L1.5 → L2.5);
+            # граница — единый реестр is_system_source (domain/identity_events.py).
             _src = evidence.source_id or ""
-            if _src in _SYSTEM_SOURCE_IDS or _src.startswith(_SYSTEM_SOURCE_PREFIXES):
+            if is_system_source(_src):
                 logger.debug(f"[L2.5] Skipped system-source evidence: source={_src}")
                 continue
             # Определение направления эффекта (угроза или помощь)
@@ -92,8 +99,8 @@ class BeliefCrystallizationEngine:
                 target_trait = "fear"
                 # Модуляция личностью: высокий fear_drive делает NPC более чувствительным к угрозам
                 sensitivity = drives_base.get("fear", 0.25)
-                # ADR-O-307: Асимметричная травма. Опровержение в 6 раз сильнее.
-                abs(evidence.cumulative_effect) * TRAUMA_MULTIPLIER
+                # ADR-O-307: Асимметричная травма — множитель применяется только
+                # при ОПРОВЕРЖЕНИИ (ветка opposite_belief ниже).
             else:
                 target_trait = "trust"
                 # Модуляция личностью: высокий significance или desire делает NPC ценящим помощь

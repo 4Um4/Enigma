@@ -124,16 +124,16 @@ def _create_subscriber() -> ReactionSubscriber:
 class TestReactionSubscriberProtocol:
     """Проверяет соответствие Phase8Handler Protocol."""
 
-    def test_name_property(self):
+    def test_name_property(self) -> None:
         sub = _create_subscriber()
         assert sub.name == "reaction"
 
-    def test_drain_events_returns_list(self):
+    def test_drain_events_returns_list(self) -> None:
         sub = _create_subscriber()
         result = sub.drain_events()
         assert isinstance(result, list)
 
-    def test_drain_events_clears_buffer(self):
+    def test_drain_events_clears_buffer(self) -> None:
         sub = _create_subscriber()
         # Ручная инъекция событий в буфер
         sub._pending_events.append(_make_event())
@@ -142,7 +142,7 @@ class TestReactionSubscriberProtocol:
         second = sub.drain_events()
         assert len(second) == 0
 
-    def test_handle_returns_phase8_result(self):
+    def test_handle_returns_phase8_result(self) -> None:
         sub = _create_subscriber()
         ctx = _make_ctx()
         result = sub.handle([], ctx)
@@ -155,14 +155,14 @@ class TestReactionSubscriberProtocol:
 class TestReactionEmptyEvents:
     """Пустые events → пустой результат."""
 
-    def test_no_events_returns_empty_result(self):
+    def test_no_events_returns_empty_result(self) -> None:
         sub = _create_subscriber()
         ctx = _make_ctx()
         result = sub.handle([], ctx)
         assert result.deltas == []
         assert result.events_processed == 0
 
-    def test_no_perceiving_npcs_returns_empty(self):
+    def test_no_perceiving_npcs_returns_empty(self) -> None:
         sub = _create_subscriber()
         # S210-контракт: shared_context.perceiving_npcs мёртв — перцепторы
         # вычисляются через spatial_query; без него fallback на ВСЕХ NPC
@@ -181,7 +181,7 @@ class TestReactionEmptyEvents:
 class TestReactionModifier:
     """Проверяет _compute_reaction_modifier на основе личности NPC."""
 
-    def test_average_npc_modifier(self):
+    def test_average_npc_modifier(self) -> None:
         """Средний NPC: stress=50, fear=0.25, willpower=50 → modifier ≈ 0.5."""
         npc = _make_npc(stress=50.0, willpower=50.0, fear_drive=0.25)
         mod = _compute_reaction_modifier(npc)
@@ -189,19 +189,19 @@ class TestReactionModifier:
         # 0.75 * 1.0 * 0.667 ≈ 0.5
         assert 0.4 < mod < 0.6
 
-    def test_cowardly_npc_higher_modifier(self):
+    def test_cowardly_npc_higher_modifier(self) -> None:
         """Трусливый NPC реагирует сильнее."""
         coward = _make_npc(stress=70.0, willpower=30.0, fear_drive=0.5)
         average = _make_npc(stress=30.0, willpower=50.0, fear_drive=0.25)
         assert _compute_reaction_modifier(coward) > _compute_reaction_modifier(average)
 
-    def test_brave_npc_lower_modifier(self):
+    def test_brave_npc_lower_modifier(self) -> None:
         """Храбрый NPC реагирует слабее."""
         brave = _make_npc(stress=10.0, willpower=80.0, fear_drive=0.1)
         average = _make_npc(stress=30.0, willpower=50.0, fear_drive=0.25)
         assert _compute_reaction_modifier(brave) < _compute_reaction_modifier(average)
 
-    def test_missing_fields_uses_defaults(self):
+    def test_missing_fields_uses_defaults(self) -> None:
         """Отсутствующие поля → дефолты, не краш."""
         npc = {"id": "minimal"}
         mod = _compute_reaction_modifier(npc)
@@ -215,7 +215,7 @@ class TestReactionModifier:
 class TestReactionRules:
     """Проверяет, что правила генерируют корректные дельты."""
 
-    def test_attack_generates_stress_and_fear(self):
+    def test_attack_generates_stress_and_fear(self) -> None:
         """Атака → стресс + страх + потеря доверия (v3: 3 дельты —
         EMOTION + SOCIAL + PERCEPTION witness через DeltaGate)."""
         sub = _create_subscriber()
@@ -242,7 +242,7 @@ class TestReactionRules:
         assert perception_d[0].npc_id == "npc_1"
         assert perception_d[0].payload.threat_gradient_delta > 0
 
-    def test_help_reduces_stress_and_increases_trust(self):
+    def test_help_reduces_stress_and_increases_trust(self) -> None:
         """Помощь → снижение стресса + рост доверия (v2: 2 дельты)."""
         sub = _create_subscriber()
         npc = _make_npc("npc_1")
@@ -259,7 +259,7 @@ class TestReactionRules:
         social_d = [d for d in result.deltas if d.domain is not None and d.domain.value == "social"][0]
         assert social_d.trust_delta > 0
 
-    def test_saved_life_reduces_fear(self):
+    def test_saved_life_reduces_fear(self) -> None:
         """Спасение жизни → снижение страха + рост доверия (v2: 2 дельты)."""
         sub = _create_subscriber()
         npc = _make_npc("npc_1")
@@ -275,7 +275,7 @@ class TestReactionRules:
         assert social_d.fear_delta < 0
         assert social_d.trust_delta > 0
 
-    def test_unknown_event_type_skipped(self):
+    def test_unknown_event_type_skipped(self) -> None:
         """Неизвестный event_type → нет дельт."""
         sub = _create_subscriber()
         npc = _make_npc("npc_1")
@@ -293,7 +293,7 @@ class TestReactionRules:
 class TestReactionTrustRouting:
     """Проверяет маршрутизацию trust_delta по источнику события."""
 
-    def test_player_source_uses_intent_target(self):
+    def test_player_source_uses_intent_target(self) -> None:
         """Действие игрока → intent_target="player" (в SOCIAL дельте)."""
         sub = _create_subscriber()
         npc = _make_npc("npc_1")
@@ -306,7 +306,7 @@ class TestReactionTrustRouting:
         assert social_d.intent_target == "player"
         assert social_d.social_target is None
 
-    def test_npc_source_uses_social_target(self):
+    def test_npc_source_uses_social_target(self) -> None:
         """Действие NPC → social_target=npc_id (в SOCIAL дельте)."""
         sub = _create_subscriber()
         source_npc = _make_npc("npc_attacker")
@@ -331,7 +331,7 @@ class TestReactionTrustRouting:
 class TestReactionSourceExclusion:
     """Источник события не реагирует на собственное действие."""
 
-    def test_source_npc_excluded(self):
+    def test_source_npc_excluded(self) -> None:
         """NPC-источник не получает дельт от своего действия."""
         sub = _create_subscriber()
         npc = _make_npc("npc_1")
@@ -342,7 +342,7 @@ class TestReactionSourceExclusion:
         result = sub.handle([_make_event("combat", source="npc_1")], ctx)
         assert result.deltas == []
 
-    def test_player_source_excluded_as_npc(self):
+    def test_player_source_excluded_as_npc(self) -> None:
         """Игрок не в all_npcs_raw → не получит дельту (корректно)."""
         sub = _create_subscriber()
         npc = _make_npc("npc_1")
@@ -363,7 +363,7 @@ class TestReactionSourceExclusion:
 class TestReactionMultipleObservers:
     """Несколько наблюдателей → дельты для каждого."""
 
-    def test_two_observers_get_deltas(self):
+    def test_two_observers_get_deltas(self) -> None:
         sub = _create_subscriber()
         npc_a = _make_npc("npc_a")
         npc_b = _make_npc("npc_b")
@@ -377,7 +377,7 @@ class TestReactionMultipleObservers:
         npc_ids = {d.npc_id for d in result.deltas}
         assert npc_ids == {"npc_a", "npc_b"}
 
-    def test_different_personalities_different_deltas(self):
+    def test_different_personalities_different_deltas(self) -> None:
         """Разные личности → разные величины дельт."""
         sub = _create_subscriber()
         coward = _make_npc("coward", stress=70, willpower=30, fear_drive=0.5)
@@ -400,7 +400,7 @@ class TestReactionMultipleObservers:
 class TestReactionPerceivingFallback:
     """Fallback на всех NPC, если perceiving_npcs не установлен."""
 
-    def test_fallback_all_npcs_when_no_perceiving(self):
+    def test_fallback_all_npcs_when_no_perceiving(self) -> None:
         sub = _create_subscriber()
         npc_a = _make_npc("npc_a")
         npc_b = _make_npc("npc_b")
@@ -413,7 +413,7 @@ class TestReactionPerceivingFallback:
         # v3: 2 NPC * 3 домена (EMOTION + SOCIAL + PERCEPTION witness)
         assert len(result.deltas) == 6
 
-    def test_fallback_all_npcs_when_no_shared_context(self):
+    def test_fallback_all_npcs_when_no_shared_context(self) -> None:
         sub = _create_subscriber()
         npc_a = _make_npc("npc_a")
         ctx = _make_ctx(
@@ -431,7 +431,7 @@ class TestReactionPerceivingFallback:
 class TestReactionIntensity:
     """Интенсивность масштабирует дельты."""
 
-    def test_high_intensity_larger_deltas(self):
+    def test_high_intensity_larger_deltas(self) -> None:
         sub = _create_subscriber()
         npc = _make_npc("npc_1")
         ctx = _make_ctx(
@@ -445,7 +445,7 @@ class TestReactionIntensity:
         high_emotion = [d for d in high.deltas if d.domain is not None and d.domain.value == "emotion"][0]
         assert high_emotion.stress_delta > low_emotion.stress_delta
 
-    def test_intensity_from_payload(self):
+    def test_intensity_from_payload(self) -> None:
         """Интенсивность из payload.priority."""
         sub = _create_subscriber()
         npc = _make_npc("npc_1")
@@ -468,7 +468,7 @@ class TestReactionIntensity:
 class TestReactionEventTypes:
     """Проверяет, что подписка покрывает ключевые типы."""
 
-    def test_reaction_types_covers_threats(self):
+    def test_reaction_types_covers_threats(self) -> None:
         """Все угрозы покрыты."""
         threat_types = {
             "player_attacks",
@@ -482,13 +482,13 @@ class TestReactionEventTypes:
         covered = {et.value.lower() for et in _REACTION_EVENT_TYPES}
         assert threat_types.issubset(covered)
 
-    def test_reaction_types_covers_positive(self):
+    def test_reaction_types_covers_positive(self) -> None:
         """Позитивные события покрыты."""
         positive = {"help", "saved_life"}
         covered = {et.value for et in _REACTION_EVENT_TYPES}
         assert positive.issubset(covered)
 
-    def test_reaction_rules_match_event_types(self):
+    def test_reaction_rules_match_event_types(self) -> None:
         """Для каждого _REACTION_EVENT_TYPES есть правило."""
         for et in _REACTION_EVENT_TYPES:
             assert et.value.lower() in _REACTION_RULES, f"Нет правила для {et.value}"

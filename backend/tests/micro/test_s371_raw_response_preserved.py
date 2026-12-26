@@ -14,7 +14,7 @@ import pytest
 from app.services.chronicle.biography_decomposer import BiographyDecomposer, DecomposeResult
 
 
-def test_s371_failure_with_raw_response():
+def test_s371_failure_with_raw_response() -> None:
     """failure() с raw_response сохраняет сырой текст."""
     raw = '{"items": [{"kind": "EVENT"}],}'
     result = DecomposeResult.failure("JSON-парсинг: Expecting ',' delimiter", raw_response=raw)
@@ -22,14 +22,14 @@ def test_s371_failure_with_raw_response():
     assert result.raw_response == raw
 
 
-def test_s371_failure_without_raw_response_backward_compat():
+def test_s371_failure_without_raw_response_backward_compat() -> None:
     """failure() без raw_response — backward compat (None)."""
     result = DecomposeResult.failure("Пустой фрагмент")
     assert result.ok is False
     assert result.raw_response is None
 
 
-def test_s371_success_has_no_raw_response():
+def test_s371_success_has_no_raw_response() -> None:
     """success() — raw_response всегда None."""
     result = DecomposeResult.success(items=[], age_anchors=[8])
     assert result.ok is True

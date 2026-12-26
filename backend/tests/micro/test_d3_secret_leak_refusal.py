@@ -17,11 +17,7 @@ for _p in (str(_BACKEND), str(_BACKEND / "tests")):
 
 from app.domain.communication import DialogueRequest, ExposureLevel
 from app.domain.execution import QueuedTask, TaskKind, TaskPriority
-from app.services.execution.dialogue_executor import (
-    _D3_REFUSALS,
-    _d3_pick_refusal,
-    DialogueExecutor,
-)
+from app.services.execution.dialogue_executor import DialogueExecutor
 
 
 class _CountingRouter:
@@ -86,8 +82,11 @@ def test_d3_double_leak_returns_in_role_refusal():
     )
     text = ex._generate_with_router(task, req, None)
     assert router.calls == 2, "ретрай при утечке должен был случиться"
-    assert text in _D3_REFUSALS
-    assert text != "…"
+    # ADR-O-454A.2: отказ из конструктора клауз — полноценная реплика
+    # (законченная, не «…»), одинаковый вход — одинаковый текст.
+    assert text and text != "…"
+    assert text[-1] in ".!?"
+    assert text == ex._generate_with_router(task, req, None)
 
 
 def test_d3_retry_pass_gives_live_reply():
@@ -112,9 +111,3 @@ def test_d3_non_russian_keeps_silence_contract():
     )
     text = ex._generate_with_router(task, req, None)
     assert text == "…"
-
-
-def test_d3_pick_refusal_deterministic():
-    assert _d3_pick_refusal("a:1") == _d3_pick_refusal("a:1")
-    assert _d3_pick_refusal("b:2") == _d3_pick_refusal("b:2")
-    assert _D3_REFUSALS

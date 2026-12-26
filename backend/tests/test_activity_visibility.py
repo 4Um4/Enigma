@@ -22,7 +22,7 @@ class _SpatialStub:
 
 
 class _OrchRecording:
-    def __init__(self):
+    def __init__(self) -> None:
         self.applied = []
         self._spatial = _SpatialStub()
 
@@ -106,13 +106,13 @@ def _activity_dict(step_index, started, step_started):
 
 
 class TestActivityVisibility(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self._old_a = os.environ.pop("ACTIVITY_LIFECYCLE_ENABLED", None)
         self._old_d = os.environ.pop("DESIRES_ENABLED", None)
         os.environ["ACTIVITY_LIFECYCLE_ENABLED"] = "1"
         os.environ["DESIRES_ENABLED"] = "1"
 
-    def tearDown(self):
+    def tearDown(self) -> None:
         os.environ.pop("ACTIVITY_LIFECYCLE_ENABLED", None)
         os.environ.pop("DESIRES_ENABLED", None)
         for _k, _v in (("ACTIVITY_LIFECYCLE_ENABLED", self._old_a), ("DESIRES_ENABLED", self._old_d)):
@@ -127,7 +127,7 @@ class TestActivityVisibility(unittest.TestCase):
                     out.append(ch)
         return out
 
-    def test_onset_emits_activity_label(self):
+    def test_onset_emits_activity_label(self) -> None:
         scene = _scene_with_food()
         npc = _npc()
         orch = _OrchRecording()
@@ -136,7 +136,7 @@ class TestActivityVisibility(unittest.TestCase):
         self.assertTrue(any(c.value == "eating" for c in labels))
         self.assertTrue(all(c.cause == "activity_lifecycle" for c in labels))
 
-    def test_terminal_clears_activity_label(self):
+    def test_terminal_clears_activity_label(self) -> None:
         scene = _scene_with_food()
         WorldObjectStore.establish_relation(scene, _FOOD_ID, ObjectRelationKind.HELD_BY, "npc_hungry")
         npc = _npc()
@@ -146,7 +146,7 @@ class TestActivityVisibility(unittest.TestCase):
         labels = self._label_changes(orch)
         self.assertTrue(any(c.value == "" for c in labels))
 
-    def test_r3_renders_activity_into_continuity(self):
+    def test_r3_renders_activity_into_continuity(self) -> None:
         from app.services.scene.r3_direct_builder import build_r3_dm_frame
 
         shared = SimpleNamespace(

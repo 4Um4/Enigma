@@ -41,20 +41,20 @@ def _speech_event(events):
     return next(e for e in events if e.type == EventType.NPC_SPOKE.value)
 
 
-def test_materializer_normal_radius_from_ssot():
+def test_materializer_normal_radius_from_ssot() -> None:
     events = DialogueMaterializer().materialize(_artifact("normal"))
     _ev = _speech_event(events)
     assert _ev.radius == exposure_radius("normal") == 6.0, "D0: normal-речь несёт SSOT-радиус 6.0, не хардкод 10.0"
 
 
-def test_materializer_whisper_radius_from_ssot():
+def test_materializer_whisper_radius_from_ssot() -> None:
     events = DialogueMaterializer().materialize(_artifact("whisper"))
     _ev = _speech_event(events)
     assert _ev.radius == exposure_radius("whisper") == 3.0
     assert _ev.visibility == "whisper"
 
 
-def test_materializer_soliloquy_sentinel_whisper_class():
+def test_materializer_soliloquy_sentinel_whisper_class() -> None:
     # D4: сентинел → whisper-класс независимо от входного semantic
     events = DialogueMaterializer().materialize(_artifact("normal", target_id=SELF_TALK_SENTINEL))
     _ev = _speech_event(events)
@@ -62,7 +62,7 @@ def test_materializer_soliloquy_sentinel_whisper_class():
     assert _ev.visibility == "whisper"
 
 
-def test_materializer_claim_radius_follows_speech():
+def test_materializer_claim_radius_follows_speech() -> None:
     _prop = {
         "subject_id": "thief_shadow",
         "predicate": "STOLE",
@@ -81,7 +81,7 @@ def test_materializer_claim_radius_follows_speech():
     assert _claim.radius == exposure_radius("secret") == 1.5
 
 
-def test_materializer_secret_claim_radius():
+def test_materializer_secret_claim_radius() -> None:
     # P5-B: явный PassthroughVerifier — это structural-test для radius
     # наследования (claim inherits visibility/radius от speech).
     # Без verifier'а materializer теперь fail-closed — claim suppress'ится.

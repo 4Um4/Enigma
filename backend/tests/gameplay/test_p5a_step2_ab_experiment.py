@@ -44,7 +44,7 @@ pytestmark = pytest.mark.skipif(
 _ROUTER_INITIALIZED = False
 
 
-def _ensure_router():
+def _ensure_router() -> None:
     global _ROUTER_INITIALIZED
     if not _ROUTER_INITIALIZED:
         from app.services.llm.router import initialize_router
@@ -180,7 +180,7 @@ def _run_scenario(with_insult: bool, seed: int) -> dict:
 class TestP5AStep2ABExperiment:
     """P5-A Step 2: A/B experiment — does knowledge change Tornin's behavior?"""
 
-    def test_ab_experiment_5_pairs(self):
+    def test_ab_experiment_5_pairs(self) -> None:
         """5 парных A/B повторов, чередовать порядок A/B."""
         results_a = []
         results_b = []

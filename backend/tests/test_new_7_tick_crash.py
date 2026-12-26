@@ -14,7 +14,7 @@ from app.services.dto import _TickContext
 from app.services.phases.decision import assemble_preloaded_data
 
 
-def test_new_7_idle_tick_simple_namespace_does_not_crash():
+def test_new_7_idle_tick_simple_namespace_does_not_crash() -> None:
     """
     Сценарий: idle_tick передаёт shared_context как types.SimpleNamespace().
     Проверка: assemble_preloaded_data не должна падать с AttributeError.

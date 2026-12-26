@@ -155,7 +155,10 @@ def test_t_e2_2_in_radius_delivery_and_observation() -> None:
 
     # доставка: реплика в журнале игрока
     assert len(avatar.entries) == 1
-    assert avatar.entries[0][1] == "borko"
+    # ADR-O-409 (D6-C): raw npc_id не попадает в журнал-UI — плейсхолдер
+    # «Незнакомец» для незнакомого подслушанного NPC. Каноническая
+    # принадлежность события проверяется ниже по s.source_id == "borko".
+    assert avatar.entries[0][1] == "Незнакомец"
     # канал: ровно один SurfaceEvent с чистой провенанс-структурой
     assert len(spy.received) == 1
     s = spy.received[0]

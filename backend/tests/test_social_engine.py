@@ -90,36 +90,36 @@ def village_engine(village_config, name_map) -> SocialEngine:
 class TestRelationship:
     """Базовая связь: base/runtime разделение, капы."""
 
-    def test_effective_equals_base_when_no_delta(self):
+    def test_effective_equals_base_when_no_delta(self) -> None:
         rel = Relationship(nature="friend", base_trust=0.5, base_affection=0.3)
         assert rel.effective_trust == 0.5
         assert rel.effective_affection == 0.3
 
-    def test_effective_with_positive_delta(self):
+    def test_effective_with_positive_delta(self) -> None:
         rel = Relationship(nature="friend", base_trust=0.5, base_affection=0.3)
         rel.adjust_trust(0.3)
         assert rel.effective_trust == 0.8
         assert rel.runtime_trust_delta == pytest.approx(0.3)
 
-    def test_effective_caps_at_one(self):
+    def test_effective_caps_at_one(self) -> None:
         rel = Relationship(nature="friend", base_trust=0.8, base_affection=0.3)
         rel.adjust_trust(0.5)
         assert rel.effective_trust == 1.0
         # delta пересчитан чтобы effective не превысил cap
         assert rel.runtime_trust_delta == pytest.approx(0.2, abs=0.01)
 
-    def test_effective_caps_at_negative_one(self):
+    def test_effective_caps_at_negative_one(self) -> None:
         rel = Relationship(nature="enemy", base_trust=-0.5, base_affection=0.0)
         rel.adjust_trust(-0.7)
         assert rel.effective_trust == -1.0
 
-    def test_affection_adjust_independent(self):
+    def test_affection_adjust_independent(self) -> None:
         rel = Relationship(nature="friend", base_trust=0.5, base_affection=0.3)
         rel.adjust_affection(-0.5)
         assert rel.effective_affection == -0.2
         assert rel.effective_trust == 0.5  # не затронуто
 
-    def test_runtime_dict_round_trip(self):
+    def test_runtime_dict_round_trip(self) -> None:
         rel = Relationship(nature="friend", base_trust=0.5, base_affection=0.3)
         rel.adjust_trust(0.2)
         rel.fear = 0.4
@@ -141,7 +141,7 @@ class TestRelationship:
         assert rel2.fear == 0.4
         assert rel2.debt == 10.0
 
-    def test_runtime_dict_empty_for_clean_rel(self):
+    def test_runtime_dict_empty_for_clean_rel(self) -> None:
         rel = Relationship(nature="friend", base_trust=0.5, base_affection=0.3)
         rd = rel.to_runtime_dict()
         assert all(v == 0 for v in rd.values())
@@ -189,7 +189,7 @@ class TestSocialEngineGraph:
         edges = village_engine.get_all_npc_ids()
         assert len(edges) >= 5
 
-    def test_empty_config_returns_empty_engine(self):
+    def test_empty_config_returns_empty_engine(self) -> None:
         engine = SocialEngine.from_config({"relations": {}})
         assert len(engine.get_all_npc_ids()) == 0
 
@@ -597,7 +597,7 @@ class TestPersistence:
 class TestFrozenModels:
     """Rumor и PropagationResult — frozen dataclass."""
 
-    def test_rumor_frozen(self):
+    def test_rumor_frozen(self) -> None:
         rumor = Rumor(
             origin_event_type="player_attacks",
             origin_target="npc_a",
@@ -611,7 +611,7 @@ class TestFrozenModels:
         with pytest.raises(AttributeError):
             rumor.perceived_intensity = 0.9
 
-    def test_propagation_result_frozen(self):
+    def test_propagation_result_frozen(self) -> None:
         rumor = Rumor(
             origin_event_type="player_attacks",
             origin_target="npc_a",

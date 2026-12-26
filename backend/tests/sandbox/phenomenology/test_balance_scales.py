@@ -78,7 +78,7 @@ class TestPhysicalProjectionBalance:
 class TestCognitiveProjectionBalance:
     """Проверка инференса и паранойи в когнитивной проекции."""
 
-    def test_stress_amplifies_cognitive_signal(self):
+    def test_stress_amplifies_cognitive_signal(self) -> None:
         """Стресс усиливает когнитивный сигнал (инференс)."""
         proj = CognitiveProjection()
         dist = FieldDisturbance(

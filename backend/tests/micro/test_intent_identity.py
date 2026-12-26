@@ -27,7 +27,7 @@ def _fresh_scene(tick: int = 0) -> dict:
 # ── Повторяемость ID (replay-safe) ──────────────────────────────────
 
 
-def test_replay_same_sequence_same_ids():
+def test_replay_same_sequence_same_ids() -> None:
     """Два прогона одинаковой последовательности → одинаковые ID."""
     seq = [("player", "attack"), ("player", "dialogue"), ("maid_lusya", "attack")]
 
@@ -46,7 +46,7 @@ def test_replay_same_sequence_same_ids():
     assert ids_a == ids_b, f"Replay determinism broken: {ids_a} != {ids_b}"
 
 
-def test_replay_after_save_load_same_ids():
+def test_replay_after_save_load_same_ids() -> None:
     """Сохранение → загрузка → продолжение → тот же ordinal, что и без паузы."""
     # Прогон без паузы
     scene_full = _fresh_scene(tick=5)
@@ -68,7 +68,7 @@ def test_replay_after_save_load_same_ids():
 # ── Монотонность ────────────────────────────────────────────────────
 
 
-def test_ordinal_monotonic_per_owner():
+def test_ordinal_monotonic_per_owner() -> None:
     """Ordinal монотонно возрастает для одного owner."""
     scene = _fresh_scene(tick=0)
     _, ord1 = next_intent_identity(scene, "player", "attack")
@@ -83,7 +83,7 @@ def test_ordinal_monotonic_per_owner():
 # ── Уникальность при разных владельцах ──────────────────────────────
 
 
-def test_different_owners_independent_ordinals():
+def test_different_owners_independent_ordinals() -> None:
     """Разные владельцы имеют независимые счётчики."""
     scene = _fresh_scene(tick=0)
     _, ord_p1 = next_intent_identity(scene, "player", "attack")
@@ -98,7 +98,7 @@ def test_different_owners_independent_ordinals():
 # ── Уникальность при разных действиях одного владельца ─────────────
 
 
-def test_same_owner_different_actions_shared_ordinal():
+def test_same_owner_different_actions_shared_ordinal() -> None:
     """Один owner, разные actions — ordinal сквозной (не отдельный счётчик
     на action).
 
@@ -124,7 +124,7 @@ def test_same_owner_different_actions_shared_ordinal():
 # ── Восстановление счётчиков из сохранения ──────────────────────────
 
 
-def test_save_load_preserves_ordinals():
+def test_save_load_preserves_ordinals() -> None:
     """Save → load → счётчики сохранены."""
     scene = _fresh_scene(tick=42)
     next_intent_identity(scene, "player", "attack")
@@ -136,7 +136,7 @@ def test_save_load_preserves_ordinals():
     assert loaded["intent_ordinals"]["maid_lusya"] == 1
 
 
-def test_old_save_without_intent_keys_self_heals():
+def test_old_save_without_intent_keys_self_heals() -> None:
     """Старый сейв без intent_ordinals → setdefault создаёт пустой, не крашит."""
     old_scene = {"tick": 100}  # без intent_ordinals, без intent_lifecycle
     tick, ordinal = next_intent_identity(old_scene, "player", "attack")
@@ -148,13 +148,13 @@ def test_old_save_without_intent_keys_self_heals():
 # ── Формат ID ───────────────────────────────────────────────────────
 
 
-def test_intent_id_str_format():
+def test_intent_id_str_format() -> None:
     """ID имеет детерминированный формат: intent:{tick}:{owner}:{action}:{ordinal}."""
     id_str = intent_id_str(42, "player", "attack", 7)
     assert id_str == "intent:42:player:attack:7"
 
 
-def test_intent_id_str_no_uuid_no_hash_no_timestamp():
+def test_intent_id_str_no_uuid_no_hash_no_timestamp() -> None:
     """ID не содержит UUID, hash(), timestamp — только детерминированные
     компоненты (вердикт Мастера №1, уточнение 3)."""
     id_str = intent_id_str(100, "maid_lusya", "dialogue", 3)

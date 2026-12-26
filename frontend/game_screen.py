@@ -1527,7 +1527,7 @@ class GameScreen:
             # CRASH-FIX: significant_events приходит из TickMutation.npc_deltas
             # (List[StateDeltas], legacy-проекция game_loop "events") — не dict.
             # Фронт не знает StateDeltas (DTO-граница §2.3); dict-фильтр
-            # отсекает чужие объекты. DEBT-FE-DELTAS: backend не должен
+            # отсекает чужие объекты. S328: backend не должен
             # проектировать внутренние дельты в фронт-канал вообще (Rule 11).
             _proactive_events = [e for e in _events if isinstance(e, dict) and e.get("cause") == "idle_pressure"]
             _now_ms = pygame.time.get_ticks()

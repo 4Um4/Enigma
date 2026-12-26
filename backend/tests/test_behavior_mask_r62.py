@@ -18,7 +18,7 @@ from app.models.npc_state import NPCState
 # =========================================================
 
 
-def test_r62_default_mask():
+def test_r62_default_mask() -> None:
     """
     Проверяет:
     NPCState создаётся с NONE-маской по умолчанию.
@@ -39,7 +39,7 @@ def test_r62_default_mask():
 # =========================================================
 
 
-def test_r62_is_active():
+def test_r62_is_active() -> None:
     """
     Проверяет:
     is_active() возвращает True только при не-NONE маске.
@@ -59,7 +59,7 @@ def test_r62_is_active():
 # =========================================================
 
 
-def test_r62_concealment_masks():
+def test_r62_concealment_masks() -> None:
     """
     Проверяет:
     FAKE_SUBMISSION и BETRAYAL — маски скрытия.
@@ -80,7 +80,7 @@ def test_r62_concealment_masks():
 # =========================================================
 
 
-def test_r62_snapshot_contains_mask_fields():
+def test_r62_snapshot_contains_mask_fields() -> None:
     """
     Проверяет:
     snapshot() сериализует все три поля маски.
@@ -109,7 +109,7 @@ def test_r62_snapshot_contains_mask_fields():
 # =========================================================
 
 
-def test_r62_all_enum_values():
+def test_r62_all_enum_values() -> None:
     """
     Проверяет:
     Все четыре значения BehaviorMask существуют и уникальны.

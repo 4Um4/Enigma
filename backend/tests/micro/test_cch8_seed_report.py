@@ -31,7 +31,7 @@ CANON_NPCS = [
 ]
 
 
-def test_6_all_canonical_npcs_have_report():
+def test_6_all_canonical_npcs_have_report() -> None:
     """Проверка 6: корректная работа на всех шести NPC."""
     for npc_id in CANON_NPCS:
         r = build_seed_report(npc_id)
@@ -41,7 +41,7 @@ def test_6_all_canonical_npcs_have_report():
         assert r.entries_author > 0
 
 
-def test_1_seeded_and_skipped_counts_match_build_full_seed():
+def test_1_seeded_and_skipped_counts_match_build_full_seed() -> None:
     """Проверка 1: точный учёт seeded/skipped.
     Агрегаты memories/knowledge/relationships/imprints/beliefs должны совпадать
     с len(...) соответствующих компонент build_full_seed."""
@@ -56,7 +56,7 @@ def test_1_seeded_and_skipped_counts_match_build_full_seed():
         assert r.beliefs_count == len(full["beliefs"]), npc_id
 
 
-def test_2_skip_reason_is_set_for_every_skipped_entry():
+def test_2_skip_reason_is_set_for_every_skipped_entry() -> None:
     """Проверка 2: причина каждого пропуска.
     Для каждой SKIPPED entry skip_reason не None."""
     for npc_id in CANON_NPCS:
@@ -67,7 +67,7 @@ def test_2_skip_reason_is_set_for_every_skipped_entry():
                 assert len(e.skip_reason) > 0
 
 
-def test_3_canonical_gaps_vs_runtime_materialization_separation():
+def test_3_canonical_gaps_vs_runtime_materialization_separation() -> None:
     """Проверка 3: разделение canonical gaps и runtime materialization.
     structural_check=FAIL → проблема в каноне (canonical gap).
     seed_result=SKIPPED → seeder пропустил (runtime materialization gap).
@@ -89,7 +89,7 @@ def test_3_canonical_gaps_vs_runtime_materialization_separation():
                 )
 
 
-def test_4_determinism_two_runs_identical():
+def test_4_determinism_two_runs_identical() -> None:
     """Проверка 4: детерминизм. Два запуска дают идентичный отчёт."""
     for npc_id in CANON_NPCS:
         r1 = build_seed_report(npc_id)
@@ -103,7 +103,7 @@ def test_4_determinism_two_runs_identical():
         assert ids == sorted(ids), f"{npc_id}: entries not sorted by entry_id"
 
 
-def test_5_no_side_effect_no_game_loop_import():
+def test_5_no_side_effect_no_game_loop_import() -> None:
     """Проверка 5: отсутствие изменения игрового состояния.
     build_seed_report — pure function: не импортирует npc_loader, game_loop,
     не вызывает mutators. Доказательство через отсутствие побочных импортов
@@ -130,7 +130,7 @@ def test_5_no_side_effect_no_game_loop_import():
         assert fc not in report_src, f"build_seed_report calls mutator: {fc}"
 
 
-def test_7_existing_seeder_behavior_preserved():
+def test_7_existing_seeder_behavior_preserved() -> None:
     """Проверка 7: существующее поведение seeder сохранено.
     build_full_seed всё ещё возвращает dict с 5 ключами.
     build_seed_* функции возвращают те же типы, что и раньше."""
@@ -145,7 +145,7 @@ def test_7_existing_seeder_behavior_preserved():
         assert isinstance(full["beliefs"], dict)
 
 
-def test_9_control_report_matches_actual_seed_not_fixture():
+def test_9_control_report_matches_actual_seed_not_fixture() -> None:
     """Проверка 9 (control): отчёт отражает фактический seed.
     Если взять одну entry и изменить её payload так, чтобы seeder пропустил её,
     отчёт должен отразить новое skip-причину — это доказывает, что отчёт

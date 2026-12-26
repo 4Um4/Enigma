@@ -174,7 +174,7 @@ def _make_snapshot(scene_state=None, spatial_service=None, rng_seed=42):
 class TestEventCompilerPassthrough:
     """Не-пространственные изменения проходят без компиляции."""
 
-    def test_object_state_passthrough(self):
+    def test_object_state_passthrough(self) -> None:
         """OBJECT_STATE change → ThickSceneChange без spatial."""
         compiler = EventCompiler()
         snap = _make_snapshot()
@@ -192,18 +192,18 @@ class TestEventCompilerPassthrough:
         assert result.spatial is None
         assert result.traversal is None
 
-    def test_non_scene_change_returns_none(self):
+    def test_non_scene_change_returns_none(self) -> None:
         """Не-SceneChange объект → None."""
         compiler = EventCompiler()
         snap = _make_snapshot()
-        result = compiler.compile(snap, "not_a_change")  # type: ignore
+        result = compiler.compile(snap, "not_a_change")
         assert result is None
 
 
 class TestEventCompilerLocalPosition:
     """NPC_POSITION field='local_position' — простой xy update."""
 
-    def test_local_position_update(self):
+    def test_local_position_update(self) -> None:
         """local_position → ThickSceneChange с teleport=True."""
         compiler = EventCompiler()
         snap = _make_snapshot()
@@ -226,7 +226,7 @@ class TestEventCompilerLocalPosition:
 class TestEventCompilerPositionChange:
     """NPC_POSITION field='position' — полная компиляция."""
 
-    def test_simple_movement_creates_traversal(self):
+    def test_simple_movement_creates_traversal(self) -> None:
         """Движение в пределах локации → traversal NEW."""
         compiler = EventCompiler()
         snap = _make_snapshot()
@@ -249,7 +249,7 @@ class TestEventCompilerPositionChange:
         assert result.traversal.fields["status"] == "MOVING"
         assert result.traversal.fields["duration_ticks"] > 0
 
-    def test_node_not_found_returns_none(self):
+    def test_node_not_found_returns_none(self) -> None:
         """Несуществующий узел → None (как apply_change returning False)."""
         compiler = EventCompiler()
         snap = _make_snapshot()
@@ -264,7 +264,7 @@ class TestEventCompilerPositionChange:
         result = compiler.compile(snap, change)
         assert result is None
 
-    def test_no_spatial_service_returns_none(self):
+    def test_no_spatial_service_returns_none(self) -> None:
         """Нет spatial_service в snapshot → None."""
         compiler = EventCompiler()
         # Строим snapshot напрямую без spatial_service (не через _make_snapshot,
@@ -291,7 +291,7 @@ class TestEventCompilerPositionChange:
         result = compiler.compile(snap, change)
         assert result is None
 
-    def test_target_local_xy_used_as_target(self):
+    def test_target_local_xy_used_as_target(self) -> None:
         """target_local_xy в SceneChange → точные координаты цели."""
         compiler = EventCompiler()
         snap = _make_snapshot()
@@ -310,7 +310,7 @@ class TestEventCompilerPositionChange:
         # target_local_xy используется вместо jitter
         assert result.spatial.target_xy == (25.0, 12.0)
 
-    def test_deterministic_jitter_reproducible(self):
+    def test_deterministic_jitter_reproducible(self) -> None:
         """Одинаковый rng_seed → одинаковый jitter (Rule 118)."""
         compiler = EventCompiler()
         snap1 = _make_snapshot(rng_seed=42)
@@ -330,7 +330,7 @@ class TestEventCompilerPositionChange:
         # Одинаковый seed → одинаковый target_xy
         assert result1.spatial.target_xy == result2.spatial.target_xy
 
-    def test_different_seed_different_jitter(self):
+    def test_different_seed_different_jitter(self) -> None:
         """Разный rng_seed → разный jitter."""
         compiler = EventCompiler()
         snap_a = _make_snapshot(rng_seed=42)
@@ -354,7 +354,7 @@ class TestEventCompilerPositionChange:
 class TestEventCompilerTeleport:
     """Микро-перемещение (< 0.1) → teleport, без traversal."""
 
-    def test_teleport_no_traversal(self):
+    def test_teleport_no_traversal(self) -> None:
         """Расстояние < 0.1 → is_teleport=True, traversal=None."""
         compiler = EventCompiler()
         # NPC уже в kitchen (30, 15), target тоже kitchen
@@ -379,7 +379,7 @@ class TestEventCompilerTeleport:
 class TestEventCompilerBoundarySnap:
     """Кросс-локационное перемещение (ДОЛГ 6.2)."""
 
-    def test_boundary_snap_with_target_location_id(self):
+    def test_boundary_snap_with_target_location_id(self) -> None:
         """target_location_id != location_id → boundary snap."""
         compiler = EventCompiler()
         snap = _make_snapshot()
@@ -398,7 +398,7 @@ class TestEventCompilerBoundarySnap:
         assert result.spatial.target_location == "city_gate"
         assert result.spatial.source_location == "tavern"
 
-    def test_boundary_node_resolves_info(self):
+    def test_boundary_node_resolves_info(self) -> None:
         """Boundary node → is_boundary=True, neighbor_chunk заполнен.
 
         В legacy pipeline boundary resolution происходит при ЗАВЕРШЕНИИ traversal:
@@ -434,7 +434,7 @@ class TestEventCompilerBoundarySnap:
 class TestEventCompilerGhostInterpolation:
     """Ghost Position Interpolation — source_xy из активного транзита."""
 
-    def test_active_traversal_interpolated_source(self):
+    def test_active_traversal_interpolated_source(self) -> None:
         """Ghost Position Interpolation: source_xy интерполируется из активного транзита."""
         compiler = EventCompiler()
         snap = _make_snapshot()
@@ -472,7 +472,7 @@ class TestEventCompilerGhostInterpolation:
 class TestEventCompilerTraversalContract:
     """Traversal contract — полная спецификация для ProjectionEngine."""
 
-    def test_traversal_fields_match_legacy(self):
+    def test_traversal_fields_match_legacy(self) -> None:
         """Поля traversal совпадают с legacy traversal_dict."""
         compiler = EventCompiler()
         snap = _make_snapshot()
@@ -503,7 +503,7 @@ class TestEventCompilerTraversalContract:
         assert fields["status"] == "MOVING"
         assert fields["speed"] == 2.0
 
-    def test_traversal_waypoints_include_source_and_target(self):
+    def test_traversal_waypoints_include_source_and_target(self) -> None:
         """Waypoints начинаются с source_xy и заканчиваются target_xy."""
         compiler = EventCompiler()
         snap = _make_snapshot()

@@ -50,17 +50,17 @@ def _resolve(**ov):
 # ═══ T-группа: пины ═══
 
 
-def test_t1_no_harm_no_grievance():
+def test_t1_no_harm_no_grievance() -> None:
     """T1: нет вреда (trust нейтрален) → None (CS14: обида = проекция вреда)."""
     assert _resolve(rel={HARMER: {"trust": 5.0, "fear": 0.0}}) is None
 
 
-def test_t2_hot_threat_is_r5_territory():
+def test_t2_hot_threat_is_r5_territory() -> None:
     """T2 (CS15): угроза СЕЙЧАС (threat=0.8) → grievance молчит — R5 владеет."""
     assert _resolve(state=_state(threat=0.8)) is None
 
 
-def test_t3_contract_fields():
+def test_t3_contract_fields() -> None:
     """T3: reason=grievance, state_type=behavior, target=addressee=HARMER
     (контракт различения хранится полями; здесь совпадают, как в срезе-1)."""
     dc = _resolve()
@@ -74,7 +74,7 @@ def test_t3_contract_fields():
 # ═══ W-группа: контрфакты — один вред, разные натуры ═══
 
 
-def test_w1_bold_guard_intimidates():
+def test_w1_bold_guard_intimidates() -> None:
     """W1: храбрый контролирующий стражник, вред глубоко отрицателен
     → intimidate доминирует."""
     dc = _resolve(state=_state(drives={"fear": 0.1, "control": 0.8, "significance": 0.4}))
@@ -83,7 +83,7 @@ def test_w1_bold_guard_intimidates():
     assert w["intimidate"] > w.get("spread_rumor", 0.0)
 
 
-def test_w2_cowardly_maid_gossips():
+def test_w2_cowardly_maid_gossips() -> None:
     """W2: трусливая служанка (fear высок, control низок) — прямой путь
     закрыт → непрямой: spread_rumor (репутационная месть) доминирует
     над intimidate."""
@@ -95,7 +95,7 @@ def test_w2_cowardly_maid_gossips():
     assert w["spread_rumor"] > w["intimidate"]
 
 
-def test_w3_terrified_victim_stays_silent():
+def test_w3_terrified_victim_stays_silent() -> None:
     """W3 (CS16): тот же вред, но страх подавляет (fear=0.9, control=0.05,
     союзников нет) → честный None: жертва молчит."""
     dc = _resolve(
@@ -105,7 +105,7 @@ def test_w3_terrified_victim_stays_silent():
     assert dc is None
 
 
-def test_w4_social_ally_calls_help():
+def test_w4_social_ally_calls_help() -> None:
     """W4: значимый социальный NPC с союзниками → call_for_help жив."""
     dc = _resolve(
         state=_state(drives={"fear": 0.5, "control": 0.3, "significance": 0.8}),
@@ -114,7 +114,7 @@ def test_w4_social_ally_calls_help():
     assert dc.method_weights.get("call_for_help", 0.0) > 0.1
 
 
-def test_w5_harm_depth_matters():
+def test_w5_harm_depth_matters() -> None:
     """W5: слабый вред (threat=-8 одной угрозой) → None или малые веса;
     глубокий (предательство -25) → живая цель. Вред градуирован."""
     weak = _resolve(rel={HARMER: {"trust": -8.0, "fear": 5.0}})
@@ -127,7 +127,7 @@ def test_w5_harm_depth_matters():
 # ═══ Контрфакты Тай §2: меняется НАБОР методов, не только веса ═══
 
 
-def test_cf_social_conditions_change_method_set():
+def test_cf_social_conditions_change_method_set() -> None:
     """Одна grievance + разные социальные условия = разные ДОСТУПНЫЕ методы."""
     solo = _resolve(state=_state(drives={"fear": 0.5, "control": 0.3, "significance": 0.8}), allies=0)
     allied = _resolve(state=_state(drives={"fear": 0.5, "control": 0.3, "significance": 0.8}), allies=2)
@@ -141,7 +141,7 @@ def test_cf_social_conditions_change_method_set():
     assert crushed is None
 
 
-def test_cf_harm_presence_is_binary_gate():
+def test_cf_harm_presence_is_binary_gate() -> None:
     """Набор пуст без вреда — гейт до любых весов."""
     assert _resolve(rel={HARMER: {"trust": 10.0, "fear": 0.0}}) is None
 
@@ -149,5 +149,5 @@ def test_cf_harm_presence_is_binary_gate():
 # ═══ A/A ═══
 
 
-def test_aa_noop_projection():
+def test_aa_noop_projection() -> None:
     assert GrievanceDesiredChangeProducer.to_modifiers(None) == {}

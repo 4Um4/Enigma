@@ -69,7 +69,7 @@ class TeeStream:
             except Exception:
                 pass
 
-    def flush(self):
+    def flush(self) -> None:
         for s in self.streams:
             try:
                 s.flush()
@@ -218,7 +218,7 @@ def main() -> int:
         from app.domain.events import EventDTO
         from app.services.events.claim_event_subscriber import ClaimEventSubscriber
         from app.services.npc.epistemic_context_resolver import EpistemicContextResolver
-        from app.domain.epistemology import Proposition, Predicate, ClaimEvent, EpistemicRecord  # type: ignore
+        from app.domain.epistemology import Proposition, Predicate, ClaimEvent, EpistemicRecord
         import tempfile
 
         saves_dir = Path(tempfile.mkdtemp(prefix="r2_b5_e2_"))

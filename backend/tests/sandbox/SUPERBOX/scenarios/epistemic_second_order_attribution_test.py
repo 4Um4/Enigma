@@ -165,7 +165,7 @@ def execute_scheduler(game_loop, result):
     "возвращается вместе с реализацией слоя EPISTEMIC-005. "
     "Production first-order поведение НЕ меняется ради теста."
 )
-def test_superbox_014_second_order_attribution():
+def test_superbox_014_second_order_attribution() -> None:
     logger.info("=== SUPERBOX-014: SECOND-ORDER ATTRIBUTION TEST ===")
 
     logger.info("[1/4] Treatment Run: Injecting lie into NPC_A.")

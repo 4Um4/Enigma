@@ -16,7 +16,7 @@ _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "
 from app.services.npc.life_engine import LifeEngine
 
 
-def test_movement_lock_blocks_schedule_on_active_traversal():
+def test_movement_lock_blocks_schedule_on_active_traversal() -> None:
     """
     Сценарий G1: NPC идёт к игроку (reactive:approach), но наступило время
     смены активности по расписанию. LifeEngine НЕ должен перезаписать транзит.
@@ -50,7 +50,7 @@ def test_movement_lock_blocks_schedule_on_active_traversal():
     assert intent is None, f"Movement Lock нарушен! Создан schedule intent: {intent}"
 
 
-def test_schedule_allowed_when_no_active_traversal():
+def test_schedule_allowed_when_no_active_traversal() -> None:
     """
     Обратный кейс: если транзита НЕТ, расписание должно работать штатно.
     """

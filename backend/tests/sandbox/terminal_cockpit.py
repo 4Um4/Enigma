@@ -198,7 +198,7 @@ class Cockpit:
                 # runtime-патч: заглушка возвращает None — существующее
                 # поведение подписчика при отказе экстракции
                 # ("Dialogue update failed" уже живёт с None)
-                _due_mod.DialogueUpdateExtractor.extract = (  # type: ignore[method-assign]
+                _due_mod.DialogueUpdateExtractor.extract = (
                     lambda self, stm_before, new_turn, partner: None  # type: ignore[assignment, return-value, no-any-return]
                 )
                 print("  [wait] медленный интеллект отцеплен (быстрый мир, класс-уровень)")
@@ -215,7 +215,7 @@ class Cockpit:
             for i in range(n):
                 try:
                     _r = self.loop.idle_tick(CAMPAIGN)
-                    if _inspect.iscoroutine(_r):  # type: ignore[unreachable]
+                    if _inspect.iscoroutine(_r):
                         await _r
                 except Exception as e:  # noqa: ENIGMA001
                     print(f"  [wait] тик {i} упал: {e}")
@@ -230,7 +230,7 @@ class Cockpit:
             if _orig_extract is not None:
                 from app.services.memory import dialogue_update_extractor as _due_mod
 
-                _due_mod.DialogueUpdateExtractor.extract = _orig_extract  # type: ignore[method-assign]
+                _due_mod.DialogueUpdateExtractor.extract = _orig_extract
                 print("  [wait] медленный интеллект восстановлен")
 
     def restart(self) -> None:

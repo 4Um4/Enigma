@@ -14,7 +14,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "frontend"))
 class TestPatchA1_GameActionResponse:
     """A1: GameActionResponse expansion."""
 
-    def test_scene_state_field_exists(self):
+    def test_scene_state_field_exists(self) -> None:
         from api_client import GameActionResponse
 
         response = GameActionResponse(
@@ -32,7 +32,7 @@ class TestPatchA1_GameActionResponse:
 class TestPatchA2_WorldSnapshotDTO:
     """A2: npc_positions Dict canonicalization."""
 
-    def test_npc_positions_is_dict(self):
+    def test_npc_positions_is_dict(self) -> None:
         import typing
 
         from app.domain.snapshot import WorldSnapshotDTO
@@ -40,7 +40,7 @@ class TestPatchA2_WorldSnapshotDTO:
         hints = typing.get_type_hints(WorldSnapshotDTO)
         assert hints["npc_positions"].__origin__ == dict, "npc_positions must be Dict"
 
-    def test_no_snapshot_npc_positions_to_dict(self):
+    def test_no_snapshot_npc_positions_to_dict(self) -> None:
         from app.domain import snapshot
 
         assert not hasattr(snapshot, "snapshot_npc_positions_to_dict"), (
@@ -51,7 +51,7 @@ class TestPatchA2_WorldSnapshotDTO:
 class TestPatchA3_CueNormalization:
     """A3: cue_type → cue_key."""
 
-    def test_peripheral_cue_dto_uses_cue_key(self):
+    def test_peripheral_cue_dto_uses_cue_key(self) -> None:
         from app.domain.snapshot import PeripheralCueDTO
 
         cue = PeripheralCueDTO(npc_id="test", cue_key="FREEZE", hover_text="Замер")
@@ -67,7 +67,7 @@ class TestPatchA3_CueNormalization:
 class TestPatchB1_FrontendAuthority:
     """B1: frontend = renderer, never state generator."""
 
-    def test_no_game_time_mutation(self):
+    def test_no_game_time_mutation(self) -> None:
         import ast
 
         screen_path = Path(__file__).resolve().parents[2] / "frontend" / "game_screen.py"
@@ -91,14 +91,14 @@ class TestPatchB1_FrontendAuthority:
 
         assert len(mutations) == 0, f"game_time_seconds mutation (+=) found in game_screen at lines: {mutations}"
 
-    def test_no_avatar_state_override(self):
+    def test_no_avatar_state_override(self) -> None:
         screen_path = Path(__file__).resolve().parents[2] / "frontend" / "game_screen.py"
         source = screen_path.read_text(encoding="utf-8")
         assert 'avatar_state"]["perceptual_stability"] =' not in source, (
             "avatar_state override found (B1.2-FIX not applied)"
         )
 
-    def test_no_dialog_journal_append(self):
+    def test_no_dialog_journal_append(self) -> None:
         screen_path = Path(__file__).resolve().parents[2] / "frontend" / "game_screen.py"
         source = screen_path.read_text(encoding="utf-8")
         assert "dialog_journal.append" not in source, "dialog_journal local append found (B1.3-FIX not applied)"
@@ -107,12 +107,12 @@ class TestPatchB1_FrontendAuthority:
 class TestPatchB2_SpatialOracleNoSilentFailure:
     """B2: Spatial Oracle no-silent-failure."""
 
-    def test_no_silent_pass_in_bridge(self):
+    def test_no_silent_pass_in_bridge(self) -> None:
         bridge_path = Path(__file__).resolve().parents[2] / "frontend" / "game_loop_bridge.py"
         source = bridge_path.read_text(encoding="utf-8")
         assert "except Exception:\n pass" not in source, "Silent pass found in game_loop_bridge (B2-FIX not applied)"
 
-    def test_logger_warnings_present(self):
+    def test_logger_warnings_present(self) -> None:
         bridge_path = Path(__file__).resolve().parents[2] / "frontend" / "game_loop_bridge.py"
         source = bridge_path.read_text(encoding="utf-8")
         assert "SPATIAL_ORACLE" in source, "SPATIAL_ORACLE logging not found (B2-FIX not applied)"
@@ -121,7 +121,7 @@ class TestPatchB2_SpatialOracleNoSilentFailure:
 class TestPatchC1_NoSilentSuppress:
     """C1: no suppress(Exception)."""
 
-    def test_no_suppress_exception_in_game_screen(self):
+    def test_no_suppress_exception_in_game_screen(self) -> None:
         screen_path = Path(__file__).resolve().parents[2] / "frontend" / "game_screen.py"
         source = screen_path.read_text(encoding="utf-8")
         # Игнорируем комментарии и initiative_suppression
@@ -134,7 +134,7 @@ class TestPatchC1_NoSilentSuppress:
 class TestPatchC2_NoDuplication:
     """C2: spatial duplication removed."""
 
-    def test_minimal_registry_has_find_chunks(self):
+    def test_minimal_registry_has_find_chunks(self) -> None:
         sco_path = Path(__file__).resolve().parents[2] / "frontend" / "spatial_compilation_orchestrator.py"
         source = sco_path.read_text(encoding="utf-8")
         assert "def find_chunks" in source, "_MinimalFrontendRegistry.find_chunks not found (C2-FIX not applied)"

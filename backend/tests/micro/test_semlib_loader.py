@@ -18,7 +18,7 @@ from app.services.input.semantic_library import (
 )
 
 
-def test_load_deterministic_and_frozen():
+def test_load_deterministic_and_frozen() -> None:
     m1 = load_module("dialogue_provenance")
     m2 = load_module("dialogue_provenance")
     assert m1 == m2
@@ -29,7 +29,7 @@ def test_load_deterministic_and_frozen():
     assert m1.meta.get("family") == "provenance"
 
 
-def test_list_modules_deterministic_and_schema_hidden():
+def test_list_modules_deterministic_and_schema_hidden() -> None:
     names = list_modules()
     assert names == tuple(sorted(names))
     assert "dialogue_provenance" in names

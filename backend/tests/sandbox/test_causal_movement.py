@@ -43,7 +43,7 @@ class TestCausalOntology:
         assert not hasattr(resolution, "scene_change"), "ОНТОЛОГИЯ НАРУШЕНА: Resolver генерирует SceneChange (COMMAND)"
         assert isinstance(resolution.original_intent.parameters, IntentParametersDTO)
 
-    def test_pressure_modifies_utility_not_commands(self):
+    def test_pressure_modifies_utility_not_commands(self) -> None:
         """FAIL CONDITION: Давление становится командой (ReflexEngine)."""
         semantic_field = IntentSemanticField(
             action=ActionType.MOVE,
@@ -62,7 +62,7 @@ class TestCausalOntology:
         shadow_cluster = cluster_occupancy.get_cluster("thief_shadow")
         assert player_cluster is not None and shadow_cluster is not None
 
-    def test_decision_requires_pressure_provenance(self):
+    def test_decision_requires_pressure_provenance(self) -> None:
         """FAIL CONDITION: Решение без источника давления."""
         params = IntentParametersDTO(semantic_action="MOVE", target_reference="тень", social_pressure=0.9)
         assert params.social_pressure > 0.0, "ОНТОЛОГИЯ НАРУШЕНА: Нет provenance давления для решения"

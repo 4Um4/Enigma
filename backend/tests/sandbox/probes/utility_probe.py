@@ -20,7 +20,7 @@ class UtilityProbe:
 
     def observe_utility_shift(
         self, tick: int, entity_id: str, action: str, old_score: float, new_score: float, parent_id: str
-    ):
+    ) -> None:
         self.trace.observe(
             tick=tick,
             phase="UTILITY",

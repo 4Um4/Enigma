@@ -31,7 +31,7 @@ class CausalFrame:
 class CausalTrace:
     """Регистратор причинности. Наблюдает, не мутирует."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.frames: List[CausalFrame] = []
 
     def observe(

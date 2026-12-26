@@ -16,7 +16,7 @@ from app.services.state.persistence_port import PersistencePort
 class TestPersistencePortContract:
     """Порт требует реализации обоих методов."""
 
-    def test_cannot_instantiate_abstract(self):
+    def test_cannot_instantiate_abstract(self) -> None:
         """PersistencePort нельзя создать напрямую."""
         with pytest.raises(TypeError):
             PersistencePort()
@@ -44,7 +44,7 @@ class TestSqlitePersistenceAdapter:
 class TestSceneStateManagerCommit:
     """Тесты commit boundary в SceneStateManager."""
 
-    def test_commit_without_persistence_returns_zero(self):
+    def test_commit_without_persistence_returns_zero(self) -> None:
         """commit() без порта возвращает 0 и не падает."""
         manager = SceneStateManager()
         result = manager.commit("test", {"location": "tavern"})
@@ -129,7 +129,7 @@ class TestSaveVersioningContract:
         assert loaded["location_id"] == "tavern"
         assert loaded["x"] == 1
 
-    def test_v0_reader_compat(self):
+    def test_v0_reader_compat(self) -> None:
         from app.services.state.save_migrations import extract_scene_payload
 
         data = {"scenes": {"tavern": {"location_id": "tavern", "x": 1}}}

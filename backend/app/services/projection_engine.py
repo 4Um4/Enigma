@@ -9,8 +9,10 @@ ADR-O-201 ФАЗА 3: Causal Single Source Enforcement (CSSE).
 - Ноль решений (no branching, no fallback)
 - Единственный writer пространственного состояния
 
-СЕЙЧАС: Изолированный модуль — НЕ подключён к real state.
-Только shadow buffer для верификации через CEH.
+СЕЙЧАС (ADR-O-458 этап 2, гейт «двойная запись координат отсутствует»):
+вычислитель и верификатор — shadow-проекция для CEH; реальную запись
+scene_state выполняет ЕДИНСТВЕННЫЙ писатель SceneStateManager.apply_changes.
+Прод-вызов PE.apply на реальный state устранён (phases/traversal.py).
 
 path: backend/app/services/projection_engine.py
 Назначение: Чистая проекция ThickSceneChange в scene_state
@@ -129,12 +131,11 @@ class ProjectionEngine:
         # 4. Traversal contract — ProjectionEngine = observer, SSM = lifecycle owner
         if thick.traversal:
             if thick.traversal.status == "NEW":
-                # ADR-XXX: Рождение traversal — ProjectionEngine прокидывает dict,
-                # но статусная мутация теперь через SSM FSM. Создание остаётся здесь,
-                # так как это первичная запись (transition None→MOVING).
+                # ADR-XXX: Рождение traversal — ProjectionEngine прокидывает dict
+                # в shadow-проекцию; в реальном state traversal создаёт SSM из
+                # traversal_proposal (единственный писатель, ADR-O-458 этап 2),
+                # статусная мутация — через SSM FSM (transition None→MOVING).
                 # ADR-O-201: Immutability of ThickSceneChange — deep copy fields to prevent state mutation.
-                import copy
-
                 _fields = copy.deepcopy(thick.traversal.fields)
                 # TIME-SCALE (перемотка мира): транзит длится /N тиков при xN
                 # (кламп 1..50; игрок — реальный темп; parity с SSM-рельсом).
@@ -162,21 +163,20 @@ class ProjectionEngine:
                     _active_traversals[thick.target] = _fields
                     # ACTIVITY-TRUTH (гейт G1, dual-rail): тело отправилось
                     # в путь — ярлык деятельности гаснет. Ярлык = проекция
-                    # ФАКТА (вердикт SLEEP-SLICE, обобщён на все каналы).
-                    # ProjectionEngine — ПЕРВЫЙ авторитетный писатель
-                    # traversals в dual-rail, поэтому гейт обязан жить здесь
-                    # (SSM-ветка — fallback для материализаций мимо shadow).
+                    # ФАКТА (вердикт SLEEP-SLICE, обобщённый на все каналы).
+                    # Здесь — гейт shadow-проекции; прод-гейт живёт в SSM
+                    # (единственный писатель факта движения, ADR-O-458 этап 2).
                     if entry.get("activity"):
                         entry["activity"] = ""
                         logger.info(
                             f"[ACTIVITY_TRUTH] npc={thick.target}: label cleared — "
                             f"body departed (target={_fields.get('target_node')})"
                         )
-                    # S203.1 (Stage 2A, ADR-O-363): shadow-зеркало реестра обязательств.
-                    # ProjectionEngine — ПЕРВЫЙ авторитетный писатель traversals
-                    # (ADR-O-204: shadow-rail ДО legacy), поэтому материализация
-                    # обязательства фиксируется ЗДЕСЬ, а не в SSM (SSM-ветка
-                    # подавлена guard'ом in-flight — мёртвый путь в dual-rail).
+                    # S203.1 (Stage 2A, ADR-O-363) + ADR-O-458 этап 2:
+                    # зеркало материализации обязательства в shadow-проекции;
+                    # прод-материализация — SSM (mirror_traversal_materialized,
+                    # единственный писатель факта движения), PE-ветка в реальный
+                    # state не вызывается.
                     # cause verbatim из thick-контракта; пустой -> UNKNOWN_LEGACY_SOURCE.
                     from app.services.action.commitment_registry import CommitmentRegistry
 

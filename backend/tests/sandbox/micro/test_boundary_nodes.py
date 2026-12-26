@@ -15,7 +15,7 @@ from app.models.spatial_contracts import NodeRole
 from app.services.spatial.graph_compiler import compile_graph
 
 
-def test_boundary_nodes_created_from_adjacency():
+def test_boundary_nodes_created_from_adjacency() -> None:
     """ДОКАЗЫВАЕТ: compile_graph создаёт boundary nodes при наличии adjacency.
 
     Без этого NPC не может планировать путь выхода из чанка.
@@ -43,7 +43,7 @@ def test_boundary_nodes_created_from_adjacency():
     assert graph["test_loc:exit_south"].role == NodeRole.BOUNDARY
 
 
-def test_boundary_nodes_connected_to_internal():
+def test_boundary_nodes_connected_to_internal() -> None:
     """ДОКАЗЫВАЕТ: Boundary nodes связаны с ближайшими внутренними узлами.
 
     Без этого NPC не может дойти до boundary node.
@@ -69,7 +69,7 @@ def test_boundary_nodes_connected_to_internal():
     assert "test_loc:exit_east" in center_conns, "center не связан с boundary exit_east"
 
 
-def test_boundary_map_contains_neighbor_info():
+def test_boundary_map_contains_neighbor_info() -> None:
     """ДОКАЗЫВАЕТ: boundary_map содержит информацию о соседнем чанке для навигации.
 
     Без этого MovementEngine не знает куда вести NPC при достижении boundary.
@@ -96,7 +96,7 @@ def test_boundary_map_contains_neighbor_info():
     )
 
 
-def test_no_adjacency_no_boundary_nodes():
+def test_no_adjacency_no_boundary_nodes() -> None:
     """ДОКАЗЫВАЕТ: Без adjacency boundary nodes не создаются.
 
     Изолированные чанки остаются изолированными — это корректное поведение.
@@ -115,7 +115,7 @@ def test_no_adjacency_no_boundary_nodes():
     assert len(boundaries) == 0, "Не должно быть узлов с ролью BOUNDARY"
 
 
-def test_boundary_node_is_not_a_place():
+def test_boundary_node_is_not_a_place() -> None:
     """ОНТОЛОГИЧЕСКИЙ ИНВАРИАНТ: Boundary node не является местом.
 
     Boundary node — это интерфейс графа, а не локация.
@@ -144,7 +144,7 @@ def test_boundary_node_is_not_a_place():
     assert boundary_node.role not in place_roles, "Boundary node не должен иметь роль места"
 
 
-def test_opposite_directions_resolved():
+def test_opposite_directions_resolved() -> None:
     """ДОКАЗЫВАЕТ: Противоположные направления корректно резолвятся.
 
     east → west, north → south и т.д. Это нужно для entry_node_hint.

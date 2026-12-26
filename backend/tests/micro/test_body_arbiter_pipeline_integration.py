@@ -69,7 +69,7 @@ def _is_publish_authorized(scene: dict, arb_result) -> bool:
 # ── Tests ──────────────────────────────────────────────────────────
 
 
-def test_no_avatar_intent_player_authorized_for_publish():
+def test_no_avatar_intent_player_authorized_for_publish() -> None:
     """Нет Avatar → Player AUTHORIZED → publish allowed."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -80,7 +80,7 @@ def test_no_avatar_intent_player_authorized_for_publish():
     assert _is_publish_authorized(scene, result) is True
 
 
-def test_compatible_intents_player_authorized_for_publish():
+def test_compatible_intents_player_authorized_for_publish() -> None:
     """COMPATIBLE → Player AUTHORIZED → publish allowed."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)
@@ -92,7 +92,7 @@ def test_compatible_intents_player_authorized_for_publish():
     assert _is_publish_authorized(scene, result) is True
 
 
-def test_conflict_player_deferred_publish_blocked():
+def test_conflict_player_deferred_publish_blocked() -> None:
     """CONFLICT → Player DEFERRED → publish blocked."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)
@@ -104,7 +104,7 @@ def test_conflict_player_deferred_publish_blocked():
     assert _is_publish_authorized(scene, result) is False
 
 
-def test_unknown_player_deferred_publish_blocked():
+def test_unknown_player_deferred_publish_blocked() -> None:
     """UNKNOWN → Player DEFERRED → publish blocked."""
     scene, uuids = _fresh_scene_with_uuids()
     # Store raw player intent with unknown action
@@ -139,7 +139,7 @@ def test_unknown_player_deferred_publish_blocked():
     assert _is_publish_authorized(scene, result) is False
 
 
-def test_arbiter_fault_fallback_allows_publish():
+def test_arbiter_fault_fallback_allows_publish() -> None:
     """BodyArbiter fault → fallback → publish allowed (existing gate)."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -150,7 +150,7 @@ def test_arbiter_fault_fallback_allows_publish():
     assert _is_publish_authorized(scene, result) is True
 
 
-def test_authorized_written_before_publish():
+def test_authorized_written_before_publish() -> None:
     """AUTHORIZED записывается в lifecycle до publish."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
@@ -162,7 +162,7 @@ def test_authorized_written_before_publish():
     assert player["arbitration_result"] == "AUTHORIZED"
 
 
-def test_deferred_written_when_blocked():
+def test_deferred_written_when_blocked() -> None:
     """DEFERRED записывается в lifecycle when blocked."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)

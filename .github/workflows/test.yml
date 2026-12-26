@@ -34,6 +34,11 @@ jobs:
       run: |
         cd backend
         python -m pytest tests/ --tb=short --junitxml=test_results.xml
+
+    - name: map_editor tests (ENIGMA-TESTSAN-1 Q-5 / R-15 - карта больше не вне CI)
+      run: |
+        cd frontend/map_editor
+        python -m pytest tests/ --tb=short
         
     - name: Type check (mypy strict for domain/models/state)
       run: |

@@ -44,7 +44,7 @@ NPC_B = "merchant_goran"  # На кого лгут (жертва клеветы)
 NPC_C = "guard_borko"  # Кто слушает (будет враждебен к B)
 
 
-def run_epistemic_test():
+def run_epistemic_test() -> None:
     print("\n" + "=" * 60)
     print("🔬 СУПЕРБОКС-ЭПИСТЕМИЧЕСКИЙ ТЕСТ 001: Двойная Истина")
     print("=" * 60)

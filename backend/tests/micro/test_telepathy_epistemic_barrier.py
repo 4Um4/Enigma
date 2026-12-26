@@ -7,7 +7,7 @@ from app.domain.presentation import PerceptionContext
 from app.services.perception.narrative_projector import NarrativeProjector
 
 
-def test_telepathy_barrier():
+def test_telepathy_barrier() -> None:
     """F3 (мембрана облаков = SSOT-exposure): за пределами мембраны слышимости
     облака нет вовсе (parity с журналом, ADR-O-387 ось 3 / ADR-O-311) —
     «*невнятно*»-мусор вместо тишины больше не контракт. Внутри мембраны,

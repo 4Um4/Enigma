@@ -16,7 +16,7 @@ from app.domain.movement import IntentDomain, MacroMovementGoal
 from app.services.spatial.movement_engine import MovementEngine
 
 
-def test_prefix_target_loc_routes_to_unknown_gate():
+def test_prefix_target_loc_routes_to_unknown_gate() -> None:
     """Префиксованная cross-loc цель + location_id текущей локации
     обязана попасть в UNKNOWN-гейт (сигнал _unknown_route), не в локальный A*."""
     engine = MovementEngine()

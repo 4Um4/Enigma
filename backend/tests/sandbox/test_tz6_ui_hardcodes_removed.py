@@ -81,7 +81,7 @@ REQUIRED_CONSTANTS = [
 ]
 
 
-def test_ui_files_compile():
+def test_ui_files_compile() -> None:
     """Проверяет, что все измененные UI файлы не содержат синтаксических ошибок."""
     for file_path in UI_FILES_TO_CHECK:
         assert file_path.exists(), f"Файл не найден: {file_path}"
@@ -91,13 +91,13 @@ def test_ui_files_compile():
             pytest.fail(f"Синтаксическая ошибка в {file_path.name}:\n{e}")
 
 
-def test_i18n_keys_exist():
+def test_i18n_keys_exist() -> None:
     """Проверяет, что все необходимые ключи локализации добавлены в i18n.py."""
     missing_keys = [key for key in REQUIRED_I18N_KEYS if key not in L]
     assert not missing_keys, f"Отсутствуют ключи i18n: {missing_keys}"
 
 
-def test_constants_exist():
+def test_constants_exist() -> None:
     """Проверяет, что все необходимые константы добавлены в constants.py."""
     import constants
 
@@ -105,7 +105,7 @@ def test_constants_exist():
     assert not missing_consts, f"Отсутствуют константы: {missing_consts}"
 
 
-def test_no_russian_string_literals_in_render():
+def test_no_russian_string_literals_in_render() -> None:
     """Точная проверка через AST, что в scene_renderer.py не осталось хардкодов (исключая docstrings)."""
     import ast
     import re
@@ -141,7 +141,7 @@ def test_no_russian_string_literals_in_render():
     assert not bad_strings, f"Найдены русские строки (возможные хардкоды) в scene_renderer.py: {bad_strings}"
 
 
-def test_sprite_registry_has_get_entity_sprite():
+def test_sprite_registry_has_get_entity_sprite() -> None:
     """Проверяет, что метод get_entity_sprite перенесен в sprite_registry.py."""
     file_path = _FRONTEND_DIR / "map_editor" / "sprite_registry.py"
     content = file_path.read_text(encoding="utf-8")
@@ -150,7 +150,7 @@ def test_sprite_registry_has_get_entity_sprite():
     assert "sprite_registry = SpriteRegistry()" in content, "Глобальный инстанс не найден"
 
 
-def test_sprite_resolver_deleted():
+def test_sprite_resolver_deleted() -> None:
     """Проверяет, что старый файл sprite_resolver.py удален."""
     file_path = _FRONTEND_DIR / "sprite_resolver.py"
     assert not file_path.exists(), f"Файл {file_path} должен быть удален"

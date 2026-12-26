@@ -23,6 +23,14 @@ verdicts:
 
 flags:
   # ── ROLLOUT-ON (живые контуры) ──────────────────────────────────────────
+  PE_DISPOSITION_ENABLED:
+    type: env
+    read_mode: call
+    default: "1"
+    verdict: ROLLOUT-ON
+    adr: ADR-O-461
+    owner: master
+    note: "Этап 4 C.4b: диспозиц-контур (identity_dispositions, D∈[-1,+1]); default ON для тестирования (вердикт Мастера 2026-12-26); OFF = no-op; приёмка ROLLOUT-ON: full-pytest + IPT"
   NAME_GATE_ENABLED:
     type: env
     read_mode: import

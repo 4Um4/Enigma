@@ -14,6 +14,7 @@ from app.domain.identity_events import EffectiveDrives
 
 _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "fear": 0.5, "desire": 0.5})
 
+from app.services.npc.kernel_rng import KernelRNG
 from app.services.npc.life_engine import LifeEngine
 
 
@@ -80,10 +81,18 @@ def test_cognitive_override_guard_blocks_schedule(engine, suppressed_npc, free_n
     # 10:00 — рабочее время по расписанию
     current_time = "10:00"
 
-    # Вызов логики расписания (минорный цикл LifeEngine)
-    changes_suppressed, _ = engine._simulate_minor(suppressed_npc, current_time=current_time, tick=1)
+    # Вызов логики расписания (минорный цикл LifeEngine).
+    # KERNEL-ISOLATION: check_random_events требует rng (replay determinism) —
+    # per-NPC детерминированный rng на тик.
+    rng_suppressed = KernelRNG(tick=1, npc_id="worker_01")
+    rng_free = KernelRNG(tick=1, npc_id="worker_02")
+    changes_suppressed, _ = engine._simulate_minor(
+        suppressed_npc, current_time=current_time, tick=1, rng=rng_suppressed
+    )
     # FIX-SCENE atomicity: forge ≠ home → relocation-канал ([], MacroMovementGoal).
-    changes_free, intent_free = engine._simulate_minor(free_npc, current_time=current_time, tick=1)
+    changes_free, intent_free = engine._simulate_minor(
+        free_npc, current_time=current_time, tick=1, rng=rng_free
+    )
 
     # Аудит: Подавленный NPC не должен менять локацию (вернулся [], None)
     assert changes_suppressed == [], "Подавленный NPC не должен идти на работу (паралич воли)"

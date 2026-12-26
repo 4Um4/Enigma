@@ -202,7 +202,7 @@ def parse_log_for_decision_traces(log_text):
     return traces
 
 
-def main():
+def main() -> None:
     log_file = open(LOG_PATH, "w", encoding="utf-8")
     old_out, old_err = sys.stdout, sys.stderr
     sys.stdout = log_file

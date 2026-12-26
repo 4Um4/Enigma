@@ -19,7 +19,7 @@ _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "
 from app.services.integration.world_snapshot_builder import WorldSnapshotBuilder
 
 
-def test_traversal_state_packed_into_snapshot():
+def test_traversal_state_packed_into_snapshot() -> None:
     """ДОКАЗЫВАЕТ: SceneStateManager → WorldSnapshotDTO.active_traversals труба не разорвана.
     Фронтенд получает from_xy, to_xy, duration_seconds для Lerp."""
     builder = WorldSnapshotBuilder()

@@ -70,11 +70,11 @@ def test_sqlite_store_kv_contract(tmp_path: Path) -> None:
     assert store.load_state("no_such_collection") == {}
 
 
-def test_apply_identity_weights_no_attribute_error(tmp_path: Path) -> None:
+def test_commit_identity_deltas_no_attribute_error(tmp_path: Path) -> None:
     """Регрессия AttributeError: save_state существовал только у JSON-стора —
-    запись черт роняла apply_identity_weights (три пути вызова)."""
+    запись черт роняла commit_identity_deltas (три пути вызова)."""
     mm = _make_manager(tmp_path)
-    mm.apply_identity_weights("camp", "npc1", [("resentment", 0.25)])
+    mm.commit_identity_deltas("camp", "npc1", [("resentment", 0.25)])
     assert mm.get_identity_traits("camp", "npc1") == {"resentment": 0.25}
 
 
@@ -82,8 +82,8 @@ def test_identity_cache_survives_manager_restart(tmp_path: Path) -> None:
     """V8-MEM-7 + §12.2 round-trip: черты переживают пересоздание
     MemoryManager на том же сторе (раньше: load_state нет → тихий ноль)."""
     mm1 = _make_manager(tmp_path)
-    mm1.apply_identity_weights("camp", "npc1", [("resentment", 0.25)])
-    mm1.apply_identity_weights("camp", "npc1", [("resentment", 0.25)])
+    mm1.commit_identity_deltas("camp", "npc1", [("resentment", 0.25)])
+    mm1.commit_identity_deltas("camp", "npc1", [("resentment", 0.25)])
 
     mm2 = _make_manager(tmp_path)
     assert mm2.get_identity_traits("camp", "npc1") == {"resentment": 0.5}
@@ -92,7 +92,7 @@ def test_identity_cache_survives_manager_restart(tmp_path: Path) -> None:
 def test_identity_traits_isolated_per_npc(tmp_path: Path) -> None:
     """V8-MEM-13: черты одного NPC не попадают другому (анти-контаминация)."""
     mm = _make_manager(tmp_path)
-    mm.apply_identity_weights("camp", "npc1", [("resentment", 0.25)])
+    mm.commit_identity_deltas("camp", "npc1", [("resentment", 0.25)])
     assert mm.get_identity_traits("camp", "npc2") == {}
     assert mm.get_identity_traits("other_campaign", "npc1") == {}
 
@@ -151,7 +151,7 @@ def test_apply_reads_text_key_npc_spoke(tmp_path: Path) -> None:
     event = EventDTO.create(
         event_type="npc_spoke",
         source="npc_01",
-        payload={"npc_id": "npc_01", "text": "Слышь, северянин, ты откуда?"},
+        payload={"npc_id": "npc_01", "text": "Слышь, северянин, ты откуда?", "event_tick": 10},
     )
     mm.apply(event, npc_state, campaign_id="camp_a")
 
@@ -174,7 +174,7 @@ def test_apply_key_chain_priority(tmp_path: Path) -> None:
     evt_content = EventDTO.create(
         event_type="npc_spoke",
         source="npc_02",
-        payload={"npc_id": "npc_02", "content": "ответ из content-пути"},
+        payload={"npc_id": "npc_02", "content": "ответ из content-пути", "event_tick": 11},
     )
     mm.apply(evt_content, npc_state, campaign_id="camp_b")
     assert mm._working.get("camp_b:npc_02")[0].summary == "ответ из content-пути"
@@ -182,7 +182,7 @@ def test_apply_key_chain_priority(tmp_path: Path) -> None:
     evt_priority = EventDTO.create(
         event_type="npc_spoke",
         source="npc_02",
-        payload={"npc_id": "npc_02", "summary": "готовая выжимка", "text": "сырой текст"},
+        payload={"npc_id": "npc_02", "summary": "готовая выжимка", "text": "сырой текст", "event_tick": 12},
     )
     mm.apply(evt_priority, npc_state, campaign_id="camp_c")
     assert mm._working.get("camp_c:npc_02")[0].summary == "готовая выжимка"
@@ -426,7 +426,7 @@ def test_apply_default_summary_for_textless_events(tmp_path: Path) -> None:
     event = EventDTO.create(
         event_type="npc_moved",
         source="maid_lusya",
-        payload={"npc_id": "npc_01"},  # только координатные данные, без текста
+        payload={"npc_id": "npc_01", "event_tick": 13},  # только координатные данные, без текста
     )
     mm.apply(event, npc_state, campaign_id="camp_x")
     mem = mm._working.get("camp_x:npc_01")[0]
@@ -447,7 +447,7 @@ def test_repeated_same_source_events_not_cannibalized(tmp_path: Path) -> None:
             EventDTO.create(
                 event_type="npc_spoke",
                 source="npc_01",
-                payload={"npc_id": "npc_01", "text": text},
+                payload={"npc_id": "npc_01", "text": text, "event_tick": 14},
             ),
             npc_state,
             campaign_id="camp_dup",
@@ -486,7 +486,7 @@ def test_subscriber_fresh_state_events_not_cannibalized(tmp_path: Path) -> None:
             EventDTO.create(
                 event_type=EventType.NPC_SPOKE,
                 source="npc_01",
-                payload={"npc_id": "npc_01", "content": text},
+                payload={"npc_id": "npc_01", "content": text, "event_tick": 15},
             )
         )
     rows = mm._layered.store.query("SELECT npc_id, summary FROM event_memories WHERE campaign_id='camp_sub'")
@@ -1084,7 +1084,7 @@ def test_identity_weight_full_production_path() -> None:
     evt = EventDTO.create(
         event_type="player_threatens",
         source="player",
-        payload={"npc_id": "goran", "target_id": "goran", "text": "замолчи"},
+        payload={"npc_id": "goran", "target_id": "goran", "text": "замолчи", "event_tick": 16},
     )
     mm.apply(evt, st, campaign_id="camp_d4")
     buf = mm._working.get("camp_d4:goran")

@@ -57,19 +57,19 @@ class _MockAvatarDead:
 # ── Тест 1: avatar_to_prompt пробрасывает life_status ──────────
 
 
-def test_avatar_to_prompt_includes_life_status_alive():
+def test_avatar_to_prompt_includes_life_status_alive() -> None:
     """Живой аватар: life_status = ALIVE в pdata."""
     result = avatar_to_prompt(_MockAvatarAlive())
     assert result.get("life_status") == "ALIVE", "ALIVE avatar must have life_status=ALIVE in pdata"
 
 
-def test_avatar_to_prompt_includes_life_status_dead():
+def test_avatar_to_prompt_includes_life_status_dead() -> None:
     """Мёртвый аватар: life_status = DEAD в pdata."""
     result = avatar_to_prompt(_MockAvatarDead())
     assert result.get("life_status") == "DEAD", "DEAD avatar must have life_status=DEAD in pdata"
 
 
-def test_avatar_to_prompt_life_status_fallback_when_no_body_state():
+def test_avatar_to_prompt_life_status_fallback_when_no_body_state() -> None:
     """Нет body_state: fallback = ALIVE (безопасное предположение)."""
 
     class _NoBodyState(_MockAvatarAlive):
@@ -82,7 +82,7 @@ def test_avatar_to_prompt_life_status_fallback_when_no_body_state():
 # ── Тест 2: DM Contract — death scene block ────────────────────
 
 
-def test_dm_contract_dead_player_gets_death_block():
+def test_dm_contract_dead_player_gets_death_block() -> None:
     """Мёртвый игрок: DM промпт содержит СМЕРТЬ ИГРОКА block."""
     agent = DmAgent()
     pdata = avatar_to_prompt(_MockAvatarDead())
@@ -102,7 +102,7 @@ def test_dm_contract_dead_player_gets_death_block():
     assert "МЁРТВ" in contract.user_prompt, "Player state block must show DEAD marker"
 
 
-def test_dm_contract_alive_player_no_death_block():
+def test_dm_contract_alive_player_no_death_block() -> None:
     """Живой игрок: DM промпт НЕ содержит death block."""
     agent = DmAgent()
     pdata = avatar_to_prompt(_MockAvatarAlive())
@@ -123,7 +123,7 @@ def test_dm_contract_alive_player_no_death_block():
 # ── Тест 3: DM НЕ вычисляет смерть — только читает ─────────────
 
 
-def test_dm_death_block_only_from_player_state_not_computed():
+def test_dm_death_block_only_from_player_state_not_computed() -> None:
     """Death block появляется ТОЛЬКО если player_state.life_status=DEAD.
 
     Если pdata не содержит life_status (legacy формат) — death block НЕ появляется.

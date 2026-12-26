@@ -44,7 +44,7 @@ def _make_result(items_raw: str, anchors: List[int]) -> DecomposeResult:
 # ── 1. Основной сценарий: 1 EVENT + 1 якорь + LLM не проставила age ───────
 
 
-def test_fallback_single_anchor_single_event():
+def test_fallback_single_anchor_single_event() -> None:
     """Дамп-сценарий: EVENT «осталась без родителей», anchors=[8], age=None
     в payload. Fallback должен проставить historical_age=8 ТОЛЬКО этому EVENT.
     RELATIONSHIP и EFFECT остаются None."""
@@ -77,7 +77,7 @@ def test_fallback_single_anchor_single_event():
 # ── 2. Приоритет LLM: явный age > fallback ────────────────────────────────
 
 
-def test_priority_llm_age_over_fallback():
+def test_priority_llm_age_over_fallback() -> None:
     """LLM проставила age=24 в payload, anchors=[8]. Должен победить LLM (24),
     не fallback (8). Проверяет требование Мастера «явный age приоритетнее»."""
     raw = json.dumps(
@@ -91,7 +91,7 @@ def test_priority_llm_age_over_fallback():
     assert _route_age_value(r.items[0], r) == 24
 
 
-def test_priority_historical_age_key_over_fallback():
+def test_priority_historical_age_key_over_fallback() -> None:
     """LLM проставила historical_age=24 (legacy-ключ), anchors=[8].
     Route читает .get('age', .get('historical_age')) — должен взять 24."""
     raw = json.dumps(
@@ -108,7 +108,7 @@ def test_priority_historical_age_key_over_fallback():
 # ── 3. Отказ при множественности ──────────────────────────────────────────
 
 
-def test_no_fallback_multiple_anchors():
+def test_no_fallback_multiple_anchors() -> None:
     """2 якоря + 1 EVENT без age → None. §ENIGMA-003: не выдумываем, какому
     событию соответствует каждый якорь."""
     raw = json.dumps(
@@ -122,7 +122,7 @@ def test_no_fallback_multiple_anchors():
     assert _route_age_value(r.items[0], r) is None
 
 
-def test_no_fallback_multiple_events():
+def test_no_fallback_multiple_events() -> None:
     """1 якорь + 2 EVENT без age → None. Неопределённость: какому событию
     соответствует якорь? Не выдумываем."""
     raw = json.dumps(
@@ -141,7 +141,7 @@ def test_no_fallback_multiple_events():
 # ── 4. Fallback НЕ протекает в не-EVENT (контракт: age только для событий) ─
 
 
-def test_no_fallback_to_relationship_or_effect():
+def test_no_fallback_to_relationship_or_effect() -> None:
     """1 якорь + 0 EVENT (только RELATIONSHIP+EFFECT) → никто не получает age.
     Контракт system-prompt:39: age=атрибут события; RELATIONSHIP/EFFECT
     возраста не имеют."""
@@ -169,7 +169,7 @@ def test_no_fallback_to_relationship_or_effect():
 # ── 5. day/строка не превращается в age (требование Мастера) ──────────────
 
 
-def test_no_fallback_string_day():
+def test_no_fallback_string_day() -> None:
     """day="24" (строка) не становится age — isinstance(int) режет его,
     и fallback в этом случае НЕ срабатывает на EVENT (т.к. day вообще не
     читается route-логикой, отличной от age/historical_age).
@@ -188,7 +188,7 @@ def test_no_fallback_string_day():
     assert _route_age_value(r.items[0], r) == 24
 
 
-def test_int_day_does_not_become_age_via_route():
+def test_int_day_does_not_become_age_via_route() -> None:
     """S365-комментарий (test_age_passthrough_legacy_day_key) утверждал, что
     route берёт day как fallback. ФАКТИЧЕСКИ route читает только
     age/historical_age (routes_chronicle.py:263). day=24 (int) НЕ становится
@@ -213,7 +213,7 @@ def test_int_day_does_not_become_age_via_route():
 # ── 6. Пустые/нулевые грани ───────────────────────────────────────────────
 
 
-def test_no_fallback_empty_anchors():
+def test_no_fallback_empty_anchors() -> None:
     """anchors=[] — fallback не активируется, historical_age=None."""
     raw = json.dumps(
         {
@@ -226,7 +226,7 @@ def test_no_fallback_empty_anchors():
     assert _route_age_value(r.items[0], r) is None
 
 
-def test_no_fallback_none_anchors():
+def test_no_fallback_none_anchors() -> None:
     """result.age_anchors=None (декомпозер не нашёл) — fallback не активируется."""
     raw = json.dumps(
         {

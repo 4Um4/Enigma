@@ -41,6 +41,7 @@ def log_turn(
     dm_response: str,
     npc_reactions: List[str],
     understanding: Dict[str, Any] | None,
+    binding: Dict[str, Any] | None = None,
 ) -> None:
     """Append-only запись хода диалога во внешний файл."""
     _entry = {
@@ -52,6 +53,10 @@ def log_turn(
         "npc_reactions": list(npc_reactions or []),
         "understanding": understanding or {},
     }
+    # C2 (микрофон): исход привязки говорящего — машиночитаемая диагностика
+    # «верного рассказчика» (status/reason/partner_silent), не текст.
+    if binding:
+        _entry["binding"] = dict(binding)
     try:
         _p = _log_path()
         _p.parent.mkdir(parents=True, exist_ok=True)

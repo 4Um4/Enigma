@@ -22,7 +22,7 @@ from app.models.npc_state import EmotionTag
 from app.services.events.event_types import EventType
 
 
-def test_rumor_chain_a_to_b_to_c_integration():
+def test_rumor_chain_a_to_b_to_c_integration(tmp_path):
     """
     Сценарий:
     1. NPC A рассказывает NPC B, что X оскорбил B.
@@ -33,7 +33,7 @@ def test_rumor_chain_a_to_b_to_c_integration():
     """
     # 1. Инициализация хранилищ (корректный API)
     store = EpistemicStore()
-    rel_store = RelationshipStore(data_dir="test_data")
+    rel_store = RelationshipStore(data_dir=str(tmp_path / "test_data"))
 
     # Настраиваем отношения: B доверяет C (trust = 50.0), но не доверяет A (trust = -10.0)
     # API: update(campaign_id, source, target, delta: Dict[str, float])

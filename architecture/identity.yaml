@@ -23,7 +23,7 @@ nodes:
     type: dto
     layer: Domain
     label: "Trait Drift Event (L1 Record)"
-    description: "ADR-O-208.1: Символическая смерть старого контракта. Поля: tick_id, target_id, source_id, effect_value, observation_weight, event_type. Immutable."
+    description: "ADR-O-208.1: Символическая смерть старого контракта. Поля: tick_id, target_id, source_id, effect_value, observation_weight, event_type, axes (ADR-O-461: структурный расклад давления по осям, Σ|·| <= 1, заполняет создатель; пусто — без расклада; разрешён в формулах агрегаторов). Immutable. Персистенция: l1_chronicle_events.axes_json."
   CalibrationEngine:
     type: service
     layer: Application

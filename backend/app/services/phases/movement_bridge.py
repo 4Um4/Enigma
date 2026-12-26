@@ -11,7 +11,6 @@ path: backend/app/services/phases/movement_bridge.py
 import logging
 from typing import Any, Dict, List
 
-from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
 from app.core.loud_getattr import loud_getattr as _lg_la
 
 logger = logging.getLogger(__name__)
@@ -27,6 +26,50 @@ _RESOLUTION_FAIL_SEEN: Dict[str, int] = {}
 FLEE_PIN_TTL_TICKS = 12
 
 
+def resolve_target_intent(intent: Any, resolver: Any, npc_positions: Dict[str, Dict]) -> tuple:
+    """D3-FIX: общий резолв target_intent в адрес движения (оба гейта).
+
+    Раньше резолв жил только в Гейте ② — интенты LifeEngine с семантической
+    целью (random:wanders_to_bar) доходили до MovementEngine с пустым
+    target_node_id: 93 SILENT_DROP/прогон, «намерение без исполнения» каждый тик.
+
+    Возвращает (result, resolved):
+      (None, resolved)               — цель не разрешилась (дроп; лог — за вызывающим);
+      (intent, resolved)             — NAV_NODE: intent.target_node_id заполнен;
+      (LocalSteeringGoal, resolved)  — LOCAL_POSITION: микро-цель (LOD0).
+    Арбитраж/пины/дедуп — ответственность вызывающего (различаются между гейтами).
+    """
+    from app.domain.spatial_target import SpatialResolutionMode, TargetResolutionStatus
+
+    resolved = resolver.resolve(
+        intent.target_intent,
+        npc_positions=npc_positions,
+        actor_id=intent.actor_id,
+        location_id=getattr(intent, "location_id", None),
+    )
+    if resolved.resolution_status != TargetResolutionStatus.RESOLVED:
+        return None, resolved
+    if resolved.mode == SpatialResolutionMode.NAV_NODE:
+        intent.target_node_id = resolved.anchor_node_id
+        return intent, resolved
+    if resolved.mode == SpatialResolutionMode.LOCAL_POSITION:
+        if resolved.position is None:
+            logger.error("[MOVEMENT_TARGET] RESOLVED LOCAL_POSITION without position")
+            return None, resolved
+        from app.domain.movement import LocalSteeringGoal
+
+        return (
+            LocalSteeringGoal(
+                actor_id=intent.actor_id,
+                local_target_xy=resolved.position,
+                reason=intent.reason,
+                priority=intent.priority,
+            ),
+            resolved,
+        )
+    return None, resolved
+
+
 def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator: Any) -> None:
     """Обрабатывает movement_intents через MovementEngine и применяет SceneChange.
 
@@ -34,10 +77,6 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
     """
     if not movement_intents:
         return
-    # [DIAG-MV] временный зонд Z-исследования: дошли ли player-инжекты до моста
-    debug_print(
-        f"[DIAG-MV] intents={len(movement_intents)} actors={[getattr(i, 'actor_id', '?') for i in movement_intents]}"
-    )
 
     from app.domain.movement import LocalSteeringGoal
     from app.services.spatial.movement_engine import MovementEngine
@@ -61,10 +100,8 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
         # ADR-O-330: Адаптер для SpatialTargetIntent (SA-2, SA-4, SA-5)
         from app.domain.movement import LocalSteeringGoal
         from app.domain.spatial_target import (  # K24a: типы для гистерезиса flee
-            SpatialResolutionMode,
             SpatialTargetIntent,
             SpatialTargetType,
-            TargetResolutionStatus,
         )
         from app.services.spatial.spatial_target_resolver import SpatialTargetResolver
 
@@ -98,14 +135,9 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
                             confidence=0.9,
                             context_ref=_pin.get("threat_id"),
                         )
-                resolved = resolver.resolve(
-                    intent.target_intent,
-                    npc_positions=_npc_positions,
-                    actor_id=intent.actor_id,
-                    location_id=getattr(intent, "location_id", None),  # noqa: ENIGMA002
-                )
+                _result, resolved = resolve_target_intent(intent, resolver, _npc_positions)
 
-                if resolved.resolution_status != TargetResolutionStatus.RESOLVED:
+                if _result is None:
                     # S268-Ф1b (endurance): de-dup warning — постоянный
                     # UNRESOLVED-интент (FLEE-петля) спамил лог каждый тик
                     # (8994 строки за прогон). Первый раз — WARNING с полным
@@ -128,9 +160,8 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
                         )
                     continue  # SA-4: Неразрешённая цель отбрасывается
 
-                if resolved.mode == SpatialResolutionMode.NAV_NODE:
-                    # Конвертируем в старый макро-интент
-                    intent.target_node_id = resolved.anchor_node_id
+                if _result is intent:
+                    # NAV_NODE: макро-интент, target_node_id заполнен функцией.
                     # K24a: пин пишется только при свежем REGION-резолве;
                     # ANCHOR-проходы пин не продлевают (TTL тикает от первого).
                     if (
@@ -150,18 +181,9 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
                         _resolved_intents.append(intent)
                     else:
                         logger.debug(f"[ARBITER_GATE_2] blocked npc={intent.actor_id} target={intent.target_node_id}")
-                elif resolved.mode == SpatialResolutionMode.LOCAL_POSITION:
-                    if resolved.position is None:
-                        logger.error("[MOVEMENT_BRIDGE] RESOLVED LOCAL_POSITION without position")
-                        continue
-                    # Конвертируем в микро-интент (LOD0)
-                    micro_goal = LocalSteeringGoal(
-                        actor_id=intent.actor_id,
-                        local_target_xy=resolved.position,
-                        reason=intent.reason,
-                        priority=intent.priority,
-                    )
-                    _resolved_intents.append(micro_goal)
+                else:
+                    # LOCAL_POSITION: микро-интент (LOD0) собран функцией; без арбитра (как было)
+                    _resolved_intents.append(_result)
             else:
                 # Гейт ②b: сквозные интенты без target_intent — гейт только
                 # макро-подобные (с target_node_id); микро проходит свободно.
@@ -175,11 +197,6 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
 
         _merged_intents = _resolved_intents
 
-        # [DIAG-MV] после резолва/гейтов
-        debug_print(
-            f"[DIAG-MV] resolved={len(_merged_intents)} actors={[getattr(i, 'actor_id', '?') for i in _merged_intents]}"
-        )
-
         orchestrator._apply_drf_scoring_overlay(_merged_intents, ctx)
         me = MovementEngine()
         me.set_spatial_service(_spatial_svc)
@@ -192,11 +209,7 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
             campaign_id=ctx.campaign_id,
             scene_state=ctx.scene_state,
         )
-        # [DIAG-MV] результат движка: сколько изменений и для кого
-        debug_print(
-            f"[DIAG-MV] engine_changes={len(spatial_changes or [])} "
-            f"targets={[getattr(sc, 'target', getattr(sc, 'npc_id', '?')) for sc in (spatial_changes or [])[:5]]}"
-        )
+
         if spatial_changes and orchestrator._scene_manager:
             orchestrator._apply_with_shadow_observation(ctx, spatial_changes, phase_label="CAUSAL_BRIDGE")
     else:

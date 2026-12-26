@@ -19,7 +19,7 @@ from app.services.integration.journal_presentation import project_journal
 class _StubSpatial:
     """Позиции близко: мембрана журнала проходит, INV-NPC-NAME резолвится."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self._npc_positions = {
             "player": {"local_position": {"x": 0.0, "y": 0.0}},
             "lusya": {
@@ -58,7 +58,7 @@ class _StubGate:
 
 
 class _CapturingAvatar:
-    def __init__(self):
+    def __init__(self) -> None:
         self.calls = []
 
     def append_journal(self, campaign_id, speaker, text, channel="narrative", event_id="", tick=0, **kwargs):
@@ -99,7 +99,7 @@ def _Gate_stub():
     return _StubGate()
 
 
-def test_chain_npc_spoke_event_id_reaches_journal():
+def test_chain_npc_spoke_event_id_reaches_journal() -> None:
     """Сквозная идентичность: event.id, полученный подписчиком шины, —
     тот же, что лег в journal-запись (ADR-O-404, Фаза 2)."""
     scene = {"tick": 100}
@@ -137,7 +137,7 @@ def test_chain_npc_spoke_event_id_reaches_journal():
     assert call["speaker"] == "Лусия"  # INV-NPC-NAME: имя, не npc_id
 
 
-def test_projection_marks_provenance():
+def test_projection_marks_provenance() -> None:
     """PresentationProjection: provenance_complete честен по записям."""
     projected = project_journal(
         [
@@ -150,7 +150,7 @@ def test_projection_marks_provenance():
     assert projected[1]["provenance_complete"] is False  # легальный legacy
 
 
-def test_projection_end_to_end_event_id_preserved():
+def test_projection_end_to_end_event_id_preserved() -> None:
     """Полная цепь: шина → journal → проекция, event_id не меняется."""
     scene = {"tick": 100}
     bus = EventBus()

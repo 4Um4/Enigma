@@ -10,7 +10,7 @@
 from app.services.input.intent_compressor import _validate_acts
 
 
-def test_per_act_keys_pass_and_normalize():
+def test_per_act_keys_pass_and_normalize() -> None:
     acts = _validate_acts(
         [
             {
@@ -28,7 +28,7 @@ def test_per_act_keys_pass_and_normalize():
     assert a["quoted"] is False and a["quoted_speaker_hint"] == "Люся"
 
 
-def test_garbage_keys_dropped():
+def test_garbage_keys_dropped() -> None:
     acts = _validate_acts(
         [
             {
@@ -45,9 +45,9 @@ def test_garbage_keys_dropped():
         assert k not in acts[0]
 
 
-def test_absent_keys_stay_absent():
+def test_absent_keys_stay_absent() -> None:
     assert _validate_acts([{"type": "GREETING", "params": {}}]) == [{"type": "GREETING", "params": {}}]
 
 
-def test_bad_type_still_filtered():
+def test_bad_type_still_filtered() -> None:
     assert _validate_acts([{"type": "QUOTED_COMMAND", "params": {}, "quoted": True}]) == []

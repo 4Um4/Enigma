@@ -83,7 +83,7 @@ except (OSError, _json.JSONDecodeError) as _e:
     print(f"⚠️ player_spawn не загружен из tavern.json: {_e}. Fallback=(6.5, 5.5)")
 
 
-async def main():
+async def main() -> None:
     print("🚀 Инициализация ядра симуляции ENIGMA...")
     # data_dir — реальный статический (S129-паритет), saves — temp-копия
     data_dir = _BACKEND_DIR.parent / "data"

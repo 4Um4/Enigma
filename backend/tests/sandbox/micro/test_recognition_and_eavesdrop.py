@@ -12,7 +12,7 @@ from unittest.mock import MagicMock, patch
 from app.models.pipeline_context import PipelineContext
 
 
-def test_eavesdrop_into_journal():
+def test_eavesdrop_into_journal() -> None:
     """Тест: Если игрок в радиусе 8м, реплика NPC-NPC попадает в журнал аватара."""
     from app.services.events.npc_dialogue_subscriber import NpcDialogueSubscriber
 
@@ -63,7 +63,7 @@ def test_eavesdrop_into_journal():
     assert _call.kwargs["channel"] == "overheard"
 
 
-def test_eavesdrop_out_of_range():
+def test_eavesdrop_out_of_range() -> None:
     """Тест: Если игрок дальше 8м, реплика НЕ попадает в журнал."""
     from app.services.events.npc_dialogue_subscriber import NpcDialogueSubscriber
 
@@ -101,7 +101,7 @@ def test_eavesdrop_out_of_range():
     mock_avatar.append_journal.assert_not_called()
 
 
-def test_player_recognition_persists_in_run_turn():
+def test_player_recognition_persists_in_run_turn() -> None:
     """Тест: Проверяет, что run_turn вызывает commit_tick_result, сохраняя player_recognition."""
     from app.models.schemas import ChatTurnRequest, PlayerAction
     from app.services.game_loop import GameLoop

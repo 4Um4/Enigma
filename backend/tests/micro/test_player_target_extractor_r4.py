@@ -13,7 +13,7 @@ if str(_BACKEND) not in sys.path:
 from app.services.action.player_target_extractor import PlayerTargetExtractor
 
 
-def test_sticky_target_ignored_if_not_in_scene_but_pronoun_used():
+def test_sticky_target_ignored_if_not_in_scene_but_pronoun_used() -> None:
     """
     Сценарий: Игрок обращается к Торнину местоимением ("он"), но Торнина нет
     в current_npc_ids (например, из-за рассинхрона локации city_gate/tavern).
@@ -38,7 +38,7 @@ def test_sticky_target_ignored_if_not_in_scene_but_pronoun_used():
     assert target_name == "Торнин"
 
 
-def test_sticky_target_matched_by_name_even_if_not_in_scene():
+def test_sticky_target_matched_by_name_even_if_not_in_scene() -> None:
     """
     Сценарий: Игрок явно называет имя "Торнин", но его нет в current_npc_ids.
     Ожидаемое поведение: extractor распознает имя и вернет prev_target_id.

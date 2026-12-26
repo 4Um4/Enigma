@@ -45,7 +45,7 @@ def test_p3_question_with_subject(text, expect_q, kind, sid):
         assert sid in (f.subject_id or "")
 
 
-def test_p3_n1_not_a_question():
+def test_p3_n1_not_a_question() -> None:
     """N1: чистое действие — не QUESTION (слабые «что» без '?' не считают)."""
     f = _compress("наливаю пиво")
     assert f is None or f.speech_act is not SpeechAct.QUESTION, (
@@ -53,7 +53,7 @@ def test_p3_n1_not_a_question():
     )
 
 
-def test_p3_n2_question_survives_resolution_failure():
+def test_p3_n2_question_survives_resolution_failure() -> None:
     """N2: акт независим от резолва — неизвестный предмет сохраняет hint."""
     f = _compress("Ты видел что-нибудь странное?")
     assert f is not None
@@ -62,7 +62,7 @@ def test_p3_n2_question_survives_resolution_failure():
     assert f.subject_hint  # hint пережил нерезолв
 
 
-def test_p3_aa_identical_parse():
+def test_p3_aa_identical_parse() -> None:
     """A/A (анти-CFG): повторный парс — идентичное поле."""
     for text, _, _, _ in CASES:
         a = _compress(text)
@@ -72,7 +72,7 @@ def test_p3_aa_identical_parse():
             assert a.model_dump(exclude={"confidence"}) == b.model_dump(exclude={"confidence"}), f"A/A дрейф: {text!r}"
 
 
-def test_p3_extractor_deterministic():
+def test_p3_extractor_deterministic() -> None:
     """Экстрактор детерминирован и LLM-независим (тот же вход = тот же SubjectRef)."""
     for text in ("Что ты знаешь о Люсе?", "Расскажи про караван", "Почему Горан нервничает?"):
         a = extract_subject(text)
@@ -80,7 +80,7 @@ def test_p3_extractor_deterministic():
         assert a == b, f"недетерминизм: {text!r}"
 
 
-def test_p3_is_question_gate():
+def test_p3_is_question_gate() -> None:
     """N1-механика: сильные/средние индикаторы; «кто/что» только с '?'."""
     assert _is_question({"спросить"}, "расскажи")
     assert _is_question({"почему"}, "почему он молчит")

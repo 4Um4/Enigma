@@ -9,7 +9,7 @@ sandbox_config.py — Часть 1/5 пакета NPC-сэндбокса.
   gest_tick.py     - тик-конвейер (решения, аффекты, стресс)
   gest_economy.py  - экономический мин-контур
   gest_report.py   - отчётность (таблица, CSV, графики)
-  GLOBAL_Economix_Sandbox_test.py - оркестратор (GEST, точка входа для run.py)
+  GLOBAL_Economix_Sandbox_scenario.py - оркестратор (GEST, точка входа для run.py)
 """
 
 from __future__ import annotations

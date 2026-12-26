@@ -67,7 +67,7 @@ def _player_event():
 
 
 class TestGap1BiasDifferential:
-    def test_fear_axis_threat_bias_differential(self):
+    def test_fear_axis_threat_bias_differential(self) -> None:
         """fear=5.0 vs fear=2.0 → threat_bias 0.75 vs 0.30. RED сейчас (0.0 vs 0.0)."""
         engine = InterpretationEngine()
         state_a = _make_npc_state("npc_a", trust=0.0, fear=_FEAR_HIGH)
@@ -80,7 +80,7 @@ class TestGap1BiasDifferential:
         assert result_a.bias.threat_bias == pytest.approx(0.75)
         assert result_b.bias.threat_bias == pytest.approx(0.30)
 
-    def test_trust_axis_distrust_disjunction(self):
+    def test_trust_axis_distrust_disjunction(self) -> None:
         """trust=-60 → trust_bias=-0.2; trust=+60 → 0.0. RED сейчас (0.0 vs 0.0)."""
         engine = InterpretationEngine()
         state_a = _make_npc_state("npc_a", trust=_TRUST_NEG, fear=0.0)
@@ -93,7 +93,7 @@ class TestGap1BiasDifferential:
         assert result_a.bias.trust_bias == pytest.approx(-0.2)
         assert result_b.bias.trust_bias == pytest.approx(0.0)
 
-    def test_neutral_cache_no_bias_change(self):
+    def test_neutral_cache_no_bias_change(self) -> None:
         """Отсутствие записи player (Vacuum) → bias 0.0 — семантика Vacuum не изобретается."""
         engine = InterpretationEngine()
         legacy = {

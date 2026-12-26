@@ -333,18 +333,18 @@ def test_t42_orphan_crit(tmp_path):
 # ============================================================
 # Frozen baseline — 2 (T43-T44)
 # ============================================================
-def test_t43_allowlist_frozen_keys():
+def test_t43_allowlist_frozen_keys() -> None:
     assert set(lint_module.ALLOWLIST.keys()) == set()
 
 
-def test_t44_legacy_frozen_keys():
+def test_t44_legacy_frozen_keys() -> None:
     assert lint_module.LEGACY_BASELINE_KEYS == frozenset()
 
 
 # ============================================================
 # Production baseline — 1 (T45)
 # ============================================================
-def test_t45_baseline_empty():
+def test_t45_baseline_empty() -> None:
     assert run_lint() == []
 
 

@@ -185,9 +185,9 @@ class MemoryPromotionEngine:
     ) -> List[Tuple[str, float]]:
         """Проверяет комбинации накопленных черт, возвращает новые.
 
-        Вызывается после apply_identity_weights() — когда кэш обновлён.
+        Вызывается после commit_identity_deltas() — когда кэш обновлён.
         Не мутирует identity_traits — возвращает список (trait_name, delta)
-        для применения через apply_identity_weights().
+        для применения через commit_identity_deltas().
         """
         new_traits: List[Tuple[str, float]] = []
 

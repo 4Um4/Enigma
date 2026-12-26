@@ -98,7 +98,7 @@ class _FakeTickOrch:
 # ── Контракт 1: ACK через GameLoop вызывает subscriber и возвращает True ──
 
 
-def test_1_ack_through_gameloop_returns_true():
+def test_1_ack_through_gameloop_returns_true() -> None:
     """GameLoop.ack_addressing() → TickOrchestrator → subscriber → True."""
     from app.services.game_loop.game_loop import GameLoop
 
@@ -114,7 +114,7 @@ def test_1_ack_through_gameloop_returns_true():
 # ── Контракт 2: ACK через GameLoopBridge проходит до GameLoop ──
 
 
-def test_2_ack_through_bridge():
+def test_2_ack_through_bridge() -> None:
     """GameLoopBridge.ack_addressing() → GameLoop → subscriber."""
     from frontend.game_loop_bridge import GameLoopBridge
 
@@ -135,7 +135,7 @@ def test_2_ack_through_bridge():
 # ── Контракт 3: После ACK событие отсутствует в следующем drain ──
 
 
-def test_3_ack_removes_from_drain():
+def test_3_ack_removes_from_drain() -> None:
     """После ACK → drain возвращает [] (без event)."""
     to, event_id = _make_tick_orch_with_event()
     # Verify event exists before ACK
@@ -151,7 +151,7 @@ def test_3_ack_removes_from_drain():
 # ── Контракт 4: ACK с чужим campaign_id возвращает False ──
 
 
-def test_4_ack_wrong_campaign_returns_false():
+def test_4_ack_wrong_campaign_returns_false() -> None:
     """ACK чужой кампании → False, исходное событие сохраняется."""
     to, event_id = _make_tick_orch_with_event("camp_A")
 
@@ -166,7 +166,7 @@ def test_4_ack_wrong_campaign_returns_false():
 # ── Контракт 5: Повторный ACK возвращает False без ошибки ──
 
 
-def test_5_repeat_ack_returns_false():
+def test_5_repeat_ack_returns_false() -> None:
     """Повторный ACK → False, no error."""
     to, event_id = _make_tick_orch_with_event()
 
@@ -180,7 +180,7 @@ def test_5_repeat_ack_returns_false():
 # ── Контракт 6: ACK несуществующего event_id возвращает False ──
 
 
-def test_6_ack_nonexistent_event_returns_false():
+def test_6_ack_nonexistent_event_returns_false() -> None:
     """ACK несуществующего event_id → False."""
     to, _ = _make_tick_orch_with_event()
 
@@ -191,7 +191,7 @@ def test_6_ack_nonexistent_event_returns_false():
 # ── Контракт 7: ACK одного события не удаляет остальные ──
 
 
-def test_7_ack_preserves_other_events():
+def test_7_ack_preserves_other_events() -> None:
     """ACK одного event → другие остаются в drain."""
     bus = EventBus()
     sub = NpcAddressingDeliverySubscriber(bus)
@@ -229,7 +229,7 @@ def test_7_ack_preserves_other_events():
 # ── Контракт 8: Параллельные ACK и drain не повреждают очередь ──
 
 
-def test_8_parallel_ack_and_drain():
+def test_8_parallel_ack_and_drain() -> None:
     """Конкурентные ACK + drain → no corruption."""
     bus = EventBus()
     sub = NpcAddressingDeliverySubscriber(bus)
@@ -253,7 +253,7 @@ def test_8_parallel_ack_and_drain():
     event_ids = [e["event_id"] for e in events]
     errors = []
 
-    def _worker():
+    def _worker() -> None:
         try:
             for eid in event_ids:
                 sub.ack("camp_A", eid)
@@ -274,7 +274,7 @@ def test_8_parallel_ack_and_drain():
 # ── Контракт 9: Frontend сохраняет событие до ACK (source inspection) ──
 
 
-def test_9_frontend_saves_before_ack():
+def test_9_frontend_saves_before_ack() -> None:
     """Source-inspection: game_screen сохраняет в indicators ДО вызова ack."""
     gs_path = Path(__file__).resolve().parent.parent.parent.parent / "frontend" / "game_screen.py"
     if not gs_path.exists():
@@ -296,7 +296,7 @@ def test_9_frontend_saves_before_ack():
 # ── Контракт 10: Повторный event_id не создаёт дублирующий индикатор ──
 
 
-def test_10_repeat_event_id_no_duplicate():
+def test_10_repeat_event_id_no_duplicate() -> None:
     """Source-inspection: game_screen проверяет _addr_eid not in indicators."""
     gs_path = Path(__file__).resolve().parent.parent.parent.parent / "frontend" / "game_screen.py"
     if not gs_path.exists():
@@ -312,7 +312,7 @@ def test_10_repeat_event_id_no_duplicate():
 # ── Контракт 11: При невалидном event_id или npc_id ACK не вызывается ──
 
 
-def test_11_invalid_event_id_no_ack():
+def test_11_invalid_event_id_no_ack() -> None:
     """Source-inspection: ACK inside 'if _addr_npc and _addr_eid' guard."""
     gs_path = Path(__file__).resolve().parent.parent.parent.parent / "frontend" / "game_screen.py"
     if not gs_path.exists():
@@ -335,7 +335,7 @@ def test_11_invalid_event_id_no_ack():
 # ── Контракт 12: При ошибке ACK событие остаётся в frontend-состоянии ──
 
 
-def test_12_ack_error_preserves_state():
+def test_12_ack_error_preserves_state() -> None:
     """Source-inspection: ACK wrapped in try/except, error doesn't break loop."""
     gs_path = Path(__file__).resolve().parent.parent.parent.parent / "frontend" / "game_screen.py"
     if not gs_path.exists():

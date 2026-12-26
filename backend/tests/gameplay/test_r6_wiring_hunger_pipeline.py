@@ -57,7 +57,7 @@ class TestProducerWiringContract:
     чистой функции — без спая с внутренностями pipeline.
     """
 
-    def test_w_vacuum_pipeline_inputs_noop(self):
+    def test_w_vacuum_pipeline_inputs_noop(self) -> None:
         """W-VAC: production-контур — профили без food (реальность
         мира, круг-4-данные) → модификаторов нет. Проводка
         поведенчески инертна в живом мире до контента."""
@@ -79,7 +79,7 @@ class TestProducerWiringContract:
         assert dc is None
         assert HungerDesiredChangeProducer.to_modifiers(dc) == {}
 
-    def test_w_stock_live_causal_channel(self):
+    def test_w_stock_live_causal_channel(self) -> None:
         """W-LIVE: сток + голод → DesiredChange рождён, модификаторы
         ненулевые — каузальный канал до границы DecisionHub жив.
         Это то, что проводка ДОЛЖНА доставить в compute()."""
@@ -154,7 +154,7 @@ class TestPipelineBlock:
         assert set(received["mods"].keys()) == {"trade", "request_service", "steal"}
         assert received["addressee"] == MERCHANT
 
-    def test_p_vacuum_no_modifiers_through_wiring(self):
+    def test_p_vacuum_no_modifiers_through_wiring(self) -> None:
         """P2: тот же провод, но мир-вакуум (нет стока) → провод
         доставляет None → модификаторов нет. Инертность проводки
         доказана на уровне контракта проводки."""
@@ -176,7 +176,7 @@ class TestPipelineBlock:
         )
         assert dc is None
 
-    def test_p_body_state_hunger_scale(self):
+    def test_p_body_state_hunger_scale(self) -> None:
         """P3: production-источник — body_state["hunger"] шкалы 0-100
         (LEGACY до S2B.10): 80.0 → 0.8 → гейт пройден. Нужды-слой —
         fallback. Закрывает двухисточниковую правду приоритетом."""

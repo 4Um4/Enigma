@@ -22,24 +22,24 @@ def _comp() -> IntentCompressor:
     return IntentCompressor(MagicMock())
 
 
-def test_neg01_form_escalates():
+def test_neg01_form_escalates() -> None:
     assert _comp()._fast_incomplete(_fast(ActionType.DIALOGUE, "Не говори ему, что я согласен."), None) is True
 
 
-def test_neg02_form_escalates():
+def test_neg02_form_escalates() -> None:
     assert _comp()._fast_incomplete(_fast(ActionType.DIALOGUE, "Не говори ему, что я не согласен."), None) is True
 
 
-def test_neg04_attack_not_affected():
+def test_neg04_attack_not_affected() -> None:
     # ATTACK-ветка ниже по коду (зона/пропозиция) — DIALOGUE-правило её не касается
     assert _comp()._fast_incomplete(_fast(ActionType.ATTACK, "Не бей его."), None) is True  # зона UNDEFINED
 
 
-def test_con01_no_negation_no_escalation():
+def test_con01_no_negation_no_escalation() -> None:
     assert _comp()._fast_incomplete(_fast(ActionType.DIALOGUE, "Привет."), None) is False
 
 
-def test_que01_question_path_untouched():
+def test_que01_question_path_untouched() -> None:
     # вопрос эскалируется СТАРЫМ критерием (speech_act=question), не-частица не нужна
     assert _comp()._fast_incomplete(_fast(ActionType.DIALOGUE, "Кто ты?", speech_act="question"), None) is True
 

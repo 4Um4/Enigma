@@ -65,6 +65,36 @@ class DialogueMaterializer:
 
         data = artifact.data
 
+        # C1 (инвариант Мастера «невалидная генерация не является игровым
+        # событием»): реплика-отказ (NO_VALID_RESPONSE) НЕ публикуется —
+        # ни NPC_SPOKE, ни клеймы, ни соц/эконом-последствия. Отображение
+        # молчания — забота слоя презентации хода, не игровое событие.
+        if data.get("no_valid_response"):
+            from app.services.logging_tools import jsonl_log as _nv_log
+
+            try:
+                _nv_log(
+                    {
+                        "level": "INFO",
+                        "agent": "dialogue_materializer",
+                        "event": "no_valid_response",
+                        "npc_id": data.get("speaker_id"),
+                        "target_id": data.get("target_id"),
+                        "reason": "invalid generation — не публикуется как игровое событие",
+                    }
+                )
+            except Exception as _nv_exc:
+                # INV-SILENT-FAILURE (L4): отказ телеметрии — не тихий pass;
+                # no_valid_response-ветка по-прежнему не публикует события
+                # (невалидная генерация не игровое событие), но отказ
+                # фиксации факта виден.
+                logger.warning(
+                    "[MATERIALIZER] jsonl-лог no_valid_response не записан (npc=%s): %r",
+                    data.get("speaker_id"),
+                    _nv_exc,
+                )
+            return []
+
         from app.domain.events import EventDTO
 
         exposure_semantic = data.get("exposure", "normal")

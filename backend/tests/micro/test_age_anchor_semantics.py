@@ -31,7 +31,7 @@ def _values(anchors):
     return [a.value for a in anchors]
 
 
-def test_at_age_pattern():
+def test_at_age_pattern() -> None:
     anchors = extract_age_anchors_typed("В 14 лет она потеряла семью.")
     assert len(anchors) == 1
     assert anchors[0].kind is AgeAnchorKind.AT_AGE
@@ -39,21 +39,21 @@ def test_at_age_pattern():
     assert "14" in anchors[0].source_span
 
 
-def test_since_age_pattern():
+def test_since_age_pattern() -> None:
     anchors = extract_age_anchors_typed("С 12 лет работала в таверне.")
     assert len(anchors) == 1
     assert anchors[0].kind is AgeAnchorKind.SINCE_AGE
     assert anchors[0].value == 12
 
 
-def test_duration_already():
+def test_duration_already() -> None:
     anchors = extract_age_anchors_typed("Уже 57 лет он куёт в этом городе.")
     assert len(anchors) == 1
     assert anchors[0].kind is AgeAnchorKind.DURATION
     assert anchors[0].value == 57
 
 
-def test_duration_of_which_orm_phrase():
+def test_duration_of_which_orm_phrase() -> None:
     """Фраза Орма: «из которых он кузнец в городе уже 57 лет»."""
     anchors = extract_age_anchors_typed("146 лет, из которых 57 лет он кузнец.")
     durations = [a for a in anchors if a.kind is AgeAnchorKind.DURATION]
@@ -61,7 +61,7 @@ def test_duration_of_which_orm_phrase():
     assert durations[0].value == 57
 
 
-def test_ambiguous_bare_number():
+def test_ambiguous_bare_number() -> None:
     """Голое «N лет» без контекста → AMBIGUOUS, не CURRENT_AGE автоматически."""
     anchors = extract_age_anchors_typed("Ему 146 лет.")
     assert len(anchors) == 1
@@ -69,7 +69,7 @@ def test_ambiguous_bare_number():
     assert anchors[0].value == 146
 
 
-def test_multiple_anchors_orm_point_1():
+def test_multiple_anchors_orm_point_1() -> None:
     """Полный фрагмент пункта 1 Орма: AMBIGUOUS(146) + DURATION(57)."""
     text = "146 лет, из которых он кузнец в городе уже 57 лет."
     anchors = extract_age_anchors_typed(text)
@@ -84,7 +84,7 @@ def test_multiple_anchors_orm_point_1():
     assert 57 in values
 
 
-def test_no_overlap_duration_and_ambiguous():
+def test_no_overlap_duration_and_ambiguous() -> None:
     """«уже 57 лет» не должно матчиться дважды (DURATION + AMBIGUOUS на одном span)."""
     anchors = extract_age_anchors_typed("уже 57 лет")
     # Только DURATION(57), не AMBIGUOUS(57) на том же span
@@ -92,14 +92,14 @@ def test_no_overlap_duration_and_ambiguous():
     assert anchors[0].kind is AgeAnchorKind.DURATION
 
 
-def test_source_span_preserved():
+def test_source_span_preserved() -> None:
     anchors = extract_age_anchors_typed("В 14 лет она ушла из дома.")
     assert len(anchors) == 1
     assert "14" in anchors[0].source_span
     assert "лет" in anchors[0].source_span or "лет" not in anchors[0].source_span  # span может включать маркер
 
 
-def test_age_anchors_to_hint_format():
+def test_age_anchors_to_hint_format() -> None:
     anchors = [
         AgeAnchor(value=146, kind=AgeAnchorKind.AMBIGUOUS, source_span="146 лет"),
         AgeAnchor(value=57, kind=AgeAnchorKind.DURATION, source_span="уже 57 лет"),
@@ -111,12 +111,12 @@ def test_age_anchors_to_hint_format():
     assert "57" in hint
 
 
-def test_empty_text_returns_empty():
+def test_empty_text_returns_empty() -> None:
     anchors = extract_age_anchors_typed("")
     assert anchors == []
 
 
-def test_derived_historical_age_with_provenance():
+def test_derived_historical_age_with_provenance() -> None:
     """CCH-12 Point 1 Этап 4: EVENT с duration_years + game_start_age →
     historical_age = game_start_age - duration_years + _provenance.
 
@@ -140,7 +140,7 @@ def test_derived_historical_age_with_provenance():
 # ── YEARS_AGO: точка в прошлом ─────────────────────────────────────────
 
 
-def test_years_ago_pattern():
+def test_years_ago_pattern() -> None:
     """«100 лет назад» → YEARS_AGO(100), не DURATION, не AMBIGUOUS."""
     anchors = extract_age_anchors_typed("Учился 100 лет назад.")
     assert len(anchors) == 1
@@ -148,7 +148,7 @@ def test_years_ago_pattern():
     assert anchors[0].value == 100
 
 
-def test_years_ago_tomu_nazad():
+def test_years_ago_tomu_nazad() -> None:
     """«100 лет тому назад» → YEARS_AGO(100) (грамматический вариант)."""
     anchors = extract_age_anchors_typed("Учился 100 лет тому назад.")
     assert len(anchors) == 1
@@ -156,7 +156,7 @@ def test_years_ago_tomu_nazad():
     assert anchors[0].value == 100
 
 
-def test_years_ago_not_duration():
+def test_years_ago_not_duration() -> None:
     """YEARS_AGO(100) не должен создавать duration_years=100.
 
     Интеграционный тест через нормализатор: LLM должна проставить years_ago,
@@ -168,7 +168,7 @@ def test_years_ago_not_duration():
     assert any(a.kind is AgeAnchorKind.YEARS_AGO for a in anchors)
 
 
-def test_years_ago_derived_age():
+def test_years_ago_derived_age() -> None:
     """При game_start_age=146 и YEARS_AGO(100) → historical_age=46.
 
     Правило: historical_age = game_start_age - years_ago.
@@ -182,7 +182,7 @@ def test_years_ago_derived_age():
     assert historical_age == game_start_age - years_ago
 
 
-def test_duration_not_auto_derived():
+def test_duration_not_auto_derived() -> None:
     """DURATION(20) без подтверждения не выводит historical_age автоматически.
 
     Контракт: DURATION требует подтверждения границы окончания (interval ends

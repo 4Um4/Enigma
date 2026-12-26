@@ -670,8 +670,6 @@ class DirectGameGateway:
 
         # Координаты игрока передаются в GameLoop для пространственных интентов (APPROACH и др.)
         # S82: world_x/y пробрасываются для Spatial Oracle (если bridge поддерживает)
-        if dialogue_partner:
-            logger.warning("[DIALOGUE_MODE] Direct-путь: partner не прокинут в bridge.turn (fallback-режим)")
         result = self._bridge.turn(
             campaign_id=campaign_id,
             player_name=player_name,
@@ -680,6 +678,7 @@ class DirectGameGateway:
             player_y=player_y,
             world_x=world_x,
             world_y=world_y,
+            dialogue_partner=dialogue_partner,
         )
 
         if result.error:

@@ -1,5 +1,5 @@
 r"""
-gest_economy.py — Часть 4/5 пакета GLOBAL_Economix_Sandbox_test (GEST).
+gest_economy.py — Часть 4/5 пакета GLOBAL_Economix_Sandbox_scenario (GEST).
 
 Экономический мин-контур сэндбокса на живых опорах.
 Переписан из npc_sandbox.py (реорганизация, этап 3 ТЗ V0.5.4.8.1.1).

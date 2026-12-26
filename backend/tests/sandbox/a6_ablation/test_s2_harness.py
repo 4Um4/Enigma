@@ -27,7 +27,7 @@ def _sha256(path: Path) -> str:
 # ── Scope tests (variant C) ──────────────────────────────────────────────
 
 
-def test_scope_two_producers_threat_and_grievance():
+def test_scope_two_producers_threat_and_grievance() -> None:
     markers = [tag for _, tag in _PROUDUCER_MARKERS]
     assert markers == ["threat", "grievance"], markers
     assert "hunger" not in markers
@@ -35,7 +35,7 @@ def test_scope_two_producers_threat_and_grievance():
     assert _REPLACED_COUNT == 2
 
 
-def test_probe_scope_two_producers():
+def test_probe_scope_two_producers() -> None:
     tags = [tag for _, tag in _PRODUCER_TAGS]
     assert tags == ["threat", "grievance"], tags
 
@@ -43,7 +43,7 @@ def test_probe_scope_two_producers():
 # ── Probe tests ──────────────────────────────────────────────────────────
 
 
-def test_probe_captures_threat_and_grievance_calls():
+def test_probe_captures_threat_and_grievance_calls() -> None:
     from app.services.npc.causal_slice_threat import ThreatDesiredChangeProducer
     from app.services.npc.causal_slice_grievance import GrievanceDesiredChangeProducer
 
@@ -73,7 +73,7 @@ def test_probe_captures_threat_and_grievance_calls():
     assert c2.tag == "grievance" and c2.npc_id == "test_npc2" and c2.allies == 2
 
 
-def test_probe_restores_2_producers():
+def test_probe_restores_2_producers() -> None:
     originals = {cls: cls.__dict__["resolve"] for cls, _ in _PRODUCER_TAGS}
     with probe_producer_calls():
         pass
@@ -81,7 +81,7 @@ def test_probe_restores_2_producers():
         assert cls.__dict__["resolve"] is orig
 
 
-def test_probe_restores_on_exception():
+def test_probe_restores_on_exception() -> None:
     originals = {cls: cls.__dict__["resolve"] for cls, _ in _PRODUCER_TAGS}
     with pytest.raises(RuntimeError):
         with probe_producer_calls():

@@ -24,7 +24,7 @@ def _field(target: str, raw: str) -> IntentSemanticField:
     return IntentSemanticField(action=ActionType.OBSERVE, raw_text=raw, target=target)
 
 
-def test_two_guards_no_silent_pick():
+def test_two_guards_no_silent_pick() -> None:
     # baseline REF-01: LLM вернула guard_market; родовой «стражник» в реплике
     # покрывает ОБОИХ — выбор отброшен, кандидаты перечислены
     tid, cands = resolve_target_with_candidates(_field("guard_market", "Проследи за стражником."), _SCENE_TWO_GUARDS)
@@ -32,7 +32,7 @@ def test_two_guards_no_silent_pick():
     assert sorted(cands) == ["guard_gate", "guard_market"]
 
 
-def test_full_name_disambiguates_and_corrects_llm():
+def test_full_name_disambiguates_and_corrects_llm() -> None:
     # Полное имя в реплике: единственный full-match побеждает, даже если
     # LLM назвала другого стражника (Python владеет идентификацией)
     tid, cands = resolve_target_with_candidates(
@@ -41,7 +41,7 @@ def test_full_name_disambiguates_and_corrects_llm():
     assert tid == "guard_gate" and cands == []
 
 
-def test_unique_generic_term_picks():
+def test_unique_generic_term_picks() -> None:
     # Родовой термин, покрывающий ровно ОДНОГО NPC — легитимный выбор
     tid, cands = resolve_target_with_candidates(
         _field("tavern_keeper", "Спроси трактирщика про драку."), _SCENE_TWO_GUARDS
@@ -49,13 +49,13 @@ def test_unique_generic_term_picks():
     assert tid == "tavern_keeper" and cands == []
 
 
-def test_anaphora_falls_back_to_legacy():
+def test_anaphora_falls_back_to_legacy() -> None:
     # 0 упоминаний имён: анафора — прежние пути (R14 exact-id);
     # задокументированное ограничение Блока 2 (анафора — Блок 5)
     tid, cands = resolve_target_with_candidates(_field("guard_gate", "Не бей его."), _SCENE_TWO_GUARDS)
     assert tid == "guard_gate" and cands == []
 
 
-def test_no_match_returns_empty():
+def test_no_match_returns_empty() -> None:
     tid, cands = resolve_target_with_candidates(_field("", "Поговори с драконом."), _SCENE_TWO_GUARDS)
     assert tid == "" and cands == []

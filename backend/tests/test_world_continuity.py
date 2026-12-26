@@ -24,7 +24,7 @@ class TestWorldContinuity:
             player_reputation={"гильдия_воров": "enemy"},
         )
 
-    def test_isolated_mode_ignores_diff(self, mock_diff: WorldStateDiff):
+    def test_isolated_mode_ignores_diff(self, mock_diff: WorldStateDiff) -> None:
         """В ISOLATED режиме diff не должен менять состояние NPC."""
         applicator = WorldStateApplicator(mode=WorldContinuityMode.ISOLATED)
 
@@ -40,7 +40,7 @@ class TestWorldContinuity:
         assert npc_cache["merchant_goran"]["body_state"]["life_status"] == "ALIVE"
         assert npc_cache["maid_lusya"]["body_state"]["life_status"] == "ALIVE"
 
-    def test_continuous_mode_applies_fate(self, mock_diff: WorldStateDiff):
+    def test_continuous_mode_applies_fate(self, mock_diff: WorldStateDiff) -> None:
         """В CONTINUOUS режиме судьбы из diff должны примениться к NPC."""
         applicator = WorldStateApplicator(mode=WorldContinuityMode.CONTINUOUS)
 

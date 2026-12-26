@@ -13,7 +13,7 @@ from tests.pbt.strategies import npc_legacy_strategy
 
 @given(npc_dict=npc_legacy_strategy)
 @settings(max_examples=100, suppress_health_check=[HealthCheck.too_slow])
-def test_npc_state_roundtrip_preserves_critical_fields(npc_dict: dict):
+def test_npc_state_roundtrip_preserves_critical_fields(npc_dict: dict) -> None:
     """Тест: from_legacy -> to_persistence_dict -> from_legacy не теряет данные."""
     # 1. Создаём объект из сгенерированного dict
     original_state = NPCStateAdapter.from_legacy(npc_dict)

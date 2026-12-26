@@ -62,7 +62,7 @@ def _make_npc(
 class TestEnrichWithSocialRelations:
     """Обогащение NPC dict связями из village_relations.json."""
 
-    def test_basic_enrichment_populates_cache(self):
+    def test_basic_enrichment_populates_cache(self) -> None:
         """Базовая связь → relationship_cache + base_values заполнены."""
         npcs = [{"id": "tavern_keeper_tornin"}]
         relations = {
@@ -87,7 +87,7 @@ class TestEnrichWithSocialRelations:
         bv = npcs[0]["base_values"]
         assert bv["maid_lusya"] == 30.0
 
-    def test_scale_conversion_0_to_100(self):
+    def test_scale_conversion_0_to_100(self) -> None:
         """Шкала 0-1 из JSON → 0-100 в кэше."""
         npcs = [{"id": "npc_a"}]
         relations = {"npc_a": {"npc_b": {"nature": "friend", "base_trust": 0.85}}}
@@ -97,7 +97,7 @@ class TestEnrichWithSocialRelations:
         assert npcs[0]["relationship_cache"]["npc_b"]["trust"] == 85.0
         assert npcs[0]["base_values"]["npc_b"] == 85.0
 
-    def test_zero_base_trust(self):
+    def test_zero_base_trust(self) -> None:
         """base_trust=0.0 → корректная запись с нулевым доверием."""
         npcs = [{"id": "npc_a"}]
         relations = {"npc_a": {"npc_b": {"nature": "enemy", "base_trust": 0.0}}}
@@ -109,7 +109,7 @@ class TestEnrichWithSocialRelations:
         assert rc["npc_b"]["trust"] == 0.0
         assert rc["npc_b"]["base_trust"] == 0.0
 
-    def test_no_overwrite_existing_relationship_cache(self):
+    def test_no_overwrite_existing_relationship_cache(self) -> None:
         """Существующие записи в relationship_cache НЕ перезаписываются."""
         npcs = [
             {
@@ -128,7 +128,7 @@ class TestEnrichWithSocialRelations:
         assert npcs[0]["relationship_cache"]["npc_b"]["trust"] == 99.0
         assert npcs[0]["base_values"]["npc_b"] == 50.0
 
-    def test_missing_source_npc_skipped(self):
+    def test_missing_source_npc_skipped(self) -> None:
         """Источник не найден в NPC списке → пропуск без ошибки."""
         npcs = [{"id": "npc_a"}]
         relations = {"nonexistent_npc": {"npc_b": {"nature": "friend", "base_trust": 0.5}}}
@@ -139,7 +139,7 @@ class TestEnrichWithSocialRelations:
         rc = npcs[0].get("relationship_cache", {})
         assert "npc_b" not in rc
 
-    def test_multiple_targets_for_one_source(self):
+    def test_multiple_targets_for_one_source(self) -> None:
         """Несколько целей для одного NPC → все обогащены."""
         npcs = [{"id": "tavern_keeper_tornin"}]
         relations = {
@@ -158,7 +158,7 @@ class TestEnrichWithSocialRelations:
         assert rc["guard_borko"]["trust"] == 20.0
         assert rc["merchant_goran"]["trust"] == 40.0
 
-    def test_multiple_sources_enriched(self):
+    def test_multiple_sources_enriched(self) -> None:
         """Несколько источников → каждый обогащён своими связями."""
         npcs = [
             {"id": "tavern_keeper_tornin"},
@@ -178,7 +178,7 @@ class TestEnrichWithSocialRelations:
         assert "maid_lusya" in npcs[0]["relationship_cache"]
         assert "thief_shadow" in npcs[1]["relationship_cache"]
 
-    def test_empty_relations_no_op(self):
+    def test_empty_relations_no_op(self) -> None:
         """Пустой relations → NPC не изменён."""
         npcs = [{"id": "npc_a"}]
 
@@ -187,7 +187,7 @@ class TestEnrichWithSocialRelations:
         # relationship_cache не добавлен (нет связей)
         assert "relationship_cache" not in npcs[0] or npcs[0].get("relationship_cache") == {}
 
-    def test_non_dict_rel_data_skipped(self):
+    def test_non_dict_rel_data_skipped(self) -> None:
         """Некорректный формат rel_data → пропуск без ошибки."""
         npcs = [{"id": "npc_a"}]
         relations = {"npc_a": {"npc_b": "not_a_dict"}}
@@ -197,7 +197,7 @@ class TestEnrichWithSocialRelations:
         rc = npcs[0].get("relationship_cache", {})
         assert "npc_b" not in rc
 
-    def test_missing_base_trust_defaults_to_zero(self):
+    def test_missing_base_trust_defaults_to_zero(self) -> None:
         """base_trust отсутствует → default 0.0."""
         npcs = [{"id": "npc_a"}]
         relations = {"npc_a": {"npc_b": {"nature": "stranger"}}}
@@ -215,7 +215,7 @@ class TestEnrichWithSocialRelations:
 class TestEnrichedSnapshotIntegration:
     """Обогащённый NPC → _build_npc_snapshots → корректный snapshot."""
 
-    def test_enriched_npc_has_both_player_and_npc_entries(self):
+    def test_enriched_npc_has_both_player_and_npc_entries(self) -> None:
         """После обогащения snapshot содержит и player, и NPC→NPC записи."""
         npc = _make_npc(npc_id="tavern_keeper_tornin", trust=30.0, loyalty_true=60.0)
         # Симуляция обогащения
@@ -250,7 +250,7 @@ class TestEnrichedSnapshotIntegration:
         assert "maid_lusya" in bv
         assert bv["maid_lusya"] == 30.0
 
-    def test_existing_player_entry_not_overwritten_by_social_stats(self):
+    def test_existing_player_entry_not_overwritten_by_social_stats(self) -> None:
         """Если player entry уже в relationship_cache — не перезаписывается."""
         npc = _make_npc(npc_id="npc_a", trust=30.0, loyalty_true=60.0)
         npc["relationship_cache"] = {
@@ -269,7 +269,7 @@ class TestEnrichedSnapshotIntegration:
         # Player base из кэша, НЕ из loyalty_true
         assert bv["player"] == 55.0
 
-    def test_player_base_added_when_missing_after_enrichment(self):
+    def test_player_base_added_when_missing_after_enrichment(self) -> None:
         """После обогащения NPC→NPC, base_values может не иметь player → добавляется."""
         npc = _make_npc(npc_id="npc_a", loyalty_true=70.0)
         npc["relationship_cache"] = {
@@ -293,7 +293,7 @@ class TestEnrichedSnapshotIntegration:
 class TestNpcToNpcDecayIntegration:
     """Обогащённый NPC → SocialDecayHandler производит NPC→NPC дрейф."""
 
-    def test_npc_to_npc_drift_produced(self):
+    def test_npc_to_npc_drift_produced(self) -> None:
         """NPC→NPC: current≠base → SocialDecayHandler считает дрейф."""
         from app.services.social.social_decay_handler import SocialDecayHandler
 
@@ -319,7 +319,7 @@ class TestNpcToNpcDecayIntegration:
         assert npc_deltas[0].trust_delta > 0.0
         assert npc_deltas[0].npc_id == "tavern_keeper_tornin"
 
-    def test_player_drift_preserved_after_enrichment(self):
+    def test_player_drift_preserved_after_enrichment(self) -> None:
         """После обогащения NPC→NPC, player drift НЕ теряется."""
         from app.services.social.social_decay_handler import SocialDecayHandler
 
@@ -344,7 +344,7 @@ class TestNpcToNpcDecayIntegration:
         assert len(player_deltas) == 1
         assert player_deltas[0].trust_delta > 0.0
 
-    def test_no_npc_to_npc_drift_when_trust_equals_base(self):
+    def test_no_npc_to_npc_drift_when_trust_equals_base(self) -> None:
         """NPC→NPC: current=base → нет дрейфа."""
         from app.services.social.social_decay_handler import SocialDecayHandler
 
@@ -362,7 +362,7 @@ class TestNpcToNpcDecayIntegration:
         npc_deltas = [d for d in deltas if d.social_target == "npc_b"]
         assert len(npc_deltas) == 0
 
-    def test_full_pipeline_enrich_to_decay(self):
+    def test_full_pipeline_enrich_to_decay(self) -> None:
         """Полный конвейер: enrichment → snapshot → decay → NPC→NPC дельты."""
         from app.services.social.social_decay_handler import SocialDecayHandler
 

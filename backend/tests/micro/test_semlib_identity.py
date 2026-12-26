@@ -30,7 +30,7 @@ def _build(monkeypatch, modules=None):
     return LlamaCppCompressorClient()._build_prompts("тест", {})[0]
 
 
-def test_identity_module_shape():
+def test_identity_module_shape() -> None:
     m = load_modules("dialogue_identity")[0]
     assert m.enum_tail is None, "identity-модуль обязан быть add-only"
     assert "Как тебя зовут?" in m.contrast_block
@@ -60,12 +60,12 @@ def test_combined_state_deterministic_order(monkeypatch):
     assert sys_bi1.count('Пример: "Кто тебе сказал') == 1, "enum-tail заменён дважды"
 
 
-def test_slice_duplicate_fails_loud():
+def test_slice_duplicate_fails_loud() -> None:
     with pytest.raises(SemanticLibraryError):
         load_modules("dialogue_provenance,dialogue_provenance")
 
 
-def test_slice_unknown_module_fails_loud():
+def test_slice_unknown_module_fails_loud() -> None:
     with pytest.raises(SemanticLibraryError):
         load_modules("dialogue_provenance,no_such")
 

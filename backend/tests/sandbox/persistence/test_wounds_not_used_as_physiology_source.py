@@ -16,7 +16,7 @@ _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "
 from app.services.combat.combat_subscriber import CombatSubscriber
 
 
-def test_player_snapshot_ignores_legacy_wounds_reads_body_state():
+def test_player_snapshot_ignores_legacy_wounds_reads_body_state() -> None:
     """
     Если player_dict содержит ОБА источника (wounds и body_state.injuries),
     _make_player_snapshot ДОЛЖЕН читать ТОЛЬКО body_state.injuries.
@@ -62,7 +62,7 @@ def test_player_snapshot_ignores_legacy_wounds_reads_body_state():
     assert snap["blood_loss"] == 0.1, "blood_loss взят не из body_state!"
 
 
-def test_npc_snapshot_ignores_legacy_wounds_reads_body_state():
+def test_npc_snapshot_ignores_legacy_wounds_reads_body_state() -> None:
     """
     Тот же инвариант (Rule 56), но для NPC через _build_snapshot.
     _build_snapshot также обязан читать injuries ИСКЛЮЧИТЕЛЬНО из body_state.

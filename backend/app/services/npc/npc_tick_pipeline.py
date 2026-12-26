@@ -381,6 +381,7 @@ class NpcTickPipeline:
                                 "(??????? ???????)",
                                 state.campaign_id,
                                 spatial_query=state.spatial_query,
+                                event_tick=state.tick_id,
                             )
                             if _mem_evt:
                                 memory_events.append(_mem_evt)
@@ -447,12 +448,13 @@ class NpcTickPipeline:
                     if _player_weights:
                         state_l2.relationship_cache.setdefault("player", {}).update(_player_weights)
 
-                    # ADR-O-331: Safe Position Extraction. local_position может быть dict {"x":, "y":} или tuple (x, y).
+                    # ADR-O-331: Safe Position Extraction. local_position может быть dict {"x":, "y":} или tuple (x, y);
+                    # потребители ниже читают только [0]/[1] — нормализация к 2-кортежу (форма :298) идентична.
                     _raw_pos = state_l2.local_position if hasattr(state_l2, "local_position") else (0.0, 0.0)
                     _npc_pos = (
                         (_raw_pos.get("x", 0.0), _raw_pos.get("y", 0.0))
                         if isinstance(_raw_pos, dict)
-                        else tuple(_raw_pos)
+                        else (_raw_pos[0], _raw_pos[1])
                     )
 
                     for _nearby_npc in state.nearby_npcs:
@@ -497,6 +499,7 @@ class NpcTickPipeline:
                         state.raw_input,
                         state.campaign_id,
                         spatial_query=state.spatial_query,
+                        event_tick=state.tick_id,
                     )
                     if _mem_evt:
                         memory_events.append(_mem_evt)
@@ -1506,6 +1509,7 @@ class NpcTickPipeline:
                     player_text=state.raw_input,
                     scene_state=state.scene_state,  # S266-PR2: чистый читатель; изоляция — Сайт 1 (TickState)
                     campaign_id=state.campaign_id,
+                    event_tick=state.tick_id,
                 )
                 if _mem_evt:
                     memory_events.append(_mem_evt)
@@ -1591,6 +1595,10 @@ def apply_perception_memory(
     player_text: str,
     campaign_id: str,
     spatial_query: Optional[Any] = None,
+    *,
+    # A10 (ADR-O-399): время события — от ИСТОЧНИКА (тик восприятия);
+    # перцептивный DTO в шину не проходит, штамп шины его не добьёт
+    event_tick: int,
 ) -> Any:
     """ФАЗА 3 (§3.1): Запись восприятия события в память NPC ДО DecisionHub.
 
@@ -1627,6 +1635,7 @@ def apply_perception_memory(
             "summary": _summary,
             "importance": _importance,
             "npc_stress": getattr(state_l2, "stress", 0.0),
+            "event_tick": int(event_tick),
         },
         persistence_level="working",
     )
@@ -1646,6 +1655,9 @@ def create_memory_event(
     scene_state: Dict[str, Any],
     campaign_id: str,
     spatial_query: Optional[Any] = None,
+    *,
+    # A10 (ADR-O-399): источник штампует сам (перцептивный DTO в шину не идёт)
+    event_tick: int,
 ) -> Any:
     """ФАЗА 1: NPC становятся живыми — запоминаем взаимодействия.
 
@@ -1737,6 +1749,7 @@ def create_memory_event(
                 "summary": _summary,
                 "importance": _importance,
                 "npc_stress": getattr(state_l2, "stress", 0.0),
+                "event_tick": int(event_tick),
                 "scene_state": scene_state,
             },
             persistence_level="session",
@@ -1813,6 +1826,8 @@ def build_verbalization_context(
     return VerbalizationContext(
         npc_id=profile_l0.id,
         npc_name=profile_l0.name,
+        # C3: профессия идёт в промпт раздельно от имени (dossier C3 §4.2)
+        occupation=profile_l0.occupation or "",
         tier=profile_l0.tier,
         emotion=state_for_llm.emotion.value,
         will_state=state_for_llm.will_state.value,

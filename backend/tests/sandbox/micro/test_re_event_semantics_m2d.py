@@ -48,7 +48,7 @@ def _handler(bus=None) -> RelationshipEventSemantics:
 class TestPureReduction:
     """Pure-редукция: EventDTO → List[StateDeltas] (bus не нужен)."""
 
-    def test_flirt_accepted_relief(self):
+    def test_flirt_accepted_relief(self) -> None:
         h = _handler()
         d = h._reduce_event(_evt("flirt_accepted", "borko", {"target_id": "lusya"}))
         assert len(d) == 1
@@ -61,7 +61,7 @@ class TestPureReduction:
         assert p.satiation_delta == 0.0
         assert p.frustration_delta == 0.0
 
-    def test_flirt_rejected_frustration_path2(self):
+    def test_flirt_rejected_frustration_path2(self) -> None:
         h = _handler()
         d = h._reduce_event(_evt("flirt_rejected", "borko", {"target_id": "lusya"}))
         assert len(d) == 1
@@ -70,7 +70,7 @@ class TestPureReduction:
         assert p.frustration_delta == RE_NEEDS_EVENT_MAGNITUDE  # путь 2, Фр1=C
         assert p.pressure_delta == 0.0  # отказ НЕ снимает давление (№21/22)
 
-    def test_intimate_encounter_both_subjects(self):
+    def test_intimate_encounter_both_subjects(self) -> None:
         h = _handler()
         d = h._reduce_event(_evt("intimate_encounter", "borko", {"target_id": "lusya"}))
         # Профиль: строка = один эффект = одна дельта (один ненулевой аккумулятор).
@@ -92,26 +92,26 @@ class TestPureReduction:
         assert all(x.payload.frustration_delta == -RE_NEEDS_EVENT_MAGNITUDE for x in relax)
         assert all(x.payload.need_id == "sexual" for x in d)
 
-    def test_intimate_rejection_frustration(self):
+    def test_intimate_rejection_frustration(self) -> None:
         h = _handler()
         d = h._reduce_event(_evt("intimate_rejection", "borko", {"target_id": "lusya"}))
         assert len(d) == 1
         assert d[0].payload.need_id == "sexual"
         assert d[0].payload.frustration_delta == RE_NEEDS_EVENT_MAGNITUDE
 
-    def test_event_outside_registry_ignored(self):
+    def test_event_outside_registry_ignored(self) -> None:
         h = _handler()
         # Событие НЕ из §5.5 — хендлер его не знает (registry-guard)
         d = h._reduce_event(_evt("theft", "borko", {"target_id": "lusya"}))
         assert d == []
 
-    def test_canonical_event_without_needs_profile_ignored(self):
+    def test_canonical_event_without_needs_profile_ignored(self) -> None:
         h = _handler()
         # Каноническое событие §5.5 без needs-профиля (фаза C/E/F/J)
         d = h._reduce_event(_evt("compliment", "borko", {"target_id": "lusya"}))
         assert d == []
 
-    def test_uuid_provenance_required(self):
+    def test_uuid_provenance_required(self) -> None:
         h = _handler()
         e = _evt("intimate_rejection", "borko", {"target_id": "lusya"})
         d = h._reduce_event(e)
@@ -120,7 +120,7 @@ class TestPureReduction:
 
         UUID(d[0].payload.source_event_id)  # ValueError если не UUID
 
-    def test_missing_source_fails_loud(self):
+    def test_missing_source_fails_loud(self) -> None:
         h = _handler()
         with pytest.raises(ContractValidationError):
             h._reduce_event(_evt("intimate_rejection", "", {"target_id": "lusya"}))
@@ -129,7 +129,7 @@ class TestPureReduction:
 class TestApplySide:
     """Apply-side: дельта → apply_relationship_deltas → Store (round-trip)."""
 
-    def test_roundtrip_through_store(self):
+    def test_roundtrip_through_store(self) -> None:
         import uuid as uuid_mod
 
         from app.models.delta_payloads import NeedDeltaPayload as NDP
@@ -145,7 +145,7 @@ class TestApplySide:
         assert lvl.frustration == pytest.approx(RE_NEEDS_EVENT_MAGNITUDE)
         assert lvl.current_intensity == 0.0  # отказ не трогает давление
 
-    def test_payload_map_validation(self):
+    def test_payload_map_validation(self) -> None:
         # StateDeltas(domain=RELATIONSHIP, payload=чужой) → TypeError на конструкторе
         from app.models.delta_payloads import SocialPayload
 
@@ -158,10 +158,10 @@ class TestApplySide:
 
 
 class TestFlagPolarity:
-    def test_default_off(self):
+    def test_default_off(self) -> None:
         assert relationship_events_enabled() is False
 
-    def test_profile_registry_consistency(self):
+    def test_profile_registry_consistency(self) -> None:
         # Каждый needs-touching тип имеет профиль; каждый профиль — needs-touching
         assert set(RELATIONSHIP_EVENT_PROFILES) == set(
             ["flirt_accepted", "flirt_rejected", "intimate_encounter", "intimate_rejection"]

@@ -34,7 +34,7 @@ def _name_resolver(npc_id):
     return {"name": names.get(npc_id, npc_id)}
 
 
-def test_cognition_reads_epistemic_beliefs():
+def test_cognition_reads_epistemic_beliefs() -> None:
     """CognitionContextResolver с epistemic_store → блок «Что NPC знает»."""
     store = EpistemicStore()
     store.upsert(_record("maid_lusya", "player", Predicate.INSULTED, "tavern_keeper_tornin"))
@@ -49,7 +49,7 @@ def test_cognition_reads_epistemic_beliefs():
     assert "testimony" not in block  # source_type is rendered as Russian, not raw
 
 
-def test_cognition_provenance_testimony():
+def test_cognition_provenance_testimony() -> None:
     """Provenance: testimony → «тебе сообщил(а)»."""
     store = EpistemicStore()
     store.upsert(
@@ -70,7 +70,7 @@ def test_cognition_provenance_testimony():
     assert "исходный источник — Игрок" in block, f"Original source missing: {block}"
 
 
-def test_cognition_provenance_direct_observation():
+def test_cognition_provenance_direct_observation() -> None:
     """Provenance: direct_observation → «ты видел это сам»."""
     store = EpistemicStore()
     store.upsert(
@@ -92,7 +92,7 @@ def test_cognition_provenance_direct_observation():
     assert "Боро" in block, f"Subject name not resolved: {block}"
 
 
-def test_cognition_backward_compatible_no_store():
+def test_cognition_backward_compatible_no_store() -> None:
     """Без epistemic_store → только STM (текущее поведение)."""
     resolver = CognitionContextResolver(MockMemory())
     block = resolver.resolve_block("maid_lusya")

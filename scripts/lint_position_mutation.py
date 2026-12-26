@@ -20,6 +20,9 @@ WHITELIST_FILES = {
     os.path.normpath(
         "backend/app/services/game_loop/scene_init.py"
     ),  # Легальная инициализация позиции игрока (Phase 0)
+    # turn_pipeline: построение проекции avatar-словаря (копия asdict) из SSOT
+    # npc_positions для raw-ростра; живое состояние позиции не мутируется.
+    os.path.normpath("backend/app/services/game_loop/turn_pipeline.py"),
 }
 
 FORBIDDEN_KEYS = {"position", "local_position"}

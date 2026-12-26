@@ -11,7 +11,7 @@ from app.domain.identity_events import EffectiveDrives
 from app.services.npc.npc_loader import load_l2_state_from_runtime_dict
 
 
-def test_hp_double_truth_invariant():
+def test_hp_double_truth_invariant() -> None:
     """
     ADR-HP-UNIFICATION: state.hp (deprecated) MUST mirror state.body_state["current_hp"].
     Этот тест гарантирует, что любой будущий патч не разорвёт физическое состояние
@@ -58,7 +58,7 @@ def test_hp_double_truth_invariant():
     assert state.effective_hp == 0.0, "Fallback на deprecated hp должен быть удалён"
 
 
-def test_l3_ephemeral_invariant():
+def test_l3_ephemeral_invariant() -> None:
     """
     ADR-O-208 / ADR-O-211: L3 Projection (EffectiveDrives) MUST NOT be cached or persisted.
     drives_runtime (L0 seed) must remain unchanged by CalibrationEngine.

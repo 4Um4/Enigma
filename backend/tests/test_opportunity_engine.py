@@ -125,7 +125,7 @@ def test_non_broken_will_state_always_denied(broken_npc_state, free_npc_state, c
         assert result.score_trace.get("reason") == "will_state_blocks_opportunity"
 
 
-def test_broken_state_with_low_score_still_denied():
+def test_broken_state_with_low_score_still_denied() -> None:
     """Даже при will_state=broken низкий score → отказ."""
     low_ctx = OpportunityContext(
         player_attention=0.95,
@@ -170,7 +170,7 @@ def test_repeated_opportunity_has_diminishing_returns(repeat_count):
         assert scores[i] < scores[i - 1], f"Diminishing returns не сработал на шаге {i}"
 
 
-def test_opportunity_result_structure():
+def test_opportunity_result_structure() -> None:
     """Проверка dataclass-структуры результата (для совместимости с StateApplicator)."""
     ctx = OpportunityContext(player_attention=0.2, distance=15.0, weapon_access=True, allies=1)
     result = OpportunityEngine.calculate(ctx, "broken")

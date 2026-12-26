@@ -25,14 +25,14 @@ def _snapshot(tick: int = 100, target: str = "merchant_goran") -> dict:
     }
 
 
-def test_t1_determinism_same_inputs_same_roll():
+def test_t1_determinism_same_inputs_same_roll() -> None:
     sub = RulesSubscriber()
     r1 = sub.handle(_event(tick=42), _snapshot(tick=42)).roll
     r2 = sub.handle(_event(tick=42), _snapshot(tick=42)).roll
     assert r1 == r2, "same (tick, actor, action, target) обязан давать тот же roll"
 
 
-def test_t2_no_tick_degeneration_across_actors():
+def test_t2_no_tick_degeneration_across_actors() -> None:
     sub = RulesSubscriber()
     rolls = {sub.handle(_event(source=f"p{i}"), _snapshot()).roll for i in range(10)}
     assert len(rolls) >= 2, (
@@ -40,14 +40,14 @@ def test_t2_no_tick_degeneration_across_actors():
     )
 
 
-def test_t3_bounds_across_ticks():
+def test_t3_bounds_across_ticks() -> None:
     sub = RulesSubscriber()
     rolls = [sub.handle(_event(tick=t), _snapshot(tick=t)).roll for t in range(50)]
     assert all(1 <= r <= 20 for r in rolls), f"roll вне [1,20]: {sorted(set(rolls))}"
     assert len(set(rolls)) >= 5, "50 тиков с одним roll-значением = вырожденный seed"
 
 
-def test_t4_social_checks_no_fake_d20():
+def test_t4_social_checks_no_fake_d20() -> None:
     sub = RulesSubscriber()
     ev = _event(etype="player_interacts", target="maid_lusya")
     snap = _snapshot(target="maid_lusya")

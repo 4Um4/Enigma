@@ -200,7 +200,7 @@ class _CallLog:
         self.gate = gate
         self.first_result = first_result
         self.later_result = later_result
-        router._request_via_pool = self.fake  # type: ignore[method-assign]
+        router._request_via_pool = self.fake
 
     def fake(self, capability, preferred_keys=None, prompt="", params=None, system_prompt=None):
         self.calls += 1
@@ -218,14 +218,14 @@ class _AbortCounter:
 
     def __init__(self, router):
         self.n = 0
-        router._abort_generation = self.fake  # type: ignore[method-assign]
+        router._abort_generation = self.fake
 
-    def fake(self):
+    def fake(self) -> None:
         self.n += 1
 
 
 def _run_worker(router, prompt="probe", priority=None, results=None, errors=None):
-    def _target():
+    def _target() -> None:
         try:
             kw = {"priority": priority} if priority is not None else {}
             out = router.request_for_agent("npc", prompt, None, "sys", **kw)
@@ -280,7 +280,7 @@ def test_queue_ambient_yields_to_canonical(monkeypatch):
         order.append(prompt)
         return "ok"
 
-    r._request_via_pool = fake  # type: ignore[method-assign]
+    r._request_via_pool = fake
     _AbortCounter(r)
     t0 = _run_worker(r, prompt="holder")
     assert _wait_until(lambda: r._slot_busy)
@@ -473,17 +473,17 @@ def test_outage_online(monkeypatch):
     assert _aio.run(llm_outage())["status"] == "online"
 
 
-def test_pool_backoff_status_and_reset():
+def test_pool_backoff_status_and_reset() -> None:
     """Пулевые проекции: active-расчёт + сброс (failure_cache + metrics)."""
     import logging as _log
 
     from app.services.llm.provider_manager import ModelPool
 
     class _FakeMetrics:
-        def __init__(self):
+        def __init__(self) -> None:
             self.reset_called = False
 
-        def reset_errors(self):
+        def reset_errors(self) -> None:
             self.reset_called = True
 
     p = object.__new__(ModelPool)
@@ -553,15 +553,15 @@ def test_restart_load_timeout_loud(monkeypatch):
     assert result["restarted"] is False and result["reason"] == "load_timeout"
 
 
-def test_restart_serialized_by_lock():
+def test_restart_serialized_by_lock() -> None:
     """Сериализация: рестарт ждёт занятый lock (TimeoutError доказывает)."""
     import app.services.llm.server_lifecycle as _sl
 
-    async def _scenario():
+    async def _scenario() -> None:
         _lock = _sl._get_restart_lock()
         await _lock.acquire()
 
-        async def _release_later():
+        async def _release_later() -> None:
             await _aio.sleep(0.3)
             _lock.release()
 

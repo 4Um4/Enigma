@@ -54,12 +54,12 @@ def _src() -> str:
 # ── инварианты ────────────────────────────────────────────────────────────
 
 
-def test_source_still_parses():
+def test_source_still_parses() -> None:
     """1: файл синтаксически цел (ловит битые правки)."""
     ast.parse(_src())
 
 
-def test_gated_commit_header():
+def test_gated_commit_header() -> None:
     """2: commit открыт только при RESOLVED — для ВСЕХ sem_action."""
     assert re.search(
         r"^[ \t]*if _l1_events\s+and\s+" + re.escape(GUARD) + r'\s*==\s*"RESOLVED":',
@@ -68,7 +68,7 @@ def test_gated_commit_header():
     ), "заголовок commit-блока потерял readiness-гейт — сиблинги открыты"
 
 
-def test_readiness_read_precedes_commit():
+def test_readiness_read_precedes_commit() -> None:
     """3: чтение readiness стоит раньше commit_tick_buffer."""
     src = _src()
     g = src.find(f"{GUARD} = getattr")
@@ -76,17 +76,17 @@ def test_readiness_read_precedes_commit():
     assert g != -1 and c != -1 and g < c, "гейт читается после commit — не защищает"
 
 
-def test_gate_marker_unified():
+def test_gate_marker_unified() -> None:
     """4: [UE-GATE-L1] >= 2 (attack-гейт + гейт фиксации)."""
     assert _src().count("[UE-GATE-L1]") >= 2, "гейт фиксации директив потерян"
 
 
-def test_suppression_warning_observable():
+def test_suppression_warning_observable() -> None:
     """5: подавление фиксации наблюдаемо в консоли."""
     assert "[UE-GATE-L1] L1-фиксация директивы подавлена" in _src(), "warning подавления исчез — молчаливое подавление"
 
 
-def test_commit_try_body_intact():
+def test_commit_try_body_intact() -> None:
     """6: try-тело commit не задето патчем."""
     src = _src()
     for mark in (
@@ -98,7 +98,7 @@ def test_commit_try_body_intact():
         assert mark in src, f"commit-тело повреждено: исчезло {mark!r}"
 
 
-def test_guard_defaults_to_resolved():
+def test_guard_defaults_to_resolved() -> None:
     """7: контексты без intent_resolution не меняют поведения."""
     assert 'getattr(_ue_l1_params, "intent_readiness", "RESOLVED")' in _src(), (
         "дефолт RESOLVED потерян — контексты без readiness сломаются"

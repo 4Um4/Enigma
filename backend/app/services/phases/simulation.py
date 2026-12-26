@@ -10,8 +10,6 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
-
 logger = logging.getLogger(__name__)
 
 
@@ -101,15 +99,6 @@ def run_phase_0_simulation(ctx: Any, orchestrator: Any) -> None:
             != _activity_loc_by_actor.get(getattr(_i, "actor_id", ""), "")  # noqa: ENIGMA002
         ]
 
-    # [DIAG_D3] временный print-зонд (Часть VIII.5, снять после Э-3):
-    # судьба каждого интента borko на входе движка — где молчит потеря
-    for _di in life_intents:
-        if getattr(_di, "actor_id", "") == "guard_borko":  # noqa: ENIGMA002
-            debug_print(
-                f"[DIAG_D3] tick={ctx.tick_number} INTENT reason={getattr(_di, 'reason', '?')} "
-                f"target={getattr(_di, 'target_node_id', '?')} domain={getattr(_di, 'domain', '?')}",
-                flush=True,
-            )
 
     # ADR-049: LifeEngine De-godification. Замыкание контура локомоции.
     # Намерения расписания обрабатываются через MovementEngine, порождая TraversalState.
@@ -180,6 +169,32 @@ def run_phase_0_simulation(ctx: Any, orchestrator: Any) -> None:
                     f"schedule intents (hub=observe, attention fresh)"
                 )
             life_intents = _kept
+        # D3-FIX: резолв target_intent для life-интентов. Раньше резолв жил
+        # только в Гейте ② (movement_bridge) — интенты LifeEngine с семантической
+        # целью (random:wanders_to_bar) доходили до движка с пустым target_node_id:
+        # 93 SILENT_DROP/прогон, «намерение без исполнения» каждый тик.
+        # Арбитраж уже выполнен выше (Гейт ①); здесь только адрес.
+        if _spatial_svc and life_intents:
+            from app.services.phases.movement_bridge import resolve_target_intent
+            from app.services.spatial.spatial_target_resolver import SpatialTargetResolver
+
+            _resolver = SpatialTargetResolver(_spatial_svc)
+            _npc_pos = ctx.scene_state.get("npc_positions", {})
+            _resolved_life: list = []
+            for _i in life_intents:
+                if getattr(_i, "target_intent", None):
+                    _res = resolve_target_intent(_i, _resolver, _npc_pos)
+                    if _res[0] is None:
+                        logger.warning(
+                            f"[GATE_1_TARGET] npc={getattr(_i, 'actor_id', '?')} "
+                            f"target_intent unresolved: {_res[1].resolution_reason} — дроп"
+                        )
+                        continue
+                    _resolved_life.append(_res[0])
+                else:
+                    _resolved_life.append(_i)
+            life_intents = _resolved_life
+
         # DRF: Претензии уже собраны напрямую в ctx.claim_field через Side-Channel Bus
         from app.services.spatial.movement_engine import MovementEngine
 
@@ -209,6 +224,9 @@ def run_phase_0_simulation(ctx: Any, orchestrator: Any) -> None:
     # Бэкенд не интерполирует пиксели, но владеет жизненным циклом перемещения.
     orchestrator._process_traversals(ctx)
 
-    # ETKE-IK v1: Непрерывное движение (параллельная ветка).
-    # Обрабатывает DriveVector для NPC без активных макро-транзитов.
-    orchestrator._process_continuous_motion(ctx, _spatial_svc)
+    # ETKE CONTINUOUS — ДЕМОНТИРОВАН (ADR-O-458, вердикт Мастера «ETKE Cleanup»):
+    # производитель DriveVector никогда не существовал, ветка движения была
+    # недостижима; единственный живой эффект (тормоз velocity→(0,0)) покрывается
+    # дефолтом носителя (канон читателей tick_utils:151, world_snapshot_builder:324;
+    # проекция Step A — life_engine:664–687). Формулы сохранены в досье
+    # docs/audits/ADR-O-458_ETKE_DEPENDENCY_MAP.md §3 для этапа 3 (Locomotion).

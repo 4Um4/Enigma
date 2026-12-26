@@ -48,7 +48,7 @@ def _attack_event(radius=15.0):
     )
 
 
-def test_witness_in_range():
+def test_witness_in_range() -> None:
     """ATTACK в 4м → maid_lusya ∈ witnesses (контракт Мастера)."""
     sp = _FakeSpatial({"maid_lusya": (4.0, 0.0)})
     out = filter_perceiving_npcs(
@@ -60,7 +60,7 @@ def test_witness_in_range():
     assert "maid_lusya" in out
 
 
-def test_witness_out_of_range():
+def test_witness_out_of_range() -> None:
     """NPC за радиусом → ∉ witnesses."""
     sp = _FakeSpatial({"far_npc": (40.0, 0.0)})
     out = filter_perceiving_npcs(
@@ -72,7 +72,7 @@ def test_witness_out_of_range():
     assert "far_npc" not in out
 
 
-def test_witness_set_deterministic():
+def test_witness_set_deterministic() -> None:
     """same event + same world state → same witness set (двойной вызов)."""
     sp1 = _FakeSpatial({"a": (5.0, 1.0), "b": (12.0, 0.0)})
     sp2 = _FakeSpatial({"a": (5.0, 1.0), "b": (12.0, 0.0)})
@@ -82,7 +82,7 @@ def test_witness_set_deterministic():
     assert r1 == r2
 
 
-def test_reaction_handle_returns_perceiving():
+def test_reaction_handle_returns_perceiving() -> None:
     """Интеграция: handle() возвращает Phase8Result с непустым
     perceiving_npc_ids (reduction-контракт замкнут)."""
     from app.models.phase8 import Phase8Context

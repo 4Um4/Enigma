@@ -30,6 +30,7 @@ from __future__ import annotations
 import hashlib  # DET-2: стабильный дайджест probe (sha256, межпроцессный)
 import logging
 import time
+from os import PathLike
 
 from app.core.debug_gate import debug_print  # PERF-A: гейт print-зондов
 from app.core.loud_getattr import loud_getattr as _lg_la
@@ -1576,8 +1577,14 @@ class TickOrchestrator:
                             "npc_id": "player",
                             "id": "player",
                             "name": "Игрок",
-                            "position": _player_pos.get("local_position", (0.0, 0.0)),
-                            "local_position": _player_pos.get("local_position", (0.0, 0.0)),
+                            # T5-FIX (AUDIT_MOVEMENT_OWNERSHIP): position — имя узла
+                            # (строка, единый формат с npc_positions), а не координаты;
+                            # local_position — dict {x, y}, не кортеж (потребители зовут
+                            # .get("x") — у кортежа его нет). Читателей position у этой
+                            # записи нет: все пространственные чтения идут через
+                            # npc_positions/spatial_query (проверено аудитом 2026-12-25).
+                            "position": _player_pos.get("position", ""),
+                            "local_position": _player_pos.get("local_position", {"x": 0.0, "y": 0.0}),
                             "current_node": _player_pos.get("current_node", ""),
                             "location_id": _player_pos.get("location_id", ctx.campaign_id),
                         }
@@ -2086,13 +2093,8 @@ class TickOrchestrator:
 
         CommitmentRegistry.reconcile_sleep_ownership(ctx.scene_state, ctx.all_npcs_raw or [], ctx.tick_number)
 
-    def _process_continuous_motion(self, ctx: _TickContext, _spatial_svc: Optional["SpatialService"] = None) -> None:
-        """ETKE-IK v1: Непрерывная кинематика (SteeringResolver + MotionIntegrator)."""
-        from app.services.phases.motion import process_continuous_motion
-
-        process_continuous_motion(ctx, self, _spatial_svc)
-
-        # Тело метода удалено. Логика перенесена в phases/motion.py
+    # ETKE CONTINUOUS — ДЕМОНТИРОВАН (ADR-O-458): обёртка _process_continuous_motion
+    # удалена вместе с фазой; вердикт и досье формул — docs/audits/ADR-O-458_ETKE_DEPENDENCY_MAP.md.
 
     def _process_traversals(self, ctx: _TickContext) -> None:
         """Фаза 0.75: Authoritative Traversal Lifecycle (STL Phase 1)."""
@@ -2977,6 +2979,18 @@ class TickOrchestrator:
             run_phase_9_integration,
         )
 
+        # ADR-O-461 Этап 4 (C.4b): WorldStateStore для возраста диспозиций
+        # (ленивая фиксация рождения — resolve_age_from_campaign, PE 2.2).
+        # Владелец пути — scene_manager (его data_dir); в тестовых моках
+        # (data_dir не str/PathLike) мир не строится — возраст = Vacuum (нейтраль).
+        if getattr(self, "_world_store", None) is None and self._scene_manager is not None:
+            _ws_dir = getattr(self._scene_manager, "data_dir", None)
+            if isinstance(_ws_dir, (str, PathLike)):
+                from pathlib import Path as _Path
+
+                from app.services.world.world_state import WorldStateStore
+
+                self._world_store = WorldStateStore(worlds_dir=_Path(_ws_dir) / "worlds")
         deps = Phase9IntegrationDeps(
             state_applicator=self._state_applicator,
             spatial_service=self._spatial_service,
@@ -2989,6 +3003,8 @@ class TickOrchestrator:
             snapshot_builder=self._get_snapshot_builder(),
             manifest_svc=self._manifest_svc,
             project_svc=self._project_svc,
+            memory_manager=self._memory_manager,
+            world_store=getattr(self, "_world_store", None),
         )
         # BC-1/ADR-O-381 (F1a): ConclusionEngine — до run_phase_9_integration,
         # паттерн G2-продюсера (:1877): оркестратор зовёт guarded-функцию,

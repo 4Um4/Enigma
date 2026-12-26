@@ -30,7 +30,7 @@ def _fast_attack(**kw):
 _SCENE = {"npc_positions": {"maid_lusya": {"name": "Люся"}}}
 
 
-def test_incomplete_attack_enriched_and_phantom_dropped():
+def test_incomplete_attack_enriched_and_phantom_dropped() -> None:
     llm = {"target_zone": "HEAD", "tool_reference": "нож", "proposition": None}
     comp = _compressor(llm)
     _fast = _fast_attack(
@@ -44,7 +44,7 @@ def test_incomplete_attack_enriched_and_phantom_dropped():
     assert result.proposition is None  # R4-фантом снят (LLM не подтверждает)
 
 
-def test_complete_fast_is_not_incomplete():
+def test_complete_fast_is_not_incomplete() -> None:
     # compress() пересобирает fast из текста (fast-ATTACK всегда без зоны →
     # incomplete по вердикту), поэтому полноту проверяем на предикате напрямую.
     comp = _compressor(None)
@@ -52,7 +52,7 @@ def test_complete_fast_is_not_incomplete():
     assert not comp._fast_incomplete(fast, _SCENE)
 
 
-def test_llm_none_keeps_fast():
+def test_llm_none_keeps_fast() -> None:
     comp = _compressor(None)
     result = asyncio.run(comp.compress("ударить Люсю", _SCENE, None))
     assert result.action == ActionType.ATTACK

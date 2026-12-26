@@ -71,7 +71,7 @@ def _collect_payload_attr(deltas: list, attr: str) -> list:
 class TestComputeRisk:
     """Fix 3+5: player_interacts = LOW risk, даже с memory/pressure."""
 
-    def test_player_interacts_base_risk_is_low(self):
+    def test_player_interacts_base_risk_is_low(self) -> None:
         from app.services.npc.decision.risk import compute_objective_risk
 
         ev = _make_event("player_interacts")
@@ -79,7 +79,7 @@ class TestComputeRisk:
         risk = compute_objective_risk(ev, state)
         assert risk <= 0.2, f"player_interacts risk={risk}, expected <= 0.2"
 
-    def test_player_interacts_ignores_memory_penalty(self):
+    def test_player_interacts_ignores_memory_penalty(self) -> None:
         from app.services.npc.decision.risk import compute_objective_risk
 
         ev = _make_event("player_interacts")
@@ -91,7 +91,7 @@ class TestComputeRisk:
         risk = compute_objective_risk(ev, state)
         assert risk <= 0.2, f"player_interacts with memory risk={risk}, expected <= 0.2"
 
-    def test_player_attacks_has_high_risk(self):
+    def test_player_attacks_has_high_risk(self) -> None:
         from app.services.npc.decision.risk import compute_objective_risk
 
         ev = _make_event("player_attacks")
@@ -103,7 +103,7 @@ class TestComputeRisk:
 class TestFleeNoDoubleFear:
     """Fix 2: fear НЕ входит дважды в FLEE score."""
 
-    def test_flee_risk_penalty_excludes_fear(self):
+    def test_flee_risk_penalty_excludes_fear(self) -> None:
         from app.services.npc.decision_hub import DecisionHub
 
         hub = DecisionHub()
@@ -118,7 +118,7 @@ class TestFleeNoDoubleFear:
 class TestSocialDecayIncludesFear:
     """Fix 4: SocialDecayHandler decay'ит fear к нулю."""
 
-    def test_fear_decay_to_zero(self):
+    def test_fear_decay_to_zero(self) -> None:
         from app.services.social.social_decay_handler import SocialDecayHandler
 
         handler = SocialDecayHandler()
@@ -137,7 +137,7 @@ class TestSocialDecayIncludesFear:
         assert len(fear_deltas) > 0, "SocialDecayHandler должен генерить fear_delta"
         assert fear_deltas[0] < 0, f"fear_delta={fear_deltas[0]}, expected < 0 (decay к нулю)"
 
-    def test_trust_decay_still_works(self):
+    def test_trust_decay_still_works(self) -> None:
         from app.services.social.social_decay_handler import SocialDecayHandler
 
         handler = SocialDecayHandler()
@@ -178,7 +178,7 @@ class TestDirectiveNoFearOnSummon:
             }
         ]
 
-    def test_summon_generates_zero_fear(self):
+    def test_summon_generates_zero_fear(self) -> None:
         sub = self._make_subscriber()
         event = self._make_event(semantic_action="MOVE")
         npc_states = self._make_npc_states(fear=0.8)  # Высокий страх, чтобы гарантированно войти в ветку Obedience
@@ -188,7 +188,7 @@ class TestDirectiveNoFearOnSummon:
         for fear_val in _collect_payload_attr(deltas, "fear_delta"):
             assert fear_val == 0.0, f"MOVE (подзыв) не должен генерировать fear_delta, получено {fear_val}"
 
-    def test_threaten_still_generates_fear(self):
+    def test_threaten_still_generates_fear(self) -> None:
         sub = self._make_subscriber()
         event = self._make_event(semantic_action="THREATEN")
         npc_states = self._make_npc_states(fear=0.8)  # Высокий страх для Obedience

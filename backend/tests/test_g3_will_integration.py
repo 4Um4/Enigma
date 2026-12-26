@@ -55,7 +55,7 @@ def _state() -> NPCState:
 
 
 class TestG3WillIntegration:
-    def test_open_moment_unlocks_steal_with_target(self):
+    def test_open_moment_unlocks_steal_with_target(self) -> None:
         """T1: открытый момент → STEAL available; при победе — цель-канал.
         Входы — параметры мира (игрок далеко, двое своих рядом), НЕ
         изменение личности/весов. raw≈0.43+0.14+0.2 > 0.65."""
@@ -107,7 +107,7 @@ class TestG3WillIntegration:
         )[:3]
         print(f"[G3-T1] raw={_opp_raw} winner={_res.intent.value} target={_res.intent_target!r} top3={_top3}")
 
-    def test_closed_moment_keeps_steal_locked(self):
+    def test_closed_moment_keeps_steal_locked(self) -> None:
         """T2: контроль замка — внимание игрока держит STEAL locked.
         Opportunity отвечает «можно ли», не «хочу ли» (граница слоя)."""
         _ctx = OpportunityContext(

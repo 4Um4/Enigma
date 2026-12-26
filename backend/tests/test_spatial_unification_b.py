@@ -23,7 +23,7 @@ from app.services.game_loop.game_loop import GameLoop
 
 
 class _Recorder:
-    def __init__(self):
+    def __init__(self) -> None:
         self.calls = []
 
     def __getattr__(self, name):
@@ -114,7 +114,7 @@ def _spoke_payload(event_tick=None):
 def test_register_active_roundtrip_and_empty_provider(caplog):
     gl = _bare_loop()
     sq = _SQStub(5)
-    token = gl._register_active_spatial_context("camp_test", sq)
+    token = gl._register_active_spatial_context("camp_test", "tavern", sq)
     assert token is not None and token > 0
     assert gl._get_spatial_query_for_subscriber() is sq
     gl._release_active_spatial_context("camp_test", token)
@@ -123,22 +123,22 @@ def test_register_active_roundtrip_and_empty_provider(caplog):
     assert any("SPATIAL-PROVIDER" in rec.getMessage() for rec in caplog.records)
 
 
-def test_register_idle_if_absent_respects_player_turn():
+def test_register_idle_if_absent_respects_player_turn() -> None:
     gl = _bare_loop()
     sq_player = _SQStub(9)
-    token = gl._register_active_spatial_context("camp_test", sq_player)
-    assert gl._register_idle_spatial_context("camp_test", _SQStub(10)) is None
+    token = gl._register_active_spatial_context("camp_test", "tavern", sq_player)
+    assert gl._register_idle_spatial_context("camp_test", "tavern", _SQStub(10)) is None
     assert gl._get_spatial_query_for_subscriber() is sq_player
     gl._release_active_spatial_context("camp_test", token)
     assert gl._get_spatial_query_for_subscriber() is None
 
 
-def test_release_stale_token_protects_newer_context():
+def test_release_stale_token_protects_newer_context() -> None:
     gl = _bare_loop()
     sq1 = _SQStub(1)
-    tok1 = gl._register_active_spatial_context("camp_test", sq1)
+    tok1 = gl._register_active_spatial_context("camp_test", "tavern", sq1)
     sq2 = _SQStub(2)
-    tok2 = gl._register_active_spatial_context("camp_test", sq2)
+    tok2 = gl._register_active_spatial_context("camp_test", "tavern", sq2)
     assert tok2 > tok1
     gl._release_active_spatial_context("camp_test", tok1)
     assert gl._get_spatial_query_for_subscriber() is sq2
@@ -146,28 +146,28 @@ def test_release_stale_token_protects_newer_context():
     assert gl._get_spatial_query_for_subscriber() is None
 
 
-def test_cross_campaign_isolation():
+def test_cross_campaign_isolation() -> None:
     gl = _bare_loop()
-    ta = gl._register_active_spatial_context("camp_a", _SQStub(3))
-    tb = gl._register_active_spatial_context("camp_b", _SQStub(4))
+    ta = gl._register_active_spatial_context("camp_a", "tavern", _SQStub(3))
+    tb = gl._register_active_spatial_context("camp_b", "tavern", _SQStub(4))
     assert ta != tb
     gl._release_active_spatial_context("camp_a", ta)
     gl._current_campaign_id = "camp_b"
-    assert gl._active_turn_contexts["camp_b"][1].tick_id == 4
+    assert gl._active_turn_contexts["camp_b"]["tavern"][1].tick_id == 4
     assert gl._active_turn_contexts.get("camp_a") is None
     assert gl._active_turn_contexts.get("camp_b") is not None
 
 
-def test_register_idle_concurrent_single_winner():
+def test_register_idle_concurrent_single_winner() -> None:
     gl = _bare_loop()
     sq = _SQStub(6)
     barrier = threading.Barrier(8)
     results = []
     lock = threading.Lock()
 
-    def worker():
+    def worker() -> None:
         barrier.wait()
-        token = gl._register_idle_spatial_context("camp_test", sq)
+        token = gl._register_idle_spatial_context("camp_test", "tavern", sq)
         with lock:
             results.append(token)
 
@@ -193,21 +193,23 @@ def test_gate_cross_tick_warns_and_skips(caplog):
     assert any("journal SKIP" in rec.getMessage() for rec in caplog.records)
 
 
-def test_gate_valid_event_tick_passes_to_journal():
+def test_gate_valid_event_tick_passes_to_journal() -> None:
     av = _Recorder()
-    sub = _make_sub(_SQStub(4), av)
+    # [JOURNAL-B4-FIX] гейт меряет свежесть SQ против now (порог 1): снимок tick_id=7 при cur=7 свеж
+    sub = _make_sub(_SQStub(7), av)
     sub.on_npc_spoke({"source": "npc_a", "payload": _spoke_payload(event_tick=4)})
     assert "append_journal" in av.calls
 
 
-def test_gate_legacy_payload_without_event_tick_fail_open():
+def test_gate_legacy_payload_without_event_tick_fail_open() -> None:
     av = _Recorder()
-    sub = _make_sub(_SQStub(4), av)
+    # fail-open для легаси-payload действует при свежем SQ; устаревший SQ гейтится
+    sub = _make_sub(_SQStub(7), av)
     sub.on_npc_spoke({"source": "npc_a", "payload": _spoke_payload()})
     assert "append_journal" in av.calls
 
 
-def test_provider_none_means_no_journal_entry():
+def test_provider_none_means_no_journal_entry() -> None:
     av = _Recorder()
     sub = _make_sub(None, av)
     sub.on_npc_spoke({"source": "npc_a", "payload": _spoke_payload(event_tick=4)})
@@ -217,7 +219,7 @@ def test_provider_none_means_no_journal_entry():
 # ── 3. Шинный штамп event_tick (B4) ──
 
 
-def test_finalize_identity_default_stamp_uses_identity_tick():
+def test_finalize_identity_default_stamp_uses_identity_tick() -> None:
     bus = EventBus()
     bus._identity_provider = lambda t, s: (11, 3)
     out = bus._finalize_identity(_make_event("NPC_SPOKE", "npc_a", {"text": "hi"}))
@@ -225,14 +227,14 @@ def test_finalize_identity_default_stamp_uses_identity_tick():
     assert out.timestamp == float(11)
 
 
-def test_finalize_identity_does_not_overwrite_stamp():
+def test_finalize_identity_does_not_overwrite_stamp() -> None:
     bus = EventBus()
     bus._identity_provider = lambda t, s: (11, 3)
     out = bus._finalize_identity(_make_event("NPC_SPOKE", "npc_a", {"text": "hi", "event_tick": 4}))
     assert out.payload["event_tick"] == 4
 
 
-def test_finalize_identity_none_provider_is_passthrough():
+def test_finalize_identity_none_provider_is_passthrough() -> None:
     bus = EventBus()
     out = bus._finalize_identity(_make_event("NPC_SPOKE", "npc_a", {"text": "hi"}))
     assert "event_tick" not in out.payload

@@ -26,7 +26,7 @@ def _compressor(llm_response):
     return IntentCompressor(llm_client=client)
 
 
-def test_recover_acts_no_placeholder_topic():
+def test_recover_acts_no_placeholder_topic() -> None:
     """Recovery: question без requested_outcome → акт БЕЗ topic, не 'unspecified'."""
     comp = _compressor(None)
     field = IntentSemanticField(
@@ -44,7 +44,7 @@ def test_recover_acts_no_placeholder_topic():
     assert "source_fields" in acts[0]
 
 
-def test_recover_acts_real_topic_kept():
+def test_recover_acts_real_topic_kept() -> None:
     """Recovery: requested_outcome присутствует → topic = реальные данные модели."""
     comp = _compressor(None)
     field = IntentSemanticField(
@@ -58,7 +58,7 @@ def test_recover_acts_real_topic_kept():
     assert acts[0]["params"].get("topic") == "узнать источник"
 
 
-def test_no_unspecified_placeholder_left_in_source():
+def test_no_unspecified_placeholder_left_in_source() -> None:
     """AST-гвард: заглушка удалена из ОБЕИХ точек вставки (enrich + recovery)."""
     from app.services.input import intent_compressor
 

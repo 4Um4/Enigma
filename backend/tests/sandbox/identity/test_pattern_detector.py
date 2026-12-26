@@ -40,7 +40,7 @@ def _make_event(
 # --- Level 1: Mathematical Correctness ---
 
 
-def test_1_noise_filtering():
+def test_1_noise_filtering() -> None:
     """Test 1: Событий меньше MIN_EVENTS_FOR_PERSISTENCE. Evidence не генерируется."""
     events = [_make_event(tick=i, source="player", effect=-0.1) for i in range(MIN_EVENTS_FOR_PERSISTENCE - 1)]
 
@@ -50,7 +50,7 @@ def test_1_noise_filtering():
     assert evidence_list == [], "Шум должен быть отфильтрован"
 
 
-def test_2_persistence_detection():
+def test_2_persistence_detection() -> None:
     """Test 2: Количество событий >= MIN_EVENTS. Evidence генерируется."""
     events = [_make_event(tick=i, source="player", effect=-0.2) for i in range(MIN_EVENTS_FOR_PERSISTENCE)]
 
@@ -62,7 +62,7 @@ def test_2_persistence_detection():
     assert evidence_list[0].cumulative_effect < 0.0
 
 
-def test_3_behavior_variance_relative():
+def test_3_behavior_variance_relative() -> None:
     """Test 3: Осцилляция (знак меняется) дает строго большую variance, чем стабильный поток."""
     # Стабильный поток (все негативные)
     stable_events = [_make_event(tick=i, source="player", effect=-0.5) for i in range(10)]
@@ -83,7 +83,7 @@ def test_3_behavior_variance_relative():
 # --- Level 2: Architectural Purity ---
 
 
-def test_4_l1_append_only_independence():
+def test_4_l1_append_only_independence() -> None:
     """Test 4: PatternDetector не имеет права писать в L1Chronicle."""
     mock_chronicle = MagicMock()
     mock_chronicle.append = MagicMock()
@@ -99,7 +99,7 @@ def test_4_l1_append_only_independence():
     mock_chronicle.append.assert_not_called(), "Нарушение ADR-O-208: PatternDetector пишет в L1!"
 
 
-def test_5_source_isolation():
+def test_5_source_isolation() -> None:
     """Test 5: События без source_id или с source_id='unknown' вызывают ошибку/игнорируются (запрет скалярного страха)."""
     invalid_events = [_make_event(tick=i, source="unknown", effect=-0.5) for i in range(10)]
 
@@ -109,7 +109,7 @@ def test_5_source_isolation():
         detector.detect(invalid_events)
 
 
-def test_6_psychological_purity():
+def test_6_psychological_purity() -> None:
     """Test 6: В DTO EvidenceOfPersistence нет психологических полей (trait, emotion)."""
     # Проверяем структуру dataclass
     fields = set(EvidenceOfPersistence.__dataclass_fields__.keys())
@@ -125,7 +125,7 @@ def test_6_psychological_purity():
 # --- Level 3: ADR-O-305A Gates (Future Drift Protection) ---
 
 
-def test_A_event_type_invariance():
+def test_A_event_type_invariance() -> None:
     """Test A: event_type является provenance only и не влияет на математику."""
     tick = 1
     base_params = {"source": "player", "effect": -0.5, "weight": 1.0}
@@ -145,7 +145,7 @@ def test_A_event_type_invariance():
     assert res1.behavior_variance == res2.behavior_variance == res3.behavior_variance
 
 
-def test_B_observation_weight_semantics():
+def test_B_observation_weight_semantics() -> None:
     """Test B: observation_weight модулирует cumulative_effect (вес 1.0 тяжелее веса 0.1)."""
     # Группа А: Прямой удар (weight = 1.0)
     events_A = [

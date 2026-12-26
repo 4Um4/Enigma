@@ -101,7 +101,7 @@ def _tap_process_intents() -> None:
         _buf.write(f"[PROBE][ENGINE_OUT] total={len(_out or [])} tornin={_n_t}\n")
         return _out
 
-    _me.MovementEngine.process_intents = _wrapped  # type: ignore[method-assign]
+    _me.MovementEngine.process_intents = _wrapped
 
 
 def _dump(world: types.SimpleNamespace, tick: int) -> None:

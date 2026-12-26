@@ -49,11 +49,11 @@ logging.basicConfig(
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
 import pygame  # noqa: E402
-from campaign_select import CampaignSelectScreen  # type: ignore  # noqa: E402
-from character_select import CharacterSelectScreen  # type: ignore  # noqa: E402
-from game_menu import GameMenu, MenuAction  # type: ignore  # noqa: E402
-from game_screen import GameScreen  # type: ignore  # noqa: E402
-from settings_screen import SettingsScreen  # type: ignore  # noqa: E402
+from campaign_select import CampaignSelectScreen  # noqa: E402
+from character_select import CharacterSelectScreen  # noqa: E402
+from game_menu import GameMenu, MenuAction  # noqa: E402
+from game_screen import GameScreen  # noqa: E402
+from settings_screen import SettingsScreen  # noqa: E402
 
 WINDOW_WIDTH = 1400
 WINDOW_HEIGHT = 900
@@ -310,7 +310,7 @@ def _ensure_llm_running() -> Optional[subprocess.Popen]:
 
     # Этап 5: migrated to Host broker SDK. ensure_llm handles lock + spawn + health.
     # Принцип Мастера: идентификация ≠ владение.
-    from app.core.config import settings as _enigma_settings  # type: ignore
+    from app.core.config import settings as _enigma_settings
     from app.services.llm.runtime.client import ensure_llm
 
     # Ищем исполняемый файл llama-server
@@ -416,7 +416,7 @@ def _ensure_servers_running() -> tuple:
     import urllib.request
 
     import pygame
-    from app.core.config import settings as _enigma_settings  # type: ignore
+    from app.core.config import settings as _enigma_settings
 
     _api_host = _enigma_settings.api_host
     _api_port = _enigma_settings.api_port
@@ -722,7 +722,7 @@ def _init_menu_display():
     return screen, clock, menu
 
 
-def _kill_zombies():
+def _kill_zombies() -> None:
     """Диагностика конфликтов портов перед стартом (Устав §19, Этап 0).
 
     Функция больше НЕ убивает процессы. Убийство по порту/имени без

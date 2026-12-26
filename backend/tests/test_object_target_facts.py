@@ -47,7 +47,7 @@ def _npc(x: float, y: float) -> Dict[str, Any]:
 
 
 class TestDeterministicSelection:
-    def test_nearest_object_selected(self):
+    def test_nearest_object_selected(self) -> None:
         snap = _Snap(
             {"chair_far": _wo("chair_far", "chair", 20.0, 20.0), "chair_near": _wo("chair_near", "chair", 8.3, 12.9)},
             {"thief_shadow": _npc(8.1, 13.0)},
@@ -55,7 +55,7 @@ class TestDeterministicSelection:
         facts = compute_object_target_facts(snap, ("thief_shadow",), "tavern")
         assert facts == {"thief_shadow": "chair_near"}
 
-    def test_lexicographic_tie_break(self):
+    def test_lexicographic_tie_break(self) -> None:
         snap = _Snap(
             {"chair_b": _wo("chair_b", "chair", 8.4, 13.1), "chair_a": _wo("chair_a", "chair", 8.4, 13.1)},
             {"thief_shadow": _npc(8.1, 13.0)},
@@ -63,12 +63,12 @@ class TestDeterministicSelection:
         facts = compute_object_target_facts(snap, ("thief_shadow",), "tavern")
         assert facts == {"thief_shadow": "chair_a"}
 
-    def test_policy_table_v1_chair_only(self):
+    def test_policy_table_v1_chair_only(self) -> None:
         assert dict(TARGETABLE_ARCHETYPES) == {"chair": "TAKE"}
 
 
 class TestSemantics:
-    def test_non_free_carrier_excluded(self):
+    def test_non_free_carrier_excluded(self) -> None:
         snap = _Snap(
             {"chair_held": _wo("chair_held", "chair", 8.3, 12.9)},
             {"thief_shadow": _npc(8.1, 13.0)},
@@ -78,7 +78,7 @@ class TestSemantics:
         facts = compute_object_target_facts(snap, ("thief_shadow",), "tavern")
         assert facts == {}
 
-    def test_wrong_archetype_excluded(self):
+    def test_wrong_archetype_excluded(self) -> None:
         snap = _Snap(
             {"cup_1": _wo("cup_1", "cup", 8.3, 12.9)},
             {"thief_shadow": _npc(8.1, 13.0)},
@@ -86,7 +86,7 @@ class TestSemantics:
         facts = compute_object_target_facts(snap, ("thief_shadow",), "tavern")
         assert facts == {}
 
-    def test_other_location_excluded(self):
+    def test_other_location_excluded(self) -> None:
         snap = _Snap(
             {"chair_1": _wo("chair_1", "chair", 8.3, 12.9)},
             {"thief_shadow": _npc(8.1, 13.0)},
@@ -95,6 +95,6 @@ class TestSemantics:
         facts = compute_object_target_facts(snap, ("thief_shadow",), "tavern")
         assert facts == {}
 
-    def test_empty_world_honest_zero(self):
+    def test_empty_world_honest_zero(self) -> None:
         snap = _Snap({}, {"thief_shadow": _npc(8.1, 13.0)})
         assert compute_object_target_facts(snap, ("thief_shadow",), "tavern") == {}

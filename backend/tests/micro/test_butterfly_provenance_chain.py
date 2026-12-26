@@ -27,7 +27,7 @@ def _claim(speaker, listener, proposition, tick=1):
     )
 
 
-def test_provenance_chain_three_hops():
+def test_provenance_chain_three_hops() -> None:
     """Player -> Lusya -> Tornin -> Borko. original_source_id preserved through 3 hops."""
     store = EpistemicStore()
     engine = BeliefRevisionEngine(MockReliability())
@@ -71,7 +71,7 @@ def test_provenance_chain_three_hops():
     assert r3.original_source_id == "player", f"Hop 3: original still player after 3 hops, got {r3.original_source_id}"
 
 
-def test_provenance_round_trip_after_chain():
+def test_provenance_round_trip_after_chain() -> None:
     """Serialization round-trip preserves provenance after multi-hop chain."""
     store = EpistemicStore()
     engine = BeliefRevisionEngine(MockReliability())

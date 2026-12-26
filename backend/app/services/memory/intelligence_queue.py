@@ -125,7 +125,7 @@ class IntelligenceQueue:
         self._tick = tick_provider
         self._npc_states = npc_states_provider
         self._pool_provider = pool_provider
-        self._lock = threading.Lock()
+        self._lock = threading.RLock()
         self._deque: deque = deque()
         self._lifecycle: Dict[str, str] = {}
         self._enqueued: Dict[str, None] = {}

@@ -44,12 +44,12 @@ def _corpus() -> list[str]:
 
 # --- юнит-математика политики ---
 
-def test_classify_innocent():
+def test_classify_innocent() -> None:
     assert classify_category("пришёл из гор") == ("", 0.0)
     assert classify_category("Борку исполнилось 26 лет") == ("", 0.0)
 
 
-def test_classify_categories():
+def test_classify_categories() -> None:
     assert classify_category("начал насиловать Люсю")[0] == "насилие"
     assert classify_category("кузнец Орм изнасиловал Люсю в одиннадцать лет")[0] == "насилие"
     assert classify_category("убил двух собирателей гильдии кухонным ножом")[0] == "преступление"
@@ -59,19 +59,19 @@ def test_classify_categories():
     assert classify_category("Люсь следит за Торниным")[0] == "предательство"
 
 
-def test_policy_euphemism_caught():
+def test_policy_euphemism_caught() -> None:
     # Урок live 2026-12-21: эвфемизм насилия без слова «насиловал».
     s = "люся спит с кузнецом ормом, а борко подглядывает"
     assert classify_category(s)[0] == "насилие"
     assert disclosure_policy(s, asker_id="player", trust=None) == "withhold"
 
 
-def test_policy_stranger_withholds_violence():
+def test_policy_stranger_withholds_violence() -> None:
     # насилие 0.9 + незнакомец 0.15 = 1.05 -> withhold (кейс Орм/Люся)
     assert disclosure_policy("начал насиловать Люсю", asker_id="player", trust=None) == "withhold"
 
 
-def test_policy_trust_edges():
+def test_policy_trust_edges() -> None:
     # организация 0.7: незнакомец -> 0.85 withhold; доверие >= 50 -> 0.55 mask;
     # доверие < 20 -> 0.85 withhold. Прецеденты V1_T_REVEAL / K17.
     s = "начал получать зарплату от Гильдии воров"
@@ -80,7 +80,7 @@ def test_policy_trust_edges():
     assert disclosure_policy(s, asker_id="player", trust=10.0) == "withhold"
 
 
-def test_policy_participant_discloses():
+def test_policy_participant_discloses() -> None:
     # преступление 0.7 - участник события 0.5 = 0.2 -> disclose (знающий спрашивает)
     s = "убил двух собирателей гильдии кухонным ножом"
     assert disclosure_policy(s, asker_id="guard_borko", known_ids={"guard_borko"}, trust=None) == "disclose"
@@ -127,7 +127,7 @@ _MUST_INNOCENT = (
 )
 
 
-def test_canon_sweep_sensitive():
+def test_canon_sweep_sensitive() -> None:
     corpus = _corpus()
     assert len(corpus) >= 100, f"канон осиротел: {len(corpus)} сидов"
     for s in _MUST_SENSITIVE:
@@ -136,14 +136,14 @@ def test_canon_sweep_sensitive():
         assert verdict != "disclose", f"{s!r} не закрыт политикой ({verdict})"
 
 
-def test_canon_sweep_innocent():
+def test_canon_sweep_innocent() -> None:
     corpus = _corpus()
     for s in _MUST_INNOCENT:
         assert any(_norm(s) in _norm(c) for c in corpus), f"фразы нет в каноне (канон менялся?): {s!r}"
         assert disclosure_policy(s, asker_id="player", trust=None) == "disclose", f"{s!r} зря закрыт"
 
 
-def test_canon_sweep_sane_range():
+def test_canon_sweep_sane_range() -> None:
     corpus = _corpus()
     sensitive = [s for s in corpus if disclosure_policy(s, asker_id="player", trust=None) != "disclose"]
     assert 20 <= len(sensitive) <= 60, f"классификатор сорвался: {len(sensitive)} из {len(corpus)} закрыто"

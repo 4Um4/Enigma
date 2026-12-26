@@ -1,9 +1,15 @@
 # -*- coding: utf-8 -*-
 """
 path: backend/app/domain/motion_core.py
-Назначение: Базовые DTO для ETKE-IK v1. Непрерывная кинематика и поле возможностей.
+Назначение: Базовые DTO контура движения. Непрерывная кинематика и поле возможностей.
 Зависимости: dataclasses, typing
-Основные сущности: AffordanceVector, BodySchema, DriveVector, KinematicProfile
+Основные сущности: AffordanceVector, BodySchema, DriveVector, KinematicProfile, TracePayload
+
+ADR-O-458 «ETKE Cleanup»: самостоятельный ETKE-движок демонтирован (producer
+DriveVector никогда не существовал); по вердикту Мастера DriveVector — временное
+внутреннее вычислительное представление будущего Locomotion Controller (этап 3),
+не самостоятельное намерение NPC. DeformationRecord удалён (мёртвый hard-слой).
+Формулы прежней математики — досье docs/audits/ADR-O-458_ETKE_DEPENDENCY_MAP.md §3.
 """
 
 from __future__ import annotations
@@ -84,7 +90,7 @@ class DriveVector:
 class KinematicProfile:
     """1.6 Выходной профиль движения для фронта.
 
-    Результат работы SteeringResolver и MotionIntegrator.
+    Результат работы будущего Locomotion Controller (этап 3 ADR-O-458).
     """
 
     velocity: Tuple[float, float] = (0.0, 0.0)
@@ -93,22 +99,6 @@ class KinematicProfile:
     stance_width: float = 1.0
     facing: float = 0.0  # угол в радианах
     exertion_level: float = 0.0  # 0.0 - 1.0 (усталость)
-
-
-@dataclass(frozen=True)
-class DeformationRecord:
-    """S91: Запись о динамической деформации среды (стигмергия).
-
-    Хранит причину, силу и время жизни деформации.
-    Семантика magnitude: ABSOLUTE OVERRIDE.
-    Значение перезаписывает базовое поле в AffordanceVector.
-    """
-
-    deformation_type: str  # Имя поля в AffordanceVector (напр. "surface_grip", "can_pass")
-    magnitude: float  # Absolute Override (0.0 - 1.0)
-    created_tick: int  # Тик создания (для decay и history)
-    ttl: int  # Time-to-live в тиках (0 = вечная)
-    source_id: str  # Кто/что вызвал деформацию (npc_id, "system", weather_event_id)
 
 
 @dataclass(frozen=True)

@@ -26,7 +26,7 @@ def _fresh_scene(tick: int = 1) -> dict:
 # ── ID generation ──────────────────────────────────────────────────
 
 
-def test_player_intent_gets_deterministic_id():
+def test_player_intent_gets_deterministic_id() -> None:
     """1: Player Intent получает детерминированный ID."""
     scene = _fresh_scene(tick=1)
     intent_id = store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -36,7 +36,7 @@ def test_player_intent_gets_deterministic_id():
     assert intent_id.startswith("intent:1:player1:attack:")
 
 
-def test_player_intent_id_reproducible_same_inputs():
+def test_player_intent_id_reproducible_same_inputs() -> None:
     """1b: Одинаковые inputs → одинаковый intent_id (replay-safe)."""
     scene_a = _fresh_scene(tick=5)
     id_a = store_player_intent(scene_a, "player1", "attack", "goran", 5)
@@ -50,7 +50,7 @@ def test_player_intent_id_reproducible_same_inputs():
 # ── Authorship ─────────────────────────────────────────────────────
 
 
-def test_player_intent_authorship_is_player_input():
+def test_player_intent_authorship_is_player_input() -> None:
     """2: Авторство определяется как PLAYER_INPUT."""
     scene = _fresh_scene(tick=1)
     store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -61,7 +61,7 @@ def test_player_intent_authorship_is_player_input():
     assert active["body_id"] == "player"
 
 
-def test_player_intent_identity_owner_is_player_name():
+def test_player_intent_identity_owner_is_player_name() -> None:
     """2b: owner = player_name (who decided), не character_id."""
     scene = _fresh_scene(tick=1)
     store_player_intent(scene, "alice", "attack", "goran", 1)
@@ -72,7 +72,7 @@ def test_player_intent_identity_owner_is_player_name():
 # ── Continuity ─────────────────────────────────────────────────────
 
 
-def test_repeat_same_intent_preserves_intent_id():
+def test_repeat_same_intent_preserves_intent_id() -> None:
     """3: Повтор того же актуального намерения не создаёт новый ID."""
     scene = _fresh_scene(tick=1)
     id1 = store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -92,7 +92,7 @@ def test_repeat_same_intent_preserves_intent_id():
     assert len(player_entries) == 1
 
 
-def test_new_intent_gets_new_id():
+def test_new_intent_gets_new_id() -> None:
     """4: Новое намерение (different action) получает новый ID."""
     scene = _fresh_scene(tick=1)
     id1 = store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -114,7 +114,7 @@ def test_new_intent_gets_new_id():
 # ── Target/action change handling ─────────────────────────────────
 
 
-def test_change_target_supersedes_previous():
+def test_change_target_supersedes_previous() -> None:
     """5a: Смена target → SUPERSEDE previous, new intent_id."""
     scene = _fresh_scene(tick=1)
     id1 = store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -125,7 +125,7 @@ def test_change_target_supersedes_previous():
     assert active["target"] == "borko"
 
 
-def test_change_action_supersedes_previous():
+def test_change_action_supersedes_previous() -> None:
     """5b: Смена action → SUPERSEDE previous, new intent_id."""
     scene = _fresh_scene(tick=1)
     id1 = store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -139,7 +139,7 @@ def test_change_action_supersedes_previous():
 # ── Save/load round-trip ───────────────────────────────────────────
 
 
-def test_player_intent_survives_save_load():
+def test_player_intent_survives_save_load() -> None:
     """6: Намерение не теряется при сохранении/загрузке (deepcopy proxy)."""
     scene = _fresh_scene(tick=1)
     store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -153,7 +153,7 @@ def test_player_intent_survives_save_load():
     assert active["intent_id"].startswith("intent:1:player1:attack:")
 
 
-def test_player_intent_ordinals_survive_save_load():
+def test_player_intent_ordinals_survive_save_load() -> None:
     """6b: intent_ordinals восстанавливаются (continuity preserved)."""
     scene = _fresh_scene(tick=1)
     store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -169,7 +169,7 @@ def test_player_intent_ordinals_survive_save_load():
 # ── No duplicates ──────────────────────────────────────────────────
 
 
-def test_repeated_pipeline_pass_no_duplicates():
+def test_repeated_pipeline_pass_no_duplicates() -> None:
     """7: Повторное прохождение pipeline не создаёт дубликаты."""
     scene = _fresh_scene(tick=1)
 
@@ -191,7 +191,7 @@ def test_repeated_pipeline_pass_no_duplicates():
 # ── NPC isolation ──────────────────────────────────────────────────
 
 
-def test_npc_execution_path_not_affected():
+def test_npc_execution_path_not_affected() -> None:
     """8: NPC execution path не затронут — only control_source=player_input stored."""
     scene = _fresh_scene(tick=1)
     store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -201,7 +201,7 @@ def test_npc_execution_path_not_affected():
         assert entry["control_source"] == ControlSource.PLAYER_INPUT.value
 
 
-def test_avatar_intent_coexists_with_player_intent():
+def test_avatar_intent_coexists_with_player_intent() -> None:
     """8b: Avatar и Player intents могут сосуществовать в intent_lifecycle."""
     from app.services.avatar.avatar_intent_formation import store_avatar_intent
     from app.domain.avatar_intent_record import AvatarIntentRecord
@@ -242,7 +242,7 @@ def test_avatar_intent_coexists_with_player_intent():
 # ── No automatic urgency=1.0 ───────────────────────────────────────
 
 
-def test_player_intent_no_automatic_urgency():
+def test_player_intent_no_automatic_urgency() -> None:
     """9: Player Intent НЕ получает автоматический urgency=1.0."""
     scene = _fresh_scene(tick=1)
     store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -255,7 +255,7 @@ def test_player_intent_no_automatic_urgency():
 # ── Stale cleanup ──────────────────────────────────────────────────
 
 
-def test_player_intent_voided_on_exception():
+def test_player_intent_voided_on_exception() -> None:
     """Stale cleanup: voided_player_intents marks ACTIVE as VOIDED."""
     scene = _fresh_scene(tick=1)
     store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -279,7 +279,7 @@ def test_player_intent_voided_on_exception():
 # ── ACTIVE ≠ AUTHORIZED ───────────────────────────────────────────
 
 
-def test_player_intent_active_not_authorized():
+def test_player_intent_active_not_authorized() -> None:
     """ACTIVE ≠ AUTHORIZED: lifecycle_state=ACTIVE, arbitration_result=PENDING."""
     scene = _fresh_scene(tick=1)
     store_player_intent(scene, "player1", "attack", "goran", 1)
@@ -292,7 +292,7 @@ def test_player_intent_active_not_authorized():
 # ── Step 3.1-Final: fail-open diagnostics ──────────────────────────
 
 
-def test_formation_error_creates_diagnostic_signal():
+def test_formation_error_creates_diagnostic_signal() -> None:
     """Step 3.1-Final: ошибка формирования НЕ маскируется под отсутствие
     Player Intent. BodyArbiter различает:
       - intent_id is not None → намерение сформировано
@@ -330,7 +330,7 @@ def test_formation_error_creates_diagnostic_signal():
         assert active is None
 
 
-def test_no_intent_vs_formation_error_distinguishable():
+def test_no_intent_vs_formation_error_distinguishable() -> None:
     """Step 3.1-Final: BodyArbiter может различить отсутствие намерения
     и ошибку формирования по паре (intent_id, intent_error)."""
     # State 1: no Player intent (never formed)

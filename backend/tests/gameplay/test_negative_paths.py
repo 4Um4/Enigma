@@ -212,13 +212,13 @@ class TestDControlledMockProvider:
         """
 
         class _Controller:
-            def __init__(self):
+            def __init__(self) -> None:
                 self._cfg = None
                 self._orig_pt = None
                 self._orig_env = None
                 self._active = False
 
-            def activate(self):
+            def activate(self) -> None:
                 pool = _get_model_pool()
                 # Set MOCK on ALL model configs — router picks capability model
                 # dynamically (e.g. yandexgpt_8b for NARRATIVE, qwen_3_5_9b fallback).
@@ -234,7 +234,7 @@ class TestDControlledMockProvider:
                 pool.unload_all()
                 self._active = True
 
-            def restore(self):
+            def restore(self) -> None:
                 if not self._active:
                     return
                 pool = _get_model_pool()
@@ -303,14 +303,14 @@ class TestDControlledMockProvider:
 class TestEMalformedIntervention:
     """Публичный контракт idle_tick(interventions=...) и malformed intervention."""
 
-    def test_e1_idle_tick_accepts_interventions_kwarg(self):
+    def test_e1_idle_tick_accepts_interventions_kwarg(self) -> None:
         """Публичный контракт: idle_tick(campaign_id, ..., interventions=...)."""
         from app.services.game_loop.game_loop import GameLoop
 
         sig = inspect.signature(GameLoop.idle_tick)
         assert "interventions" in sig.parameters, f"idle_tick must accept 'interventions' kwarg; sig={sig}"
 
-    def test_e2_intervention_event_schema(self):
+    def test_e2_intervention_event_schema(self) -> None:
         """InterventionEvent (TZ-08 v0.2): source/payload/tick + factory."""
         from app.contracts.interventions import InterventionEvent
 
@@ -322,7 +322,7 @@ class TestEMalformedIntervention:
             "InterventionEvent.from_player_action factory missing (TZ-08 v0.2)"
         )
 
-    def test_e3_foreign_source_is_silent_noop(self):
+    def test_e3_foreign_source_is_silent_noop(self) -> None:
         """S-UE/D4: source != 'player' → no exception, no dispatch."""
         from app.contracts.interventions import InterventionEvent
 

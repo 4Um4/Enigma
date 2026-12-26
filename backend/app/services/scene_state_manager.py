@@ -1028,7 +1028,13 @@ class SceneStateManager:
                     change.field == "position"
                     and _old_position == change.value
                     and getattr(change, "cause", "") != "traversal_complete"  # noqa: ENIGMA002
+                    and getattr(change, "traversal_proposal", None) is None
                 ):
+                    # C2 (Дефект №3): изменения с traversal_proposal не отбрасываются
+                    # no-op-гейтом — proposal авторизованный факт движения (ADR-O-323),
+                    # его потеря рвала транзит при равной семантической позиции
+                    # (физика отставала). Материализация ниже — с guard'ом in-flight
+                    # (SLEEP_FIX #1), перезапись живого MOVING исключена (ADR-130.1).
                     return True
 
                 entry[change.field] = change.value
@@ -1149,12 +1155,12 @@ class SceneStateManager:
                                                         f"[ACTIVITY_TRUTH] npc={change.target}: label cleared — "
                                                         f"body departed (target={_traversal_dict.get('target_node')})"
                                                     )
-                                                # S203.1 (Stage 2A, ADR-O-363): FALLBACK-зеркало.
-                                                # В dual-rail compiled-изменения пишет ProjectionEngine
-                                                # РАНЬШЕ (ADR-O-204) — тогда traversal уже MOVING,
-                                                # guard выше блокирует эту ветку, и зеркало не
-                                                # срабатывает (двойной commit исключён guard'ом).
-                                                # Здесь — материализации, миновавшие shadow-компиляцию.
+                                                # S203.1 (Stage 2A, ADR-O-363) + ADR-O-458 этап 2:
+                                                # SSM — ЕДИНСТВЕННЫЙ писатель факта движения
+                                                # в реальный scene_state (dual-rail PE-запись
+                                                # устранена), поэтому это зеркало — единственный
+                                                # канал материализации обязательства;
+                                                # guard in-flight выше исключает двойной commit.
                                                 from app.services.action.commitment_registry import CommitmentRegistry
 
                                                 CommitmentRegistry.mirror_traversal_materialized(
@@ -1887,52 +1893,6 @@ class SceneStateManager:
                             f"[S-03_OBSTACLE_RECOVERY] NPC '{npc_id}' застрял внутри препятствия '{_stuck_obj_id}'. "
                             f"Перемещён на безопасный узел '{_safe_node.node_id}'."
                         )
-
-    def update_npc_position(
-        self,
-        campaign_id: str,
-        npc_id: str,
-        position: str,
-        activity: str,
-        scene_state: Optional[dict] = None,
-    ) -> None:
-        save_after = scene_state is None
-        if scene_state is None:
-            scene_state = self.get_scene_state(campaign_id, "")
-        if scene_state is None:
-            return
-
-        pos = scene_state.setdefault("npc_positions", {})
-        entry = pos.setdefault(npc_id, {})
-        entry["position"] = position
-        entry["activity"] = activity
-
-        # ADR-092: Синхронизация local_position через канонический SpatialService.
-        # Легаси load_graph() (Double Truth) удалён — он не знал про центроиды и ADR-091.
-        if location_id := scene_state.get("location_id", ""):
-            try:
-                from app.services.spatial.spatial_factory import SpatialFactory
-
-                svc = SpatialFactory.build_for_campaign(
-                    campaign_id=campaign_id,
-                    location_id=location_id,
-                    scene_state=scene_state,
-                )
-                if svc:
-                    node = svc.get_node(position) or svc.get_node(f"{location_id}:{position}")
-                    if node:
-                        entry["local_position"] = {"x": node.x, "y": node.y}
-                    else:
-                        logger.warning(
-                            f"[SPATIAL] Узел '{position}' не найден в SpatialService '{location_id}' "
-                            f"для NPC {npc_id} — local_position не обновлён"
-                        )
-            except (KeyError, ValueError, AttributeError) as exc:
-                logger.error(f"[SPATIAL] Ошибка SpatialService для NPC {npc_id}: {exc} — local_position не обновлён")
-                raise
-
-        if save_after:
-            self.save_scene_state(campaign_id, scene_state)
 
     # ─────────────────────────────────────────────────────────────────────────
     # get_scene_description — для DM промпта

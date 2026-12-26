@@ -328,6 +328,32 @@
       "ordinal": 401
     },
     {
+      "entry_id": "8e713c8049c81b7696d06b2d6fc6a3e9",
+      "kind": "EVENT",
+      "subject_id": {
+        "ref_kind": "RESOLVED",
+        "npc_id": "blacksmith_orm",
+        "white_spot_id": null,
+        "name_hint": ""
+      },
+      "historical_age": 145,
+      "historical_year": null,
+      "object_id": null,
+      "payload": {
+        "summary": "предупредил Гильдию воров и правительство о заказе Торна на меч против гильдии",
+        "age": null,
+        "day": null,
+        "duration_years": null,
+        "years_ago": null,
+        "is_recurring": false
+      },
+      "causes": [],
+      "provenance": "AUTHOR_CONFIRMED",
+      "confidence": null,
+      "open_questions": [],
+      "ordinal": 402
+    },
+    {
       "entry_id": "de46a5226c650114dc24e633da77c1e7",
       "kind": "EVENT",
       "subject_id": {

@@ -182,6 +182,8 @@ def validate_location(data: dict, source: str) -> tuple[list[str], list[str]]:
     errors.extend(_check_labels(data, source))
     errors.extend(_check_unique_object_ids(data, source))
     errors.extend(_check_levels(data, source))
+    # ME-1.12: spatial-контракт написан, но не вызывался (мёртвая валидация); данные кампаний и шаблонов совместимы (проверено)
+    errors.extend(_check_spatial_contract(data, source))
 
     # P3-02: Активация строгого координатного контракта
     frame_errors, frame_warnings = _check_frame_contract(data, source)

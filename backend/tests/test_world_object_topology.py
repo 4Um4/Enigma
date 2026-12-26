@@ -53,14 +53,14 @@ def _spawn_tavern(scene: dict) -> dict:
 
 
 class TestDomainContract:
-    def test_birth_is_free(self):
+    def test_birth_is_free(self) -> None:
         """Объект рождается в FREE без отношений — связывание отдельно."""
         obj = build_world_object("chair_1", "chair", "tavern", (5.0, 3.0))
         assert obj.carrier_mode == CarrierMode.FREE
         assert obj.holder is None and obj.container_id is None
         assert obj.attachment is None and obj.supported_by is None
 
-    def test_carrier_exclusivity_at_construction(self):
+    def test_carrier_exclusivity_at_construction(self) -> None:
         """Тест-цель — сам guard: мульти-carrier объект непостроим."""
         with pytest.raises(OntologyViolationError):
             WorldObject(
@@ -73,15 +73,15 @@ class TestDomainContract:
                 container_id="chest_1",
             )
 
-    def test_empty_id_rejected(self):
+    def test_empty_id_rejected(self) -> None:
         with pytest.raises(OntologyViolationError):
             build_world_object("", "chair", "tavern", (0.0, 0.0))
 
-    def test_damage_bounds(self):
+    def test_damage_bounds(self) -> None:
         with pytest.raises(OntologyViolationError):
             build_world_object("bad_1", "chair", "tavern", (0.0, 0.0), damage=1.5)
 
-    def test_attachment_atomicity(self):
+    def test_attachment_atomicity(self) -> None:
         """ATTACHED_TO = (host, slot) вместе; slot обязателен."""
         obj = build_world_object("sword_1", "sword", "tavern", (1.0, 1.0))
         with pytest.raises(OntologyViolationError):
@@ -89,13 +89,13 @@ class TestDomainContract:
         ok = apply_relation_transition(obj, ObjectRelationKind.ATTACHED_TO, "npc_1", slot="belt_sheath")
         assert ok.attachment == ("npc_1", "belt_sheath")
 
-    def test_strict_release(self):
+    def test_strict_release(self) -> None:
         """Release неустановленного отношения — громко (не silent no-op)."""
         obj = build_world_object("chair_1", "chair", "tavern", (5.0, 3.0))
         with pytest.raises(OntologyViolationError):
             apply_relation_transition(obj, ObjectRelationKind.HELD_BY, None)
 
-    def test_no_auto_release(self):
+    def test_no_auto_release(self) -> None:
         """Никакого авто-сброса: явная цепочка release -> establish."""
         obj = build_world_object("bowl_1", "bowl", "tavern", (5.0, 3.0))
         obj = apply_relation_transition(obj, ObjectRelationKind.SUPPORTED_BY, "table_1")
@@ -105,19 +105,19 @@ class TestDomainContract:
         obj = apply_relation_transition(obj, ObjectRelationKind.HELD_BY, "npc_1")
         assert obj.holder == "npc_1" and obj.supported_by is None
 
-    def test_relocate_requires_free(self):
+    def test_relocate_requires_free(self) -> None:
         obj = build_world_object("chair_1", "chair", "tavern", (5.0, 3.0))
         obj = apply_relation_transition(obj, ObjectRelationKind.HELD_BY, "npc_1")
         with pytest.raises(OntologyViolationError):
             relocate_object(obj, "tavern", (1.0, 1.0))
 
-    def test_relocate_blocked_by_support(self):
+    def test_relocate_blocked_by_support(self) -> None:
         obj = build_world_object("bowl_1", "bowl", "tavern", (5.0, 3.0))
         obj = apply_relation_transition(obj, ObjectRelationKind.SUPPORTED_BY, "table_1")
         with pytest.raises(OntologyViolationError):
             relocate_object(obj, "tavern", (1.0, 1.0))
 
-    def test_roundtrip_all_relations(self):
+    def test_roundtrip_all_relations(self) -> None:
         """Сериализация сохраняет все отношения (§12 WARA)."""
         obj = build_world_object("bowl_1", "bowl", "tavern", (5.3, 3.0))
         obj = apply_relation_transition(obj, ObjectRelationKind.SUPPORTED_BY, "table_1")
@@ -127,14 +127,14 @@ class TestDomainContract:
         kinds = {r.kind for r in restored.project_relations()}
         assert {ObjectRelationKind.LOCATED_AT, ObjectRelationKind.SUPPORTED_BY, ObjectRelationKind.USED_BY} <= kinds
 
-    def test_roundtrip_attachment(self):
+    def test_roundtrip_attachment(self) -> None:
         obj = build_world_object("sword_1", "sword", "tavern", (1.0, 1.0))
         obj = apply_relation_transition(obj, ObjectRelationKind.ATTACHED_TO, "npc_1", slot="belt_sheath")
         restored = WorldObject.from_dict(obj.to_dict())
         assert restored.attachment == ("npc_1", "belt_sheath")
         assert restored == obj
 
-    def test_w0_no_presentation_fields(self):
+    def test_w0_no_presentation_fields(self) -> None:
         """W0-инвариант: ни одного renderer-слова в сериализации."""
         obj = build_world_object("door_1", "door", "tavern", (0.0, 5.0))
         forbidden = ("sprite", "mesh", "texture", "animation", "model")
@@ -146,36 +146,36 @@ class TestDomainContract:
 
 
 class TestStoreOperations:
-    def test_duplicate_spawn(self):
+    def test_duplicate_spawn(self) -> None:
         scene = _spawn_tavern({})
         with pytest.raises(OntologyViolationError):
             WorldObjectStore.spawn(scene, "table_1", "table", "tavern", (1.0, 1.0))
 
-    def test_ghost_target(self):
+    def test_ghost_target(self) -> None:
         scene = _spawn_tavern({})
         with pytest.raises(OntologyViolationError):
             WorldObjectStore.establish_relation(scene, "cup_1", ObjectRelationKind.SUPPORTED_BY, "ghost_table")
 
-    def test_cross_location_support(self):
+    def test_cross_location_support(self) -> None:
         scene = _spawn_tavern({})
         WorldObjectStore.spawn(scene, "table_2", "table", "cellar", (1.0, 1.0))
         with pytest.raises(OntologyViolationError):
             WorldObjectStore.establish_relation(scene, "cup_1", ObjectRelationKind.SUPPORTED_BY, "table_2")
 
-    def test_non_free_support_target(self):
+    def test_non_free_support_target(self) -> None:
         """Опора обязана владеть своей позицией (FREE)."""
         scene = _spawn_tavern({})
         WorldObjectStore.establish_relation(scene, "chest_1", ObjectRelationKind.HELD_BY, "npc_17")
         with pytest.raises(OntologyViolationError):
             WorldObjectStore.establish_relation(scene, "cup_1", ObjectRelationKind.SUPPORTED_BY, "chest_1")
 
-    def test_cycle_rejected(self):
+    def test_cycle_rejected(self) -> None:
         scene = _spawn_tavern({})
         WorldObjectStore.establish_relation(scene, "coin_1", ObjectRelationKind.CONTAINED_BY, "chest_1")
         with pytest.raises(OntologyViolationError):
             WorldObjectStore.establish_relation(scene, "chest_1", ObjectRelationKind.CONTAINED_BY, "coin_1")
 
-    def test_existing_cycle_detected_loud(self):
+    def test_existing_cycle_detected_loud(self) -> None:
         """Уже существующий цикл (повреждение извне) — громко на следующей
         операции, не маскировка."""
         scene = {}
@@ -188,7 +188,7 @@ class TestStoreOperations:
         with pytest.raises(OntologyViolationError):
             WorldObjectStore.establish_relation(scene, "c_1", ObjectRelationKind.CONTAINED_BY, "a_1")
 
-    def test_relocate_blocked_then_released(self):
+    def test_relocate_blocked_then_released(self) -> None:
         scene = _spawn_tavern({})
         WorldObjectStore.establish_relation(scene, "bowl_1", ObjectRelationKind.SUPPORTED_BY, "table_1")
         with pytest.raises(OntologyViolationError):
@@ -197,7 +197,7 @@ class TestStoreOperations:
         WorldObjectStore.relocate(scene, "table_1", "tavern", (7.0, 7.0))
         assert WorldObjectStore.get(scene, "table_1").position == (7.0, 7.0)
 
-    def test_relocate_with_contained_dependents_allowed(self):
+    def test_relocate_with_contained_dependents_allowed(self) -> None:
         """Перенос сундука с содержимым легален: позиция вложенных —
         производная владельца (онтология carrier, ADR-O-371)."""
         scene = _spawn_tavern({})
@@ -206,7 +206,7 @@ class TestStoreOperations:
         assert WorldObjectStore.get(scene, "chest_1").position == (8.0, 8.0)
         assert WorldObjectStore.get(scene, "coin_1").container_id == "chest_1"
 
-    def test_query_objects_at_free_only(self):
+    def test_query_objects_at_free_only(self) -> None:
         scene = _spawn_tavern({})
         WorldObjectStore.establish_relation(scene, "bowl_1", ObjectRelationKind.SUPPORTED_BY, "table_1")
         WorldObjectStore.establish_relation(scene, "coin_1", ObjectRelationKind.CONTAINED_BY, "chest_1")
@@ -217,21 +217,21 @@ class TestStoreOperations:
         # radius=0.0 — точное совпадение (контракт ТЗ §20.2)
         assert WorldObjectStore.query_objects_at(scene, "tavern", (5.0, 3.0), radius=0.0) == ("table_1",)
 
-    def test_container_contents_inverse(self):
+    def test_container_contents_inverse(self) -> None:
         """Содержимое контейнера — ЗАПРОС, не хранимое mirror-поле."""
         scene = _spawn_tavern({})
         WorldObjectStore.establish_relation(scene, "coin_1", ObjectRelationKind.CONTAINED_BY, "chest_1")
         assert [o.object_id for o in WorldObjectStore.query_container_contents(scene, "chest_1")] == ["coin_1"]
         assert WorldObjectStore.query_container_contents(scene, "table_1") == ()
 
-    def test_used_by_atomic_transfer(self):
+    def test_used_by_atomic_transfer(self) -> None:
         """USED_BY — независимое отношение: атомарная замена = передача."""
         scene = _spawn_tavern({})
         WorldObjectStore.establish_relation(scene, "cup_1", ObjectRelationKind.USED_BY, "npc_a")
         WorldObjectStore.establish_relation(scene, "cup_1", ObjectRelationKind.USED_BY, "npc_b")
         assert WorldObjectStore.get(scene, "cup_1").used_by == "npc_b"
 
-    def test_used_by_compatible_with_held(self):
+    def test_used_by_compatible_with_held(self) -> None:
         """USED_BY совместим с carrier (онтология: независимая ось)."""
         scene = _spawn_tavern({})
         WorldObjectStore.establish_relation(scene, "cup_1", ObjectRelationKind.HELD_BY, "npc_a")
@@ -239,7 +239,7 @@ class TestStoreOperations:
         obj = WorldObjectStore.get(scene, "cup_1")
         assert obj.holder == "npc_a" and obj.used_by == "npc_a"
 
-    def test_read_never_mutates_scene(self):
+    def test_read_never_mutates_scene(self) -> None:
         """Lazy-init ТОЛЬКО на write-пути (Pure Reducer Фазы 5, M1a)."""
         scene = {"npc_positions": {}}
         assert WorldObjectStore.get(scene, "door_1") is None
@@ -249,7 +249,7 @@ class TestStoreOperations:
         assert WorldObjectStore.query_objects_at(scene, "tavern", (0.0, 0.0)) == ()
         assert "world_objects" not in scene
 
-    def test_corrupted_subtree_loud(self):
+    def test_corrupted_subtree_loud(self) -> None:
         """Повреждённая структура — громкий отказ, не дефолт."""
         scene = {"world_objects": [1, 2, 3]}
         with pytest.raises(OntologyViolationError):
@@ -260,7 +260,7 @@ class TestStoreOperations:
 
 
 class TestPersistenceDoD:
-    def test_spawn_relation_save_load_same_object(self):
+    def test_spawn_relation_save_load_same_object(self) -> None:
         """DoD W1: создали -> relation -> сохранили -> перезагрузили ->
         получили ТОТ ЖЕ семантический объект. Ноль специального
         persistence-кода: subtree едет на диск внутри scene_state
@@ -287,7 +287,7 @@ class TestPersistenceDoD:
             assert [o.object_id for o in WorldObjectStore.query_container_contents(loaded, "chest_1")] == ["coin_1"]
             adapter.close()
 
-    def test_mutation_survives_second_commit(self):
+    def test_mutation_survives_second_commit(self) -> None:
         """Полный lifecycle W3-писателя: load -> mutate via store ->
         commit -> load. Доказывает паттерн будущего causal writer."""
         with tempfile.TemporaryDirectory() as tmp:
@@ -310,7 +310,7 @@ class TestPersistenceDoD:
 
 
 class TestSnapshotBridge:
-    def test_freeze_and_immutability(self):
+    def test_freeze_and_immutability(self) -> None:
         """Заморозка: мутация живой сцены после снимка не проходит."""
         scene = {"npc_positions": {}, "active_traversals": {}}
         _spawn_tavern(scene)
@@ -321,7 +321,7 @@ class TestSnapshotBridge:
         scene["world_objects"]["bowl_1"]["supported_by"] = "ghost"
         assert snap.world_objects["bowl_1"]["supported_by"] == "table_1"
 
-    def test_empty_scene_legitimate(self):
+    def test_empty_scene_legitimate(self) -> None:
         """Production до спавнера: пустая сцена -> {} — честно."""
         snap = build_snapshot(tick=1, campaign_id="c", location_id="tavern", spatial_service=None, scene_state={})
         assert snap.world_objects == {}

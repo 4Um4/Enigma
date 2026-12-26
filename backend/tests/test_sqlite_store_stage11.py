@@ -250,7 +250,7 @@ class TestSqliteBatch:
         """Если одно воспоминание невалидно — все откатываются (Закон 4.2.1)."""
         mems = self._make_memories(3)
         # Вставляем невалидные данные — None вместо dict
-        mems.insert(1, None)  # type: ignore[assignment]
+        mems.insert(1, None)
 
         store.save_event_memories_batch("c1", "npc_1", mems)
         loaded = store.load_event_memories("c1", "npc_1")

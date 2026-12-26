@@ -23,7 +23,7 @@ from app.services.memory.dialogue_session import DialogueSession
 
 
 class _StubSpatial:
-    def __init__(self):
+    def __init__(self) -> None:
         self._npc_positions = {
             "player": {"local_position": {"x": 0.0, "y": 0.0}},
             "lusya": {"local_position": {"x": 1.0, "y": 0.0}, "name": "Лусия"},
@@ -36,7 +36,7 @@ class _StubSpatial:
 class _StubSession:
     """Перехватывает claims (главный объект проверки моста)."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.claims = []
 
     def to_prompt_block(self):
@@ -144,7 +144,7 @@ def _run_spoke_with_claims(scene_tick=150):
     return bus, session
 
 
-def test_penta_identity_chain():
+def test_penta_identity_chain() -> None:
     """Пента-равенство Мастера (вербатим)."""
     bus, session = _run_spoke_with_claims()
     final_id = str(bus._event_log[-1].id)
@@ -166,7 +166,7 @@ def test_penta_identity_chain():
     assert final_id != ""
 
 
-def test_claim_event_tick_is_event_tick():
+def test_claim_event_tick_is_event_tick() -> None:
     """R4: ClaimEvent.tick берёт event_tick из payload (drain-контракт
     task_scheduler:229 setdefault), fallback legacy "tick", не ноль."""
     payload = {"event_tick": 150}
@@ -177,7 +177,7 @@ def test_claim_event_tick_is_event_tick():
     assert int({}.get("event_tick", 0) or {}.get("tick", 0) or 0) == 0  # пустой payload → 0 (fail-open)
 
 
-def test_project_claims_ephemeral_matrix():
+def test_project_claims_ephemeral_matrix() -> None:
     from app.domain.semantic_span import make_span_id  # noqa: F401
 
     claims = [
@@ -192,7 +192,7 @@ def test_project_claims_ephemeral_matrix():
     assert p[1]["ephemeral"] is True
 
 
-def test_session_claims_survive_nothing_ephemeral_honesty():
+def test_session_claims_survive_nothing_ephemeral_honesty() -> None:
     """Честность lifecycle: DialogueSession.claims — RAM-объект; мост не
     добавил персистентности (нет to_dict у сессии — зонд Q1b)."""
     s = DialogueSession(npc_id="x")

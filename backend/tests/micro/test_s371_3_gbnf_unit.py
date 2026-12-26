@@ -84,7 +84,7 @@ def _make_provider() -> LlamaCppProvider:
 # ── Тест 1: GBNF передаётся в /completion ────────────────────────────────────
 
 
-def test_grammar_uses_completion_endpoint():
+def test_grammar_uses_completion_endpoint() -> None:
     """params.grammar задан → POST /completion (не /v1/chat/completions)."""
     captured: dict = {}
     provider = _make_provider()
@@ -98,7 +98,7 @@ def test_grammar_uses_completion_endpoint():
     assert "/v1/chat/completions" not in captured["url"]
 
 
-def test_grammar_in_payload():
+def test_grammar_in_payload() -> None:
     """params.grammar попадает в HTTP payload как поле 'grammar'."""
     captured: dict = {}
     provider = _make_provider()
@@ -115,7 +115,7 @@ def test_grammar_in_payload():
 # ── Тест 2: Ответ /completion разбирается корректно ──────────────────────────
 
 
-def test_completion_response_parsed():
+def test_completion_response_parsed() -> None:
     """body['content'] извлекается из /completion ответа."""
     captured: dict = {}
     provider = _make_provider()
@@ -132,7 +132,7 @@ def test_completion_response_parsed():
 # ── Тест 3: Запрос без GBNF → прежний endpoint ───────────────────────────────
 
 
-def test_no_grammar_uses_chat_endpoint():
+def test_no_grammar_uses_chat_endpoint() -> None:
     """params.grammar=None → POST /v1/chat/completions (прежний endpoint)."""
     captured: dict = {}
     provider = _make_provider()
@@ -145,7 +145,7 @@ def test_no_grammar_uses_chat_endpoint():
     assert "/completion" not in captured["url"] or "/v1/chat/completions" in captured["url"]
 
 
-def test_no_grammar_no_grammar_field():
+def test_no_grammar_no_grammar_field() -> None:
     """params.grammar=None → поле 'grammar' отсутствует в payload."""
     captured: dict = {}
     provider = _make_provider()
@@ -161,7 +161,7 @@ def test_no_grammar_no_grammar_field():
 # ── Тест 5: HTTP-ошибка → RuntimeError ───────────────────────────────────────
 
 
-def test_http_error_raises_runtime_error():
+def test_http_error_raises_runtime_error() -> None:
     """HTTP-ошибка → RuntimeError с диагностикой (после retry)."""
     provider = _make_provider()
     grammar = 'root ::= "{" ws "}"'
@@ -180,12 +180,12 @@ def test_http_error_raises_runtime_error():
 # ── Тест 6: Все EntryKind представлены в грамматике ──────────────────────────
 
 
-def test_grammar_file_exists():
+def test_grammar_file_exists() -> None:
     """config/chronicle_decompose.gbnf существует."""
     assert _GBNF_PATH.exists(), f"GBNF grammar not found: {_GBNF_PATH}"
 
 
-def test_grammar_all_entrykinds_represented():
+def test_grammar_all_entrykinds_represented() -> None:
     """Грамматика permissive — поддерживает все EntryKind через generic object.
 
     Текущая грамматика не ограничивает значения 'kind' (LLM может выдать любой
@@ -207,7 +207,7 @@ def test_grammar_all_entrykinds_represented():
 # ── Тест 7: Грамматика не маскирует невалидный JSON ──────────────────────────
 
 
-def test_grammar_requires_closing_brace():
+def test_grammar_requires_closing_brace() -> None:
     """root правило требует closing } — LLM не может остановиться на ] без }.
 
     Проверяем статически: root ::= ... ws "}" — финальный } обязателен.

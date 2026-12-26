@@ -23,7 +23,7 @@ class _SessionMemory:
         return self._sessions[key]
 
 
-def test_claims_projected_with_heard_framing():
+def test_claims_projected_with_heard_framing() -> None:
     mem = _SessionMemory()
     r = CognitionContextResolver(mem, campaign_id_provider=lambda: "T")
     s = mem.get_dialogue_session("T", "merchant_goran", partner_id="player")
@@ -41,13 +41,13 @@ def test_claims_projected_with_heard_framing():
     assert "знает, что игрока зовут" not in block
 
 
-def test_empty_session_empty_block():
+def test_empty_session_empty_block() -> None:
     mem = _SessionMemory()
     r = CognitionContextResolver(mem, campaign_id_provider=lambda: "T")
     assert r.resolve_block("merchant_goran") == ""
 
 
-def test_open_questions_projected():
+def test_open_questions_projected() -> None:
     mem = _SessionMemory()
     r = CognitionContextResolver(mem, campaign_id_provider=lambda: "T")
     s = mem.get_dialogue_session("T", "merchant_goran", partner_id="player")
@@ -61,7 +61,7 @@ def test_open_questions_projected():
     assert "кто ты?" in block
 
 
-def test_memory_failure_degrades_not_crashes():
+def test_memory_failure_degrades_not_crashes() -> None:
     class _Boom:
         def get_dialogue_session(self, *a, **k):
             raise RuntimeError("boom")

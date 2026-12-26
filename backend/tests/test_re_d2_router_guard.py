@@ -19,7 +19,7 @@ import pytest
 from app.services.llm.router import get_router
 
 
-def test_request_for_agent_from_loop_thread_raises_fast():
+def test_request_for_agent_from_loop_thread_raises_fast() -> None:
     """RE-D2: вызов с потока петли = мгновенный RuntimeError, не дедлок.
 
     asyncio.run поднимает петлю НА main-потоке pytest: worker-ветка
@@ -29,7 +29,7 @@ def test_request_for_agent_from_loop_thread_raises_fast():
     """
     router = get_router()
 
-    async def _call_on_loop_thread():
+    async def _call_on_loop_thread() -> None:
         with pytest.raises(RuntimeError, match="RE-D2"):
             router.request_for_agent(agent_name="dialogue_extractor", prompt="probe")
 
@@ -42,7 +42,7 @@ def test_request_for_agent_from_loop_thread_raises_fast():
     )
 
 
-def test_router_source_has_no_self_deadlock_bridge():
+def test_router_source_has_no_self_deadlock_bridge() -> None:
     """Надгробие: submit-to-self мост в router.py запрещён навсегда.
 
     Любая будущая легальная потребность в run_coroutine_threadsafe внутри

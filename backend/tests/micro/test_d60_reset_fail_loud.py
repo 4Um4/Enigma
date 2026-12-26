@@ -310,7 +310,7 @@ class TestImmediateInterrupt:
         lc, sm, engine = _make_lifecycle(tmp_path, calls, scene={"location_id": "tavern"}, npcs=[])
         import app.services.campaign_state_service as css
 
-        def boom_factory():
+        def boom_factory() -> None:
             raise RuntimeError("cs boom")
 
         monkeypatch.setattr(css, "get_campaign_state_service", boom_factory)
@@ -324,15 +324,15 @@ class TestImmediateInterrupt:
 
 
 class TestMachineReadable:
-    def test_fields_and_message(self):
+    def test_fields_and_message(self) -> None:
         e = CampaignResetError("cid-1", "json_files", "unlink failed: x")
         assert (e.campaign_id, e.step, e.detail) == ("cid-1", "json_files", "unlink failed: x")
         assert str(e) == ("campaign_reset_failed: campaign_id='cid-1' step='json_files' detail='unlink failed: x'")
 
-    def test_hierarchy(self):
+    def test_hierarchy(self) -> None:
         assert CampaignResetError.__bases__ == (RuntimeError,)
 
-    def test_all_15_step_ids_in_source(self):
+    def test_all_15_step_ids_in_source(self) -> None:
         src = inspect.getsource(CampaignLifecycle.reset_campaign)
         for sid in STEP_IDS:
             assert f'"{sid}"' in src, sid
@@ -346,7 +346,7 @@ class TestRouteTranslation:
     ровно то, что поднял бы lifecycle через прозрачный фасад GameLoop.
     """
 
-    def test_reset_error_translated(self):
+    def test_reset_error_translated(self) -> None:
         from app.api.routes import NewGameRequest, new_game
         from fastapi import HTTPException
 

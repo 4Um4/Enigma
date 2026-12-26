@@ -17,7 +17,7 @@ from app.services.npc.epistemic_context_resolver import EpistemicContextResolver
 from app.services.npc.decision_hub import DecisionHub
 
 
-def test_epistemic_context_captures_source_id():
+def test_epistemic_context_captures_source_id() -> None:
     """
     Сценарий: EpistemicContextResolver извлекает source_id из записей.
     Ожидаемое поведение: trigger_source_id и claim_source_id заполнены корректно.
@@ -65,7 +65,7 @@ def test_epistemic_context_captures_source_id():
     assert len(context.claims_about_self) == 2, f"Ожидалось 2 клейма о себе, получено {len(context.claims_about_self)}"
 
 
-def test_decision_hub_targets_speaker_for_talk():
+def test_decision_hub_targets_speaker_for_talk() -> None:
     """
     Сценарий: DecisionHub выбирает цель для интента "talk".
     Ожидаемое поведение: Если есть claim_source_id, он возвращается как target_id.
@@ -92,7 +92,7 @@ def test_decision_hub_targets_speaker_for_talk():
     assert target == "npc_A", f"Ожидался npc_A как цель для talk, получен {target}"
 
 
-def test_decision_hub_rejects_self_as_target():
+def test_decision_hub_rejects_self_as_target() -> None:
     """
     Отрицательный сценарий: source_id совпадает с говорящим.
     Ожидаемое поведение: Адресат отклоняется, fallback не должен вернуть self.
@@ -123,7 +123,7 @@ def test_decision_hub_rejects_self_as_target():
     assert target != "npc_B", f"Адресат не должен быть самим собой, получен {target}"
 
 
-def test_decision_hub_preserves_warn_subject_id_priority():
+def test_decision_hub_preserves_warn_subject_id_priority() -> None:
     """
     Сценарий: Для интента "warn" приоритет имеет subject_id пропозиции, а не source_id.
     Ожидаемое поведение: Возвращается subject_id, если он валиден.

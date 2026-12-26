@@ -60,7 +60,7 @@ class TemporalEngine:
         current_tick = self.get_current_tick(campaign_id)
 
         game_day = current_tick // TICKS_PER_DAY
-        game_hour = current_tick % TICKS_PER_DAY
+        tick_of_day = current_tick % TICKS_PER_DAY
 
         last_decay = self._last_decay_tick.get(campaign_id, 0)
         ticks_since_last_decay = current_tick - last_decay
@@ -69,8 +69,8 @@ class TemporalEngine:
         return TemporalContext(
             current_tick=current_tick,
             game_day=game_day,
-            game_hour=game_hour,
-            is_new_day=(game_hour == 0 and current_tick > 0),
+            tick_of_day=tick_of_day,
+            is_new_day=(tick_of_day == 0 and current_tick > 0),
             ticks_since_last_decay=ticks_since_last_decay,
             should_run_memory_decay=should_run_memory_decay,
         )

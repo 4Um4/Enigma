@@ -97,7 +97,7 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
         _stamp("PERSIST.atomic_commit_all:EXIT", result=result)
         return result
 
-    sm._persistence.atomic_commit_all = _spy_aca  # type: ignore
+    sm._persistence.atomic_commit_all = _spy_aca
     refs["spa"] = sm._persistence
     return refs
 
@@ -187,7 +187,7 @@ def snapshot_epistemic_store(loop: Any, agent_id: str = "maid_lusya") -> Dict[st
     }
 
 
-def publish_insult(target_id: str = "maid_lusya"):
+def publish_insult(target_id: str = "maid_lusya") -> None:
     payload = {
         "action_type": "player_insults",
         "target_id": target_id,

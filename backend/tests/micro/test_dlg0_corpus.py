@@ -36,14 +36,14 @@ from tests.sandbox.scenarios.dlg0_golden_corpus import (
 class TestDLGGC00:
     """DLG-GC-00: корпус headless-runnable; скоринг детерминирован."""
 
-    def test_corpus_size_15_to_20(self):
+    def test_corpus_size_15_to_20(self) -> None:
         assert 15 <= len(CORPUS) <= 20, f"corpus size {len(CORPUS)} out of [15..20]"
 
-    def test_unique_scenario_ids(self):
+    def test_unique_scenario_ids(self) -> None:
         ids = [s.scenario_id for s in CORPUS]
         assert len(set(ids)) == len(ids), f"duplicate IDs: {ids}"
 
-    def test_speaker_event_type_consistency(self):
+    def test_speaker_event_type_consistency(self) -> None:
         """speaker='player' → PLAYER_SPOKE; speaker='npc' → NPC_SPOKE."""
         for s in CORPUS:
             if s.speaker == "player":
@@ -53,24 +53,24 @@ class TestDLGGC00:
             else:
                 pytest.fail(f"unknown speaker {s.speaker!r} in {s.scenario_id}")
 
-    def test_corpus_runs_headless_deterministic(self):
+    def test_corpus_runs_headless_deterministic(self) -> None:
         """Повторный прогон даёт идентичный CorpusReport."""
         r1 = run_corpus()
         r2 = run_corpus()
         assert r1 == r2, "non-deterministic corpus"
 
-    def test_us_baseline_computed(self):
+    def test_us_baseline_computed(self) -> None:
         """US-baseline вычисляется (zero applicable = config error)."""
         r = run_corpus()
         assert r.us_baseline is not None, "zero applicable — config error"
         assert 0.0 <= r.us_baseline <= 100.0
 
-    def test_coverage_computed(self):
+    def test_coverage_computed(self) -> None:
         r = run_corpus()
         assert 0.0 <= r.coverage <= 100.0
         assert r.scenarios_with_applicable <= r.total_scenarios
 
-    def test_known_red_findings_registered(self):
+    def test_known_red_findings_registered(self) -> None:
         """Должны быть зарегистрированы известные пробелы (DLG-1/2/3, NL-8)."""
         r = run_corpus()
         assert len(r.red_findings) >= 6, f"too few red findings: {len(r.red_findings)}"
@@ -79,7 +79,7 @@ class TestDLGGC00:
         assert "dlg-014" in ids or "dlg-015" in ids, "composite tail-loss required"
         assert "dlg-006" in ids, "GREETING no-consumer required"
 
-    def test_no_exceptions_in_results(self):
+    def test_no_exceptions_in_results(self) -> None:
         """Сценарии не должны падать с исключениями."""
         r = run_corpus()
         errors = [res for res in r.results if res.error is not None]
@@ -87,7 +87,7 @@ class TestDLGGC00:
             f"scenarios raised exceptions: {[(e.scenario.scenario_id, e.error.splitlines()[0]) for e in errors]}"
         )
 
-    def test_applicable_false_not_counted_as_pass(self):
+    def test_applicable_false_not_counted_as_pass(self) -> None:
         """diagnostic_only сценарии НЕ увеличивают applicable."""
         r = run_corpus()
         for res in r.results:
@@ -95,7 +95,7 @@ class TestDLGGC00:
                 for chk in res.checks:
                     assert not chk.applicable, f"{res.scenario.scenario_id}: diagnostic_only but has applicable check"
 
-    def test_no_result_substitution_broken_expectation_fails(self):
+    def test_no_result_substitution_broken_expectation_fails(self) -> None:
         """Broken expectation (expected=999) → FAIL — доказывает, что скорер
         сравнивает с фактическим состоянием, а не возвращает hardcoded PASS."""
         s_broken = DLGScenario(
@@ -121,7 +121,7 @@ class TestDLGGC00:
             f"broken expectation must FAIL — proves no substitution; detail={claims_check.detail}"
         )
 
-    def test_real_scenario_dlg001_passes(self):
+    def test_real_scenario_dlg001_passes(self) -> None:
         """dlg-001 (sanity) — SELF_INTRO действительно создаёт 1 claim."""
         r = _run_scenario(next(s for s in CORPUS if s.scenario_id == "dlg-001"))
         assert all(c.passed for c in r.checks), f"dlg-001 should pass: {[(c.check_id, c.detail) for c in r.checks]}"
@@ -133,7 +133,7 @@ class TestDLGGC00:
 class TestScorer:
     """Unit-тесты самого скорера (без запуска корпуса)."""
 
-    def test_zero_applicable_returns_none_us(self):
+    def test_zero_applicable_returns_none_us(self) -> None:
         """Zero applicable → US=None (не 100)."""
         s = DLGScenario(
             scenario_id="t1",
@@ -160,7 +160,7 @@ class TestScorer:
         us = (0 / applicable * 100) if applicable > 0 else None
         assert us is None, "zero applicable must yield US=None"
 
-    def test_partial_pass(self):
+    def test_partial_pass(self) -> None:
         """2 applicable, 1 passed → US=50.0."""
         checks = (
             DLGCheck(check_id="a", applicable=True, passed=True, detail=""),
@@ -171,7 +171,7 @@ class TestScorer:
         us = passed / applicable * 100
         assert us == 50.0
 
-    def test_unknown_result_not_pass(self):
+    def test_unknown_result_not_pass(self) -> None:
         """error в scenario → checks пустые → не вклад в applicable/passed."""
         s = DLGScenario(
             scenario_id="t3",

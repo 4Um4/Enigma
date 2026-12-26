@@ -30,7 +30,7 @@ for _p in (str(_ROOT), str(_BACKEND), str(_FRONTEND)):
 # =============================================================================
 # T0-a: _find_starting_location("Open_road") == "tavern"
 # =============================================================================
-def test_t0_a_starting_location_tavern():
+def test_t0_a_starting_location_tavern() -> None:
     """T0-a: стартовая локация кампании Open_road = 'tavern'.
 
     Фиксирует ТЕКУЩЕЕ поведение _find_starting_location:
@@ -53,7 +53,7 @@ def test_t0_a_starting_location_tavern():
 # =============================================================================
 # T0-b: resource_resolver — Pers/Люся vs текстуры/Pers/Люся
 # =============================================================================
-def test_t0_b_resource_resolver_broken_links():
+def test_t0_b_resource_resolver_broken_links() -> None:
     """T0-b: битые ссылки персонажей (B-22) — эталон ДО Фазы 5.
 
     resolve('Pers/Люся')     → None  (битая: нет 'текстуры/' префикса)

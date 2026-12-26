@@ -24,7 +24,7 @@ def _spoke(bus, text="Привет", source="lusya"):
     return bus._event_log[-1]
 
 
-def test_A_same_event_same_id():
+def test_A_same_event_same_id() -> None:
     scene = {"tick": 100}
     bus = _make_bus(scene)
     e1 = _spoke(bus)
@@ -34,7 +34,7 @@ def test_A_same_event_same_id():
     assert e1.id == e2.id
 
 
-def test_B_same_source_diff_tick_diff_id():
+def test_B_same_source_diff_tick_diff_id() -> None:
     scene = {"tick": 100}
     bus = _make_bus(scene)
     e1 = _spoke(bus)
@@ -43,7 +43,7 @@ def test_B_same_source_diff_tick_diff_id():
     assert e1.id != e2.id
 
 
-def test_C_same_tick_same_source_two_utterances_diff_id():
+def test_C_same_tick_same_source_two_utterances_diff_id() -> None:
     """ГЛАВНЫЙ кейс (Мастер): старый timestamp=0 здесь схлопывал события."""
     scene = {"tick": 100}
     bus = _make_bus(scene)
@@ -52,7 +52,7 @@ def test_C_same_tick_same_source_two_utterances_diff_id():
     assert e1.id != e2.id
 
 
-def test_D_diff_source_same_tick_diff_id():
+def test_D_diff_source_same_tick_diff_id() -> None:
     scene = {"tick": 100}
     bus = _make_bus(scene)
     e1 = _spoke(bus, source="lusya")
@@ -60,7 +60,7 @@ def test_D_diff_source_same_tick_diff_id():
     assert e1.id != e2.id
 
 
-def test_E_replay_same_sequence_same_ids():
+def test_E_replay_same_sequence_same_ids() -> None:
     log1 = []
     scene = {"tick": 500}
     bus = _make_bus(scene)
@@ -73,7 +73,7 @@ def test_E_replay_same_sequence_same_ids():
     assert [e.id for e in log1] == [e.id for e in log2]
 
 
-def test_F_identical_repeated_utterances_diff_id():
+def test_F_identical_repeated_utterances_diff_id() -> None:
     """Две ОДИНАКОВЫЕ реплики подряд (штатный случай Investigation Board)."""
     scene = {"tick": 100}
     bus = _make_bus(scene)
@@ -82,7 +82,7 @@ def test_F_identical_repeated_utterances_diff_id():
     assert e1.id != e2.id
 
 
-def test_G_nested_publish_projection_events():
+def test_G_nested_publish_projection_events() -> None:
     """Nested-publish (social_action_subscriber): ordinals назначаются в
     детерминированном порядке вложенности — родитель до проекций."""
     scene = {"tick": 100}
@@ -98,7 +98,7 @@ def test_G_nested_publish_projection_events():
     assert p2.id == parent.id and bus2._event_log[-1].id == child.id
 
 
-def test_H_no_provider_provisional_id_preserved():
+def test_H_no_provider_provisional_id_preserved() -> None:
     bus = EventBus()
     e = EventDTO.create(event_type="npc_spoke", source="lusya", payload={})
     bus.publish(e)

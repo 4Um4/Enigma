@@ -24,7 +24,7 @@ class TestMvpTavernIntegration:
         c.init_campaign("Open_road")
         return c
 
-    def test_controller_initializes_all_systems(self, controller: MvpTavernController):
+    def test_controller_initializes_all_systems(self, controller: MvpTavernController) -> None:
         """Все 14 систем инициализированы и готовы."""
         assert controller.truth_state is not None
         assert len(controller.truth_state.secrets) == 17
@@ -34,7 +34,7 @@ class TestMvpTavernIntegration:
         assert controller.fate_tracker is not None
         # ... остальные трекеры
 
-    def test_resolver_to_belief_pipeline(self, controller: MvpTavernController):
+    def test_resolver_to_belief_pipeline(self, controller: MvpTavernController) -> None:
         """Сквозной тест: Сырой текст -> Resolver -> Compiler -> EvidenceLink -> Belief."""
         from app.services.player_cognition.action_semantic_resolver import ActionSemanticResolver
 
@@ -59,7 +59,7 @@ class TestMvpTavernIntegration:
         belief_conf = controller.belief_model.get_confidence_for_secret("lusya_basement")
         assert belief_conf >= 0.9
 
-    def test_full_flow_action_to_end_screen(self, controller: MvpTavernController):
+    def test_full_flow_action_to_end_screen(self, controller: MvpTavernController) -> None:
         """Полный цикл: Действие -> Проверка выхода -> Экран результатов."""
         # 1. Игрок шантажирует Люсю
         action = PlayerAction(

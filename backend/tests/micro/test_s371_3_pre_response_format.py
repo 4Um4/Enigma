@@ -75,7 +75,7 @@ def _make_provider() -> LlamaCppProvider:
     return LlamaCppProvider(server_url="http://127.0.0.1:8181")
 
 
-def test_response_format_in_payload():
+def test_response_format_in_payload() -> None:
     """response_format={"type":"json_object"} попадает в HTTP payload."""
     captured: dict = {}
     provider = _make_provider()
@@ -95,7 +95,7 @@ def test_response_format_in_payload():
     )
 
 
-def test_response_format_none_omitted():
+def test_response_format_none_omitted() -> None:
     """response_format=None → ключа нет в payload (поведение прежнее, регрессия)."""
     captured: dict = {}
     provider = _make_provider()
@@ -114,7 +114,7 @@ def test_response_format_none_omitted():
     )
 
 
-def test_other_fields_unchanged():
+def test_other_fields_unchanged() -> None:
     """Все остальные поля payload сохраняются (snapshot contract)."""
     captured: dict = {}
     provider = _make_provider()

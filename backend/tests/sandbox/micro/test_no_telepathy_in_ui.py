@@ -17,7 +17,7 @@ from app.domain.snapshot import NPCPositionDTO, WorldSnapshotDTO
 class TestNoTelepathyInUI:
     """Rule 11: Передача Игроку внутренних состояний NPC (HP, fear, trust) запрещена."""
 
-    def test_npc_position_dto_has_no_internal_stats(self):
+    def test_npc_position_dto_has_no_internal_stats(self) -> None:
         """ДОКАЗЫВАЕТ: DTO позиции NPC, уходящее во фронтенд, не содержит скрытых внутренних параметров."""
         # Поля, которые NPCState имеет внутри, но фронтенд НЕ ДОЛЖЕН видеть напрямую
         forbidden_keys = {
@@ -38,7 +38,7 @@ class TestNoTelepathyInUI:
         leaks = dto_fields.intersection(forbidden_keys)
         assert not leaks, f"Rule 11 Нарушено: NPCPositionDTO содержит внутренние поля: {leaks}"
 
-    def test_world_snapshot_dto_has_no_internal_npc_states(self):
+    def test_world_snapshot_dto_has_no_internal_npc_states(self) -> None:
         """ДОКАЗЫВАЕТ: WorldSnapshotDTO не имеет полей для передачи массива внутренних состояний NPC."""
         # Поля, которые нарушали бы мембрану восприятия, если бы существовали в снимке мира
         forbidden_keys = {"all_npcs_raw", "npc_states", "npc_internal_states", "affect_states"}

@@ -35,7 +35,7 @@ def harness():
     _h.dispose()
 
 
-def test_p2_static_canon_sync():
+def test_p2_static_canon_sync() -> None:
     """Статика: secret_id у всех is_secret-конфигов; канон-инварианты."""
     r = subprocess.run(
         [sys.executable, str(CHECKER)], capture_output=True, text=True, encoding="utf-8", errors="replace"

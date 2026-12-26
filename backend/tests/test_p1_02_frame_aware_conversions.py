@@ -47,7 +47,7 @@ def _make_resolver(chunks_dict):
     return ContextResolver(_MockRegistry(chunks_dict), data_loader=None)
 
 
-def test_global_coords_true_identity():
+def test_global_coords_true_identity() -> None:
     """W3: при global_coords=true local_to_world = identity."""
     chunks = {"tavern": _MockChunk("tavern", 25.03, 5.02, global_coords=True)}
     r = _make_resolver(chunks)
@@ -61,7 +61,7 @@ def test_global_coords_true_identity():
     assert (lx, ly) == (8.18, 10.70), f"Expected identity, got ({lx}, {ly})"
 
 
-def test_global_coords_false_legacy_shift():
+def test_global_coords_false_legacy_shift() -> None:
     """W3: при global_coords=false — легаси сдвиг +origin."""
     chunks = {"legacy_loc": _MockChunk("legacy_loc", 25.03, 5.02, global_coords=False)}
     r = _make_resolver(chunks)
@@ -77,7 +77,7 @@ def test_global_coords_false_legacy_shift():
     assert abs(ly - 10.70) < 0.01, f"Expected ~10.70, got {ly}"
 
 
-def test_chunk_none_identity_fallback():
+def test_chunk_none_identity_fallback() -> None:
     """W3: chunk=None → identity (fallback)."""
     r = _make_resolver({})  # пустой registry
 
@@ -88,7 +88,7 @@ def test_chunk_none_identity_fallback():
     assert (lx, ly) == (5.0, 7.0), f"Expected identity fallback, got ({lx}, {ly})"
 
 
-def test_real_tavern_global_coords_true():
+def test_real_tavern_global_coords_true() -> None:
     """Интеграция: реальный compiled артефакт Open_road — все чанки global_coords=true."""
     from app.services.spatial.spatial_registry import SpatialRegistry
 
@@ -103,7 +103,7 @@ def test_real_tavern_global_coords_true():
         )
 
 
-def test_real_tavern_local_to_world_identity():
+def test_real_tavern_local_to_world_identity() -> None:
     """Интеграция: ContextResolver с реальным registry Open_road → identity для tavern.
 
     tavern.global_coords=true → local_to_world(8.18, 10.70, 'tavern') == (8.18, 10.70).

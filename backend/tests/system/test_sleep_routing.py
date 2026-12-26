@@ -21,7 +21,7 @@ from app.services.npc.sleep_states import is_sleeping
 class MockEventBus:
     """Мок EventBus для перехвата событий сна."""
 
-    def __init__(self):
+    def __init__(self) -> None:
         self.published_events = []
 
     def publish(self, event: Any) -> None:
@@ -60,7 +60,7 @@ def _make_sleeping_npc(npc_id: str) -> Dict[str, Any]:
     }
 
 
-def test_sleep_lifecycle_phases():
+def test_sleep_lifecycle_phases() -> None:
     """Тестирует CouplingProfile (B), DreamSignal (E) и DreamResidue (F)."""
     event_bus = MockEventBus()
     service = SleepLifecycleService(event_bus)

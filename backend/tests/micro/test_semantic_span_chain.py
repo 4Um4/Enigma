@@ -28,7 +28,7 @@ def _publish_spoke(scene: dict, text: str, source: str = "lusya") -> EventBus:
     return bus
 
 
-def test_chain_span_source_event_id_is_bus_event_id():
+def test_chain_span_source_event_id_is_bus_event_id() -> None:
     """ГЛАВНАЯ проверка Фазы 3: спан указывает на ТОТ ЖЕ event.id, что
     породил journal-запись (сквозная идентичность до диапазона текста)."""
     scene = {"tick": 300}
@@ -51,7 +51,7 @@ def test_chain_span_source_event_id_is_bus_event_id():
     assert span["status"] == "accepted"
 
 
-def test_span_id_deterministic_and_child_of_event():
+def test_span_id_deterministic_and_child_of_event() -> None:
     """span_id = md5(source_event_id + range + type): детерминирован;
     разные события → разные span_id для одинакового текста (не слиты)."""
     s1 = make_span_id("event-A", 0, 5, "speaker_mention")
@@ -61,7 +61,7 @@ def test_span_id_deterministic_and_child_of_event():
     assert s1 != s3  # разные события → разные span_id
 
 
-def test_grounding_boundary_speaker_not_in_text():
+def test_grounding_boundary_speaker_not_in_text() -> None:
     """Граница Мастера: speaker ≠ substring текста. Имя отсутствует →
     spans=[] (никаких искусственных спанов из метаданных)."""
     from app.services.integration.span_grounding import ground_speaker_mention
@@ -71,7 +71,7 @@ def test_grounding_boundary_speaker_not_in_text():
     assert ground_speaker_mention("", "Лусия", "Лусия здесь.") == []
 
 
-def test_full_projection_matrix_spans():
+def test_full_projection_matrix_spans() -> None:
     """Матрица проекции: identity+имя → span; identity без имени → [];
     без identity → [] + provenance_complete=False."""
     projected = project_journal(

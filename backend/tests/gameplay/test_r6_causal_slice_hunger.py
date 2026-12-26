@@ -59,17 +59,17 @@ def _resolve(**overrides):
 # ═══ T-группа: пины честности (no-op там, где причины нет) ═══
 
 
-def test_t1_no_hunger_no_goal():
+def test_t1_no_hunger_no_goal() -> None:
     """T1: hunger ниже гейта → None (CS1-аналог: причина первична)."""
     assert _resolve(hunger=0.3) is None
 
 
-def test_t2_own_food_silent():
+def test_t2_own_food_silent() -> None:
     """T2: своя еда есть → None (CS11: путь предшественника, не мой)."""
     assert _resolve(own_profile=_profile(A, goods={"food": 2})) is None
 
 
-def test_t3_capability_vacuum_is_none():
+def test_t3_capability_vacuum_is_none() -> None:
     """T3: много NPC, еды ни у кого → None (CS9: вакуум ≠ ближайший).
     Это production-режим по умолчанию (data-факт круга 4)."""
     world = {
@@ -89,7 +89,7 @@ def test_t3_capability_vacuum_is_none():
     assert HungerDesiredChangeProducer.resolve(**world) is None
 
 
-def test_t4_contract_fields():
+def test_t4_contract_fields() -> None:
     """T4: CS3 различение — target_of_change (A) ≠ addressee (B);
     reason=need; state_type=resource. Первый случай в ENIGMA, где
     контрактное различение не совпадает (срез-1: совпадали)."""
@@ -105,7 +105,7 @@ def test_t4_contract_fields():
 # ═══ W-группа: контрфакты (CS13) — меняется МИР, не агент ═══
 
 
-def test_w1_merchant_money_trade():
+def test_w1_merchant_money_trade() -> None:
     """W1: торговец со стоком + деньги → addressee=merchant, trade доминирует."""
     dc = _resolve()
     assert dc.addressee == "merchant"
@@ -114,7 +114,7 @@ def test_w1_merchant_money_trade():
     assert w["trade"] > w.get("steal", 0.0)
 
 
-def test_w2_friend_no_money_request():
+def test_w2_friend_no_money_request() -> None:
     """W2: друга прошу, торговца нет, денег нет → request_service доминирует."""
     dc = _resolve(
         profiles={"friend": _profile("friend", goods={"food": 3})},
@@ -128,12 +128,12 @@ def test_w2_friend_no_money_request():
     assert w["trade"] < 0.05  # без денег торговля мертва, не «чуть ниже»
 
 
-def test_w3_nobody_has_food():
+def test_w3_nobody_has_food() -> None:
     """W3: мир №3 Тай — еда ни у кого → None (синоним T3 на чистом мире)."""
     assert _resolve(profiles={}) is None
 
 
-def test_w4_enemy_food_commoner_none():
+def test_w4_enemy_food_commoner_none() -> None:
     """W4: еда ТОЛЬКО у врага (trust=-50, ниже hostile -30), A — commoner
     → None: просить страшно, красть не умеет. Наличие capability НЕ равно
     наличие пути. Честное отсутствие цели."""
@@ -146,7 +146,7 @@ def test_w4_enemy_food_commoner_none():
     assert dc is None
 
 
-def test_w4b_enemy_food_thief_steals():
+def test_w4b_enemy_food_thief_steals() -> None:
     """W4b: тот же враг, но A=thief + deceptive → addressee=enemy,
     steal доминирует. Цепочка Тай: «враг имеет еду → слишком боится
     просить → крадёт» — первый росток будущих grievance-срезов."""
@@ -165,7 +165,7 @@ def test_w4b_enemy_food_thief_steals():
     assert w["steal"] > w["request_service"]
 
 
-def test_w5_unreachable_candidate_excluded():
+def test_w5_unreachable_candidate_excluded() -> None:
     """W5: сток есть, B недостижим (12м > радиуса) → кандидат исключён → None."""
     assert _resolve(distances={"merchant": 12.0}) is None
 
@@ -173,20 +173,20 @@ def test_w5_unreachable_candidate_excluded():
 # ═══ A-группа: факторная чувствительность (факторы живые, не орнамент) ═══
 
 
-def test_a1_trust_factor_alive():
+def test_a1_trust_factor_alive() -> None:
     """A1: trust 60 → 0 (деньги те же) → trade-вес падает измеримо."""
     w_high = _resolve().method_weights["trade"]
     w_zero = _resolve(rel={"merchant": {"trust": 0.0}}).method_weights["trade"]
     assert (w_high - w_zero) >= 0.15
 
 
-def test_a2_gold_factor_kills_trade():
+def test_a2_gold_factor_kills_trade() -> None:
     """A2: не может заплатить при том же мире → trade-вес ≈ 0."""
     dc = _resolve(food_price=100.0)
     assert dc.method_weights["trade"] < 0.05
 
 
-def test_a3_weights_sum_bounded():
+def test_a3_weights_sum_bounded() -> None:
     """A3: CS12 — сумма весов ≤ 1.0 (нет двойного счёта с eco_modifiers)."""
     dc = _resolve(archetype="thief", will_state="deceptive", food_price=100.0)  # afford=0: изоляция trade-фактора
     assert sum(dc.method_weights.values()) <= 1.0
@@ -195,7 +195,7 @@ def test_a3_weights_sum_bounded():
 # ═══ A/A-изоляция ═══
 
 
-def test_aa_noop_projection():
+def test_aa_noop_projection() -> None:
     """A/A: None → to_modifiers == {} (срез аддитивен, мир без причины
     не меняется; зеркально срезу-1)."""
     assert HungerDesiredChangeProducer.to_modifiers(None) == {}

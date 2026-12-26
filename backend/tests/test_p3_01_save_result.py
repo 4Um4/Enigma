@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 ME = ROOT / "frontend" / "map_editor"
 
 
-def _ensure_editor_path():
+def _ensure_editor_path() -> None:
     if str(ME) not in sys.path:
         sys.path.insert(0, str(ME))
 
@@ -277,13 +277,13 @@ def test_t7_8_dm_save_all_readonly_result(mods, tmp_path):
 # ───────────────────── C. Source-инспекция UI (T7-9/10) ─────────────────────
 
 
-def test_t7_9_report_save_helper_exists():
+def test_t7_9_report_save_helper_exists() -> None:
     src = _method_src(ME / "editor_core.py", "_report_save")
     assert "_show_toast" in src
     assert "Ошибка сохранения" in src
 
 
-def test_t7_9_quick_save_uses_result_and_conditional_rebuild():
+def test_t7_9_quick_save_uses_result_and_conditional_rebuild() -> None:
     src = _method_src(ME / "editor_core.py", "_quick_save")
     assert "_report_save" in src, "фиктивный тост успеха запрещён"
     assert "if self._report_save" in src
@@ -293,32 +293,32 @@ def test_t7_9_quick_save_uses_result_and_conditional_rebuild():
     assert idx_rebuild > idx_guard, "rebuild только после подтверждённой записи (F-7)"
 
 
-def test_t7_9_save_campaign_and_save_all_use_result():
+def test_t7_9_save_campaign_and_save_all_use_result() -> None:
     for name in ("_save_campaign", "_save_all"):
         src = _method_src(ME / "editor_core.py", name)
         assert "_report_save" in src, f"{name} игнорирует результат"
         assert "result.count" in src
 
 
-def test_t7_9_new_location_reports_unsaved():
+def test_t7_9_new_location_reports_unsaved() -> None:
     src = _method_src(ME / "editor_core.py", "_dialog_new_location")
     assert "не сохранена" in src
     assert "result.reason_text()" in src
 
 
-def test_t7_9_ctrl_s_delegates_to_quick_save():
+def test_t7_9_ctrl_s_delegates_to_quick_save() -> None:
     block = _block_after(ME / "core" / "event_handler.py", "pygame.K_s and", n=6)
     assert "core._quick_save()" in block
     assert "core.dm.save(" not in block
     assert "core.cm.save_location(" not in block
 
 
-def test_t7_9_world_drag_release_uses_helper():
+def test_t7_9_world_drag_release_uses_helper() -> None:
     block = _block_after(ME / "core" / "event_handler.py", "core._dragging_location = None", n=6)
     assert "core._report_save" in block
 
 
-def test_t7_10_save_as_validates_and_folds():
+def test_t7_10_save_as_validates_and_folds() -> None:
     """T7-10 (F-15/F-16): Save As валидирует и пишет свёрнутый payload."""
     src = _method_src(ME / "editor_core.py", "_dialog_save_as")
     assert "validate_location(" in src

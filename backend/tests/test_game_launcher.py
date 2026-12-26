@@ -31,10 +31,10 @@ class _Process:
     def poll(self):
         return self._exit_code
 
-    def terminate(self):
+    def terminate(self) -> None:
         self.terminate_calls += 1
 
-    def kill(self):
+    def kill(self) -> None:
         self.kill_calls += 1
         self._exit_code = -9
         self.returncode = -9
@@ -58,7 +58,7 @@ class _Surface:
 class _Pygame:
     QUIT = 1
 
-    def __init__(self):
+    def __init__(self) -> None:
         surface = _Surface()
         self.display = SimpleNamespace(
             get_surface=lambda: surface,
@@ -235,7 +235,7 @@ def test_shutdown_does_not_target_a_foreign_process_on_backend_port(launcher_set
     assert subprocess_calls == []
 
 
-def test_shutdown_skips_owned_backend_that_already_exited():
+def test_shutdown_skips_owned_backend_that_already_exited() -> None:
     process = _Process(exit_code=0)
 
     game_launcher._shutdown_owned_processes(process)
@@ -244,7 +244,7 @@ def test_shutdown_skips_owned_backend_that_already_exited():
     assert process.wait_calls == 0
 
 
-def test_shutdown_terminates_running_owned_backend():
+def test_shutdown_terminates_running_owned_backend() -> None:
     process = _Process()
 
     game_launcher._shutdown_owned_processes(process)
@@ -254,7 +254,7 @@ def test_shutdown_terminates_running_owned_backend():
     assert process.poll() == 0
 
 
-def test_repeated_shutdown_is_idempotent():
+def test_repeated_shutdown_is_idempotent() -> None:
     process = _Process()
 
     game_launcher._shutdown_owned_processes(process)

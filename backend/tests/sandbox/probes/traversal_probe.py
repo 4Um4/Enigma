@@ -9,7 +9,7 @@ class TraversalProbe:
 
     def observe_traversal_started(
         self, tick: int, entity_id: str, from_node: str, to_node: str, duration: float, parent_id: str
-    ):
+    ) -> None:
         self.trace.observe(
             tick=tick,
             phase="TRAVERSAL",

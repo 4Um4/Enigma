@@ -750,6 +750,9 @@ class EventCompiler:
             "reason": change.cause,
             "segment_modes": list(getattr(proposal, "segment_modes", ("WALK",))),
             "segment_arc_heights": list(getattr(proposal, "segment_arc_heights", (0.0,))),
+            # C1: паритет dual rail — финал маршрута в shadow-записи тоже
+            "final_location_id": getattr(proposal, "final_location_id", ""),
+            "final_node_id": getattr(proposal, "final_node_id", ""),
         }
 
         traversal = TraversalContract(

@@ -16,7 +16,7 @@ class PressureProbe:
     def __init__(self, trace: CausalTrace):
         self.trace = trace
 
-    def observe_pressure(self, tick: int, entity_id: str, pressure_type: str, magnitude: float, parent_id: str):
+    def observe_pressure(self, tick: int, entity_id: str, pressure_type: str, magnitude: float, parent_id: str) -> None:
         self.trace.observe(
             tick=tick,
             phase="PRESSURE",

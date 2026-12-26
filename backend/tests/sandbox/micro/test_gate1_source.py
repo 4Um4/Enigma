@@ -41,7 +41,7 @@ class TestGate1SourceMatrix(unittest.TestCase):
     def _npc(self, npc_id, intent):
         return {"npc_id": npc_id, "intent": intent}
 
-    def test_matrix_suppress(self):
+    def test_matrix_suppress(self) -> None:
         """SSOT=observe ∧ E≥0.45 ∧ schedule → SUPPRESS (канон побеждает кэш)."""
         raw = [self._npc("borko", "spread_rumor")]  # слепой кэш
         scene = {
@@ -52,7 +52,7 @@ class TestGate1SourceMatrix(unittest.TestCase):
         self.assertEqual(ids["borko"], "observe")  # источник приоритетен
         self.assertTrue(_gate_pred(ids["borko"], 1.0, "oriented"))
 
-    def test_matrix_pass_low_e(self):
+    def test_matrix_pass_low_e(self) -> None:
         """observe, но E<0.45 → PASS (нет подавления)."""
         scene = {
             "npc_intents": {"borko": "observe"},
@@ -61,7 +61,7 @@ class TestGate1SourceMatrix(unittest.TestCase):
         ids = _build_intents_by_id([self._npc("borko", "spread_rumor")], scene)
         self.assertFalse(_gate_pred(ids["borko"], 0.3, "oriented"))
 
-    def test_matrix_pass_other_intent(self):
+    def test_matrix_pass_other_intent(self) -> None:
         """SSOT=request_service ∧ E≥0.45 → PASS (фильтр не агрессивен)."""
         scene = {
             "npc_intents": {"borko": "request_service"},
@@ -70,20 +70,20 @@ class TestGate1SourceMatrix(unittest.TestCase):
         ids = _build_intents_by_id([self._npc("borko", "observe")], scene)
         self.assertFalse(_gate_pred(ids["borko"], 1.0, "oriented"))
 
-    def test_matrix_pass_flee(self):
+    def test_matrix_pass_flee(self) -> None:
         """SSOT=flee ∧ E≥0.45 → PASS."""
         scene = {"npc_intents": {"borko": "flee"}}
         ids = _build_intents_by_id([self._npc("borko", "observe")], scene)
         self.assertFalse(_gate_pred(ids["borko"], 1.0, "oriented"))
 
-    def test_matrix_fallback_empty_canon(self):
+    def test_matrix_fallback_empty_canon(self) -> None:
         """Пустой канон → fallback на кэш-источник (обратная совместимость)."""
         raw = [self._npc("borko", "spread_rumor"), self._npc("goran", "request_service")]
         ids = _build_intents_by_id(raw, {})
         self.assertEqual(ids["borko"], "spread_rumor")
         self.assertEqual(ids["goran"], "request_service")
 
-    def test_writer_projects_only_intent_deltas(self):
+    def test_writer_projects_only_intent_deltas(self) -> None:
         """Писатель (tick_orchestrator:2317+): только дельты с intent; None-пропуск."""
         # Точная копия тела writer'а
         _KEY_NPC_INTENTS = "npc_intents"

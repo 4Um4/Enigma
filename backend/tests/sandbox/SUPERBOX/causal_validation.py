@@ -27,17 +27,17 @@ LOG_FILE = str(Path(__file__).resolve().parents[3] / "reports" / "probes" / "cau
 
 
 class CausalValidator:
-    def __init__(self):
+    def __init__(self) -> None:
         self.game_loop = None
         self.temp_dir = None
         self.passed = 0
         self.failed = 0
         self.log_buffer = []
 
-    def log(self, msg: str):
+    def log(self, msg: str) -> None:
         self.log_buffer.append(msg)
 
-    def setup(self):
+    def setup(self) -> None:
         self.temp_dir = tempfile.mkdtemp(prefix="causal_val_")
         temp_path = Path(self.temp_dir)
         _project_root = Path(__file__).resolve().parents[3]
@@ -94,14 +94,14 @@ class CausalValidator:
         _avatar_state.body_state = dict(BODY_STATE_HEALTHY)
         self.game_loop.avatar_service.save_state(campaign_id, _avatar_state)
 
-    def teardown(self):
+    def teardown(self) -> None:
         if self.temp_dir and os.path.exists(self.temp_dir):
             shutil.rmtree(self.temp_dir, ignore_errors=True)
 
     def get_trace(self, npc_id: str):
         return self.game_loop._tick_orch.l1_chronicle.query_raw(npc_id)
 
-    def assert_event_chain(self, trace, required_types: list[str]):
+    def assert_event_chain(self, trace, required_types: list[str]) -> None:
         for t in required_types:
             assert any(t in e.event_type for e in trace), f"Missing event: {t}"
 
@@ -112,7 +112,7 @@ class CausalValidator:
                 return n
         return {}
 
-    def print_npc_state(self, npc_id: str, label: str = ""):
+    def print_npc_state(self, npc_id: str, label: str = "") -> None:
         npc = self.get_npc(npc_id)
         if not npc:
             return
@@ -146,13 +146,13 @@ class CausalValidator:
             self.log(f"  [ACTION CRASH]: {e}")
             return None
 
-    def run_idle_ticks(self, count: int, silent: bool = False):
+    def run_idle_ticks(self, count: int, silent: bool = False) -> None:
         if not silent:
             self.log(f"  ...ожидание {count} тиков...")
         for _ in range(count):
             self.game_loop.idle_tick("Open_road")
 
-    async def test_command(self):
+    async def test_command(self) -> None:
         self.log("\n[1] COMMAND TEST")
         self.print_npc_state("maid_lusya", "BEFORE")
         await self.run_action("Люся, подойти ко мне")
@@ -168,7 +168,7 @@ class CausalValidator:
         trace = self.get_trace("maid_lusya")
         assert any("directive" in e.event_type for e in trace), "No directive event"
 
-    async def test_combat(self):
+    async def test_combat(self) -> None:
         self.log("\n[2] COMBAT TEST")
         self.print_npc_state("tavern_keeper_tornin", "BEFORE")
         await self.run_action("атаковать трактирщика")
@@ -189,7 +189,7 @@ class CausalValidator:
         trace = self.get_trace("tavern_keeper_tornin")
         assert any("attack" in e.event_type for e in trace), "No attack event in L1 trace"
 
-    async def test_recovery(self):
+    async def test_recovery(self) -> None:
         self.log("\n[3] RECOVERY TEST")
         self.print_npc_state("tavern_keeper_tornin", "BEFORE")
         self.run_idle_ticks(100, silent=True)
@@ -202,7 +202,7 @@ class CausalValidator:
         # Проверяем, что урон остался (HP не восстановился).
         assert npc_after.get("body_state", {}).get("current_hp", 100) < 100, "HP regenerated (should not)"
 
-    async def test_social(self):
+    async def test_social(self) -> None:
         self.log("\n[4] SOCIAL TEST")
         rel_store = self.game_loop.memory_manager._relationships
         _trust_before = rel_store.get_all_for_source("Open_road", "guard_borko").get("player", {}).get("trust", 0.0)
@@ -215,7 +215,7 @@ class CausalValidator:
 
         assert _trust_after > _trust_before, f"Trust not increased (before={_trust_before}, after={_trust_after})"
 
-    async def test_love(self):
+    async def test_love(self) -> None:
         self.log("\n[5] LOVE TEST")
         rel_store = self.game_loop.memory_manager._relationships
         _attr_before = (
@@ -233,7 +233,7 @@ class CausalValidator:
 
         assert _attr_after > _attr_before, "No attraction increase"
 
-    async def test_trade(self):
+    async def test_trade(self) -> None:
         self.log("\n[6] TRADE TEST")
         avatar_before = self.game_loop.avatar_service.load_state("Open_road", "Tester")
         money_before = avatar_before.body_state.get("money", 0)
@@ -249,7 +249,7 @@ class CausalValidator:
 
         assert money_after < money_before, f"Money not decreased ({money_before} -> {money_after})"
 
-    async def test_time_skip(self):
+    async def test_time_skip(self) -> None:
         self.log("\n[7] TIME SKIP TEST")
         self.run_idle_ticks(200, silent=True)
         self.print_npc_state("tavern_keeper_tornin", "AFTER 30 DAYS")
@@ -259,7 +259,7 @@ class CausalValidator:
 
         assert pk.get("threat_gradient", 0.0) <= 0.01, "Threat not fully decayed"
 
-    async def test_break(self):
+    async def test_break(self) -> None:
         self.log("\n[8] BREAK TEST")
         for i in range(10):
             await self.run_action(f"угрожать трактирщику ножом (попытка {i + 1})")
@@ -274,7 +274,7 @@ class CausalValidator:
         trace = self.get_trace("tavern_keeper_tornin")
         self.assert_event_chain(trace, ["pressure", "will", "identity"])
 
-    async def test_l1_persistence(self):
+    async def test_l1_persistence(self) -> None:
         self.log("\n[9] L1 PERSISTENCE TEST")
         chronicle = self.game_loop._tick_orch.l1_chronicle
         events_before = chronicle.query_raw("tavern_keeper_tornin")
@@ -291,7 +291,7 @@ class CausalValidator:
 
         assert len(events_after) == len(events_before), "L1 lost"
 
-    async def test_double_truth(self):
+    async def test_double_truth(self) -> None:
         self.log("\n[10] DOUBLE TRUTH TEST")
         npc = self.get_npc("tavern_keeper_tornin")
 
@@ -306,7 +306,7 @@ class CausalValidator:
             self.log(f"  Drives sum: {total}")
             assert abs(total - 1.0) < 0.01, "Drives sum != 1.0"
 
-    async def test_pattern_detector(self):
+    async def test_pattern_detector(self) -> None:
         """L1.5: 3 удара от одного NPC → EvidenceOfPersistence создан."""
         self.log("\n[11] PATTERN DETECTOR TEST")
         for _ in range(3):
@@ -319,7 +319,7 @@ class CausalValidator:
         assert len(evidence) > 0, "No EvidenceOfPersistence after 3 attacks"
         self.log(f"  [OK] Evidence count: {len(evidence)}")
 
-    async def test_belief_crystallization(self):
+    async def test_belief_crystallization(self) -> None:
         """L2.5: Накопленная evidence → CrystallizedBelief."""
         self.log("\n[12] BELIEF CRYSTALLIZATION TEST")
         for _ in range(5):
@@ -332,7 +332,7 @@ class CausalValidator:
         assert len(beliefs) > 0, "No CrystallizedBelief after 5 attacks"
         self.log(f"  [OK] Beliefs count: {len(beliefs)}")
 
-    async def test_asymmetric_trauma(self):
+    async def test_asymmetric_trauma(self) -> None:
         """ADR-O-307: Опровержение разрушает belief в 6× быстрее подтверждения."""
         self.log("\n[13] ASYMMETRIC_TRAUMA TEST")
         # SHI-FIX: BeliefCrystallizationEngine не полностью реализован.
@@ -362,7 +362,7 @@ class CausalValidator:
             # Если нет positive events, просто проверяем что negative events есть
             assert len(_negative_events) > 0, "No negative events after attack"
 
-    async def test_hidden_truth_gate(self):
+    async def test_hidden_truth_gate(self) -> None:
         """NPC признаётся в тайне только при WillState.BROKEN."""
         self.log("\n[14] HIDDEN TRUTH GATE TEST")
 
@@ -391,7 +391,7 @@ class CausalValidator:
             trace = self.get_trace("tavern_keeper_tornin")
             assert any("reveal_secret" in e.event_type for e in trace), "No reveal_secret event when broken"
 
-    async def test_voice_profile(self):
+    async def test_voice_profile(self) -> None:
         """DM-ответ соблюдает voice_profile NPC."""
         self.log("\n[15] VOICE PROFILE TEST")
 
@@ -408,7 +408,7 @@ class CausalValidator:
         assert len(sentences) <= 4, f"DM too verbose: {len(sentences)} sentences (voice says 'короткие')"
         assert "объясня" not in dm_text.lower(), "DM explains — voice says 'не объясняешься'"
 
-    async def test_avatar_resistance(self):
+    async def test_avatar_resistance(self) -> None:
         """Аватар сопротивляется приказу игрока, если тот противоречит его природе."""
         self.log("\n[16] AVATAR RESISTANCE TEST")
         avatar = self.game_loop.avatar_service.load_state("Open_road", "Tester")

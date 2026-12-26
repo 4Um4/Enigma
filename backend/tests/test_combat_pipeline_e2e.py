@@ -97,7 +97,7 @@ class TestCombatPipelineE2E:
     @pytest.mark.skip(
         reason="Flaky test: RNG-based attack_roll can miss, causing no target delta. Needs deterministic mock."
     )
-    def test_physical_to_cognitive_cascade(self):
+    def test_physical_to_cognitive_cascade(self) -> None:
         """Каскад Force → Pain → Shock → Emotion.
 
         1. CombatSubscriber генерирует PhysiologyPayload с shock_impulse.
@@ -177,7 +177,7 @@ class TestCombatPipelineE2E:
                 f"При shock_impulse={phys_payload.shock_impulse:.2f} > 0.5 должна быть паника"
             )
 
-    def test_no_cascade_without_materialized_shock(self):
+    def test_no_cascade_without_materialized_shock(self) -> None:
         """Без материализованного Physical Layer эмоции генерируются только от событий.
 
         Это гарантирует, что каскад зависит от Dual Buffer Causal Model,

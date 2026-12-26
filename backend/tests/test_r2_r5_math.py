@@ -14,7 +14,7 @@ from app.services.npc.decision_hub import DecisionHub, DecisionResult, EventCont
 from app.services.npc.resolution_engine import ResolutionEngine, ResolutionOutcome
 
 
-def test_r2_r5_core_math():
+def test_r2_r5_core_math() -> None:
     """Сценарий: Игрок с мечом нападает на стражника Торнина."""
 
     # 1. Подготовка статической личности (Immutable)

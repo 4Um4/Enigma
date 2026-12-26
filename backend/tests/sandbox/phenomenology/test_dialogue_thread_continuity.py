@@ -19,9 +19,9 @@ from app.services.memory.dialogue_update_extractor import DialogueUpdate, Dialog
 from app.services.memory.memory_manager import MemoryManager
 
 
-def test_meteor_scenario_thread_continuity():
+def test_meteor_scenario_thread_continuity(tmp_path):
     """Canary 1: Player спрашивает о метели → 5 ходов о погоде → back to метель → NPC помнит."""
-    mm = MemoryManager(MagicMock(), data_dir="test_data")
+    mm = MemoryManager(MagicMock(), data_dir=str(tmp_path / "test_data"))
     mock_extractor = MagicMock(spec=DialogueUpdateExtractor)
     mock_extractor.extract.return_value = DialogueUpdate(topic="weather", topic_confidence=0.9)
     subscriber = NpcDialogueSubscriber(

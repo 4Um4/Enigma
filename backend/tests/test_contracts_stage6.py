@@ -87,6 +87,7 @@ def test_apply_adds_contract_tag() -> None:
         source="player",
         payload={
             "npc_id": "npc_01",
+            "event_tick": 5,
             "target_id": "player",
             "contract_tag": CONTRACT_TAG_PROMISE_GIVEN,
             "summary": "Игрок обещал помочь",
@@ -109,6 +110,7 @@ def test_apply_lowers_decay_for_contracts() -> None:
         source="player",
         payload={
             "npc_id": "npc_01",
+            "event_tick": 5,
             "target_id": "player",
             "contract_tag": CONTRACT_TAG_PROMISE_GIVEN,
             "summary": "Обещание",
@@ -128,6 +130,7 @@ def test_apply_ignores_unknown_contract_tag() -> None:
         source="player",
         payload={
             "npc_id": "npc_01",
+            "event_tick": 5,
             "contract_tag": "nonexistent_tag",
             "scene_state": {},
         },

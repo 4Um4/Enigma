@@ -18,7 +18,7 @@ from app.services.npc.decision_hub import DecisionHub
 from app.models.npc_state import NPCState
 
 
-def test_rumor_proposition_for_theft():
+def test_rumor_proposition_for_theft() -> None:
     """C знает о краже A против B. Должен получить report_proposition и буст к spread_rumor."""
     store = EpistemicStore()
     prop = Proposition(subject_id="A", predicate=Predicate.STOLE, object_id="B")

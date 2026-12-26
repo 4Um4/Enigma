@@ -129,7 +129,7 @@ INTEND      (DecisionHub.compute: TALK/WARN/INTIMIDATE/FLEE/ATTACK)
 
 Цель этапа: у каждой реплики появляется тело — гейт, фаза попытки, маркеры, громкость. Порядок: E1.1 → E1.2 → E1.3 → E1.4 → E1.5.
 
-### E1.1. SPEAK-GATE: подключить `can_speak`
+### E1.1. SPEAK-GATE: подключить `can_speak` — ✅ ИСПОЛНЕН (2026-12-24, Веха-2.3; координаты: `communication.py:108-111`, `post_decision.py:191,244,415,475-479`, `dialogue_executor.py:172`, `task_scheduler.py:231,835-852,1147-1149`, `response_validator.py:136-144`; тест `test_emb1_speak_gate.py`)
 
 **Файлы:**
 - `backend/app/services/execution/dialogue_executor.py`

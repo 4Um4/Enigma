@@ -41,7 +41,9 @@ def test_dialogue_executor_filters_chinese(mock_router, mock_context_provider):
     artifacts = list(executor.execute(task))
     assert len(artifacts) > 0
     text = artifacts[0].data.get("text", "")
-    assert text == "Ничего не произошло.", f"Ожидался пустой fallback для китайского, получено: {text}"
+    # FIX-K15: контракт молчания — телесное «…» (служебная фраза рассказчика —
+    # не реплика НПС).
+    assert text == "…", f"Ожидалось телесное молчание «…» для китайского, получено: {text}"
 
 
 def test_dialogue_executor_filters_fourth_wall(mock_router, mock_context_provider):
@@ -52,7 +54,8 @@ def test_dialogue_executor_filters_fourth_wall(mock_router, mock_context_provide
     artifacts = list(executor.execute(task))
     assert len(artifacts) > 0
     text = artifacts[0].data.get("text", "")
-    assert text == "Ничего не произошло.", f"Ожидался пустой fallback для 4-й стены, получено: {text}"
+    # FIX-K15: контракт молчания — телесное «…».
+    assert text == "…", f"Ожидалось телесное молчание «…» для 4-й стены, получено: {text}"
 
 
 def test_dialogue_executor_passes_valid_text(mock_router, mock_context_provider):

@@ -736,8 +736,39 @@ class TaskScheduler:
             if _submit_intent:
                 self._enqueued_keys.discard((task_dict.get("owner_id", ""), _submit_intent))
 
-            # Запускаем в асинхронном пуле, чтобы не блокировать idle_tick.
-            # Передаём _game_time явно, чтобы избежать гонки с мутирующим scene_state.
+            # S448-DETERMINISTIC-AMBIENT: ambient-задача исполняется ЛОКАЛЬНО
+            # (NpcConversation — Sims-слой без LLM), поэтому публикуется
+            # синхронно на main thread: артефакт гарантированно попадает
+            # в outbox до дренажа этого же тика. Раньше ambient ехал через
+            # пул, и момент публикации зависел от планировщика ОС
+            # (cold/warm-гонка дренажа → replay-determinism MISMATCH,
+            # расхождение A/B с тика 1). Canonical (LLM) — по-прежнему
+            # асинхронно (вердикт Мастера S448).
+            if _task_type == "ambient":
+                try:
+                    self._process_tasks_async(
+                        scene_state,
+                        [task_dict],
+                        campaign_id,
+                        _task_type,
+                        _game_time,
+                        scene_state.get("tick", 0),
+                    )
+                except Exception as _amb_exc:  # noqa: ENIGMA001
+                    # Инвариант 6: ошибка одной ambient-задачи не прерывает
+                    # обработку остальных; терминал фиксируется ниже по
+                    # существующему контракту _process_tasks_async.
+                    logger.error(
+                        f"[TASK_SCHEDULER] ambient sync FAILED task={task_dict.get('task_id', '?')} "
+                        f"speaker={task_dict.get('owner_id', '?')}: {_amb_exc!r}",
+                        exc_info=_amb_exc,
+                    )
+                _processed_count += 1
+                continue
+
+            # Запускаем в асинхронном пуле (только canonical/LLM-путь), чтобы
+            # не блокировать idle_tick. Передаём _game_time явно, чтобы избежать
+            # гонки с мутирующим scene_state.
             _fut = self._executor_pool.submit(
                 self._process_tasks_async,
                 scene_state,

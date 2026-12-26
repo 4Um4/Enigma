@@ -6,7 +6,7 @@ E-BM1 / B'-ПРОТОКОЛ: парный причинный контраст м
 Статус по вердикту Мастера (Q3, сессия 2026-10-16):
   * КОД И ДИЗАЙН — СЕЙЧАС; ПРОГОНЫ — ТОЛЬКО ПОСЛЕ ОТКРЫТИЯ КООРДИНАЦИОННОГО ОКНА (Q2).
   * v4 (2026-10-16, после P0/N7): LEG_RUNNER финализирован по исходникам B1 — нога
-    вызывает ядро донора напрямую (import bm_factorial_test as _f;
+    вызывает ядро донора напрямую (import bm_factorial_scenario as _f;
     _f._donor._run_leg(cell, preset, True)), in-process, патч памяти ДО импорта
     цепочки; per-intent агрегация = РЕЮЗ собственной функции bm_aprime_offline
     (_per_intent) на каноническом окне 2..15 — бит-идентичная семантика A';
@@ -68,7 +68,7 @@ B1_PRESENT_TICKS = {
 }
 
 INPUT_FILES = [
-    "backend/tests/sandbox/SUPERBOX/scenarios/bm_factorial_test.py",  # раннер факториала: клетки, окно, метрики
+    "backend/tests/sandbox/SUPERBOX/scenarios/bm_factorial_scenario.py",  # раннер факториала: клетки, окно, метрики
     "backend/tests/sandbox/SUPERBOX/scenarios/bm_factorial_isolation.py",  # изоляционный паттерн (основа ноги)
     "backend/tests/sandbox/SUPERBOX/scenarios/bm_aprime_offline.py",  # реюз _per_intent (семантика A')
     "config/calibration/test_presets/golden_fear_f70.yaml",  # пресет клетки B (N7d; содержит willpower=60 — живой Д-4)
@@ -78,7 +78,7 @@ INPUT_FILES = [
 LEG_RUNNER = {
     "cell_key": "CELL-B_f70_tm60",
     "preset_rel": "config/calibration/test_presets/golden_fear_f70.yaml",
-    "donor_module": "bm_factorial_test",  # импорт патчит _SCORE_LEGS донора (execute-tap)
+    "donor_module": "bm_factorial_scenario",  # импорт патчит _SCORE_LEGS донора (execute-tap)
 }
 
 # H1b-mini (E-BM1 B'): in-memory patch для захвата base до/после mask.
@@ -526,12 +526,12 @@ def mode_leg(mode: str, window_confirmed: str) -> int:
     else:
         print(install_h1b_mini_capture("on"))
     # Импорт цепочки раннера — ПОСЛЕ патча (патч действует в памяти ЭТОГО процесса).
-    import bm_factorial_test as _f  # noqa: E402
+    import bm_factorial_scenario as _f  # noqa: E402
 
     key = LEG_RUNNER["cell_key"]
     if key not in _f._CELLS:
         raise SystemExit(
-            f"[FAIL] ключ клетки '{key}' отсутствует в bm_factorial_test._CELLS — "
+            f"[FAIL] ключ клетки '{key}' отсутствует в bm_factorial_scenario._CELLS — "
             "fail-loud вместо тихого no-op (урок Д-8)."
         )
     # Ядро изоляционного раннера B1: run_id = ровно ключ клетки (etap-членство).

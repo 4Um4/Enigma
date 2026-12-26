@@ -3,7 +3,7 @@
 import pytest
 
 
-def test_s3_proxy_raises_on_4_causal_warnings():
+def test_s3_proxy_raises_on_4_causal_warnings() -> None:
     """All 4 causal producer messages trigger RuntimeError."""
     from tests.sandbox.a6_ablation.s3_proxy import s3_fail_loud_logger
 
@@ -21,7 +21,7 @@ def test_s3_proxy_raises_on_4_causal_warnings():
         assert len(proxy.failures) == 4
 
 
-def test_s3_proxy_delegates_non_causal_warnings():
+def test_s3_proxy_delegates_non_causal_warnings() -> None:
     """Other 13 pipeline warnings pass through to real logger, no raise."""
     from tests.sandbox.a6_ablation.s3_proxy import s3_fail_loud_logger
 
@@ -42,7 +42,7 @@ def test_s3_proxy_delegates_non_causal_warnings():
         assert proxy.failures == []
 
 
-def test_s3_proxy_raises_only_when_both_prefix_and_marker_present():
+def test_s3_proxy_raises_only_when_both_prefix_and_marker_present() -> None:
     """Prefix without 'producer failed' → delegate. Marker without prefix → delegate."""
     from tests.sandbox.a6_ablation.s3_proxy import s3_fail_loud_logger
 
@@ -54,7 +54,7 @@ def test_s3_proxy_raises_only_when_both_prefix_and_marker_present():
         assert proxy.failures == []
 
 
-def test_s3_proxy_restores_original_logger():
+def test_s3_proxy_restores_original_logger() -> None:
     """Restore module-level logger binding on CM exit, by identity."""
     import app.services.npc.npc_tick_pipeline as _ntp
     from tests.sandbox.a6_ablation.s3_proxy import s3_fail_loud_logger
@@ -65,7 +65,7 @@ def test_s3_proxy_restores_original_logger():
     assert _ntp.logger is original
 
 
-def test_s3_proxy_restores_on_exception():
+def test_s3_proxy_restores_on_exception() -> None:
     """Restore on exception in CM body."""
     import app.services.npc.npc_tick_pipeline as _ntp
     from tests.sandbox.a6_ablation.s3_proxy import s3_fail_loud_logger
@@ -77,7 +77,7 @@ def test_s3_proxy_restores_on_exception():
     assert _ntp.logger is original
 
 
-def test_s3_proxy_delegates_info_debug_error():
+def test_s3_proxy_delegates_info_debug_error() -> None:
     """Delegation through __getattr__ — info/debug/error/exception still callable."""
     from tests.sandbox.a6_ablation.s3_proxy import s3_fail_loud_logger
 

@@ -64,27 +64,27 @@ def _expired_entries(scheduler) -> list:
     return [e for e in scheduler._commitment_outbox if "EXPIRED" in str(e)]
 
 
-def test_liveness_gate_dead_owner_expires_before_execution():
+def test_liveness_gate_dead_owner_expires_before_execution() -> None:
     sched = TaskScheduler(npc_states_provider=lambda cid: _states("DEAD"))
     sched.execute_pending(_scene(_task_dict("thief_shadow")), "test_campaign")
     assert sched.total_processed_tasks == 0, "B: мёртвый владелец — задача не исполняется"
     assert _expired_entries(sched), "B: DEAD → EXPIRED (ADR-O-365 mapping)"
 
 
-def test_liveness_gate_alive_owner_executes():
+def test_liveness_gate_alive_owner_executes() -> None:
     sched = TaskScheduler(npc_states_provider=lambda cid: _states("ALIVE"))
     sched.execute_pending(_scene(_task_dict("thief_shadow")), "test_campaign")
     assert sched.total_processed_tasks == 1, "B: живой владелец — исполнение не тронуто"
     assert not _expired_entries(sched), "B: живой владелец не получает EXPIRED"
 
 
-def test_liveness_gate_fail_open_without_provider():
+def test_liveness_gate_fail_open_without_provider() -> None:
     sched = TaskScheduler()  # провайдер не задан — гейт выключен
     sched.execute_pending(_scene(_task_dict("thief_shadow")), "test_campaign")
     assert sched.total_processed_tasks == 1, "B: fail-open — без провайдера исполняется"
 
 
-def test_liveness_gate_dead_owner_no_dispatch():
+def test_liveness_gate_dead_owner_no_dispatch() -> None:
     # B (№149): параллельный dispatcher process_tasks удалён (P1.7); гейт
     # точки №3 живёт на fast-path execute_pending: мёртвый владелец —
     # EXPIRED до отправки воркеру, диспетчеризации нет.
@@ -95,7 +95,7 @@ def test_liveness_gate_dead_owner_no_dispatch():
     sched._process_tasks_async.assert_not_called(), "B: мёртвый не диспетчеризуется"
 
 
-def test_liveness_gate_worker_in_flight():
+def test_liveness_gate_worker_in_flight() -> None:
     # B8: задача сабмичена ДО смерти (dispatch-гейты прошли честно), воркер
     # видит DEAD → EXPIRED, реплика не материализуется (истинный mid-generation).
     sched = TaskScheduler(npc_states_provider=lambda cid: _states("DEAD"))
@@ -112,7 +112,7 @@ def test_liveness_gate_worker_in_flight():
     assert sched.total_processed_tasks == 0, "B8: in-flight мёртвый не исполняется"
 
 
-def test_liveness_gate_queue_path_not_fast_path():
+def test_liveness_gate_queue_path_not_fast_path() -> None:
     # Дыра замка №149: фиксура была warn → всегда fast-path. Talk идёт через
     # очередь → dequeue-гейт (B5): покрывает основной production-путь задач.
     _td = _task_dict("thief_shadow")
@@ -122,7 +122,7 @@ def test_liveness_gate_queue_path_not_fast_path():
     assert _expired_entries(sched), "B5/B8: очередь-путь гейтится (talk)"
 
 
-def test_owner_is_dead_unit_semantics():
+def test_owner_is_dead_unit_semantics() -> None:
     sched = TaskScheduler(npc_states_provider=lambda cid: _states("DEAD"))
     assert sched._owner_is_dead("c", "thief_shadow") is True
     assert sched._owner_is_dead("c", "unknown_npc") is False  # не найден → fail-open

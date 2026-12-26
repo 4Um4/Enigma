@@ -263,19 +263,13 @@ def apply_with_shadow_observation(ctx: Any, orchestrator: Any, changes: list, ph
         except Exception as _e:
             logger.warning(f"[DUAL_RAIL] Shadow compilation failed: {_e}")
 
-    # ── ADR-O-204 S103: ProjectionEngine записывает физику ДО legacy apply ──
-    # Устраняет drift_B: traversal создаётся один раз через shadow path,
-    # а не дважды (EventCompiler + SSM).
-    if _shadow_results:
-        if not hasattr(orchestrator, "_projection_engine"):
-            from app.services.projection_engine import ProjectionEngine
-
-            orchestrator._projection_engine = ProjectionEngine()
-        for _npc_id, _thick in _shadow_results.items():
-            try:
-                orchestrator._projection_engine.apply(ctx.scene_state, _thick)
-            except Exception as _pe_exc:
-                logger.warning(f"[PROJECTION_APPLY] npc={_npc_id} failed: {_pe_exc}")
+    # ── ADR-O-458 этап 2 (гейт «двойная запись координат отсутствует») ──
+    # ProjectionEngine — вычислитель и верификатор (thick-контракт + shadow
+    # через project()); ЕДИНСТВЕННЫЙ писатель факта движения в scene_state —
+    # SSM.apply_changes (authoritative, ниже). Прежняя PE-запись в реальный
+    # state до legacy (ADR-O-204 S103, «устраняет drift_B») создавала двух
+    # писателей одних полей position/local_position/traversals в одном тике;
+    # drift_B устраняется единственным писателем, а не вторым автором записи.
 
     # ── Legacy apply (AUTHORITATIVE) ────────────────────────────
     _applied = orchestrator._scene_manager.apply_changes(ctx.campaign_id, changes, ctx.scene_state)

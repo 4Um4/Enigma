@@ -138,7 +138,7 @@ def _make_local_position_thick(
 class TestProjectionPosition:
     """Position write — каузальная и геометрическая позиция."""
 
-    def test_position_write(self):
+    def test_position_write(self) -> None:
         """entry["position"] = node_id"""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -149,7 +149,7 @@ class TestProjectionPosition:
         assert result is True
         assert state["npc_positions"]["npc_1"]["position"] == "kitchen"
 
-    def test_local_position_from_spatial_resolution(self):
+    def test_local_position_from_spatial_resolution(self) -> None:
         """entry["local_position"] = spatial.target_xy (НЕ вычисляется)"""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -161,7 +161,7 @@ class TestProjectionPosition:
         assert lp["x"] == pytest.approx(30.0)
         assert lp["y"] == pytest.approx(15.0)
 
-    def test_new_npc_position(self):
+    def test_new_npc_position(self) -> None:
         """NPC без существующей записи — создаётся entry."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -173,7 +173,7 @@ class TestProjectionPosition:
         assert "npc_2" in state["npc_positions"]
         assert state["npc_positions"]["npc_2"]["position"] == "kitchen"
 
-    def test_position_without_traversal(self):
+    def test_position_without_traversal(self) -> None:
         """traversal=None → traversal не создаётся (teleport/boundary snap)."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -203,7 +203,7 @@ class TestProjectionPosition:
 class TestProjectionTraversal:
     """Traversal contract — NEW и COMPLETED."""
 
-    def test_traversal_new_creates_dict(self):
+    def test_traversal_new_creates_dict(self) -> None:
         """status='NEW' → создаёт traversal dict в active_traversals."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -218,7 +218,7 @@ class TestProjectionTraversal:
         assert trav["duration_ticks"] == 12
         assert len(trav["path_waypoints"]) == 2
 
-    def test_traversal_completed_marks_existing(self):
+    def test_traversal_completed_marks_existing(self) -> None:
         """status='COMPLETED' → помечает существующий traversal."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -243,7 +243,7 @@ class TestProjectionTraversal:
         # Здесь проверяем, что статус не стал COMPLETED внутри apply (read-only).
         assert state["active_traversals"].get("npc_1", {}).get("status") != "COMPLETED"
 
-    def test_traversal_completed_no_existing_skips(self):
+    def test_traversal_completed_no_existing_skips(self) -> None:
         """status='COMPLETED' без существующего traversal — не крашится."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -256,7 +256,7 @@ class TestProjectionTraversal:
         result = engine.apply(state, thick)
         assert result is True
 
-    def test_traversal_empty_status_no_creation(self):
+    def test_traversal_empty_status_no_creation(self) -> None:
         """traversal.status='' → traversal не создаётся и не модифицируется."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -267,7 +267,7 @@ class TestProjectionTraversal:
         # Пустой статус = не нужен (teleport, boundary snap без traversal)
         assert "npc_1" not in state["active_traversals"]
 
-    def test_traversal_fields_are_copied_not_referenced(self):
+    def test_traversal_fields_are_copied_not_referenced(self) -> None:
         """Traversal fields — deep copy, не reference на оригинал."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -285,7 +285,7 @@ class TestProjectionTraversal:
 class TestProjectionBoundary:
     """Boundary resolution — кросс-локационное перемещение."""
 
-    def test_boundary_writes_location(self):
+    def test_boundary_writes_location(self) -> None:
         """is_boundary=True → entry["location"] и entry["location_id"]"""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -301,7 +301,7 @@ class TestProjectionBoundary:
         assert entry["location"] == "city_gate"
         assert entry["location_id"] == "city_gate"
 
-    def test_no_boundary_no_location_overwrite(self):
+    def test_no_boundary_no_location_overwrite(self) -> None:
         """is_boundary=False → location_id не перезаписывается ProjectionEngine."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -311,7 +311,7 @@ class TestProjectionBoundary:
 
         assert state["npc_positions"]["npc_1"]["location_id"] == "tavern"
 
-    def test_boundary_without_neighbor_no_location(self):
+    def test_boundary_without_neighbor_no_location(self) -> None:
         """is_boundary=True но neighbor_chunk пуст → location не пишется."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -330,7 +330,7 @@ class TestProjectionBoundary:
 class TestProjectionLocalPosition:
     """Local position direct write — для micro-snap."""
 
-    def test_local_position_write(self):
+    def test_local_position_write(self) -> None:
         """field='local_position' → entry["local_position"] = value"""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -343,7 +343,7 @@ class TestProjectionLocalPosition:
         assert lp["x"] == pytest.approx(12.5)
         assert lp["y"] == pytest.approx(6.0)
 
-    def test_local_position_non_dict_returns_false(self):
+    def test_local_position_non_dict_returns_false(self) -> None:
         """value не dict → False (нарушение контракта)"""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -363,7 +363,7 @@ class TestProjectionLocalPosition:
 class TestProjectionNonSpatial:
     """Non-spatial passthrough — не юрисдикция ProjectionEngine."""
 
-    def test_non_spatial_returns_false(self):
+    def test_non_spatial_returns_false(self) -> None:
         """OBJECT_STATE → ProjectionEngine не обрабатывает."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -379,7 +379,7 @@ class TestProjectionNonSpatial:
         result = engine.apply(state, thick)
         assert result is False
 
-    def test_non_spatial_state_unchanged(self):
+    def test_non_spatial_state_unchanged(self) -> None:
         """OBJECT_STATE → scene_state не мутируется."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -401,7 +401,7 @@ class TestProjectionNonSpatial:
 class TestProjectionBatch:
     """Batch apply — несколько ThickSceneChange."""
 
-    def test_batch_apply_count(self):
+    def test_batch_apply_count(self) -> None:
         """apply_batch возвращает количество применённых spatial changes."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -422,7 +422,7 @@ class TestProjectionBatch:
         applied = engine.apply_batch(state, thick_changes)
         assert applied == 2  # только spatial
 
-    def test_batch_order_matters(self):
+    def test_batch_order_matters(self) -> None:
         """Порядок применения = порядок в списке (RCOC enforcement)."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -445,7 +445,7 @@ class TestProjectionBatch:
 class TestProjectionShadow:
     """Shadow projection — deep copy + apply, оригинал не мутирован."""
 
-    def test_project_creates_shadow(self):
+    def test_project_creates_shadow(self) -> None:
         """project() создаёт shadow, не мутируя оригинал."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -459,7 +459,7 @@ class TestProjectionShadow:
         # Shadow содержит изменения
         assert shadow["npc_positions"]["npc_1"]["position"] == "kitchen"
 
-    def test_project_independent_mutation(self):
+    def test_project_independent_mutation(self) -> None:
         """Мутация shadow не влияет на оригинал."""
         engine = ProjectionEngine()
         state = _make_scene_state()
@@ -473,7 +473,7 @@ class TestProjectionShadow:
         # Оригинал не затронут
         assert state["npc_positions"]["npc_1"]["position"] == "main_hall"
 
-    def test_project_empty_changes_returns_copy(self):
+    def test_project_empty_changes_returns_copy(self) -> None:
         """project() с пустым списком → идентичная копия."""
         engine = ProjectionEngine()
         state = _make_scene_state()

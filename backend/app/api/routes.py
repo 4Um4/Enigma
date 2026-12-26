@@ -575,7 +575,7 @@ def idle_tick(campaign_id: str, payload: dict | None = None, game_loop: Any = De
                 _npc_pos_dict = {p.get("npc_id"): p for p in _npc_pos if isinstance(p, dict) and "npc_id" in p}
 
         _status = _result.get("status") if isinstance(_result, dict) else _result.status
-        # DEBT-FE-DELTAS: ключ выровнен с return game_loop.idle_tick ("events").
+        # Ключ выровнен с return game_loop.idle_tick (замок test_fe_events_channel_no_deltas, S328) ("events").
         # Легаси-чтение "significant_events" у dict всегда давало None (мёртвый
         # канал). Объектная ветка — defensive для прямого TickResultDTO.
         _events = _result.get("events") if isinstance(_result, dict) else _result.significant_events

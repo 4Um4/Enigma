@@ -16,7 +16,7 @@ _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "
 from app.models.npc_state import NPCState, NPCStateAdapter
 
 
-def test_relationship_cache_not_persisted_in_legacy():
+def test_relationship_cache_not_persisted_in_legacy() -> None:
     """ДОКАЗЫВАЕТ: to_persistence_dict НЕ записывает relationship_cache в словарь сохранения (Rule 36).
 
     ADR-121: relationship_cache — эфемерный read-кэш. SSOT = RelationshipStore.

@@ -131,7 +131,7 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
             _stamp("1.DH.compute:EXIT guard_borko", decision=dec_summary, communication=comm_summary)
         return result
 
-    DecisionHub.compute = _spy_compute  # type: ignore
+    DecisionHub.compute = _spy_compute
 
     # Spy point 2: CommunicationIntent creation — capture via npc_tick_pipeline (post_decision)
     orig_pd6 = run_phase_6_post_decision
@@ -160,7 +160,7 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
 
     import app.services.phases.post_decision as pd_mod
 
-    pd_mod.run_phase_6_post_decision = _spy_pd6  # type: ignore
+    pd_mod.run_phase_6_post_decision = _spy_pd6
 
     # Spy point 3: QueuedTask creation — wrap scene_state["pending_tasks"].append via TaskScheduler
     # We can't easily wrap list append, so we'll capture pending_tasks state after post_decision
@@ -189,7 +189,7 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
             _stamp("4.TS.execute_pending:EXIT", post_pending=post)
             return result
 
-        ts.execute_pending = _spy_ep  # type: ignore
+        ts.execute_pending = _spy_ep
 
         # Spy point 5: DialogueExecutor.execute (instance wrap)
         for kind, ex in (getattr(ts, "_executors", {}) or {}).items():
@@ -230,7 +230,7 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
 
                     return _spy_exe
 
-                ex.execute = _make_spy(orig_exe, kind)  # type: ignore
+                ex.execute = _make_spy(orig_exe, kind)
     except Exception as e:
         _stamp("ATTACH.ts", error=str(e)[:200])
 
@@ -263,7 +263,7 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
             _stamp("6.LLM.complete:ERROR", latency_sec=round(latency, 2), error=type(e).__name__, msg=str(e)[:300])
             raise
 
-    LlamaCppProvider.complete = _spy_complete  # type: ignore
+    LlamaCppProvider.complete = _spy_complete
 
     # Spy point 8: DialogueMaterializer.materialize (class-level wrap)
     orig_mat = DialogueMaterializer.materialize
@@ -281,7 +281,7 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
             _stamp("8.DM.materialize:RESULT", type=type(r).__name__, repr=_safe_repr(r, 400))
         return iter(results)
 
-    DialogueMaterializer.materialize = _spy_materialize  # type: ignore
+    DialogueMaterializer.materialize = _spy_materialize
 
     # Spy point 9: EventBus.publish — capture NPC_SPOKE publications
     bus = get_event_bus()
@@ -305,7 +305,7 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
             _stamp("9.BUS.publish:NPC_SPOKE", **captured)
         return orig_pub(evt)
 
-    bus.publish = _spy_pub  # type: ignore
+    bus.publish = _spy_pub
     refs["bus"] = bus
 
     # Spy point 10: NPC_SPOKE subscribers — wrap ClaimEventSubscriber.on_npc_spoke
@@ -323,12 +323,12 @@ def attach_spies(loop: Any) -> Dict[str, Any]:
             )
             return orig_on_npc(event)
 
-        sub.on_npc_spoke = _spy_on_npc  # type: ignore
+        sub.on_npc_spoke = _spy_on_npc
 
     return refs
 
 
-def publish_insult(target_id: str = "maid_lusya"):
+def publish_insult(target_id: str = "maid_lusya") -> None:
     payload = {
         "action_type": "player_insults",
         "target_id": target_id,

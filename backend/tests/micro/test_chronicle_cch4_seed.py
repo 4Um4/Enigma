@@ -113,7 +113,7 @@ def _knowledge(eid: str, knower: str, learned_age: int) -> ChronicleEntry:
     )
 
 
-def test_mark_isolation_goran_gets_nothing():
+def test_mark_isolation_goran_gets_nothing() -> None:
     # Знание лежит в хронике ВЛАДЕЛЬЦА события (Торнин @45); возраст
     # узнавания (17) — возраст ЗНАЮЩЕГО и конвертируется относительно
     # ЕГО хроники (Люся @27): (17-27)*365 = -3650. Смешение чужих
@@ -139,17 +139,17 @@ def test_mark_isolation_goran_gets_nothing():
 # ── Приоритет канона и legacy ────────────────────────────────────────────────
 
 
-def test_no_canon_full_seed_none():
+def test_no_canon_full_seed_none() -> None:
     assert seeder.build_full_seed("merchant_goran") is None
 
 
-def test_future_age_fail_loud():
+def test_future_age_fail_loud() -> None:
     doc = _doc(entries=(_event("e1", 20),), game_start_age=14)
     with pytest.raises(seeder.SeederError):
         seeder.build_seed_memories("maid_lusya", doc)
 
 
-def test_no_age_anchor_sentinel():
+def test_no_age_anchor_sentinel() -> None:
     doc = _doc(entries=(_event("e1", None, "день неизвестен"),), game_start_age=14)
     mems = seeder.build_seed_memories("maid_lusya", doc)
     assert mems[0].day == seeder.SENTINEL_DAY
@@ -172,12 +172,12 @@ def _effect(eid, effect_kind, extra=None) -> ChronicleEntry:
     )
 
 
-def test_trauma_without_triggers_not_created():
+def test_trauma_without_triggers_not_created() -> None:
     doc = _doc(entries=(_effect("fx1", "trauma"),))
     assert seeder.build_seed_imprints(doc) == []
 
 
-def test_trauma_with_triggers_exact_fields_only():
+def test_trauma_with_triggers_exact_fields_only() -> None:
     doc = _doc(entries=(_effect("fx1", "trauma", {"triggers": ["violence"]}),))
     imps = seeder.build_seed_imprints(doc)
     assert len(imps) == 1
@@ -203,7 +203,7 @@ def _belief(eid, belief_type) -> ChronicleEntry:
     )
 
 
-def test_belief_registry_closed():
+def test_belief_registry_closed() -> None:
     doc = _doc(entries=(_belief("b1", "danger"), _belief("b2", "что-то_иное")))
     out = seeder.build_seed_beliefs(doc)
     assert out == {"danger": [seeder.SEED_BELIEF_VALUE, seeder.SEED_BELIEF_CONFIDENCE, "chronicle", 0]}
@@ -224,7 +224,7 @@ def _rel(eid, obj_ref, valence) -> ChronicleEntry:
     )
 
 
-def test_relationship_valence_and_provenance():
+def test_relationship_valence_and_provenance() -> None:
     doc = _doc(
         entries=(
             _rel(

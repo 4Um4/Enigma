@@ -25,7 +25,7 @@ from app.services.execution.dialogue_executor import DialogueExecutor
 from app.services.execution.dialogue_materializer import DialogueMaterializer
 
 
-def test_dialogue_execution_pipeline():
+def test_dialogue_execution_pipeline() -> None:
     """Тест: Полный цикл Execution Framework для диалога."""
 
     # 1. Создаем задачу (как это сделал бы TickOrchestrator)
@@ -67,7 +67,7 @@ def test_dialogue_execution_pipeline():
     assert event.payload["topic"] == "Погода"
 
 
-def test_invalid_payload_rejection():
+def test_invalid_payload_rejection() -> None:
     """Тест: Исполнитель отклоняет неверный тип груза."""
     task = QueuedTask(
         task_id="task-2",

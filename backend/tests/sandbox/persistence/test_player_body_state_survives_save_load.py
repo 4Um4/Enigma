@@ -16,7 +16,7 @@ _MOCK_DRIVES = EffectiveDrives.from_dict({"control": 0.5, "significance": 0.5, "
 from app.services.player_avatar_service import PlayerAvatarService
 
 
-def test_player_body_state_survives_save_load():
+def test_player_body_state_survives_save_load() -> None:
     """
     Полный round-trip: real_dict → _state_from_dict → _state_to_dict → _state_from_dict.
     Проверяем, что ADR-128 поля (body_state, affective_load, perceptual_kernel)

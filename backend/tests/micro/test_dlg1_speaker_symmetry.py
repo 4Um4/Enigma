@@ -50,7 +50,7 @@ def _spoke_event(
 # ── DLG-GC-01: 7 + 2 теста ─────────────────────────────────────────────────
 
 
-def test_case1_npc_self_intro_creates_claim_in_listener_session():
+def test_case1_npc_self_intro_creates_claim_in_listener_session() -> None:
     """NPC SELF_INTRODUCTION → Claim в session(listener, partner=speaker)."""
     mem = _SessionMemory()
     sub = NpcSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T", tick_provider=lambda: 5)
@@ -71,7 +71,7 @@ def test_case1_npc_self_intro_creates_claim_in_listener_session():
     assert session.claims[0].event_id == "evt-dlg1-1"
 
 
-def test_case2_duplicate_event_id_single_claim():
+def test_case2_duplicate_event_id_single_claim() -> None:
     """Дубль event_id → 1 claim (идемпотентность)."""
     mem = _SessionMemory()
     sub = NpcSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T")
@@ -88,7 +88,7 @@ def test_case2_duplicate_event_id_single_claim():
     assert len(session.claims) == 1
 
 
-def test_case3_no_target_id_skips():
+def test_case3_no_target_id_skips() -> None:
     """listener=None → skip."""
     mem = _SessionMemory()
     sub = NpcSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T")
@@ -104,7 +104,7 @@ def test_case3_no_target_id_skips():
     assert all(len(s.claims) == 0 for s in mem._sessions.values())
 
 
-def test_case4_self_talk_sentinel_skips():
+def test_case4_self_talk_sentinel_skips() -> None:
     """listener=SELF_TALK_SENTINEL → skip (soliloquy)."""
     from app.domain.communication import SELF_TALK_SENTINEL
 
@@ -122,7 +122,7 @@ def test_case4_self_talk_sentinel_skips():
     assert all(len(s.claims) == 0 for s in mem._sessions.values())
 
 
-def test_case5_no_semantic_acts_noop():
+def test_case5_no_semantic_acts_noop() -> None:
     """Без semantic_acts → no-op (не ломает существующий NPC path)."""
     mem = _SessionMemory()
     sub = NpcSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T")
@@ -138,7 +138,7 @@ def test_case5_no_semantic_acts_noop():
     assert all(len(s.claims) == 0 for s in mem._sessions.values())
 
 
-def test_case6_speaker_does_not_get_self_knowledge():
+def test_case6_speaker_does_not_get_self_knowledge() -> None:
     """Speaker не получает Claim о себе — cognition listener, не speaker."""
     mem = _SessionMemory()
     sub = NpcSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T")
@@ -159,7 +159,7 @@ def test_case6_speaker_does_not_get_self_knowledge():
     assert len(listener_session.claims) == 1
 
 
-def test_case7_broadcast_target_all_skips():
+def test_case7_broadcast_target_all_skips() -> None:
     """listener="all" → skip (broadcast — не конкретный cognition)."""
     mem = _SessionMemory()
     sub = NpcSpeechActSubscriber(memory_manager=mem, campaign_id_provider=lambda: "T")
@@ -175,7 +175,7 @@ def test_case7_broadcast_target_all_skips():
     assert all(len(s.claims) == 0 for s in mem._sessions.values())
 
 
-def test_case8_player_path_symmetry_same_act_format():
+def test_case8_player_path_symmetry_same_act_format() -> None:
     """DLG-GC-01: тот же semantic_act format работает для PLAYER и NPC
     (симметрия — один контракт semantic_acts для обоих классов спикеров)."""
     # PLAYER path
@@ -218,7 +218,7 @@ def test_case8_player_path_symmetry_same_act_format():
     assert "представился" in n_session.claims[0].text
 
 
-def test_case9_double_processing_no_duplicate():
+def test_case9_double_processing_no_duplicate() -> None:
     """Если NpcDialogueSubscriber._process_canonical уже написал Claim
     с тем же event_id в той же сессии — дубль не пройдёт (Claim Bridge).
 

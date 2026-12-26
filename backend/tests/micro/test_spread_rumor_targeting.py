@@ -16,7 +16,7 @@ from app.domain.epistemology import EpistemicContext
 from app.services.npc.decision_hub import DecisionHub
 
 
-def test_spread_rumor_selects_single_trusted_candidate_in_range():
+def test_spread_rumor_selects_single_trusted_candidate_in_range() -> None:
     """Сценарий: Один доступный NPC с trust > 0 в радиусе слышимости."""
     hub = DecisionHub()
     state = MagicMock()
@@ -38,7 +38,7 @@ def test_spread_rumor_selects_single_trusted_candidate_in_range():
     assert target == "npc_C", f"Ожидался npc_C, получен {target}"
 
 
-def test_spread_rumor_returns_none_if_no_trusted_candidates():
+def test_spread_rumor_returns_none_if_no_trusted_candidates() -> None:
     """Сценарий: Нет кандидатов с trust > 0."""
     hub = DecisionHub()
     state = MagicMock()
@@ -85,7 +85,7 @@ def test_spread_rumor_tie_breaks_by_npc_id_when_equal_trust():
     assert target == "npc_A", f"A21.2: равный trust -> tie-break по npc_id -> npc_A, получен {target}"
 
 
-def test_spread_rumor_excludes_self_and_out_of_range():
+def test_spread_rumor_excludes_self_and_out_of_range() -> None:
     """Сценарий: Сам говорящий и дальние NPC исключаются."""
     hub = DecisionHub()
     state = MagicMock()
@@ -108,7 +108,7 @@ def test_spread_rumor_excludes_self_and_out_of_range():
     assert target == "npc_C", f"Ожидался npc_C, получен {target}"
 
 
-def test_spread_rumor_handles_spatial_query_error_gracefully():
+def test_spread_rumor_handles_spatial_query_error_gracefully() -> None:
     """Сценарий: Ошибка spatial_query не приводит к падению, кандидат исключается."""
     hub = DecisionHub()
     state = MagicMock()

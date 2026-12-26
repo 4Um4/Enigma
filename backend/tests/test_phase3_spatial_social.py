@@ -91,18 +91,18 @@ def base_personality() -> NPCPersonality:
 class TestDetectTransitions:
     """Детекция переходов расстояний между ходами."""
 
-    def test_no_transition_same_distance(self):
+    def test_no_transition_same_distance(self) -> None:
         prev = {"npc_a": 3.0}
         curr = {"npc_a": 3.0}
         assert detect_transitions(prev, curr) == []
 
-    def test_no_transition_still_far(self):
+    def test_no_transition_still_far(self) -> None:
         """5.0 → 4.5 — оба выше close_threshold, нет перехода."""
         prev = {"npc_a": 5.0}
         curr = {"npc_a": 4.5}
         assert detect_transitions(prev, curr) == []
 
-    def test_proximity_close_detected(self):
+    def test_proximity_close_detected(self) -> None:
         """3.0 → 1.5 — пересёк close_threshold сверху вниз."""
         prev = {"npc_a": 3.0}
         curr = {"npc_a": 1.5}
@@ -113,7 +113,7 @@ class TestDetectTransitions:
         assert events[0].prev_distance == 3.0
         assert events[0].new_distance == 1.5
 
-    def test_proximity_leave_detected(self):
+    def test_proximity_leave_detected(self) -> None:
         """3.0 → 6.0 — пересёк leave_threshold снизу вверх."""
         prev = {"npc_a": 3.0}
         curr = {"npc_a": 6.0}
@@ -121,19 +121,19 @@ class TestDetectTransitions:
         assert len(events) == 1
         assert events[0].event_type == "proximity_leave"
 
-    def test_no_double_close(self):
+    def test_no_double_close(self) -> None:
         """1.0 → 0.5 — оба ниже close_threshold, нет нового события."""
         prev = {"npc_a": 1.0}
         curr = {"npc_a": 0.5}
         assert detect_transitions(prev, curr) == []
 
-    def test_no_double_leave(self):
+    def test_no_double_leave(self) -> None:
         """6.0 → 8.0 — оба выше leave_threshold, нет нового события."""
         prev = {"npc_a": 6.0}
         curr = {"npc_a": 8.0}
         assert detect_transitions(prev, curr) == []
 
-    def test_both_transitions_different_npcs(self):
+    def test_both_transitions_different_npcs(self) -> None:
         """NPC A приближается, NPC B отдаляется одновременно."""
         prev = {"npc_a": 3.0, "npc_b": 3.0}
         curr = {"npc_a": 1.0, "npc_b": 6.0}
@@ -142,24 +142,24 @@ class TestDetectTransitions:
         types = {e.event_type for e in events}
         assert types == {"proximity_close", "proximity_leave"}
 
-    def test_npc_missing_in_prev_skipped(self):
+    def test_npc_missing_in_prev_skipped(self) -> None:
         """NPC появился только в текущем ходе — без previous нет перехода."""
         prev = {}
         curr = {"npc_a": 1.0}
         assert detect_transitions(prev, curr) == []
 
-    def test_npc_missing_in_curr_skipped(self):
+    def test_npc_missing_in_curr_skipped(self) -> None:
         """NPC исчез из текущего хода — пропускается."""
         prev = {"npc_a": 3.0}
         curr = {}
         assert detect_transitions(prev, curr) == []
 
-    def test_frozen(self):
+    def test_frozen(self) -> None:
         ev = SpatialEvent(npc_id="x", event_type="proximity_close", prev_distance=3.0, new_distance=1.0)
         with pytest.raises(AttributeError):
             ev.event_type = "proximity_leave"
 
-    def test_custom_thresholds(self):
+    def test_custom_thresholds(self) -> None:
         """Кастомные пороги."""
         prev = {"npc_a": 5.0}
         curr = {"npc_a": 4.0}
@@ -292,7 +292,7 @@ class TestSocialModifiers:
         )
         assert "FLEE" not in mods
 
-    def test_debt_lever_observe(self):
+    def test_debt_lever_observe(self) -> None:
         """Игрок рядом с должником (debt=50) → OBSERVE бонус."""
         config = {
             "relations": {
@@ -315,7 +315,7 @@ class TestSocialModifiers:
         # 0.2 * min(50/50, 1.0) = 0.2
         assert mods["OBSERVE"] == pytest.approx(0.2, abs=0.01)
 
-    def test_debt_capped(self):
+    def test_debt_capped(self) -> None:
         """Долг > 50 капается на коэффициент 1.0."""
         config = {
             "relations": {
@@ -337,7 +337,7 @@ class TestSocialModifiers:
         # 0.2 * min(200/50, 1.0) = 0.2 * 1.0 = 0.2
         assert mods["OBSERVE"] == pytest.approx(0.2, abs=0.01)
 
-    def test_multiple_triggers_take_max(self):
+    def test_multiple_triggers_take_max(self) -> None:
         """Один и тот же intent от разных триггеров — берём max."""
         config = {
             "relations": {

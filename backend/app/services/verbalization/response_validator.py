@@ -62,8 +62,15 @@ class ResponseValidator:
         addressee: Optional[str] = None,
         forbidden_stems: Optional[frozenset] = None,
         direct_address: bool = False,
+        injected_directive: Optional[str] = None,
     ) -> ValidationResult:
-        """Основной метод валидации."""
+        """Основной метод валидации.
+
+        injected_directive: текст служебной вставки, добавленной в промпт
+        этого вызова (retry-директива). Инвариант Мастера «невалидная
+        генерация не является игровым событием»: ответ, копирующий/мими-
+        кирующий служебную вставку, — не реплика и в мир не публикуется.
+        """
         text = raw_response.strip() if raw_response else ""
 
         # 1. Пустой ответ
@@ -73,6 +80,13 @@ class ResponseValidator:
         # 2. Не-русский текст (китайские иероглифы, мусор)
         if self._contains_non_russian(text):
             return self._fallback("non_russian")
+
+        # 2.1 Мета-речь: ответ обращён к валидатору/генератору/правилам
+        # генерации, а не к игровому собеседнику (P0: директива в речи
+        # Горана, live hits7). До прочих проверок: протечка протокола
+        # не должна доживать до жанровых гейтов.
+        if self._is_meta_speech(text, injected_directive):
+            return self._fallback("meta_speech")
 
         # FIX-K18 (DEF-NOTATION): модель 8B списывает формат журнала
         # («Игрок → thief_shadow [dialogue]:», «- Торнин Серебряная Луна →
@@ -185,6 +199,65 @@ class ResponseValidator:
         )
 
     _CJK_PATTERN = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf\uff00-\uffef]")
+
+    # ── Мета-речь (P0: инвариант «невалидная генерация ≠ игровое событие») ──
+    # Технические реестры (разрешены Мастером): маркеры объекта-генерации и
+    # императива к генератору. Это грамматический класс задачи, не словарь
+    # готовых фраз; нормальная речь NPC («Игнорируй его слова») не матчится:
+    # её объект — мир/чужие слова, а не сама реплика/попытка/правила.
+    _GEN_OBJECT_RE = re.compile(
+        r"\b(реплик\w*|ответ\w*|попытк\w*|правил\w*|контекст\w*|протокол\w*|"
+        r"формат\w*|инструкц\w*|валидатор\w*|генерац\w*|систем\w*|директив\w*)\b",
+        re.IGNORECASE,
+    )
+    _GEN_IMPERATIVE_RE = re.compile(
+        r"\b(выбирай\w*|игнорир\w*|не\s+(?:повторяй\w*|пересказывай\w*|воспроизводи\w*)|"
+        r"двига\w*|напиши\w*|перепиши\w*|соблюдай\w*|считаться\s+нарушением)\b",
+        re.IGNORECASE,
+    )
+    _SELF_NPC_RE = re.compile(r"\b(я|мне|меня|мой|моя|моё|мои)\b", re.IGNORECASE)
+
+    @staticmethod
+    def _word_ngrams(text: str, n: int = 3) -> set:
+        import re as _re_n
+
+        words = _re_n.findall(r"[а-яёa-z0-9]+", text.lower())
+        return {tuple(words[i : i + n]) for i in range(len(words) - n + 1)}
+
+    def _is_meta_speech(self, text: str, injected_directive: Optional[str] = None) -> bool:
+        """Ответ обращён к системе/генератору, а не к игровому собеседнику.
+
+        Два структурных признака (сигналы, не окончательный критерий —
+        вердикт Мастера; комбинация грамматики, не буквальные фразы):
+        (а) ответ пересказывает служебную вставку этого вызова — высокий
+            пересловный overlap с injected_directive (модель эхом вернула
+            директиву как «реплику», live hits7 шаг 9);
+        (б) императив к генератору + лексика процесса генерации как объект
+            («твоя реплика», «правила», «попытка») при полном отсутствии
+            1-го лица персонажа — разговор ведут С моделью, не персонаж.
+        Нормальная речь с императивом («Игнорируй его слова») не матчится:
+        объекта-генерации в ней нет.
+        """
+        if injected_directive:
+            common = self._word_ngrams(injected_directive) & self._word_ngrams(text)
+            if len(common) >= 2:
+                return True
+        gen_objects = self._GEN_OBJECT_RE.findall(text)
+        imperatives = self._GEN_IMPERATIVE_RE.findall(text)
+        if self._SELF_NPC_RE.search(text):
+            # персонаж говорит от 1-го лица — это его речь, даже если он
+            # упоминает «правила» или «ответ» (жалобы/реплики о мире)
+            return False
+        # (б) три независимых условия — любое достаточна; пороги настроены
+        # минимизацией ложных срабатываний (вердикт Мастера: «Опять эти
+        # ваши правила!» — жалоба, не мета; «Игнорируй его слова» — речь;
+        # объект императива здесь мир, а не генерация).
+        if len(set(gen_objects)) >= 2:  # лексика генерации переполняет текст
+            return True
+        if gen_objects and imperatives:  # императив К ГЕНЕРАЦИИ + её объект
+            return True
+        return False
+
     # BUG-DLG-018 FIX: Убраны "игрок", "игроки". DM-агент легально использует их в нарративе.
     _FOURTH_WALL_WORDS = [
         "симуляция",
@@ -509,18 +582,23 @@ class ResponseValidator:
     def _leaks_secret(
         self, text: str, forbidden_stems: frozenset[str], recent_text: Optional[str] = None
     ) -> Optional[str]:
-        """FIX-K19-2: реплика содержит слово из запретных основ?"""
-        import re as _re_ls
+        """FIX-K19-2/K19-8: реплика содержит ЗАПРЕТНУЮ ЛЕММУ секрета?
 
-        _stems = {_w[:5] for _w in _re_ls.findall(r"[а-яёa-z0-9]{4,}", text.lower()) if len(_w) >= 5}
+        Обе стороны — леммы pymorphy3 (fallback: слово целиком): точное
+      совпадение вместо подстроки обрубка [:5], ловившей нейтральные
+      слова. forbidden_stems несёт леммы (имя параметра историческое).
+        """
+        from app.services.verbalization.lived_recall import _summary_lemmas
+
+        _stems = _summary_lemmas(text.lower())
         # FIX-K21-9 (DIAG128a): эхо-исключение. Если основа уже звучала в
         # недавнем контексте разговора (игрок сам назвал тему), это эхо,
         # а не утечка: НПС вправе отвечать на тему, поднятую гостем.
         # Убитые реплики в STM не попадают (fallback -> "..."), поэтому
         # самоподдерживающейся утечки нет.
-        _echo_stems = set()
+        _echo_stems: frozenset = frozenset()
         if recent_text:
-            _echo_stems = {_w[:5] for _w in _re_ls.findall(r"[а-яёa-z0-9]{4,}", recent_text.lower()) if len(_w) >= 5}
+            _echo_stems = _summary_lemmas(recent_text.lower())
         for _fs in forbidden_stems:
             if _fs and _fs in _stems and _fs not in _echo_stems:
                 return "secret_leak:" + str(_fs)

@@ -38,7 +38,7 @@ def _make_synthetic_map(wall_id_on_door: bool = False) -> dict:
     }
 
 
-def test_topology_gate_blocks_uncut_wall():
+def test_topology_gate_blocks_uncut_wall() -> None:
     """S-143: Если ребро пересекает неразрезанную стену, ребро удаляется из графа (BUG-TOPO-001 FIX)."""
     # Карта без wall_id на двери (стена не разрезана)
     bad_map = _make_synthetic_map(wall_id_on_door=False)
@@ -57,7 +57,7 @@ def test_topology_gate_blocks_uncut_wall():
     assert _node_a not in connections.get(_node_b, [])
 
 
-def test_topology_gate_allows_cut_wall():
+def test_topology_gate_allows_cut_wall() -> None:
     """S-143: Если дверь разрезает стену (wall_id), компиляция успешна."""
     # Карта с wall_id на двери (стена разрезана)
     good_map = _make_synthetic_map(wall_id_on_door=True)

@@ -23,7 +23,7 @@ from app.services.npc.decision_hub import DecisionHub, EventContext, Intent
 _BASE_RELEVANCE = 0.5
 
 
-def test_target_id_payload_fallback_prevents_uninvited_approach():
+def test_target_id_payload_fallback_prevents_uninvited_approach() -> None:
     """
     Сценарий G2: Игрок обращается к guard_1. EventContext.target_id = None,
     но payload содержит target_id="guard_1".
@@ -71,7 +71,7 @@ def test_target_id_payload_fallback_prevents_uninvited_approach():
     )
 
 
-def test_no_fallback_when_target_id_in_event_context():
+def test_no_fallback_when_target_id_in_event_context() -> None:
     """
     Если EventContext.target_id задан напрямую, fallback на payload
     не должен переопределять или ломать логику.

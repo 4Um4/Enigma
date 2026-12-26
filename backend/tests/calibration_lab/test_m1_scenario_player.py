@@ -58,7 +58,7 @@ def _run_session(steps: int):
 # ── Валидация (house-style preset_io: громкие отказы) ───────────────────
 
 
-def test_default_scenario_loads():
+def test_default_scenario_loads() -> None:
     scenario = load_scenario(_SCENARIO)
     assert scenario.scenario_id == "trust_probe_v1"
     assert len(scenario.events) == 1
@@ -121,7 +121,7 @@ def test_missing_events_rejected(tmp_path):
 # ── Тиковая семантика poll ──────────────────────────────────────────────
 
 
-def test_poll_fires_exactly_on_scheduled_tick():
+def test_poll_fires_exactly_on_scheduled_tick() -> None:
     scenario = Scenario(
         scenario_id="t",
         events=(
@@ -143,7 +143,7 @@ def test_poll_fires_exactly_on_scheduled_tick():
     assert len(player.journal) == 2
 
 
-def test_blackmail_secret_in_payload():
+def test_blackmail_secret_in_payload() -> None:
     scenario = Scenario(
         scenario_id="t",
         events=(ScenarioEvent(tick=1, action="BLACKMAIL", target="npc_a", secret_id="sec_1"),),
@@ -155,7 +155,7 @@ def test_blackmail_secret_in_payload():
 # ── Граница: не второй оркестратор (правило M1) ────────────────────────
 
 
-def test_scenario_player_is_not_second_orchestrator():
+def test_scenario_player_is_not_second_orchestrator() -> None:
     """Прямые касания доменов состояния/решений ядра = красный тест."""
     import app.services.calibration.scenario_player as scenario_player_module
 
@@ -176,7 +176,7 @@ def test_scenario_player_is_not_second_orchestrator():
 # ── Сквозная интеграция (суперсессия test_m1_trust_intervention.py) ────
 
 
-def test_scenario_help_raises_trust_and_clean_statuses():
+def test_scenario_help_raises_trust_and_clean_statuses() -> None:
     """trust_probe_v1: HELP на тике 11 поднимает trust в SSOT; тики без
     error; журнал эмуляций полный (replay-идентичность входа)."""
     from app.services.calibration.experiment_runner import (
@@ -232,7 +232,7 @@ def _kernel_view(final_npc_state: dict) -> dict:
     }
 
 
-def test_scenario_replay_identity():
+def test_scenario_replay_identity() -> None:
     """Мастер-требование S220: один сценарий → идентичный журнал эмуляций
     и финальное состояние ядра (скоуп AC-004; rel-слой — DEBT-QUIESCE,
     в вердикт не входит; body_state — соматический async-слой, тоже

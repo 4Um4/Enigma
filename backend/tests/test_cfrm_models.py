@@ -48,7 +48,7 @@ def make_event():
 
 
 class TestClusterGraph:
-    def test_build_and_neighbors(self):
+    def test_build_and_neighbors(self) -> None:
         """Кластер корректно определяет соседей через boundary_cells."""
         c1 = ClusterDef(cluster_id="loc:hall", boundary_cells=frozenset({"loc:bar"}))
         c2 = ClusterDef(cluster_id="loc:bar", boundary_cells=frozenset({"loc:hall"}))
@@ -57,7 +57,7 @@ class TestClusterGraph:
         assert graph.get_neighbors("loc:hall") == {"loc:bar"}
         assert graph.get_neighbors("loc:bar") == {"loc:hall"}
 
-    def test_update_version(self):
+    def test_update_version(self) -> None:
         """Инкремент версии при дрейфе кластера."""
         c1 = ClusterDef(cluster_id="loc:hall", version=0)
         graph = ClusterGraph(clusters={"loc:hall": c1})
@@ -74,7 +74,7 @@ class TestClusterGraph:
 
 
 class TestEventBufferAndClassification:
-    def test_classify_physical(self):
+    def test_classify_physical(self) -> None:
         result = classify_event("combat")
         assert result.axis == CausalAxis.PHYSICAL
         assert result.confidence == 1.0
@@ -83,17 +83,17 @@ class TestEventBufferAndClassification:
         assert classify_event("player_attacks").axis == CausalAxis.PHYSICAL
         assert classify_event("object_destroyed").axis == CausalAxis.PHYSICAL
 
-    def test_classify_cognitive(self):
+    def test_classify_cognitive(self) -> None:
         assert classify_event("dialogue").axis == CausalAxis.COGNITIVE
         assert classify_event("PLAYER_INSULTS").axis == CausalAxis.COGNITIVE
         assert classify_event("npc_spoke").axis == CausalAxis.COGNITIVE
 
-    def test_classify_social(self):
+    def test_classify_social(self) -> None:
         assert classify_event("theft").axis == CausalAxis.SOCIAL
         assert classify_event("saved_life").axis == CausalAxis.SOCIAL
         assert classify_event("betrayal").axis == CausalAxis.SOCIAL
 
-    def test_classify_unknown_falls_to_cognitive(self):
+    def test_classify_unknown_falls_to_cognitive(self) -> None:
         """Неизвестные события по умолчанию когнитивные (безопасный fallback) с эпистемической неуверенностью."""
         result = classify_event("strange_new_event")
         assert result.axis == CausalAxis.COGNITIVE
@@ -141,7 +141,7 @@ class TestEventBufferAndClassification:
 
 
 class TestClusterOccupancy:
-    def test_add_and_query(self):
+    def test_add_and_query(self) -> None:
         """Сущность добавляется в кластер и находится за O(1)."""
         idx = ClusterOccupancy()
         idx.update_entity("npc_1", "loc:hall")
@@ -152,7 +152,7 @@ class TestClusterOccupancy:
         assert idx.get_entities_in_cluster("loc:hall") == {"npc_1", "npc_2"}
         assert idx.get_entities_in_cluster("loc:bar") == {"player"}
 
-    def test_move_between_clusters(self):
+    def test_move_between_clusters(self) -> None:
         """Перемещение сущности обновляет оба кластера."""
         idx = ClusterOccupancy()
         idx.update_entity("npc_1", "loc:hall")
@@ -162,7 +162,7 @@ class TestClusterOccupancy:
         assert idx.get_entities_in_cluster("loc:hall") == set()  # Пусто
         assert idx.get_entities_in_cluster("loc:bar") == {"npc_1"}
 
-    def test_empty_cluster_cleanup(self):
+    def test_empty_cluster_cleanup(self) -> None:
         """Пустые кластеры не висят в памяти (автоочистка)."""
         idx = ClusterOccupancy()
         idx.update_entity("npc_1", "loc:hall")
@@ -170,7 +170,7 @@ class TestClusterOccupancy:
 
         assert "loc:hall" not in idx.cluster_to_entities
 
-    def test_remove_entity(self):
+    def test_remove_entity(self) -> None:
         """Удаление сущности (смерть) чистит индекс."""
         idx = ClusterOccupancy()
         idx.update_entity("npc_1", "loc:hall")
@@ -179,7 +179,7 @@ class TestClusterOccupancy:
         assert idx.get_cluster("npc_1") is None
         assert idx.get_entities_in_cluster("loc:hall") == set()
 
-    def test_idempotent_update(self):
+    def test_idempotent_update(self) -> None:
         """Повторная вставка в тот же кластер не создаёт артефактов."""
         idx = ClusterOccupancy()
         idx.update_entity("npc_1", "loc:hall")
@@ -193,7 +193,7 @@ class TestClusterOccupancy:
 
 
 class TestClassifyEventDeterministic:
-    def test_100_events_determinism_and_buffer_integrity(self):
+    def test_100_events_determinism_and_buffer_integrity(self) -> None:
         """Система детерминированно классифицирует 100 событий (70 известных, 30 unknown/опечатки) без потерь."""
         import random
 

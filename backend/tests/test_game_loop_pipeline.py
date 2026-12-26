@@ -24,7 +24,7 @@ def mock_deps(tmp_path):
         "memory_manager": MagicMock(
             run_decay_if_needed=MagicMock(return_value=None),
             detect_resonance=MagicMock(return_value=None),
-            apply_identity_weights=MagicMock(),
+            commit_identity_deltas=MagicMock(),
             read_campaign_history=MagicMock(return_value=[]),
         ),
         "dm_orchestrator": AsyncMock(),

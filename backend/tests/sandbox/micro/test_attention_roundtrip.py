@@ -66,7 +66,7 @@ def test_no_data_is_none_not_zero() -> None:
 def test_frozen_immutable() -> None:
     st = create_attention_state("a", AttentionPhase.DETECTED, 5, _obs(5, 3.0))
     with pytest.raises(dataclasses.FrozenInstanceError):
-        st.phase = AttentionPhase.LOST  # type: ignore[misc]
+        st.phase = AttentionPhase.LOST
 
 
 def test_past_observation_rejected() -> None:

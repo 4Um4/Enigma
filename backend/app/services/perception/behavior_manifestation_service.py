@@ -131,6 +131,12 @@ class BehaviorManifestationService:
                         body_state_map[nid] = npc["body_state"]
                     if npc.get("psyche"):
                         psyche_map[nid] = npc["psyche"]
+                    # ARCHAE-фикс: affective_load живёт на верхнем уровне
+                    # npc_raw (integration.py:312), не в psyche-поддикте —
+                    # инжектим его в psyche_map для проекции.
+                    _al = npc.get("affective_load")
+                    if _al is not None:
+                        psyche_map.setdefault(nid, {})["affective_load"] = float(_al)
             logger.debug(
                 f"[MANIFEST] all_npcs_raw count={len(all_npcs_raw)} body_state_ids={list(body_state_map.keys())}"
             )

@@ -60,7 +60,7 @@ def _decompose(router, fragment="В [8 лет] осталась без роди�
 # ── Нормализатор ─────────────────────────────────────────────────────────────
 
 
-def test_normalize_happy():
+def test_normalize_happy() -> None:
     items = ChronicleDecompositionNormalizer.normalize(_GOOD, chronicle_id="c", fragment_ord=0)
     assert len(items) == 1
     assert items[0].kind is EntryKind.EVENT
@@ -68,13 +68,13 @@ def test_normalize_happy():
     assert items[0].needs_confirmation is False
 
 
-def test_normalize_strips_markdown_wrapper():
+def test_normalize_strips_markdown_wrapper() -> None:
     wrapped = "Вот разбор:\n```json\n" + _GOOD + "\n```\nготово"
     items = ChronicleDecompositionNormalizer.normalize(wrapped, chronicle_id="c", fragment_ord=0)
     assert len(items) == 1
 
 
-def test_question_auto_appends_white_spot_option():
+def test_question_auto_appends_white_spot_option() -> None:
     raw = (
         '{"items": [{"kind": "RELATIONSHIP", "draft_payload": {}, "confidence": 0.4, '
         '"question": {"question_id": "q1", "target_span": "стражник", '
@@ -87,7 +87,7 @@ def test_question_auto_appends_white_spot_option():
     assert items[0].needs_confirmation is True
 
 
-def test_vague_relation_membrane_injects_question():
+def test_vague_relation_membrane_injects_question() -> None:
     """Модель уверена (conf=1.0) при расплывчатой связи → мембрана понижает
     conf и инъецирует канонический вопрос с 4 опциями (П3)."""
     raw = (
@@ -109,7 +109,7 @@ def test_vague_relation_membrane_injects_question():
     assert it.confidence <= 0.4 and it.needs_confirmation is True
 
 
-def test_degrade_bad_question_options_drops_option_not_item():
+def test_degrade_bad_question_options_drops_option_not_item() -> None:
     """Мусорная опция LLM ('guardianship') выбрасывается поимённо; вопрос жив
     (реестровые опции + обязательное LEAVE_WHITE_SPOT), item не умирает."""
     raw = (
@@ -124,14 +124,14 @@ def test_degrade_bad_question_options_drops_option_not_item():
     assert "guardianship" not in opts and "SELECT_EXISTING_NPC" in opts and "LEAVE_WHITE_SPOT" in opts
 
 
-def test_degrade_missing_confidence_forces_confirmation():
+def test_degrade_missing_confidence_forces_confirmation() -> None:
     """confidence None → 0.5 + needs_confirmation (честная деградация, не смерть item)."""
     raw = '{"items": [{"kind": "EVENT", "draft_payload": {"summary": "s"}}]}'
     items = ChronicleDecompositionNormalizer.normalize(raw, chronicle_id="c", fragment_ord=0)
     assert items[0].confidence == 0.5 and items[0].needs_confirmation is True
 
 
-def test_vague_relation_membrane_not_triggered_on_precise():
+def test_vague_relation_membrane_not_triggered_on_precise() -> None:
     """Точная формулировка («отец», «дядя») мембрану не запускает."""
     raw = (
         '{"items": [{"kind": "RELATIONSHIP", "draft_payload": {"summary": '
@@ -159,20 +159,20 @@ def test_normalize_fail_loud_no_silent_fallback(raw):
 # ── Декомпозитор (fast path + мок-router) ────────────────────────────────────
 
 
-def test_extract_age_anchors_three_forms():
+def test_extract_age_anchors_three_forms() -> None:
     a = BiographyDecomposer.extract_age_anchors(
         "В [8 лет] осталась без родителей. В 14 лет влюбилась. С 12 лет видела."
     )
     assert a == [14, 12, 8]
 
 
-def test_decompose_empty_fragment_is_honest_failure():
+def test_decompose_empty_fragment_is_honest_failure() -> None:
     r = _decompose(_FakeRouter([_GOOD]), "   ")
     assert r.ok is False and r.items == []
     assert r.error is not None
 
 
-def test_decompose_happy_with_mock_router():
+def test_decompose_happy_with_mock_router() -> None:
     router = _FakeRouter([_GOOD])
     r = _decompose(router)
     assert r.ok is True and len(r.items) == 1
@@ -180,7 +180,7 @@ def test_decompose_happy_with_mock_router():
     assert router.calls == 1
 
 
-def test_decompose_retry_then_success():
+def test_decompose_retry_then_success() -> None:
     router = _FakeRouter(["не json вообще", _GOOD])
     r = _decompose(router)
     assert r.ok is True and router.calls == 2  # ровно один retry (FR-2.2)
@@ -219,14 +219,14 @@ def test_decompose_pool_busy_then_success(monkeypatch):
     assert _slept == [1.0]
 
 
-def test_decompose_double_failure_after_retry():
+def test_decompose_double_failure_after_retry() -> None:
     router = _FakeRouter(["мусор-1", "мусор-2"])
     r = _decompose(router)
     assert r.ok is False and router.calls == 2
     assert "не удалась после retry" in (r.error or "")
 
 
-def test_to_transient_builds_frozen_decomposition():
+def test_to_transient_builds_frozen_decomposition() -> None:
     d = BiographyDecomposer(router=_FakeRouter([]))
     r = DecomposeResult.success([DecompositionItem(kind=EntryKind.EVENT, confidence=1.0)], [8])
     tr = d.to_transient("c1", 3, r)
@@ -236,7 +236,7 @@ def test_to_transient_builds_frozen_decomposition():
 # ── API: структура и границы Pydantic ────────────────────────────────────────
 
 
-def test_chronicle_router_paths_registered():
+def test_chronicle_router_paths_registered() -> None:
     paths = {getattr(r, "path", "") for r in chronicle_router.routes}
     assert any("decompose" in p for p in paths)
     assert any("draft" in p for p in paths)
@@ -273,6 +273,6 @@ def test_canonize_flow_locked_by_open_question(tmp_path):
         store.save_canonical(canon)
 
 
-def test_decompose_request_rejects_empty_fragment():
+def test_decompose_request_rejects_empty_fragment() -> None:
     with pytest.raises(ValidationError):
         DecomposeRequest(campaign_id="c", npc_id="n", fragment_ord=0, fragment="")

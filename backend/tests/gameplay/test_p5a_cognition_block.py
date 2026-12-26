@@ -48,6 +48,20 @@ def _publish_player_insults(harness: TavernGameplayHarness, victim: str, radius:
     )
 
 
+def _sync_future(fn, *args, **kwargs):
+    """Future, исполненный синхронно: полный контракт executor-пула
+    (result/exception/add_done_callback) без потоков. Прод-код зовёт
+    add_done_callback на результате submit (task_scheduler:761)."""
+    import concurrent.futures as _cf
+
+    _fut = _cf.Future()
+    try:
+        _fut.set_result(fn(*args, **kwargs))
+    except Exception as _exc:
+        _fut.set_exception(_exc)
+    return _fut
+
+
 def _install_sync_pool_llm_free(harness: TavernGameplayHarness) -> None:
     """LLM-free setup (mirror _install_sync_pool from test_butterfly).
 
@@ -70,7 +84,7 @@ def _install_sync_pool_llm_free(harness: TavernGameplayHarness) -> None:
         "_SyncPool",
         (),
         {
-            "submit": lambda self, fn, *a, **kw: fn(*a, **kw),
+            "submit": lambda self, fn, *a, **kw: _sync_future(fn, *a, **kw),
             "shutdown": lambda self: None,
         },
     )()
@@ -93,7 +107,7 @@ def _get_epistemic_store(harness: TavernGameplayHarness) -> Any:
 class TestP5ACognitionBlock:
     """P5-A Step 1: verify cognition block contains belief after rumor propagation."""
 
-    def test_belief_reaches_tornin_cognition(self):
+    def test_belief_reaches_tornin_cognition(self) -> None:
         """Player insults Tornin → Lusya tells Tornin → belief in EpistemicStore(tornin).
 
         Cognition block (CognitionContextResolver.resolve_block) содержит belief
@@ -169,7 +183,7 @@ class TestP5ACognitionBlock:
         print("\n[P5-A Step 1] PASSED: Tornin's cognition contains belief about insult")
         print("[P5-A Step 1] Belief reached cognition block — ready for LLM to use it")
 
-    def test_control_no_insult_no_belief(self):
+    def test_control_no_insult_no_belief(self) -> None:
         """Control: no insult → no belief in EpistemicStore(tornin)."""
         _h = TavernGameplayHarness(seed=42, location="tavern")
         _h.new_game()

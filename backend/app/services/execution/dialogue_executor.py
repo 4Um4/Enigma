@@ -29,23 +29,15 @@ logger = logging.getLogger(__name__)
 
 _L_TIMEOUT_SEC: float = 30.0  # 021 calibration (ARCH-022 timeout)
 
-# 2.20 (D3): детерминированные внутриролевые отказы вместо телесного
-# молчания при secret_leak — NPC человек, а не пустое место: отказ
-# словами, без раскрытия тайны. Выбор — md5 контекста реплики
-# (прецедент К0-б / ADR-O-399 Iter2): replay-детерминизм, без LLM.
-_D3_REFUSALS: tuple[str, ...] = (
-    "Об этом я говорить не стану.",
-    "Не для чужих ушей.",
-    "Спроси о чём-нибудь другом.",
-    "На такие вопросы я не отвечаю.",
-    "Эту тему лучше не трогать.",
+# C1 (Dialogue Pipeline Integrity, вердикт Мастера 2026-12-26): служебная
+# директива ретрая живёт ТОЛЬКО в system-канале генерации (prompt isolation) —
+# в теле диалогового промпта технике нет места, модели нечего «переигрывать»
+# в реплику (инцидент: Горан выдал директиву как свою речь, live hits7 шаг 9).
+_LANG_RETRY_DIRECTIVE: str = (
+    "[СЛУЖЕБНОЕ ПРАВИЛО ГЕНЕРАЦИИ (не часть ролевой игры): ответ — только "
+    "кириллицей, ни одного латинского слова; короткая живая реплика персонажа, "
+    "новая по смыслу; служебные строки и формат журнала не воспроизводить.]"
 )
-
-
-def _d3_pick_refusal(key: str) -> str:
-    import hashlib
-
-    return _D3_REFUSALS[int(hashlib.md5(key.encode("utf-8")).hexdigest(), 16) % len(_D3_REFUSALS)]
 
 
 class DialogueContractViolation(Exception):
@@ -167,6 +159,9 @@ class DialogueExecutor:
         # machine-id латиницей BY DESIGN — LANG_LEAK (замок S292) к ней не
         # применяется: ложный ретрай звал LLM с потока петли → RE-D2.
         _text_source = "deterministic"
+        # C1: инвариант «невалидная генерация ≠ игровое событие» — флаг отказа
+        # от реплики (молчание/отклонение) для всех потребителей Artifact.
+        _no_valid_response = False
         logger.debug(f"[DIALOGUE_EXEC] Executing task for {task.owner_id} -> {req.target_id} on topic '{req.topic}'")
 
         # EMB-1 E1.1 (SPEAK-GATE): тело не способно говорить — слова не
@@ -184,6 +179,11 @@ class DialogueExecutor:
                     "speaker_id": task.owner_id,
                     "target_id": req.target_id,
                     "text": "…",
+                    # C2.3 residue 1: телесный speak-gate означает отсутствие
+                    # реплики, а не NPC_SPOKE с текстом-маркером. Materializer
+                    # не публикует такой Artifact; настоящая реплика «…» при
+                    # can_speak=True этот структурный флаг не получает.
+                    "no_valid_response": True,
                     "exposure": req.exposure.semantic,
                     "topic": req.topic,
                     "emotional_state": req.emotional_state,
@@ -357,24 +357,16 @@ class DialogueExecutor:
                 f"[LANG_LEAK] {task.owner_id}: latin_share={_latin_share(text):.2f} "
                 f"text={text[:80]!r} — retry with reinforced directive"
             )
+            _no_valid_response = False
             _retry_timer = None  # пред-связывание: finally ссылается всегда
             try:
                 import threading as _th
 
                 _retry_timer = _th.Timer(_L_TIMEOUT_SEC, self._router._abort_generation)
                 _retry_timer.start()
-                _reinforced = (
-                    (  # noqa: ENIGMA001
-                        f"{req.prepared_prompt}\n\n[СТРОГО: ответ ТОЛЬКО кириллицей. "
-                        f"Ни одного латинского слова. Предыдущая попытка отклонена.]"
-                    )
-                    if req.prepared_prompt
-                    else None
-                )
-                _retry_req = (
-                    type(req)(**{**req.__dict__, "prepared_prompt": _reinforced}) if hasattr(req, "__dict__") else req
-                )
-                text = self._generate_with_router(task, _retry_req, _verdict)
+                # C1: директива — в системный канал (prompt isolation),
+                # тело диалогового промпта не перезаписывается.
+                text = self._generate_with_router(task, req, _verdict, extra_directive=_LANG_RETRY_DIRECTIVE)
             except Exception as _retry_err:
                 logger.error(f"[LANG_LEAK] retry failed for {task.owner_id}: {_retry_err}")
             finally:
@@ -387,18 +379,27 @@ class DialogueExecutor:
                         logger.debug(f"[LANG_LEAK] retry timer cancel skipped: {_cancel_err}")
         # A1: LANG_LEAK гейтит ТОЛЬКО текст LLM-происхождения. Детерминированный
         # текст публикуется как есть (machine-id ≠ language leak).
+        # C1 (инвариант «невалидная генерация ≠ игровое событие»): латиница
+        # после ретрая НЕ публикуется (прежде — «publishing as-is»): невалидная
+        # генерация не становится репликой, памятью и свидетельством.
         if _text_source == "llm" and _latin_share(text) >= 0.25:
             logger.error(
                 f"[LANG_LEAK] {task.owner_id}: retry still leaked "
-                f"(share={_latin_share(text):.2f}) — publishing as-is (honest degradation)"
+                f"(share={_latin_share(text):.2f}) — NO_VALID_RESPONSE: реплика не публикуется"
             )
+            text = "…"
+            _no_valid_response = True
 
         # P6/E1 (S255): эмит — ТОЧКА УСПЕШНОЙ ДОСТАВКИ (DISCOVERY IS
         # DELIVERY: решение P5 материально только при доставленной
         # реплике; error-ветки выше не эмитят). Заменил вызов парсера
         # (V8-MVP-12): текст НЕ источник discovery — PROVENANCE, NOT
         # STRINGS. Писатель :109 — отдельным шагом ПОСЛЕ T8/T3.
-        self._emit_dialogue_outcome(task, req, _verdict)
+        # C1 (инвариант Мастера): невалидная генерация (молчание/отказ)
+        # НЕ создаёт свидетельства — доставка не состоялась, как в
+        # speak-gate-ветке; эмит пропускается.
+        if not _no_valid_response:
+            self._emit_dialogue_outcome(task, req, _verdict)
 
         # B4-P5B-NAMEMAP: executor уже резолвит имена спикера — сохраняем
         # соответствие в Artifact, чтобы верификатор видел ту же картину.
@@ -441,6 +442,10 @@ class DialogueExecutor:
                 # topic"). Потребители решают по полю, что является прямой
                 # речью, — data-driven, без парсинга текста (S292-замок цел).
                 "text_source": _text_source,
+                # C1 (инвариант «невалидная генерация ≠ игровое событие»):
+                # True = реплики не было (молчание/отказ); память, убеждения
+                # и свидетельства этот результат не потребляют.
+                "no_valid_response": _no_valid_response,
             },
         )
 
@@ -720,8 +725,19 @@ class DialogueExecutor:
                 return 0.0
         return None
 
-    def _generate_with_router(self, task: QueuedTask, req: DialogueRequest, verdict: Any = None) -> str:
-        """Генерация через ModelRouter. Не блокирует симуляцию (Правило 2 ТЗ)."""
+    def _generate_with_router(
+        self,
+        task: QueuedTask,
+        req: DialogueRequest,
+        verdict: Any = None,
+        extra_directive: str = "",
+    ) -> str:
+        """Генерация через ModelRouter. Не блокирует симуляцию (Правило 2 ТЗ).
+
+        extra_directive (C1, prompt isolation): служебная директива этого
+        вызова — передаётся в СИСТЕМНОЙ части промпта; тело диалога остаётся
+        чистым от техники (модели нечего копировать как «реплику»).
+        """
         ctx = self._get_context(task.campaign_id, task.owner_id)
 
         # L-05 FIX: Резолвим target_id в имя для LLM, чтобы избежать утечки ID в реплики
@@ -730,6 +746,15 @@ class DialogueExecutor:
         _target_name = self._resolve_name_for(task.campaign_id, task.owner_id, req.target_id) if req.target_id else ""
 
         # L-04: Жёсткий system prompt с языковыми правилами
+        # C1 (источник латиницы): тема — служебный стем npc_id («blacksmith»);
+        # латиница в промпте провоцирует латиницу в ответе (LANG_LEAK-цикл —
+        # «бороться с последствиями собственной сериализации»). Кириллическое
+        # отображение: имя цели (провенанс FIX-K1) или нейтральное.
+        import re as _re_topic
+
+        _topic_display: str = req.topic
+        if _re_topic.search(r"[A-Za-z]", str(_topic_display)):
+            _topic_display = _target_name or "текущий разговор"
         system_prompt = (
             "Ты — NPC в мире ENIGMA (тёмное фэнтези). Твоя задача — сказать одну короткую реплику (1-2 предложения). "
             "Говори ТОЛЬКО на русском языке. Не используй китайские иероглифы, английский текст или системные теги. "
@@ -747,7 +772,8 @@ class DialogueExecutor:
             "сказанного и не меняй версию — развивай тему. "
             "Не повторяй дословно свои предыдущие реплики из [Контекст текущего разговора] — "
             "каждая реплика двигает разговор дальше. "
-            f"Тема разговора: {req.topic}. Намерение: {req.intent_type}."
+            f"Тема разговора: {_topic_display}. Намерение: {req.intent_type}."
+            + (f"\n{extra_directive}" if extra_directive else "")
         )
 
         # T-02: Добавляем crystallized beliefs в промпт, чтобы LLM знала отношение NPC
@@ -897,7 +923,11 @@ class DialogueExecutor:
             logger.warning("[SCENE-BLK] fail-open: %s", _sc_err)
 
         # V8-DLG-10 FIX: Используем prepared_prompt (из VerbalizationContext) или fallback на ручную сборку
+        # C3: имя и профессия раздельно; npc_id как естественное имя не подставляем.
+        _occupation = str(ctx.get("occupation", "") or "").strip()
         _identity_block = f"[Кто ты] Твоё имя: {ctx.get('name', task.owner_id)}."
+        if _occupation:
+            _identity_block += f" Ты — {_occupation}."
         _desc = str(ctx.get("description", "") or "").strip()
         if _desc:
             _identity_block += f" Кратко о тебе: {_desc[:200]}."
@@ -911,6 +941,12 @@ class DialogueExecutor:
                 f"Твоё имя: {ctx.get('name', task.owner_id)}. "
                 f"Краткое описание твоей натуры: {ctx.get('description', 'неизвестно')}. "
             )
+            if _occupation:
+                user_prompt = (
+                    f"Твоё имя: {ctx.get('name', task.owner_id)}. "
+                    f"Ты — {_occupation}. "
+                    f"Краткое описание твоей натуры: {ctx.get('description', 'неизвестно')}. "
+                )
             if ctx.get("voice_profile"):
                 user_prompt += f"Твоя манера речи: {ctx['voice_profile']}. "
             if ctx.get("backstory"):
@@ -955,6 +991,8 @@ class DialogueExecutor:
         # Fail-open: любая ошибка -> реплика без директивы, как прежде.
         _forbidden_stems: frozenset[str] = frozenset()  # FIX-K19-2: решето тайны
         _secret_directive = ""
+        _sg_spec = None  # ADR-O-454A: каркас охраны — им же питается резерв (Д)
+        _sg_gender = ""  # пол говорящего: выбор из пар m/f в резервных клаузах
         try:
             if (req.target_id or "") != "player":
                 logger.debug("[SECRET-GATE] skip: target=%r (не разговор с игроком)", req.target_id)
@@ -1137,71 +1175,77 @@ class DialogueExecutor:
                             # п.3: текст директивы охраны — единый, живёт
                             # в модуле disclosure_policy (один источник).
                             import app.services.verbalization.disclosure_policy as _sg_dpm
+                            import app.services.verbalization.speech_act as _sa
 
-                            _secret_directive = _sg_dpm.GUARD_DIRECTIVE
+                            # ADR-O-454A.1/Г.2: каркас SpeechActSpec с осями
+                            # из существующих сигналов NPC (страх/стресс/
+                            # эмоция/черты/доверие); без осей (lived-путь) —
+                            # прежний текст байт-в-байт (тест speech_act).
+                            _sg_cat, _ = _sg_dpm.classify_category(
+                                str(_loud_getattr(_sg_items[0], "summary", "") or "")
+                            )
+                            _sg_drives = _sg_state.drives_runtime or {}
+                            _sg_spec = _sa.spec_from_signals(
+                                "withhold",
+                                _sg_cat,
+                                stress=float(_sg_state.stress or 0.0),
+                                emotion_tag=getattr(_sg_state, "emotion", "") or "",
+                                threat=float(_sg_state.perceptual_kernel.threat_gradient or 0.0),
+                                fear_drive=float(_sg_drives.get("fear", 0.0) or 0.0),
+                                resentment=float(_sg_state.resentment or 0.0),
+                                trust=_sg_trust,
+                            )
+                            _secret_directive = _sa.spec_to_directive(_sg_spec)
+                            _sg_gender = str(getattr(_sg_state, "gender", "") or "")
                             # FIX-K19-2: решето тайны — основы слов из
                             # секретных бирок становятся запретными.
-                            import re as _fs_re
 
-                            _forbidden = set()
+                            # K19-8 (вопрос Мастера о 100 живущих NPC): леммы —
+                            # функция от СЛОВ (кэш словарный, глобальный), не от
+                            # секретов; решето строится из живой памяти. Обрубок
+                            # [:5] ловил нейтральные слова («измен» в «изменении»);
+                            # лемм-совпадение точное («измена» != «изменение»).
+                            from app.services.verbalization.lived_recall import (
+                                _summary_lemmas,
+                                lemma,
+                            )
+
+                            # Порог 6 (урок r7): леммы короче 6 символов
+                            # (служебные «то/что/без», связочный «знать») —
+                            # не маркеры секрета; в решете они душат речь.
+                            _forbidden: set = set()
                             for _fs_m in _sg_items:
                                 _fs_sum = str(_loud_getattr(_fs_m, "summary", "") or "").lower()
-                                for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_sum):
-                                    if len(_fs_w) >= 5:
-                                        _forbidden.add(_fs_w[:5])
+                                _forbidden |= {_l for _l in _summary_lemmas(_fs_sum) if len(_l) >= 6}
                             # FIX-K19-8: в бою 16:0x «Упал в гильдии...»
                             # прошло — в сводках этой сессии слова
                             # «гильдия» не оказалось. Директива сама
                             # называет запретные темы — её слова тоже
                             # становятся основами решета.
-                            for _fs_w in _fs_re.findall(
-                                r"[а-яёa-z0-9]{4,}",
-                                "гильдия гильдии преступный преступное мастер мастеров",
-                            ):
-                                if len(_fs_w) >= 5:
-                                    _forbidden.add(_fs_w[:5])
+                            for _fs_w in ("гильдия", "преступный", "мастер"):
+                                _forbidden.add(lemma(_fs_w))
                             # П.5-live (вердикт Мастера 2026-12-20): слово, публично
                             # употребляемое самим NPC, не может быть утечкой — иначе
                             # реплика с собственным именем («Я кузнец Орм») падает в
                             # secret_leak, и NPC отказывается отвечать на «А вы кто?».
-                            # Вычитаем основы не-секретного канона из решета (одно
-                            # вычисленное правило, без перечислений слов).
-                            from app.services.chronicle import chronicle_seeder as _fs_cseed
-
-                            _fs_doc = _fs_cseed.canonical_chronicle(task.owner_id)
-                            if _fs_doc:
-                                _fs_public = " ".join(
-                                    str(_loud_getattr(_e, "summary", "") or "").lower()
-                                    for _e in _fs_doc.entries
-                                    if not getattr(_e, "is_secret", False)
-                                )
-                                _fs_pub_stems = {
-                                    _fs_w[:5]
-                                    for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_public)
-                                    if len(_fs_w) >= 5
-                                }
-                                _forbidden -= _fs_pub_stems
-                            # П.5-live (вердикт Мастера): слово, публично употребляемое
-                            # самим NPC, не может быть утечкой — иначе реплика с собственным
-                            # именем («Я кузнец Орм») падает в secret_leak и NPC отказывается
-                            # отвечать на «А вы кто?». Публичный текст = payload-summaries
-                            # канона МИНУС секретные записи (совпадение summary, вычислено).
+                            # Публичная запись = не-секрет по ФЛАГУ ИЛИ её текст не
+                            # совпадает с секретными summary (урок r10: это были два
+                            # разных правила вычитания — union, не дубль; конъюнкция
+                            # сужала вычитание и возвращала secret_leak на собственных
+                            # темах NPC). Единственная пара «не вычитается»: флаг
+                            # секретного текста И текст совпадает с секретным.
                             from app.services.chronicle import chronicle_seeder as _fs_cseed
 
                             _fs_secret_sums = {str(_loud_getattr(_m, "summary", "") or "").lower() for _m in _sg_items}
                             _fs_doc = _fs_cseed.canonical_chronicle(task.owner_id)
                             if _fs_doc:
                                 _fs_public = " ".join(
-                                    str((_e.payload or {}).get("summary") or "").lower()
+                                    ((str((_e.payload or {}).get("summary") or "") or str(_loud_getattr(_e, "summary", "") or "")).lower())
                                     for _e in _fs_doc.entries
-                                    if str((_e.payload or {}).get("summary") or "").lower() not in _fs_secret_sums
+                                    if (not getattr(_e, "is_secret", False))
+                                    or (str((_e.payload or {}).get("summary") or "").lower() not in _fs_secret_sums)
                                 )
-                                _fs_pub_stems = {
-                                    _fs_w[:5]
-                                    for _fs_w in _fs_re.findall(r"[а-яёa-z0-9]{4,}", _fs_public)
-                                    if len(_fs_w) >= 5
-                                }
-                                _forbidden -= _fs_pub_stems
+                                _forbidden -= _summary_lemmas(_fs_public)
                             _forbidden_stems = frozenset(_forbidden)
                             logger.info(
                                 "[SECRET-GATE] sieve armed for %s: %d stems (%s)",
@@ -1216,7 +1260,20 @@ class DialogueExecutor:
                                 _sg_trust,
                             )
         except Exception as _sg_e:
-            logger.warning("[SECRET-GATE] failed (fail-open): %s", _sg_e)
+            # ADR-O-460 (Fail-Closed, вердикт Мастера 2026-12-25): сбой охранника
+            # НЕ снимает охрану. Независимый предохранитель — статический канон
+            # охраны ставится ДО генерации (просьба к LLM «не раскрывай» сама по
+            # себе мерой не считается); обычные темы не блокируются, защищаемые
+            # и неопределённые — блокируются без догадок. Восстановление =
+            # следующий успешный engaged (логируется в основном пути).
+            import app.services.verbalization.disclosure_policy as _sg_dpm_fc
+
+            _secret_directive = _sg_dpm_fc.GUARD_DIRECTIVE
+            logger.warning(
+                "[SECRET-GATE][FAIL-CLOSED] npc=%s охрана в аварийном режиме (общая охрана вместо резолва): %s",
+                task.owner_id,
+                _sg_e,
+            )
         # DEF-MEM-LIVE (FIX-K7): lived-memory блок — воспоминания, которые
         # РЕАЛЬНО есть у НПС, отобранные по контексту разговора (topic +
         # адресат + нить диалога). Закон Мастера: знание только из прожитой
@@ -1286,86 +1343,55 @@ class DialogueExecutor:
                 # Ш3-Фаза2: основы слов — прецедент FIX-K13 (SECRET-GATE, этот же
                 # файл): падежи ломали поиск («гильдия» не лежит внутри «гильдии»).
                 _lived_stems = {_w[:5] for _w in _lived_tokens if len(_w) >= 5}
-                _lived_scored = []
-                _lived_seen = set()
-                # п.3 (ревизия 2026-12-21): вычисляемая секретность.
-                _l_suppressed: list[str] = []
                 _l_trust = self._asker_trust(task.campaign_id, task.owner_id, str(req.target_id or ""))
-                from app.domain.desire import is_desire_question as _is_desire_question
+                # Шаг 4.1 (Ориентир-1): категорию определяет ВОПРОС игрока
+                # (req.topic — «ответить: <текст>»), не весь контекст:
+                # лексика STM не должна сама открывать двери категорий.
+                from app.domain.recall_query import classify_recall_question as _classify_q
 
-                # П.4 подшаг 2: дверь desire/fantasy в lived-блок открыта
-                # только вопросом о мечтах; вне её авторские желания
-                # не конкурируют с прожитой жизнью (эталон p4_base инертен).
-                _desire_q = _is_desire_question(_lived_query)
-                import app.services.verbalization.disclosure_policy as _dpm
-                for _lm_item in _lived_mems:
-                    _l_sum = str(_loud_getattr(_lm_item, "summary", "") or "").lower()
-                    if not _l_sum:
-                        continue
-                    # FIX-K16: «прожитая жизнь» — это ПРОШЛОЕ, а не текущий
-                    # разговор. Прежде сегодняшние реплики (уже лежащие в STM)
-                    # попадали в блок воспоминаний и втыкались в промпт
-                    # вторым и третьим экземпляром — модель заикалась эхом.
-                    _l_key = _l_sum[:80]
-                    if _l_key in _lived_seen:
-                        continue
-                    if _stm_text and _l_sum[:60] in str(_stm_text).lower():
-                        continue
-                    _lived_seen.add(_l_key)
-                    _l_score = sum(2 for _w in _lived_tokens if _w in _l_sum) + sum(1 for _st in _lived_stems if _st in _l_sum)
-                    _l_tid = str(_loud_getattr(_lm_item, "target_id", "") or "")
-                    if _l_tid and _l_tid == str(req.target_id or ""):
-                        _l_score += 3
-                    if _desire_q:
-                        # Авторские желания отвечают на вопрос о мечтах:
-                        # desire — прямой ответ (+3), fantasy — рассказ (+2).
-                        _l_etype = str(_loud_getattr(_lm_item, "event_type", "") or "").lower()
-                        if _l_etype == "desire":
-                            _l_score += 3
-                        elif _l_etype == "fantasy":
-                            _l_score += 2
-                    if _l_score > 0:
-                        _l_known = {
-                            str(_loud_getattr(_lm_item, "actor_id", "") or ""),
-                            str(_loud_getattr(_lm_item, "target_id", "") or ""),
-                        } | {str(_k) for _k in (_loud_getattr(_lm_item, "known_by", ()) or ())}
-                        _l_known.discard("")
-                        _l_dec = _dpm.disclosure_policy(
-                            _l_sum,
-                            asker_id=str(req.target_id or ""),
-                            known_ids=_l_known,
-                            trust=_l_trust,
-                        )
-                        if _l_dec == "disclose":
-                            _lived_scored.append(
-                                (_l_score, float(getattr(_lm_item, "importance", 0.0) or 0.0), _l_sum)
-                            )
-                        else:
-                            _l_suppressed.append(_l_sum)
-                if _l_suppressed:
+                # Шаг 5 приёмка (live_s5_r1): req.topic — это шаблон-инструкция
+                # («ответить игроку…»), не слова игрока: классификатор на ней
+                # всегда OTHER, и мечты/стаж не поднимаются (Люся ответила «…»
+                # на вопрос о мечте). Слова игрока — npc_npc_context (FIX-K14);
+                # пусто — фолбэк на req.topic.
+                _pc_ctx = str(_loud_getattr(req, "npc_npc_context", "") or "")
+                _l_q_kind = _classify_q(_pc_ctx or str(req.topic or ""))
+                # Шаг 4.2а (Ориентир-1): единая функция скоринга и политики
+                # (DESIRE/DURATION/PAST/OTHER; лексика — запасной путь;
+                # disclosure_policy одна для DM и lived).
+                from app.services.verbalization.lived_recall import select_lived_memories as _select_lived
+
+                _l_sel = _select_lived(
+                    _lived_mems,
+                    _lived_tokens,
+                    _lived_stems,
+                    _stm_text,
+                    asker_id=str(req.target_id or ""),
+                    asker_trust=_l_trust,
+                    q_kind=_l_q_kind,
+                )
+                if _l_sel.suppressed:
                     # Политика закрыла релевантные записи: содержимое в
                     # промпт не попадает, охрана встаёт (тот же механизм
                     # SECRET-GATE; решение вычислено, не прочитано из флажка).
                     if not _secret_directive:
-                        _secret_directive = _dpm.GUARD_DIRECTIVE
+                        _secret_directive = _l_sel.guard_directive
                     logger.info(
                         "[DISCLOSURE] %s -> %s: закрыто %d записей (%s)",
                         task.owner_id,
                         req.target_id,
-                        len(_l_suppressed),
-                        "; ".join(s[:40] for s in _l_suppressed[:3]),
+                        len(_l_sel.suppressed),
+                        "; ".join(s[:40] for s in _l_sel.suppressed[:3]),
                     )
-                if _lived_scored:
-                    _lived_scored.sort(key=lambda _t: (_t[0], _t[1]), reverse=True)
-                    _lived_lines = [f"- {_l_sum}" for _l_s, _l_i, _l_sum in _lived_scored[:5]]
+                if _l_sel.lines:
                     _lived_block = (
                         "[Ты помнишь из прожитой жизни] (твои РЕАЛЬНЫЕ воспоминания; "
-                        "опирайся на них, факты сверх них не выдумывай):\n" + "\n".join(_lived_lines) + "\n"
+                        "опирайся на них, факты сверх них не выдумывай):\n" + "\n".join(_l_sel.lines) + "\n"
                     )
                     logger.info(
                         "[LIVED-MEM] injected %d/%d memories for %s (tokens=%s)",
-                        min(5, len(_lived_scored)),
-                        len(_lived_scored),
+                        len(_l_sel.lines),
+                        len(_l_sel.lines) + len(_l_sel.suppressed),
                         task.owner_id,
                         sorted(_lived_tokens)[:8],
                     )
@@ -1544,12 +1570,16 @@ class DialogueExecutor:
                     "narration",
                     "secret_leak",
                     "not_addressed",
+                    "meta_speech",
                 )
                 or str(_violation or "").startswith("secret_leak")
             ):
                 try:
-                    _retry_prompt = (
-                        user_prompt + "\n\n[СТРОГО: ответ ТОЛЬКО кириллицей. Ни одного латинского слова. "
+                    # C1: директива ретрая — в СИСТЕМНОМ канале (prompt
+                    # isolation); тело промпта чистое, модели нечего копировать
+                    # как «реплику» (инцидент Горана, live hits7 шаг 9).
+                    _retry_directive = (
+                        "[СТРОГО: ответ ТОЛЬКО кириллицей. Ни одного латинского слова. "
                         "Предыдущая попытка отклонена. Ответь короткой живой репликой, НОВОЙ "
                         "по смыслу: НЕ повторяй свои предыдущие реплики из контекста разговора "
                         "и не пересказывай уже сказанное — двигай разговор дальше.]"
@@ -1557,14 +1587,14 @@ class DialogueExecutor:
                     # 2.20 (D3): ретрай при утечке получает прицельную
                     # директиву отказа (generic-кириллица тайну не спасает).
                     if str(_violation or "").startswith("secret_leak"):
-                        _retry_prompt += (
+                        _retry_directive += (
                             "\n[СТРОГО: предыдущая попытка раскрывала чужую тайну. НИ СЛОВА о запретной теме. "
                             "Внутри роли откажись отвечать: короткий живой отказ, без подтверждения и отрицания.]"
                         )
                     _retry_raw = self._router.request_for_agent(
                         agent_name="npc",
-                        prompt=_retry_prompt,
-                        system_prompt=system_prompt,
+                        prompt=user_prompt,
+                        system_prompt=system_prompt + "\n" + _retry_directive,
                         params=GenerationParams(max_tokens=220, repeat_penalty=1.2),
                     )
                     if isinstance(_retry_raw, str) and _retry_raw.strip():
@@ -1573,9 +1603,12 @@ class DialogueExecutor:
                             recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
                             forbidden_stems=_forbidden_stems,
                             direct_address=((req.target_id or "") == "player"),
-                player_prefix=(str(_target_name or "").lower() or None),
+                            player_prefix=(str(_target_name or "").lower() or None),
                             can_speak=getattr(req, "can_speak", True),
                             can_move=getattr(req, "can_move", True),
+                            # C1: ответ ретрая проверяется на пересказ служебной
+                            # вставки (инвариант «невалидная генерация ≠ событие»).
+                            injected_directive=_retry_directive,
                         )
                         if not _retry_validation.is_fallback:
                             logger.info(
@@ -1611,6 +1644,109 @@ class DialogueExecutor:
                                 raw = _retry_raw
                 except Exception as _retry_e:
                     logger.warning("[DIALOGUE_EXEC] non_russian retry failed: %s", _retry_e)
+
+            # ADR-O-454B V1: детектор прямого противоречия клеймам. Валидный
+            # черновик против клейма имени игрока (NAME, polarity=True) в
+            # ЭПИСТЕМИКЕ САМОГО адресата (§17: чужие store не читаются).
+            # Порядок: pass -> лог; противоречие -> ОДНА перегенерация с
+            # прицельной директивой (только клейм самого NPC); снова
+            # противоречие/брак -> детерминированная безопасная клауза.
+            # Логи [CLAIM-CONTRADICTION] без тихих пропусков.
+            _cc_name = None
+            if (
+                (not validation.is_fallback)
+                and (req.target_id or "") == "player"
+                and self._epistemic_store is not None
+            ):
+                try:
+                    from app.services.verbalization.claim_contradiction import (
+                        detect_claim_contradiction as _cc_detect,
+                    )
+                    from app.services.verbalization.claim_contradiction import (
+                        fallback_name_reply as _cc_fallback,
+                    )
+                    from app.services.verbalization.claim_contradiction import (
+                        resolve_known_name as _cc_resolve,
+                    )
+
+                    _cc_name = _cc_resolve(
+                        self._epistemic_store.get_all_for_agent(task.owner_id),
+                        str(req.target_id or "player"),
+                    )
+                    if _cc_name:
+                        _cc_verdict = _cc_detect(
+                            str(_loud_getattr(validation, "text", "") or raw), _cc_name
+                        )
+                        if not _cc_verdict:
+                            logger.info(
+                                "[CLAIM-CONTRADICTION] npc=%s claim=name:%s verdict=pass",
+                                task.owner_id,
+                                _cc_name,
+                            )
+                        else:
+                            logger.info(
+                                "[CLAIM-CONTRADICTION] npc=%s claim=name:%s verdict=retry (%s)",
+                                task.owner_id,
+                                _cc_name,
+                                _cc_verdict,
+                            )
+                            _cc_retry_prompt = (
+                                user_prompt
+                                + f"\n\n[СТРОГО: тебе известно имя собеседника — он представился как «{_cc_name}». "
+                                + "НЕ отрицай это знание, не переспрашивай имя и не говори, что не знаешь его. "
+                                + "Отвечай по существу вопроса.]"
+                            )
+                            _cc_raw = self._router.request_for_agent(
+                                agent_name="npc",
+                                prompt=_cc_retry_prompt,
+                                system_prompt=system_prompt,
+                                params=GenerationParams(max_tokens=220, repeat_penalty=1.2),
+                            )
+                            if isinstance(_cc_raw, str) and _cc_raw.strip():
+                                _cc_val = self._validator.validate(
+                                    _cc_raw,
+                                    recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
+                                    forbidden_stems=_forbidden_stems,
+                                    direct_address=True,
+                                    player_prefix=(str(_target_name or "").lower() or None),
+                                    can_speak=getattr(req, "can_speak", True),
+                                    can_move=getattr(req, "can_move", True),
+                                )
+                                _cc_again = _cc_detect(str(_cc_val.text or ""), _cc_name)
+                                if not _cc_val.is_fallback and not _cc_again:
+                                    validation, raw = _cc_val, _cc_raw
+                                    logger.info(
+                                        "[CLAIM-CONTRADICTION] npc=%s claim=name:%s verdict=pass (after retry)",
+                                        task.owner_id,
+                                        _cc_name,
+                                    )
+                                else:
+                                    _cc_fb = _cc_fallback(str(task.campaign_id or ""), str(task.owner_id), _cc_name)
+                                    _cc_fb_val = self._validator.validate(
+                                        _cc_fb,
+                                        recent_text=(((_stm_text or "") + "\n" + (_history_text or "")).strip() or None),
+                                        forbidden_stems=_forbidden_stems,
+                                        direct_address=True,
+                                        player_prefix=(str(_target_name or "").lower() or None),
+                                        can_speak=getattr(req, "can_speak", True),
+                                        can_move=getattr(req, "can_move", True),
+                                    )
+                                    if not _cc_fb_val.is_fallback:
+                                        validation, raw = _cc_fb_val, _cc_fb
+                                    logger.info(
+                                        "[CLAIM-CONTRADICTION] npc=%s claim=name:%s verdict=fallback",
+                                        task.owner_id,
+                                        _cc_name,
+                                    )
+                            else:
+                                logger.info(
+                                    "[CLAIM-CONTRADICTION] npc=%s claim=name:%s verdict=fallback (retry empty)",
+                                    task.owner_id,
+                                    _cc_name,
+                                )
+                except Exception as _cc_e:
+                    # D5-паттерн: деградация канала, не тика (честный лог)
+                    logger.warning("[CLAIM-CONTRADICTION] gate failed (fail-open): %s", _cc_e)
             if validation.is_fallback:
                 # IPT-CLEANUP: WARNING → INFO. IPT использует fallback/stub LLM, который может возвращать не-русский текст.
                 # В production это останется WARNING, но для IPT-лога это ожидаемый шум.
@@ -1663,18 +1799,31 @@ class DialogueExecutor:
                     logger.warning("[K23-IMPULSE] queue failed for %s: %s", task.owner_id, _k23_err)
             if validation.is_fallback:
                 # 2.20 (D3): при secret_leak телесное молчание «…» заменено
-                # внутриролевым отказом (детерминированный пул _D3_REFUSALS).
-                # Остальные нарушения — прежний контракт молчания (FIX-K15).
+                # внутриролевым отказом. ADR-O-454A.2 (Д): отказ собирает
+                # резервный конструктор из целых клауз по Voice-профилю NPC
+                # (тот же SpeechActSpec, что в директиве охраны; без LLM;
+                # ключ md5 — прежний, прецедент К0-б). Остальные нарушения —
+                # прежний контракт молчания (FIX-K15).
                 _final_violation = str(_loud_getattr(validation, "violation", None) or "")
                 if _final_violation.startswith("secret_leak"):
-                    _refusal = _d3_pick_refusal(
-                        "{0}:{1}:{2}:{3}:{4}".format(
+                    from app.services.verbalization.refusal_builder import (
+                        build_refusal as _d3_build,
+                    )
+                    from app.services.verbalization.speech_act import (
+                        spec_for_verdict as _d3_default_spec,
+                    )
+
+                    _refusal = _d3_build(
+                        _sg_spec if _sg_spec is not None else _d3_default_spec("withhold"),
+                        npc_id=str(task.owner_id or ""),
+                        gender=_sg_gender,
+                        key="{0}:{1}:{2}:{3}:{4}".format(
                             task.campaign_id,
                             task.owner_id,
                             req.target_id,
                             req.topic,
                             _loud_getattr(task, "tick", 0),
-                        )
+                        ),
                     )
                     logger.info(
                         "[D3-REFUSAL] %s: %s -> внутриролевой отказ (не «…»)",

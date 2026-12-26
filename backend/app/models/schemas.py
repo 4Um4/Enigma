@@ -90,6 +90,10 @@ class ChatTurnResponse(BaseModel):
     # Шаг C (UX-FB): фидбек боя игроку — промах/вне досягаемости.
     # Observation-only выжимка shared_context.combat_data; None = боя не было.
     combat_feedback: Optional[Dict[str, Any]] = None
+    # C2 (микрофон диалога): True = адресат диалога молчал — перехват чужого
+    # NPC отклонён, dm_response = канон молчания («…»), не выдуманная реплика
+    # и не чужой монолог. Observation-only флаг (прецедент llm_degraded).
+    partner_silent: bool = False
 
 
 # ADR-030: Avatar Creation Vector — Вектор Начальных Условий Гибридной Сущности

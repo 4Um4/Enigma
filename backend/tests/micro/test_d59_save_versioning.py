@@ -76,15 +76,15 @@ class TestDetector:
 
 
 class TestMigratorPure:
-    def test_v0_to_v1(self):
+    def test_v0_to_v1(self) -> None:
         out = sm.migrate_payload_to_v1({"scene_state": V0_SCENE, "metadata": V0_META}, SOURCE_V0_SINGLE)
         assert out == {"metadata": V0_META, "scenes": {"tavern": V0_SCENE}, "schema_version": 1}
 
-    def test_v0_without_location_defaults(self):
+    def test_v0_without_location_defaults(self) -> None:
         out = sm.migrate_payload_to_v1({"scene_state": {"a": 1}}, SOURCE_V0_SINGLE)
         assert out["scenes"] == {"default": {"a": 1}}
 
-    def test_unknown_source_raises(self):
+    def test_unknown_source_raises(self) -> None:
         with pytest.raises(ValueError):
             sm.migrate_payload_to_v1({}, "V9")
 
@@ -213,7 +213,7 @@ class TestLifecycle:
 
 
 class TestReaders:
-    def test_extract_scene_payload(self):
+    def test_extract_scene_payload(self) -> None:
         v1 = {"scenes": {"tavern": {"location_id": "tavern"}, "street": {"location_id": "street"}}}
         assert sm.extract_scene_payload(v1, "street") == {"location_id": "street"}
         assert sm.extract_scene_payload({"scenes": {"t": {"x": 1}}}) == {"x": 1}
@@ -221,7 +221,7 @@ class TestReaders:
         assert sm.extract_scene_payload({"scene_state": {"x": 1}}) == {"x": 1}
         assert sm.extract_scene_payload({"scenes": {"t": {}}}, "missing") is None
 
-    def test_resolve_current_location(self):
+    def test_resolve_current_location(self) -> None:
         assert sm.resolve_current_location({"scenes": {"t": {"location_id": "tavern"}}}) == "tavern"
         assert sm.resolve_current_location({"scene_state": {"location_id": "tavern"}}) == "tavern"
         assert (

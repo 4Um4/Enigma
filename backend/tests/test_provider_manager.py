@@ -15,7 +15,7 @@ from app.services.llm.provider import LlmProvider
 from app.services.llm.provider_manager import ProviderManager, ProviderType, get_provider_manager
 
 
-def test_provider_registration():
+def test_provider_registration() -> None:
     """Manual registration works with relative paths."""
     pm = get_provider_manager()
 
@@ -39,7 +39,7 @@ def test_provider_registration():
     assert pm.get_provider("test_key") == model_provider
 
 
-def test_provider_manager_singleton():
+def test_provider_manager_singleton() -> None:
     """ProviderManager is singleton."""
     pm1 = get_provider_manager()
     pm2 = get_provider_manager()

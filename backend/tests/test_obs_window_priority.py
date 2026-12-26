@@ -105,29 +105,29 @@ def _tornin_line(lines):
 class TestObsPriorityPhysicsFirst(unittest.TestCase):
     """Приоритет 1: тело в пути — окно говорит о движении, не о ярлыке."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         self.stub = _Stub(_LABELS)
 
-    def test_moving_uses_movement_verb_not_label(self):
+    def test_moving_uses_movement_verb_not_label(self) -> None:
         trav = {"status": "MOVING", "locomotion": "WALK", "target_node": "tavern:kitchen"}
         line = _tornin_line(self.stub.collect_observation_lines(_scene(activity="eating", trav=trav)))
         self.assertEqual(line, "Торнин: идёт к Кухня")
         self.assertNotIn("ест", line)
 
-    def test_pending_shows_heading_not_walking(self):
+    def test_pending_shows_heading_not_walking(self) -> None:
         trav = {"status": "PENDING", "locomotion": "WALK", "target_node": "tavern:right_table"}
         line = _tornin_line(self.stub.collect_observation_lines(_scene(activity="eating", trav=trav)))
         self.assertEqual(line, "Торнин: направляется к За столом")
         self.assertNotIn("идёт", line)
 
-    def test_moving_to_unnamed_node_no_garbage(self):
+    def test_moving_to_unnamed_node_no_garbage(self) -> None:
         trav = {"status": "MOVING", "locomotion": "WALK", "target_node": "tavern:node_16"}
         line = _tornin_line(self.stub.collect_observation_lines(_scene(trav=trav)))
         self.assertEqual(line, "Торнин: направляется")
         self.assertNotIn("Узел", line)
         self.assertNotIn("node 16", line)
 
-    def test_stale_label_ignored_while_moving(self):
+    def test_stale_label_ignored_while_moving(self) -> None:
         trav = {"status": "MOVING", "locomotion": "RUN", "target_node": "tavern:kitchen"}
         line = _tornin_line(self.stub.collect_observation_lines(_scene(activity="talking_at_bar", trav=trav)))
         self.assertEqual(line, "Торнин: бежит к Кухня")
@@ -136,10 +136,10 @@ class TestObsPriorityPhysicsFirst(unittest.TestCase):
 class TestObsPrioritySymptomsSecond(unittest.TestCase):
     """Приоритет 2: симптомы стоят выше ярлыка деятельности."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         self.stub = _Stub(_LABELS)
 
-    def test_frozen_beats_activity(self):
+    def test_frozen_beats_activity(self) -> None:
         traces = [{"npc_id": "tavern_keeper_tornin", "is_frozen": True}]
         line = _tornin_line(self.stub.collect_observation_lines(_scene(activity="innkeeping", traces=traces)))
         self.assertIn("окаменел", line)
@@ -149,19 +149,19 @@ class TestObsPrioritySymptomsSecond(unittest.TestCase):
 class TestObsPriorityLabelThird(unittest.TestCase):
     """Приоритет 3: стоящий NPC — ярлык-факт; чужая локация — молчание."""
 
-    def setUp(self):
+    def setUp(self) -> None:
         self.stub = _Stub(_LABELS)
 
-    def test_standing_shows_activity_label(self):
+    def test_standing_shows_activity_label(self) -> None:
         line = _tornin_line(self.stub.collect_observation_lines(_scene(activity="eating")))
         self.assertEqual(line, f"Торнин: {game_screen.activity_ru('eating')}")
 
-    def test_empty_activity_shows_bare_name(self):
+    def test_empty_activity_shows_bare_name(self) -> None:
         lines = self.stub.collect_observation_lines(_scene(activity=""))
         line = _tornin_line(lines)
         self.assertEqual(line, "Торнин")
 
-    def test_other_location_npc_skipped(self):
+    def test_other_location_npc_skipped(self) -> None:
         scene = _scene()
         scene["npc_positions"]["tavern_keeper_tornin"]["location_id"] = "city_gate"
         lines = self.stub.collect_observation_lines(scene)

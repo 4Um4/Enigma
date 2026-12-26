@@ -88,7 +88,7 @@ def _store_raw_avatar_intent(scene: dict, action: str, target: str = "x", tick: 
 # ── No intent scenarios ────────────────────────────────────────────
 
 
-def test_no_player_intent_avatar_authorized():
+def test_no_player_intent_avatar_authorized() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_avatar_intent(scene, "approach", "food", 1)
     arb = BodyArbiter()
@@ -97,7 +97,7 @@ def test_no_player_intent_avatar_authorized():
     assert result.avatar_decision == AuthorizationDecision.AUTHORIZED
 
 
-def test_no_avatar_intent_player_authorized():
+def test_no_avatar_intent_player_authorized() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
     arb = BodyArbiter()
@@ -106,7 +106,7 @@ def test_no_avatar_intent_player_authorized():
     assert result.avatar_decision == AuthorizationDecision.DEFERRED
 
 
-def test_no_intents_both_deferred():
+def test_no_intents_both_deferred() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     arb = BodyArbiter()
     result = arb.authorize(scene, tick=1)
@@ -117,7 +117,7 @@ def test_no_intents_both_deferred():
 # ── Compatible intents ─────────────────────────────────────────────
 
 
-def test_compatible_intents_both_authorized():
+def test_compatible_intents_both_authorized() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)
     _store_avatar_intent(scene, "talk", "goran", 1)
@@ -131,7 +131,7 @@ def test_compatible_intents_both_authorized():
 # ── Conflict (DEFERRED, no winner) ────────────────────────────────
 
 
-def test_conflict_both_deferred_no_winner():
+def test_conflict_both_deferred_no_winner() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)
     _store_avatar_intent(scene, "flee", "west", 1)
@@ -146,7 +146,7 @@ def test_conflict_both_deferred_no_winner():
 # ── UNKNOWN (DEFERRED) ─────────────────────────────────────────────
 
 
-def test_unknown_compatibility_both_deferred():
+def test_unknown_compatibility_both_deferred() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "unknown_action", "x", 1)
     _store_raw_avatar_intent(scene, "another_unknown", "y", 1)
@@ -157,7 +157,7 @@ def test_unknown_compatibility_both_deferred():
     assert result.avatar_decision == AuthorizationDecision.DEFERRED
 
 
-def test_unknown_does_not_fail_both():
+def test_unknown_does_not_fail_both() -> None:
     """UNKNOWN не приводит к FAIL_BOTH — неизвестность не запрет."""
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "unknown_action", "x", 1)
@@ -176,7 +176,7 @@ def test_unknown_does_not_fail_both():
 # ── CONDITIONAL / CONFLICT with different targets ─────────────────
 
 
-def test_conditional_both_deferred():
+def test_conditional_both_deferred() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "steal", "target_a", 1)
     _store_avatar_intent(scene, "steal", "target_b", 1)
@@ -189,7 +189,7 @@ def test_conditional_both_deferred():
 # ── Lifecycle write ────────────────────────────────────────────────
 
 
-def test_authorized_written_to_lifecycle():
+def test_authorized_written_to_lifecycle() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
     arb = BodyArbiter()
@@ -198,7 +198,7 @@ def test_authorized_written_to_lifecycle():
     assert player["arbitration_result"] == "AUTHORIZED"
 
 
-def test_deferred_written_to_lifecycle():
+def test_deferred_written_to_lifecycle() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)
     _store_avatar_intent(scene, "flee", "west", 1)
@@ -210,7 +210,7 @@ def test_deferred_written_to_lifecycle():
     assert avatar["arbitration_result"] == "DEFERRED"
 
 
-def test_rejected_not_written_unless_fail_both():
+def test_rejected_not_written_unless_fail_both() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "flee", "east", 1)
     _store_avatar_intent(scene, "flee", "west", 1)
@@ -223,7 +223,7 @@ def test_rejected_not_written_unless_fail_both():
 # ── Repeated arbitration ───────────────────────────────────────────
 
 
-def test_repeated_arbitration_overwrites_result():
+def test_repeated_arbitration_overwrites_result() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
     arb = BodyArbiter()
@@ -236,7 +236,7 @@ def test_repeated_arbitration_overwrites_result():
     assert player["arbitration_result"] == "DEFERRED"
 
 
-def test_arbitration_reset_on_new_tick():
+def test_arbitration_reset_on_new_tick() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
     _store_avatar_intent(scene, "observe", "food", 1)
@@ -253,7 +253,7 @@ def test_arbitration_reset_on_new_tick():
 # ── No side effects ────────────────────────────────────────────────
 
 
-def test_no_social_action_published():
+def test_no_social_action_published() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
     arb = BodyArbiter()
@@ -261,7 +261,7 @@ def test_no_social_action_published():
     assert "events" not in scene or len(scene.get("events", [])) == 0
 
 
-def test_no_stm_write():
+def test_no_stm_write() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "talk", "goran", 1)
     arb = BodyArbiter()
@@ -269,7 +269,7 @@ def test_no_stm_write():
     assert "stm" not in scene or len(scene.get("stm", [])) == 0
 
 
-def test_no_physical_damage():
+def test_no_physical_damage() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
     arb = BodyArbiter()
@@ -280,7 +280,7 @@ def test_no_physical_damage():
 # ── UUID independence ───────────────────────────────────────────────
 
 
-def test_player_and_avatar_owners_differ_same_body():
+def test_player_and_avatar_owners_differ_same_body() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
     _store_avatar_intent(scene, "approach", "food", 1)
@@ -297,7 +297,7 @@ def test_player_and_avatar_owners_differ_same_body():
 # ── Effect status preserved ────────────────────────────────────────
 
 
-def test_effect_status_not_reset_by_arbitration():
+def test_effect_status_not_reset_by_arbitration() -> None:
     scene, uuids = _fresh_scene_with_uuids()
     _store_player(scene, "attack", "goran", 1)
     arb = BodyArbiter()

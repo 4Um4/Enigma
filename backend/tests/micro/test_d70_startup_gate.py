@@ -32,52 +32,52 @@ from app.core.startup_gate import (  # noqa: E402
 
 
 class TestStartupValidationError(unittest.TestCase):
-    def test_fields_machine_readable(self):
+    def test_fields_machine_readable(self) -> None:
         err = StartupValidationError(step="migrations", errors=["e1"], detail="d1")
         self.assertEqual(err.step, "migrations")
         self.assertEqual(err.errors, ["e1"])
         self.assertEqual(err.detail, "d1")
         self.assertIn("migrations", str(err))
 
-    def test_default_detail_from_errors(self):
+    def test_default_detail_from_errors(self) -> None:
         err = StartupValidationError(step="x", errors=["a", "b"])
         self.assertEqual(err.detail, "a; b")
 
-    def test_inherits_runtime_error(self):
+    def test_inherits_runtime_error(self) -> None:
         self.assertIsInstance(StartupValidationError(step="x", errors=[]), RuntimeError)
 
 
 class TestConfigEnvWarnings(unittest.TestCase):
-    def setUp(self):
+    def setUp(self) -> None:
         self._saved = {k: v for k, v in os.environ.items() if k.startswith("AIDM_")}
         for k in list(os.environ.keys()):
             if k.startswith("AIDM_"):
                 del os.environ[k]
 
-    def tearDown(self):
+    def tearDown(self) -> None:
         for k in list(os.environ.keys()):
             if k.startswith("AIDM_"):
                 del os.environ[k]
         for k, v in self._saved.items():
             os.environ[k] = v
 
-    def test_no_warning_when_clean(self):
+    def test_no_warning_when_clean(self) -> None:
         known = get_known_config_fields()
         self.assertEqual(_check_config_unknown_env(known), [])
 
-    def test_warning_for_unknown_env_var(self):
+    def test_warning_for_unknown_env_var(self) -> None:
         os.environ["AIDM_TYPO_BOGUS"] = "1"
         known = get_known_config_fields()
         warnings = _check_config_unknown_env(known)
         self.assertTrue(any("AIDM_TYPO_BOGUS" in w and "env:" in w for w in warnings))
 
-    def test_known_field_not_warned(self):
+    def test_known_field_not_warned(self) -> None:
         os.environ["AIDM_API_PORT"] = "9999"
         known = get_known_config_fields()
         warnings = _check_config_unknown_env(known)
         self.assertFalse(any("AIDM_API_PORT" in w for w in warnings))
 
-    def test_dot_env_unknown_var(self):
+    def test_dot_env_unknown_var(self) -> None:
         env_path = Path(".env")
         existed = env_path.exists()
         saved = env_path.read_text(encoding="utf-8") if existed else ""
@@ -95,7 +95,7 @@ class TestConfigEnvWarnings(unittest.TestCase):
 
 
 class TestMigrationsStage(unittest.TestCase):
-    def test_success_returns_outcomes(self):
+    def test_success_returns_outcomes(self) -> None:
         errors, outcomes = _check_migrations()
         self.assertEqual(errors, [], f"migrations failed: {errors}")
         self.assertGreaterEqual(len(outcomes), 2)
@@ -103,7 +103,7 @@ class TestMigrationsStage(unittest.TestCase):
             self.assertIn(status, ("ok", "ok-noop", "skipped"))
             self.assertLessEqual(detected, head)
 
-    def test_migration_error_blocks(self):
+    def test_migration_error_blocks(self) -> None:
         from app.services.state.migration_runner import MigrationError
 
         with patch(
@@ -116,11 +116,11 @@ class TestMigrationsStage(unittest.TestCase):
 
 
 class TestSchemaStage(unittest.TestCase):
-    def test_returns_list(self):
+    def test_returns_list(self) -> None:
         errors = _check_schema(game_loop=None)
         self.assertIsInstance(errors, list)
 
-    def test_schema_crash_returns_error(self):
+    def test_schema_crash_returns_error(self) -> None:
         with patch("app.core.schema_validator.validate_all_schemas", side_effect=RuntimeError("crashed")):
             errors = _check_schema(game_loop=None)
         self.assertEqual(len(errors), 1)
@@ -128,13 +128,13 @@ class TestSchemaStage(unittest.TestCase):
 
 
 class TestRunStartupGate(unittest.TestCase):
-    def test_happy_path(self):
+    def test_happy_path(self) -> None:
         result = run_startup_gate(known_config_fields=get_known_config_fields(), game_loop=None)
         self.assertTrue(result.ok)
         self.assertEqual(result.step, "ready")
         self.assertIsInstance(result.migrations, tuple)
 
-    def test_migration_failure_raises(self):
+    def test_migration_failure_raises(self) -> None:
         from app.services.state.migration_runner import MigrationError
 
         with patch("app.services.state.migration_runner.run_startup_migrations", side_effect=MigrationError("test")):
@@ -142,7 +142,7 @@ class TestRunStartupGate(unittest.TestCase):
                 run_startup_gate(known_config_fields=[], game_loop=None)
         self.assertEqual(ctx.exception.step, "migrations")
 
-    def test_schema_failure_raises(self):
+    def test_schema_failure_raises(self) -> None:
         with patch(
             "app.core.schema_validator.validate_all_schemas", return_value=["NPC X: broken", "EventBus: no subs"]
         ):
@@ -151,7 +151,7 @@ class TestRunStartupGate(unittest.TestCase):
         self.assertEqual(ctx.exception.step, "schema")
         self.assertEqual(len(ctx.exception.errors), 2)
 
-    def test_config_warnings_do_not_block(self):
+    def test_config_warnings_do_not_block(self) -> None:
         os.environ["AIDM_TEST_UNKNOWN"] = "1"
         try:
             result = run_startup_gate(known_config_fields=[], game_loop=None)
@@ -178,7 +178,7 @@ class TestRunStartupGate(unittest.TestCase):
 
 
 class TestStartupGateResultAsDict(unittest.TestCase):
-    def test_as_dict(self):
+    def test_as_dict(self) -> None:
         r = StartupGateResult(
             ok=True,
             step="ready",
@@ -194,7 +194,7 @@ class TestStartupGateResultAsDict(unittest.TestCase):
 
 
 class TestReadinessIntegration(unittest.TestCase):
-    def test_readiness_from_gate_result(self):
+    def test_readiness_from_gate_result(self) -> None:
         from app.services.readiness import ReadinessService
 
         gate = StartupGateResult(
@@ -208,7 +208,7 @@ class TestReadinessIntegration(unittest.TestCase):
         self.assertEqual(r.score_percent, 100.0)
         self.assertEqual(next(c for c in r.checks if c.area == "Startup Gate").status, "done")
 
-    def test_readiness_when_gate_failed(self):
+    def test_readiness_when_gate_failed(self) -> None:
         from app.services.readiness import ReadinessService
 
         app_state = types.SimpleNamespace()
@@ -221,11 +221,11 @@ class TestReadinessIntegration(unittest.TestCase):
 
 
 class TestCleanupOnFail(unittest.TestCase):
-    def test_dispose_called_on_gate_failure(self):
+    def test_dispose_called_on_gate_failure(self) -> None:
         disposed = [False]
 
         class FakeGameLoop:
-            def dispose(self):
+            def dispose(self) -> None:
                 disposed[0] = True
 
         fake_loop = FakeGameLoop()

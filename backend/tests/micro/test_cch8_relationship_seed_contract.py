@@ -58,7 +58,7 @@ def _make_rel(
     )
 
 
-def test_resolved_relationship_seeded():
+def test_resolved_relationship_seeded() -> None:
     """RESOLVED с npc_id → материализуется в relationship_cache (positive)."""
     doc = _make_doc(
         "npc_a",
@@ -78,7 +78,7 @@ def test_resolved_relationship_seeded():
     assert result["npc_b"]["chronicle_origin"] == "rel_001"
 
 
-def test_unknown_person_not_seeded():
+def test_unknown_person_not_seeded() -> None:
     """UNKNOWN_PERSON → skip. Не становится известной сущностью."""
     doc = _make_doc(
         "npc_a",
@@ -96,7 +96,7 @@ def test_unknown_person_not_seeded():
     assert result == {}, "UNKNOWN_PERSON не должна материализоваться"
 
 
-def test_white_spot_not_seeded():
+def test_white_spot_not_seeded() -> None:
     """WHITE_SPOT → skip. Намеренно неопределённая сущность не становится известной."""
     doc = _make_doc(
         "npc_a",
@@ -114,7 +114,7 @@ def test_white_spot_not_seeded():
     assert result == {}, "WHITE_SPOT не должна материализоваться"
 
 
-def test_self_link_not_seeded():
+def test_self_link_not_seeded() -> None:
     """RESOLVED с target==subject → skip. Self-link не сеется."""
     doc = _make_doc(
         "npc_a",
@@ -132,7 +132,7 @@ def test_self_link_not_seeded():
     assert result == {}, "Self-link не должен материализоваться"
 
 
-def test_neutral_valence_not_seeded():
+def test_neutral_valence_not_seeded() -> None:
     """RESOLVED с valence=neutral → skip. Только positive/negative допустимы."""
     doc = _make_doc(
         "npc_a",
@@ -150,7 +150,7 @@ def test_neutral_valence_not_seeded():
     assert result == {}, "neutral valence не должен материализоваться"
 
 
-def test_null_object_id_not_seeded():
+def test_null_object_id_not_seeded() -> None:
     """object_id=None → skip. Неразрешённая сущность не материализуется."""
     doc = _make_doc(
         "npc_a",
@@ -176,7 +176,7 @@ def test_null_object_id_not_seeded():
 from app.services.chronicle.decomposition_normalizer import _matches_roster_exact
 
 
-def test_roster_exact_match_full_name():
+def test_roster_exact_match_full_name() -> None:
     """Полное имя из roster → exact match True (сущность известна)."""
     roster = {
         "tavern_keeper_tornin": "Торнин Серебряная Луна",
@@ -187,7 +187,7 @@ def test_roster_exact_match_full_name():
     assert _matches_roster_exact("торнин серебряная луна", roster) is True  # case-insensitive
 
 
-def test_roster_partial_name_no_match():
+def test_roster_partial_name_no_match() -> None:
     """Частичное имя (короткая форма) НЕ совпадает с roster exact match.
     «Торнин» ≠ «Торнин Серебряная Луна» → False → будет создан ClarificationQuestion.
     Это доказывает: target_hint из авторского текста не превращается в RESOLVED
@@ -206,13 +206,13 @@ def test_roster_partial_name_no_match():
     assert _matches_roster_exact("Торниным", roster) is False
 
 
-def test_roster_npc_id_match():
+def test_roster_npc_id_match() -> None:
     """npc_id из roster → exact match True (можно ссылаться по id)."""
     roster = {"tavern_keeper_tornin": "Торнин Серебряная Луна"}
     assert _matches_roster_exact("tavern_keeper_tornin", roster) is True
 
 
-def test_roster_non_string_hint_no_match():
+def test_roster_non_string_hint_no_match() -> None:
     """Non-string hint → False (type-guarded, не crash)."""
     roster = {"npc_a": "Name A"}
     assert _matches_roster_exact(None, roster) is False

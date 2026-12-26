@@ -95,7 +95,7 @@ def test_gc00_tick_liveness(harness):
     )
 
 
-def test_gc00_seed_determinism():
+def test_gc00_seed_determinism() -> None:
     """GC-00 «Same seed → same causal history»: 2 независимых прогона
     (свежий harness каждый, seed=42) по 30 тиков; сравнение тик-отпечатков
     сцены. Первое расхождение = диагноз (DEBT-QUIESCE-класс: async
@@ -148,7 +148,7 @@ def test_gc00_seed_determinism():
     )
 
 
-def test_gc00_probe_97_rest_smoke():
+def test_gc00_probe_97_rest_smoke() -> None:
     """PROBE 9.7 regression (живая верификация Шага 3): 5 тиков idle →
     REST-ход run_turn → в ЭТОМ же ходу очередь pending_tasks должна
     разбираться (наш фикс :1481). Честные красные: (а) LLM-off →
@@ -190,7 +190,7 @@ def test_gc00_probe_97_rest_smoke():
         _h.dispose()
 
 
-def test_gc00_avid1_avatar_in_idle_pipeline():
+def test_gc00_avid1_avatar_in_idle_pipeline() -> None:
     """AVID-1 зонд (Шаг 7, Стадия 2): аватар в idle-тике.
 
     Археология: инъекция аватара живёт в _load_npcs_with_runtime (:822,

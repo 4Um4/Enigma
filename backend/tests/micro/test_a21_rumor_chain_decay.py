@@ -29,7 +29,7 @@ class MockRelationshipStore:
         return rel
 
 
-def test_rumor_chain_decay_10_hops():
+def test_rumor_chain_decay_10_hops() -> None:
     """
      Цепочка: A -> C1 -> C2 -> ... -> C10.
      Все доверяют друг другу умеренно (trust=50 -> reliability ~0.6).

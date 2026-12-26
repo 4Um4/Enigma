@@ -46,7 +46,7 @@ class TestP711LastWords:
         lw = system.get_last_word("maid_lusya", FateOutcome.ESCAPE, fabric)
         assert lw.tone == LastWordTone.GRATEFUL  # trust=80 -> grateful
 
-    def test_broken_tone_for_low_trust(self):
+    def test_broken_tone_for_low_trust(self) -> None:
         """Тон broken при низком доверии."""
         fabric = SocialFabricTracker()
         fabric.set_baseline(

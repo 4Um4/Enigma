@@ -43,7 +43,7 @@ def _compressor_with_llm():
     return c
 
 
-def test_phantom_attack_corrected_to_llm_class():
+def test_phantom_attack_corrected_to_llm_class() -> None:
     c = _compressor_with_llm()
     fast = _fast_attack_field("денег")
     # нерезолвнутая сущность ("денег" не в npc_positions) → фантом-детект
@@ -52,7 +52,7 @@ def test_phantom_attack_corrected_to_llm_class():
     assert out.proposition is None  # фантом снят
 
 
-def test_real_attack_not_broken():
+def test_real_attack_not_broken() -> None:
     """Настоящий ATTACK: пропозиция на резолвнутого NPC — action не трогается."""
     c = _compressor_with_llm()
     from app.domain.epistemology import Predicate, Proposition
@@ -67,7 +67,7 @@ def test_real_attack_not_broken():
     assert out.action == ActionType.ATTACK
 
 
-def test_dead_llm_honest_degradation():
+def test_dead_llm_honest_degradation() -> None:
     """Мёртвая LLM: compress возвращает fast как есть (ADR-113) —
     фантомный ATTACK остаётся, но это документированная деградация."""
 

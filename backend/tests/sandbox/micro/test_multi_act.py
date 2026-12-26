@@ -28,7 +28,7 @@ def _resolve_with_acts(acts):
     )
 
 
-def test_acts_transport_to_dto():
+def test_acts_transport_to_dto() -> None:
     acts = [{"type": "GREETING", "params": {}}, {"type": "SELF_INTRODUCTION", "params": {"name": "Мю"}}]
     p = _resolve_with_acts(acts).original_intent.parameters
     assert len(p.semantic_acts) == 2
@@ -36,13 +36,13 @@ def test_acts_transport_to_dto():
     assert p.semantic_acts[1]["params"] == {"name": "Мю"}
 
 
-def test_acts_are_copies_not_references():
+def test_acts_are_copies_not_references() -> None:
     acts = [{"type": "GREETING", "params": {}}]
     p = _resolve_with_acts(acts).original_intent.parameters
     p.semantic_acts[0]["type"] = "MUTATED"
     assert acts[0]["type"] == "GREETING"  # исходник не тронут
 
 
-def test_empty_acts_transport_empty():
+def test_empty_acts_transport_empty() -> None:
     p = _resolve_with_acts([]).original_intent.parameters
     assert p.semantic_acts == []

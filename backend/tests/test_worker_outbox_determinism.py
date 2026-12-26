@@ -53,14 +53,14 @@ def test_drain_order_independent_of_push_order(tmp_path):
     )
 
 
-def test_empty_outbox_noop():
+def test_empty_outbox_noop() -> None:
     s = _bare_scheduler()
     scene = {"recent_dialogues": []}
     s.drain_task_worker_outbox(scene)  # не должен упасть и что-либо сделать
     assert scene["recent_dialogues"] == []
 
 
-def test_effect_order_per_record():
+def test_effect_order_per_record() -> None:
     """Порядок эффектов внутри записи: dialogue после events (зеркало прежнего воркера)."""
     r = _TaskArtifactRecord(
         submit_tick=1,
@@ -79,7 +79,7 @@ def test_effect_order_per_record():
         pass
 
 
-def test_drain_stamps_event_tick():
+def test_drain_stamps_event_tick() -> None:
     """ADR-O-399 Iter1: drain штампует submit_tick в payload (event-time)."""
     from app.domain.events import EventDTO
 

@@ -19,7 +19,7 @@ def compute_sel_tick(pk_load: float, prev_memory: float) -> tuple[float, float]:
 class TestSELPredictiveAffect:
     """Тесты каузальной динамики SEL (Байесовский страх и Active Inference)."""
 
-    def test_sel_inertia_silence_shock(self):
+    def test_sel_inertia_silence_shock(self) -> None:
         """Инвариант 1: Котёл и Шок тишины.
         Угроза исчезла (pk=0), но ожидание высоко. Отсутствие угрозы — это тоже неожиданность."""
         # Тик 1: NPC видит угрозу pk=0.8, ожидание было 0.0
@@ -36,7 +36,7 @@ class TestSELPredictiveAffect:
         assert load_t2 > 0.2  # Инерция есть
         assert load_t2 < load_t1  # И она затухает
 
-    def test_sel_surprise_ambush(self):
+    def test_sel_surprise_ambush(self) -> None:
         """Инвариант 2: Шок засады.
         Неожиданная угроза (pk > memory) вызывает усиленный стресс (surprise amplification)."""
         # Тик 1: Тихо (pk=0.0)
@@ -49,7 +49,7 @@ class TestSELPredictiveAffect:
         assert load_t2 > 0.8  # Шок усиливает реакцию сверх объективной угрозы
         assert load_t2 == 1.0  # Интеграл упирается в потолок (шок максимальный)
 
-    def test_sel_habituation(self):
+    def test_sel_habituation(self) -> None:
         """Инвариант 3: Привыкание (Байесовское обучение).
         Стабильная угроза (pk=memory) перестаёт вызывать шок. NPC адаптируется."""
         # Симулируем 5 тиков стабильной угрозы pk=0.6

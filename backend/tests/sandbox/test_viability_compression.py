@@ -199,12 +199,12 @@ class TestIntentDomainTyping:
         if _sched:
             assert _sched[0].domain == IntentDomain.ROUTINE, f"Schedule intent domain={_sched[0].domain}"
 
-    def test_default_domain_is_routine(self):
+    def test_default_domain_is_routine(self) -> None:
         """MacroMovementGoal по умолчанию имеет domain=ROUTINE."""
         intent = MacroMovementGoal(actor_id="test", target_node_id="bar")
         assert intent.domain == IntentDomain.ROUTINE
 
-    def test_flee_is_survival(self):
+    def test_flee_is_survival(self) -> None:
         """FLEE intent должен иметь domain=SURVIVAL."""
         flee = MacroMovementGoal(
             actor_id="test", target_node_id="exit", reason="decision:flee_stay=player", domain=IntentDomain.SURVIVAL

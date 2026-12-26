@@ -186,12 +186,18 @@ def resolve_physical_impact(
     hp_delta = -structural_damage
 
     # Травма (если урон существенный)
-    # NOTE(mypy): injuries выводился как tuple[()] из пустого литерала —
-    # явная аннотация Tuple[InjuryDTO, ...] (совпадает с контрактом payload).
+    # COV-D23 FIX (S4 «одна травма — одна запись»): ЛЮБОЙ ненулевой структурный
+    # урон материализует запись раны. Прежде InjuryDTO создавался только при
+    # structural_damage > 15, а blood_loss_delta — при ЛЮБОМ попадании: слабый
+    # удар давал кровь без записи-причины → вечный [DECAY_INJURY_LOST] в
+    # Phase 0.5 + беспричинная кровь до медленного затухания (λ=0.01).
+    # Диагностика 2026-12-26: force∈{1..15} → blood 0.012–0.18 при injuries=0.
+    # functional_loss (ограничение движения/работы) — прежний порог >15.
     injuries: Tuple[InjuryDTO, ...] = ()
     functional_loss = 0.0
-    if structural_damage > 15.0:
-        functional_loss = structural_damage / 100.0
+    if structural_damage > 0.0:
+        if structural_damage > 15.0:
+            functional_loss = structural_damage / 100.0
         injuries = (
             InjuryDTO(
                 damage_type=intent.damage_type,

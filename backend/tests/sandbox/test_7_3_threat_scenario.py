@@ -24,7 +24,7 @@ from app.services.npc.decision_hub import DecisionHub, EventContext
 logging.basicConfig(level=logging.DEBUG, format="%(levelname)s: %(message)s")
 
 
-def run_threat_scenario():
+def run_threat_scenario() -> None:
     print("--- Сценарий 7.3: Игрок атакует стража ---")
 
     # 1. NPC: Страж (контроль + воля)

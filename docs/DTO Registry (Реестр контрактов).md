@@ -112,6 +112,11 @@
 - 📁 `mod/delta_payloads.py`
 - Конфликт воли (сопротивление игрока). Пробрасывается в `WorldSnapshotDTO`.
 
+### 📦 `GlobalLifeCommitment` (LIFE-1, ADR-O-455/457; S-сессии 2026-12-24)
+- 📁 `dom/life_commitment.py`, `svc/npc/commitment_{resolver,gate}.py`
+- **Standing commitment — «данное себе слово»:** frozen-носитель принятого агентом решения о способе жить. Поля: `life_commitment_id` (детерминированный `build_glc_id`, префикс `glc_`), `npc_id`, `focus` (slug = subject_class ЛЮБОГО желания — универсальная форма ADR-O-457, закрытый реестр тем удалён), `stance` (approach/avoid), `state` ∈ {`ACTIVE`, `SUPERSEDED`}, `born_tick`, `last_reinforced_tick`, `contradiction_count`, `superseded_by`, `provenance: Tuple[ProvenanceEntry, ...]` (переиспользование dom/desire.py L-M1). Round-trip `to_dict`/`from_dict` (§12.1/12.2). Хранение: `npc["commitments"]` (путь desires), персистенция снимком ADR-O-441. Писатель — единственный: `apply_commitment_proposal` (резолвер Фазы 9, guarded); `CommitmentGate` = аудит, не писатель. Читатель: `commitment_utility_modifiers` → `apply_modifiers` (12-й канал, Modifier Contract). Флаг `LIFE_COMMITMENTS_ENABLED` default OFF (INV-GLC-NOOP, ROLLOUT-PENDING).
+- 🚫 **ЗАПРЕТ:** собственный SQLite-стор; синтез LLM (деривация только, INV-LLM-NOT-SSOT); NO-VACUUM нарушать (порождение — только из новых фактов тика); SUPERSEDED без преемника; противоречия гасят решение (только новое решение); расширение GLC_CLASS_PROFILE без мини-ADR; `predicate`-реестр прежней версии (удалён ADR-O-457).
+
 🚫 **КАУЗАЛЬНЫЕ ЗАПРЕТЫ (Секция 2):**
 - ❌ `MovementIntent` без `pressure_sources` (Rule 6).
 - ❌ `WillpowerGate` > 1 раза за цикл (Rule 8).
@@ -223,6 +228,7 @@
 - 📁 `dom/traversal_schema.py`
 - **`MovementPlanStatus`:** `MICRO_MOVEMENT` (<0.1) / `MACRO_TRAVERSAL` / `ACCEPTED`.
 - **`MovementPlanResult`:** `MICRO_MOVEMENT` не требует `proposal`.
+- **`TraversalProposal` (C1, ADR-410):** + `final_location_id` / `final_node_id` (пустые = TARGET_UNKNOWN) — финал всего маршрута для согласования повторных эмиссий (сравнение — этап C2); `target_node` остаётся точкой текущего лега.
 
 🚫 **КАУЗАЛЬНЫЕ ЗАПРЕТЫ (Секция 4):**
 - ❌ Boundary resolution при создании traversal.
@@ -394,7 +400,7 @@
 
 ### 📦 `TraitDriftEvent`
 - 📁 `dom/identity_events.py`
-- **Запись давления в L1 Chronicle** (ADR-O-208). Поля: `tick_id`, `target_id`, `source_id`, `effect_value`, `observation_weight`, `event_type`. Immutable.
+- **Запись давления в L1 Chronicle** (ADR-O-208). Поля: `tick_id`, `target_id`, `source_id`, `effect_value`, `observation_weight`, `event_type`, `axes` (ADR-O-461, PE Этап 3: структурный расклад давления по осям личности fear/control/significance/desire, Σ|·| ≤ 1, заполняется создателем события; пусто — без расклада; разрешён в формулах агрегаторов, в отличие от event_type — provenance). Immutable. Персистенция: `l1_chronicle_events.axes_json` (SQLite, миграция колонкой).
 
 ### 📦 `EvidenceOfPersistence`
 - 📁 `dom/identity_events.py`

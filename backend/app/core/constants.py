@@ -174,7 +174,6 @@ DECAY_EVERY: Final[int] = 10  # memory decay запускается каждые
 # Сколько реальных секунд соответствует одному игровому тику
 # 300с = 5 минут реального времени = 1 тик мира
 TICK_REAL_SECONDS: Final[int] = 300
-TICKS_PER_DAY: Final[int] = 24  # 1 тик = 1 час игрового, 24 тика = 1 день
 
 # BUG-P3-07: Вынос хардкода окна подготовки атаки
 ATTACK_WINDUP_DURATION_TICKS = 2
@@ -204,8 +203,8 @@ TIME_SECONDS_PER_HOUR: int = 3600
 TIME_SECONDS_PER_MINUTE: int = 60
 
 # Тик мира — привязан к игровому времени, не к реальному
-# 1 тик = 15 минут игрового. За вечер (3 часа) = 12 тиков.
-# Достаточно для LifeEngine, DecisionHub, NeedEngine.
+# 1 тик = 10 игровых секунд (ADR-002; time_scale умножает приращение).
+# Сутки = 8640 тиков; TICKS_PER_DAY — производная (см. GAME_TIME-блок ниже).
 GAME_TICK_INTERVAL_SECONDS: int = 10
 
 # ADR-O-302: Numeric substep для интегратора Эйлера (разрешение солвера).
@@ -249,6 +248,12 @@ REGULAR_DAYS_PER_YEAR: Final[int] = DAYS_PER_MONTH * MONTHS_PER_YEAR  # 360
 INTERCALARY_DAYS: Final[int] = 5  # после 12-го месяца
 DAYS_PER_YEAR: Final[int] = REGULAR_DAYS_PER_YEAR + INTERCALARY_DAYS  # 365
 SECONDS_PER_YEAR: Final[int] = DAYS_PER_YEAR * SECONDS_PER_DAY
+
+# Шаг 4.0 (Ориентир-1): ОДНА ось времени. Сутки — производная канона:
+# 1 тик = GAME_TICK_INTERVAL_SECONDS игровых секунд, день = SECONDS_PER_DAY.
+# БЫЛО 24 («1 тик = 1 час»): TemporalContext/дни памяти/день экономики жили
+# в 360 раз быстрее календаря (сутки за 240 игровых секунд).
+TICKS_PER_DAY: Final[int] = SECONDS_PER_DAY // GAME_TICK_INTERVAL_SECONDS  # 8640
 
 # Дефолты при создании новой сцены
 DEFAULT_START_HOUR: Final[int] = 7

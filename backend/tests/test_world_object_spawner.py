@@ -44,7 +44,7 @@ def _editor_obj(etype: str, **overrides) -> dict:
     return base
 
 
-def test_spawn_mapping_filters_unmapped():
+def test_spawn_mapping_filters_unmapped() -> None:
     editor = {
         "objects": [
             _editor_obj("table"),
@@ -59,7 +59,7 @@ def test_spawn_mapping_filters_unmapped():
     assert report.faults == ()
 
 
-def test_door_and_door_transition_map_to_door():
+def test_door_and_door_transition_map_to_door() -> None:
     editor = {"objects": [_editor_obj("door"), _editor_obj("door_transition")]}
     scene = _scene()
     report = WorldObjectSpawner.spawn_from_editor(scene, "Open_road", "tavern", editor)
@@ -68,14 +68,14 @@ def test_door_and_door_transition_map_to_door():
         assert WorldObjectStore.get(scene, _oid).archetype == "door"
 
 
-def test_door_initial_state_projection():
+def test_door_initial_state_projection() -> None:
     # В-2: locked → LOCKED (приоритет); open → OPEN; default → CLOSED
     assert _project_initial_state("door", {"locked": True, "open": True}) == "LOCKED"
     assert _project_initial_state("door", {"locked": False, "open": True}) == "OPEN"
     assert _project_initial_state("door", {"locked": False, "open": False}) == "CLOSED"
 
 
-def test_chair_spawns_intact_with_position():
+def test_chair_spawns_intact_with_position() -> None:
     editor = {"objects": [_editor_obj("chair", position={"x": 4.25, "y": 7.0})]}
     scene = _scene()
     report = WorldObjectSpawner.spawn_from_editor(scene, "Open_road", "tavern", editor)
@@ -86,7 +86,7 @@ def test_chair_spawns_intact_with_position():
     assert obj.location_id == "tavern"
 
 
-def test_object_id_deterministic_and_stable():
+def test_object_id_deterministic_and_stable() -> None:
     a = _deterministic_object_id("Open_road", "tavern", "obj_7")
     b = _deterministic_object_id("Open_road", "tavern", "obj_7")
     c = _deterministic_object_id("Open_road", "city_gate", "obj_7")
@@ -99,7 +99,7 @@ def test_object_id_deterministic_and_stable():
     assert re.fullmatch(r"wo_[0-9a-f]{16}", a)
 
 
-def test_presentation_fields_not_projected():
+def test_presentation_fields_not_projected() -> None:
     editor = {"objects": [_editor_obj("door")]}
     scene = _scene()
     report = WorldObjectSpawner.spawn_from_editor(scene, "Open_road", "tavern", editor)
@@ -121,7 +121,7 @@ def test_presentation_fields_not_projected():
         assert _forbidden not in raw, f"W0-утечка: {_forbidden}"
 
 
-def test_fault_isolation_duplicate_editor_id():
+def test_fault_isolation_duplicate_editor_id() -> None:
     editor = {
         "objects": [
             _editor_obj("chair", id="dupe_1"),
@@ -136,7 +136,7 @@ def test_fault_isolation_duplicate_editor_id():
     assert "dupe_1" in report.faults[0]
 
 
-def test_missing_editor_id_fallback_index():
+def test_missing_editor_id_fallback_index() -> None:
     editor = {"objects": [_editor_obj("door", id=None)]}
     scene = _scene()
     report = WorldObjectSpawner.spawn_from_editor(scene, "Open_road", "tavern", editor)
@@ -144,13 +144,13 @@ def test_missing_editor_id_fallback_index():
     assert report.faults == ()
 
 
-def test_none_editor_data_empty_report():
+def test_none_editor_data_empty_report() -> None:
     report = WorldObjectSpawner.spawn_from_editor(_scene(), "Open_road", "tavern", None)
     assert isinstance(report, SpawnReport)
     assert report.spawned == 0
 
 
-def test_real_tavern_json_spawn():
+def test_real_tavern_json_spawn() -> None:
     """Интеграция: реальный editor-JSON (real-data-first, §12.4).
     tavern.json objects: 16 chair + 1 door + 1 door_transition
     (portals не входят в objects — вне реестра by design)."""

@@ -33,7 +33,7 @@ class TemporalContext:
 
     current_tick: int
     game_day: int  # current_tick // TICKS_PER_DAY
-    game_hour: int  # current_tick % TICKS_PER_DAY
-    is_new_day: bool  # game_hour == 0 (начало нового игрового дня)
+    tick_of_day: int  # current_tick % TICKS_PER_DAY — тиковый сдвиг внутри суток (0..TICKS_PER_DAY-1); час 0-23 = tick_of_day // 360 (360 тиков = 3600 игровых сек), проекция по потребности
+    is_new_day: bool  # tick_of_day == 0 (начало нового игрового дня)
     ticks_since_last_decay: int  # тиков с последнего memory decay
     should_run_memory_decay: bool  # ticks_since_last_decay >= DECAY_EVERY

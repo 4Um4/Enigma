@@ -11,7 +11,7 @@ from app.domain.intent import IntentDTO
 from app.services.will import resolve_intent_pressure
 
 
-def test_will_directive_conflict():
+def test_will_directive_conflict() -> None:
     intent_move = IntentDTO(action="player_moves", target="npc_test")
     _pressure_move = resolve_intent_pressure(intent_move)
 

@@ -22,6 +22,10 @@ def apply_speech_to_memory(mm, npc_state, raw_text, campaign_id="test_cog"):
         payload={
             "raw_input": raw_text,
             "action_type": "dialogue",
+            # A10 (memory_manager:277): время события фиксируется ИСТОЧНИКОМ
+            # (payload["event_tick"]); отсутствие времени = fail-loud без записи —
+            # тесты отстали от контракта ЭТАП-4 и ловили пустой narrative_cache.
+            "event_tick": 100,
             "npc_id": npc_state.npc_id,
             "target_id": npc_state.npc_id,
         },
@@ -29,7 +33,7 @@ def apply_speech_to_memory(mm, npc_state, raw_text, campaign_id="test_cog"):
     return mm.apply(event, npc_state, campaign_id=campaign_id)
 
 
-def test_absurd_fact_storage():
+def test_absurd_fact_storage() -> None:
     mm = MemoryManager(layered_memory=MagicMock())
     npc = NPCState(npc_id="thief_shadow")
     npc = apply_speech_to_memory(mm, npc, "2 яблока + 3 яблока = груша")

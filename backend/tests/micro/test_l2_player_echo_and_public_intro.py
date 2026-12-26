@@ -70,28 +70,28 @@ def _sub(memory: _Memory, claim_sub: _ClaimSub, states: list) -> PlayerSpeechAct
 # ── Б-1: анти-эхо ──
 
 
-def test_word_theft_is_rejected():
+def test_word_theft_is_rejected() -> None:
     v = _validator()
     stm = "[Краткая память — текущий разговор]\nПоследние реплики:\n  Игрок: Я Дав12 если что народ"
     res = v.validate("Да... Я Дав12 если что народ. Но я здесь кузнец.", recent_text=stm)
     assert res.violation == "player_echo"
 
 
-def test_short_clarification_not_echo():
+def test_short_clarification_not_echo() -> None:
     v = _validator()
     stm = "  Игрок: Ты из Гильдии воров?"
     res = v.validate("Про Гильдию воров не спрашивай.", recent_text=stm)
     assert res.violation != "player_echo"
 
 
-def test_partial_coverage_not_echo():
+def test_partial_coverage_not_echo() -> None:
     v = _validator()
     stm = "  Игрок: Я Дав12 если что народ"
     res = v.validate("Народ тут разный ходит.", recent_text=stm)
     assert res.violation != "player_echo"
 
 
-def test_no_player_lines_not_echo():
+def test_no_player_lines_not_echo() -> None:
     v = _validator()
     stm = "  blacksmith_orm: Стою у горна."
     res = v.validate("Стою у горна и кую.", recent_text=stm)
@@ -101,7 +101,7 @@ def test_no_player_lines_not_echo():
 # ── Б-2: публичное самопредставление ──
 
 
-def test_public_intro_reaches_all_hearers():
+def test_public_intro_reaches_all_hearers() -> None:
     memory, claim_sub = _Memory(), _ClaimSub()
     states = [{"id": "blacksmith_orm"}, {"id": "maid_lusya"}, {"id": "guard_borko"}]
     s = _sub(memory, claim_sub, states)
@@ -122,7 +122,7 @@ def test_public_intro_reaches_all_hearers():
         assert e.payload["target_id"] in {"blacksmith_orm", "maid_lusya", "guard_borko"}
 
 
-def test_intro_without_any_target_is_public():
+def test_intro_without_any_target_is_public() -> None:
     # «Я Дав12 если что народ» вообще без целевых полей — крик в комнату:
     # слышат все, а не никто (тест test_intro_idempotent_by_event_id ловил
     # прежнюю дыру классификации).
@@ -138,7 +138,7 @@ def test_intro_without_any_target_is_public():
     assert set(memory.sessions.keys()) == {"blacksmith_orm"}
 
 
-def test_addressed_intro_single_listener():
+def test_addressed_intro_single_listener() -> None:
     memory, claim_sub = _Memory(), _ClaimSub()
     states = [{"id": "blacksmith_orm"}, {"id": "maid_lusya"}]
     s = _sub(memory, claim_sub, states)
@@ -156,7 +156,7 @@ def test_addressed_intro_single_listener():
     assert len(claim_sub.seen) == 1
 
 
-def test_no_acts_is_noop():
+def test_no_acts_is_noop() -> None:
     memory, claim_sub = _Memory(), _ClaimSub()
     s = _sub(memory, claim_sub, [])
     ev = _Evt(id="ev-3", source="Дав12", payload={"content": "Я Дав12"})
@@ -165,7 +165,7 @@ def test_no_acts_is_noop():
     assert claim_sub.seen == []
 
 
-def test_intro_idempotent_by_event_id():
+def test_intro_idempotent_by_event_id() -> None:
     memory, claim_sub = _Memory(), _ClaimSub()
     s = _sub(memory, claim_sub, [{"id": "blacksmith_orm"}])
     ev = _Evt(
@@ -178,7 +178,7 @@ def test_intro_idempotent_by_event_id():
     assert len(memory.sessions["blacksmith_orm"].claims) == 1
 
 
-def test_public_intro_without_hearers_is_noop():
+def test_public_intro_without_hearers_is_noop() -> None:
     memory, claim_sub = _Memory(), _ClaimSub()
     s = _sub(memory, claim_sub, [])
     ev = _Evt(

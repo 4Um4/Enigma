@@ -113,7 +113,11 @@ def test_gc11_compliment_writes_nonzero_ram(harness):
     # ложный PASS при мёртвой записи (None != value = «изменилось»).
     _before = _v2_rel(harness, "player", _TARGET_NPC)
 
-    _res = harness.player_action(f"подойди к {_TARGET_NPC} и скажи ей комплимент")
+    # TESTSAN-6 (адаптация приёмки к UE-GATE-канону): составной ход «подойди
+    # И скажи» резолвился компрессором в MOVE (acts=0) -> intent_readiness=PARTIAL
+    # -> UE-GATE подавлял rules-последствия («попытка ≠ событие») -> V2-RAM пуст.
+    # Однозначно речевой ход резолвится в речевой акт -> FULL -> praise -> V2.
+    _res = harness.player_action(f"скажи {_TARGET_NPC} комплимент")
 
     # Событие обязано доехать до RAM: либо сразу, либо после следующего тика
     _after_immediate = _v2_rel(harness, "player", _TARGET_NPC)

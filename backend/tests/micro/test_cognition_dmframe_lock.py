@@ -26,7 +26,7 @@ class _SessionMemory:
         return self._sessions[key]
 
 
-def test_cognition_reaches_dm_prompt_block():
+def test_cognition_reaches_dm_prompt_block() -> None:
     """End-to-end: claim в сессии → cognition-блок → DMFrame-рендер."""
     mem = _SessionMemory()
     s = mem.get_dialogue_session("T", "merchant_goran", partner_id="player")

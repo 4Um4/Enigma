@@ -38,7 +38,7 @@ def world_tick_event() -> EventContext:
 class TestDecisionHubGoalBoost:
     def test_goal_provides_boost_to_proactive_intents(
         self, hub: DecisionHub, profile: NPCProfileL0, world_tick_event: EventContext
-    ):
+    ) -> None:
         """Если есть life_project, скор проактивных интентов должен быть выше."""
         # Состояние с активным жизненным проектом
         state_with_project = NPCState(npc_id="test_npc", will_state=WillState.FREE, emotion=EmotionTag.NEUTRAL)

@@ -118,7 +118,7 @@ def _install():
         )
         return _res
 
-    _dh.DecisionHub.compute = _w  # type: ignore[method-assign]
+    _dh.DecisionHub.compute = _w
     return {"orig": orig, "mod": _dh}
 
 

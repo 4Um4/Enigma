@@ -62,7 +62,7 @@ def _make_decision_hub() -> DecisionHub:
 class TestKnowledgeCommunicationSeparation:
     """B4-R14: Развязка Knowledge и Communication."""
 
-    def setup_method(self):
+    def setup_method(self) -> None:
         self.hub = _make_decision_hub()
         self.trigger_prop = _make_proposition(
             predicate=Predicate.ATTACKED,
@@ -85,7 +85,7 @@ class TestKnowledgeCommunicationSeparation:
             claims_about_self=(self.self_claim_prop,),
         )
 
-    def test_talk_no_proposition(self):
+    def test_talk_no_proposition(self) -> None:
         """1. talk + trigger_proposition -> proposition отсутствует."""
         intent = self.hub._build_communication(
             npc_id="guard_borko",
@@ -98,7 +98,7 @@ class TestKnowledgeCommunicationSeparation:
         assert intent is not None, "CommunicationIntent должен быть создан"
         assert intent.proposition is None, f"talk intent не должен нести Proposition, но получил: {intent.proposition}"
 
-    def test_trade_no_proposition(self):
+    def test_trade_no_proposition(self) -> None:
         """2. trade + trigger_proposition -> proposition отсутствует."""
         intent = self.hub._build_communication(
             npc_id="guard_borko",
@@ -111,7 +111,7 @@ class TestKnowledgeCommunicationSeparation:
         assert intent is not None
         assert intent.proposition is None, f"trade intent не должен нести Proposition, но получил: {intent.proposition}"
 
-    def test_spread_rumor_keeps_trigger_proposition(self):
+    def test_spread_rumor_keeps_trigger_proposition(self) -> None:
         """3. spread_rumor + trigger_proposition -> proposition сохранён."""
         intent = self.hub._build_communication(
             npc_id="guard_borko",
@@ -125,7 +125,7 @@ class TestKnowledgeCommunicationSeparation:
         assert intent.proposition is not None, "spread_rumor должен нести Proposition (produces_claim=True)"
         assert intent.proposition == self.trigger_prop, f"Ожидался trigger_proposition, получен: {intent.proposition}"
 
-    def test_spread_rumor_stage_b_fallback_preserved(self):
+    def test_spread_rumor_stage_b_fallback_preserved(self) -> None:
         """4. spread_rumor + claims_about_self/INSULTED -> Stage B fallback сохранён."""
         ctx_self_only = _make_epistemic_context(
             trigger_prop=None,
@@ -148,7 +148,7 @@ class TestKnowledgeCommunicationSeparation:
             f"Stage B fallback должен выбрать INSULTED, получен: {intent.proposition.predicate}"
         )
 
-    def test_warn_keeps_proposition(self):
+    def test_warn_keeps_proposition(self) -> None:
         """5. warn + trigger_proposition -> Proposition сохранён."""
         intent = self.hub._build_communication(
             npc_id="guard_borko",
@@ -161,7 +161,7 @@ class TestKnowledgeCommunicationSeparation:
         assert intent is not None
         assert intent.proposition is not None, "warn должен нести Proposition (produces_claim=True)"
 
-    def test_unknown_intent_no_proposition(self):
+    def test_unknown_intent_no_proposition(self) -> None:
         """6. неизвестный intent -> Proposition отсутствует."""
         intent = self.hub._build_communication(
             npc_id="guard_borko",
@@ -173,7 +173,7 @@ class TestKnowledgeCommunicationSeparation:
         )
         assert intent is None, "Неизвестный intent не должен создавать CommunicationIntent"
 
-    def test_epistemic_context_not_mutated(self):
+    def test_epistemic_context_not_mutated(self) -> None:
         """7. Отсутствие Proposition в CommunicationIntent не удаляет
         и не изменяет исходное убеждение в EpistemicContext."""
         ctx_before = _make_epistemic_context(

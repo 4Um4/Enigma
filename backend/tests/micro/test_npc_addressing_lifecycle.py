@@ -110,7 +110,7 @@ def apply_addressing_event(
 # ── Behavioral tests ───────────────────────────────────────────────────────
 
 
-def test_1_actual_addressing_preserved():
+def test_1_actual_addressing_preserved() -> None:
     """Актуальное обращение сохраняется (нет нового события для того же NPC)."""
     indicators = {
         "evt_A": {"npc_id": "npc_1", "event_id": "evt_A", "intent": "talk", "intent_formed_at": 5},
@@ -130,7 +130,7 @@ def test_1_actual_addressing_preserved():
     assert removed == []
 
 
-def test_2_intent_formed_at_change_removes_stale():
+def test_2_intent_formed_at_change_removes_stale() -> None:
     """Изменение intent_formed_at делает обращение устаревшим + stale re-delivery не восстанавливает."""
     indicators = {
         "evt_A": {"npc_id": "npc_1", "event_id": "evt_A", "intent": "talk", "intent_formed_at": 5},
@@ -164,7 +164,7 @@ def test_2_intent_formed_at_change_removes_stale():
     assert removed_2 == []
 
 
-def test_3_npc_absence_preserves_event():
+def test_3_npc_absence_preserves_event() -> None:
     """Отсутствие NPC в npc_coords не удаляет событие.
 
     draw_addressing_indicators итерирует dict индикаторов (не npc_coords);
@@ -181,7 +181,7 @@ def test_3_npc_absence_preserves_event():
     assert "del addressing_indicators" not in fr_src
 
 
-def test_4_multiple_npcs_independent():
+def test_4_multiple_npcs_independent() -> None:
     """Несколько NPC обрабатываются независимо."""
     indicators = {
         "evt_A": {"npc_id": "npc_1", "event_id": "evt_A", "intent": "talk", "intent_formed_at": 5},
@@ -202,7 +202,7 @@ def test_4_multiple_npcs_independent():
     assert removed == ["evt_A"]
 
 
-def test_5_multiple_events_per_npc_tracked_by_event_id():
+def test_5_multiple_events_per_npc_tracked_by_event_id() -> None:
     """Несколько событий одного NPC не смешиваются (по event_id).
 
     Событие без intent_formed_at (неизвестная актуальность) сохраняется
@@ -228,7 +228,7 @@ def test_5_multiple_events_per_npc_tracked_by_event_id():
     assert new_indicators["evt_B"]["event_id"] == "evt_B"
 
 
-def test_6_redelivery_no_duplicates():
+def test_6_redelivery_no_duplicates() -> None:
     """Повторная доставка того же event_id не создаёт дубликатов."""
     indicators = {
         "evt_A": {"npc_id": "npc_1", "event_id": "evt_A", "intent": "talk", "intent_formed_at": 5},
@@ -247,7 +247,7 @@ def test_6_redelivery_no_duplicates():
     assert removed == []
 
 
-def test_7_campaign_switch_resets():
+def test_7_campaign_switch_resets() -> None:
     """Переключение кампании сбрасывает индикаторы.
 
     run() должен сбрасывать npc_addressing_indicators наравне с
@@ -265,7 +265,7 @@ def test_7_campaign_switch_resets():
     assert "self.npc_manifest_indicators = {}" in run_body
 
 
-def test_8_unknown_actuality_preserved():
+def test_8_unknown_actuality_preserved() -> None:
     """Неизвестная актуальность (нет intent_formed_at) не приводит к удалению."""
     indicators = {
         "evt_A": {"npc_id": "npc_1", "event_id": "evt_A", "intent": "talk"},  # no intent_formed_at
@@ -287,7 +287,7 @@ def test_8_unknown_actuality_preserved():
     assert removed == ["evt_B"]
 
 
-def test_9_ack_and_delivery_queue_unchanged():
+def test_9_ack_and_delivery_queue_unchanged() -> None:
     """Контракт #9: ACK всегда выполняется (включая stale re-delivery).
 
     Source-inspection: ACK вызов не вложен в тело guard 'if not _skip_add'.

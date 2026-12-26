@@ -90,7 +90,7 @@ def _apply_strike(payload, raw: dict, current_tick: int = 5) -> None:
     """Материализация удара production-методом диспатча."""
     _applicator = object.__new__(StateApplicator)
     _applicator._apply_physiology_deltas(
-        _MockState(raw["body_state"]),  # type: ignore[arg-type]  # S2B.4-прецедент: duck-type носитель body_state (см. test_action_commitment)
+        _MockState(raw["body_state"]),  # S2B.4-прецедент: duck-type носитель body_state (см. test_action_commitment)
         payload.hp_delta,
         payload.pain_delta,
         payload.fatigue_delta,
@@ -130,7 +130,7 @@ class TestS2B7InjuryChain:
     """§4.4: удар в живом контуре → рана материализована → снапшот доставил
     → InjuryProcessor жив → дифференциал раненый vs здоровый."""
 
-    def test_production_strike_chain_and_differential(self):
+    def test_production_strike_chain_and_differential(self) -> None:
         # ── 1. Живая Фаза 8: EventDTO → CombatSubscriber → ImpactEngine ──
         # player отсутствует в all_npcs_raw → _make_player_snapshot строит
         # атакующего по канону (Rule 60); shared_context=None → range-gate off.

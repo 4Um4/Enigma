@@ -93,7 +93,7 @@ def _taps() -> None:
             _buf.write(f"[P2][CTP-OUT] tick={tick} status={_res.status} reason={getattr(_res, 'reason', None)}\n")
         return _res
 
-    _me.MovementEngine._compile_traversal_plan = _ctp  # type: ignore[method-assign]
+    _me.MovementEngine._compile_traversal_plan = _ctp
 
     _orig_cp = _ltp.LocalTraversalPlanner.compile_plan
 
@@ -110,7 +110,7 @@ def _taps() -> None:
         )
         return _plan
 
-    _ltp.LocalTraversalPlanner.compile_plan = _cp  # type: ignore[method-assign]
+    _ltp.LocalTraversalPlanner.compile_plan = _cp
 
 
 def main() -> int:

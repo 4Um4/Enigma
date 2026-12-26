@@ -31,7 +31,7 @@ def _snapshot(seed: str) -> dict:
     return {"npcs": [{"id": f"npc-{seed}", "psyche": {"stress": 1.5}, "tags": ["a", "b"]}]}
 
 
-def test_det2_field_change_changes_digest():
+def test_det2_field_change_changes_digest() -> None:
     """Тест 1 (вердикт): изменение одного поля состояния меняет дайджест."""
     before = _digest(_snapshot("x"))
     changed = _snapshot("x")
@@ -39,7 +39,7 @@ def test_det2_field_change_changes_digest():
     assert _digest(changed) != before
 
 
-def test_det2_key_insertion_order_equivalence():
+def test_det2_key_insertion_order_equivalence() -> None:
     """Тест 2 (вердикт): эквивалентные структуры с разным порядком вставки
     ключей дают одинаковый дайджест (замок sort_keys)."""
     a = {"npcs": {"x": 1, "y": 2}, "meta": {"p": 1.5, "q": None}}
@@ -56,7 +56,7 @@ def test_det2_key_insertion_order_equivalence():
     assert _digest(c) == _digest(d)
 
 
-def test_det2_stable_across_processes_and_hashseed():
+def test_det2_stable_across_processes_and_hashseed() -> None:
     """Тест 3 (вердикт): одинаковый логический снимок — одинаковый дайджест
     в отдельных процессах с РАЗНЫМИ PYTHONHASHSEED (builtin hash() это
     не проходит; sha256 — да)."""
@@ -79,7 +79,7 @@ def test_det2_stable_across_processes_and_hashseed():
     assert digests[0] == digests[1] == digests[2], digests
 
 
-def test_det2_probe_runs_every_tick_on_production_path():
+def test_det2_probe_runs_every_tick_on_production_path() -> None:
     """Тест 4 (вердикт): probe ФАКТИЧЕСКИ исполняется на каждом тике —
     счётчик _state_hash_ticks растёт на каждый idle_tick (свидетельство
     1/1 для закрытия DET-2; артефакт живого прогона)."""
