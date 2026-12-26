@@ -1,5 +1,8 @@
 # ADR-O-458 — Gap 1: DriveVector Ownership & Producer Contract (разведка, реализация запрещена)
 
+> **СТАТУС ПОСЛЕ ВЕРДИКТА МАСТЕРА (2026-12-26): CLOSED BY ARCHITECTURAL DECISION — NO PRODUCER REQUIRED.**
+> Самостоятельный producer DriveVector НЕ СОЗДАЁТСЯ; DriveVector — временное внутреннее вычислительное представление будущего Locomotion Controller, не самостоятельное намерение NPC. Архитектура трёх уровней: (1) Decision Intent — DecisionHub/LifeEngine; (2) Locomotion Execution — будущий единый Locomotion Controller; (3) Physical Result — Physical Backend/Book of World (SSM — единственный писатель). Инварианты: контроллер не волит и не конкурирует с хабом; отмена/supersede — только через существующий арбитраж; векторы — не SSOT; нет цели — нет команды; backend определяет фактическое перемещение; невозможность исполнения передаётся наверх как результат, но не даёт контроллеру менять цель; RNG — только изолированный детерминированный механизм (KernelRNG). Gap 1 не считать реализованным физическим контроллером. Locomotion Controller — NOT IMPLEMENTED.
+
 > **Статус:** факты — VERIFIED; рекомендуемая схема — PROPOSED (решение за Мастером). Код не менялся.
 > **База:** HEAD `a6909f13` (Step A проекция velocity/exertion — PARTIALLY VERIFIED).
 
@@ -83,3 +86,5 @@ Frozen dataclass: `direction (dx, dy)`, `intensity (0–1)`, `primitive ∈ {APP
 
 ## 6. Финальный статус
 **PARTIALLY VERIFIED → PROPOSED**: факты разведки — VERIFIED (все координаты проверены); семантика DriveVector — VERIFIED (Decision Intent, ADR-O-208); схема владения — PROPOSED (требует отдельного архитектурного решения Мастера: демонтаж мёртвого канала + право рождения producer только в этапе 3 ADR-O-458).
+
+> **ЗАКРЫТО ВЕРДИКТОМ МАСТЕРА (2026-12-26, см. шапку): CLOSED BY ARCHITECTURAL DECISION — NO PRODUCER REQUIRED.** Схема §3 принята как архитектурный контракт трёх уровней (Decision Intent / Locomotion Execution / Physical Result) с инвариантами §шапки. Разведка ETKE — `ADR-O-458_ETKE_DEPENDENCY_MAP.md`.
