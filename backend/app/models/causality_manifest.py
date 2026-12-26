@@ -559,6 +559,13 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
     "body_state.conditions": FieldCausality(
         "DEBT", organ="body", terminal="decision", authority="ADR-O-463"
     ),
+    # SP-3 (ADR-O-462 §13, a63f95fa): Reserve Dynamics — резерв мобилизации
+    # {value, history}; writer — apply_reserve_changes (единственный, clamp
+    # [0,1], агрегация эпизодов); readers — NeedEngine/DecisionHub-контур
+    # (жёсткое правило вердикта: резерв не дублирует fatigue/energy/blood_loss).
+    "body_state.reserve": FieldCausality(
+        "DEBT", organ="body", terminal="decision", authority="ADR-O-462"
+    ),
     # ═══ Stage 2b-2: экспансия Relationship/Desire/Knowledge/Memory/Experience ═══
     # (дамп CENSUS_DUMP_S2B.txt; 93 ключа. Контексты: ADR-O-370 (RE-контракты,
     # substrate dormant), ADR-O-394/395/397/413 (R5–R8 slices), O-354/355/357/358/

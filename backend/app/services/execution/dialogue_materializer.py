@@ -83,8 +83,16 @@ class DialogueMaterializer:
                         "reason": "invalid generation — не публикуется как игровое событие",
                     }
                 )
-            except Exception:
-                pass
+            except Exception as _nv_exc:
+                # INV-SILENT-FAILURE (L4): отказ телеметрии — не тихий pass;
+                # no_valid_response-ветка по-прежнему не публикует события
+                # (невалидная генерация не игровое событие), но отказ
+                # фиксации факта виден.
+                logger.warning(
+                    "[MATERIALIZER] jsonl-лог no_valid_response не записан (npc=%s): %r",
+                    data.get("speaker_id"),
+                    _nv_exc,
+                )
             return []
 
         from app.domain.events import EventDTO
