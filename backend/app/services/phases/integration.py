@@ -519,6 +519,13 @@ def run_phase_9_integration(ctx: _TickContext, deps: Phase9IntegrationDeps) -> N
                         )
                         # Журнал D-дельт в append-only хронику (provenance, гейт приёмки);
                         # source системный — мембрана кристаллизации (Этап 1).
+                        # S448-FIX: локальный импорт — имя TraitDriftEvent стало локальным
+                        # для всей функции из-за function-level импорта в ветке :216;
+                        # обращение в этой ветке без исполнения :216 давало
+                        # UnboundLocalError (вскрылся при фиксе ambient-таймингов S448,
+                        # когда диспозиц-дельты впервые стали непустыми в дрифт-прогоне).
+                        from app.domain.identity_events import TraitDriftEvent
+
                         deps.l1_chronicle.commit_tick_buffer(
                             [
                                 TraitDriftEvent(
