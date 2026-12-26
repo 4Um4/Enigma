@@ -114,9 +114,9 @@ def _variants(pool: object, gender: str) -> List[str]:
     return out
 
 
-def _pool_for(profile: Dict[str, Any], archetype: Dict[str, Any], slot: str, key: str) -> object:
-    """Пул слота: персона -> архетип; у core отсутствующий ключ эмоции
-    сперва падает в её же «холод», затем в архетипный ключ."""
+def _pool_for(profile: Optional[Dict[str, Any]], archetype: Dict[str, Any], slot: str, key: str) -> object:
+    """Пул слота: персона -> архетип (profile=None = generic-voice, легально);
+    у core отсутствующий ключ эмоции сперва падает в её же «холод», затем в архетипный ключ."""
     for src in (profile, archetype):
         node = src.get(slot) if isinstance(src, dict) else None
         if node is None:

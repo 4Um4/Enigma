@@ -120,7 +120,7 @@ _SYSTEM_SOURCE_REGISTRY: Dict[str, str] = {
     "will_break_system": "слом воли (state_applicator:363); внутреннее состояние, не субъект мира: последствия через will_state (L2)",
     "identity_conveyor": "конвейер личности (C.3/C.4, T1/V-4): журнал применённых дельт черт и диспозиций — факт изменения, не опыт NPC; мембрана: кристаллизация убеждений из него запрещена",
 }
-_SYSTEM_SOURCE_PREFIXES: tuple = ("break_progress:",)  # стадии слома (phases/decision)
+_SYSTEM_SOURCE_PREFIXES: tuple[str, ...] = ("break_progress:",)  # стадии слома (phases/decision)
 
 
 def is_system_source(source_id: object) -> bool:

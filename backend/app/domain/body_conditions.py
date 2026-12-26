@@ -309,6 +309,11 @@ def apply_condition_changes(body_state: Dict[str, Any], ops: List[ConditionOp]) 
         else:  # transition
             cur = ConditionStatus(str(records[index[c.condition_id]]["status"]))
             nxt = op.to_status
+            if nxt is None:
+                # Громче, чем AttributeError на .value ниже: op="transition"
+                # обязан нести целевой статус (гвард __post_init__ дублируем
+                # в apply-точке — данные могут прийти без конструктора).
+                raise ValueError(f"transition без to_status ({c.condition_id})")
             if cur is ConditionStatus.RESOLVED:
                 raise ValueError(f"resolved — терминал: рецидив = новый onset ({c.condition_id})")
             if nxt not in LEGAL_STATUS_TRANSITIONS[cur]:
