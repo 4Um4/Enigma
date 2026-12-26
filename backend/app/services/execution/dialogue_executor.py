@@ -179,6 +179,11 @@ class DialogueExecutor:
                     "speaker_id": task.owner_id,
                     "target_id": req.target_id,
                     "text": "…",
+                    # C2.3 residue 1: телесный speak-gate означает отсутствие
+                    # реплики, а не NPC_SPOKE с текстом-маркером. Materializer
+                    # не публикует такой Artifact; настоящая реплика «…» при
+                    # can_speak=True этот структурный флаг не получает.
+                    "no_valid_response": True,
                     "exposure": req.exposure.semantic,
                     "topic": req.topic,
                     "emotional_state": req.emotional_state,

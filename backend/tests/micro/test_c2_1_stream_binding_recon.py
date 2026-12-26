@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import asyncio
 import inspect
+import time
 from types import SimpleNamespace
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
@@ -154,22 +155,119 @@ def test_stream_turn_uses_shared_binding_method() -> None:
     assert "sanitize_utterance" in method_src
 
 
-def test_direct_bridge_turn_has_no_dialogue_partner_input() -> None:
-    """Direct mode (frontend/game_loop_bridge.py) — единственный вход игры
-    без HTTP — собирает ход из stream_turn. Контракт C2.2 Этапа B.2:
-    вызывающая сторона Direct адресата НЕ определяет → bridge адресата
-    не передаёт (дефолт stream_turn — отсутствие адресата, повествование
-    легитимно, урок r4)."""
+def test_direct_bridge_forwards_partner_and_uses_accepted_done_text() -> None:
+    """Реальная Direct-цепь через bridge.turn: адресат прокидывается в
+    stream_turn и финальный dm_text берётся из done.dm_response, не из сырых
+    provisional-токенов. Это интеграционный вызов bridge, не source-pattern."""
     from pathlib import Path
+    import sys
 
-    bridge_src = (
+    frontend_dir = (
         Path(__file__).resolve().parents[3] / "frontend" / "game_loop_bridge.py"
-    ).read_text(encoding="utf-8")
-    assert "stream_turn(" in bridge_src, "Direct mode идёт через stream_turn (факт)"
-    # Сигнатура turn(...) — без dialogue_partner (координата :102–112):
-    # адресат не определён вызывающей стороной — не передаётся.
-    turn_def = bridge_src.split("def turn(", 1)[1].split(") -> TurnResult:", 1)[0]
-    assert "dialogue_partner" not in turn_def
+    ).parent
+    sys.path.insert(0, str(frontend_dir))
+    try:
+        from game_loop_bridge import GameLoopBridge
+    finally:
+        sys.path.pop(0)
+
+    seen: dict[str, Any] = {}
+
+    class _StreamLoop:
+        def find_starting_location(self, campaign_id: str) -> str:
+            return "tavern"
+
+        async def stream_turn(self, **kwargs: Any):
+            seen.update(kwargs)
+            yield {"type": "token", "text": "СЫРОЙ ЧУЖОЙ ТЕКСТ"}
+            yield {
+                "type": "done",
+                "tokens": 1,
+                "dm_response": "Кузнец Орм: У меня дела.",
+                "binding": {"status": "replaced", "reason": "hijack_prefix_replaced"},
+                "partner_silent": False,
+                "world_snapshot": {"tick": 1},
+            }
+
+    bridge = GameLoopBridge.__new__(GameLoopBridge)
+    bridge._ready = True
+    bridge._loop = _StreamLoop()
+    bridge._async_loop = None
+    bridge._get_campaign_state = lambda campaign_id: None
+    bridge._last_player_pos = None
+    result = bridge.turn(
+        "c2_1",
+        "Tester",
+        "подойти к Орму",
+        dialogue_partner="blacksmith_orm",
+    )
+
+    assert seen["dialogue_partner"] == "blacksmith_orm"
+    assert result.dm_text == "Кузнец Орм: У меня дела."
+    assert result.dm_text != "СЫРОЙ ЧУЖОЙ ТЕКСТ"
+
+
+def test_direct_ui_worker_gateway_bridge_preserves_partner() -> None:
+    """Полная локальная цепь UI-очереди: ActionQueue.submit → worker →
+    DirectGameGateway.send_action → GameLoopBridge.turn. Проверяется не
+    source-pattern, а фактический аргумент, дошедший до bridge.turn."""
+    from pathlib import Path
+    import sys
+
+    frontend_dir = Path(__file__).resolve().parents[3] / "frontend"
+    sys.path.insert(0, str(frontend_dir))
+    try:
+        from api_client import ActionQueue, DirectGameGateway
+    finally:
+        sys.path.pop(0)
+
+    seen: dict[str, Any] = {}
+
+    class _Bridge:
+        ready = True
+
+        def turn(self, **kwargs: Any) -> Any:
+            seen.update(kwargs)
+            return SimpleNamespace(
+                error=None,
+                action_type="SOCIAL",
+                dm_text="Кузнец Орм: У меня дела.",
+                npc_reactions=[],
+                game_time_seconds=0,
+                world_snapshot={},
+                npc_positions={},
+                confirmed_location_id=None,
+                will_conflict_data=None,
+                scene_state=None,
+                metadata=None,
+            )
+
+    direct = DirectGameGateway.__new__(DirectGameGateway)
+    direct._bridge = _Bridge()
+    direct._last_player_pos = None
+    queue = ActionQueue(direct)
+    queue.start()
+    try:
+        action_id = queue.submit(
+            "c2_1",
+            "Tester",
+            "подойти к Орму",
+            dialogue_partner="blacksmith_orm",
+        )
+        completed = None
+        deadline = time.monotonic() + 2.0
+        while time.monotonic() < deadline:
+            item = queue.poll()
+            if item is not None:
+                completed = item
+                break
+            time.sleep(0.01)
+        assert completed is not None
+        assert completed.action_id == action_id
+        assert completed.error is None
+        assert seen["dialogue_partner"] == "blacksmith_orm"
+    finally:
+        queue.stop()
 
 
 # ── Этап B: SSE с заданным адресатом / перехват / молчание ──────────────────

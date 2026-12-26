@@ -174,6 +174,32 @@ class TestMaterializerGate:
         events = list(materializer.materialize(artifact))
         assert events == [], "Невалидная генерация не должна публиковаться"
 
+    def test_ellipsis_without_structural_flag_remains_speech(self) -> None:
+        """Содержательная реплика «…» не подавляется автоматически:
+        издатель гейтит только структурный NO_VALID_RESPONSE."""
+        from app.services.execution.dialogue_materializer import DialogueMaterializer
+
+        materializer = DialogueMaterializer()
+        artifact = SimpleNamespace(
+            task_id="t-ellipsis-content",
+            success=True,
+            result_type="dialogue_line",
+            data={
+                "speaker_id": "merchant_goran",
+                "target_id": "player",
+                "text": "…",
+                "exposure": "normal",
+                "topic": "",
+                "emotional_state": None,
+                "proposition": None,
+                "text_source": "llm",
+                "no_valid_response": False,
+            },
+        )
+        events = list(materializer.materialize(artifact))
+        assert len(events) == 1
+        assert events[0].payload["text"] == "…"
+
     def test_valid_line_still_published(self) -> None:
         """Здоровая реплика публикуется как прежде (нет пере-блокировки)."""
         from app.services.execution.dialogue_materializer import DialogueMaterializer

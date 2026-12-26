@@ -109,6 +109,7 @@ class GameLoopBridge:
         player_y: float = 0.0,
         world_x: float | None = None,
         world_y: float | None = None,
+        dialogue_partner: str = "",
     ) -> TurnResult:
         """
         Синхронный вызов хода. Собирает все события из stream_turn().
@@ -120,6 +121,7 @@ class GameLoopBridge:
 
         result = TurnResult()
         dm_parts: list[str] = []
+        dm_accepted: str | None = None
 
         # Получаем campaign_state для location (fallback если oracle не сработал)
         campaign_state = self._get_campaign_state(campaign_id)
@@ -223,6 +225,7 @@ class GameLoopBridge:
                 logger.warning(f"[BRIDGE] current_location persist failed: {e}")
 
         async def _collect() -> None:
+            nonlocal dm_accepted
             async for event in self._loop.stream_turn(
                 campaign_id=campaign_id,
                 player=player_name,
@@ -230,6 +233,7 @@ class GameLoopBridge:
                 location=location,
                 campaign_state=campaign_state,
                 player_position=(player_x, player_y) if (player_x or player_y) else None,
+                dialogue_partner=dialogue_partner,
             ):
                 etype = event.get("type", "")
 
@@ -240,6 +244,11 @@ class GameLoopBridge:
                 elif etype == "token":
                     dm_parts.append(event.get("text", ""))
                 elif etype == "done":
+                    # C2.3/C2.2: token events — provisional stream. Direct UI
+                    # получает только текст, принятый общим Speaker Binding
+                    # после завершения генерации; не склеиваем сырой поток.
+                    if "dm_response" in event:
+                        dm_accepted = str(event.get("dm_response") or "")
                     result.tokens = event.get("tokens", 0)
                     result.ms = event.get("ms", 0)
                     result.tps = event.get("tps", 0.0)
@@ -272,7 +281,7 @@ class GameLoopBridge:
             logger.warning("[BRIDGE] Async loop not running, falling back to asyncio.run()")
             asyncio.run(_collect())
 
-        result.dm_text = "".join(dm_parts)
+        result.dm_text = dm_accepted if dm_accepted is not None else "".join(dm_parts)
 
         # A2-FIX: Устранена Tri-ontology system.
         # Раньше здесь bridge перезаписывал канонический WorldSnapshotDTO сырым scene_state.

@@ -122,6 +122,7 @@ def test_speak_gate_executor_emits_silence_without_llm(mock_router, mock_context
     assert artifact.data["text"] == "…"
     assert artifact.data["proposition"] is None
     assert artifact.data["text_source"] == "deterministic"
+    assert artifact.data["no_valid_response"] is True
     mock_router.request_for_agent.assert_not_called()
 
 
