@@ -29,6 +29,18 @@ _K_RIGIDITY = 0.5       # вклад identity_rigidity в пластичност
 _EPSILON_DEFAULT = 0.10  # мёртвая зона по умолчанию (per-диспозиция — из yaml)
 
 
+_APPRAISAL_K = 0.3  # сила appraisal-модуляции (исследовательская; калибровка C.5)
+
+
+def appraise_threat(threat_level: float, threat_reactivity: float) -> float:
+    """Appraisal-срез (V-5, первый потребитель): ЛИЧНОСТЬ модулирует оценку угрозы.
+    Избегательная реактивность (D → −1) усиливает оценку угрозы; противостояние
+    (D → +1) гасит. §ENIGMA-S72: движок передаёт сигнал как есть — смысл возникает
+    во взаимодействии личности и сигнала; движок оценку не назначает. Clamp [0, 1]."""
+    modulated = float(threat_level) * (1.0 - _APPRAISAL_K * float(threat_reactivity))
+    return max(0.0, min(1.0, modulated))
+
+
 class TraitDispositionEngine:
     """Вторая ступень конвейера (T3-лестница, ветвящаяся): обобщение per-source
     паттернов ПО ВСЕМ источникам в диспозиции. Только числа (формулы по axes ×

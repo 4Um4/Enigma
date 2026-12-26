@@ -65,6 +65,13 @@ class MemoryManager:
         self._identity_cache: Dict[str, Dict[str, float]] = (
             self._layered.store.load_state("identity_cache") if hasattr(self._layered.store, "load_state") else {}
         )
+        # ADR-O-461 Этап 4 (V-4): носитель диспозиций — отдельная сущность,
+        # D_j ∈ [−1, +1] (двухполюсность); симметрично identity_cache: загрузка при старте.
+        self._dispositions_cache: Dict[str, Dict[str, float]] = (
+            self._layered.store.load_state("identity_dispositions")
+            if hasattr(self._layered.store, "load_state")
+            else {}
+        )
         # STM-сессии диалогов. Ключ: campaign_id:npc_id (Закон 4.1.1 — per-NPC)
         self._dialogue_sessions: Dict[str, DialogueSession] = {}
 
@@ -915,27 +922,40 @@ class MemoryManager:
         npc_id: str,
         weights: List[Tuple[str, float]],
         provenance: str = "resonance",
+        carrier: str = "attitude",
     ) -> None:
         """
-        Единственный write-path черт (T1 поглощение + V-4): резонанс,
-        promotion и pe_disposition — поставщики дельт, самостоятельной
-        записи личности нет. provenance — источник дельты для истории
-        формирования (Решение 1 ADR-O-461); применение журналируется.
+        Единый write-path эволюции личности (T1 поглощение + V-4): резонанс,
+        promotion и pe_disposition — поставщики, самостоятельной записи нет.
+        provenance — источник дельты (Решение 1: история формирования);
+        применение журналируется.
+        carrier: "attitude" — identity_cache, weights = ДЕЛЬТЫ (clamp 0..1);
+                 "disposition" — identity_dispositions, weights = АБСОЛЮТНЫЕ
+                 значения D (clamp −1..+1; движок сам считает насыщение).
+        Два хранилища разных сущностей — один владелец эволюции (V-4).
         """
         key = f"{campaign_id}:{npc_id}"
         # V8-MEM-16 FIX: Обёрнут в RLock для безопасного read-modify-write
         with self._identity_lock:
-            cache = self._identity_cache.setdefault(key, {})
-            for trait, delta in weights:
-                current = cache.get(trait, 0.0)
-                cache[trait] = round(max(0.0, min(1.0, current + delta)), 4)
+            if carrier == "disposition":
+                d_cache = self._dispositions_cache.setdefault(key, {})
+                for name, value in weights:
+                    # Абсолютные значения D: движок уже посчитал насыщение; граница −1..+1
+                    d_cache[name] = round(max(-1.0, min(1.0, float(value))), 4)
+                if hasattr(self._layered.store, "save_state"):
+                    self._layered.store.save_state("identity_dispositions", self._dispositions_cache)
+            else:
+                cache = self._identity_cache.setdefault(key, {})
+                for trait, delta in weights:
+                    current = cache.get(trait, 0.0)
+                    cache[trait] = round(max(0.0, min(1.0, current + delta)), 4)
 
-            # V8-MEM-7 FIX: Персистируем обновлённый identity_cache
-            self._layered.store.save_state(
-                "identity_cache", self._identity_cache
-            )  # S313: реализация store шире Protocol
+                # V8-MEM-7 FIX: Персистируем обновлённый identity_cache
+                self._layered.store.save_state(
+                    "identity_cache", self._identity_cache
+                )  # S313: реализация store шире Protocol
         logger.info(
-            f"[IDENTITY] commit provenance={provenance} npc={npc_id} deltas={weights}"
+            f"[IDENTITY] commit carrier={carrier} provenance={provenance} npc={npc_id} deltas={weights}"
         )
 
     def get_identity_traits(
@@ -949,6 +969,16 @@ class MemoryManager:
         """
         key = f"{campaign_id}:{npc_id}"
         return dict(self._identity_cache.get(key, {}))
+
+    def get_dispositions(
+        self,
+        campaign_id: str,
+        npc_id: str,
+    ) -> Dict[str, float]:
+        """Чтение диспозиций NPC (носитель identity_dispositions, V-4).
+        READ: для Appraisal/Decision потребителей (V-5); Drives запрещены."""
+        key = f"{campaign_id}:{npc_id}"
+        return dict(self._dispositions_cache.get(key, {}))
 
     def check_identity_promotion(
         self,

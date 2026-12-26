@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import copy
 import logging
+import os
 from dataclasses import dataclass
 from typing import Any
 
@@ -16,6 +17,23 @@ from app.models.state_delta import DeltaDomain, StateDeltas
 from app.services.dto import _TickContext
 
 logger = logging.getLogger(__name__)
+
+_engine_cache: Any = None
+_engine_failed: bool = False
+
+
+def _get_disposition_engine() -> Any:
+    """Ленивый движок диспозиций (yaml читается один раз на процесс; C.4b)."""
+    global _engine_cache, _engine_failed
+    if _engine_cache is None and not _engine_failed:
+        try:
+            from app.services.npc.trait_disposition_engine import TraitDispositionEngine
+
+            _engine_cache = TraitDispositionEngine()
+        except (ImportError, OSError, KeyError) as e:
+            logger.warning(f"[PE_DISPOSITION] engine init failed: {e}")
+            _engine_failed = True
+    return _engine_cache
 
 
 @dataclass(frozen=True)
@@ -33,6 +51,10 @@ class Phase9IntegrationDeps:
     snapshot_builder: Any
     manifest_svc: Any
     project_svc: Any
+    # ADR-O-461 Этап 4 (C.4b): единая точка эволюции личности + мир (возраст).
+    # None (тестовые моки) = диспозиц-контур пропускается (no-op).
+    memory_manager: Any = None
+    world_store: Any = None
 
 
 def run_phase_9_integration(ctx: _TickContext, deps: Phase9IntegrationDeps) -> None:
@@ -124,11 +146,21 @@ def run_phase_9_integration(ctx: _TickContext, deps: Phase9IntegrationDeps) -> N
                     aggression_trigger=0.0,  # S72: агрессия не выводится из угрозы автоматически
                 )
 
-                # S72: PerceptionPayload получает сырые сигналы, не интерпретированные движком.
+                # S72 / Этап 4 (C.4b, V-5 срез Appraisal): движок передаёт угрозу как есть;
+                # ЛИЧНОСТЬ модулирует оценку (диспозиц-реактивность, читается носителя T-1).
+                _threat_person = p_state.threat_level
+                if os.environ.get("PE_DISPOSITION_ENABLED", "1") == "1" and deps.memory_manager is not None:
+                    _d_traits = deps.memory_manager.get_dispositions(ctx.campaign_id, entity_id)
+                    _tr = _d_traits.get("threat_reactivity")
+                    if _tr is not None:
+                        from app.services.npc.trait_disposition_engine import appraise_threat
+
+                        _threat_person = appraise_threat(_threat_person, float(_tr))
+                # S72: PerceptionPayload получает сырой сигнал движка, интерпретированный ЛИЧНОСТЬЮ.
                 # Нормализация к 0-1 происходит на уровне PhenomenologicalState (источник),
                 # а не на уровне движка (посредник).
                 perception_payload = PerceptionPayload(
-                    threat_gradient_delta=pressure.fear,
+                    threat_gradient_delta=_threat_person,
                     uncertainty_delta=pressure.uncertainty,
                     anomaly_score_delta=p_state.anomaly_score * 0.5,
                 )
@@ -437,6 +469,70 @@ def run_phase_9_integration(ctx: _TickContext, deps: Phase9IntegrationDeps) -> N
                 current_tick=ctx.tick_number,
             )
             deps.crystallized_belief_store.update_beliefs(_npc_id, _updated_beliefs)
+
+            # ADR-O-461 Этап 4 (C.4b, V-4): диспозиц-контур — вторая ступень конвейера.
+            # За флагом default ON (вердикт Мастера); watermark-путь (инкрементальный)
+            # диспозиции не обновляет — полная математика требует всей истории (G/E).
+            if os.environ.get("PE_DISPOSITION_ENABLED", "1") == "1" and deps.memory_manager is not None:
+                _disp_engine = _get_disposition_engine()
+                if _disp_engine is not None:
+                    _psyche = npc_dict.get("psyche", {}) if isinstance(npc_dict, dict) else {}
+                    _rig = _psyche.get("identity_rigidity", 0.5) if isinstance(_psyche, dict) else None
+                    _age = None
+                    _canon_age = None
+                    if deps.world_store is not None:
+                        from app.services.npc.npc_loader import load_npc_profiles_from_config
+
+                        _prof = load_npc_profiles_from_config().get(_npc_id)
+                        if _prof is not None and (_prof.age_at_game_start is not None or _prof.birth_epoch is not None):
+                            from app.services.chronicle.demographics import resolve_age_from_campaign
+
+                            _canon_age = {
+                                "age_at_game_start": _prof.age_at_game_start,
+                                "birth_total_seconds": _prof.birth_epoch,
+                                "species": _prof.species,
+                            }
+                    if _canon_age is not None:
+                        _age = int(
+                            resolve_age_from_campaign(
+                                deps.world_store,
+                                ctx.campaign_id,
+                                _npc_id,
+                                _canon_age,
+                                int(float(ctx.scene_state.get("game_time_seconds", 0.0))),
+                            )["age_years"]
+                        )
+                    _prev_d = deps.memory_manager.get_dispositions(ctx.campaign_id, _npc_id)
+                    _new_d = _disp_engine.compute_next(
+                        _l1_events, _prev_d, age_years=_age, identity_rigidity=_rig
+                    )
+                    _deltas = [
+                        (k, v) for k, v in _new_d.items() if abs(v - float(_prev_d.get(k, 0.0))) > 1e-9
+                    ]
+                    if _deltas:
+                        deps.memory_manager.commit_identity_deltas(
+                            ctx.campaign_id,
+                            _npc_id,
+                            _deltas,
+                            provenance="pe_disposition",
+                            carrier="disposition",
+                        )
+                        # Журнал D-дельт в append-only хронику (provenance, гейт приёмки);
+                        # source системный — мембрана кристаллизации (Этап 1).
+                        deps.l1_chronicle.commit_tick_buffer(
+                            [
+                                TraitDriftEvent(
+                                    tick_id=ctx.tick_number,
+                                    target_id=_npc_id,
+                                    source_id="identity_conveyor",
+                                    effect_value=round(v - float(_prev_d.get(k, 0.0)), 4),
+                                    observation_weight=1.0,
+                                    event_type=f"disposition:{k}",
+                                )
+                                for k, v in _deltas
+                            ],
+                            ctx.tick_number,
+                        )
 
     # WorldSnapshotBuilder: собирает WorldSnapshotDTO из финального state
     # ADR-035: Трансляция стейта аватара в феноменологическую проекцию

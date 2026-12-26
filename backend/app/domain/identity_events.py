@@ -118,6 +118,7 @@ _SYSTEM_SOURCE_REGISTRY: Dict[str, str] = {
     "tifl_pressure_model": "непрерывный дрейф TIFL (phases/integration:330); телеметрия: давление уже конвертируется в убеждения через PatternDetector per-source — двойной учёт",
     "physiology_decay": "затухание физиологии (phases/idle_services:145); телеметрия тела",
     "will_break_system": "слом воли (state_applicator:363); внутреннее состояние, не субъект мира: последствия через will_state (L2)",
+    "identity_conveyor": "конвейер личности (C.3/C.4, T1/V-4): журнал применённых дельт черт и диспозиций — факт изменения, не опыт NPC; мембрана: кристаллизация убеждений из него запрещена",
 }
 _SYSTEM_SOURCE_PREFIXES: tuple = ("break_progress:",)  # стадии слома (phases/decision)
 

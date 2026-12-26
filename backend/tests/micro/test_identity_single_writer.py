@@ -29,6 +29,8 @@ _ALLOWED_CALLERS = {
     "backend/app/services/memory/working_memory_tick.py",  # legacy-путь (мёртв, консистентен)
     "backend/app/services/memory/promotion_engine.py",  # докстринги-упоминания, не вызовы
     "backend/app/domain/trait_registry.py",            # writer-имена в записях реестра
+    "backend/app/services/phases/integration.py",      # поставщик pe_disposition (C.4b, Фаза 9)
+    "backend/app/services/npc/trait_disposition_engine.py",  # докстринг-упоминание контракта записи
 }
 
 
@@ -50,15 +52,20 @@ def test_write_inside_commit_only():
             for sub in ast.walk(node):
                 if isinstance(sub, ast.Attribute) and sub.attr == "_identity_cache":
                     writes.append(node.lineno)
-        # персистенция носителя
+        # персистенция носителей (оба — V-4: единый владелец эволюции)
         if isinstance(node, ast.Call):
             for sub in ast.walk(node):
                 if (
                     isinstance(sub, ast.Constant)
                     and isinstance(sub.value, str)
-                    and sub.value == "identity_cache"
+                    and sub.value in ("identity_cache", "identity_dispositions")
                 ):
                     writes.append(node.lineno)
+        if isinstance(node, (ast.Assign, ast.AugAssign, ast.For)):
+            for sub in ast.walk(node):
+                if isinstance(sub, ast.Attribute) and sub.attr in ("_identity_cache", "_dispositions_cache"):
+                    if node.lineno not in writes:
+                        writes.append(node.lineno)
     assert commit_span is not None, "commit_identity_deltas не найден — переименование сломано"
     lo, hi = commit_span
 
