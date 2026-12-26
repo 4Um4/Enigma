@@ -136,3 +136,109 @@ Body State → Survival Pressure → Survival Mode → Viability / Activity Elig
 6. **SP-5**: калибровка на сценариях A–D (константы — данные; сравнение линейной/нелинейной θ_enter(R)).
 
 *Документ — проект; все ссылки проверены на срезе f8345760+.*
+
+---
+
+## 10. SP-0: контракт условий — СТАТУС: `SP-0: CONTRACT ACCEPTED / IMPLEMENTATION NOT AUTHORIZED`
+
+Зафиксировано Мастером 2026-12-26 (задание SP-0). Настоящий раздел — ТОЛЬКО контракт документа: ни один пункт не разрешает runtime-код, новые движки/классы в production, миграцию `trauma_markers`, финальные коэффициенты, шаги SP-1..SP-5, изменения PE или Worldview.
+
+### 10.1. Контракт Condition (носитель — `body_state.conditions`)
+
+Уточнение §2.1. Condition — запись ОДНОЙ первопричины, живущая внутри `body_state` (NPCState, `npc_state.py:810` — рантайм-контейнер всей физиологии). Не отдельный стор, не второй SSOT.
+
+| Поле | Тип/диапазон | Семантика |
+|---|---|---|
+| `condition_id` | str, детерминированный (не uuid4 — канон детерминированных id) | стабильный идентификатор записи |
+| `type` | str из закрытого реестра (SP-1+): травма/инфекция/отравление/переохлаждение/истощение/дефицит | класс первопричины |
+| `severity` S | float ∈ [0,1] | тяжесть (вход p_i, §3) |
+| `progression` | enum: worsening / stable / improving | динамика (влияет на U при SP-1; сейчас — только данные) |
+| `caused_by` | str \| null | первопричина/источник (L0); null — самостоятельная причина |
+| `manifestations` | list[ref] | проявления ( fever_001…); НЕ самостоятельные источники давления — всегда один кластер с `caused_by` |
+| `functional_effects` | list[str] из реестра функциональных эффектов | вход F_i (§3); ограничители деятельности |
+| `recovery_conditions` | структура условий восстановления | причинная обратимость (дополнение 1): лечение бьёт в первопричину, не в давление |
+
+Инварианты контракта:
+1. **Одна травма — одна запись (S4):** повторное событие той же причины обновляет существующую запись (по caused_by/типу), не создаёт вторую.
+2. Проявления (`manifestations`) никогда не агрегируются как независимые p_i.
+3. `conditions` пишутся только владельцем тела-состояния (преемственность «StateApplicator — единственный писатель тела», §8); evaluator — read-only.
+4. Расширение `body_state` — только через S4-гейт (§R.5 roadmap: пограничные изменения).
+
+### 10.2. Единый интерфейс физиологических причин (причинная проекция)
+
+Единый read-only вход SP-1: evaluator получает плоский список проекций причин, а не знает структуру каждого носителя. Имя реализации — предмет SP-1; контракт — поля:
+
+```
+cause_id: str            # id записи-источника (condition_id / маркер / дефицит)
+kind: enum               # condition | trauma_marker | need_deficit | acute_body_state
+severity: float ∈ [0,1]  # S
+urgency: float ∈ [0,1]   # U — насколько быстро ухудшается положение
+functional_impairment: float ∈ [0,1]  # F
+immediate_life_threat: float ∈ [0,1]  # D (уточнение вердикта: НЕ «скорость ухудшения»)
+caused_by: str | null    # кластеризация по первопричине
+```
+
+Правила: (1) кластеризация P = 1−∏(1−p_i) идёт по первопричинам — проекции с равным `caused_by` (или равным `cause_id` при `caused_by=null`) образуют один кластер; (2) `acute_body_state` — проекция существующих полей body_state (pain/fatigue/blood_loss/shock, ADR-094), не новых сущностей; (3)NeedEngine-дефициты приходят как `need_deficit` (читаются из существующих потребностей, NeedEngine не модифицируется); (4) evaluator не читает body_state/напрямую — только через проекцию.
+
+### 10.3. Адаптер trauma_markers (без миграции)
+
+Существующее состояние (проверено grep'ом, срез 5150c032): `NPCState.trauma_markers: Set[str]` (`npc_state.py:793`); писатели — `state_applicator.py:354` (`"will_broken"`), `:1273` (боевая травма), `npc_loader.py:986` (из `psyche.trauma_flags`); читатели — `will.py:161-164` (rigidity +0.1/маркер, cap 0.3), сериализация `player_avatar_service.py:438/536`; в `causality_manifest.py:150` поле помечено `DEBT` (organ=experience, terminal=decision, ADR-O-414).
+
+Контракт адаптера:
+1. Миграция ЗАПРЕЩЕНА: маркеры остаются где есть; читатели (will.py и др.) не трогаются.
+2. Адаптер (появится в SP-1) переводит маркеры в проекцию `kind="trauma_marker"`; исторические маркеры ≠ текущие травмы (запрет §7.1): вклад в P — ноль, пока маркер не подкреплён активной Condition (зажившая травма не греет P вечно).
+3. DEBT-статус в causality_manifest не снимается этим контрактом (снятие — вердикт владельца COV-5/S4-ADR).
+
+### 10.4. Согласование S4 / VitalState / BodyState (карта SSOT)
+
+- **Данные физиологии:** SSOT — `body_state` (ADR-HP-UNIFICATION: canonical HP = `body_state["current_hp"]`; поля hp/max_hp удалены). `conditions` — подслой внутри `body_state`, НЕ второй источник.
+- **Оценка жизнеспособности:** `domain/vital_state.py` — переходный оценщик (LifeStatus ALIVE/DEAD; три оси жизнь/сознание/дееспособность; смерть сейчас только кровопотеря 0.9 + ADR-124 structural collapse). Survival Mode **ортогонален**: режим ЖИВОГО организма; жизни/смерти касается только VitalStateEvaluator (граница уже зафиксирована в §8).
+- **S4-формулировка roadmap** («vital_state SSOT», §R.5) vs код («body_state canonical»): расхождение формулировок «данные vs оценка». SP-0 принимает рабочую карту выше, **конфликт не разрешается молча** — вынесен в К1 (§10.7) как пункт парного ADR COV-5/S4.
+
+### 10.5. Граница цепочки ограничений
+
+```
+Body State → Survival Pressure (SP-1) → Survival Mode (SP-3) → Viability / Activity Eligibility → DecisionHub
+```
+
+- Запрет активности — ДО генерации интента. Прецедент и точка подключения — **Viability Pre-Generation Gate ADR-O-137** (threat_gradient > 0.3 → EXCLUDE ROUTINE, `life_engine.py`; FLOW :693/:1446). SP НЕ создаёт третий гейт: режим подключается маской классов в ту же точку (SP-4).
+- **Somatic Veto** (`pressure_translator.py`, ADR-094: pain>0.8 блокирует FLEE, shock>0.7 — ATTACK; отсутствие body_state → FULL VETO) остаётся без изменений — точечное вето в контексте решения. SP даёт класс-ограничения ДО генерации; дублирования нет (разные уровни: вето-действие vs недопустимость класса).
+- DecisionHub получает вычисленные ограничения, не медицинскую карту (запрет §7.6).
+
+### 10.6. Persistence и детерминизм (контрактный уровень)
+
+1. `conditions` и Survival Mode — хранимое состояние мира: переживают тики и загрузку сейва (решение §2.3); режим при загрузке восстанавливается из хранимого значения, а не переоценивается (иначе гистерезис ломается).
+2. Время — только `game_time_seconds` (§14, единое время); никаких wall-clock в прогрессировании/восстановлении.
+3. SP-вычисления (SP-1+) — чистые функции над зафиксированными входами; случайность — только через KernelRNG; OFF/ONS-ветки флага — байтовая дисциплина COV-0.
+4. Reset кампании чистит условия и режим симметрично их созданию (прецедент identity-кэшей).
+
+### 10.7. Сверка с COV-дефектами и найденные конфликты
+
+Сверка проведена (реестр COV, roadmap :1336-1341). Отношение трека к дефектам COV-5:
+
+| Дефект | Отношение к SP |
+|---|---|
+| COV-D20 (P0) рефлекс-канал комбата мёртв | вне зоны SP (продюсер рефлекса — вердикт COV-5); SP использует его выходы только как события опыта |
+| COV-D21 зоны impact | вне зоны SP; влияет на то, какие травмы возникают |
+| COV-D22 две боевые правды | вне зоны SP; консолидационный ADR COV-5 — владелец |
+| **COV-D23 травмы теряются между тиками** (`physiology_decay_handler.py:98-107`) | **зависимость SP:** без персистенции травм условия не переживут тики; SP-3 persistence обязан опираться на починку D23/COV-5 |
+| **COV-D24 нет лечения/Process** (`injury_processor.py:221-225`, RevivalSystem :87) | **зависимость SP:** причинная обратимость (§6.1) требует канала лечения; до вердикта COV-5 recovery_conditions — только контрактные поля |
+| COV-D25 stigmergy-трейс | вне зоны SP |
+| COV-D26 PerceptualKernel decay | вне зоны SP |
+
+Конфликты (зафиксированы, НЕ разрешены молча):
+- **К1:** формулировка S4 «vital_state SSOT» (roadmap §R.5) vs «body_state canonical» (ADR-HP-UNIFICATION в коде). Рабочая карта принята в §10.4; финальное разрешение — парный ADR COV-5/S4 (владелец — Веха-7.5).
+- **К2:** SP-3 зависит от COV-D23 (персистенция травм), SP-калибровка восстановления — от COV-D24 (лечение). До их закрытия соответствующие пункты контракта — декларации, не работающий код.
+- **К3:** trauma_markers остаются DEBT (ADR-O-414) после адаптера — снятие DEBT вне полномочий SP-0.
+- **К4:** NeedEngine: THIRST = FOOD (`need_engine.py`, DriveType.THIRST «пока = FOOD») — дефицит воды как `need_deficit`-причина сегодня неотличим от голода; разрыв зафиксирован в §8 («вода/тепло как ресурсы»), SP-0 его не решает.
+
+### 10.8. Ссылки на согласованные контракты (проверены на срезе 5150c032)
+
+- `backend/app/models/npc_state.py:810` (body_state), `:845-857` (ADR-HP-UNIFICATION canonical HP), `:793` (trauma_markers), `:61-78` (BODY_STATE_DISABLED/HEALTHY, §ENIGMA-003).
+- `backend/app/domain/vital_state.py` (LifeStatus, три оси, _BLOOD_LOSS_FATAL=0.9, ADR-124; «переходный слой — не финальная онтология»).
+- `backend/app/services/cfrm/pressure_translator.py` (Somatic Veto, ADR-094 MSOC: pain/100.0, пороги 0.8/0.7, FULL VETO при отсутствии body_state).
+- `backend/app/services/economy/need_engine.py:94` (NeedEngine, DriveType, NEED_TO_DRIVE).
+- ADR-O-137 Viability Pre-Generation Gate (`docs/ARCHITECTURE_FLOW_GENERATED.md` :693, :1446; реализация `life_engine.py`).
+- S4/COV-5: `docs/ENIGMA_ROADMAP_v4_12_WPS.md` §R.5 (:165), §7.5, реестр COV-D20..D26 (:1336-1341).
+- `backend/app/models/causality_manifest.py:150` (trauma_markers DEBT, ADR-O-414).
+- `backend/app/services/will.py:161-164`, `state_applicator.py:354,1273`, `npc_loader.py:986` (писатели/читатели trauma_markers — не трогаются).
