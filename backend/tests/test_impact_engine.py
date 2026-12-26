@@ -178,13 +178,21 @@ class TestInjuryGeneration:
     """Проверка генерации структурных травм."""
 
     def test_weak_hit_no_injury(self) -> None:
-        """Слабый удар не генерирует InjuryDTO."""
+        """Слабый удар материализует запись раны БЕЗ functional_loss
+        (COV-D23 FIX, S4 «одна травма — одна запись»): прежде InjuryDTO
+        не создавался, но blood_loss_delta > 0 — кровь без записи-причины
+        ([DECAY_INJURY_LOST] каждый тик). functional_loss — только >15."""
         intent = _make_intent(force=10.0, target_zone="torso_chest")
         defender = _make_snapshot(dexterity=2.0)
         defender["modifiers"]["ac"] = -100  # Гарантируем попадание
 
         res = resolve_physical_impact(_make_snapshot("a"), defender, intent, rng_seed=1)
-        assert len(res[0].payload.add_injuries) == 0
+        payload = res[0].payload
+        # Инвариант COV-D23: кровь ⟺ запись раны
+        assert (payload.blood_loss_delta > 0.0) == (len(payload.add_injuries) > 0)
+        if payload.blood_loss_delta > 0.0:
+            assert payload.add_injuries[0].functional_loss == 0.0
+            assert payload.add_injuries[0].target_zone == "torso_chest"
 
     def test_strong_hit_generates_injury(self) -> None:
         """Сильный удар генерирует InjuryDTO с кровотечением."""
