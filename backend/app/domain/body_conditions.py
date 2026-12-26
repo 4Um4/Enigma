@@ -54,16 +54,20 @@ _PROGRESSION_TO_STATUS: Dict[str, ConditionStatus] = {
 
 
 class CauseKind(str, Enum):
-    """Виды источников причин (SP-0 §10.2). condition — записи body_state.
-    conditions; trauma_marker — проекция исторических маркеров (нулевая
-    угроза); need_deficit — проекция дефицитов NeedEngine (владелец не
-    меняется); acute_body_state — проекция острых полей body_state
-    (pain/blood_loss/shock, ADR-094)."""
+    """Виды источников причин (SP-0 §10.2 + SP-4B расширение, ADR-O-465).
+
+    condition — записи body_state.conditions; trauma_marker — проекция
+    исторических маркеров; need_deficit — проекция дефицитов NeedEngine;
+    acute_body_state — проекция острых полей body_state; recovery_debt —
+    проекция ОТКРЫТЫХ долгов восстановления (SP-4B: долги → интерфейс причин,
+    НЕ вторые Conditions; анти-двойной-учёт — группировка по cause_id).
+    """
 
     CONDITION = "condition"
     TRAUMA_MARKER = "trauma_marker"
     NEED_DEFICIT = "need_deficit"
     ACUTE_BODY_STATE = "acute_body_state"
+    RECOVERY_DEBT = "recovery_debt"
 
 
 class ConditionTypeError(ValueError):

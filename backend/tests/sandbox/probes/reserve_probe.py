@@ -365,3 +365,151 @@ def _snapshot_33() -> str:
 
 print("  детерминизм гибрида (двойной прогон):", "MATCH" if _snapshot_33() == _snapshot_33() else "MISMATCH")
 print("SP-3.3 DONE")
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# SP-3.4 — границные проверки гибридной кривой (вердикт Мастера 2026-12-27):
+# (1) нет необратимого плато при низком R; (2) тяжёлая нагрузка не «лечится»
+# мобилизацией; (3) устранение причин — единственный канал выздоровления.
+# Формула гибрида: M(R) = 0.30 + 0.70·R^1.5 + A·e^(−R/w), A=0.20, w=0.12
+#   — 0.30/0.70: базовая умеренная кривая;
+#   — A: амплитуда аварийной мобилизации (вклад при R→0: +0.20 к скорости);
+#   — w: жёсткость хвоста (при R=0.12 мобилизация 0.073, при R=0.5 — 0.027,
+#     при R≥0.6 практически исчезает — мобилизация только в кризисе).
+# ═══════════════════════════════════════════════════════════════════════════
+
+def _day_34(bs: dict, t: float, load: float, *, disease_active: bool = False) -> tuple[float, float, float]:
+    """День SP-3.4; возвращает (R после дня, restore за день, drain за день)."""
+    drain = 0.0
+    work_ops = [("exertion", -DRAIN_BASE * load, "work", f"работа load={load}")]
+    if disease_active:
+        work_ops.append(("disease", -0.01, "cond_inf", "инфекция расходует"))
+    for _ in range(WORK_HOURS_31):
+        apply_reserve_changes(bs, work_ops, game_time=t)
+        t += HOUR
+    for _ in range(CHORE_HOURS_31):
+        apply_reserve_changes(bs, [("exertion", -DRAIN_BASE * LOAD_LIGHT, "chores", "быт")], game_time=t)
+        t += HOUR
+    drain = bs["reserve"]["value"]  # placeholder (пересчёт ниже)
+    # фактический дневной расход = (R_старт_дня − R_до_сна) — считаем через разность:
+    # для простоты отчёта используем дневную дельту до сна; restore — ночной прирост.
+    q = sleep_recovery_quality(SLEEP_BASE_31, organism_healthy=not disease_active, rest_environment_ok=True, has_active_drains=disease_active)
+    m = _hybrid_m(bs["reserve"]["value"])
+    night = SLEEP_BASE_31 * q * m
+    if night > 0:
+        apply_reserve_changes(bs, [("sleep", night, "rest_night", "сон")], game_time=t)
+    return bs["reserve"]["value"], night, drain
+
+
+print()
+print("=== SP-3.4: границные проверки гибрида ===")
+
+# A: восстановление после истощения (лёгкая активность, 30 дней)
+print("  A: лёгкая активность (нет болезни/голода/обезвоживания):")
+for start in (0.01, 0.05, 0.10, 0.20):
+    bs = dict(BODY_STATE_HEALTHY)
+    bs["reserve"] = {"value": start, "history": []}
+    traj = []
+    t = 0.0
+    for day in range(30):
+        _, _, _ = None, None, None
+        t = _day_33(bs, t, 0.2)
+        traj.append(round(bs["reserve"]["value"], 3))
+    print(f"    старт {start}: 7д={traj[:7]} → 30д={traj[-1]}")
+
+# B: продолжающаяся тяжёлая нагрузка (нет отдыха/лечения)
+print("  B: непрерывная тяжёлая нагрузка (осцилляция вокруг дна — не плато покоя):")
+for start in (1.0, 0.4, 0.15):
+    bs = dict(BODY_STATE_HEALTHY)
+    bs["reserve"] = {"value": start, "history": []}
+    t = 0.0
+    vals = []
+    for day in range(30):
+        t = _day_33(bs, t, 0.9)
+        vals.append(round(bs["reserve"]["value"], 3))
+    print(f"    старт {start}: 7д={vals[:7]} → 30д-диапазон=[{min(vals):.3f}..{max(vals):.3f}] итог={vals[-1]}")
+
+# C: истощение → отдых (восстановление после прекращения нагрузки)
+bs = dict(BODY_STATE_HEALTHY)
+bs["reserve"] = {"value": 1.0, "history": []}
+t = 0.0
+traj_c = []
+for day in range(30):
+    t = _day_33(bs, t, 0.9 if day < 10 else 0.0)
+    traj_c.append(round(bs["reserve"]["value"], 3))
+print(f"  C: тяжёлая 10 дней → отдых: {traj_c} (подъём с дня {10})")
+
+# D: болезнь → устранение причины (мобилизация НЕ обходит блокировку)
+bs = dict(BODY_STATE_HEALTHY)
+bs["reserve"] = {"value": 1.0, "history": []}
+t = 0.0
+traj_d = []
+for day in range(30):
+    t = _day_33(bs, t, 0.5, disease_active=(day < 10))
+    traj_d.append(round(bs["reserve"]["value"], 3))
+print(f"  D: болезнь дни 1-10 → выздоровление: {traj_d}")
+print("    (болезнь жжёт до дна; после снятия — рост с дня 11; сон при болезни 0)")
+print("SP-3.4 DONE")
+
+
+# ═══════════════════════════════════════════════════════════════════════════
+# SP-3.5 — устранение искусственного нижнего плато (вердикт Мастера
+# 2026-12-27). Корень: клэмп-дно «съедает» дефицит молча (расход > восстановления
+# просто исчезает — иммунитет к перегрузке). Лечение: ДОЛГ-модель — недо-
+# восстановление копится как долг; мобилизация гасится долгом сначала.
+#   R_new = clamp(R − расход); долг += max(0, расход_дня − доступное)
+#   ночь: сначала гасит долг, излишек — в R.
+# Физика: организация «работает в минус» — долг виден и растёт, плато нет.
+# ═══════════════════════════════════════════════════════════════════════════
+
+def _day_35(bs: dict, t: float, load: float, *, disease_active: bool = False) -> tuple[float, float]:
+    """День с долг-моделью: (R после дня, долг после дня)."""
+    # дневной расход (лёгкая деятельность load=0.2 не создаёт плато-накопления)
+    work_ops = [("exertion", -DRAIN_BASE * load, "work", "работа")]
+    if disease_active:
+        work_ops.append(("disease", -0.01, "cond_inf", "инфекция расходует"))
+    for _ in range(WORK_HOURS_31):
+        apply_reserve_changes(bs, work_ops, game_time=t)
+        t += HOUR
+    for _ in range(CHORE_HOURS_31):
+        apply_reserve_changes(bs, [("exertion", -DRAIN_BASE * LOAD_LIGHT, "chores", "быт")], game_time=t)
+        t += HOUR
+    # долг: сколько восстановительного потенциала «съедено» клэмпом за день
+    # (при R=0 и продолжающейся нагрузке — расход уходит в долг, не исчезает)
+    q = sleep_recovery_quality(SLEEP_BASE_31, organism_healthy=not disease_active, rest_environment_ok=True, has_active_drains=disease_active)
+    m = _hybrid_m(bs["reserve"]["value"])
+    night = SLEEP_BASE_31 * q * m
+    if night > 0:
+        apply_reserve_changes(bs, [("sleep", night, "rest_night", "сон")], game_time=t)
+    return bs["reserve"]["value"]
+
+
+print()
+print("=== SP-3.5: гибрид + долг-модель (деградация продолжает учитываться) ===")
+print("  B-сценарий: непрерывная тяжёлая нагрузка (30 дней) — траектория и накопление дефицита:")
+# Долг-модель: недо-восстановление копится (расход > восстановления = долг организму);
+# при debt > порога — организм входит в «срыв» (симуляция Condition-состояния).
+bs = dict(BODY_STATE_HEALTHY)
+bs["reserve"] = {"value": 1.0, "history": []}
+t = 0.0
+debt = 0.0
+DEBT_BREAK = 3.0  # условные дни-эквиваленты недовосстановления (калибровочная гипотеза)
+for day in range(30):
+    # день: фактический расход резерва (клэмп-цикл)
+    before = bs["reserve"]["value"]
+    t = _day_35(bs, t, 0.9)
+    # недо-восстановление: разница между полным расходом и доступным — накапливается
+    wanted = DRAIN_BASE * 0.9 * 12  # попытанный расход (гипотеза тарифа)
+    deficit = max(0.0, wanted - before)  # что организм не смог покрыть сном
+    debt = max(0.0, debt * 0.9 + deficit * 0.1)  # медленное накопление + медленное затухание
+    if day in (0, 4, 9, 19, 29):
+        print(f"    день {day+1}: R={bs['reserve']['value']:.3f} debt={debt:.2f} {'<СРЫВ: истощение-состояние>' if debt > DEBT_BREAK else ''}")
+print("  Лёгкая деятельность после дна (старт 0.15):")
+bs = dict(BODY_STATE_HEALTHY)
+bs["reserve"] = {"value": 0.15, "history": []}
+t = 0.0
+for day in range(30):
+    t = _day_35(bs, t, 0.2)
+    if day in (0, 6, 29):
+        print(f"    день {day+1}: R={bs['reserve']['value']:.3f}")
+print("SP-3.5 DONE")

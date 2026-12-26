@@ -16,6 +16,8 @@
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 
+from app.domain.body_conditions import CauseKind, PhysiologicalCause
+
 # ── Калибровочные гипотезы (§13; НЕ канон, пересматриваются калибровкой) ──
 
 # Асимметрия: глубина истощения режет скорость восстановления (чем глубже —
@@ -337,3 +339,43 @@ def debt_exceeds_threshold(
         if not d.get("settled", False) and d.get("kind") == kind
     )
     return total > float(threshold)
+
+
+# ── SP-4B: долги → интерфейс причин (ADR-O-465 ACCEPTED, узкие границы) ─────
+# Проекции открытых долгов для Wellbeing Evaluator. НЕ создают Conditions,
+# НЕ являются хранилищем. Анти-двойной-учёт (условие 3 вердикта): если долг
+# и Condition разделяют cause_id — группировка wellbeing по caused_by
+# сводит их в ОДИН кластер (насыщаемое объединение, не сумма).
+
+# Гипотезы проекции (калибровка): пассивный долг не ухудшается сам — urgency
+# низкая; непосредственной угрозы жизни долг сам по себе не несёт.
+_DEBT_URGENCY: float = 0.2
+
+
+def debts_to_causes(body_state: Dict[str, Any]) -> Tuple["PhysiologicalCause", ...]:
+    """Проекция ОТКРЫТЫХ долгов в интерфейс причин (read-only).
+
+    - settled-долги не проецируются (погашенный долг не создаёт нагрузку);
+    - kind → PhysiologicalCause с severity = min(1, amount) (накопленная
+      потребность), urgency = _DEBT_URGENCY (гипотеза), FI = min(1, amount)
+      (долг ограничивает работоспособность), threat = 0 (долг не убивает сам);
+    - caused_by = cause_id долга → wellbeing кластеризует долг и породивший
+      его Condition в ОДНУ причину (анти-двойной-учёт, SP-4B условие 3).
+    """
+    out: List[PhysiologicalCause] = []
+    for d in body_state.get("recovery_debts", []) or []:
+        if d.get("settled", False):
+            continue
+        amount = min(1.0, float(d.get("amount", 0.0)))
+        if amount <= 0.0:
+            continue
+        out.append(PhysiologicalCause(
+            cause_id=str(d.get("debt_id", "")),
+            kind=CauseKind.RECOVERY_DEBT,
+            severity=amount,
+            urgency=_DEBT_URGENCY,
+            functional_impairment=amount,  # гипотеза: долг = ограничение работоспособности
+            immediate_life_threat=0.0,
+            caused_by=str(d.get("cause_id", "")) or str(d.get("debt_id", "")),
+        ))
+    return tuple(out)
