@@ -26,9 +26,8 @@ from pathlib import Path
 from typing import Any, Dict, Optional
 
 from app.core.config import BASE_DIR
+from app.core.constants import SECONDS_PER_DAY, SECONDS_PER_YEAR
 from app.services.chronicle.age_math import (
-    SECONDS_PER_DAY,
-    SECONDS_PER_YEAR,
     age_at,
 )
 

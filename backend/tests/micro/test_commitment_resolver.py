@@ -413,14 +413,17 @@ def test_stage3_glc_flips_argmax(flag_on):
     from app.services.npc.decision_hub import DecisionHub
 
     state, personality, drives, event = _hub_npc()
-    control = DecisionHub().compute(
+    # §7.19/Kernel-ISOLATION: DecisionHub() без rng/seed — недетерминированный
+    # debug-путь (шум uniform на скорах :1299) — флак при малом отрыве talk.
+    # Фиксированный seed в control+treatment: шум идентичен, диф чистый.
+    control = DecisionHub(seed=42).compute(
         state=state, personality=personality, effective_drives=drives, event=event,
         pending_response_target="player", topic="ответить: привет",
     )
     assert control.intent.value == "talk"
 
     state2, personality2, drives2, event2 = _hub_npc()
-    treatment = DecisionHub().compute(
+    treatment = DecisionHub(seed=42).compute(
         state=state2, personality=personality2, effective_drives=drives2, event=event2,
         pending_response_target="player", topic="ответить: привет",
         commitment_modifiers={"talk": -0.4},

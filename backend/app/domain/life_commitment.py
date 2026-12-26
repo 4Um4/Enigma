@@ -103,10 +103,12 @@ class GlobalLifeCommitment:
     provenance: Tuple[ProvenanceEntry, ...] = ()
 
     def __post_init__(self) -> None:
+        # Строки — легальный вход формы (тесты, снапшоты): нормализация живая,
+        # mypy её не видит (поле аннотировано LifeStance) — unreachable-метка.
         if not isinstance(self.stance, LifeStance):
-            object.__setattr__(self, "stance", LifeStance(self.stance))
+            object.__setattr__(self, "stance", LifeStance(self.stance))  # type: ignore[unreachable]
         if not isinstance(self.state, LifeCommitmentState):
-            object.__setattr__(self, "state", LifeCommitmentState(self.state))
+            object.__setattr__(self, "state", LifeCommitmentState(self.state))  # type: ignore[unreachable]
         if not self.life_commitment_id.startswith("glc_"):
             raise ValueError(f"life_commitment_id обязан начинаться с glc_: {self.life_commitment_id!r}")
         if not self.npc_id:
@@ -147,8 +149,9 @@ class GlobalLifeCommitment:
             life_commitment_id=str(d.get(_K_ID, "")),
             npc_id=str(d.get(_K_NPC, "")),
             focus=str(d.get(_K_FOCUS, "")),
-            stance=d.get(_K_STANCE, LifeStance.APPROACH.value),
-            state=d.get(_K_STATE, LifeCommitmentState.ACTIVE.value),
+            # Персистентный путь — типо-честная конверсия (не сырая строка).
+            stance=LifeStance(str(d.get(_K_STANCE, LifeStance.APPROACH.value))),
+            state=LifeCommitmentState(str(d.get(_K_STATE, LifeCommitmentState.ACTIVE.value))),
             born_tick=int(d.get(_K_BORN, 0) or 0),
             last_reinforced_tick=int(d.get(_K_REINFORCED, 0) or 0),
             contradiction_count=int(d.get(_K_CONTRA, 0) or 0),
