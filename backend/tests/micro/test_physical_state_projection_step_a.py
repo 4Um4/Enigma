@@ -106,7 +106,7 @@ def _projected_npc(engine: LifeEngine) -> dict:
 class TestVelocityProjection:
     def test_rest_velocity_defaults_zero(self, engine: LifeEngine) -> None:
         """Покой: носитель SSOT без velocity → проекция (0.0, 0.0) — канон
-        читателей scene_state (motion_pipeline:67), не вымышленное значение."""
+        читателей scene_state (tick_utils:151), не вымышленное значение."""
         engine.tick(_CAMPAIGN, _make_scene(npc_entry={}))
         assert _projected_npc(engine).get("velocity") == (0.0, 0.0)
 
@@ -164,9 +164,9 @@ class TestExertionProjection:
         assert _projected_npc(engine).get("exertion_level") == 0.0
 
     def test_exertion_live_source_is_absent_static_gate(self) -> None:
-        """Подтверждение факта «живого источника exertion нет»: единственный
-        прод-эмиттер exertion_level — мёртвый ETKE-канал (motion.py) через
-        SSM-ветку; запись в npc-dict — только LifeEngine-проекция."""
+        """Подтверждение факта «живого источника exertion нет»: после демонтажа
+        ETKE (ADR-O-458 «ETKE Cleanup») эмиттеров exertion_level в проде НЕТ
+        вовсе; запись в npc-dict — только LifeEngine-проекция."""
         _emit_hits: list[str] = []
         _dict_write_hits: list[str] = []
         for py in _APP_DIR.rglob("*.py"):
@@ -175,7 +175,7 @@ class TestExertionProjection:
                 _emit_hits.append(py.name)
             if re.search(r'\[.exertion_level.\]\s*=', text):
                 _dict_write_hits.append(py.name)
-        assert _emit_hits == ["motion.py"], "exertion эмитит только мёртвый ETKE-канал"
+        assert _emit_hits == [], "После демонтажа ETKE эмиттеров exertion быть не должно"
         assert _dict_write_hits == ["life_engine.py"], "запись exertion в npc-dict — только проекция"
 
 

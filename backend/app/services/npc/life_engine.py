@@ -665,7 +665,7 @@ class LifeEngine:
                 # проекция физического состояния тела из SSOT сцены в npc-dict.
                 # npc-dict — проекция, не второй SSOT: значения копируются
                 # как есть; дефолт (0.0, 0.0) при отсутствии носителя — канон
-                # читателей scene_state (motion_pipeline:67, tick_utils:151),
+                # читателей scene_state (tick_utils:151, world_snapshot_builder:324),
                 # не вымышленное значение. Без этого BodyEngine (нагрузка
                 # WALK/RUN, S2B.5) и NPCStateSnapshot всегда видели нулевой
                 # дефолт — физиология движения не получала факт скорости.

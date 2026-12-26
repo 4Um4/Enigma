@@ -224,6 +224,9 @@ def run_phase_0_simulation(ctx: Any, orchestrator: Any) -> None:
     # Бэкенд не интерполирует пиксели, но владеет жизненным циклом перемещения.
     orchestrator._process_traversals(ctx)
 
-    # ETKE-IK v1: Непрерывное движение (параллельная ветка).
-    # Обрабатывает DriveVector для NPC без активных макро-транзитов.
-    orchestrator._process_continuous_motion(ctx, _spatial_svc)
+    # ETKE CONTINUOUS — ДЕМОНТИРОВАН (ADR-O-458, вердикт Мастера «ETKE Cleanup»):
+    # производитель DriveVector никогда не существовал, ветка движения была
+    # недостижима; единственный живой эффект (тормоз velocity→(0,0)) покрывается
+    # дефолтом носителя (канон читателей tick_utils:151, world_snapshot_builder:324;
+    # проекция Step A — life_engine:664–687). Формулы сохранены в досье
+    # docs/audits/ADR-O-458_ETKE_DEPENDENCY_MAP.md §3 для этапа 3 (Locomotion).

@@ -2093,13 +2093,8 @@ class TickOrchestrator:
 
         CommitmentRegistry.reconcile_sleep_ownership(ctx.scene_state, ctx.all_npcs_raw or [], ctx.tick_number)
 
-    def _process_continuous_motion(self, ctx: _TickContext, _spatial_svc: Optional["SpatialService"] = None) -> None:
-        """ETKE-IK v1: Непрерывная кинематика (SteeringResolver + MotionIntegrator)."""
-        from app.services.phases.motion import process_continuous_motion
-
-        process_continuous_motion(ctx, self, _spatial_svc)
-
-        # Тело метода удалено. Логика перенесена в phases/motion.py
+    # ETKE CONTINUOUS — ДЕМОНТИРОВАН (ADR-O-458): обёртка _process_continuous_motion
+    # удалена вместе с фазой; вердикт и досье формул — docs/audits/ADR-O-458_ETKE_DEPENDENCY_MAP.md.
 
     def _process_traversals(self, ctx: _TickContext) -> None:
         """Фаза 0.75: Authoritative Traversal Lifecycle (STL Phase 1)."""

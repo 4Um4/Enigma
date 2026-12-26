@@ -43,8 +43,10 @@ def run_phase_0_5(ctx: _TickContext, deps: Phase0_5Deps) -> None:
         if deps.l1_chronicle is not None:
             deps.l1_chronicle.archive_old_events(ctx.tick_number)
 
-    # S91: Очистка истекших деформаций среды (Temporalization Layer)
-    deps.dynamic_field.purge_hard_overrides(current_tick=ctx.tick_number)
+    # S91: Динамика стигмергических следов (Temporalization Layer).
+    # purge_hard_overrides удалён (ADR-O-458 «ETKE Cleanup»): hard-слой
+    # деформаций не имел ни одного писателя — мёртвый код демонтирован;
+    # живой soft-слой (боевые следы) продолжает угасать здесь.
     deps.dynamic_field.step_decay()
 
     # Homeostasis: EMA decay (time-driven)
