@@ -157,7 +157,7 @@ Body State → Survival Pressure → Survival Mode → Viability / Activity Elig
 | `severity` S | float ∈ [0,1] | тяжесть (вход p_i, §3) |
 | `progression` | enum: worsening / stable / improving | динамика (влияет на U при SP-1; сейчас — только данные) |
 | `caused_by` | str \| null | первопричина/источник (L0); null — самостоятельная причина |
-| `manifestations` | list[ref] | проявления ( fever_001…); НЕ самостоятельные источники давления — всегда один кластер с `caused_by` |
+| `manifestations` | list[ref] | проявления (fever_001…); НЕ самостоятельные источники давления — всегда один кластер с `caused_by` |
 | `functional_effects` | list[str] из реестра функциональных эффектов | вход F_i (§3); ограничители деятельности |
 | `recovery_conditions` | структура условий восстановления | причинная обратимость (дополнение 1): лечение бьёт в первопричину, не в давление |
 
