@@ -89,16 +89,23 @@ def test_unresolved_intent_clears_stale_hub_target() -> None:
     assert "target_id" not in projected.payload
 
 
-def test_explicit_player_dialogue_does_not_fabricate_reply_without_decision() -> None:
+def test_explicit_player_dialogue_fallback_creates_player_reply_slot() -> None:
+    """BN-SILENCE канон: явно адресованный вербальный акт без decision рождает
+    принудительный СЛОТ player_reply (npc_reply_fallback) — текст не фабрикуется,
+    содержание и отказ словами решает LLM. state несёт прод-контракт TickState."""
     state = SimpleNamespace(
         hub_event=_event(),
         raw_input="Привет, Торнин!",
+        tick_id=10,
     )
     intents = []
 
     _ensure_direct_player_reply(state, _NPC_ID, SimpleNamespace(emotion="curious"), intents)
 
-    assert intents == []
+    assert len(intents) == 1
+    assert intents[0].speaker == _NPC_ID
+    assert intents[0].audience == "player"
+    assert intents[0].intent_type == "player_reply"
 
 
 def test_direct_player_dialogue_routes_npc_verbal_intent_to_player() -> None:
@@ -114,7 +121,10 @@ def test_direct_player_dialogue_routes_npc_verbal_intent_to_player() -> None:
     assert resolved_target == "player"
 
 
-def test_explicit_player_dialogue_normalizes_decision_created_reply() -> None:
+def test_explicit_player_dialogue_normalizes_decision_created_reply(monkeypatch) -> None:
+    from app.core.config import settings as _wt_settings
+
+    monkeypatch.setattr(_wt_settings, "dialogue_topic_raw_echo", False)
     state = SimpleNamespace(
         hub_event=_event(),
         raw_input="Привет, Торнин!",
@@ -147,7 +157,11 @@ def test_explicit_player_dialogue_normalizes_decision_created_reply() -> None:
     assert reply.audience == "player"
     assert reply.target_id == "player"
     assert reply.intent_type == "player_reply"
-    assert reply.topic == "Привет, Торнин!"
+    # WORD-THEFT WT-D: дословное эхо игрока в topic порождало передразнивание
+    # («В смысле?» тик 20) — topic content-free, raw-echo выключен.
+    assert reply.topic == (
+        "ответить игроку на его последнюю реплику (её дословное содержание — в памяти диалога; слова игрока не повторять)"
+    )
 
 
 @pytest.mark.parametrize(
@@ -275,7 +289,12 @@ def test_player_reply_is_materialized_and_delivered_to_player(monkeypatch, reply
         "pending_tasks": [task],
     }
 
-    delivered = scheduler.execute_pending(scene, "test_campaign")
+    # RE-D2 канон (Variant Б, вердикт Мастера 2026-11-18): player_reply задачи
+    # обрабатываются ТОЛЬКО execute_player_replies_async (не блокируя event loop);
+    # sync execute_pending их пропускает (continue).
+    import asyncio
+
+    delivered = asyncio.run(scheduler.execute_player_replies_async(scene, "test_campaign"))
 
     assert len(delivered) == expected_count
     assert len(scene.get("recent_dialogues", [])) == expected_count
