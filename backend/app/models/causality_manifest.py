@@ -71,6 +71,13 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
     "decision_view.identity": FieldCausality("DEBT", terminal="decision", authority="CG-D-04"),
     "decision_view.profile": FieldCausality("DEBT", terminal="decision", authority="CG-D-04"),
     "decision_view.state": FieldCausality("DEBT", terminal="decision", authority="CG-D-04"),
+    # C.4c (ADR-O-461, срез 2 PE): поле-носитель identity_dispositions в
+    # DecisionView. Запись жива kwarg-передачей при конструировании
+    # (decision_hub:618/1285/1605 — AST-линтер слеп к kwarg-пути), field-ридер
+    # — потребитель Decision-среза (данные к скорингу идут параметром compute).
+    "decision_view.dispositions": FieldCausality(
+        "DEBT", organ="experience", terminal="decision", authority="ADR-O-461"
+    ),
     # ═══ event_memory (organ=memory; контур recall жив, causal proof не собран) ═══
     "event_memory.event_type": FieldCausality("DEBT", organ="memory", terminal="persistence", authority="ADR-O-414"),
     "event_memory.target_id": FieldCausality("INPUT"),
@@ -89,6 +96,13 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
     "event_memory.tags": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
     "event_memory.is_secret": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
     "event_memory.known_by": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
+    # MEM-D40-класс: время тика события + provenance-цепь + мост клеймов
+    # (related_claim_ids — мост S444/3, live закрыт).
+    "event_memory.tick": FieldCausality("DEBT", organ="memory", terminal="persistence", authority="ADR-O-414"),
+    "event_memory.provenance": FieldCausality("DEBT", organ="memory", terminal="persistence", authority="ADR-O-414"),
+    "event_memory.related_claim_ids": FieldCausality(
+        "DEBT", organ="memory", terminal=None, authority="ADR-O-414"
+    ),
     "event_memory.hidden_from": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
     "event_memory.accessibility": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
     "event_memory.secret_id": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
@@ -428,25 +442,25 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
         "CAUSAL",
         organ="relationship",
         terminal="relationship",
-        proof="backend/tests/sandbox/SUPERBOX/scenarios/re_m2d_needs_test.py",
+        proof="backend/tests/sandbox/SUPERBOX/scenarios/re_m2d_needs_scenario.py",
     ),
     "state_delta.need_delta_payload.pressure_delta": FieldCausality(
         "CAUSAL",
         organ="relationship",
         terminal="relationship",
-        proof="backend/tests/sandbox/SUPERBOX/scenarios/re_m2d_needs_test.py",
+        proof="backend/tests/sandbox/SUPERBOX/scenarios/re_m2d_needs_scenario.py",
     ),
     "state_delta.need_delta_payload.satiation_delta": FieldCausality(
         "CAUSAL",
         organ="relationship",
         terminal="relationship",
-        proof="backend/tests/sandbox/SUPERBOX/scenarios/re_m2d_needs_test.py",
+        proof="backend/tests/sandbox/SUPERBOX/scenarios/re_m2d_needs_scenario.py",
     ),
     "state_delta.need_delta_payload.frustration_delta": FieldCausality(
         "CAUSAL",
         organ="relationship",
         terminal="relationship",
-        proof="backend/tests/sandbox/SUPERBOX/scenarios/re_m2d_needs_test.py",
+        proof="backend/tests/sandbox/SUPERBOX/scenarios/re_m2d_needs_scenario.py",
     ),
     "state_delta.need_delta_payload.source_event_id": FieldCausality(
         "DEBT", organ="provenance", terminal=None, authority="ADR-O-418"
@@ -540,6 +554,11 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
     "body_state.disabled": FieldCausality("DEBT", organ="body", terminal="decision", authority="ADR-O-414"),
     "body_state.money": FieldCausality("DEBT", organ=None, terminal=None, authority="ADR-SSOT-ECONOMIC"),
     "body_state.life_status": FieldCausality("DEBT", organ="body", terminal=None, authority="ADR-123"),
+    # SP-1 (ADR-O-463, c32383a7): Condition Registry — жизненный цикл 5 фаз,
+    # историческая причинность origin_event_id/history; контур SP-1 в исполнении.
+    "body_state.conditions": FieldCausality(
+        "DEBT", organ="body", terminal="decision", authority="ADR-O-463"
+    ),
     # ═══ Stage 2b-2: экспансия Relationship/Desire/Knowledge/Memory/Experience ═══
     # (дамп CENSUS_DUMP_S2B.txt; 93 ключа. Контексты: ADR-O-370 (RE-контракты,
     # substrate dormant), ADR-O-394/395/397/413 (R5–R8 slices), O-354/355/357/358/
@@ -663,6 +682,11 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
     ),
     "epistemic_context.max_self_confidence": FieldCausality(
         "DEBT", organ="knowledge", terminal="decision", authority="ADR-O-390"
+    ),
+    # 4.3/ЭТАП-1 (В2): lineage известных линий. Writer — resolver:195, reader —
+    # decision_hub:394 (доступ _lg_la-строкой; AST-линтер слеп → регистрация).
+    "epistemic_context.claim_lineage": FieldCausality(
+        "DEBT", organ="knowledge", terminal="decision", authority="RE-4.3-В2"
     ),
     # COGNITIVE-CONTINUITY-01: provenance chain + report channel.
     # source_type / original_source_id: ADR-O-360 (provenance, как source_id).

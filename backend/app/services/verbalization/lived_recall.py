@@ -73,8 +73,14 @@ def _year_word(years: int) -> str:
             w = _morph.parse("год")[0].make_agree_with_number(years).word
             if w in ("год", "года"):
                 return w
-        except Exception:
-            pass
+        except Exception as _morph_exc:
+            # INV-SILENT-FAILURE (L4): отказ морфологии — не тихий pass:
+            # лог + переход на детерминированный словарь-фолбэк ниже.
+            logger.warning(
+                "[LIVED_RECALL] pymorphy3 agree-форма упала (years=%s): %r — фолбэк на правило",
+                years,
+                _morph_exc,
+            )
     last, tens = years % 10, years % 100
     if last == 1 and tens != 11:
         return "год"
