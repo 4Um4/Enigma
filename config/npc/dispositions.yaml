@@ -16,7 +16,7 @@ dispositions:
       positive: "выраженная склонность противостоять угрозе"
     epsilon: 0.10        # мёртвая зона силы свидетельства (V-6), калибруется C.5
     rate_class: "trait"  # класс скорости по таблице темпов (аудит Этапа 0 §7 п.4)
-    affected_by: [threat, control, significance]
+    affected_by: [fear, control, significance]
     consumers:
       - "appraisal: threat-оценка ситуации (первый срез)"
       - "decision: вес FLEE/оборонительных вариантов"
