@@ -1231,7 +1231,15 @@ class TestS2B6OnsetTransition:
             },
         )
         _res = _svc.process_sleep_lifecycle(_n, 10)
-        assert _res == []  # поведение уже у расписания; физиология только чистится
+        # S2B6-B + SLEEP-SLICE (вердикт Мастера): интент сна снят вовсе —
+        # withdrawal возвращает модель: парный wake-факт по VISIBILITY
+        # CONTRACT V-2 (visible=True + body un-hidden), cause="sleep_withdrawal";
+        # идемпотентный True легален. Не пустой список (старое ожидание
+        # «физиология только чистится» — до V-2).
+        assert len(_res) == 2
+        assert all(getattr(ch, "cause", "") == "sleep_withdrawal" for ch in _res)
+        assert any(getattr(ch, "field", "") == "visible" and getattr(ch, "value", None) is True for ch in _res)
+        assert any(getattr(ch, "field", "") != "visible" for ch in _res)  # body_hidden-парный
         # Отсутствие факта = отсутствие ключа (pop; None-зомби нет).
         # dict[missing] бросает KeyError ДО or — старое выражение было багом теста.
         assert "sleep_onset_tick" not in _n["body_state"]

@@ -10,7 +10,7 @@ import os
 import unittest
 
 from app.services.npc import activity_lifecycle_service as als
-from app.services.npc.life_engine import LifeEngine
+from app.services.npc.life_engine import LifeEngine, _NEED_GROWTH_PER_TICK
 
 
 def _npc(needs, current=""):
@@ -53,7 +53,11 @@ class TestNeedSatisfactionMode(unittest.TestCase):
         self._on()
         npc = _npc({"hunger": 0.4}, current="eating")
         self._le._tick_needs(npc)
-        self.assertAlmostEqual(npc["needs"]["hunger"], 0.48)  # рост, ярлык мёртв
+        # Рост по канону S-КАУЗ FIX-2 (life_engine): полный цикл потребности =
+        # 16 игровых часов, темп от GAME_TICK_INTERVAL_SECONDS (легаси
+        # 0.08/тик = сатурация за ~130 игровых секунд — умер). Ярлык eating
+        # рост не гасит (NO_LABEL_SATISFACTION: насыщение — только outcome).
+        self.assertAlmostEqual(npc["needs"]["hunger"], 0.4 + _NEED_GROWTH_PER_TICK)
 
     def test_suppression_only_for_catalogued_needs(self) -> None:
         self._on()
