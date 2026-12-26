@@ -33,10 +33,17 @@ class TestForensicBridges:
 
     def test_new_1_bridge_7_producer_target_id(self) -> None:
         """NEW-1: _dlg_entry должен содержать target_id, иначе Bridge 7 мёртв."""
+        import re
+
         content = read_file(TASK_SCHEDULER_PATH)
-        assert (
-            '"target_id": ev.payload.get("target_id"' in content
-            or '"target_id": ev.payload.get("target_id", "")' in content
+        # D1 FIX (NPC_SPEECH_SILENCE_ROOT_CAUSE §6.4): _dlg_entry строится из
+        # явного NPC_SPOKE-события (_speech_event), не из loop-variable ev —
+        # прежний текстовый якорь "ev.payload" требовал вернуть баг. Контракт —
+        # семантический: target_id берётся из payload события с любым именем
+        # переменной.
+        assert re.search(
+            r'"target_id":\s*\w+\.payload\.get\(\s*"target_id"',
+            content,
         ), "NEW-1: target_id отсутствует в _dlg_entry! Bridge 7 producer мёртв."
 
     def test_new_2_bridge_5_tone_mapping_and_routing(self) -> None:
