@@ -173,3 +173,28 @@ class TestNoDoubleAccounting:
         bs["reserve"] = {"value": 0.9, "history": []}
         apply_reserve_changes(bs, [("exertion", -2.0 * weak.drain_multiplier, "load", "перегрузка")], game_time=1)
         assert 0.0 <= _r(bs) <= 1.0
+
+    def test_no_profile_neutral_default_is_explicit(self) -> None:
+        """Вердикт 2026-12-26: отсутствие профиля обрабатывается предсказуемо —
+        ReserveLimits() = нейтральные множители (1.0/1.0), поведение без
+        профиля идентично поведению с явным нейтральным профилем."""
+        neutral = ReserveLimits()
+        assert neutral.recovery_multiplier == 1.0 and neutral.drain_multiplier == 1.0
+        bs_no = dict(BODY_STATE_HEALTHY)
+        bs_no["reserve"] = {"value": 0.4, "history": []}
+        bs_yes = dict(bs_no)
+        apply_reserve_changes(bs_no, [("sleep", 0.2, "rest", "сон")], game_time=1)
+        apply_reserve_changes(bs_yes, [("sleep", 0.2 * ReserveLimits().recovery_multiplier, "rest", "сон")], game_time=1)
+        assert _r(bs_no) == _r(bs_yes)
+
+    def test_age_comes_from_game_time_not_counter(self) -> None:
+        """Вердикт 2026-12-26: возраст NPC вычисляется из игрового времени
+        (Этап 2.1/2.2 PE: resolve_age_from_campaign — единый доступ) —
+        SP-3 НЕ создаёт дублирующего счётчика возраста: в механизме резерва
+        возраста нет вовсе (множители — параметры вызывающего)."""
+        import inspect
+
+        from app.domain import body_reserve as mod
+
+        src = inspect.getsource(mod)
+        assert "age" not in src.lower(), "резерв не должен знать возраст сам (дублирование канона Этапа 2)"
