@@ -155,3 +155,185 @@ def apply_reserve_changes(
 
     body_state["reserve"] = {"value": round(current, 6), "history": history}
     return body_state
+
+
+# ── Recovery Debt: долговые обязательства организма (ADR-O-462 §13.4) ───────
+# Вариант B (вердикт Мастера): отдельные долги ПО ПРИЧИНАМ с происхождением
+# и допустимым способом погашения; общий показатель — производное представление
+# (total_recovery_debt), не хранилище. Воля НЕ стирает долг (канон
+# CAN≠WANT≠INTEND≠ATTEMPT≠SUCCESS) — API воздействия вне механизма отсутствует.
+
+# Каналы погашения: какой тип восстановления гасит какой долг (§13.4 таблица;
+# «сон не лечит инфекцию», «лекарство не восстанавливает мышцы мгновенно»,
+# «лёгкая работа не ускоряет заживление раны магически»).
+REPAY_CHANNELS: Dict[str, Tuple[str, ...]] = {
+    "exertion": ("sleep", "rest", "nutrition", "light_activity"),  # мышцы/ССС: отдых/сон/еда; лёгкая активность помогает
+    "wound": ("treatment", "time_rest"),                            # ткани: лечение/покой, НЕ сон и НЕ лёгкая работа
+    "disease": ("treatment", "time_rest"),                          # болезнь: устранение причины/лекарства/время
+    "dehydration": ("hydration", "treatment"),                      # жидкость/электролиты
+    "overexertion": ("rest", "sleep", "treatment"),                 # накопленная перегрузка: снижение нагрузки
+}
+
+
+class RecoveryDebtKindError(ValueError):
+    """Неизвестный вид долга / канала (closed registry, fail-loud)."""
+
+
+@dataclass(frozen=True)
+class RecoveryDebt:
+    """Одно долговое обязательство организма (происхождение + способ погашения).
+
+    amount — накопленная потребность в восстановлении (усл. единицы, ≥0);
+    kind — источник (ключ REPAY_CHANNELS); channel-ограничение — какие каналы
+    гасят (из таблицы); settled — признак погашения (запись сохраняется
+    в истории — не стирается); cause_id — связь с Condition/событием.
+    """
+
+    debt_id: str
+    kind: str
+    amount: float
+    created_game_time: float
+    cause_id: str = ""
+    settled: bool = False
+
+    def __post_init__(self) -> None:
+        if not self.debt_id.startswith("debt_"):
+            raise ValueError(f"debt_id обязан начинаться с debt_: {self.debt_id!r}")
+        if self.kind not in REPAY_CHANNELS:
+            raise RecoveryDebtKindError(f"неизвестный вид долга: {self.kind!r} (реестр закрытый)")
+        if self.amount < 0:
+            raise ValueError(f"долг не может быть отрицательным: {self.amount}")
+
+    def to_dict(self) -> Dict[str, Any]:
+        return {
+            "debt_id": self.debt_id, "kind": self.kind, "amount": self.amount,
+            "created_game_time": self.created_game_time, "cause_id": self.cause_id,
+            "settled": self.settled,
+        }
+
+    @staticmethod
+    def from_dict(d: Dict[str, Any]) -> "RecoveryDebt":
+        return RecoveryDebt(
+            debt_id=str(d.get("debt_id", "")), kind=str(d.get("kind", "")),
+            amount=float(d.get("amount", 0.0)), created_game_time=float(d.get("created_game_time", 0.0)),
+            cause_id=str(d.get("cause_id", "")), settled=bool(d.get("settled", False)),
+        )
+
+
+def total_recovery_debt(body_state: Dict[str, Any]) -> float:
+    """Производный показатель совокупной нагрузки (сумма открытых долгов).
+
+    НЕ хранится — вычисляется (второго хранилища истины нет, §13.4).
+    """
+    return round(sum(
+        float(d.get("amount", 0.0))
+        for d in body_state.get("recovery_debts", []) or []
+        if not d.get("settled", False)
+    ), 6)
+
+
+def expenditure_with_debt(
+    body_state: Dict[str, Any],
+    wanted: float,
+    *,
+    kind: str,
+    cause_id: str = "",
+    game_time: float = 0.0,
+    seq: int = 0,
+) -> Tuple[float, float]:
+    """Расход с переливом в долг (единая точка «нагрузка → резерв → долг»).
+
+    Сначала тратится резерв R (apply_reserve_changes); если резерва не хватило —
+    недостача УХОДИТ В ДОЛГ (не исчезает в клэмпе — устранение плато SP-3.5).
+    Возвращает (фактически списано из R, долг-прирост).
+    """
+    wanted = float(wanted)
+    if wanted < 0:
+        raise ValueError("расход не может быть отрицательным (восстановление — через apply_reserve_changes)")
+    current = float(body_state.get("reserve", {}).get("value", 1.0))
+    from_reserve = min(current, wanted)
+    if from_reserve > 0:
+        apply_reserve_changes(body_state, [("exertion", -from_reserve, kind, "нагрузка")], game_time=game_time)
+    overflow = wanted - from_reserve
+    if overflow > 0:
+        _accrue_debt(body_state, kind, overflow, cause_id=cause_id, game_time=game_time, seq=seq)
+    return round(from_reserve, 6), round(overflow, 6)
+
+
+def _accrue_debt(body_state: Dict[str, Any], kind: str, amount: float, *, cause_id: str, game_time: float, seq: int) -> None:
+    """Нарастить долг того же (kind, cause_id): существующая открытая запись
+    долга той же причины УВЕЛИЧИВАЕТСЯ (одно обязательство — один процесс),
+    иначе создаётся новая (детерминированный id: seq + game_time)."""
+    if kind not in REPAY_CHANNELS:
+        raise RecoveryDebtKindError(f"неизвестный вид долга: {kind!r}")
+    debts: List[Dict[str, Any]] = list(body_state.get("recovery_debts", []) or [])
+    target = next(
+        (d for d in debts if d.get("kind") == kind and d.get("cause_id") == cause_id and not d.get("settled", False)),
+        None,
+    )
+    if target is not None:
+        target["amount"] = round(float(target["amount"]) + amount, 6)
+    else:
+        debts.append(RecoveryDebt(
+            debt_id=f"debt_{kind}_{int(game_time)}_{seq}", kind=kind, amount=round(amount, 6),
+            created_game_time=game_time, cause_id=cause_id,
+        ).to_dict())
+    body_state["recovery_debts"] = debts
+
+
+def repay_debts(
+    body_state: Dict[str, Any],
+    channel: str,
+    amount: float,
+    *,
+    game_time: float = 0.0,
+) -> float:
+    """Погашение долгов каналом восстановления (FIFO по старшинству — детерминизм).
+
+    channel: sleep/rest/nutrition/light_activity/treatment/hydration/time_rest —
+    гасит ТОЛЬКО долги, допускающие этот канал (таблица REPAY_CHANNELS):
+    сон не лечит рану, лекарство не наращивает мышцы, лёгкая работа не ускоряет
+    заживление. Возвращает фактически погашенное.
+    """
+    amount = float(amount)
+    if amount <= 0:
+        return 0.0
+    debts: List[Dict[str, Any]] = list(body_state.get("recovery_debts", []) or [])
+    # открытые долги, допускающие канал; сортировка по created_game_time (FIFO)
+    eligible = sorted(
+        (d for d in debts if not d.get("settled", False) and channel in REPAY_CHANNELS.get(d.get("kind", ""), ())),
+        key=lambda d: (float(d.get("created_game_time", 0.0)), str(d.get("debt_id", ""))),
+    )
+    remaining = amount
+    paid = 0.0
+    for d in eligible:
+        if remaining <= 0:
+            break
+        take = min(float(d["amount"]), remaining)
+        d["amount"] = round(float(d["amount"]) - take, 6)
+        remaining -= take
+        paid += take
+        if d["amount"] <= 1e-9:
+            d["settled"] = True  # погашено; запись сохраняется (история организма)
+    body_state["recovery_debts"] = debts
+    return round(paid, 6)
+
+
+def debt_exceeds_threshold(
+    body_state: Dict[str, Any],
+    kind: str,
+    *,
+    threshold: float,
+) -> bool:
+    """Детектор порога долга (вход Condition = f(Debt, FI, Profile), §13.4).
+
+    threshold — из OrganismProfile (параметр вызывающего; дефолт профиля —
+    нейтральный). Создание Condition (истощение/перегрузка) — решение
+    вызывающего через apply_condition_changes (единый механизм условий).
+    """
+    total = sum(
+        float(d.get("amount", 0.0))
+        for d in body_state.get("recovery_debts", []) or []
+        if not d.get("settled", False) and d.get("kind") == kind
+    )
+    return total > float(threshold)
