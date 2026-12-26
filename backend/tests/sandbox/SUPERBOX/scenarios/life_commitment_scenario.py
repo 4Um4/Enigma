@@ -1,5 +1,5 @@
-# path: /project/backend/tests/sandbox/SUPERBOX/scenarios/life_commitment_test.py
-# Назначение: SUPERBOX life_commitment_test (LIFE-1, ADR-O-457, Этап 4) —
+# path: /project/backend/tests/sandbox/SUPERBOX/scenarios/life_commitment_scenario.py
+# Назначение: SUPERBOX life_commitment_scenario (LIFE-1, ADR-O-457, Этап 4) —
 #   приёмка standing commitment на GC-00-харнесе, эталон bc1_conclusion_test.
 #   УНИВЕРСАЛЬНАЯ ФОРМА (вердикт Мастера 2026-12-24): решение может быть о
 #   ЛЮБОМ желании; utility-эффект — только для классов с профилем; класс вне
@@ -25,7 +25,7 @@
 # OFFLINE: MockProvider, LLM не участвует; детерминизм — KernelRNG.
 
 """
-Запуск: cd backend; python -B -m tests.sandbox.SUPERBOX.scenarios.life_commitment_test; cd ..
+Запуск: cd backend; python -B -m tests.sandbox.SUPERBOX.scenarios.life_commitment_scenario; cd ..
 """
 
 import json
@@ -411,7 +411,7 @@ def run_life_commitment_test() -> Dict[str, Any]:
     _cr_mod.run_commitment_formation_guarded = _inject_and_run
 
     print("=" * 70)
-    print("🧠 SUPERBOX life_commitment_test — LIFE-1 (ADR-O-457, Этап 4)")
+    print("🧠 SUPERBOX life_commitment_scenario — LIFE-1 (ADR-O-457, Этап 4)")
     print(f"Цель: {NPC_TARGET} | флаг: LIFE_COMMITMENTS_ENABLED=1 | форма: универсальная")
     print("=" * 70)
     print()

@@ -1,5 +1,5 @@
 r"""
-gest_report.py — Часть 5/5 пакета GLOBAL_Economix_Sandbox_test (GEST).
+gest_report.py — Часть 5/5 пакета GLOBAL_Economix_Sandbox_scenario (GEST).
 
 Отчётность: консольная таблица, итоги с вердиктами, CSV, графики matplotlib,
 belief-отчёт (L1 хроника + L2.5 кристаллизованные убеждения).

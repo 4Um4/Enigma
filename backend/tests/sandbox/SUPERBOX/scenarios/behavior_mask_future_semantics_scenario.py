@@ -3,7 +3,7 @@
 #   контракты БУДУЩЕЙ семантики (вердикт Мета Тай), а не текущее состояние.
 #   TARGET-красный = регистрация отсутствия возможности, НЕ сигнал подгонки.
 #   Механизм-агностичен: зелёным T1/T2 сделает любая корректная реализация этапа B.
-# Зависимости: behavior_mask_closure_test (реюз констант/тапов/ног, read-only),
+# Зависимости: behavior_mask_closure_scenario (реюз констант/тапов/ног, read-only),
 #   app.services.phases.decision.evaluate_behavior_and_identity. Production не трогается.
 # Основные сущности: T1 (монотонность ранга), T2 (отзывчивость приверженности),
 #   T3/T4/T5 (направляющие NOT_IMPLEMENTED_FUTURE), R1-R3 (регресс-щит этапа A).
@@ -24,7 +24,7 @@ for _p in (str(_HERE), str(_BACKEND)):
 
 # Реюз канонического щита: константы, тапы, leg-раннер (G0-префлайт гарантирует
 # __main__-гвард у модуля-донора — импорт не запускает его сценарий).
-from behavior_mask_closure_test import (  # noqa: E402
+from behavior_mask_closure_scenario import (  # noqa: E402
     _CAMPAIGN,
     _NPC,
     _PRESETS,

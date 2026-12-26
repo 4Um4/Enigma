@@ -51,14 +51,14 @@ GONE_D1_D2 = {
 
 # 8 исключений D4 (функциональные ссылки в прод-коде) — остаются под масками до отдельной задачи.
 D4_EXCLUSIONS = {
-    "GLOBAL_Economix_Sandbox_test",
-    "player_stress_test",
-    "bm_factorial_test",
-    "semantic_torture_test",
-    "epistemic_runtime_closure_test",
-    "epistemic_scheduler_closure_test",
-    "behavior_mask_closure_test",
-    "causal_state_test",
+    "GLOBAL_Economix_Sandbox_scenario",
+    "player_stress_scenario",
+    "bm_factorial_scenario",
+    "semantic_torture_scenario",
+    "epistemic_runtime_closure_scenario",
+    "epistemic_scheduler_closure_scenario",
+    "behavior_mask_closure_scenario",
+    "causal_state_scenario",
 }
 
 TEST_TREES = ("backend/tests", "frontend/map_editor/tests")

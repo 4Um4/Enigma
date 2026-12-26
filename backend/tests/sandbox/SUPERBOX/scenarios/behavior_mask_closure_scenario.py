@@ -1,5 +1,5 @@
 """
-path: backend/tests/sandbox/SUPERBOX/scenarios/behavior_mask_closure_test.py
+path: backend/tests/sandbox/SUPERBOX/scenarios/behavior_mask_closure_scenario.py
 Назначение: ЭТАП 0.6 — диагностический щит BehaviorMask (RE-D9/S318/R002).
     Двухконтурная структура (вердикт Мастера):
       Контур A — целевые игровые контракты (красный допустим; контракт не ослабляется);
@@ -15,7 +15,7 @@ path: backend/tests/sandbox/SUPERBOX/scenarios/behavior_mask_closure_test.py
     app.models.will
 Основные сущности: _PersistenceTap, _RelStoreStub, _run_leg, _unit_chain,
     _divergence, _contour_a, _contour_b, main
-Запуск: python backend/tests/sandbox/SUPERBOX/scenarios/behavior_mask_closure_test.py
+Запуск: python backend/tests/sandbox/SUPERBOX/scenarios/behavior_mask_closure_scenario.py
 Exit-code — диагностический (вердикт Q3): 0 = измерение завершено и отчёт записан
     (НЕ «контракты выполнены»); 1 = INVALID. Регрессионный режим — после фикса (AC-4).
 """
@@ -161,7 +161,7 @@ class _PersistenceTap:
 
 class _ExecuteTap:
     """Пассивный тап на TickOrchestrator.execute (паттерн _TapRegistry,
-    causal_state_test): stash TickResultDTO → npc_contexts → scores_trace.
+    causal_state_scenario): stash TickResultDTO → npc_contexts → scores_trace.
     Инструмент AC-2 уровня 3: РЕАЛЬНЫЕ скоры конкурирующих интентов в игровом
     пути (не юнит-формулы). ADR-O-344: idle_tick зовёт execute ровно 1 раз →
     results[t] ↔ тик t. Съём ДО stop() — stop() диспозит game_loop.

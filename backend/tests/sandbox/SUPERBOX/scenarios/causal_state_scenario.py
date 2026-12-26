@@ -1,5 +1,5 @@
-# path: /project/backend/tests/sandbox/SUPERBOX/scenarios/causal_state_test.py
-# Назначение: SUPERBOX causal_state_test (E2.0-c, гейт B0) — каузальный экзамен:
+# path: /project/backend/tests/sandbox/SUPERBOX/scenarios/causal_state_scenario.py
+# Назначение: SUPERBOX causal_state_scenario (E2.0-c, гейт B0) — каузальный экзамен:
 #   доказывает, что механическое причинное состояние (threat_gradient, авторизованное
 #   DeltaGate) меняет решение NPC БЕЗ текстовой репрезентации события. Группы:
 #   A — прод-событие PLAYER_THREATENS (bus-publish, primary injection);
@@ -35,8 +35,8 @@ logger = logging.getLogger("CAUSAL_STATE_TEST")
 # (b)-кадр (вердикт владельца): цель параметризуется. Горан — state-доказательство
 # (канал жив, флип невозможен по ландшафту: request_service 0.71 > flee-потолок);
 # Люся — флип-кандидат (fear-доминанта). Прогоны:
-#   python -m ...causal_state_test                → Горан
-#   python -m ...causal_state_test maid_lusya     → Люся
+#   python -m ...causal_state_scenario                → Горан
+#   python -m ...causal_state_scenario maid_lusya     → Люся
 NPC_TARGET = sys.argv[1] if len(sys.argv) > 1 else "merchant_goran"
 CAMPAIGN = "Open_road"
 
@@ -397,7 +397,7 @@ def run_causal_state_test() -> Dict[str, Any]:
     from app.services.events.event_bus import get_event_bus
 
     print("=" * 70)
-    print("⚔️ SUPERBOX causal_state_test — E2.0-c (гейт B0)")
+    print("⚔️ SUPERBOX causal_state_scenario — E2.0-c (гейт B0)")
     print(f"Цель (b): {NPC_TARGET}")
     print("=" * 70)
     print("Гипотеза: механическое причинное состояние меняет решение БЕЗ текста.")

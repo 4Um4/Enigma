@@ -1,10 +1,10 @@
 """
-Файл: backend/tests/sandbox/SUPERBOX/scenarios/semantic_torture_test.py
+Файл: backend/tests/sandbox/SUPERBOX/scenarios/semantic_torture_scenario.py
 Назначение: S203 — Natural Language Torture Test. Проверка устойчивости системы к семантической вариативности.
 Зависимости: app.services.input.intent_compressor
 Основные сущности: causal_class, run_test, generate_report
 
-Запуск: python backend/tests/sandbox/SUPERBOX/scenarios/semantic_torture_test.py
+Запуск: python backend/tests/sandbox/SUPERBOX/scenarios/semantic_torture_scenario.py
 """
 
 import asyncio

@@ -3,7 +3,7 @@
 Зависимости: app.services.game_loop_builder, app.api.routes._xray_memory, LLM (опционально)
 Основные сущности: GameLoop, _xray_memory, ChatTurnRequest
 
-Запуск: python backend/tests/sandbox/phase_a_xray_test.py
+Запуск: python backend/tests/sandbox/phase_a_xray_scenario.py
 """
 
 from __future__ import annotations

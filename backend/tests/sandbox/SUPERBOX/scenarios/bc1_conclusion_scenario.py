@@ -64,7 +64,7 @@ class _GroupResult:
     pass_: bool = False
 
 
-# ── Тап (ObservabilityTap-паттерн, дословно из causal_state_test) ──
+# ── Тап (ObservabilityTap-паттерн, дословно из causal_state_scenario) ──
 
 
 class _TapRegistry:
@@ -110,7 +110,7 @@ class _TapRegistry:
         return _scene
 
 
-# ── Хелперы (дословно из causal_state_test) ──
+# ── Хелперы (дословно из causal_state_scenario) ──
 
 
 def _bus_publish(game_loop: Any, event_type: str, payload: Dict[str, Any]) -> None:
@@ -169,7 +169,7 @@ def _record_as_dict(record: Any) -> Dict[str, Any]:
     }
 
 
-# ── Общий конвейер групп (методология causal_state_test: clear ВНЕ группы,
+# ── Общий конвейер групп (методология causal_state_scenario: clear ВНЕ группы,
 #    ДО построения харнесса — подписки харнесса и коллектора выживают) ──
 
 
@@ -224,7 +224,7 @@ def _inject_A(game_loop: Any, tap: _TapRegistry, res: _GroupResult) -> None:
         {"target_id": NPC_TARGET, "intensity": 0.7, "semantic_action": "THREATEN"},
     )
     game_loop.idle_tick(CAMPAIGN)  # тик 1: event → state → conclusion
-    # A1-фальсификатор (логика causal_state_test): дельта доехала ДО PK —
+    # A1-фальсификатор (логика causal_state_scenario): дельта доехала ДО PK —
     # иначе провод event→state мёртв, и вывод не мог родиться.
     _pk = _read_pk(game_loop, NPC_TARGET)
     if _pk is None or _pk < 0.5:

@@ -29,7 +29,7 @@ _BACKEND = _HERE.parents[3]
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
 
-from behavior_mask_closure_test import _ExecuteTap
+from behavior_mask_closure_scenario import _ExecuteTap
 
 
 # === Mock objects ===

@@ -1,5 +1,5 @@
 r"""
-GLOBAL_Economix_Sandbox_test (GEST) — автономная экономическая симуляция NPC.
+GLOBAL_Economix_Sandbox_scenario (GEST) — автономная экономическая симуляция NPC.
 
 Полностью переписанный аналог npc_sandbox.py (реорганизация, этап 3 ТЗ V0.5.4.8.1.1).
 Пакет: gest_config / gest_loaders / gest_tick / gest_economy / gest_report + этот оркестратор.

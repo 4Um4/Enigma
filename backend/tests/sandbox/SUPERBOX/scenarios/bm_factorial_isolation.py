@@ -3,7 +3,7 @@
 #   свежий процесс, ноль предшествующих ног. Дискриминация H-D2 vs H-D3.
 #   Вызов: python bm_factorial_isolation.py <CELL-ключ>. x1 повтор (кросс-
 #   процессная детерминированность контура доказана E7).
-# Зависимости: bm_factorial_test (реюз _CELLS/_cell_metrics/_run_leg/_sha256/
+# Зависимости: bm_factorial_scenario (реюз _CELLS/_cell_metrics/_run_leg/_sha256/
 #   _git_head; его импорт применяет патч _SCORE_LEGS донора — run_id клетки
 #   обязан быть ровно ключом клетки, иначе etap не повесится).
 # Основные сущности: метрики y1_window/y1_masked/y2/mask_ticks; артефакт
@@ -20,7 +20,7 @@ for _p in (str(_HERE), str(_BACKEND)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import bm_factorial_test as _f  # noqa: E402  (импорт безопасен: __main__-гварды)
+import bm_factorial_scenario as _f  # noqa: E402  (импорт безопасен: __main__-гварды)
 
 
 def main() -> int:

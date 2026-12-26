@@ -159,14 +159,14 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
         organ="role",
         terminal="decision",
         authority="ADR-409",
-        proof="backend/tests/sandbox/SUPERBOX/scenarios/behavior_mask_closure_test.py",
+        proof="backend/tests/sandbox/SUPERBOX/scenarios/behavior_mask_closure_scenario.py",
     ),  # канал жив end-to-end (этап A: ORDER+WARA-reader); инверсия множителя на отриц. скорах — этап B (B12)
     "npc_state.trauma_markers": FieldCausality("DEBT", organ="experience", terminal="decision", authority="ADR-O-414"),
     "npc_state.beliefs": FieldCausality(
         "CAUSAL",
         organ="knowledge",
         terminal="decision",
-        proof="backend/tests/sandbox/SUPERBOX/scenarios/causal_state_test.py",
+        proof="backend/tests/sandbox/SUPERBOX/scenarios/causal_state_scenario.py",
         authority="S243",
     ),
     "npc_state.life_project": FieldCausality(

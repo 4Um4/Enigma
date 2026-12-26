@@ -97,7 +97,7 @@ class BeliefState:
     # по цензусу E2.0-c: два R8-канала (BTE — тиковая ветка, генерирует
     # BeliefDelta; CoherenceBeliefAggregator — pattern-based) + загрузчик
     # персистенции + сам модуль. Тестовые исключения — по цензусу;
-    # causal_state_test сюда НЕ вносить: его D3-атака обязана поднимать
+    # causal_state_scenario сюда НЕ вносить: его D3-атака обязана поднимать
     # ArchitecturalViolationError (замок экзамена).
     _UPDATE_ALLOWED_WRITERS = {
         "app.models.npc.beliefs",
@@ -111,9 +111,9 @@ class BeliefState:
         "app.services.npc.state_applicator",
         "app.services.memory.belief_aggregator",
         # Тестовые исключения (цензус E2.0-c):
-        "tests.sandbox.SUPERBOX.GLOBAL_Economix_Sandbox_test",
-        "tests.sandbox.SUPERBOX.scenarios.epistemic_runtime_closure_test",
-        "tests.sandbox.SUPERBOX.scenarios.epistemic_scheduler_closure_test",
+        "tests.sandbox.SUPERBOX.GLOBAL_Economix_Sandbox_scenario",
+        "tests.sandbox.SUPERBOX.scenarios.epistemic_runtime_closure_scenario",
+        "tests.sandbox.SUPERBOX.scenarios.epistemic_scheduler_closure_scenario",
     }
 
     def update(self, key: BeliefType, fragment: BeliefFragment) -> None:

@@ -1,8 +1,8 @@
-# path: backend/tests/sandbox/SUPERBOX/scenarios/bm_factorial_test.py
+# path: backend/tests/sandbox/SUPERBOX/scenarios/bm_factorial_scenario.py
 # Назначение: E-BM1 v1.0 §2 — факториал 2×2 (fear × trust), симметричный
 #   interaction-контраст, детерминизм-гейт §4 (2 повтора), артефакты §4
 #   (HEAD, SHA-256 пресетов/сценария, env-снимок). Production не трогается.
-# Зависимости: behavior_mask_closure_test (реюз _run_leg/тапов, read-only),
+# Зависимости: behavior_mask_closure_scenario (реюз _run_leg/тапов, read-only),
 #   ExperimentRunner (прод-путь, без правок).
 # Основные сущности: 4 клетки × 2 повтора; Y1 (D-гэп, окно 2..30 — поправка
 #   SPEC §2.3), Y2 (доля победителей несовместимого класса), маск-активность;
@@ -23,7 +23,7 @@ for _p in (str(_HERE), str(_BACKEND)):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-import behavior_mask_closure_test as _donor  # noqa: E402
+import behavior_mask_closure_scenario as _donor  # noqa: E402
 
 # Клетки факториала: A=(0,-60) B=(70,-60) C=(0,+50) D=(70,+50).
 # A/B — перепрогон существующих пресетов на текущем HEAD (уточнение A:

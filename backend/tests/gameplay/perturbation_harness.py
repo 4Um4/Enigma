@@ -13,7 +13,7 @@
 #   (apply_deltas_only + Cause — production write-path); DecisionHub
 #   .SCORE_NOISE_RANGE (noise-off на все рукава, паттерн gc09-B R1, урок
 #   S254: CAUSAL FALSE GREEN от RNG); тик-чётность рукавов (прецедент
-#   causal_state_test: иначе KernelRNG(tick, npc_id) = RNG-артефакт).
+#   causal_state_scenario: иначе KernelRNG(tick, npc_id) = RNG-артефакт).
 # Основные сущности: ProbeSpec, ProbeResult, _TapRegistry, run_probe,
 #   run_smoke. Выход: __main__ smoke | probe <field> <npc> <injection> [N];
 #   exit: 0 WIRED / 2 GAP / 3 INJECTION_FAILED / 4 INVALID / 64 usage.
@@ -36,7 +36,7 @@ _CAMPAIGN = "Open_road"
 
 # Детерминированный namespace инъекций: uuid4 запрещён (INV-REPLAY-
 # DETERMINISM); постоянный namespace = одинаковый cause от прогона к прогону
-# (прецедент causal_state_test._CAUSAL_EXAM_NS).
+# (прецедент causal_state_scenario._CAUSAL_EXAM_NS).
 _INJECTION_NS = uuid.uuid5(uuid.NAMESPACE_DNS, "enigma.perturbation_harness")
 
 # Калибровочная константа ПРИБОРА (не онтология): минимальная доля инъекции,
@@ -82,7 +82,7 @@ class ProbeResult:
 
 
 class _TapRegistry:
-    """Пассивный тап TickOrchestrator.execute (паттерн causal_state_test /
+    """Пассивный тап TickOrchestrator.execute (паттерн causal_state_scenario /
     прецедент S194). Наблюдение не создаёт причинности (Устав §11)."""
 
     def __init__(self) -> None:
@@ -115,7 +115,7 @@ def _rows_from_tap(
 ) -> Tuple[List[Tuple[int, str, str, str]], Dict[Tuple[int, str], Dict[str, float]]]:
     """Траектория решений по ВСЕМ NPC сцены: (тик, npc_id, argmax, intent)
     + параллельный scores-канал. argmax = фактический выбор хаба (hub:718),
-    intent — communication-слой (H2, раунд 13 — прецедент causal_state_test)."""
+    intent — communication-слой (H2, раунд 13 — прецедент causal_state_scenario)."""
     _rows: List[Tuple[int, str, str, str]] = []
     _scores: Dict[Tuple[int, str], Dict[str, float]] = {}
     for _tick_idx, _res in enumerate(tap.stash):
@@ -170,7 +170,7 @@ def _ledger_tail(harness: Any, npc_id: str) -> Optional[str]:
 
 
 def _inject_physiology(harness: Any, spec: ProbeSpec) -> None:
-    """PHYSIOLOGY-инъекция (паттерн causal_state_test группа C, дословно):
+    """PHYSIOLOGY-инъекция (паттерн causal_state_scenario группа C, дословно):
     StateDeltas(PHYSIOLOGY) → production StateApplicator.apply_deltas_only
     + Cause → NPCState.to_persistence_dict в живой dict-кэш LifeEngine.
     Никаких прямых записей (ADR-WRITE-GUARD / CAUSAL-SPINE)."""

@@ -7,7 +7,7 @@ H1b-mini минимальная проверка захвата components_trace
 что возвращаемый components_trace содержит _h1b_* поля.
 
 Запуск:
-    python backend/tests/sandbox/SUPERBOX/scenarios/_h1b_mini_capture_test.py
+    python backend/tests/sandbox/SUPERBOX/scenarios/_h1b_mini_capture_scenario.py
 """
 
 from __future__ import annotations

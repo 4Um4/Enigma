@@ -14,7 +14,7 @@ path: backend/tests/sandbox/SUPERBOX/scenarios/bm_cell_a_repeat.py
     Не новый фреймворк. Не очередной аудит. Не рефакторинг production.
     Один исполняемый сценарий с однозначным PASS/FAIL-отчётом.
 
-Зависимости: behavior_mask_closure_test (реюз _run_leg), app.services.spatial.spatial_registry
+Зависимости: behavior_mask_closure_scenario (реюз _run_leg), app.services.spatial.spatial_registry
 Основные сущности: LogCaptureHandler, pre_flight_checks, runtime_checks, run_cell_a, post_run_checks
 Запуск:
     python backend/tests/sandbox/SUPERBOX/scenarios/bm_cell_a_repeat.py
@@ -41,7 +41,7 @@ _BACKEND = _HERE.parents[3]
 if str(_BACKEND) not in sys.path:
     sys.path.insert(0, str(_BACKEND))
 
-# Константы клетки A (из bm_factorial_test.py:33, behavior_mask_closure_test.py:43)
+# Константы клетки A (из bm_factorial_scenario.py:33, behavior_mask_closure_scenario.py:43)
 CELL_A_PRESET = "config/calibration/test_presets/golden_fear_f0.yaml"
 CELL_A_RUN_ID = "LEG-F0"
 CAMPAIGN_ID = "Open_road"
@@ -222,8 +222,8 @@ def pre_flight_checks() -> Tuple[List[Dict[str, Any]], Dict[str, Any]]:
         )
     )
 
-    # 4. donor file (behavior_mask_closure_test.py) sha256
-    donor_path = _HERE / "behavior_mask_closure_test.py"
+    # 4. donor file (behavior_mask_closure_scenario.py) sha256
+    donor_path = _HERE / "behavior_mask_closure_scenario.py"
     checks.append(
         check_result(
             "donor_exists",
@@ -330,7 +330,7 @@ def run_cell_a(
     Возвращает (rec, fin, error).
     """
     try:
-        import behavior_mask_closure_test as _donor
+        import behavior_mask_closure_scenario as _donor
 
         rec, fin = _donor._run_leg(CELL_A_RUN_ID, CELL_A_PRESET, True)
         return rec, fin, None
