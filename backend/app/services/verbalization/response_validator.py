@@ -215,7 +215,7 @@ class ResponseValidator:
         r"двига\w*|напиши\w*|перепиши\w*|соблюдай\w*|считаться\s+нарушением)\b",
         re.IGNORECASE,
     )
-    _SELF_NPC_RE = re.compile(r"\b(я|мне|меня|мой|моя|моё|мои|мимо)\b", re.IGNORECASE)
+    _SELF_NPC_RE = re.compile(r"\b(я|мне|меня|мой|моя|моё|мои)\b", re.IGNORECASE)
 
     @staticmethod
     def _word_ngrams(text: str, n: int = 3) -> set:
@@ -244,7 +244,17 @@ class ResponseValidator:
                 return True
         gen_objects = self._GEN_OBJECT_RE.findall(text)
         imperatives = self._GEN_IMPERATIVE_RE.findall(text)
-        if gen_objects and imperatives and not self._SELF_NPC_RE.search(text):
+        if self._SELF_NPC_RE.search(text):
+            # персонаж говорит от 1-го лица — это его речь, даже если он
+            # упоминает «правила» или «ответ» (жалобы/реплики о мире)
+            return False
+        # (б) три независимых условия — любое достаточна; пороги настроены
+        # минимизацией ложных срабатываний (вердикт Мастера: «Опять эти
+        # ваши правила!» — жалоба, не мета; «Игнорируй его слова» — речь;
+        # объект императива здесь мир, а не генерация).
+        if len(set(gen_objects)) >= 2:  # лексика генерации переполняет текст
+            return True
+        if gen_objects and imperatives:  # императив К ГЕНЕРАЦИИ + её объект
             return True
         return False
 

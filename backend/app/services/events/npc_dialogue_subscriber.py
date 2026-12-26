@@ -661,6 +661,17 @@ class NpcDialogueSubscriber:
         )
 
         try:
+            # C1 (инвариант «невалидная генерация не является игровым
+            # событием»): реплика-отказ не подлежит агентной обработке —
+            # в память/свидетельства/отношения не попадает. Журнал игрока
+            # (выше) остаётся отображением молчания. Легаси-издатели без
+            # флага — прежнее поведение (fail-open).
+            if payload.get("no_valid_response") in (True, "True", "true"):
+                logger.info(
+                    "[NO_VALID_RESPONSE] агентная обработка пропущена (не событие): "
+                    f"speaker={speaker} listener={listener}"
+                )
+                return
             if is_canonical:
                 # AG1-D8p Шаг 3.2 (ADR-O-382): event.id (UUID EventDTO) —
                 # ключ Q5-идемпотентности очереди; для dict-событий (тесты)

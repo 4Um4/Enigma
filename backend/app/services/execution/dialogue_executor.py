@@ -390,7 +390,11 @@ class DialogueExecutor:
         # реплике; error-ветки выше не эмитят). Заменил вызов парсера
         # (V8-MVP-12): текст НЕ источник discovery — PROVENANCE, NOT
         # STRINGS. Писатель :109 — отдельным шагом ПОСЛЕ T8/T3.
-        self._emit_dialogue_outcome(task, req, _verdict)
+        # C1 (инвариант Мастера): невалидная генерация (молчание/отказ)
+        # НЕ создаёт свидетельства — доставка не состоялась, как в
+        # speak-gate-ветке; эмит пропускается.
+        if not _no_valid_response:
+            self._emit_dialogue_outcome(task, req, _verdict)
 
         # B4-P5B-NAMEMAP: executor уже резолвит имена спикера — сохраняем
         # соответствие в Artifact, чтобы верификатор видел ту же картину.

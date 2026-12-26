@@ -107,25 +107,139 @@ class TestNoValidResponse:
         assert silence.strip() in ("", "…", "..."), "Молчание = отсутствие слов"
 
 
-class TestExecutorNoPublishInvalid:
+class TestDetectorMatrix:
+    """Матрица ложных срабатываний/пропусков (условие закрытия C1, п.4 вердикта)."""
+
     @pytest.mark.parametrize(
-        ("first", "second"),
+        "text",
         [
-            # двойная латиница (до и после ретрая) — гейт LANG_LEAK
-            ("Give me your gold now!", "Give me your gold, stranger!"),
+            "Опять эти ваши правила!",  # вердикт Мастера: жалоба, не мета
+            "Иди прочь, путник, у меня работа.",  # императив к партнёру
+            "Не повторяй своих ошибок, кузнец.",  # один императив к партнёру
+            "Правила таверны просты: не грабить, не бить.",  # объект-мир
+            "Уходи пока цел, чужак.",  # угроза без лексики генерации
+            "Таверна полна слухов, но я молчу о главном.",  # 1-е лицо
+            "Каждая попытка начинается с первого шага.",  # «попытка» в речи о мире
         ],
     )
-    def test_double_lang_leak_becomes_silence(self, first: str, second: str) -> None:
-        """Инвариант: латиница после ретрая не публикуется как реплика
-        («publishing as-is» отменён вердиктом) — молчание вместо мусора."""
-        import re
+    def test_live_speech_not_flagged(self, text: str) -> None:
+        result = _validator().validate(text)
+        assert not result.is_fallback, f"Живая речь отсеяна: {text!r} → {result.violation}"
 
-        def _latin_share(s: str) -> float:
-            words = [w for w in re.split(r"\s+", s.strip()) if w]
-            return (sum(1 for w in words if re.search(r"[A-Za-z]", w)) / len(words)) if words else 0.0
+    @pytest.mark.parametrize(
+        ("text", "directive"),
+        [
+            # эхо вставки, разбавленное своими словами (overlap ловит)
+            (
+                "Хм. Твоя реплика должна быть только кириллицей, как предписано. "
+                "Вот тебе живая реплика по смыслу — дальше двигай разговор сам.",
+                _RETRY_DIRECTIVE,
+            ),
+            # пересказ правил генерации без 1-го лица
+            (
+                "Ответ должен быть коротким и живым, без повторов уже сказанного в контексте разговора.",
+                _RETRY_DIRECTIVE,
+            ),
+        ],
+    )
+    def test_meta_variants_flagged(self, text: str, directive: str) -> None:
+        result = _validator().validate(text, injected_directive=directive)
+        assert result.is_fallback, f"Мета-вариант пропущен: {text!r}"
+        assert result.violation == "meta_speech"
 
-        assert _latin_share(first) >= 0.25
-        assert _latin_share(second) >= 0.25
-        # после гейта текст заменяется молчанием (executor-логика C1)
-        text = "…" if _latin_share(second) >= 0.25 else second
-        assert text == "…"
+
+class TestMaterializerGate:
+    def test_no_valid_response_publishes_nothing(self) -> None:
+        """Невалидная генерация НЕ публикуется: ни NPC_SPOKE, ни клеймы
+        (инвариант Мастера; прежде — NPC_SPOKE «ВСЕГДА»)."""
+        from app.services.execution.dialogue_materializer import DialogueMaterializer
+
+        materializer = DialogueMaterializer()  # type: ignore[call-arg]
+        artifact = SimpleNamespace(
+            task_id="t1",
+            success=True,
+            result_type="dialogue_line",
+            data={
+                "speaker_id": "merchant_goran",
+                "target_id": "player",
+                "text": "…",
+                "exposure": "normal",
+                "topic": "blacksmith",
+                "emotional_state": None,
+                "proposition": {"subject_id": "merchant_goran", "object_id": "player"},
+                "text_source": "llm",
+                "no_valid_response": True,
+            },
+        )
+        events = list(materializer.materialize(artifact))
+        assert events == [], "Невалидная генерация не должна публиковаться"
+
+    def test_valid_line_still_published(self) -> None:
+        """Здоровая реплика публикуется как прежде (нет пере-блокировки)."""
+        from app.services.execution.dialogue_materializer import DialogueMaterializer
+
+        materializer = DialogueMaterializer()  # type: ignore[call-arg]
+        artifact = SimpleNamespace(
+            task_id="t2",
+            success=True,
+            result_type="dialogue_line",
+            data={
+                "speaker_id": "maid_lusya",
+                "target_id": "player",
+                "text": "Вы что?! Не смейте так говорить!",
+                "exposure": "normal",
+                "topic": "слухи",
+                "emotional_state": None,
+                "proposition": None,
+                "text_source": "llm",
+                "no_valid_response": False,
+            },
+        )
+        events = list(materializer.materialize(artifact))
+        assert len(events) >= 1, "Здоровая реплика должна публиковаться"
+
+    def test_silence_claim_blocked_by_verifier(self) -> None:
+        """Вторая линия: proposition при молчании не верифицируется
+        (proposition_verifier: «empty text → False») — клейма не будет."""
+        from app.services.cognition.proposition_verifier import PropositionVerifier
+
+        # verify не зовёт LLM для пустого текста — безошибочный конструктор-путь не нужен
+        v = PropositionVerifier.__new__(PropositionVerifier)
+        assert v.verify({"subject_id": "merchant_goran", "object_id": "player"}, "…") is False
+        assert v.verify({"subject_id": "merchant_goran", "object_id": "player"}, "") is False
+
+
+class TestSubscriberMemoryGate:
+    def test_no_valid_response_skips_agent_processing(self) -> None:
+        """Память не поглощает невалидную генерацию: подписчик с флагом
+        не вызывает агентную обработку (свидетельство — по логу)."""
+        from app.services.events.npc_dialogue_subscriber import NpcDialogueSubscriber  # type: ignore[attr-defined]
+
+        captured: list[str] = []
+
+        sub = NpcDialogueSubscriber.__new__(NpcDialogueSubscriber)  # type: ignore[call-arg]
+        sub._get_tick = lambda: 100
+        sub._get_campaign_id = lambda: "c1"
+        sub._pending_recognition = []
+        sub._avatar_service = None  # журнал-ветка под if — пропустится
+        sub._get_spatial_query = None  # SQ-ветка под if — пропустится
+
+        def _fake_canonical(*args: Any, **kwargs: Any) -> None:
+            captured.append("canonical")
+
+        sub._process_canonical = _fake_canonical  # type: ignore[method-assign]
+        sub._process_ambient = _fake_canonical  # type: ignore[method-assign]
+
+        event = {
+            "source": "merchant_goran",
+            "payload": {
+                "target_id": "player",
+                "text": "…",
+                "topic": "blacksmith",
+                "tone": "NEUTRAL",
+                "text_source": "llm",
+                "no_valid_response": True,
+            },
+        }
+        sub.on_npc_spoke(event)
+        assert captured == [], "Память поглотила невалидную генерацию"
