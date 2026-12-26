@@ -1,0 +1,31 @@
+# path: config/npc/disposition_matrix.yaml
+# Назначение: ADR-O-461 Этап 4 (вердикт Мастера V-1/V-5) — матрица влияния
+#   между пространствами: ось воздействия события (TraitDriftEvent.axes, Этап 3)
+#   × диспозиция (dispositions.yaml) → r_kj ∈ [−1, +1].
+#   Семантика знака r_kj: r>0 — опыт «в плюс оси» двигает диспозицию к +полюсу
+#   (и опыт в минус — к −полюсу); r<0 — наоборот (негативный опыт оси растит
+#   диспозицию к +полюсу: унижение → чувствительность к признанию).
+#   НАПОЛНЕНИЕ — вердикт-точка Мастера (семантика мира, калибровка C.5).
+# Потребители (V-5): Appraisal (первый срез) → Decision; Drives — запрещено.
+
+matrix:
+  fear:
+    threat_reactivity: 0.8       # угроза-опыт (fear−) → к полюсу избегания (−1); r>0 = согласованность направления
+    agency_assertiveness: 0.2    # угроза подтачивает инициативу (fear− → к −полюсу)
+    social_validation_sensitivity: 0.0
+    approach_persistence: 0.1    # угроза снижает настойчивость (к −полюсу)
+  control:
+    threat_reactivity: 0.0
+    agency_assertiveness: 0.7    # успешное преодоление → уверенность во влиянии
+    social_validation_sensitivity: 0.0
+    approach_persistence: 0.4    # преодоление сопротивления → настойчивость
+  significance:
+    threat_reactivity: 0.0
+    agency_assertiveness: -0.1
+    social_validation_sensitivity: -0.6   # унижение (significance−) → чувствительность к признанию растёт
+    approach_persistence: 0.0
+  desire:
+    threat_reactivity: 0.0
+    agency_assertiveness: 0.2
+    social_validation_sensitivity: 0.0
+    approach_persistence: 0.5    # повторяющийся успех в целях → настойчивость
