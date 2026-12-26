@@ -195,3 +195,20 @@ def _isolate_world_state_writes(tmp_path, monkeypatch):
         _orig_init(self, _tmp_target)
 
     monkeypatch.setattr(_ws_mod.WorldStateStore, "__init__", _isolated_init)
+
+
+# === ENV-ИММУНИТЕТ ВСЕГО ТЕСТОВОГО ДРЕВА (канон Мастера; прецедент
+# backend/tests/micro/conftest.py::_d8p_off_by_default) ===
+# production включает D8P_ENABLED через main.py setdefault -> ambient-окружение
+# наследует ON, и async-экстракция (IntelligenceQueue, ADR-O-382) рвёт
+# синхронные ожидания LLM-интеграционных тестов (dialogue_claims, phenomenology
+# memory, mvp belief, gc11). Канон: pytest -> чистая известная конфигурация
+# -> OFF-контракт тестов; D8P-специфические тесты opt-in через
+# monkeypatch.setenv в теле теста (исполняется ПОСЛЕ autouse -> их env
+# побеждает). Легально: d8p_enabled() читает os.environ на каждом вызове
+# (не кэшируется на импорте — intelligence_queue.py:37-45).
+@pytest.fixture(autouse=True)
+def _d8p_off_by_default(monkeypatch):
+    """Убирает утечку D8P_ENABLED из ambient-окружения (канон micro-конфеста)."""
+    monkeypatch.delenv("D8P_ENABLED", raising=False)
+    yield
