@@ -21,6 +21,7 @@ from app.domain.events import EventDTO
 from app.models.temporal import TemporalContext
 from app.services.events.event_bus import get_event_bus
 from app.services.events.event_types import EventType
+from app.services.verbalization.speaker_binding import is_silence_text
 
 if TYPE_CHECKING:
     from app.services.memory.memory_manager import MemoryManager
@@ -74,6 +75,14 @@ def write_npc_reactions_to_memory(
         # STM-сессию (npc, player) — partner_id по умолчанию, источник
         # симптома «npc → player: ''» (§5d/FT-3). Пропуск, не запись.
         if not npc_text:
+            continue
+        # C2 (канон молчания BN-SILENCE): «…» — отсутствие реплики, не её
+        # содержание. NPC_SPOKE «NPC сказал многоточие» — мусор в памяти
+        # (факт live: summary='…' у blacksmith_orm t=18, tavern_keeper
+        # t=48). Реакция-молчание остаётся в списке для отображения —
+        # событие речи не публикуется и в STM не пишется.
+        if is_silence_text(npc_text):
+            logger.info(f"[SILENCE] реакция-молчание без публикации речи: {npc_name_raw!r}")
             continue
         matched_id = name_to_id.get(npc_name_raw.lower())
 

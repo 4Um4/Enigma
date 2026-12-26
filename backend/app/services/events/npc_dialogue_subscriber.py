@@ -21,6 +21,7 @@ from app.services.memory.intelligence_queue import (
     d8p_enabled,
     get_intelligence_queue,
 )
+from app.services.verbalization.speaker_binding import is_silence_text
 
 logger = logging.getLogger(__name__)
 
@@ -670,6 +671,16 @@ class NpcDialogueSubscriber:
                 logger.info(
                     "[NO_VALID_RESPONSE] агентная обработка пропущена (не событие): "
                     f"speaker={speaker} listener={listener}"
+                )
+                return
+            # C2 (канон молчания BN-SILENCE): «…» — отсутствие реплики, не
+            # слова. Журнал игрока выше — отображение молчания (легитимно);
+            # агентная обработка (память/свидетельства/отношения) молчанию
+            # не подлежит. Страховой слой против любых издателей — прецедент
+            # C1 (факт live: summary='…' в памяти как слова NPC).
+            if is_silence_text(str(text or "")):
+                logger.info(
+                    f"[SILENCE] молчание без агентной обработки: speaker={speaker} listener={listener}"
                 )
                 return
             if is_canonical:

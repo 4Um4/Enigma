@@ -2393,6 +2393,34 @@ class GameLoop:
             self.scene_manager.unlock_tick(req.campaign_id)
         self.scene_manager.unlock_tick(req.campaign_id)
 
+        # Шаг «Верный рассказчик» (п.1 ревизии 2026-12-21; усиление C2 —
+        # контракт Мастера 2026-12-26): привязка говорящего ДО публикации.
+        # Инвариант «невалидная генерация не является игровым событием»:
+        # захваченный чужим NPC dm_response не попадает в DM_NARRATED,
+        # narrative-журнал и снапшот — везде публикуется bound-текст
+        # (реплика адресата или канон молчания «…»); чужие реакции остаются
+        # в npc_reactions — свидетель реагирует в своём канале.
+        from app.services.verbalization.speaker_binding import (
+            STATUS_SILENCE,
+            enforce_speaker_binding,
+        )
+        from app.services.verbalization.utterance_hygiene import sanitize_utterance
+
+        # Вселенная имён: DMFrame (канонические имена, доказанно ловит
+        # захваты) + npc_positions сцены (§21.1).
+        _frame_names: dict = {}
+        _npc_res = _lg_la(state, "npc_result", None)
+        _frame_obj = _npc_res.get("dm_frame") if isinstance(_npc_res, dict) else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+        if _frame_obj is not None:
+            for _fnpc in list(_lg_la(_frame_obj, "focus_npcs", []) or []) + list(
+                _lg_la(_frame_obj, "background_npcs", []) or []
+            ):
+                _fnid = str(_lg_la(_fnpc, "npc_id", "") or "")
+                _fnm = str(_lg_la(_fnpc, "name", "") or "")
+                if _fnid and _fnm and _fnm != _fnid:
+                    _frame_names[_fnid] = _fnm
+        _scene_now = self.get_scene_state(req.campaign_id, req.location) or {}
+
         _dm_text = dm_result.get("dm_response", "")
         if _dm_text:
             # FIX-K19-6 (ЗЕРКАЛО): модель-рассказчик копировала действие
@@ -2415,7 +2443,25 @@ class GameLoop:
             _dm_t = _dm_re.sub(r"\*[^*\n]{0,200}\*", " ", _dm_t)
             _dm_t = _dm_re.sub(r"\s{2,}", " ", _dm_t).strip()
             _dm_text = _dm_t
-        if _dm_text:
+
+        # Л1 (Б-4): нарратив без рамки протокола; пусто — канонический fallback.
+        _dm_clean = sanitize_utterance(str(_dm_text or "")) or "Ничего не произошло."
+        _bind = enforce_speaker_binding(
+            dm_text=_dm_clean,
+            reactions=[str(x) for x in (dm_result.get("npc_reactions") or [])],
+            partner_id=str(_lg_la(req, "dialogue_partner", "") or ""),
+            frame_names=_frame_names,
+            scene_positions=(_scene_now.get("npc_positions", {}) or {}),
+        )
+        _dm_response_bound = _bind.text
+        # C2: структурное молчание адресата (перехват чужим NPC отклонён,
+        # реальной реплики адресата нет) — машиночитаемый флаг для downstream
+        # (прецедент no_valid_response C1), не скобка-шаблон и не выдуманные
+        # слова молчащего.
+        _partner_silent = _bind.status == STATUS_SILENCE
+
+        _dm_text = _dm_response_bound
+        if _dm_text and _dm_text != "Ничего не произошло.":
             # Event Identity (ADR-O-404) + Фаза 3: DM-проза адресуема.
             # DM_NARRATED — observation-only: "Игра предъявила игроку этот
             # narrative-текст", НЕ утверждение истинности содержимого
@@ -2469,35 +2515,6 @@ class GameLoop:
 
         _resp_facts = getattr(state, "observed_facts", [])  # noqa: ENIGMA002
         logger.debug(f"[DEBUG_RUN_TURN] state.observed_facts count={len(_resp_facts)}")
-        # Шаг «Верный рассказчик» (п.1 ревизии 2026-12-21): ответ игроку —
-        # реплика адресата. Захват другим NPC заменяется реальной репликой;
-        # замена ДО журналирования — журнал показывает то, что увидит игрок.
-        from app.services.verbalization.speaker_binding import enforce_speaker_binding
-        from app.services.verbalization.utterance_hygiene import sanitize_utterance
-
-        # Вселенная имён: DMFrame (канонические имена, доказанно ловит
-        # захваты) + npc_positions сцены (§21.1).
-        _frame_names: dict = {}
-        _npc_res = _lg_la(state, "npc_result", None)
-        _frame_obj = _npc_res.get("dm_frame") if isinstance(_npc_res, dict) else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
-        if _frame_obj is not None:
-            for _fnpc in list(_lg_la(_frame_obj, "focus_npcs", []) or []) + list(
-                _lg_la(_frame_obj, "background_npcs", []) or []
-            ):
-                _fnid = str(_lg_la(_fnpc, "npc_id", "") or "")
-                _fnm = str(_lg_la(_fnpc, "name", "") or "")
-                if _fnid and _fnm and _fnm != _fnid:
-                    _frame_names[_fnid] = _fnm
-        _scene_now = self.get_scene_state(req.campaign_id, req.location) or {}
-        # Л1 (Б-4): нарратив без рамки протокола; пусто — канонический fallback.
-        _dm_clean = sanitize_utterance(str(dm_result.get("dm_response", "") or "")) or "Ничего не произошло."
-        _dm_response_bound = enforce_speaker_binding(
-            dm_text=_dm_clean,
-            reactions=[str(x) for x in (dm_result.get("npc_reactions") or [])],
-            partner_id=str(_lg_la(req, "dialogue_partner", "") or ""),
-            frame_names=_frame_names,
-            scene_positions=(_scene_now.get("npc_positions", {}) or {}),
-        )
         # UX-DLG-LOG (Тай): внешний авто-журнал диалогов (вне папки игры):
         # игрок/DM/NPC + проекция понимания — диагностика адекватности ответов
         try:
@@ -2512,6 +2529,7 @@ class GameLoop:
                 player_text=(req.actions[0].action if req.actions else ""),
                 dm_response=_dm_response_bound,
                 npc_reactions=dm_result.get("npc_reactions", []),
+                binding={"status": _bind.status, "reason": _bind.reason, "partner_silent": _partner_silent},
                 understanding={
                     "semantic_action": getattr(_ip, "semantic_action", None),  # noqa: ENIGMA002
                     "target_id": getattr(_logged_intent, "target", None),  # noqa: ENIGMA002
@@ -2533,6 +2551,9 @@ class GameLoop:
             logger.info(f"[COMBAT_FB] {_combat_feedback}")
         _final_response = ChatTurnResponse(
             dm_response=_dm_response_bound,
+            # C2: True = адресат диалога молчал (перехват чужого NPC
+            # отклонён); dm_response = канон молчания, не чужая речь.
+            partner_silent=_partner_silent,
             npc_reactions=dm_result.get("npc_reactions", []),
             world_changes=dm_result.get("world_changes", []),
             world_snapshot=_ws_dict,
