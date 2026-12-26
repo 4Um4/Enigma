@@ -128,6 +128,15 @@ class MvpTavernController:
         self.action_compiler._truth = self.truth_state
         self.discovery_bridge._truth = self.truth_state  # P6/E3: паритет re-point
         self.confession_parser._truth = self.truth_state  # V8-MVP-12 FIX
+        # TESTSAN-6 (DOUBLE TRUTH fix): пересоздание трекеров (выше) оставляло
+        # под-сервисам мёртвые ссылки на инстансы из __init__: писатель
+        # (action_compiler/confession_parser) писал в belief#1/fabric#1/faction#1,
+        # читатель (controller.belief_model) читал #2 -> belief_conf 0.0 при
+        # живом EvidenceLink. Re-point — завершение замысла re-point-блока.
+        self.action_compiler._beliefs = self.belief_model
+        self.action_compiler._fabric = self.social_fabric
+        self.action_compiler._faction_tracker = self.faction_tracker
+        self.confession_parser._beliefs = self.belief_model
         # P2 FIX: Инжектируем RelationshipStore и campaign_id в ActionCompiler
         self.action_compiler._relationship_store = self._relationship_store
         self.action_compiler._campaign_id = self._campaign_id
