@@ -1465,6 +1465,10 @@ class DecisionView:
     profile: NPCPersonality  # L0 — неизменяемая личность
     identity: NPCIdentityL1  # L1 — накопленные черты
     state: NPCState  # L2 — текущее состояние
+    # ADR-O-461 Этап 4 (V-4/V-5): диспозиции — отдельный носитель
+    # identity_dispositions (D ∈ [−1, +1]); Decision-потребитель (срез 2).
+    # Default пусто — создатели без диспозиц-контура работают как прежде.
+    dispositions: Dict[str, float] = field(default_factory=dict)
 
 
 # ═════════════════════════════════════════════════════════

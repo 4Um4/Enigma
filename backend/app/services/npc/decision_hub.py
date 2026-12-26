@@ -551,6 +551,7 @@ class DecisionHub:
         cognition_modifiers: Optional[Dict[str, float]] = None,  # P3d: внимание→utility (санкция, P3d-записка v3)
         need_modifiers: Optional[Dict[str, float]] = None,  # R2 (CCH-15 P1): NeedLevel→utility
         commitment_modifiers: Optional[Dict[str, float]] = None,  # LIFE-1 (ADR-O-455): GLC→utility (вес слова)
+        dispositions: Optional[Dict[str, float]] = None,  # Этап 4 (V-5 Decision): identity_dispositions
     ) -> AgentAction:
         """
         Основной метод. READ ONLY — state не мутируется.
@@ -614,6 +615,7 @@ class DecisionHub:
             active_traits,
             decision_ctx=decision_ctx,
             effective_drives=effective_drives,
+            dispositions=dispositions,
         )
 
         # F9b (FIX Д-СВЯЗНОСТЬ / Ориентир-1): буст TALK при незакрытой реплике.
@@ -1242,6 +1244,7 @@ class DecisionHub:
         active_traits: Optional[Dict[str, float]] = None,  # L1 черты, опционально
         decision_ctx: Optional["DecisionContext"] = None,  # S74: Affective Field Propagation
         effective_drives: Optional["EffectiveDrives"] = None,  # L3-P2: проекция драйвов
+        dispositions: Optional[Dict[str, float]] = None,  # Этап 4: диспозиции (identity_dispositions)
     ) -> Tuple[Dict[str, float], Dict[str, Any]]:
         """
         Считает score для каждого доступного intent.
@@ -1279,6 +1282,7 @@ class DecisionHub:
                 active_traits or {},
                 decision_ctx=decision_ctx,
                 effective_drives=effective_drives,
+                dispositions=dispositions,
             )
             base = sum(v for k, v in components.items() if isinstance(v, (int, float)))
             if intent_str in (Intent.ATTACK.value, Intent.FLEE.value):
@@ -1453,6 +1457,7 @@ class DecisionHub:
         active_traits: Optional[Dict[str, float]] = None,  # L1 черты из NPCIdentityL1
         decision_ctx: Optional["DecisionContext"] = None,  # S74: Affective Field Propagation
         effective_drives: Optional["EffectiveDrives"] = None,  # ПУТЬ А: L3 проекция драйвов
+        dispositions: Optional[Dict[str, float]] = None,  # Этап 4 (V-5): диспозиции — Decision-срез
     ) -> Dict[str, float]:
         """
         Возвращает словарь компонентов score — для полного trace в R4.2.
@@ -1491,6 +1496,10 @@ class DecisionHub:
             if _is_directive and not _is_target:
                 rel_mod -= 0.8  # Жёсткий штраф для свидетелей директивы
         trait_mod = self._trait_modifier(intent, active_traits or {})
+        # Этап 4 (V-5, срез 2): диспозиции — устойчивый способ реагирования меняет
+        # склонность выбирать варианты при сопоставимых условиях (Decision-уровень;
+        # Drives не трогаются — V-5 запрет). 0.0 при пустых диспозициях — no-op.
+        disp_mod = self._disposition_modifier(intent, dispositions or {})
 
         # Risk теперь intent-aware (Disco Elysium style)
         # Высокий fear + высокий risk = мощный FLEE, а не паралич
@@ -1562,6 +1571,7 @@ class DecisionHub:
             "relationship": round(rel_mod, 4),
             "risk_penalty": risk_penalty,
             "trait": round(trait_mod, 4),
+            "disposition": round(disp_mod, 4),  # Этап 4 (C.4c): диспозиц-наклон
             "opportunity": round(opportunity_mod, 4),
             "social": round(social_mod, 4),
             # ADR-O-205: Проекция причины для Нарратива
@@ -1579,6 +1589,7 @@ class DecisionHub:
         active_traits: Optional[Dict[str, float]] = None,
         decision_ctx: Optional["DecisionContext"] = None,
         effective_drives: Optional["EffectiveDrives"] = None,
+        dispositions: Optional[Dict[str, float]] = None,
     ) -> float:
         """Суммарный score без компонентов — для внутреннего использования."""
         return sum(
@@ -1591,6 +1602,7 @@ class DecisionHub:
                 active_traits or {},
                 decision_ctx=decision_ctx,
                 effective_drives=effective_drives,
+                dispositions=dispositions,
             ).values()
         )
 
@@ -1914,6 +1926,54 @@ class DecisionHub:
         for trait, strength in traits.items():
             mods = _TRAIT_INTENT.get(trait, {})
             total += mods.get(intent, 0.0) * strength
+        return round(total, 4)
+
+    def _disposition_modifier(
+        self,
+        intent: str,
+        dispositions: Dict[str, float],
+    ) -> float:
+        """Этап 4 (V-5 срез 2 / V-8): диспозиции — устойчивый способ реагирования
+        («какая я после всего»), меняют склонность к вариантам при сопоставимых
+        условиях. Модификатор линейно масштабируется величиной D ∈ [−1, +1]:
+        D=0 — no-op; знак каждого члена задаёт направление (какой полюс какой
+        интент усиливает). Семантика по dispositions.yaml (V-8)."""
+        _DISPOSITION_INTENT: Dict[str, Tuple[float, Dict[str, float]]] = {
+            # (знак-направление, модификаторы для полюса, соответствующего знаку)
+            # threat_reactivity: −1 = избегание → FLEE усилен, ATTACK придавлен;
+            #                    +1 = противостояние → наоборот (−D умножает)
+            "threat_reactivity": (-1.0, {
+                Intent.FLEE.value: +0.20,
+                Intent.ATTACK.value: -0.15,
+                Intent.INTIMIDATE.value: -0.10,
+            }),
+            # agency_assertiveness: +1 = инициативность/отстаивание влияния
+            "agency_assertiveness": (+1.0, {
+                Intent.APPROACH.value: +0.15,
+                Intent.INTIMIDATE.value: +0.10,
+                Intent.OBSERVE.value: -0.10,
+            }),
+            # approach_persistence: +1 = продолжать при сопротивлении
+            "approach_persistence": (+1.0, {
+                Intent.APPROACH.value: +0.10,
+                Intent.FLEE.value: -0.10,
+            }),
+            # social_validation_sensitivity: +1 = реакция зависит от признания
+            "social_validation_sensitivity": (+1.0, {
+                Intent.HELP.value: +0.10,
+                Intent.TALK.value: +0.10,
+                Intent.OBSERVE.value: -0.05,
+            }),
+        }
+        total = 0.0
+        for name, d_value in dispositions.items():
+            spec = _DISPOSITION_INTENT.get(name)
+            if spec is None:
+                continue
+            direction, mods = spec
+            # −D для "зеркальных" диспозиций (избегание: D<0 усиливает FLEE)
+            weight = d_value if direction > 0 else -d_value
+            total += mods.get(intent, 0.0) * weight
         return round(total, 4)
 
     def _intent_inertia(self, state: NPCState) -> float:
