@@ -64,6 +64,10 @@ async def game_action_stream(request: dict, game_loop: Any = Depends(get_game_lo
     action_text = request.get("action")
     _pos_raw = request.get("player_position")  # [x, y] от фронтенда
     _player_pos = tuple(_pos_raw) if _pos_raw and len(_pos_raw) == 2 else None  # noqa: ENIGMA001
+    # C2.2 (Этап B.2): адресат передаётся ТОЛЬКО если определён вызывающей
+    # стороной; отсутствие поля = валидное отсутствие адресата (урок r4:
+    # повествование легитимно), а не пустая строка-адресат.
+    _dialogue_partner = str(request.get("dialogue_partner") or "")
 
     if not player or not campaign_id or not action_text:
         raise HTTPException(status_code=400, detail="Поля 'player', 'campaign', 'action' обязательны")
@@ -101,6 +105,7 @@ async def game_action_stream(request: dict, game_loop: Any = Depends(get_game_lo
             location=location,
             campaign_state=campaign_state,
             player_position=_player_pos,
+            dialogue_partner=_dialogue_partner,
         ):
             yield _sse(event)
 

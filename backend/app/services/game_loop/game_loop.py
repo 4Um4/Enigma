@@ -1881,6 +1881,82 @@ class GameLoop:
             "npc_addressing": _lg_la(result, "npc_addressing", []) if hasattr(result, "npc_addressing") else [],
         }
 
+    def _apply_speaker_binding(
+        self,
+        state: Any,
+        dm_text: str,
+        partner_id: str,
+        campaign_id: str,
+        location: str,
+        reactions: list[str] | None = None,
+    ) -> Any:
+        """Шаг «Верный рассказчик» (C2 2026-12-26; C2.2 2026-12-27): ЕДИНАЯ
+        точка привязки говорящего для ВСЕХ путей публикации dm-ответа
+        (run_turn/REST, stream_turn/SSE+Direct). Вторая реализация запрещена
+        контрактом C2.2 (Этап A): правки семантики — только здесь.
+
+        Контракт C2 без изменений: адресат = говорящий; чужой NPC не
+        подменяет его ни репликой, ни повествованием; чужие реакции —
+        отдельный канал; молчание адресата — структурное отсутствие ответа
+        («…» + статус SILENCE), никакой выдуманной реплики; повествование
+        при НЕзаданном адресате легитимно (урок r4).
+
+        Возвращает SpeakerBindingOutcome (text/status/reason) — машиночитаемый
+        исход для persist/журнала/снапшота/флага partner_silent. Входы не
+        мутируются; fail-open (гейт не роняет ответ). K19-6-чистки и Л1-гигиена
+        применяются здесь же — до binding (единый порядок для всех путей).
+        """
+        from app.services.verbalization.speaker_binding import enforce_speaker_binding
+        from app.services.verbalization.utterance_hygiene import sanitize_utterance
+
+        # Вселенная имён: DMFrame (канонические имена, доказанно ловит
+        # захваты) + npc_positions сцены (§21.1).
+        _frame_names: dict = {}
+        _npc_res = _lg_la(state, "npc_result", None)
+        _frame_obj = _npc_res.get("dm_frame") if isinstance(_npc_res, dict) else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
+        if _frame_obj is not None:
+            for _fnpc in list(_lg_la(_frame_obj, "focus_npcs", []) or []) + list(
+                _lg_la(_frame_obj, "background_npcs", []) or []
+            ):
+                _fnid = str(_lg_la(_fnpc, "npc_id", "") or "")
+                _fnm = str(_lg_la(_fnpc, "name", "") or "")
+                if _fnid and _fnm and _fnm != _fnid:
+                    _frame_names[_fnid] = _fnm
+        _scene_now = self.get_scene_state(campaign_id, location) or {}
+
+        # K19-6 (ЗЕРКАЛО): модель-рассказчик копировала действие игрока
+        # дословно («Дав12: *смотрит на Стражника Борко...*», бой 15:1x тик
+        # 398) — валидатор её пропускает легально (addressee передан,
+        # звёздная чистка обойдена). Игроку не нужно эхо собственных жестов:
+        # режем «Имя: *жест*» в начале и звёздочные ремарки; после чистки
+        # пусто — не пишем ничего.
+        # FIX-K19-6.1: машинный id-префикс («thief_shadow: », тик 12 боя) —
+        # lowercase-латынь с подчёркиваниями, русская проза так не начинается.
+        # Режем безусловно; окно звёзд — 200.
+        _dm_clean_src = str(dm_text or "")
+        if _dm_clean_src:
+            import re as _dm_re
+
+            _dm_t = _dm_re.sub(
+                r"^\s*[-—–]?\s*[A-Za-zА-Яа-яЁё0-9_ ]{1,32}:\s*\*[^*\n]{0,120}\*\s*",
+                "",
+                _dm_clean_src,
+            )
+            _dm_t = _dm_re.sub(r"^\s*[-—–]?\s*[a-z0-9_]{3,}:\s*", "", _dm_t)
+            _dm_t = _dm_re.sub(r"\*[^*\n]{0,200}\*", " ", _dm_t)
+            _dm_t = _dm_re.sub(r"\s{2,}", " ", _dm_t).strip()
+            _dm_clean_src = _dm_t
+
+        # Л1 (Б-4): нарратив без рамки протокола; пусто — канонический fallback.
+        _dm_clean = sanitize_utterance(_dm_clean_src) or "Ничего не произошло."
+        return enforce_speaker_binding(
+            dm_text=_dm_clean,
+            reactions=[str(x) for x in (reactions or [])],
+            partner_id=str(partner_id or ""),
+            frame_names=_frame_names,
+            scene_positions=(_scene_now.get("npc_positions", {}) or {}),
+        )
+
     async def run_turn(self, req: ChatTurnRequest) -> ChatTurnResponse:
         logger.warning("[DIAG-ENTRY] run_turn called — action=%s", req.actions[0].action if req.actions else "?")
         logger.debug(f"[ARCHAE_PLAYER_ENTRY] req={req}")
@@ -2393,65 +2469,21 @@ class GameLoop:
             self.scene_manager.unlock_tick(req.campaign_id)
         self.scene_manager.unlock_tick(req.campaign_id)
 
-        # Шаг «Верный рассказчик» (п.1 ревизии 2026-12-21; усиление C2 —
-        # контракт Мастера 2026-12-26): привязка говорящего ДО публикации.
-        # Инвариант «невалидная генерация не является игровым событием»:
-        # захваченный чужим NPC dm_response не попадает в DM_NARRATED,
-        # narrative-журнал и снапшот — везде публикуется bound-текст
-        # (реплика адресата или канон молчания «…»); чужие реакции остаются
+        # Шаг «Верный рассказчик» (C2/C2.2): ЕДИНАЯ точка привязки говорящего
+        # (_apply_speaker_binding — общий метод для run_turn и stream_turn).
+        # Привязка ДО публикации: инвариант «невалидная генерация не является
+        # игровым событием» — захваченный чужим NPC dm_response не попадает
+        # в DM_NARRATED, narrative-журнал и снапшот; чужие реакции остаются
         # в npc_reactions — свидетель реагирует в своём канале.
-        from app.services.verbalization.speaker_binding import (
-            STATUS_SILENCE,
-            enforce_speaker_binding,
-        )
-        from app.services.verbalization.utterance_hygiene import sanitize_utterance
+        from app.services.verbalization.speaker_binding import STATUS_SILENCE
 
-        # Вселенная имён: DMFrame (канонические имена, доказанно ловит
-        # захваты) + npc_positions сцены (§21.1).
-        _frame_names: dict = {}
-        _npc_res = _lg_la(state, "npc_result", None)
-        _frame_obj = _npc_res.get("dm_frame") if isinstance(_npc_res, dict) else None  # noqa: ENIGMA001  # None = валидное отсутствие данных, не failure
-        if _frame_obj is not None:
-            for _fnpc in list(_lg_la(_frame_obj, "focus_npcs", []) or []) + list(
-                _lg_la(_frame_obj, "background_npcs", []) or []
-            ):
-                _fnid = str(_lg_la(_fnpc, "npc_id", "") or "")
-                _fnm = str(_lg_la(_fnpc, "name", "") or "")
-                if _fnid and _fnm and _fnm != _fnid:
-                    _frame_names[_fnid] = _fnm
-        _scene_now = self.get_scene_state(req.campaign_id, req.location) or {}
-
-        _dm_text = dm_result.get("dm_response", "")
-        if _dm_text:
-            # FIX-K19-6 (ЗЕРКАЛО): модель-рассказчик копировала действие
-            # игрока дословно («Дав12: *смотрит на Стражника Борко...*»,
-            # бой 15:1x тик 398) — валидатор её пропускает легально
-            # (addressee передан, звёздная чистка обойдена). Игроку не
-            # нужно эхо собственных жестов: режем «Имя: *жест*» в начале
-            # и звёздочные ремарки; после чистки пусто — не пишем ничего.
-            import re as _dm_re
-
-            _dm_t = _dm_re.sub(
-                r"^\s*[-—–]?\s*[A-Za-zА-Яа-яЁё0-9_ ]{1,32}:\s*\*[^*\n]{0,120}\*\s*",
-                "",
-                _dm_text,
-            )
-            # FIX-K19-6.1: машинный id-префикс («thief_shadow: », тик 12
-            # боя) — lowercase-латынь с подчёркиваниями, русская проза
-            # так не начинается. Режем безусловно; окно звёзд — 200.
-            _dm_t = _dm_re.sub(r"^\s*[-—–]?\s*[a-z0-9_]{3,}:\s*", "", _dm_t)
-            _dm_t = _dm_re.sub(r"\*[^*\n]{0,200}\*", " ", _dm_t)
-            _dm_t = _dm_re.sub(r"\s{2,}", " ", _dm_t).strip()
-            _dm_text = _dm_t
-
-        # Л1 (Б-4): нарратив без рамки протокола; пусто — канонический fallback.
-        _dm_clean = sanitize_utterance(str(_dm_text or "")) or "Ничего не произошло."
-        _bind = enforce_speaker_binding(
-            dm_text=_dm_clean,
-            reactions=[str(x) for x in (dm_result.get("npc_reactions") or [])],
+        _bind = self._apply_speaker_binding(
+            state=state,
+            dm_text=str(dm_result.get("dm_response", "") or ""),
             partner_id=str(_lg_la(req, "dialogue_partner", "") or ""),
-            frame_names=_frame_names,
-            scene_positions=(_scene_now.get("npc_positions", {}) or {}),
+            campaign_id=req.campaign_id,
+            location=req.location,
+            reactions=[str(x) for x in (dm_result.get("npc_reactions") or [])],
         )
         _dm_response_bound = _bind.text
         # C2: структурное молчание адресата (перехват чужим NPC отклонён,
@@ -2594,6 +2626,7 @@ class GameLoop:
         location: str,
         campaign_state: Any = None,
         player_position: tuple[float, float] | None = None,
+        dialogue_partner: str = "",
     ) -> AsyncIterator[dict]:
         world_id = "manual"
         if campaign_state:
@@ -2746,19 +2779,70 @@ class GameLoop:
         elapsed_ms = int(time.monotonic() * 1000 - state.start_ms)
         tps = round(token_count / (elapsed_ms / 1000), 1) if elapsed_ms > 0 else 0
 
-        # Сохраняем DM-ответ в Campaign Memory ДО yield done — SSE не гарантирует выполнение после
-        if dm_full_text_for_mem := "".join(dm_text_parts):
+        # ── C2.2 (Этап C — контракт потока, без буферизации): токены выше —
+        # ПРЕДВАРИТЕЛЬНЫЙ, недоверенный вывод DM-агента. Транспорт SSE не
+        # позволяет отозвать уже показанное (документированное ограничение
+        # текущего протокола). Непроверенный текст НЕ записывается в
+        # кампейн-память, журнал и снапшот; окончательно принятым ответом
+        # является только результат Binding ниже (done.dm_response) —
+        # предварительный поток не выдаётся за принятый ответ.
+
+        # Шаг «Верный рассказчик» (C2/C2.2, Этап A): ЕДИНАЯ точка привязки
+        # говорящего — тот же _apply_speaker_binding, что и в run_turn
+        # (вторая реализация запрещена). Адресат передаётся только если
+        # определён вызывающей стороной (Этап B.2); без адресата — жанровое
+        # различение урока r4 (повествование легитимно).
+        from app.services.verbalization.speaker_binding import STATUS_SILENCE
+
+        _bind = self._apply_speaker_binding(
+            state=state,
+            dm_text="".join(dm_text_parts),
+            partner_id=str(dialogue_partner or ""),
+            campaign_id=campaign_id,
+            location=location,
+            reactions=[str(x) for x in (state.npc_result.get("npc_reactions", []) or [])]
+            + [str(x) for x in _stream_player_replies],
+        )
+        _dm_bound = _bind.text
+        _partner_silent = _bind.status == STATUS_SILENCE
+
+        if _dm_bound:
+            # Журнал + кампейн-память — только проверенный текст (паритет с
+            # run_turn: DM_NARRATED + append_journal + persist_dm_response).
+            from app.domain.events import EventDTO
+            from app.services.events.event_types import EventType
+
+            if _dm_bound != "Ничего не произошло.":
+                _dm_evt = EventDTO.create(
+                    event_type=EventType.DM_NARRATED.value,
+                    source="Рассказчик",
+                    payload={"campaign_id": campaign_id, "text": _dm_bound},
+                    visibility="private",
+                    persistence_level="session",
+                )
+                get_event_bus().publish(_dm_evt)
+                _final = get_event_bus()._event_log[-1]
+                self.avatar_service.append_journal(
+                    campaign_id=campaign_id,
+                    speaker="Рассказчик",
+                    text=_dm_bound,
+                    channel="narrative",
+                    event_id=str(_final.id),
+                    tick=int(_final.timestamp),
+                )
+            # Сохраняем DM-ответ в Campaign Memory ДО yield done — SSE не
+            # гарантирует выполнение после. Сырой текст не persists: только bound.
             self.memory_manager.persist_dm_response(
                 campaign_id,
                 world_id=world_id,
                 location=location,
                 actions=[a.model_dump() for a in actions],
-                dm_text=dm_full_text_for_mem,
+                dm_text=_dm_bound,
             )
             # Лог вопроса + ответа для отладки
             _player_msg = next((a.action for a in actions if a.action), "")
             _preview_q = f"{_player_msg[:80]}..." if len(_player_msg) > 80 else _player_msg
-            _preview_a = f"{dm_full_text_for_mem[:120]}..." if len(dm_full_text_for_mem) > 120 else dm_full_text_for_mem
+            _preview_a = f"{_dm_bound[:120]}..." if len(_dm_bound) > 120 else _dm_bound
             logger.warning(f"[DM] {_preview_q}")
             logger.warning(f"[NPC] {_preview_a}")
 
@@ -2776,6 +2860,12 @@ class GameLoop:
             else None,
             # BUG-FB-001 FIX: Проброс world_snapshot в финальном done-событии (как в ветке смерти)
             "world_snapshot": state.world_snapshot,
+            # C2.2 (Этап B.4): окончательно ПРИНЯТЫЙ ответ — результат Binding
+            # (не предварительный токен-поток); структурный исход привязки.
+            # Клиенты будущего SSE читают финал отсюда.
+            "dm_response": _dm_bound,
+            "partner_silent": _partner_silent,
+            "binding": {"status": _bind.status, "reason": _bind.reason},
         }
 
         # R2.1: NarrativeExtractor R2.2.8

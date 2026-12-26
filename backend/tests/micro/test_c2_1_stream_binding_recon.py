@@ -1,19 +1,14 @@
 # path: backend/tests/micro/test_c2_1_stream_binding_recon.py
-# Назначение: C2.1 — READ-ONLY разведка полноты Speaker Binding на путях
-#   публикации (задание Мастера, изменения production-кода запрещены).
-#   Тесты ФИКСИРУЮТ фактическое поведение (не требуют нового):
-#   1) SSE/Direct-пути не несут dialogue_partner → контракт C2 структурно
-#      неприменим без расширения API (сигнатурные доказательства);
-#   2) dm-текст stream_turn попадает в кампейн-память (persist_dm_response)
-#      НЕобработанным — без binding/sanitize/K19-6 (обход инварианта C2
-#      «невалидный ответ не попадает в память» на недоминантном пути);
-#   3) NPC-речь на SSE идёт через ОБЩИЙ издательский слой
-#      (execute_player_replies_async → DialogueExecutor → materializer) —
-#      гигиена C1/C2 (гейты, гвард молчания) на этом пути действует.
+# Назначение: C2.1/C2.2 — Speaker Binding на путях публикации (задание
+#   Мастера). C2.1 (READ-ONLY) фиксировал обход: dm-текст stream_turn шёл
+#   в токены и кампейн-память без binding. C2.2 (IMPLEMENTATION AUTHORIZED)
+#   устраняет обход через общий метод _apply_speaker_binding — тесты
+#   обновлены на пост-C2.2 факты: единая точка, bound-текст в persist,
+#   финальный ответ в done, NPC-путь через общий защищённый слой.
 # Зависимости: pytest, app.services.game_loop (GameLoop __new__-инъекция —
 #   прецедент test_meta_speech_gate.py/TestSubscriberMemoryGate),
 #   inspect.getsource (прецедент test_fe_events_channel_no_deltas).
-# Основные сущности: тесты-доказательства Этапа C вердикта C2.1.
+# Основные сущности: тесты единой точки Binding (REST/SSE/Direct).
 
 from __future__ import annotations
 
@@ -107,12 +102,21 @@ def _make_gl(state: SimpleNamespace) -> GameLoop:
             yield tok
 
     gl.dm_agent = SimpleNamespace(stream_narrate=_fake_stream_narrate)
+    gl.avatar_service = MagicMock()
+    # Сцена — фейк (реальный get_scene_state полез бы в scene_manager):
+    # вселенная имён C2 (позиции сцены, §21.1).
+    gl.get_scene_state = lambda campaign_id, location: {  # type: ignore[method-assign]
+        "npc_positions": {
+            "blacksmith_orm": {"name": "Кузнец Орм"},
+            "tavern_keeper_tornin": {"name": "Торнин Серебряная Луна"},
+        }
+    }
     gl._fake_scheduler = _FakeScheduler()  # type: ignore[attr-defined]
     gl._get_task_scheduler = lambda: gl._fake_scheduler  # type: ignore[method-assign,attr-defined]
     return gl
 
 
-def _collect_stream(gl: GameLoop) -> list[dict]:
+def _collect_stream(gl: GameLoop, dialogue_partner: str = "") -> list[dict]:
     async def _run() -> list[dict]:
         events: list[dict] = []
         async for ev in gl.stream_turn(
@@ -120,6 +124,7 @@ def _collect_stream(gl: GameLoop) -> list[dict]:
             player="Tester",
             action_text="подойти к Орму",
             location="tavern",
+            dialogue_partner=dialogue_partner,
         ):
             events.append(ev)
         return events
@@ -127,71 +132,108 @@ def _collect_stream(gl: GameLoop) -> list[dict]:
     return asyncio.run(_run())
 
 
-# ── Этап A.3/A.4: структура SSE-пути ────────────────────────────────────────
+# ── Этап A/C2.2: единая точка Binding ───────────────────────────────────────
 
 
-def test_stream_turn_has_no_dialogue_partner_input() -> None:
-    """Сигнатурное доказательство: stream_turn не принимает dialogue_partner —
-    контракт C2 (адресат задан → binding) на SSE-пути структурно неактивен:
-    адресата в запросе нет, сторож не вызывается вовсе (grep-факт: enforce_
-    speaker_binding импортируется только в run_turn)."""
+def test_stream_turn_uses_shared_binding_method() -> None:
+    """Пост-C2.2 факт: stream_turn применяет ОБЩИЙ метод привязки
+    (_apply_speaker_binding — тот же, что в run_turn); второй реализации
+    нет — enforce_speaker_binding не вызывается напрямую из stream_turn.
+    Сигнатура принимает опциональный dialogue_partner (Этап B.2: передаётся
+    только если определён вызывающей стороной; дефолт = отсутствие адресата)."""
     sig = inspect.signature(GameLoop.stream_turn)
-    assert "dialogue_partner" not in sig.parameters
+    assert "dialogue_partner" in sig.parameters
+    assert sig.parameters["dialogue_partner"].default == ""
     src = inspect.getsource(GameLoop.stream_turn)
-    assert "enforce_speaker_binding" not in src, "binding в stream_turn отсутствует (факт)"
-    assert "sanitize_utterance" not in src, "Л1-гигиена в stream_turn отсутствует (факт)"
+    assert "_apply_speaker_binding" in src, "SSE идёт через общий метод (факт)"
+    assert "enforce_speaker_binding" not in src, "вторая реализация запрещена (C2.2 Этап A)"
+    assert "sanitize_utterance" not in src, "гигиена — в общей точке, не в transport-коде"
+    # Единая точка: метод содержит и binding, и гигиену (K19-6 + Л1).
+    method_src = inspect.getsource(GameLoop._apply_speaker_binding)
+    assert "enforce_speaker_binding" in method_src
+    assert "sanitize_utterance" in method_src
 
 
 def test_direct_bridge_turn_has_no_dialogue_partner_input() -> None:
     """Direct mode (frontend/game_loop_bridge.py) — единственный вход игры
-    без HTTP — собирает ход из stream_turn и тоже не несёт адресата."""
+    без HTTP — собирает ход из stream_turn. Контракт C2.2 Этапа B.2:
+    вызывающая сторона Direct адресата НЕ определяет → bridge адресата
+    не передаёт (дефолт stream_turn — отсутствие адресата, повествование
+    легитимно, урок r4)."""
     from pathlib import Path
 
     bridge_src = (
         Path(__file__).resolve().parents[3] / "frontend" / "game_loop_bridge.py"
     ).read_text(encoding="utf-8")
     assert "stream_turn(" in bridge_src, "Direct mode идёт через stream_turn (факт)"
-    # Сигнатура turn(...) — без dialogue_partner (координата :102–112).
+    # Сигнатура turn(...) — без dialogue_partner (координата :102–112):
+    # адресат не определён вызывающей стороной — не передаётся.
     turn_def = bridge_src.split("def turn(", 1)[1].split(") -> TurnResult:", 1)[0]
     assert "dialogue_partner" not in turn_def
 
 
-# ── Этап A.3: токены и память на SSE-пути ───────────────────────────────────
+# ── Этап B: SSE с заданным адресатом / перехват / молчание ──────────────────
 
 
-def test_sse_dm_text_reaches_campaign_memory_unbound() -> None:
-    """Доказательство обхода: dm-текст (в т.ч. чужой монолог-захват) на
-    SSE/Direct-пути попадает в кампейн-память (persist_dm_response) и в
-    токены клиенту БЕЗ binding/sanitize/K19-6 — инвариант C2 «невалидный
-    ответ не публикуется и не попадает в память» на этом пути не действует.
-    Фиксация факта (READ-ONLY): тест — координата устранения, не требование.
-    """
+def test_sse_hijack_bound_in_persist_and_done() -> None:
+    """C2.2 Этап B.1/B.4: при заданном адресате чужой монолог-перехват НЕ
+    попадает в кампейн-память сырым — persist/done несут bound-текст
+    (реплика адресата из реакций). Токены — предварительный поток, финал
+    отдельно в done.dm_response."""
     gl = _make_gl(_fake_state())
-    events = _collect_stream(gl)
-
-    tokens = "".join(str(ev.get("text", "")) for ev in events if ev.get("type") == "token")
-    assert tokens == "".join(_HIJACK_TOKENS), "клиент получает сырой текст (факт)"
+    events = _collect_stream(gl, dialogue_partner="blacksmith_orm")
 
     persisted = gl.memory_manager.persisted  # type: ignore[attr-defined]
-    assert persisted == ["".join(_HIJACK_TOKENS)], (
-        "кампейн-память получает необвязанный текст (обход инварианта — факт)"
-    )
-    # Контраст с REST-путём (run_turn:2449): тот же текст при заданном
-    # адресате был бы заменён репликой адресата или структурным молчанием.
+    assert persisted == ["Кузнец Орм: У меня дела."], "persist несёт bound-текст"
+    done = next(ev for ev in events if ev.get("type") == "done")
+    assert done["dm_response"] == "Кузнец Орм: У меня дела."
+    assert done["partner_silent"] is False
+    assert done["binding"] == {"status": "replaced", "reason": "hijack_prefix_replaced"}
+    tokens = "".join(str(ev.get("text", "")) for ev in events if ev.get("type") == "token")
+    assert tokens == "".join(_HIJACK_TOKENS), "токены — предварительный поток (транспорт)"
+    assert tokens != done["dm_response"], "предварительный поток ≠ принятый ответ"
+
+
+def test_sse_narration_without_partner_persists_hygienized() -> None:
+    """Повествование без адресата (урок r4) — не трогается: persist получает
+    тот же текст (после общей гигиены K19-6/Л1 — для чистого текста
+    идентичен сырому). Сторож не сочиняет и не гасит легитимное."""
+    gl = _make_gl(_fake_state())
+    _collect_stream(gl)  # dialogue_partner не задан (дефолт "")
+
+    persisted = gl.memory_manager.persisted  # type: ignore[attr-defined]
+    assert persisted == ["".join(_HIJACK_TOKENS)], "повествование без адресата сохранено"
+
+
+def test_sse_partner_silence_structured() -> None:
+    """Молчание адресата на SSE: перехват без реальной реплики адресата →
+    канон «…» + partner_silent=True в done; сырой монолог не persist-ится
+    (никакой выдуманной реплики ради заполнения)."""
+    state = _fake_state()
+    state.npc_result = {"npc_reactions": ["Купец Горан: Дорогой гость!"], "npc_actions": [], "model": "test"}
+    gl = _make_gl(state)
+    events = _collect_stream(gl, dialogue_partner="blacksmith_orm")
+
+    persisted = gl.memory_manager.persisted  # type: ignore[attr-defined]
+    assert persisted == ["…"], "в память — структурное молчание, не чужой монолог"
+    done = next(ev for ev in events if ev.get("type") == "done")
+    assert done["partner_silent"] is True
+    assert done["dm_response"] == "…"
+    assert done["binding"]["status"] == "silence"
 
 
 def test_sse_done_event_carries_unbound_snapshot() -> None:
-    """done-событие SSE несёт world_snapshot из pipeline — журнал диалогов
-    в снапшоте не содержит bound-текста, т.к. binding на пути отсутствует
-    (фиксация факта; на REST-пути снапшот собирается с bound-текстом)."""
+    """done-событие несёт world_snapshot из pipeline; финальный ответ и
+    исход Binding — отдельными полями (клиенты будущего SSE читают финал
+    из done, а не склейкой токенов)."""
     gl = _make_gl(_fake_state())
-    events = _collect_stream(gl)
+    events = _collect_stream(gl, dialogue_partner="blacksmith_orm")
     done = next(ev for ev in events if ev.get("type") == "done")
     assert done.get("world_snapshot") == {"tick": 5}
-    assert "binding" not in done and "partner_silent" not in done
+    assert "dm_response" in done and "binding" in done and "partner_silent" in done
 
 
-# ── Этап A.4: NPC-речь идёт через общий издательский слой ───────────────────
+# ── Этап B.5: NPC-путь через существующий защищённый слой ───────────────────
 
 
 def test_sse_npc_speech_uses_shared_publishing_layer() -> None:
@@ -199,11 +241,11 @@ def test_sse_npc_speech_uses_shared_publishing_layer() -> None:
     (execute_player_replies_async → executor → materializer → NPC_SPOKE),
     где действуют гейты C1 (валидация/no_valid_response) и гигиена C2
     (гвард молчания в working_memory_tick + подписчик). Общий слой —
-    поэтому обход C1/C2 в NPC-речи на SSE отсутствует."""
+    обход C1/C2 в NPC-речи отсутствует; C2.2 его не трогает."""
     gl = _make_gl(_fake_state())
     events = _collect_stream(gl)
 
-    sched_calls = gl._get_task_scheduler().calls  # type: ignore[attr-defined]
+    sched_calls = gl._fake_scheduler.calls  # type: ignore[attr-defined]
     assert "execute_player_replies_async" in sched_calls
     assert "execute_pending" in sched_calls
     npc_events = [ev for ev in events if ev.get("type") == "npc"]
