@@ -817,6 +817,19 @@ class DecisionHub:
             for intent_key in scores:
                 scores[intent_key] = round(scores[intent_key] - _wound_penalty, 4)
 
+        # SP-4C-C2 (закрытие долга «DecisionHub не учитывает fatigue напрямую»):
+        # усталость — износ, не паника. С высокой fatigue дорога любая активная
+        # деятельность (физиологическая цена выбора): ATTACK/INTIMIDATE/APPROACH
+        # штрафуются, OBSERVE (наблюдение без усилия) остаётся дешёвым. Model C:
+        # ни один из уровней не ВЕТО — сознание выбирает из ослабленного, но
+        # не пустого пространства; SURVIVAL/FLEE не гасятся (выживание бесплатно).
+        _fatigue = float((getattr(state, "body_state", None) or {}).get("fatigue", 0.0) or 0.0)  # noqa: ENIGMA002
+        if _fatigue >= 70.0:
+            _fatigue_mod = 0.2 if _fatigue >= 90.0 else 0.1
+            for _active_key in (Intent.ATTACK, Intent.INTIMIDATE, Intent.APPROACH):
+                if _active_key in scores:
+                    scores[_active_key] = round(scores[_active_key] * (1.0 - _fatigue_mod), 4)
+
         # ADR-O-112: Пост-хок буст самообороны. Провокация насилием конвертирует
         # страх в ярость — ATTACK должен быть конкурентоспособен с FLEE.
         _et = event.event_type

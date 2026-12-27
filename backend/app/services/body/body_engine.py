@@ -14,6 +14,7 @@ import logging
 from typing import Any, List
 
 from app.domain.body import is_sleep_coupling
+from app.domain.physiology_loads import PHYSIOLOGICAL_LOADS
 from app.domain.vital_state import locomotion_impairment
 
 logger = logging.getLogger(__name__)
@@ -57,19 +58,13 @@ class BodyEngine:
     # Мастера (закон №13; реестр долгов S2B.7).
     INJURY_LOCOMOTION_WEAR: float = 1.0
 
-    # Physiological load map (NOT occupational — body cost, not job title)
-    _ACTIVITY_LOADS = {
-        "": 0.0,  # IDLE
-        "idle": 0.0,
-        "sleeping": 0.1,  # REST (low baseline, but high recovery via coupling)
-        "resting": 0.1,
-        "eating": 0.2,
-        "Обедает за столом": 0.2,
-        "Обедает в общем зале": 0.2,
-        "guarding_gate": 0.5,  # WORK (standing watch)
-        "working": 0.5,
-        "serving": 0.5,  # SERVE: фактическая работа продавца (метка Living Activity)
-    }
+    # Physiological load map — SSOT в домене (SP-4C-C2: закрытие долга
+    # «HEAVY_ACTIVITY_LABELS статичен»). Сервис читает домен (INV-DOMAIN-PURITY:
+    # обратное направление запрещено). Числа перенесены дословно в
+    # app/domain/physiology_loads.PHYSIOLOGICAL_LOADS; классификация «тяжёлая»
+    # в домене режимов тоже производная от этого реестра — новый источник
+    # расхождений между load-таблицей и verdict-классификацией устранён структурно.
+    _ACTIVITY_LOADS = PHYSIOLOGICAL_LOADS
 
     def _get_activity_load(self, npc: dict) -> float:
         """Determine physiological load from activity + velocity + coupling.

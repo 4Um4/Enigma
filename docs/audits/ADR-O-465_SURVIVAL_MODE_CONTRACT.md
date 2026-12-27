@@ -123,4 +123,31 @@ DecisionHub / NeedEngine / формулы SP-3 / механика долгов /
 
 ---
 
-*Разведка: EKR (срез f387657d) + grep. Код не менялся.*
+## Исполнение SP-4C (фиксация 2026-12-27; коммиты 958afd80, b15f2f8a + C1.2/C2)
+
+**SP-4C-B0 (958afd80):** мировой проход — физиология отделена от географии; Wellbeing Projection — один survival_mode_step на живого NPC на мировой тик (единственный writer); save/load continuity.
+
+**SP-4C-C1 (b15f2f8a, «принято с ограничениями»):** Model C (вердикт Мастера: организм определяет физическую невозможность, сознание выбирает из остального):
+- `survival_mode.activity_verdict` — производный вердикт конкретной активности: NORMAL→available; STRAINED→limited; SURVIVAL/CRITICAL→risky; impossible из режима НЕ выдаётся никогда;
+- риск-надбавка `risk_premium_for` → плоское поле `NPCStateSnapshot.risk_premium` (tick_utils, read-only) → BodyEngine прибавляет к нагрузке (cap 1.0); LIMITED тоже несёт надбавку;
+- шов генерации `life_engine.update_routine` — режим не запрещает тяжёлую работу; ROUTINE не убит; лёгкая всегда available;
+- FIX-1 DecisionHub: feasibility 0.0 повторно вытолкнут после поздних поправок — IMPOSSIBLE не воскрешается;
+- боль не зануляет FLEE (pressure_translator); vital_state блокирует только шок ≥0.7 и структурную потерю обеих рук;
+- scene-факт сильнее плана: build_npc_snapshots(scene_states) → world_pass → tick_orchestrator.
+
+**SP-4C-C1.2:** `physical_impossible_from_body` — физическая невозможность ТОЛЬКО из фактов тела (vital_state.is_capable); на шве генерации невозможная тяжёлая работа деградирует к лёгкой (resting), генерация не пустеет. Условие 3 (§3.3) исполнено полностью: маска — производная, единственный писатель режима не изменился.
+
+**SP-4C-C2 (вердикт Мастера «техническая часть принята, три долга закрыты»):**
+1. SSOT-реестр `domain/physiology_loads.py`: PHYSIOLOGICAL_LOADS + HEAVY_LOAD_THRESHOLD; классификация «тяжёлая» ПРОИЗВОДНАЯ (is_heavy_activity) — новый источник расхождений load-таблицы и verdict-классификации устранён структурно; BodyEngine читает домен (INV-DOMAIN-PURITY).
+2. Причины риска — независимые компоненты `risk_premium_components`: "mode" (режим) + "pain" (работа через боль, порог 40/100, +0.1; факт тела, действует и при NORMAL); лёгкая деятельность боли-компоненту не несёт; сумма = premium.
+3. DecisionHub читает fatigue напрямую (канон body_state): ≥70 активные ATTACK/INTIMIDATE/APPROACH ×0.9, ≥90 ×0.8 — НЕ вето (Model C), FLEE/SURVIVAL не гасятся; физическая цена действий остаётся в BodyEngine (принцип п.2 вердикта: физиология влияет на стоимость/привлекательность, не подменяет волю).
+
+**Приёмка C2:** микро 1996 passed / 19 skipped / 1 xfailed / 0 failed; адресность A1–A5; полный NPC-цикл с save/load; live-сценарий sp4c_c2_dialogue_accept — конвейер работоспособен (fallbacks=0, errors=0, frame_leaks=0), качество диалогов НЕ принято → вынесено в backlog **DIALOGUE-QUALITY-01** (docs/audits/DIALOGUE_QUALITY_01_BACKLOG.md, п.5–6 вердикта: калибровку промптов и смену модели не проводить, C1–C4 не трогать).
+
+**Ограничения C1 (зафиксированы вердиктом), статус после C2:**
+- ~~physical_impossible не реализован~~ → исполнено в C1.2;
+- ~~DecisionHub fatigue не читает~~ → исполнено в C2 (по принципу п.2 вердикта);
+- ~~HEAVY_ACTIVITY_LABELS статичен~~ → исполнено в C2 (производная классификация);
+- ~~premium не различает причины риска~~ → исполнено в C2 (компоненты mode/pain).
+
+**SP-4C остаётся ОТКРЫТЫМ:** не исполнены SP-4D (сценарии приёмки §E: 9 сценариев + live tavern) и сценарий §E-9 (NPC сознательно продолжает опасную деятельность) в live-форме; SP-2 evaluator-эффекты — только проектирование после вердикта.

@@ -16,7 +16,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 from app.domain.movement import IntentDomain
-from app.domain.survival_mode import activity_verdict, risk_premium_for
+from app.domain.survival_mode import activity_verdict, physical_impossible_from_body, risk_premium_for
 from app.services.body.body_engine import BodyEngine
 from app.services.events.event_bus import EventBus
 from app.services.memory.memory_manager import MemoryManager
@@ -368,3 +368,45 @@ def test_npc_choice_full_causal_chain() -> None:
             adapter2.close()
         finally:
             adapter.close()
+
+
+# ── C1.2: physical_impossible — только из фактов тела ───────────────────
+
+def test_physically_impossible_from_body_facts() -> None:
+    """Model C: режим не создаёт невозможность; тело — создаёт.
+    Шок ≥0.7 и потеря ОБЕИХ рук блокируют тяжёлую работу; CRITICAL-режим
+    сам по себе — нет (критический ≠ невозможный). Лёгкая всегда легальна."""
+    bs = _survival_body()
+    assert physical_impossible_from_body(bs, "working") is False  # режим ≠ невозможность
+
+    bs_shock = dict(_survival_body(), shock_impulse=0.75)
+    assert physical_impossible_from_body(bs_shock, "working") is True
+    # Лёгкая не блокируется даже при шоке (инвариант тяжёлая ≠ лёгкая).
+    assert physical_impossible_from_body(bs_shock, "resting") is False
+
+    both_arms = [
+        {"target_zone": "arm_l", "functional_loss": 0.96, "structural_damage": 0.1},
+        {"target_zone": "arm_r", "functional_loss": 0.96, "structural_damage": 0.1},
+    ]
+    bs_arms = dict(_survival_body(), injuries=both_arms)
+    assert physical_impossible_from_body(bs_arms, "working") is True
+    # Одна здоровая рука сохраняет объектные действия (S2B.7-5).
+    one_arm = [dict(both_arms[0])]
+    assert physical_impossible_from_body(dict(_survival_body(), injuries=one_arm), "working") is False
+
+    bs_critical = dict(_survival_body())
+    bs_critical["survival_mode"] = {"mode": "critical", "since_game_time": 0.0, "hold": 0, "history": []}
+    assert physical_impossible_from_body(bs_critical, "working") is False
+
+
+def test_generation_falls_back_to_light_when_impossible() -> None:
+    """Генерация не пустеет: физически невозможная тяжёлая работа деградирует
+    к лёгкой (resting) — NPC остаётся с legal-действием (Model C)."""
+    from app.services.npc.life_engine import LifeEngine
+
+    life = LifeEngine()
+    npc = _choice_npc("normal", "working")
+    npc["body_state"]["shock_impulse"] = 0.75  # факт тела: моторика заблокирована
+    npc["activity_map"]["resting"] = {"location": "loc_0", "position": "loc_0:bed", "display": "resting"}
+    _, intent = life.update_routine(npc, "12:00", 1)
+    assert intent is not None and intent.reason == "schedule:resting"

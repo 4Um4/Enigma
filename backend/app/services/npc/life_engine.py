@@ -53,7 +53,7 @@ if TYPE_CHECKING:
 
 from app.core.config import settings
 from app.domain.movement import PRIORITY_RANDOM, IntentDomain, MacroMovementGoal
-from app.domain.survival_mode import activity_verdict
+from app.domain.survival_mode import activity_verdict, physical_impossible_from_body
 from app.services.drf_bus import DRFBus
 from app.services.npc.kernel_rng import KernelRNG
 from app.services.scene_change import (
@@ -2191,6 +2191,19 @@ class LifeEngine:
                 f"[VIABILITY] npc={npc_id}: activity '{new_activity}' → {_c_verdict} "
                 f"(генерация продолжается — Model C; стоимость через риск-надбавку BodyEngine)"
             )
+
+        # SP-4C-C1.2: физическая невозможность — ТОЛЬКО из фактов тела
+        # (vital_state.is_capable: шок ≥0.7, структурная потеря обеих рук);
+        # режим невозможность не создаёт. Воля не ломает физику — но
+        # инвариант «невозможна тяжёлая ≠ невозможна лёгкая» держим
+        # деградацией к лёгкой активности (прецедент life_project fallback),
+        # не пустотой: NPC не остаётся без legal-действия.
+        if physical_impossible_from_body(npc.get("body_state") or {}, new_activity):
+            logger.warning(
+                f"[VIABILITY] npc={npc_id}: activity '{new_activity}' физически невозможна "
+                f"(факты тела, не режим) → fallback 'resting'"
+            )
+            new_activity = "resting"
 
         prev_activity = npc.get("routine", {}).get("current", "")
 

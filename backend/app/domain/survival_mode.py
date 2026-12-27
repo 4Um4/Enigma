@@ -202,12 +202,15 @@ def viability_constraints(
 
 
 # ── SP-4C-C1 (Model C, вердикт Мастера): вердикт КОНКРЕТНОЙ активности ──
-# Тяжёлая работа = метки с физиологической нагрузкой 0.5 (body_engine.
-# _ACTIVITY_LOADS). Режим НЕ запрещает (physical_impossible — только из
-# фактов тела vital_state/capabilities, не из режима): NORMAL → available;
-# STRAINED → limited; SURVIVAL/CRITICAL → risky. Лёгкая активность всегда
-# available (инвариант: невозможна тяжёлая ≠ невозможна лёгкая).
-HEAVY_ACTIVITY_LABELS: Tuple[str, ...] = ("working", "guarding_gate", "serving")
+# Тяжёлая работа = ПРОИЗВОДНАЯ классификация от SSOT-реестра нагрузок
+# (physiology_loads: нагрузка ≥ HEAVY_LOAD_THRESHOLD) — закрытие долга
+# «HEAVY_ACTIVITY_LABELS статичен»: новая метка в реестре нагрузок
+# автоматически попадает под вердикты/надбавку. Режим НЕ запрещает
+# (physical_impossible — только из фактов тела vital_state/capabilities,
+# не из режима): NORMAL → available; STRAINED → limited;
+# SURVIVAL/CRITICAL → risky. Лёгкая активность всегда available
+# (инвариант: невозможна тяжёлая ≠ невозможна лёгкая).
+from app.domain.physiology_loads import is_heavy_activity
 
 # Риск-надбавка к нагрузке BodyEngine (реальная физиологическая стоимость
 # рискованного выбора, не score в DecisionHub). Растёт с тяжестью режима.
@@ -226,7 +229,7 @@ def activity_verdict(body_state: Dict[str, Any], activity_label: str) -> str:
     этапе генерации (life_engine.update_routine). Возвращает available /
     limited / risky; impossible из режима НЕ выдаётся никогда (Model C).
     """
-    if activity_label not in HEAVY_ACTIVITY_LABELS:
+    if not is_heavy_activity(activity_label):
         return "available"
     sm = dict(_read(body_state))
     mode = SurvivalModeStatus(str(sm.get("mode", SurvivalModeStatus.NORMAL.value)))
@@ -242,11 +245,57 @@ def risk_premium_for(body_state: Dict[str, Any], activity_label: str) -> float:
 
     Канал реальной стоимости: tick_utils.build_npc_snapshots пишет поле
     risk_premium → BodyEngine прибавляет к нагрузке. Лёгкой активности
-    надбавки нет; NORMAL — no-op (все каналы прежние). limited тоже несёт
-    надбавку (STRAINED: уставший организм тратит больше) — иначе строка
-    RISK_PREMIUM_BY_MODE["strained"] недостижима.
+    надбавки нет; NORMAL при отсутствии боли — no-op (все каналы прежние).
+    limited тоже несёт надбавку (STRAINED: уставший организм тратит больше).
+    Состав надбавки — см. risk_premium_components (закрытие долга
+    «premium не различает причины риска»).
     """
-    if activity_verdict(body_state, activity_label) == "available":
-        return 0.0
+    return round(sum(risk_premium_components(body_state, activity_label).values()), 4)
+
+
+# ── SP-4C-C2 (закрытие долга «premium не различает причины риска»): ──
+# причины физиологического риска разложены на НЕЗАВИСИМЫЕ компоненты:
+#   (а) "mode" — режим организма (survival_mode_step, единственный writer);
+#   (б) "pain" — работа через боль (факт тела; боль не банит — Model C —
+#       но нагрузка при боли физиологически дороже).
+# Порог боли — шкала body_state.pain 0–100 (удар кулаком ≈ +28 pain).
+PAIN_RISK_THRESHOLD: float = 40.0
+PAIN_RISK_PREMIUM: float = 0.1
+
+
+def risk_premium_components(body_state: Dict[str, Any], activity_label: str) -> Dict[str, float]:
+    """Разложение риск-надбавки по причинам (provenance для тестов/диагностики).
+
+    Лёгкая деятельность надбавки не несёт ни по одной причине (отдых не
+    «через боль» — тело не тратит нагрузку, которую надо оплачивать).
+    Сумма компонент = risk_premium_for; каждая компонента — самостоятельная
+    причина, а не множитель другой (инвариант независимости причин).
+    """
+    comps: Dict[str, float] = {}
+    if not is_heavy_activity(activity_label):
+        return comps
     sm = dict(_read(body_state))
-    return RISK_PREMIUM_BY_MODE.get(str(sm.get("mode", SurvivalModeStatus.NORMAL.value)), 0.0)
+    mode = str(sm.get("mode", SurvivalModeStatus.NORMAL.value))
+    comps["mode"] = RISK_PREMIUM_BY_MODE.get(mode, 0.0)
+    pain = float(body_state.get("pain", 0.0) or 0.0)
+    if pain >= PAIN_RISK_THRESHOLD:
+        comps["pain"] = PAIN_RISK_PREMIUM
+    return comps
+
+
+def physical_impossible_from_body(body_state: Dict[str, Any], activity_label: str) -> bool:
+    """Физическая невозможность конкретной активности — ТОЛЬКО из фактов тела.
+
+    Model C (вердикт Мастера): организм определяет физическую невозможность,
+    режим её НЕ переопределяет и не создаёт (критический режим ≠ невозможность).
+    Источник — vital_state.is_capable: шок ≥0.7 (моторика заблокирована) или
+    структурная потеря ОБЕИХ рук (манипуляция невозможна). Тяжёлая работа
+    (классификация physiology_loads) требует манипуляции; лёгкая (отдых/сон/
+    еда) — нет (инвариант: невозможна тяжёлая ≠ невозможна лёгкая).
+    """
+    if not is_heavy_activity(activity_label):
+        return False
+    # Ленивый импорт: домен → домен, без циклов (vital_state зависит только от typing).
+    from app.domain.vital_state import is_capable
+
+    return not is_capable(body_state)
