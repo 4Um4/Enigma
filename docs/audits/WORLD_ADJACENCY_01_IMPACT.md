@@ -101,3 +101,12 @@ git diff --check чисто. Новых падений относительно 
 3. Ф4–Ф8 (тик поверх World state в shadow, enforcement, transitions, LOD-бюджеты,
    Event History) — не начаты, ждут отдельной приёмки Ф1+Ф2 (этот пакет).
 4. §10.3: `world_tick.json` живёт до пяти доказательств мирового стора.
+
+## Follow-up (b68febb7, READ-ONLY)
+
+- Якоря [WT] перепроверены на HEAD по правилу §13.8: писцов scene_state — 13
+  (ТЗ фиксировало 9; +attention_states, +npc_intents, +environment.time_of_day) —
+  карта и gap-анализ для вердикта Ф4/Ф5: `WORLD_CENTRIC_PHASE4_PHASE5_RECON.md`.
+- Гигиена: мёртвая константа `_OPPOSITE` удалена; docstring registry
+  актуализирован (registry теперь знает direction через authored).
+- pbt-регрессия: 11 passed (spatial-свойства не затронуты).
