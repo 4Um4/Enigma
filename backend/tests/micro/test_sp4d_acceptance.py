@@ -64,9 +64,11 @@ class TestE9WillNotBan:
 
     def test_work_at_low_reserve_accrues_debt_and_degrades_mode(self) -> None:
         """Истощённый NPC (R=0.15) работает: резерв тает → перелив в долг →
-        P растёт → θ(R=0)=0.05 низкий → вход в не-NORMAL режим. Это §E-3+§E-9."""
+        P растёт → θ(R=0)=0.05 низкий → вход в не-NORMAL режим. Это §E-3+§E-9.
+        Калибровка: working 0.00075 R/тик → исчерпание на ~200 тике, долг 0.5
+        (порог p≥θ) на ~867 тике."""
         npc = _npc(reserve=0.15)
-        _run_passes(npc, ticks=200)
+        _run_passes(npc, ticks=900)
         bs = npc["body_state"]
         # Резерв истощён до нуля, недостача ушла в ДОЛГ (не исчезла в клэмпе).
         rsv = bs.get("reserve", {})
@@ -93,9 +95,9 @@ class TestE9WillNotBan:
         from app.services.state.sqlite_persistence_adapter import SqlitePersistenceAdapter
 
         npc = _npc(reserve=0.15)
-        _run_passes(npc, ticks=200)
+        _run_passes(npc, ticks=900)
         bs = npc["body_state"]
-        assert bs.get("recovery_debts") or bs["reserve"]["value"] < 0.15
+        assert bs.get("recovery_debts"), "долг не накопился за смену"
         with tempfile.TemporaryDirectory() as td:
             adapter = SqlitePersistenceAdapter(Path(td) / "state.db")
             adapter.atomic_commit_all(campaign_id="sp4d", all_scenes={}, npc_states=[npc])
@@ -110,9 +112,8 @@ class TestE9WillNotBan:
             adapter2.close()
 
     def test_work_drain_rate_matches_calibration(self) -> None:
-        """📐 калибровка: working (load 0.5) за 1 тик списывает 0.5×0.02=0.01 R
-        при здоровом клэмпе; 40 тиков от R=0.15: 0.15/0.01=15 тиков до нуля,
-        дальше — перелив в долг (проверено первым тестом)."""
+        """📐 калибровка: working (load 0.5) за 1 тик списывает 0.5×0.0015=
+        0.00075 R; 10 тиков от R=1.0 → 1.0−0.0075."""
         npc = _npc(reserve=1.0)
         _run_passes(npc, ticks=10)
         expected = round(1.0 - 10 * 0.5 * RESERVE_DRAIN_SCALE, 6)
@@ -127,7 +128,7 @@ class TestE8RecoveryStairway:
         """После работы на истощении: отдых (idle) гасит exertion-долг по
         каналу 'rest', резерв восстанавливается — debt_to_causes P падает."""
         npc = _npc(reserve=0.15)
-        _run_passes(npc, ticks=200)  # истощение + долг (см. §E-9a)
+        _run_passes(npc, ticks=900)  # истощение + долг (см. §E-9a)
         bs = npc["body_state"]
         debts_before = sum(float(d["amount"]) for d in bs.get("recovery_debts", []) if not d.get("settled"))
         assert debts_before > 0.0
@@ -142,7 +143,7 @@ class TestE8RecoveryStairway:
         """Выход из CRITICAL/SURVIVAL — по одной ступени за переход (§B.2):
         в истории режимов нет прыжков вниз через ступень."""
         npc = _npc(reserve=0.15)
-        _run_passes(npc, ticks=200)
+        _run_passes(npc, ticks=900)
         npc["activity"] = ""
         _run_passes(npc, ticks=300)
         history = npc["body_state"].get("survival_mode", {}).get("history", [])
@@ -158,7 +159,7 @@ class TestE7TwoCausesNoDoubleCount:
 
     def test_exertion_plus_dehydration_less_than_sum(self) -> None:
         npc = _npc(reserve=0.2)
-        _run_passes(npc, ticks=200)
+        _run_passes(npc, ticks=900)
         bs = npc["body_state"]
         # Вторая независимая причина: обезвоживание (pre-seed как факт тела).
         bs.setdefault("recovery_debts", []).append({
