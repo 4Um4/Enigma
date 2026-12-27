@@ -158,12 +158,32 @@ class SpatialEventDetector:
                 events.append(event)
                 logger.debug(f"[SPATIAL] Расхождение: {npc_a} ↔ {npc_b} ({new_dist:.1f}м)")
 
-        # Публикуем все через EventBus
+        # Публикуем все через EventBus. MEMORY-IDENTITY-01: шина финализирует
+        # id только на своей КОПИИ (EventDTO frozen, replace создаёт новый
+        # объект), оригинал у издателя остаётся provisional. Phase 3 пишет
+        # память по возвращённому списку — отдаём финализированные копии,
+        # чтобы EventMemory.event_id/mem_id совпадали с canonical bus-id
+        # (иначе provisional id не зависящего от тика seed'а становился
+        # постоянным идентификатором и SQLite каннибализировал историю).
         if events:
             from app.services.events.event_bus import get_event_bus
 
             bus = get_event_bus()
+            finalized: list[EventDTO] = []
             for event in events:
                 bus.publish(event)
+                _pub = bus.last_published
+                # Fail-safe при вложенной публикации из обработчиков:
+                # identity совпала — canonical копия; нет — provisional
+                # (поведение не хуже прежнего).
+                if (
+                    _pub is not None
+                    and _pub.type == event.type
+                    and _pub.source == event.source
+                ):
+                    finalized.append(_pub)
+                else:
+                    finalized.append(event)
+            events = finalized
 
         return events

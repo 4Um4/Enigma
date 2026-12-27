@@ -59,6 +59,13 @@ class EventBus:
         # (единственный писатель счётчиков). None (тесты/лаборатория) →
         # события сохраняют provisional id: полная обратная совместимость.
         self._identity_provider: Optional[Callable[[str, str], Tuple[int, int]]] = None
+        # MEMORY-IDENTITY-01: последняя финализированная копия. EventDTO
+        # frozen — publish не может мутировать id на месте, а контракт
+        # publish (Закон 2.1.2: возвращаются только результаты обработчиков)
+        # менять нельзя. Единственный легальный канал «каким стало событие
+        # после шины» — без него издатели (SpatialEventDetector) отдают в
+        # фазы provisional-объект, и память пишет id ≠ bus-id.
+        self.last_published: Optional[EventDTO] = None
 
     # ── CFRM Buffer Control ───────────────────────────────────────────────
 
@@ -164,6 +171,7 @@ class EventBus:
         # Event Identity: финализация id ДО любых подписчиков и CFRM-моста —
         # все потребители видят финальный identity
         event = self._finalize_identity(event)
+        self.last_published = event
 
         # P2 CFRM: Деобъективация — превращение события в возмущение поля
         if self._cfrm_bridge is not None:
@@ -234,6 +242,7 @@ class EventBus:
         # Event Identity: события tick-очереди финализируются на enqueue —
         # flush_tick_queue не входит в publish, это единственная точка
         event = self._finalize_identity(event)
+        self.last_published = event
         self._tick_queue.append(event)
 
     def flush_tick_queue(self) -> List[EventDTO]:
@@ -261,6 +270,7 @@ class EventBus:
         self._tick_queue.clear()
         self._event_log.clear()
         self._identity_provider = None
+        self.last_published = None
 
 
 # ── Singleton ─────────────────────────────────────────────────────────────────
