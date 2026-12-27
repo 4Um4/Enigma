@@ -12,7 +12,7 @@ frontend/map_editor/spatial_registry_builder.py
 import hashlib
 import json
 import logging
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Dict, List

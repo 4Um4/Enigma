@@ -151,7 +151,6 @@ def test_exhausted_npc_risk_cycle_survives_save_load() -> None:
 
 import pytest
 
-from app.services.tick_utils import build_npc_snapshots  # noqa: E402  (после sys.path вставок выше нет — импорт уже сверху)
 
 
 def _mk_npc(mode: str) -> Dict[str, Any]:

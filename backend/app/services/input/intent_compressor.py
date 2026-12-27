@@ -24,8 +24,8 @@ from app.domain.intent_profile import (
     TargetZone,
 )
 from app.domain.subject_ref import SubjectKind, SubjectRef
-from app.services.input.llm_compressor_client import LLMCompressorClient
 from app.services.dialogue.speech_act_classifier import classify_speech_act
+from app.services.input.llm_compressor_client import LLMCompressorClient
 from app.services.memory.dialogue_session import DialogueSession
 
 logger = logging.getLogger(__name__)
