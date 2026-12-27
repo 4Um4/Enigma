@@ -148,6 +148,7 @@ def _check_migrations() -> Tuple[List[str], List[Tuple[str, str, int, int]]]:
         from app.services.memory.schema_migrations import (
             register_enigma_memory_v3,
             register_enigma_memory_v4,
+            register_enigma_memory_v5,
         )
         from app.services.state.migration_runner import (
             MigrationError,
@@ -155,6 +156,7 @@ def _check_migrations() -> Tuple[List[str], List[Tuple[str, str, int, int]]]:
         )
         register_enigma_memory_v3()
         register_enigma_memory_v4()
+        register_enigma_memory_v5()
 
         results = run_startup_migrations(make_backup=True)
         for r in results:

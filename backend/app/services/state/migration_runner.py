@@ -418,7 +418,10 @@ def _classify_enigma_memory(conn: sqlite3.Connection) -> int:
     if "related_claim_ids_json" not in _table_columns(conn, "event_memories"):
         return 3
     # v4 (4.3/этап 3): маркер — related_claim_ids_json.
-    return 4
+    if "last_decay_day" not in _table_columns(conn, "event_memories"):
+        return 4
+    # v5 (MEM lifecycle): последняя применённая игровая дата decay.
+    return 5
 
 
 def _classify_enigma_runtime(conn: sqlite3.Connection) -> int:

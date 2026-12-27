@@ -190,9 +190,28 @@ class TestGuards:
             ["git", "grep", "-l", "survival_mode", "--", "backend/app"],
             cwd=_BACKEND.parent, capture_output=True, text=True,
         ).stdout.splitlines()
-        allowed = {"backend/app/domain/survival_mode.py"}
+        # World Pass вызывает единственного writer, но сам поле режима не пишет.
+        # SP-4C-C1: life_engine/tick_utils — READ-ONLY консьюмеры производных
+        # (activity_verdict/risk_premium_for); запись поля ими запрещена AST-гейтом ниже.
+        allowed = {
+            "backend/app/domain/survival_mode.py",
+            "backend/app/services/phases/world_pass.py",
+            "backend/app/services/npc/life_engine.py",
+            "backend/app/services/tick_utils.py",
+        }
         strays = [f for f in out if f not in allowed]
         assert not strays, f"писатели survival_mode ВНЕ механизма: {strays}"
+        # Разрешение на вызов writer не разрешает прямую запись из World Pass.
+        import ast
+
+        # AST-гейт для всех разрешённых файлов: НИКТО вне domain-модуля не пишет
+        # subscript "survival_mode" (Store/Del).
+        for rel in allowed - {"backend/app/domain/survival_mode.py"}:
+            source = (_BACKEND / rel.removeprefix("backend/").replace("/", "/")).read_text(encoding="utf-8")
+            writes = [node for node in ast.walk(ast.parse(source))
+                      if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del))
+                      and isinstance(node.slice, ast.Constant) and node.slice.value == "survival_mode"]
+            assert not writes, f"{rel} напрямую пишет survival_mode"
 
     def test_no_will_api(self) -> None:
         """Воля не влияет на режим: нет API принудительного изменения/сброса."""

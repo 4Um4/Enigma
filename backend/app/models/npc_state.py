@@ -238,6 +238,10 @@ class EventMemory:
     # 4.3/этап-4 (словарь provenance): direct_observation | direct_dialogue |
     # chronicle | legacy | unknown; unknown — только невосстановимое.
     provenance: str = "unknown"
+    # EventBus identity исходного события; пустая строка — legacy/производная память.
+    event_id: str = ""
+    # Последний игровой день, уже включённый в decay; None для легаси = day записи.
+    last_decay_day: Optional[int] = None
 
     # R8: субъект действия — онтологическая полнота наблюдения (кто совершил)
     actor_id: str = ""  # event.source при создании; "" если неизвестен
@@ -315,6 +319,8 @@ class EventMemory:
             # этапа 4 (tick=0, provenance="unknown") и мост этапа 5.
             tick=self.tick,
             provenance=self.provenance,
+            event_id=self.event_id,
+            last_decay_day=(self.last_decay_day if self.last_decay_day is not None else self.day),
             related_claim_ids=self.related_claim_ids,
             actor_id=self.actor_id,
         )

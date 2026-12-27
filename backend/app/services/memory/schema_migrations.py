@@ -118,3 +118,28 @@ def register_enigma_memory_v4() -> None:
         if _s.store_id == MEMORY_V4_SPEC.store_id and _s.from_version == MEMORY_V4_SPEC.from_version:
             return
     register_migrations(MEMORY_V4_SPEC)
+
+
+def _apply_v5(conn: sqlite3.Connection) -> None:
+    # Старые записи уже учитывают затухание до дня своего создания.
+    conn.execute("ALTER TABLE event_memories ADD COLUMN last_decay_day INTEGER")
+    conn.execute("UPDATE event_memories SET last_decay_day = day")
+
+
+MEMORY_V5_SPEC = MigrationSpec(
+    store_id="enigma_memory",
+    from_version=4,
+    to_version=5,
+    owner="MEM/event-decay-day",
+    description="Дата последнего учтённого затухания; backfill из day",
+    apply=_apply_v5,
+)
+
+
+def register_enigma_memory_v5() -> None:
+    from app.services.state.migration_runner import _EXTERNAL_SPECS, register_migrations
+
+    if any(s.store_id == MEMORY_V5_SPEC.store_id and s.from_version == MEMORY_V5_SPEC.from_version
+           for s in _EXTERNAL_SPECS):
+        return
+    register_migrations(MEMORY_V5_SPEC)

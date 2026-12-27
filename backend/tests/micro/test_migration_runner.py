@@ -102,7 +102,7 @@ def test_T1_fresh_chain_parity_with_store(tmp_path):
     (замок двух копий DDL: ALTER аппендит колонку в конец — сравниваем
     множества, не тексты sqlite_master)."""
     from app.services.memory.sqlite_store import SqliteMemoryStore
-    from app.services.memory.schema_migrations import MEMORY_V3_SPEC, MEMORY_V4_SPEC
+    from app.services.memory.schema_migrations import MEMORY_V3_SPEC, MEMORY_V4_SPEC, MEMORY_V5_SPEC
 
     store_db = tmp_path / "store.db"
     store = SqliteMemoryStore(store_db)
@@ -117,9 +117,10 @@ def test_T1_fresh_chain_parity_with_store(tmp_path):
     # 4.3/этап-3: HEAD двигается вместе с цепочкой — v4 регистрируется
     # так же, как v3 (S1-канал register_migrations).
     mr.register_migrations(MEMORY_V4_SPEC)
+    mr.register_migrations(MEMORY_V5_SPEC)
     out = mr.run_startup_migrations([_reg(runner_db)])[0]
     assert out.status == "ok"
-    assert out.applied == ((0, 1), (1, 2), (2, 3), (3, 4))
+    assert out.applied == ((0, 1), (1, 2), (2, 3), (3, 4), (4, 5))
     # приёмка v4: новая строка ПОСЛЕ миграции получает DEFAULT '[]'
     import sqlite3 as _sq
     _c = _sq.connect(runner_db)
@@ -138,7 +139,7 @@ def test_T1_fresh_chain_parity_with_store(tmp_path):
     assert s_objs == r_objs
     assert s_cols == r_cols
     # стор свою БД не версифицирует — версифицирует раннер (Шаг D на живых)
-    assert r_ver == 4 and s_ver == 0
+    assert r_ver == 5 and s_ver == 0
 
 
 def test_T2_v1_legacy_migrates_data_preserved(tmp_path):

@@ -57,9 +57,11 @@ def run(saves_dir, replay_dir, ticks, kill_at, kill_flag):
     from app.services.memory.schema_migrations import (
         register_enigma_memory_v3 as _reg_v3,
         register_enigma_memory_v4 as _reg_v4,
+        register_enigma_memory_v5 as _reg_v5,
     )
     _reg_v3()
     _reg_v4()
+    _reg_v5()
     _outcomes = _mr.run_startup_migrations(make_backup=False)
     from app.services.scene_state_manager import SceneStateManager
 
@@ -111,10 +113,13 @@ def _run_worker(tmp: Path, ticks: int, kill_at: str | None) -> str:
     replay_db.parent.mkdir(parents=True, exist_ok=True)
     src = _WORKER_SRC.format(root=str(_ROOT / "backend"))
     killed_flag = tmp / "killed.flag"
+    error_flag = tmp / "worker_error.txt"
     if killed_flag.exists():
         killed_flag.unlink()
+    if error_flag.exists():
+        error_flag.unlink()
     proc = multiprocessing.get_context("spawn").Process(
-        target=_boot, args=(src, str(saves), str(replay_db), ticks, kill_at, str(killed_flag))
+        target=_boot, args=(src, str(saves), str(replay_db), ticks, kill_at, str(killed_flag), str(error_flag))
     )
     proc.daemon = False
     proc.start()
@@ -134,14 +139,20 @@ def _run_worker(tmp: Path, ticks: int, kill_at: str | None) -> str:
     if proc.is_alive():
         proc.terminate()
         proc.join()
+    if error_flag.exists():
+        raise RuntimeError(f"DET3 worker failed before reaching kill point: {error_flag.read_text(encoding='utf-8')}")
     return "killed" if killed_flag.exists() else "clean"
 
 
-def _boot(src, saves, replay_db, ticks, kill_at, kill_flag):
-    code = compile(src, "<det3-worker>", "exec")
-    ns = {"__name__": "__main__"}
-    exec(code, ns)
-    ns["run"](saves, replay_db, ticks, kill_at, kill_flag)
+def _boot(src, saves, replay_db, ticks, kill_at, kill_flag, error_flag):
+    try:
+        code = compile(src, "<det3-worker>", "exec")
+        ns = {"__name__": "__main__"}
+        exec(code, ns)
+        ns["run"](saves, replay_db, ticks, kill_at, kill_flag)
+    except BaseException as exc:
+        Path(error_flag).write_text(f"{type(exc).__name__}: {exc}", encoding="utf-8")
+        raise
 
 
 _VALIDATOR_SRC = """
@@ -205,7 +216,7 @@ def test_det3_kill_before_phase10_flush(tmp_path):
     assert after["duplicates"] == []
     assert after["phantom_ticks"] is False
     assert after["integrity"] == {"memory": "ok", "runtime": "ok"}
-    assert after["user_version"] == {"memory": 4, "runtime": 1}
+    assert after["user_version"] == {"memory": 5, "runtime": 1}
 
 
 def test_det3_kill_after_l1_before_runtime(tmp_path):
@@ -227,4 +238,4 @@ def test_det3_clean_point_full_match(tmp_path):
     assert after["duplicates"] == []
     assert after["phantom_ticks"] is False
     assert after["integrity"] == {"memory": "ok", "runtime": "ok"}
-    assert after["user_version"] == {"memory": 4, "runtime": 1}
+    assert after["user_version"] == {"memory": 5, "runtime": 1}

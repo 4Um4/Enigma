@@ -41,6 +41,8 @@ def run_world_pass(
     tick_number: int,
     all_npcs_raw: List[dict],
     game_time_seconds: float,
+    *,
+    scene_states: dict[str, dict] | None = None,
 ) -> WorldPassResult:
     """Один мировой проход временных обработчиков + Wellbeing Projection.
 
@@ -64,7 +66,7 @@ def run_world_pass(
     from app.services.tick_utils import build_npc_snapshots
 
     # Снапшоты строим из ТЕКУЩЕГО all_npcs_raw (после всех сценовых apply_batch)
-    snapshots = build_npc_snapshots(all_npcs_raw, campaign_id=campaign_id)
+    snapshots = build_npc_snapshots(all_npcs_raw, campaign_id=campaign_id, scene_states=scene_states)
     result.snapshots_count = len(snapshots)
 
     # ── 1. Мировые обработчики (перенесены из Phase 0.5 без изменения формул) ──

@@ -68,6 +68,7 @@ class BodyEngine:
         "Обедает в общем зале": 0.2,
         "guarding_gate": 0.5,  # WORK (standing watch)
         "working": 0.5,
+        "serving": 0.5,  # SERVE: фактическая работа продавца (метка Living Activity)
     }
 
     def _get_activity_load(self, npc: dict) -> float:
@@ -133,6 +134,10 @@ class BodyEngine:
             # ADR-O-373: вход — плоский снапшот; вложенного body_state ЗДЕСЬ НЕТ
             # (поля спроецированы билдером). Гейт живости — life_status (DEAD-skip).
             _load = self._get_activity_load(npc)
+            # SP-4C-C1 (Model C): риск-надбавка — РЕАЛЬНАЯ физиологическая
+            # стоимость рискованного выбора (не score). Лёгкая активность и
+            # NORMAL без надбавки — все прежние числа сохранены (default 0.0).
+            _load = min(1.0, _load + float(npc.get("risk_premium", 0.0) or 0.0))
             _modifier = self._get_body_modifier(npc)
             _coupling = str(npc.get("coupling_mode", "") or "")
 

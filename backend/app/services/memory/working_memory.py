@@ -45,6 +45,7 @@ class WorkingMemory:
         self,
         campaign_id: str,
         game_days: float = 1.0,
+        current_game_day: int | None = None,
     ) -> List[Tuple[str, float]]:
         """
         R5.3 + Этап 8 — применяет decay по игровым дням, возвращает identity weights.
@@ -61,7 +62,15 @@ class WorkingMemory:
         for event in events:
             if isinstance(event, EventMemory):
                 prev_stage = event.stage
-                updated = event.decayed(game_days)
+                _elapsed_days = game_days
+                if current_game_day is not None:
+                    _last_day = event.last_decay_day if event.last_decay_day is not None else event.day
+                    _elapsed_days = float(max(0, current_game_day - _last_day))
+                updated = event.decayed(_elapsed_days)
+                if current_game_day is not None:
+                    from dataclasses import replace
+
+                    updated = replace(updated, last_decay_day=current_game_day)
 
                 # R5.3: переход в ABSTRACT → событие уходит в L3 Identity
                 if prev_stage != MemoryStage.ABSTRACT and updated.stage == MemoryStage.ABSTRACT:

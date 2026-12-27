@@ -48,12 +48,18 @@ def test_world_pass_survives_save_load() -> None:
             # Сцена в persistence (контракт lock: сцена обязана существовать)
             adapter.atomic_commit_all(
                 campaign_id="sp4cb0p",
-                all_scenes={"loc_0": {"location_id": "loc_0", "tick": 0, "game_time_seconds": 0, "npc_positions": {}}},
+            all_scenes={"loc_0": {"location_id": "loc_0", "tick": 0, "game_time_seconds": 0,
+                                   "npc_positions": {"npc": {"location_id": "loc_0", "position": "loc_0:node",
+                                                                "activity": "working"}}}},
                 npc_states=[],
             )
             sm.lock_all_for_tick("sp4cb0p", ["loc_0"])
 
             npc = _npc()
+            # Routine содержит план; scene activity подтверждает исполнение.
+            npc["routine"] = {"current": "resting"}
+            npc["body_state"]["energy"] = 80.0
+            npc["body_state"]["fatigue"] = 30.0
             memory_manager = MemoryManager(layered_memory=MagicMock(), data_dir=str(td_path / "mem"))
             orch = TickOrchestrator(scene_manager=sm, memory_manager=memory_manager, event_bus=EventBus())
             orch._state_applicator = StateApplicator(relationship_store=RelationshipStore(data_dir=str(td_path / "rel")))
@@ -96,7 +102,12 @@ def test_world_pass_survives_save_load() -> None:
             assert abs(float(lb["energy"]) - float(cache_energy)) < 0.001, (
                 f"SQLite energy {lb['energy']} != cache {cache_energy} — cache впереди SQLite"
             )
-            assert float(lb["energy"]) < 100.0, "BodyEngine-дрейф не сохранён"
+            assert abs(float(lb["energy"]) - 79.9) < 0.001, (
+                "BodyEngine должен брать фактическую scene activity=working, а не routine.current=resting"
+            )
+            assert abs(float(lb["fatigue"]) - 30.075) < 0.001, "Рабочий износ не сохранён"
+            saved_scene = adapter2.load_scene_at("sp4cb0p", "loc_0")
+            assert saved_scene["npc_positions"]["npc"]["activity"] == "working"
             # 2. survival_mode (Wellbeing Projection) в SQLite
             assert lb.get("survival_mode"), "survival_mode не сохранён в SQLite"
             assert lb["survival_mode"].get("mode"), "режим пуст"

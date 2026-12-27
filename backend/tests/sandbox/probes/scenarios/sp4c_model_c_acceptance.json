@@ -1,0 +1,19 @@
+{
+  "name": "sp4c_model_c_acceptance",
+  "purpose": "Acceptance Model C (SP-4C-C1): подход → серия ударов (раны/боль/кровопотеря) → длинные паузы тиков (BodyEngine + Wellbeing Projection копят усталость, режим деградирует) → наблюдение: раненый NPC сохраняет выбор действий (боль не банит FLEE/диалог), риск поднимает реальную физиологическую стоимость. Урок #1: без подхода удары отклоняются досягаемостью. Урок #2 (прогон sp4c_modelc_current): подход закрывает ~0.1 м/тик — перед каждым ударом пауза 15+ тиков.",
+  "steps": [
+    { "step": 1, "type": "turn", "action": "подойти к Орму вплотную" },
+    { "step": 2, "type": "idle_ticks", "ticks": 15 },
+    { "step": 3, "type": "turn", "action": "ударить Орма кулаком в лицо" },
+    { "step": 4, "type": "idle_ticks", "ticks": 15 },
+    { "step": 5, "type": "turn", "action": "снова ударить Орма, на этот раз в живот" },
+    { "step": 6, "type": "idle_ticks", "ticks": 20 },
+    { "step": 7, "type": "turn", "action": "ещё раз ударить Орма в лицо, он уже ранен" },
+    { "step": 8, "type": "idle_ticks", "ticks": 20 },
+    { "step": 9, "type": "clock" },
+    { "step": 10, "type": "turn", "action": "спросить Орма, как он себя чувствует" },
+    { "step": 11, "type": "idle_ticks", "ticks": 10 },
+    { "step": 12, "type": "turn", "action": "отступить к стене и наблюдать за Ормом" },
+    { "step": 13, "type": "idle_ticks", "ticks": 25 }
+  ]
+}

@@ -28,7 +28,7 @@ def _scene(loc_id: str, with_npc: bool) -> Dict[str, Any]:
         "tick": 0,
         "game_time_seconds": 0,
         "npc_positions": (
-            {"npc": {"location_id": loc_id, "position": f"{loc_id}:node", "activity": "idle", "visible": True}}
+            {"npc": {"location_id": loc_id, "position": f"{loc_id}:node", "activity": "working", "visible": True}}
             if with_npc
             else {}
         ),

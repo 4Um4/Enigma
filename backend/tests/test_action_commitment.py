@@ -1934,8 +1934,8 @@ class TestS2B7CapabilityDegradation:
             )
             is True
         )
-        # боль/шок — прежние первичные блокираторы, семантика не тронута
-        assert is_capable({"pain": 80.0, "shock_impulse": 0.0, "injuries": []}) is False
+        # Боль без потери функции не блокирует манипуляцию; шок блокирует.
+        assert is_capable({"pain": 80.0, "shock_impulse": 0.0, "injuries": []}) is True
         assert is_capable({"pain": 0.0, "shock_impulse": 0.8, "injuries": []}) is False
 
     def test_view_contrast_wounded_vs_healthy(self) -> None:

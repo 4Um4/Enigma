@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from app.services.dto import _TickContext
 
 from app.core.config import settings
+from app.domain.survival_mode import risk_premium_for
 from app.models.delta_payloads import (
     EmotionPayload,
     IdentityPayload,
@@ -60,6 +61,7 @@ def build_npc_snapshots(
     all_npcs_raw: list,
     relationship_store: Any = None,
     campaign_id: str = "",
+    scene_states: Dict[str, dict] | None = None,
 ) -> list:
     """Проецирует all_npcs_raw → List[NPCStateSnapshot] для handlers.
 
@@ -153,9 +155,20 @@ def build_npc_snapshots(
             _velocity = (float(_vel_raw[0]), float(_vel_raw[1]))
         else:
             _velocity = (0.0, 0.0)
-        _activity = str(npc.get("activity", "") or npc.get("routine", {}).get("current", "") or "")
+        # Факт сцены важнее плана: пустая метка означает, что NPC ещё в пути.
+        _loc = str(npc.get("location_id") or npc.get("location") or "")
+        _scene = (scene_states or {}).get(_loc)
+        _entry = (_scene.get("npc_positions") or {}).get(npc_id) if isinstance(_scene, dict) else None
+        if isinstance(_entry, dict) and "activity" in _entry:
+            _activity = str(_entry["activity"] or "")
+        else:
+            _activity = str(npc.get("activity", "") or npc.get("routine", {}).get("current", "") or "")
         _coupling_mode = str((body_state.get("coupling_profile") or {}).get("coupling_mode", "") or "")
         _body_mass = float(body_state.get("body_mass", 1.0))
+        # SP-4C-C1 (Model C): риск-надбавка = производное (режим, метка
+        # активности). Пишется в ПЛОСКУЮ проекцию; писателем режима
+        # risk_premium_for не является (read-only вычисление).
+        _risk_premium = float(risk_premium_for(body_state, _activity))
 
         _raw_injuries = body_state.get("injuries", [])
         injuries_by_zone: Dict[str, list] = {}
@@ -191,6 +204,7 @@ def build_npc_snapshots(
                 activity=_activity,
                 coupling_mode=_coupling_mode,
                 body_mass=_body_mass,
+                risk_premium=_risk_premium,
                 affective_load=_affective_load,
                 emotion=_emotion,
             )

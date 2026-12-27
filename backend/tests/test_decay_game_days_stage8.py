@@ -132,6 +132,43 @@ def test_run_decay_skips_before_interval() -> None:
     assert updated[0].importance == 0.9
 
 
+# ── Phase 3: пустой снимок NPC не блокирует RAM-ветку ──
+
+
+def test_phase3_empty_npc_list_keeps_ram_decay_alive(tmp_path) -> None:
+    """Тик без активных NPC: фазовый decay-вызов всё равно живёт — буферы
+    кампании (в т.ч. NPC вне текущего снимка) затухают по календарю."""
+    from app.services.dto import _TickContext
+    from app.services.memory.layered_memory import LayeredMemory
+    from app.services.memory.sqlite_store import SqliteMemoryStore
+    from app.services.phases.memory import execute_memory_phase
+
+    store = SqliteMemoryStore(tmp_path / "enigma_memory.db")
+    manager = MemoryManager(LayeredMemory(store), data_dir=str(tmp_path))
+    campaign_id = "phase3-empty-snapshot"
+    buffer_key = f"{campaign_id}:npc_offscreen"
+    # day=1, last_decay_day=None → per-record курсор упадёт на day=1.
+    manager._working.push(buffer_key, _make_mem(importance=0.9, decay_rate=0.05))
+
+    ctx = _TickContext(
+        campaign_id=campaign_id,
+        # Вторые игровые сутки: 17280 тиков * 10 с = 172 800 с = day 2.
+        scene_state={"tick": 17280, "game_time_seconds": 172800},
+        tick_number=17280,
+        npc_states=[],  # пустой снимок: NPC покинули сцену
+    )
+    try:
+        execute_memory_phase(ctx, manager)
+
+        updated = manager._working.get(buffer_key)
+        assert len(updated) == 1, "RAM-буфер кампании потерял запись"
+        assert updated[0].importance < 0.9, (
+            "Пустой список NPC заблокировал RAM-ветку decay: буферы кампании не затухли"
+        )
+    finally:
+        store.close()
+
+
 # ── 8.4: контракты decay медленнее ──
 
 

@@ -903,6 +903,14 @@ class TickOrchestrator:
             tick_number,
             _world_npcs,
             float(_time_ctx.scene_state.get("game_time_seconds", 0.0)),
+            scene_states={
+                **_all_scenes,
+                **{
+                    str(r.final_scene_state.get("location_id")): r.final_scene_state
+                    for r in _tick_results
+                    if r.status == "ok" and r.final_scene_state and r.final_scene_state.get("location_id")
+                },
+            },
         )
         # Post-pass корректор: refresh deepcopy-снимка unlock_tick — иначе
         # SQLite получит pre-pass состояние (рассинхрон cache/SQLite, тест B0-А).

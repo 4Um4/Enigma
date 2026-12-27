@@ -14,8 +14,8 @@ class TestC4Classifier:
     @pytest.mark.parametrize(
         "text,expected",
         [
-            # CONFESSION: 1-е лицо + перформатив признания / перфект действия
-            ("Я ударил Орма", "confession"),
+            # Простое сообщение о действии не доказывает признания.
+            ("Я ударил Орма", "assert"),
             ("признаюсь, я взял кошелёк", "confession"),
             ("Я признал свою вину", "confession"),
             # THREAT: 1-е лицо + будущее вредоносное действие
@@ -31,3 +31,7 @@ class TestC4Classifier:
     )
     def test_classification(self, text: str, expected: str) -> None:
         assert classify_speech_act(text) == expected
+
+    @pytest.mark.parametrize("text", ["Я работал в кузнице", "Я не ударил Орма", "Он ударил Орма", "Я ударю Орма"])
+    def test_non_admission(self, text: str) -> None:
+        assert classify_speech_act(text) == "assert"

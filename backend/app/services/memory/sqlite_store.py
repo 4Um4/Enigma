@@ -16,6 +16,7 @@ path: backend/app/services/memory/sqlite_store.py
 """
 
 
+import hashlib
 import json
 import logging
 import sqlite3
@@ -185,7 +186,8 @@ class SqliteMemoryStore:
                 rel_snapshot_json TEXT DEFAULT '[]',
                 provenance TEXT DEFAULT 'unknown',
                 created_at TEXT NOT NULL,
-                related_claim_ids_json TEXT DEFAULT '[]'
+                related_claim_ids_json TEXT DEFAULT '[]',
+                last_decay_day INTEGER
             )
         """)
         cur.execute("""
@@ -465,8 +467,8 @@ class SqliteMemoryStore:
                         decay_rate, stage, sequence_id, tags_json, is_secret,
                         known_by_json, hidden_from_json, fulfilled, contract_ref,
                         is_compressed, compressed_from_json, secret_id, created_at,
-                        related_claim_ids_json, tick, provenance
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        related_claim_ids_json, tick, provenance, event_id, last_decay_day
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     (
                         mem_id,
                         d.get("npc_id", ""),
@@ -496,6 +498,8 @@ class SqliteMemoryStore:
                         json.dumps(list(d.get("related_claim_ids", ()))),
                         d.get("tick", 0),
                         d.get("provenance", "unknown"),
+                        d.get("event_id", ""),
+                        d.get("last_decay_day"),
                     ),
                 )
                 self._conn.commit()
@@ -531,7 +535,7 @@ class SqliteMemoryStore:
                 # 4.3/ЭТАП-4: tick и provenance — теперь поля EventMemory
                 # (см. модель), из storage-only убраны.
                 for _storage_only in (
-                    "event_id", "participants_json", "importance_original",
+                    "participants_json", "importance_original",
                     "emotion_peak", "emotion_dominant", "occurrence_count",
                     "rel_snapshot_json",
                 ):
@@ -564,7 +568,12 @@ class SqliteMemoryStore:
                     # Закон 4.2.1: Откат всей транзакции при невалидных данных (None вместо dict)
                     if not isinstance(d, dict):
                         raise TypeError(f"Invalid memory data: expected dict, got {type(d)}")
-                    mem_id = f"{npc_id}_seq_{d.get('sequence_id', i)}_{i}"
+                    event_id = str(d.get("event_id", "") or "")
+                    if event_id:
+                        digest = hashlib.md5(str(d.get("summary", "")).encode("utf-8")).hexdigest()[:12]
+                        mem_id = f"{event_id}:{npc_id}:{digest}"
+                    else:
+                        mem_id = f"{npc_id}_seq_{d.get('sequence_id', i)}_{i}"
                     tags = d.get("tags", ())
                     known_by = d.get("known_by", ())
                     hidden_from = d.get("hidden_from", ())
@@ -581,8 +590,8 @@ class SqliteMemoryStore:
                             decay_rate, stage, sequence_id, tags_json, is_secret,
                             known_by_json, hidden_from_json, fulfilled, contract_ref,
                             is_compressed, compressed_from_json, secret_id, created_at,
-                            related_claim_ids_json, tick, provenance
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            related_claim_ids_json, tick, provenance, event_id, last_decay_day
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT(id) DO UPDATE SET
                             npc_id=excluded.npc_id, campaign_id=excluded.campaign_id,
                             event_type=excluded.event_type, target_id=excluded.target_id,
@@ -595,7 +604,11 @@ class SqliteMemoryStore:
                             known_by_json=excluded.known_by_json, hidden_from_json=excluded.hidden_from_json,
                             fulfilled=excluded.fulfilled, contract_ref=excluded.contract_ref,
                             is_compressed=excluded.is_compressed, compressed_from_json=excluded.compressed_from_json,
-                            secret_id=excluded.secret_id, created_at=excluded.created_at""",
+                            secret_id=excluded.secret_id, created_at=excluded.created_at,
+                            related_claim_ids_json=excluded.related_claim_ids_json,
+                            tick=excluded.tick, provenance=excluded.provenance,
+                            event_id=excluded.event_id,
+                            last_decay_day=excluded.last_decay_day""",
                         (
                             mem_id,
                             npc_id,
@@ -625,6 +638,8 @@ class SqliteMemoryStore:
                             json.dumps(list(d.get("related_claim_ids", ()))),
                             d.get("tick", 0),
                             d.get("provenance", "unknown"),
+                            d.get("event_id", ""),
+                            d.get("last_decay_day"),
                         ),
                     )
                 self._conn.commit()

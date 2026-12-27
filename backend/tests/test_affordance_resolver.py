@@ -195,8 +195,13 @@ def test_dead_npc_gets_nothing() -> None:
 
 
 def test_incapacitated_npc_gets_nothing() -> None:
-    body = build_body_state_view({**BODY_STATE_HEALTHY, "pain": 80.0}, _NPC)
+    body = build_body_state_view({**BODY_STATE_HEALTHY, "shock_impulse": 0.8}, _NPC)
     assert AffordanceResolver.resolve(_container(), body, _HERE) == ()
+
+
+def test_pain_alone_does_not_remove_affordances() -> None:
+    body = build_body_state_view({**BODY_STATE_HEALTHY, "pain": 80.0}, _NPC)
+    assert AffordanceResolver.resolve(_container(), body, _HERE)
 
 
 def test_disabled_sentinel_gets_nothing() -> None:

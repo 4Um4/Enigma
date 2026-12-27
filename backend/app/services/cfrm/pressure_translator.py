@@ -97,7 +97,6 @@ def translate_kernel_to_context(
         for action in ["FLEE", "ATTACK", "APPROACH", "MANIPULATE", "INTIMIDATE"]:
             constraints[action] = 0.0
     else:
-        pain = body_state.get("pain", 0.0) / 100.0  # ADR-094: Нормализация 0-100 → 0-1
         shock = body_state.get("shock_impulse", 0.0)
         blood_loss = body_state.get("blood_loss", 0.0)
 
@@ -111,8 +110,7 @@ def translate_kernel_to_context(
             for action in ("FLEE", "ATTACK", "APPROACH", "MANIPULATE"):
                 constraints[action] = min(constraints.get(action, 1.0), 0.3)
 
-        if pain > 0.8:
-            constraints["FLEE"] = 0.0  # Боль не позволяет бегствовать
+        # Боль сама по себе не доказывает невозможность бегства.
         if shock > 0.7:
             constraints["ATTACK"] = 0.0  # Шок гасит агрессию
         if blood_loss > 0.6:

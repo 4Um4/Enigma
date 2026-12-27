@@ -166,9 +166,7 @@ def is_conscious(body_state: Dict[str, Any]) -> bool:
 
 # ── Ось 3: Дееспособность ──────────────────────────────────────────────
 
-# Пороги моторной блокировки. Боль или шок могут сделать
-# невозможным действие, даже если сознание есть.
-_PAIN_INCAPACITATED: float = 70.0
+# Шок может блокировать моторику даже при сохранённом сознании.
 _SHOCK_INCAPACITATED: float = 0.7
 
 # S2B.7-5 (Embodied Agency): структурная невозможность действия от ран.
@@ -229,19 +227,18 @@ def manipulation_impairment(injuries: Any) -> float:
 def is_capable(body_state: Dict[str, Any]) -> bool:
     """Pure function: BodyState → может действовать/нет.
 
-    В сознании, но боль или шок блокируют моторику.
+    В сознании, но шок или утрата функции рук блокируют манипуляцию.
     DecisionHub может работать с ограничениями (Somatic Veto).
     """
     if not body_state:
         return True
 
-    pain = float(body_state.get("pain", 0.0))
     shock_impulse = float(body_state.get("shock_impulse", 0.0))
-    if pain >= _PAIN_INCAPACITATED or shock_impulse >= _SHOCK_INCAPACITATED:
+    # Боль без потери функции не доказывает моторную невозможность.
+    if shock_impulse >= _SHOCK_INCAPACITATED:
         return False
 
-    # S2B.7-5: следствие — физическое, не эмоция. Боль/шок — первичные
-    # моторные блокираторы (сигнал); потеря обеих рук — структурная
-    # невозможность манипуляции. Ноги НЕ ветят capability бинарно:
+    # S2B.7-5: потеря обеих рук — структурная невозможность манипуляции.
+    # Ноги НЕ ветят capability бинарно:
     # движение деградирует стоимостью (BodyEngine × locomotion_impairment).
     return manipulation_impairment(body_state.get("injuries", [])) < _MANIPULATION_INCAPACITATED

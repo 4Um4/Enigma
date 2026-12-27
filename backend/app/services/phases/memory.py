@@ -53,6 +53,26 @@ def execute_memory_phase(ctx: _TickContext, memory_manager: Any) -> int:
                 )
                 raise
 
+    # PRELOAD до редукции: SQLite decay должен видеть всех NPC текущего снимка,
+    # но сохранять только изменения записей и не мутировать мир вне Phase 3.
+    # Вызов всегда: пустой снимок NPC не блокирует RAM-ветку (буферы кампании
+    # затухают), SQLite-ветка по пустому npc_ids деградирует в ноль итераций.
+    try:
+        from app.services.chronicle.age_math import memory_day
+
+        _game_time = int(float(ctx.scene_state.get("game_time_seconds", 0) or 0))
+        _game_day = memory_day(_game_time)
+        _active_ids = tuple(str(n.get("id")) for n in ctx.npc_states if n.get("id"))
+        memory_manager.run_decay_if_needed(
+            ctx.campaign_id,
+            ctx.tick_number,
+            current_game_day=_game_day,
+            npc_ids=_active_ids,
+        )
+    except Exception as e:
+        logger.error(f"[PHASE_3_MEMORY] persistent decay failed: {e}. Пробрасываем исключение.", exc_info=True)
+        raise
+
     # ── GREEN GATE: Memory cannot generate identity without causal input ──
     # Запрет кристаллизации L2.5 в idle-тиках (ADR-S86.7, предотвращение фантомного дрейфа)
     if not ctx.phase_2_events:

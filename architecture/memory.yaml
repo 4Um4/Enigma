@@ -1,5 +1,5 @@
 domain: MEMORY
-description: "Память NPC: STM → L2 (narrative_cache) → Campaign (персистентный SQLite, схема enigma_memory v4). Иерархия хранилищ памяти, НЕ онтологические уровни L0–L4 Устава: L3 — эфемерные EffectiveDrives (1 тик, не сериализуется), Campaign к L3 не относится. Только MemoryManager пишет. Слои памяти — фундамент причинности (Устав §4). S86: Контур памяти замкнут (compress idle, promote on event)."
+description: "Память NPC: STM → L2 (narrative_cache) → Campaign (персистентный SQLite, схема enigma_memory v5). EventBus identity + event_tick переживают запись/загрузку; last_decay_day хранит применённую игровую дату. Иерархия хранилищ памяти, НЕ онтологические уровни L0–L4 Устава: L3 — эфемерные EffectiveDrives (1 тик, не сериализуется), Campaign к L3 не относится. Только MemoryManager пишет. Слои памяти — фундамент причинности (Устав §4)."
 
 nodes:
   MemoryManager:

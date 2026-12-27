@@ -53,6 +53,7 @@ if TYPE_CHECKING:
 
 from app.core.config import settings
 from app.domain.movement import PRIORITY_RANDOM, IntentDomain, MacroMovementGoal
+from app.domain.survival_mode import activity_verdict
 from app.services.drf_bus import DRFBus
 from app.services.npc.kernel_rng import KernelRNG
 from app.services.scene_change import (
@@ -2176,6 +2177,20 @@ class LifeEngine:
         _life_project = _psyche.get("life_project", npc.get("core_orientation", "survival"))
         if _life_project in ("isolation", "hermit", "revenge", "survival") and new_activity == "working":
             new_activity = "resting"
+
+        # SP-4C-C1 (Model C, вердикт Мастера): организм определяет физическую
+        # невозможность, сознание выбирает из остального. Режим НЕ запрещает
+        # активность и не удаляет домен ROUTINE: тяжёлая работа деградирует
+        # до limited/risky, лёгкая остаётся available. Вердикт — производное
+        # (survival_mode.activity_verdict); генерация продолжается, а выбор
+        # рискованного поднимает РЕАЛЬНУЮ стоимость через риск-надбавку
+        # BodyEngine (risk_premium в снапшоте — tick_utils.build_npc_snapshots).
+        _c_verdict = activity_verdict(npc.get("body_state") or {}, new_activity)
+        if _c_verdict != "available":
+            logger.info(
+                f"[VIABILITY] npc={npc_id}: activity '{new_activity}' → {_c_verdict} "
+                f"(генерация продолжается — Model C; стоимость через риск-надбавку BodyEngine)"
+            )
 
         prev_activity = npc.get("routine", {}).get("current", "")
 

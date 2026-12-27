@@ -57,6 +57,12 @@ class NPCStateSnapshot(TypedDict):
     )
     body_mass: float  # Масса тела (placeholder 1.0 до S2B.7)
 
+    # SP-4C-C1 (Model C): риск-надбавка к физиологической нагрузке (0.0–0.3).
+    # Производное (режим организма, метка активности) — risk_premium_for из
+    # domain-модуля режимов; канал РЕАЛЬНОЙ стоимости рискованного выбора
+    # в BodyEngine (не score в DecisionHub).
+    risk_premium: float
+
     # Affective Domain: Psyche LOD Macro (S74: Temporal Mind)
     affective_load: float  # Аффективный интеграл (0-1.0) — затухает в idle
     emotion: str  # Текущий эмоциональный тег (neutral/fearful/panic) — коллапсирует при decay

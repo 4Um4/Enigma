@@ -848,6 +848,13 @@ class DecisionHub:
                         4,
                     )
 
+        # Поздние поправки могут заново создать ключ через scores.get(..., 0).
+        # Физический запрет действует до выбора победителя, а не только в момент фильтра.
+        if decision_ctx:
+            for intent_str, feasibility in decision_ctx.compression.constraints.items():
+                if feasibility <= 0.0:
+                    scores.pop(intent_str.lower(), None)
+
         if not scores:
             # Защита от ValueError: если все интенты отфильтрованы — IDLE
             return AgentAction(

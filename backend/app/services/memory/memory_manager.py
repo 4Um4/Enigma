@@ -56,6 +56,7 @@ class MemoryManager:
         _provider = lambda: self._v2_scene_ref["scene"] or {}  # noqa: E731
         self._relationships: Any = V2RelationshipBackend(_provider, npc_provider=None)
         self._tick_counters: Dict[str, int] = {}
+        self._last_decay_day: Dict[str, int] = {}
         self._resonance = ResonanceEngine()
         # Накопленные черты из ResonanceEngine — фактический NPCIdentityL1 (in-memory)
         # Ключ: f"{campaign_id}:{npc_id}", значение: {trait_name: weight}
@@ -185,6 +186,8 @@ class MemoryManager:
         # 2. Тик-счётчик (владелец — MemoryManager)
         if hasattr(self, "_tick_counters"):
             self._tick_counters.pop(campaign_id, None)
+        if hasattr(self, "_last_decay_day"):
+            self._last_decay_day.pop(campaign_id, None)
         # 2b. P0-1/P0-2: identity_cache per-campaign (Variant B — фильтр в MemoryManager).
         # Удаляем ТОЛЬКО ключи сбрасываемой кампании (prefix f"{campaign_id}:"),
         # остальные сохраняем. Persist — whole-dict (store остаётся generic-KV).
@@ -391,6 +394,8 @@ class MemoryManager:
             day=_memory_day,
             tick=_event_time,
             provenance=_provenance,
+            event_id=str(event.id),
+            last_decay_day=_memory_day,
             related_claim_ids=_related_claims,
             importance=importance,
             clarity=clarity,
@@ -868,26 +873,80 @@ class MemoryManager:
         self,
         campaign_id: str,
         current_tick: int,
-        game_days: float = 1.0,
+        *,
+        current_game_day: Optional[int] = None,
+        npc_ids: Tuple[str, ...] = (),
+        game_days: Optional[float] = None,
     ) -> List[Tuple[str, float]]:
         """
-        R5.3 + Этап 8 — запускает decay по игровым дням, возвращает identity weights.
-        Триггер: раз в DECAY_EVERY тиков (частота вызова не меняется),
-        но magnitude decay считается в game_days, не в тиках.
+        Применяет уже существующую функцию decay к разнице игровых дней.
+        current_game_day — проекция единой оси времени; None сохраняет
+        обратную совместимость для тестов и legacy-вызовов (одни игровые сутки).
         """
         last = self._tick_counters.get(campaign_id, 0)
         if current_tick - last < DECAY_EVERY:
             return []
+        elapsed_game_days = 1.0 if game_days is None else max(0.0, float(game_days))
+        if current_game_day is not None:
+            previous_day = self._last_decay_day.get(campaign_id, current_game_day)
+            elapsed_game_days = float(max(0, current_game_day - previous_day))
+            self._last_decay_day[campaign_id] = current_game_day
 
         all_weights: List[Tuple[str, float]] = []
 
         # Старый формат: один буфер на кампанию
         if self._working.get(campaign_id):
-            all_weights.extend(self._working.apply_decay(campaign_id, game_days=game_days))
+            all_weights.extend(
+                self._working.apply_decay(
+                    campaign_id,
+                    game_days=elapsed_game_days,
+                    current_game_day=current_game_day,
+                )
+            )
 
         # Новый формат: per-NPC буферы (campaign_id:npc_id)
         for key in self._working.get_keys_with_prefix(f"{campaign_id}:"):
-            all_weights.extend(self._working.apply_decay(key, game_days=game_days))
+            all_weights.extend(
+                self._working.apply_decay(
+                    key,
+                    game_days=elapsed_game_days,
+                    current_game_day=current_game_day,
+                )
+            )
+
+        if current_game_day is not None:
+            from app.models.npc_state import EventMemory as _EventMemory
+
+            _load = getattr(self._layered.store, "load_event_memories", None)  # noqa: ENIGMA002
+            _save_batch = getattr(self._layered.store, "save_event_memories_batch", None)  # noqa: ENIGMA002
+            if callable(_load) and callable(_save_batch):
+                for npc_id in sorted(set(npc_ids)):
+                    rows = _load(campaign_id, npc_id) or []
+                    if not rows:
+                        continue
+                    changed: List[Dict[str, Any]] = []
+                    for row in rows:
+                        data = dict(row)
+                        try:
+                            data["stage"] = MemoryStage(data.get("stage", "FRESH"))
+                        except ValueError:
+                            data["stage"] = MemoryStage.FRESH
+                        data.pop("created_at", None)
+                        data.pop("id", None)
+                        data.pop("campaign_id", None)
+                        memory = _EventMemory(**data)
+                        last_day = memory.last_decay_day if memory.last_decay_day is not None else memory.day
+                        elapsed_days = max(0, current_game_day - last_day)
+                        if elapsed_days <= 0:
+                            continue
+                        updated = memory.decayed(game_days=float(elapsed_days))
+                        from dataclasses import replace as _replace
+
+                        changed.append(
+                            vars(_replace(updated, last_decay_day=current_game_day))
+                        )
+                    if changed:
+                        _save_batch(campaign_id, npc_id, changed)
 
         self._tick_counters[campaign_id] = current_tick
         return all_weights

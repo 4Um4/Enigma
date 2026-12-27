@@ -156,9 +156,18 @@ class TestNoDoubleAccounting:
             ["git", "grep", "-l", "-E", r'\[.reserve.\]|get\("reserve"|setdefault\("reserve"', "--", "backend/app"],
             cwd=_BACKEND.parent, capture_output=True, text=True,
         ).stdout.splitlines()
-        allowed = {"backend/app/domain/body_reserve.py"}
+        # World Pass читает запас для передачи в машину режимов; не списывает его.
+        allowed = {"backend/app/domain/body_reserve.py", "backend/app/services/phases/world_pass.py"}
         strays = [f for f in out if f not in allowed]
         assert not strays, f"второй писатель/читатель reserve ВНЕ механизма: {strays}"
+        # Чтение запаса разрешено, его изменение остаётся у владельца.
+        import ast
+
+        source = (_BACKEND / "app/services/phases/world_pass.py").read_text(encoding="utf-8")
+        writes = [node for node in ast.walk(ast.parse(source))
+                  if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del))
+                  and isinstance(node.slice, ast.Constant) and node.slice.value == "reserve"]
+        assert not writes, "World Pass напрямую пишет reserve"
 
     def test_species_age_parameters_not_thresholds(self) -> None:
         """§13: возраст/вид — множители скорости (параметры профиля), НЕ порог:

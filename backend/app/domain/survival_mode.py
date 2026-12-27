@@ -199,3 +199,54 @@ def viability_constraints(
         return ActivityConstraints(mode, (), tuple(limited_actions) + tuple(risky_actions), (), physical_impossible)
     # CRITICAL: организм на пределе — всё вне базовых витальных действий рискованно
     return ActivityConstraints(mode, (), tuple(limited_actions) + tuple(risky_actions), (), physical_impossible)
+
+
+# ── SP-4C-C1 (Model C, вердикт Мастера): вердикт КОНКРЕТНОЙ активности ──
+# Тяжёлая работа = метки с физиологической нагрузкой 0.5 (body_engine.
+# _ACTIVITY_LOADS). Режим НЕ запрещает (physical_impossible — только из
+# фактов тела vital_state/capabilities, не из режима): NORMAL → available;
+# STRAINED → limited; SURVIVAL/CRITICAL → risky. Лёгкая активность всегда
+# available (инвариант: невозможна тяжёлая ≠ невозможна лёгкая).
+HEAVY_ACTIVITY_LABELS: Tuple[str, ...] = ("working", "guarding_gate", "serving")
+
+# Риск-надбавка к нагрузке BodyEngine (реальная физиологическая стоимость
+# рискованного выбора, не score в DecisionHub). Растёт с тяжестью режима.
+RISK_PREMIUM_BY_MODE: Dict[str, float] = {
+    SurvivalModeStatus.NORMAL.value: 0.0,
+    SurvivalModeStatus.STRAINED.value: 0.1,
+    SurvivalModeStatus.SURVIVAL.value: 0.2,
+    SurvivalModeStatus.CRITICAL.value: 0.3,
+}
+
+
+def activity_verdict(body_state: Dict[str, Any], activity_label: str) -> str:
+    """Производный вердикт допустимости конкретной активности (SP-4C-C1).
+
+    ЕДИНСТВЕННЫЙ production-консьюмер семантики viability_constraints на
+    этапе генерации (life_engine.update_routine). Возвращает available /
+    limited / risky; impossible из режима НЕ выдаётся никогда (Model C).
+    """
+    if activity_label not in HEAVY_ACTIVITY_LABELS:
+        return "available"
+    sm = dict(_read(body_state))
+    mode = SurvivalModeStatus(str(sm.get("mode", SurvivalModeStatus.NORMAL.value)))
+    if mode is SurvivalModeStatus.NORMAL:
+        return "available"
+    if mode is SurvivalModeStatus.STRAINED:
+        return "limited"
+    return "risky"
+
+
+def risk_premium_for(body_state: Dict[str, Any], activity_label: str) -> float:
+    """Риск-надбавка к физиологической нагрузке (плоское поле снапшота).
+
+    Канал реальной стоимости: tick_utils.build_npc_snapshots пишет поле
+    risk_premium → BodyEngine прибавляет к нагрузке. Лёгкой активности
+    надбавки нет; NORMAL — no-op (все каналы прежние). limited тоже несёт
+    надбавку (STRAINED: уставший организм тратит больше) — иначе строка
+    RISK_PREMIUM_BY_MODE["strained"] недостижима.
+    """
+    if activity_verdict(body_state, activity_label) == "available":
+        return 0.0
+    sm = dict(_read(body_state))
+    return RISK_PREMIUM_BY_MODE.get(str(sm.get("mode", SurvivalModeStatus.NORMAL.value)), 0.0)

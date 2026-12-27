@@ -17,6 +17,7 @@ from app.models.npc_state import EventMemory, MemoryStage
 from app.services.memory.schema_migrations import (
     MEMORY_V3_SPEC,
     MEMORY_V4_SPEC,
+    MEMORY_V5_SPEC,
     register_enigma_memory_v3,
 )
 from app.services.memory.sqlite_store import SqliteMemoryStore
@@ -33,7 +34,7 @@ def _clean_external():
 
 # 4.3/этап-4: tick и provenance — поля EventMemory, storage-only не являются
 _STORAGE_ONLY = (
-    "event_id", "participants_json", "importance_original",
+    "participants_json", "importance_original",
     "emotion_peak", "emotion_dominant", "occurrence_count",
     "rel_snapshot_json",
 )
@@ -128,8 +129,11 @@ def test_batch_resave_preserves_backfill(tmp_path):
     MEMORY_V3_SPEC.apply(conn)
     # 4.3/этап-4: batch write-путь пишет related_claim_ids_json/tick/
     # provenance (v4-колонки). Прод-жизненный цикл (startup_gate) всегда
-    # доводит схему до v4 — тест повторяет цепочку v2->v3->v4.
+    # доводит схему до v5 — тест повторяет полную цепочку.
     MEMORY_V4_SPEC.apply(conn)
+    from app.services.memory.schema_migrations import MEMORY_V5_SPEC
+
+    MEMORY_V5_SPEC.apply(conn)
     conn.commit()
     before = conn.execute(
         "SELECT importance_original, provenance FROM event_memories WHERE id='npc0_seq_0_0'"
@@ -171,14 +175,28 @@ def test_new_row_after_migration_is_unknown_not_legacy(tmp_path):
     assert eid == ""
 
 
-def test_fresh_db_classifier_v4(tmp_path):
-    # 4.3/этап-3: _init_schema рождает свежую БД сразу в v4
+def test_fresh_db_classifier_v5(tmp_path):
+    # Свежая схема соответствует последней версии.
     SqliteMemoryStore(tmp_path / "fresh2.db")
     conn = sqlite3.connect(tmp_path / "fresh2.db")
-    assert mr._classify_enigma_memory(conn) == 4
+    assert mr._classify_enigma_memory(conn) == 5
     cols = {r[1] for r in conn.execute("PRAGMA table_info(event_memories)")}
     conn.close()
     assert {
         "provenance", "importance_original", "occurrence_count",
         "related_claim_ids_json",
+        "last_decay_day",
     } <= cols
+
+
+def test_v5_adds_decay_cursor_and_backfills_from_event_day(tmp_path):
+    db = _v2_db(tmp_path, n_rows=1)
+    conn = sqlite3.connect(db)
+    MEMORY_V3_SPEC.apply(conn)
+    MEMORY_V4_SPEC.apply(conn)
+    MEMORY_V5_SPEC.apply(conn)
+    row = conn.execute("SELECT day, last_decay_day FROM event_memories").fetchone()
+    table_columns = {record[1] for record in conn.execute("PRAGMA table_info(event_memories)")}
+    conn.close()
+    assert row == (0, 0)
+    assert "last_decay_day" in table_columns
