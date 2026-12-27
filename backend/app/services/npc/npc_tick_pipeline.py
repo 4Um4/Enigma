@@ -293,7 +293,7 @@ class NpcTickPipeline:
             _is_hearing_only = False
 
             if npc_id and (_is_player_turn and not (_los or _is_attack_target)):
-                # NPC ??? LOS ????? ???????????? ???? ?????? ?? ????.
+                # NPC без LOS в ход игрока: считает позицию игрока по слуху..
                 _npc_pos_dict = npc.get("local_position", {"x": 0.0, "y": 0.0})
                 _npc_pos = (
                     _npc_pos_dict.get("x", 0.0),
@@ -335,8 +335,8 @@ class NpcTickPipeline:
                 )
 
                 if _is_spoken_event:
-                    # ???????? ????????: ????? ? ????????? ????????,
-                    # ?????????? ???????? ? ????? ? ???.
+                    # Слух-передача речи: NPC вне LOS слышит говор, поэтому в
+                    # hub_event остаются только аудибельные поля payload.
                     import dataclasses
 
                     _source_payload = _lg_la(state.hub_event, "payload", {})
@@ -367,8 +367,8 @@ class NpcTickPipeline:
                     )
                     _is_hearing_only = True
                 else:
-                    # ???????????? ??????? ????????? ??????? ?????:
-                    # ?????????? ?????? ? ?????? ??? ??????? DecisionHub.
+                    # Слух-ветка (hearing-only): NPC слышит событие, но не видит
+                    # участников — память пишется здесь, DecisionHub не вызывается.
                     if state_l2 is not None:
                         _p_target = state.player_target_id or state.hub_event.target_id or ""
                         try:
@@ -378,7 +378,7 @@ class NpcTickPipeline:
                                 state.hub_event,
                                 npc_id,
                                 _p_target,
-                                "(??????? ???????)",
+                                "(слышал, не видел)",
                                 state.campaign_id,
                                 spatial_query=state.spatial_query,
                                 event_tick=state.tick_id,
