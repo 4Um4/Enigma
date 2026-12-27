@@ -805,6 +805,34 @@ class TickOrchestrator:
                 # If _run_core_phases raised (continue above) — commit_staged
                 # is skipped → staged_events destroyed with context (no delivery).
                 self._npc_addressing_sub.commit_staged(campaign_id)
+
+                # WORLD-CENTRIC Ф4-shadow (вердикт Мастера 2026-12-27, п.1):
+                # read-only сверка «сцена vs мир» (время/покрытие позиций).
+                # Поведение тика не меняет: расхождения — только CDS-лог.
+                # Ф5-enforcement NO-GO до вердикта по накопленным расхождениям.
+                try:
+                    if ctx.scene_state:
+                        from pathlib import Path as _Path
+                        from typing import PathLike as _PathLike
+
+                        from app.services.world.tick_world_reconciler import reconcile_tick_world
+                        from app.services.world.world_state import WorldStateStore as _WSS
+
+                        # Прецедент :3057 — worlds_dir от scene_manager.data_dir
+                        _ws_dir = getattr(getattr(self, "_scene_manager", None), "data_dir", None)
+                        if isinstance(_ws_dir, (str, _PathLike)):
+                            _shadow = reconcile_tick_world(
+                                campaign_id,
+                                ctx.scene_state,
+                                _WSS(worlds_dir=_Path(_ws_dir) / "worlds"),
+                                tick_number,
+                            )
+                            if _shadow:
+                                logger.warning(
+                                    f"[WORLD_SHADOW] tick={tick_number}: {len(_shadow)} расхождений сцена vs мир"
+                                )
+                except Exception as _shadow_err:
+                    logger.debug(f"[WORLD_SHADOW] reconcile skipped: {_shadow_err}")
             except Exception as e:
                 logger.error(f"[TICK_CRASH] campaign={campaign_id} tick={tick_number} loc={_loc_id} error={e}")
                 logger.error(f"[TICK_ORCH] Ошибка в тике {campaign_id} (loc={_loc_id}): {e}", exc_info=True)
