@@ -5,7 +5,7 @@
 #   (0 production-вызовов) — R не таял, долги не росли, θ(R) стоял на максимуме.
 # Зависимости: pytest, run_world_pass, domain/body_reserve, BodyEngine.
 # Основные сущности: TestE9WillNotBan (долг растёт, режим деградирует,
-#   save/load), test_e8_recovery_stairway (выход по ступеням), 
+#   save/load), test_e8_recovery_stairway (выход по ступеням),
 #   test_e7_two_causes_no_double_count (анти-двойной-учёт сквозной).
 
 import sys
