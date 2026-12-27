@@ -116,6 +116,8 @@ failure in the concurrent SP WIP; no SP files were edited.
   semantic-field mapping and PLAYER_SPOKE payload transport, plus classifier
   false-positive correction. No DecisionHub/MemoryManager/BeliefRevisionEngine/
   EpistemicStore changes. Existing unrelated SP WIP remains untouched.
+- Commit: `fc054cf8`; staged only C4 files. No SP WIP or playtest artifacts
+  were included.
 - Added/updated `backend/tests/micro/test_c4_claim_speech_act_delivery.py`.
 - C4 remains PARTIALLY VERIFIED pending full micro and game-level evidence.
   The live Scenario 7 confession variant did not show clear causal reaction by
