@@ -90,10 +90,11 @@ SocialIntent.CONFESS and memory semantics remain separate.
   yields record confidence 0.4, preserving source and proposition; no World
   Truth writer is involved. This is attributed uncertain testimony, not truth.
 - Targeted suite (C4, existing player claim, intent compressor): 20 passed,
-  0 failed; ruff 0. Full micro: 1928 passed, 5 failed, 19 skipped, 1 xfailed.
-  Reproducible failure is foreign SP-4A guard detecting concurrent
-  `backend/app/services/phases/world_pass.py`; no SP source was edited.
-  Remaining failures were not reproduced in targeted suite.
+  0 failed; ruff 0. Full micro after patch: 1941 passed, 5 failed, 22 skipped,
+  1 xfailed. All five failures are the same foreign SP-4A single-writer guard
+  detecting concurrent `backend/app/services/phases/world_pass.py`; isolated
+  SP file: 1 failed / 18 passed with that exact cause. No SP source was edited
+  or included in the C4 commit.
 - Live Scenario 7 explicit-confession variant: player utterance and
   PLAYER_SPOKE transport occurred; Borko’s reply remained generic. The
   playtest JSONL does not expose EpistemicStore state, so gameplay
