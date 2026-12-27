@@ -26,6 +26,9 @@ class IntentParametersDTO:
     physical_force: float = 0.1
     emotional_charge: float = 0.1
     social_pressure: float = 0.0
+    # C4: классифицированный речевой акт. Отдельно от semantic_action
+    # (интент/исполнение) и SocialIntent; None остаётся legacy-контрактом.
+    speech_act: Optional[str] = None
     commitment_level: float = 0.8
     # ── UnderstandingSchema (ЭТАП 2, вердикт Мастера): поля семантики,
     # транспортируемые через границу SemanticField → DTO. Инвариант

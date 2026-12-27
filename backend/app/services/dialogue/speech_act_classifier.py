@@ -23,8 +23,11 @@ _CONFESSION_MARKERS = (
     "сознаюсь",
 )
 
-# Конструкция признания: «я + перфект действия» (subject = автор слова).
-_CONFESSION_DONE_RE = re.compile(r"(?:^|[.!?,\s])я\s+(?:и\s+)?(?:действительно\s+|правда\s+)?(ударил|украл|обманул|сломал|убил|отнял|спрятал|предал)\b")
+# Явный перформатив признания. Само «я + прошедший глагол» намеренно
+# НЕ является признанием: это может быть обычное ASSERT («Я ударил Орма»).
+_EXPLICIT_CONFESSION_RE = re.compile(
+    r"(?:^|[.!?,\s])(?:я\s+)?(?:признаюсь|признаю|признаётся?\s+в|признался|призналась|каюсь|сознаюсь)\b"
+)
 
 # Перформативы угрозы: 1-е лицо + будущее вредоносное действие.
 _THREAT_MARKERS_1P = (
@@ -43,7 +46,7 @@ _ACCUSATION_2P_RE = re.compile(r"(?:^|[.!?,\s])(?:ты|вы)\s+(?:[^.!?]{0,30}?)
 def classify_speech_act(raw_text: str) -> str:
     """Возвращает SpeechAct.value по конструкции реплики.
 
-    Приоритет: CONFESSION (перформатив признания + 1P-субъект) →
+    Приоритет: CONFESSION (явный перформатив признания) →
     THREAT (1P + будущее вредоносное) → ACCUSATION (2P + перфект
     обвинения) → ASSERT (дефолт, неоднозначность не угадывается).
     """
@@ -51,10 +54,8 @@ def classify_speech_act(raw_text: str) -> str:
         return "assert"
     low = raw_text.lower()
 
-    # 1. Признание: явный перформатив или «я + перфект действия».
-    if any(m in low for m in _CONFESSION_MARKERS):
-        return "confession"
-    if _CONFESSION_DONE_RE.search(low):
+    # 1. Признание только при явном речевом перформативе.
+    if any(m in low for m in _CONFESSION_MARKERS) and _EXPLICIT_CONFESSION_RE.search(low):
         return "confession"
 
     # 2. Угроза: 1-е лицо + вредоносное будущее.

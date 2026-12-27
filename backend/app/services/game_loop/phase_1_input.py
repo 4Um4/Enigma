@@ -338,6 +338,8 @@ def resolve_player_intent(
         physical_force=semantic_field.physical_force,
         emotional_charge=semantic_field.emotional_charge,
         social_pressure=semantic_field.social_pressure,
+        # C4: переносим классификацию акта из SemanticField без переинтерпретации.
+        speech_act=(semantic_field.speech_act.value if semantic_field.speech_act else None),
         commitment_level=semantic_field.commitment_level,
         # UnderstandingSchema: прямое отображение SemanticField → DTO
         # (инвариант «понятое не умирает»; UNKNOWN=None, §ENIGMA-003).
@@ -602,6 +604,7 @@ def publish_classified_player_event(
     _target_id = None
     _physical_force = 0.1
     _social_pressure = 0.0
+    _classified_speech_act = None
     _semantic_acts: list = []
     _params = None  # S-UE Блок 3: гейт читает readiness — гвард отсутствия DTO (UnboundLocal-урок)
     if hasattr(shared_context, "intent_resolution") and shared_context.intent_resolution:
@@ -611,6 +614,9 @@ def publish_classified_player_event(
             _target_reference = _params.target_reference
             _physical_force = _params.physical_force
             _social_pressure = _params.social_pressure
+            # C4: тот же распознанный акт переносится в PLAYER_SPOKE;
+            # повторной классификации на границе события нет.
+            _classified_speech_act = _params.speech_act
             # Consumption v0: акты едут с событием (копии, не живые ссылки).
             _semantic_acts = [dict(a) for a in (_params.semantic_acts or [])]
         else:
@@ -693,7 +699,11 @@ def publish_classified_player_event(
         "content": raw_input[:120],
         "action_type": _raw_type,
         "intensity": _intensity,
+        # C4 provenance: игровое время речи (ClaimEvent использует event_tick).
+        "event_tick": int(_lg_la(shared_context, "current_tick", 0) or 0),
     }
+    if _classified_speech_act:
+        _payload["speech_act"] = _classified_speech_act
     # Проброс семантического вектора Слоя 1 для NPC-рефлексов (ADR-035)
     if _semantic_action:
         _payload["semantic_action"] = _semantic_action
