@@ -52,6 +52,9 @@ class SpeechAct(Enum):
     COMPLIMENT = "compliment"  # комплимент
     INSULT = "insult"  # оскорбление
     ACCUSATION = "accusation"  # обвинение
+    # C4: признание — усиленный источник утверждения (speaker/адресат/контекст
+    # сохраняются в ClaimEvent; истинность решает BeliefRevision, не акт).
+    CONFESSION = "confession"  # признание в содеянном
     GREETING = "greeting"  # приветствие
     FAREWELL = "farewell"  # прощание
     CONTINUE = "continue"  # «продолжай», «ну?», «и?»

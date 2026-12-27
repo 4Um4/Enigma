@@ -25,6 +25,7 @@ from app.domain.intent_profile import (
 )
 from app.domain.subject_ref import SubjectKind, SubjectRef
 from app.services.input.llm_compressor_client import LLMCompressorClient
+from app.services.dialogue.speech_act_classifier import classify_speech_act
 from app.services.memory.dialogue_session import DialogueSession
 
 logger = logging.getLogger(__name__)
@@ -957,6 +958,19 @@ class IntentCompressor:
                 ambiguity=SemanticAmbiguity.CLEAR,
             )
 
+        # C4: детерминированное распознавание CONFESSION/THREAT/ACCUSATION
+        # по конструкции (поправка A: LLM не переписывает акт — классификатор
+        # кодом, неоднозначность = ASSERT).
+        _c4_act = classify_speech_act(raw_text)
+        if _c4_act in ("confession", "threat", "accusation"):
+            return IntentSemanticField(
+                action=ActionType.DIALOGUE,
+                speech_act=SpeechAct(_c4_act),
+                raw_text=raw_text,
+                confidence=ConfidenceVector(action=0.85, parse=1.0, target=0.6, emotion=0.3),
+                ambiguity=SemanticAmbiguity.CLEAR,
+            )
+
         matched_action = None
         for action_type, action_lemmas in _ACTION_LEMMAS.items():
             if not lemmas.isdisjoint(action_lemmas):
@@ -1059,6 +1073,24 @@ class IntentCompressor:
         if not lemmas.isdisjoint(_third_person_indicators):
             _actor_ref = target_ref if target_ref else _actor_ref
 
+        # C4: детерминированный классификатор конструкции (LLM не переписывает)
+        _c4_speech_act = classify_speech_act(raw_text)
+        if _c4_speech_act != "assert":
+            return IntentSemanticField(
+                action=matched_action,
+                actor=_actor_ref,
+                target=target_ref,
+                proposition=_proposition,
+                social_intent=_social_intent,
+                speech_act=SpeechAct(_c4_speech_act),
+                raw_text=raw_text,
+                physical_force=physical,
+                emotional_charge=emotional,
+                semantic=_semantic,
+                confidence=ConfidenceVector(action=0.9, parse=1.0, target=0.8 if target_ref else 0.3, emotion=0.5),
+                ambiguity=SemanticAmbiguity.PARTIAL,
+            )
+
         return IntentSemanticField(
             action=matched_action,
             actor=_actor_ref,
@@ -1068,7 +1100,7 @@ class IntentCompressor:
             raw_text=raw_text,
             physical_force=physical,
             emotional_charge=emotional,
-            semantic=_semantic,  # ИНЪЕКЦИЯ ЖИВОГО ВЕКТОРА
+            semantic=_semantic,
             confidence=ConfidenceVector(action=0.9, parse=1.0, target=0.8 if target_ref else 0.3, emotion=0.5),
             ambiguity=SemanticAmbiguity.PARTIAL,
         )
