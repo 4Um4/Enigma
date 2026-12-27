@@ -1,0 +1,16 @@
+{
+  "name": "sp4c_world_pass_smoke",
+  "purpose": "SP-4C-B0 приёмка мирового прохода: физическая нагрузка (бег к кузнице/работа), накопленное состояние → Survival Mode, поведение NPC без технических ярлыков. Проверка: one-pass кратность, режим в теле, оффскрин-NPC (Горан уходит — остаётся в мировом времени), NPC без дельт. Реплики читает Мастер.",
+  "steps": [
+    { "step": 1, "type": "turn", "action": "подойти к Орму" },
+    { "step": 2, "type": "idle_ticks", "ticks": 5 },
+    { "step": 3, "type": "turn", "action": "Орм, как самочувствие после смены в кузнице?" },
+    { "step": 4, "type": "idle_ticks", "ticks": 10 },
+    { "step": 5, "type": "turn", "action": "Орм, ты выглядишь уставшим — сколько сегодня отработал?" },
+    { "step": 6, "type": "idle_ticks", "ticks": 20 },
+    { "step": 7, "type": "turn", "action": "Купец Горан, куда собрались?" },
+    { "step": 8, "type": "idle_ticks", "ticks": 10 },
+    { "step": 9, "type": "clock" },
+    { "step": 10, "type": "idle_ticks", "ticks": 15 }
+  ]
+}

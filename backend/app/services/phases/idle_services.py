@@ -30,9 +30,16 @@ class Phase0_5Deps:
 
 
 def run_phase_0_5(ctx: _TickContext, deps: Phase0_5Deps) -> None:
-    """Time-driven decay: social drift, reputation drift, affective decay.
-    Выполняется КАЖДЫЙ тик (idle + player path).
-    Время идёт непрерывно — эксплойты через движение исключены.
+    """Time-driven decay: социальные следы сцены + homeostasis.
+
+    SP-4C-B0 (вердикт Мастера 2026-12-27): глобальные временные обработчики
+    (BodyEngine, Injury, PhysiologyDecay, SocialDecay, AffectiveDecay,
+    ReputationDecay) + perceptual decay + Wellbeing Projection ПЕРЕНЕСЕНЫ
+    в мировой проход run_world_pass() — один раз на execute() после
+    локационного цикла. Здесь остаются ТОЛЬКО процессы, у которых носитель
+    — конкретный scene_state (стигмергия, isolation decay, imprints,
+    relationship_dynamics с квантователем на сцене).
+
     Дельты собираются в ctx.delta_buffer → apply_batch() в Фазе 10.
     """
     # ADR-002: Время не останавливается. Каждый тик продвигает часы на GAME_TICK_INTERVAL_SECONDS
@@ -102,76 +109,12 @@ def run_phase_0_5(ctx: _TickContext, deps: Phase0_5Deps) -> None:
         if _dyn_deltas:
             ctx.delta_buffer.extend(_dyn_deltas)
 
-    if not deps.idle_handlers:
-        return
-
-    current_tick = deps.life_engine.get_current_tick(ctx.campaign_id)
-    from app.services.tick_utils import build_npc_snapshots
-
-    # M1b.3.3: V2-гидратация снапшотов (decay = produce Δ над каноном)
-    _rel_store = getattr(ctx, "relationship_store", None)  # noqa: ENIGMA002
-    if _rel_store is None and deps.life_engine is not None:
-        _rel_store = getattr(deps, "relationship_store", None)  # noqa: ENIGMA002
-    snapshots = build_npc_snapshots(
-        ctx.all_npcs_raw,
-        relationship_store=_rel_store,
-        campaign_id=ctx.campaign_id,
-    )
-
-    # S73-DIAG: Проверка призрачного decay (мёртвая ли психика в snapshot?)
-    if snapshots:
-        _sample = snapshots[0]
-        logger.debug(
-            f"[AFF_DEBUG] handlers={[type(h).__name__ for h in deps.idle_handlers]} aff_load={_sample.get('affective_load', '<MISSING>')} emo={_sample.get('emotion', '<MISSING>')}"
-        )
-
-    for handler in deps.idle_handlers:
-        try:
-            deltas = handler.handle(snapshots, ctx.campaign_id, current_tick)
-        except Exception as e:
-            logger.error(f"[PHASE_0.5] {handler.name} handle() failed: {e}. Deltas lost this tick.")
-            continue
-
-        if deltas:
-            ctx.delta_buffer.extend(deltas)
-            # SHI-FIX: L1Chronicle emission for decay
-            if hasattr(handler, "name") and handler.name == "physiology_decay":
-                if deps.l1_chronicle is not None:
-                    _decay_events = []
-                    for _d in deltas:
-                        if _d.npc_id and (
-                            abs(getattr(_d.payload, "pain_delta", 0.0)) > 0
-                            or abs(getattr(_d.payload, "blood_loss_delta", 0.0)) > 0
-                        ):
-                            _decay_events.append(
-                                TraitDriftEvent(
-                                    tick_id=ctx.tick_number,
-                                    target_id=_d.npc_id,
-                                    source_id="physiology_decay",
-                                    effect_value=-0.01,
-                                    observation_weight=1.0,
-                                    event_type="decay",
-                                )
-                            )
-                    if _decay_events:
-                        deps.l1_chronicle.commit_tick_buffer(_decay_events, ctx.tick_number)
-
-    # S75-R1.1 FIX: Perceptual Decay (Rule 38, ADR-122).
-    # threat_gradient, uncertainty, anomaly_score затухают в idle-тиках.
-    # Без этого _run_affective_pipeline (Фаза 9) пересчитывает affective_load
-    # из устаревшего PK, перезаписывая честный декей из AffectiveDecayHandler.
-    # Результат: Вечный Двигатель Страха (maid_lusya: 1.00/fearful навсегда).
-    _PERCEPTUAL_DECAY = {
-        "threat_gradient": 0.05,
-        "uncertainty": 0.03,
-        "anomaly_score": 0.02,
-    }
-    for npc_dict in ctx.all_npcs_raw:
-        pk = npc_dict.get("perceptual_kernel")
-        if pk and isinstance(pk, dict):
-            for _key, _rate in _PERCEPTUAL_DECAY.items():
-                if _key in pk:
-                    pk[_key] = max(0.0, float(pk[_key]) - _rate)
+    # SP-4C-B0: цикл по idle_handlers, perceptual decay и L1Chronicle emission
+    # ПЕРЕНЕСЕНЫ в мировой проход (run_world_pass) — один раз на execute().
+    # Здесь handler-цикла больше нет: глобальные обработчики (BodyEngine,
+    # Injury, PhysiologyDecay, SocialDecay, AffectiveDecay, ReputationDecay)
+    # не имеют сценовой семантики — их вызов на каждую сцену умножал
+    # физиологическое время на число локаций (дефект B0.2, доказан тестом).
 
     # S75-R1 FIX: Cache Desync (Техзадание S75).
     # Синхронизация LifeEngine cache с применёнными idle-дельтами.

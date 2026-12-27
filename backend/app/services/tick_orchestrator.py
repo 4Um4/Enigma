@@ -884,10 +884,40 @@ class TickOrchestrator:
         # scenes already destroyed — commit_staged not called for them).
         _c3_reset_tick_context(_c3_token)
 
+        # SP-4C-B0: МИРОВОЙ ПРОХОД (вердикт Мастера 2026-12-27) — один раз
+        # на execute(), ПОСЛЕ локационного цикла (все сценовые apply_batch
+        # применены), ДО возврата результата (unlock_tick в game_loop
+        # сохранит режим единым atomic_commit_all). Глобальное время
+        # (физиология/соц/аффект/перцепция + Wellbeing Projection) больше
+        # не умножается на число сцен (дефект B0.2: 5 сцен = 5× истощение).
+        # Носитель — ctx.all_npcs_raw ПОСЛЕДНЕЙ сцены (post-DSTC: актуальное
+        # состояние после всех сценовых дельт; аргумент execute — входная
+        # копия без стресса/дельт тика — доказано трассой sp4cb0_phase10).
+        from app.services.phases.world_pass import run_world_pass
+
+        _last_ctx = getattr(_tick_results[-1], "all_npcs_raw", None)  # noqa: ENIGMA001
+        _world_npcs = _last_ctx if _last_ctx is not None else (all_npcs_raw or [])
+        run_world_pass(
+            self,
+            campaign_id,
+            tick_number,
+            _world_npcs,
+            float(_time_ctx.scene_state.get("game_time_seconds", 0.0)),
+        )
+        # Post-pass корректор: refresh deepcopy-снимка unlock_tick — иначе
+        # SQLite получит pre-pass состояние (рассинхрон cache/SQLite, тест B0-А).
+        from app.services.phases.world_pass import refresh_tick_runtime_snapshot
+
+        refresh_tick_runtime_snapshot(self._scene_manager, campaign_id, _world_npcs)
+
         if _final_result is None and _tick_results:
             _final_result = _tick_results[0]
         if _final_result is None:
             _final_result = TickResultDTO(status="error", error="No scenes ticked")
+
+        # SP-4C-B0: результат снят В ЦИКЛЕ (строка ~876) ДО мирового прохода —
+        # world_pass работает на ctx-списке последней сцены (id совпадает с
+        # result.all_npcs_raw → apply in-place виден в result без замены).
         return _final_result
 
     # ── Player Turn (тонкая обёртка) ────────────────────────────────
