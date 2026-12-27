@@ -349,9 +349,6 @@ class SpatialRegistryBuilder:
 
     # === WORLD-ADJACENCY-01 (Ф2): авторская adjacency — canonical (У4) ===
 
-    # Направления и встречные к ним (для двусторонней геометрической сверки)
-    _OPPOSITE: Dict[str, str] = {"north": "south", "south": "north", "east": "west", "west": "east"}
-
     def _collect_authored_adjacency(self, campaign_path: Path) -> List[AuthoredAdjacencyEntry]:
         """Собирает авторские направленные связи из location.json (У4 —
         единственный автор adjacency, WORLD-CENTRIC §5.2). Файл читается

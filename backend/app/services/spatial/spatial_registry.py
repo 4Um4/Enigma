@@ -2,12 +2,15 @@
 backend/app/services/spatial/spatial_registry.py
 Назначение: Read-only загрузчик скомпилированного пространственного реестра
 Зависимости: compiled/spatial_registry.json (артефакт)
-Основные сущности: SpatialRegistry, ChunkDescriptor, AdjacencyEntry, WorldBounds
+Основные сущности: SpatialRegistry, ChunkDescriptor, AdjacencyEntry, WorldBounds,
+                   AuthoredAdjacencyEntry
 
 SSOT пространственной истины мира для всех backend-потребителей.
 Не рендерит. Не двигает NPC. Не загружает локации.
 Не принимает решений. Предоставляет факты.
-Не вычисляет adjacency в рантайме. Не знает про direction.
+Не вычисляет adjacency в рантайме (O(N²) — только в builder при компиляции).
+WORLD-ADJACENCY-01 (Ф2): знает про direction через авторскую adjacency
+(У4 — редактор); derived-контакты (AdjacencyEntry) — производная геометрии.
 """
 
 import json
