@@ -32,7 +32,21 @@ class WorldPassResult:
     handler_deltas: int = 0
     applied_deltas: int = 0
     wellbeing_updates: int = 0
+    reserve_repay_events: int = 0
     handler_errors: List[str] = field(default_factory=list)
+
+
+# ── Калибровочные гипотезы Reserve Dynamics (SP-3/SP-3.5 activation) ──
+# Скорости таяния/восстановления резерва — СТАРТОВЫЕ гипотезы калибровки
+# (прецедент HOLD_TICKS_FOR_EXIT; не физиологический закон). R ∈ [0,1].
+# Дрейф за тик при working (load 0.5, scale 0.02): R 1.0 → 0.99 —
+# рабочий день ~80 тиков ≈ 2 часа игрового времени съедает ~0.2 R при
+# полном резерве; сон за 15 тиков восстанавливает 0.3.
+RESERVE_DRAIN_SCALE: float = 0.02     # доля R за тик при полной нагрузке 1.0
+RESERVE_RESTORE_SLEEP: float = 0.02   # базовое восстановление R за тик сна
+RESERVE_RESTORE_REST: float = 0.008   # восстановление R за тик бодрствующего покоя (2.5× медленнее сна)
+RESERVE_REPAY_SLEEP: float = 0.05     # погашение sleep-канальных долгов за тик сна
+RESERVE_REPAY_REST: float = 0.02      # погашение rest/light_activity-долгов за тик покоя
 
 
 def run_world_pass(
@@ -137,6 +151,7 @@ def run_world_pass(
     from app.domain.survival_mode import survival_mode_step
     from app.services.body.wellbeing_evaluator import evaluate_wellbeing
 
+    snap_by_id = {str(getattr(s, "npc_id", "") or s.get("npc_id", "")): s for s in snapshots}
     for npc_dict in all_npcs_raw:
         bs = npc_dict.get("body_state") or {}
         if not isinstance(bs, dict) or not bs:
@@ -148,11 +163,90 @@ def run_world_pass(
         # LifeEngine-контур его не тикает — и режим не пишет.
         if npc_dict.get("id") == "player" or npc_dict.get("npc_id") == "player":
             continue
+        snap = snap_by_id.get(str(npc_dict.get("npc_id") or npc_dict.get("id") or ""))
         causes = debts_to_causes(bs)
         blood_loss = float(bs.get("blood_loss", 0.0))
         report = evaluate_wellbeing(causes, blood_loss)
         rsv = bs.get("reserve")
         reserve = float(rsv.get("value", 1.0)) if isinstance(rsv, dict) else 1.0
+
+        # ── Reserve Dynamics activation (SP-3/SP-3.5 в живой цикл, §13 ADR-O-462) ──
+        # ЕДИНАЯ точка «нагрузка → резерв → долг» (контракт expenditure_with_debt,
+        # SP-3.5): нагрузка тика сначала тратит резерв R, перелив уходит в долг
+        # (устранение плато-иммунитета). Контур был спящим (0 production-вызовов):
+        # R не таял, долги не росли, θ(R) стоял на максимуме. Сон/отдых/питание
+        # восстанавливают R (sleep_recovery_quality: болезнь перекрывает
+        # восстановление); открытые долги гасятся своими каналами (REPAY_CHANNELS).
+        # Сервис вызывает домен-механизм; сам reserve НЕ пишет (гейт SP-3).
+        # snap = снапшот этого же NPC (строю параллельно с bs-перечиткой).
+        from app.domain.body_reserve import (
+            REPAY_CHANNELS,
+            apply_reserve_changes,
+            expenditure_with_debt,
+            reserve_recovery_multiplier,
+            repay_debts,
+            sleep_recovery_quality,
+        )
+        from app.domain.body import is_sleep_coupling
+        from app.domain.physiology_loads import PHYSIOLOGICAL_LOADS
+
+        _snap_activity = str(snap.get("activity", "")) if snap else ""
+        _tick_load = min(1.0, float(PHYSIOLOGICAL_LOADS.get(_snap_activity, 0.0))) * max(
+            0.5, float(snap.get("body_mass", 1.0)) if snap else 1.0
+        )
+        if _tick_load > 0.0:
+            expenditure_with_debt(
+                bs,
+                _tick_load * RESERVE_DRAIN_SCALE,
+                kind="exertion",
+                cause_id=_snap_activity,
+                game_time=game_time_seconds,
+                seq=tick_number,
+            )
+
+        # Restore: сон — главный восстановитель (качество режется истощением
+        # reserve_recovery_multiplier и активными причинами — анти-эксплойт);
+        # бодрствующий покой восстанавливает слабее (2.5× медленнее сна, 📐).
+        _coupling = str(snap.get("coupling_mode", "")) if snap else ""
+        if is_sleep_coupling(_coupling):
+            _restore = sleep_recovery_quality(
+                RESERVE_RESTORE_SLEEP * reserve_recovery_multiplier(reserve, has_active_drains=bool(causes)),
+                organism_healthy=not causes,
+                rest_environment_ok=True,
+                has_active_drains=bool(causes),
+            )
+            if _restore > 0.0:
+                apply_reserve_changes(
+                    bs, [("sleep", +_restore, "sleep_pass", "мировой проход: сон")], game_time=game_time_seconds
+                )
+        elif _tick_load == 0.0:
+            _restore_rest = RESERVE_RESTORE_REST * reserve_recovery_multiplier(reserve, has_active_drains=bool(causes))
+            if _restore_rest > 0.0:
+                apply_reserve_changes(
+                    bs, [("rest", +_restore_rest, "rest_pass", "мировой проход: покой")], game_time=game_time_seconds
+                )
+
+        # Repay: открытые долги гасятся СВОИМИ каналами (REPAY_CHANNELS):
+        # exertion — сон/отдых/лёгкая активность; wound/disease — time_rest
+        # (лёгкая активность ≠ лечение — не гасим на проходе, лечение — отдельная
+        # механика). Один канал за тик, объём — калибровочная константа.
+        for _debt in list(bs.get("recovery_debts", []) or []):
+            if _debt.get("settled"):
+                continue
+            _kind = str(_debt.get("kind", ""))
+            _channels = REPAY_CHANNELS.get(_kind, ())
+            _repay = 0.0
+            if "sleep" in _channels and is_sleep_coupling(_coupling):
+                _repay = RESERVE_REPAY_SLEEP
+            elif "rest" in _channels and _tick_load == 0.0:
+                _repay = RESERVE_REPAY_REST
+            elif "light_activity" in _channels and 0.0 < _tick_load <= 0.2:
+                _repay = RESERVE_REPAY_REST
+            if _repay > 0.0:
+                repay_debts(bs, _channels[0], _repay, game_time=game_time_seconds)
+                result.reserve_repay_events += 1
+
+        reserve = float(bs.get("reserve", {}).get("value", reserve))
         survival_mode_step(
             bs,
             p=report.p,

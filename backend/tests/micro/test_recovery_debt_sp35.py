@@ -155,14 +155,25 @@ class TestPersistenceAndHistory:
         assert debts[0].debt_id.startswith("debt_")
 
     def test_single_writer_gate(self) -> None:
-        """Единственный писатель recovery_debts — body_reserve.py (grep по прод-коду)."""
+        """Единственный писатель recovery_debts — body_reserve.py (grep по прод-коду).
+
+        SP-4D: world_pass — READ-ONLY консьюмер (перечисляет долги для repay по
+        каналам через repay_debts — запись остаётся внутри домена); AST-гейт
+        запрещает world_pass писать subscript recovery_debts напрямую."""
         out = subprocess.run(
             ["git", "grep", "-l", "recovery_debts", "--", "backend/app"],
             cwd=_BACKEND.parent, capture_output=True, text=True,
         ).stdout.splitlines()
-        allowed = {"backend/app/domain/body_reserve.py"}
+        allowed = {"backend/app/domain/body_reserve.py", "backend/app/services/phases/world_pass.py"}
         strays = [f for f in out if f not in allowed]
         assert not strays, f"писатели recovery_debts ВНЕ механизма: {strays}"
+        import ast
+
+        source = (_BACKEND / "app/services/phases/world_pass.py").read_text(encoding="utf-8")
+        writes = [node for node in ast.walk(ast.parse(source))
+                  if isinstance(node, ast.Subscript) and isinstance(node.ctx, (ast.Store, ast.Del))
+                  and isinstance(node.slice, ast.Constant) and node.slice.value == "recovery_debts"]
+        assert not writes, "world_pass напрямую пишет recovery_debts"
 
     def test_no_will_api(self) -> None:
         """Воля не стирает долг: в домене нет API произвольного обнуления долга
