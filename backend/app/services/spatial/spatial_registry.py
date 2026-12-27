@@ -59,6 +59,18 @@ class WorldBounds:
     max_y: float
 
 
+@dataclass(frozen=True)
+class AuthoredAdjacencyEntry:
+    """WORLD-ADJACENCY-01 (Ф2): авторская направленная связь соседства.
+    Canonical источник «кто сосед» — редактор (У4, WORLD-CENTRIC §5.2);
+    registry-контакты (AdjacencyEntry) — производная геометрии (У1),
+    валидируемая при компиляции. Пусто для артефактов до Ф2."""
+
+    location_id: str
+    direction: str  # "north" | "south" | "east" | "west"
+    neighbor: str
+
+
 # S82: Кеш реестров по campaign_id с версионированием.
 # Инвалидация по mtime артефакта — если файл обновился (editor пересобрал), кеш сбрасывается.
 # Ключ = campaign_id, значение = (SpatialRegistry, mtime_str).
@@ -78,11 +90,13 @@ class SpatialRegistry:
         adjacency: List[AdjacencyEntry],
         world_bounds: WorldBounds,
         campaign_id: str = "",
+        authored_adjacency: Optional[List[AuthoredAdjacencyEntry]] = None,
     ):
         self._chunks = chunks
         self._adjacency = adjacency
         self._world_bounds = world_bounds
         self._campaign_id = campaign_id
+        self._authored_adjacency = list(authored_adjacency or [])
 
         # Индексы для O(1) lookup
         self._chunks_by_id: dict[str, ChunkDescriptor] = {c.location_id: c for c in chunks}
@@ -90,6 +104,13 @@ class SpatialRegistry:
         for entry in adjacency:
             self._adjacency_by_location.setdefault(entry.location_a, []).append(entry)
             self._adjacency_by_location.setdefault(entry.location_b, []).append(entry)
+        # WORLD-ADJACENCY-01 (Ф2): индекс направленных авторских связей.
+        # Канонический источник «кто сосед» — редактор (У4); registry-контакты
+        # остаются производной геометрии (валидация), runtime-соседей отдаёт
+        # только этот индекс.
+        self._authored_by_location: dict[str, List[AuthoredAdjacencyEntry]] = {}
+        for a in self._authored_adjacency:
+            self._authored_by_location.setdefault(a.location_id, []).append(a)
 
     @classmethod
     def load(cls, registry_path: Path) -> "SpatialRegistry":
@@ -111,11 +132,20 @@ class SpatialRegistry:
             max_x=float(wb.get("max_x", 0.0)),
             max_y=float(wb.get("max_y", 0.0)),
         )
+        # WORLD-ADJACENCY-01 (Ф2): авторские связи опциональны — артефакты,
+        # скомпилированные до Ф2, остаются читаемыми (легаси-совместимость).
+        authored = [
+            AuthoredAdjacencyEntry(
+                location_id=str(a["location_id"]), direction=str(a["direction"]), neighbor=str(a["neighbor"])
+            )
+            for a in data.get("authored_adjacency", [])
+        ]
         return cls(
             chunks=chunks,
             adjacency=adjacency,
             world_bounds=world_bounds,
             campaign_id=data.get("campaign_id", ""),
+            authored_adjacency=authored,
         )
 
     @classmethod
@@ -281,6 +311,21 @@ class SpatialRegistry:
         """Все связи смежности для чанка (скомпилированные, не O(N²))."""
         return self._adjacency_by_location.get(location_id, [])
 
+    def get_authored_adjacency(self, location_id: str) -> List[AuthoredAdjacencyEntry]:
+        """WORLD-ADJACENCY-01 (Ф2): авторские направленные связи чанка
+        (canonical, У4). Пусто для артефактов до Ф2 — потребители обязаны
+        деградировать на derived-контакты, не падать."""
+        return self._authored_by_location.get(location_id, [])
+
+    def get_directed_neighbor(self, location_id: str, direction: str) -> Optional[str]:
+        """Сосед в заданном направлении по авторской adjacency (canonical).
+        None — связи нет (в т.ч. артефакт до Ф2): потребители трактовают
+        как «автор не связал», не как ошибку."""
+        for a in self._authored_by_location.get(location_id, []):
+            if a.direction == direction:
+                return a.neighbor
+        return None
+
     # === World ===
 
     @property
@@ -301,6 +346,12 @@ class SpatialRegistry:
     @property
     def campaign_id(self) -> str:
         return self._campaign_id
+
+    @property
+    def chunks(self) -> List[ChunkDescriptor]:
+        """Список чанков (read-only проекция, WORLD-ADJACENCY-01: валидация
+        авторских соседей против существующих чанков)."""
+        return list(self._chunks)
 
     def __len__(self) -> int:
         return len(self._chunks)

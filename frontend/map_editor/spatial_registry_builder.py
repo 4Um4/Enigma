@@ -12,10 +12,10 @@ frontend/map_editor/spatial_registry_builder.py
 import hashlib
 import json
 import logging
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import List
+from typing import Dict, List
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +68,18 @@ class WorldBounds:
     max_y: float
 
 
+@dataclass(frozen=True)
+class AuthoredAdjacencyEntry:
+    """Авторская направленная связь соседства (WORLD-CENTRIC §5.2: У4 —
+    единственный автор adjacency). Пишется в location.json редактором,
+    в артефакт попадает as-is. Derived-контакты registry — производные
+    и валидируются против этого списка (Compile = Contract, §12.1)."""
+
+    location_id: str  # автор связи (откуда выходит направление)
+    direction: str  # "north" | "south" | "east" | "west"
+    neighbor: str  # id соседней локации
+
+
 @dataclass
 class SpatialRegistryArtifact:
     """Скомпилированный пространственный реестр мира."""
@@ -78,6 +90,13 @@ class SpatialRegistryArtifact:
     chunks: List[ChunkDescriptor]
     adjacency: List[AdjacencyEntry]
     world_bounds: WorldBounds
+    # WORLD-ADJACENCY-01 (Ф2): авторские направленные связи — canonical.
+    # Пусто для артефактов, скомпилированных до Ф2 (легаси-совместимость).
+    authored_adjacency: List[AuthoredAdjacencyEntry] = None  # type: ignore[assignment]
+    # Результат валидации Compile=Contract: авторская связь без геометрического
+    # основания — ошибка (мир не компилируется), касание без авторской —
+    # предупреждение (возможна стена). Формат: {"errors": [...], "warnings": [...]}.
+    adjacency_validation: Dict[str, List[str]] = None  # type: ignore[assignment]
 
 
 class SpatialRegistryBuilder:
@@ -96,6 +115,20 @@ class SpatialRegistryBuilder:
         chunks = self._collect_chunks(campaign_path)
         adjacency = self._compute_adjacency(chunks)
         world_bounds = self._compute_world_bounds(chunks)
+        # WORLD-ADJACENCY-01 (Ф2): авторская adjacency (У4) — canonical;
+        # геометрические контакты — производная, валидируется против авторской.
+        authored = self._collect_authored_adjacency(campaign_path)
+        validation = self._validate_adjacency(chunks, authored, adjacency)
+        if validation["errors"]:
+            # Compile = Contract (§12.1): противоречие уровней — ошибка
+            # компиляции, не предупреждение. Скомпилированный мир обязан
+            # быть глобально играбельным.
+            raise ValueError(
+                "[SPATIAL_REGISTRY] Compile=Contract: авторская adjacency без "
+                f"геометрического основания (касание/Opening): {validation['errors']}"
+            )
+        for _w in validation["warnings"]:
+            logger.warning(f"[SPATIAL_REGISTRY] {_w}")
 
         artifact = SpatialRegistryArtifact(
             version=ARTIFACT_VERSION,
@@ -104,6 +137,8 @@ class SpatialRegistryBuilder:
             chunks=chunks,
             adjacency=adjacency,
             world_bounds=world_bounds,
+            authored_adjacency=authored,
+            adjacency_validation=validation,
         )
 
         logger.info(
@@ -180,6 +215,9 @@ class SpatialRegistryBuilder:
             "chunks": [asdict(c) for c in artifact.chunks],
             "adjacency": [asdict(a) for a in artifact.adjacency],
             "world_bounds": asdict(artifact.world_bounds),
+            # WORLD-ADJACENCY-01 (Ф2): canonical авторские связи + отчёт валидации
+            "authored_adjacency": [asdict(a) for a in (artifact.authored_adjacency or [])],
+            "adjacency_validation": artifact.adjacency_validation or {"errors": [], "warnings": []},
         }
 
         with open(output_path, "w", encoding="utf-8") as f:
@@ -308,6 +346,101 @@ class SpatialRegistryBuilder:
                 )
 
         return entries
+
+    # === WORLD-ADJACENCY-01 (Ф2): авторская adjacency — canonical (У4) ===
+
+    # Направления и встречные к ним (для двусторонней геометрической сверки)
+    _OPPOSITE: Dict[str, str] = {"north": "south", "south": "north", "east": "west", "west": "east"}
+
+    def _collect_authored_adjacency(self, campaign_path: Path) -> List[AuthoredAdjacencyEntry]:
+        """Собирает авторские направленные связи из location.json (У4 —
+        единственный автор adjacency, WORLD-CENTRIC §5.2). Файл читается
+        как-есть: автор JSON — редактор, компилятор — только читатель."""
+        authored: List[AuthoredAdjacencyEntry] = []
+        locations_dir = campaign_path / "locations"
+        if not locations_dir.exists():
+            return authored
+
+        for loc_file in sorted(locations_dir.glob("*.json")):
+            try:
+                with open(loc_file, "r", encoding="utf-8-sig") as f:
+                    data = json.load(f)
+            except (json.JSONDecodeError, OSError) as e:
+                logger.warning(f"[SPATIAL_REGISTRY] Пропуск {loc_file.name}: {e}")
+                continue
+
+            location_id = str(data.get("location_id", loc_file.stem))
+            raw = data.get("adjacency")
+            if not isinstance(raw, dict):
+                continue  # авторской adjacency нет — легальная пустота
+            for direction, neighbor in raw.items():
+                if not isinstance(neighbor, str) or not neighbor:
+                    continue
+                authored.append(
+                    AuthoredAdjacencyEntry(location_id=location_id, direction=str(direction), neighbor=neighbor)
+                )
+        return authored
+
+    def _validate_adjacency(
+        self,
+        chunks: List[ChunkDescriptor],
+        authored: List[AuthoredAdjacencyEntry],
+        derived: List[AdjacencyEntry],
+    ) -> Dict[str, List[str]]:
+        """Compile = Contract (WORLD-CENTRIC §5.2, §12.1): сверяет авторскую
+        adjacency (У4) с геометрическими касаниями (У1-производная registry).
+
+        Авторская связь без касания — ОШИБКА (уровни противоречат; игрок
+        по такой связи не пройдёт: boundary не примкнёт к соседу).
+        Касание без авторской связи — ПРЕДУПРЕЖДЕНИЕ (возможна стена:
+        геометрический контакт не обязан быть проходимым).
+
+        Допуск «Opening»: автор может связать далёкие области (портал),
+        поэтому ошибка — только когда связь не подтверждена касанием.
+        Пока Opening-сущности в редакторе нет, автор обязан размещать
+        связанные локации вплотную (что Open_road и делает).
+        """
+        errors: List[str] = []
+        warnings: List[str] = []
+
+        chunk_ids = {c.location_id for c in chunks}
+        derived_pairs = {(e.location_a, e.location_b) for e in derived}
+        # Пары фиксированы в builder-порядке (i<j по списку chunks);
+        # для проверки симметризуем множество.
+        derived_pairs |= {(b, a) for a, b in derived_pairs}
+
+        for entry in authored:
+            if entry.location_id not in chunk_ids:
+                errors.append(
+                    f"авторская связь из '{entry.location_id}' (нет такого чанка) "
+                    f"{entry.direction} -> '{entry.neighbor}'"
+                )
+                continue
+            if entry.neighbor not in chunk_ids:
+                errors.append(
+                    f"авторская связь '{entry.location_id}' {entry.direction} -> "
+                    f"'{entry.neighbor}': чанк соседа не существует"
+                )
+                continue
+            pair = (entry.location_id, entry.neighbor)
+            if pair not in derived_pairs:
+                errors.append(
+                    f"авторская связь '{entry.location_id}' {entry.direction} -> "
+                    f"'{entry.neighbor}' не имеет геометрического касания чанков "
+                    "(размести локации вплотную или убери связь)"
+                )
+
+        for e in derived:
+            if (e.location_a, e.location_b) in derived_pairs and not any(
+                (a.location_id, a.neighbor) in {(e.location_a, e.location_b), (e.location_b, e.location_a)}
+                for a in authored
+            ):
+                warnings.append(
+                    f"касание {e.location_a} <-> {e.location_b} без авторской связи "
+                    "(возможна стена; для прохода добавь adjacency в location.json)"
+                )
+
+        return {"errors": errors, "warnings": warnings}
 
     def _compute_world_bounds(self, chunks: List[ChunkDescriptor]) -> WorldBounds:
         """Вычисляет границы мира. Сдвигаются при расширении карты."""

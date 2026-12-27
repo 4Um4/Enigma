@@ -777,7 +777,14 @@ class TickOrchestrator:
 
                     _reg = SpatialRegistry.get_or_load(campaign_id)
                     if _reg:
-                        _connected = [e.location_b for e in _reg.get_neighbors(active_location_id)]
+                        # WORLD-ADJACENCY-01 (Ф2): соседи — из авторской
+                        # adjacency (canonical У4); registry-контакты —
+                        # производная геометрии, для причинности не авторитет.
+                        _connected = [
+                            a.neighbor
+                            for a in _reg.get_authored_adjacency(active_location_id)
+                            if a.neighbor in {c.location_id for c in _reg.chunks}
+                        ]
                 except Exception as e:
                     # BUG-V68-001 FIX: Заменён silent pass на логирование.
                     # Если SpatialRegistry упадёт, LOD throttling не применится, но ошибка будет видна.

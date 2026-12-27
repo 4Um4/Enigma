@@ -1,7 +1,7 @@
 {
   "version": 1,
   "campaign_id": "Open_road",
-  "compiled_at": "2026-12-03T22:03:13.949402",
+  "compiled_at": "2026-12-27T18:52:29.452318",
   "chunks": [
     {
       "location_id": "city_gate",
@@ -36,7 +36,7 @@
       "height": 15.0,
       "is_outdoor": false,
       "label": "Таверна Серебряного Волка",
-      "content_hash": "c02bbcfa2e32f70e53dcef99bc028e61",
+      "content_hash": "29f7eff7200b3d459965a8741d2b9d54",
       "global_coords": true
     }
   ],
@@ -74,5 +74,33 @@
     "min_y": -0.87,
     "max_x": 76.62,
     "max_y": 45.05
+  },
+  "authored_adjacency": [
+    {
+      "location_id": "city_gate",
+      "direction": "west",
+      "neighbor": "tavern"
+    },
+    {
+      "location_id": "market_square",
+      "direction": "north",
+      "neighbor": "tavern"
+    },
+    {
+      "location_id": "tavern",
+      "direction": "east",
+      "neighbor": "city_gate"
+    },
+    {
+      "location_id": "tavern",
+      "direction": "south",
+      "neighbor": "market_square"
+    }
+  ],
+  "adjacency_validation": {
+    "errors": [],
+    "warnings": [
+      "касание city_gate <-> market_square без авторской связи (возможна стена; для прохода добавь adjacency в location.json)"
+    ]
   }
 }

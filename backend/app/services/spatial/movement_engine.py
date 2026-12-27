@@ -391,9 +391,12 @@ class MovementEngine:
                     if _cur_svc and _cur_svc.get_node(_short_target):
                         target_loc = current_loc
                     elif scene_state:
-                        _adj = scene_state.get("adjacency", {})
+                        # WORLD-ADJACENCY-01 (Ф1): мёртвый scene-канал удалён —
+                        # соседи из авторской adjacency через SpatialRegistry
+                        # (canonical У4; scene_state — проекция, И-3).
+                        _neighbors = self._authored_neighbor_locations(current_loc, campaign_id)
                         _found = False
-                        for _n_loc in _adj.values():
+                        for _n_loc in _neighbors:
                             if not _n_loc or _n_loc == current_loc:
                                 continue
                             _n_svc = self._resolve_spatial_service(_n_loc, campaign_id, scene_state)
@@ -722,6 +725,24 @@ class MovementEngine:
 
         return changes
 
+    def _authored_neighbor_locations(self, location_id: str, campaign_id: Optional[str]) -> List[str]:
+        """WORLD-ADJACENCY-01 (Ф1): соседи локации из авторской adjacency
+        (canonical У4) через SpatialRegistry. Отказ registry = пустой список
+        (кросс-локационный lookup деградирует, тик живёт) — прежний
+        scene-канал был мёртв всегда, поведение не хуже прежнего."""
+        if not campaign_id or not location_id:
+            return []
+        try:
+            from app.services.spatial.spatial_registry import SpatialRegistry
+
+            _reg = SpatialRegistry.get_or_load(campaign_id)
+            if _reg is None:
+                return []
+            return [a.neighbor for a in _reg.get_authored_adjacency(location_id) if a.neighbor]
+        except Exception as e:  # noqa: ENIGMA001 — деградация lookup, не движения
+            logger.warning(f"[MOVEMENT_ENGINE] authored adjacency lookup failed for {location_id}: {e}")
+            return []
+
     def _resolve_spatial_service(
         self,
         location_id: str,
@@ -1037,23 +1058,24 @@ class MovementEngine:
 
         # BUG-SPATIAL-035 FIX: Если узел не найден в текущей локации, ищем в смежных (adjacency).
         # Это позволяет NPC ходить спать/работать в соседние чанки (напр. guard_borko -> city_gate).
-        if not target_node_obj and scene_state:
-            _adjacency = scene_state.get("adjacency", {})
-            for direction, neighbor_loc in _adjacency.items():
-                if not neighbor_loc or neighbor_loc == location_id:
+        # WORLD-ADJACENCY-01 (Ф1): соседи — из авторской adjacency через
+        # SpatialRegistry (canonical У4); мёртвый scene-канал удалён (И-3).
+        if not target_node_obj:
+            for _neighbor_loc in self._authored_neighbor_locations(location_id, campaign_id):
+                if not _neighbor_loc or _neighbor_loc == location_id:
                     continue
-                _neighbor_svc = self._resolve_spatial_service(neighbor_loc, campaign_id, scene_state)
+                _neighbor_svc = self._resolve_spatial_service(_neighbor_loc, campaign_id, scene_state)
                 if _neighbor_svc:
                     _neighbor_node = _neighbor_svc.get_node(_target_node_id_short) or _neighbor_svc.get_node(
-                        f"{neighbor_loc}:{_target_node_id_short}"
+                        f"{_neighbor_loc}:{_target_node_id_short}"
                     )
                     if _neighbor_node:
                         target_node_obj = _neighbor_node
                         intent.location_id = (
-                            neighbor_loc  # Обновляем локацию интента, чтобы CROSS_LOC_INTERCEPT сработал корректно
+                            _neighbor_loc  # Обновляем локацию интента, чтобы CROSS_LOC_INTERCEPT сработал корректно
                         )
                         logger.info(
-                            f"[CROSS_LOC_LOOKUP] npc={intent.actor_id} target={_target_node_id_short} found in adjacent loc={neighbor_loc}"
+                            f"[CROSS_LOC_LOOKUP] npc={intent.actor_id} target={_target_node_id_short} found in adjacent loc={_neighbor_loc}"
                         )
                         break
 
