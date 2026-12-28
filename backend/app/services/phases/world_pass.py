@@ -183,15 +183,15 @@ def run_world_pass(
         # восстановление); открытые долги гасятся своими каналами (REPAY_CHANNELS).
         # Сервис вызывает домен-механизм; сам reserve НЕ пишет (гейт SP-3).
         # snap = снапшот этого же NPC (строю параллельно с bs-перечиткой).
+        from app.domain.body import is_sleep_coupling
         from app.domain.body_reserve import (
             REPAY_CHANNELS,
             apply_reserve_changes,
             expenditure_with_debt,
-            reserve_recovery_multiplier,
             repay_debts,
+            reserve_recovery_multiplier,
             sleep_recovery_quality,
         )
-        from app.domain.body import is_sleep_coupling
         from app.domain.physiology_loads import PHYSIOLOGICAL_LOADS
 
         _snap_activity = str(snap.get("activity", "")) if snap else ""

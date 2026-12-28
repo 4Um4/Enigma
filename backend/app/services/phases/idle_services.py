@@ -11,7 +11,6 @@ import logging
 from dataclasses import dataclass
 from typing import Any, List
 
-from app.domain.identity_events import TraitDriftEvent
 from app.services.dto import _TickContext
 
 logger = logging.getLogger(__name__)
