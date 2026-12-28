@@ -264,7 +264,12 @@ class ScenarioRunner:
         self._out.flush()
 
     def _install_event_tap(self) -> None:
-        """Подписка на ВСЕ EventType: шапка события без payload-тел."""
+        """Подписка на ВСЕ EventType: шапка события + payload-поля реплик.
+
+        PROBE-F (вердикт Мастера 2026-12-28): триггер пробы должен находить
+        момент по цифрам — «Торнин кричит на Люсю» = фильтр по говорящему/
+        получателю/эмоции/громкости. Реплика живёт в payload события —
+        эти поля поднимаются в запись тапа (данные игры, тест их читает)."""
         from app.services.events.event_bus import get_event_bus
         from app.services.events.event_types import EventType
 
@@ -281,6 +286,10 @@ class ScenarioRunner:
         # Писатель читает оба, иначе live-журнал показывает пустой target
         # при корректном роутинге.
         "target": str(payload.get("target_id") or payload.get("target") or ""),
+                    "npc_id": str(payload.get("npc_id") or ""),
+                    "audience": str(payload.get("audience") or ""),
+                    "emotional_state": str(payload.get("emotional_state") or ""),
+                    "exposure_semantic": str(payload.get("exposure_semantic") or ""),
                     "step": self._current_step,
                     "tick": self._world.tick,
                     "event_tick": payload.get("event_tick"),

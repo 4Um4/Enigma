@@ -249,7 +249,12 @@ class TestSingleWriterPositionGate:
 
         traversal = ss["active_traversals"]["npc_1"]
         assert traversal["status"] == "MOVING", "SM создаёт транзит из proposal"
-        assert ss["npc_positions"]["npc_1"]["activity"] == "", "Гейт G1: ярлык погашен"
+        # Гейт G1 (Д-7 фикс, вердикт Мастера 2026-12-28 — уточнение SLEEP-SLICE):
+        # ярлык в пути = ФАКТ движения, не пустота («занят ничем» не бывает,
+        # жизнь непрерывна §20.1). Прежний контракт гасил в "".
+        assert (
+            ss["npc_positions"]["npc_1"]["activity"] == "walking"
+        ), "Гейт G1: ярлык = факт движения (Д-7)"
         assert (
             "npc_1" in ss.get("active_commitments", {})
         ), "Зеркало обязательств — единственный канал SSM (S203.1)"

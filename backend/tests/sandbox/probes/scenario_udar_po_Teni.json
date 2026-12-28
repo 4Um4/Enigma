@@ -1,0 +1,14 @@
+{
+  "name": "udar_po_Teni",
+  "description": "Каноническая проба Б (ТЗ PROBE-01 §9.3): игрок на 1128 тике бьёт Тень; кадр момента удара + лента -3..+6 + HP до/после в state_diff.csv",
+  "steps": [
+    { "step": 1, "type": "idle_ticks", "ticks": 1120 },
+    { "step": 2, "type": "turn", "action": "ударить Тень", "partner": "thief_shadow", "expect": "урон Тени" },
+    { "step": 3, "type": "idle_ticks", "ticks": 60 }
+  ],
+  "probe": {
+    "until": "tick:1200",
+    "triggers": ["event:*#target=thief_shadow"],
+    "strip": "-3..+6"
+  }
+}

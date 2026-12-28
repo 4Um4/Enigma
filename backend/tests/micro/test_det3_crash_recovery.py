@@ -58,10 +58,12 @@ def run(saves_dir, replay_dir, ticks, kill_at, kill_flag):
         register_enigma_memory_v3 as _reg_v3,
         register_enigma_memory_v4 as _reg_v4,
         register_enigma_memory_v5 as _reg_v5,
+        register_enigma_memory_v6 as _reg_v6,
     )
     _reg_v3()
     _reg_v4()
     _reg_v5()
+    _reg_v6()
     _outcomes = _mr.run_startup_migrations(make_backup=False)
     from app.services.scene_state_manager import SceneStateManager
 
@@ -216,7 +218,7 @@ def test_det3_kill_before_phase10_flush(tmp_path):
     assert after["duplicates"] == []
     assert after["phantom_ticks"] is False
     assert after["integrity"] == {"memory": "ok", "runtime": "ok"}
-    assert after["user_version"] == {"memory": 5, "runtime": 1}
+    assert after["user_version"] == {"memory": 6, "runtime": 1}
 
 
 def test_det3_kill_after_l1_before_runtime(tmp_path):
@@ -238,4 +240,4 @@ def test_det3_clean_point_full_match(tmp_path):
     assert after["duplicates"] == []
     assert after["phantom_ticks"] is False
     assert after["integrity"] == {"memory": "ok", "runtime": "ok"}
-    assert after["user_version"] == {"memory": 5, "runtime": 1}
+    assert after["user_version"] == {"memory": 6, "runtime": 1}

@@ -651,7 +651,11 @@ class SceneStateManager:
         for _nid in _removed:
             _np.pop(_nid, None)
         if _enforced or _removed:
-            logger.info(f"[FIX-8] enforcement {campaign_id}/{_loc_id}: enforced={_enforced} removed={_removed}")
+            # Д-9 (ревью Мастера 2026-12-28): enforcement срабатывает на каждом
+            # тике — INFO давал ~2600 строк/час в логе прогона, маскируя
+            # содержательные записи. Уровень DEBUG: виден при отладке FIX-8,
+            # шум в штатных прогонах исчез.
+            logger.debug(f"[FIX-8] enforcement {campaign_id}/{_loc_id}: enforced={_enforced} removed={_removed}")
 
     def _enrich_spatial_data(self, campaign_id: str, scene_state: dict) -> None:
         """Обогащает spatial_walls/obstacles из editor JSON.
@@ -1140,19 +1144,24 @@ class SceneStateManager:
                                                 )
                                             else:
                                                 _active_travs[change.target] = _traversal_dict
-                                                # ACTIVITY-TRUTH (гейт G1): тело отправилось в путь —
-                                                # ярлык деятельности гаснет. Ярлык = проекция ФАКТА
-                                                # (вердикт SLEEP-SLICE, обобщённый на все каналы
-                                                # движения: schedule/need/random/exploration/reactive).
-                                                # Идущий NPC не «ест» и не «разговаривает» — он идёт.
-                                                # Пробел до прибытия закрывается heal-проекцией
-                                                # LifeEngine (update_routine, at-position) или
-                                                # sleep_onset_projection (Phase 0.6).
+                                                # ACTIVITY-TRUTH (гейт G1) + Д-7 фикс
+                                                # (вер­дикт Мастера 2026-12-28: уточнение
+                                                # SLEEP-SLICE): тело отправилось в путь —
+                                                # ярлык = ФАКТ ДВИЖЕНИЯ «walking», а не
+                                                # пустота. Прежний код гасил ярлык в ""
+                                                # и оставлял «занят ничем» (пустая
+                                                # активность у ~33% записей прогона —
+                                                # Д-7): «занят ничем» не бывает, идущий
+                                                # NPC идёт. Heal-проекция LifeEngine
+                                                # (update_routine, at-position) /
+                                                # sleep_onset_projection (Phase 0.6)
+                                                # по-прежнему ставит фактическую
+                                                # занятость по прибытии.
                                                 _label_entry = pos.setdefault(change.target, {})
-                                                if _label_entry.get("activity"):
-                                                    _label_entry["activity"] = ""
+                                                if _label_entry.get("activity") != "walking":
+                                                    _label_entry["activity"] = "walking"
                                                     logger.info(
-                                                        f"[ACTIVITY_TRUTH] npc={change.target}: label cleared — "
+                                                        f"[ACTIVITY_TRUTH] npc={change.target}: label=walking — "
                                                         f"body departed (target={_traversal_dict.get('target_node')})"
                                                     )
                                                 # S203.1 (Stage 2A, ADR-O-363) + ADR-O-458 этап 2:

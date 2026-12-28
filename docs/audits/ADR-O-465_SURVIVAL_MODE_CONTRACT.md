@@ -9,7 +9,7 @@
 # Основные сущности: SurvivalMode (4 режима, хранимый), таблица переходов
 #   с гистерезисом, Activity Constraints (read-only снапшот), сценарии приёмки.
 
-**Статус:** ACCEPTED WITH CONDITIONS (вердикт Мастера 2026-12-27; 4 условия реализации зафиксированы §3.1-3.4 ниже). **SP-4A ИСПОЛНЕН** (`backend/domain/survival_mode.py`): носитель body_state.survival_mode {mode, since_game_time, hold, history}; survival_mode_step — единственный writer (чистая функция переходов f(previous_mode, physiology, hold), без RNG/wall-clock); таблица переходов §B.2 (гистерезис каждой ступени, проскок вверх легален, вниз по одной); CRITICAL вход немедленно / выход по трём независимым фактам (стабилизация+удержание N=3 тика+reserve≥floor 0.15 — стартовые гипотезы); hold переживает Save/Load (JSON round-trip); 19 тестов + micro-батарея 1871 green. SP-4B/4C/4D — по порядку.
+**Статус:** ACCEPTED AND CLOSED (итоговый вердикт Мастера 2026-12-27; условия реализации §3.1-3.4 исполнены). **SP-4A→SP-4B→SP-4C-B0→SP-4C-C1→SP-4C-C2→SP-4D ИСПОЛНЕНЫ И ПРИНЯТЫ**: носитель body_state.survival_mode {mode, since_game_time, hold, history}; survival_mode_step — единственный writer (чистая функция переходов f(previous_mode, physiology, hold), без RNG/wall-clock); гистерезис, CRITICAL-вход/выход, persistence, Activity Constraints, physical_impossible, Reserve Dynamics и §E-приёмка подтверждены тестами и сценариями. ADR-O-465 остаётся основным контрактом физиологической модели; новые формулы и пороги после приёмки запрещены без отдельной задачи и доказательства необходимости.
 **Тип:** SP-4 / тело→решения (машина режимов, хранимое состояние мира).
 
 ### 3.1. Условие 1 — CRITICAL-выход (три независимых факта)
@@ -165,4 +165,4 @@ DecisionHub / NeedEngine / формулы SP-3 / механика долгов /
 
 4. **SP-4D live-фаза**: acceptance-сценарий с уроном прогнан на активированном контуре (rules, tag sp4d_e9_current); live tavern — прогон sp4c_c2_dialogue_accept (accepted как подтверждение конвейера; качество — DIALOGUE-QUALITY-01).
 
-**Статус SP-4C:** кодовая часть + приёмка §E исполнены; живая §E-матрица закрыта acceptance-тестами и прогонами. Трек SP-4C целиком готов к вердикту Мастера о закрытии.
+**Статус SP-4C:** официально принят и закрыт вердиктом Мастера 2026-12-27. SP-4A→SP-4B→SP-4C-B0→SP-4C-C1→SP-4C-C2→SP-4D закрыты; незакрытых обязательств SP-4C нет. DIALOGUE-QUALITY-01 остаётся закрытым backlog, SP-2 Effects не начинался и требует отдельной архитектурной разведки.

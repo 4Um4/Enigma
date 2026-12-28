@@ -1,0 +1,17 @@
+{
+  "name": "sutki_taverna",
+  "description": "Каноническая проба А (ТЗ PROBE-01 §9.2): одни игровые сутки таверны без ходов игрока; кадры сидения НПС на ревью Мастеру",
+  "steps": [
+    { "step": 1, "type": "clock" },
+    { "step": 2, "type": "idle_ticks", "ticks": 4320 },
+    { "step": 3, "type": "clock" },
+    { "step": 4, "type": "idle_ticks", "ticks": 4320 },
+    { "step": 5, "type": "clock" }
+  ],
+  "probe": {
+    "until": "+24h",
+    "filter": "predicate:npc_sitting",
+    "sample": "1m",
+    "pack_size": 120
+  }
+}

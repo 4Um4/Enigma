@@ -44,7 +44,7 @@ if TYPE_CHECKING:
     from app.models.psychological import CausalChain
 import logging
 
-from app.domain.traversal import BodyCapabilities
+from app.domain.traversal import BodyCapabilities, BodyPart
 from app.models.npc.beliefs import BeliefState
 from app.models.physical import ThreatAccumulator
 from app.models.psychological import CausalEntry
@@ -1194,6 +1194,22 @@ class NPCState:
                 "max_jump_height": _caps.max_jump_height,
                 "max_jump_distance": _caps.max_jump_distance,
                 "movement_speed": _caps.movement_speed,
+                "body_parts": [
+                    {
+                        "zone_id": part.zone_id,
+                        "offset_x": part.offset_x,
+                        "offset_y": part.offset_y,
+                        "offset_z": part.offset_z,
+                        "size_w": part.size_w,
+                        "size_h": part.size_h,
+                        "size_d": part.size_d,
+                        "mass_share": part.mass_share,
+                        "capsule_axis_x": part.capsule_axis_x,
+                        "capsule_axis_y": part.capsule_axis_y,
+                        "capsule_axis_z": part.capsule_axis_z,
+                    }
+                    for part in _caps.body_parts
+                ],
             }
 
         # perceptual_kernel — субъективная модель восприятия (ADR-O)
@@ -1361,7 +1377,19 @@ class NPCStateAdapter:
                     k: v
                     for k, v in npc_dict.get("body_capabilities", {}).items()
                     if k in BodyCapabilities.__dataclass_fields__
-                }
+                    and k != "body_parts"
+                },
+                body_parts=tuple(
+                    BodyPart(
+                        **{
+                            field: value
+                            for field, value in part.items()
+                            if field in BodyPart.__dataclass_fields__
+                        }
+                    )
+                    for part in npc_dict.get("body_capabilities", {}).get("body_parts", [])
+                    if isinstance(part, dict) and part.get("zone_id")
+                ),
             ),
             # perceptual_kernel — восстановление из dict (ADR-O)
             # Без этого threat_gradient/initiative_suppression = 0.0 каждый тик

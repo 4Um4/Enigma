@@ -161,15 +161,16 @@ class ProjectionEngine:
                     )
                 else:
                     _active_traversals[thick.target] = _fields
-                    # ACTIVITY-TRUTH (гейт G1, dual-rail): тело отправилось
-                    # в путь — ярлык деятельности гаснет. Ярлык = проекция
-                    # ФАКТА (вердикт SLEEP-SLICE, обобщённый на все каналы).
-                    # Здесь — гейт shadow-проекции; прод-гейт живёт в SSM
-                    # (единственный писатель факта движения, ADR-O-458 этап 2).
-                    if entry.get("activity"):
-                        entry["activity"] = ""
+                    # ACTIVITY-TRUTH (гейт G1, dual-rail) + Д-7 фикс (вер­дикт
+                    # Мастера 2026-12-28): тело отправилось в путь — ярлык =
+                    # ФАКТ ДВИЖЕНИЯ «walking», не пустота (пустой ярлык —
+                    # «занят ничем», которого не бывает; Д-7). Здесь — гейт
+                    # shadow-проекции; прод-гейт живёт в SSM (единственный
+                    # писатель факта движения, ADR-O-458 этап 2).
+                    if entry.get("activity") != "walking":
+                        entry["activity"] = "walking"
                         logger.info(
-                            f"[ACTIVITY_TRUTH] npc={thick.target}: label cleared — "
+                            f"[ACTIVITY_TRUTH] npc={thick.target}: label=walking — "
                             f"body departed (target={_fields.get('target_node')})"
                         )
                     # S203.1 (Stage 2A, ADR-O-363) + ADR-O-458 этап 2:

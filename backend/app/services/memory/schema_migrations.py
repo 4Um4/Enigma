@@ -143,3 +143,32 @@ def register_enigma_memory_v5() -> None:
            for s in _EXTERNAL_SPECS):
         return
     register_migrations(MEMORY_V5_SPEC)
+
+
+def _apply_v6(conn: sqlite3.Connection) -> None:
+    # Номер v5 ранее был занят нормализацией event_id на живых БД.
+    # Исправляем только отсутствующий курсор, не затирая уже применённый decay.
+    columns = {row[1] for row in conn.execute("PRAGMA table_info(event_memories)")}
+    if "last_decay_day" not in columns:
+        conn.execute("ALTER TABLE event_memories ADD COLUMN last_decay_day INTEGER")
+    conn.execute("UPDATE event_memories SET last_decay_day = day WHERE last_decay_day IS NULL")
+
+
+MEMORY_V6_SPEC = MigrationSpec(
+    store_id="enigma_memory",
+    from_version=5,
+    to_version=6,
+    owner="MEM/event-decay-day-reconcile",
+    description="Согласование двух исторических схем v5: курсор затухания из day",
+    apply=_apply_v6,
+)
+
+
+def register_enigma_memory_v6() -> None:
+    """Регистрирует восстановление курсора для обеих исторических схем v5."""
+    from app.services.state.migration_runner import _EXTERNAL_SPECS, register_migrations
+
+    if any(s.store_id == MEMORY_V6_SPEC.store_id and s.from_version == MEMORY_V6_SPEC.from_version
+           for s in _EXTERNAL_SPECS):
+        return
+    register_migrations(MEMORY_V6_SPEC)

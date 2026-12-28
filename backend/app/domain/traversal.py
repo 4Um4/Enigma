@@ -69,6 +69,27 @@ class LocalGeometry:
 
 
 @dataclass(frozen=True)
+class BodyPart:
+    """Локальная часть составного collider rig относительно таза.
+
+    Размеры описывают AABB-габарит части на первом кинематическом этапе;
+    broadphase-навигация продолжает использовать BodyCapabilities.radius/height.
+    """
+
+    zone_id: str
+    offset_x: float = 0.0
+    offset_y: float = 0.0
+    offset_z: float = 0.0
+    size_w: float = 0.0
+    size_h: float = 0.0
+    size_d: float = 0.0
+    mass_share: float = 0.0
+    capsule_axis_x: float = 0.0
+    capsule_axis_y: float = 0.0
+    capsule_axis_z: float = 1.0
+
+
+@dataclass(frozen=True)
 class BodyCapabilities:
     radius: float = 0.35
     height: float = 1.8
@@ -77,6 +98,7 @@ class BodyCapabilities:
     max_jump_height: float = 1.0
     max_jump_distance: float = 2.0
     movement_speed: float = 0.5
+    body_parts: Tuple[BodyPart, ...] = ()
 
 
 @dataclass(frozen=True)

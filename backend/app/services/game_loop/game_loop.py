@@ -602,6 +602,14 @@ class GameLoop:
             _campaign_scenes = self._active_turn_contexts.get(_provider_cid, {})
             if _current_loc and _current_loc in _campaign_scenes:
                 _active_entry = _campaign_scenes[_current_loc]
+            elif len(_campaign_scenes) == 1:
+                # Д-8 фикс (ревью Мастера 2026-12-28): единственная локация в
+                # реестре — однозначный выбор, а не «чужая». Предыдущий код
+                # кричал DEF-1-warning на каждое событие тика (сотни строк/тик,
+                # лог суточного прогона ~857k строк) — шторм маскировал реальные
+                # предупреждения и тормозил I/O. Неоднозначность (>1 локаций)
+                # по-прежнему громкая.
+                _active_entry = next(iter(_campaign_scenes.values()))
             elif _campaign_scenes:
                 _active_entry = next(iter(_campaign_scenes.values()))  # fallback: любая доступная
                 # DEF-1: fail-wrong обязан быть наблюдаемым (был тихий).

@@ -100,7 +100,9 @@ class TestG1TraversalClearsLabel(unittest.TestCase):
         ok = self.projection.apply(scene, self._thick_departure())
         self.assertTrue(ok)
         label = scene["npc_positions"]["tavern_keeper_tornin"]["activity"]
-        self.assertEqual(label, "", "Ярлык должен гаснуть при уходе тела (G1)")
+        # Д-7 фикс (вер­дикт Мастера 2026-12-28): ярлык = ФАКТ движения.
+        # «Занят ничем» не бывает (жизнь непрерывна, §20.1) — идущий NPC идёт.
+        self.assertEqual(label, "walking", "Ярлык в пути = факт движения (Д-7)")
         self.assertIn("tavern_keeper_tornin", scene["active_traversals"])
         self.assertEqual(scene["active_traversals"]["tavern_keeper_tornin"]["status"], "MOVING")
 
@@ -109,7 +111,9 @@ class TestG1TraversalClearsLabel(unittest.TestCase):
         scene["npc_positions"]["tavern_keeper_tornin"]["activity"] = ""
         ok = self.projection.apply(scene, self._thick_departure())
         self.assertTrue(ok)
-        self.assertEqual(scene["npc_positions"]["tavern_keeper_tornin"]["activity"], "")
+        # Д-7: даже ПУСТОЙ ярлык в момент ухода тела становится фактом движения —
+        # пустая активность не переживает создание traversal.
+        self.assertEqual(scene["npc_positions"]["tavern_keeper_tornin"]["activity"], "walking")
 
 
 class TestG2ScheduleLabelProtocol(unittest.TestCase):
