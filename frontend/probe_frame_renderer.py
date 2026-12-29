@@ -54,6 +54,63 @@ from scene_renderer import SceneRenderer  # noqa: E402
 DEFAULT_SIZE = (1280, 720)
 SHEET_CELL = (320, 204)  # 180 картинка + подпись
 SHEET_COLS = 12
+# Окно жизни реплики = TTL шедулера (task_scheduler.get_recent_dialogues:
+# 120 game-сек = 12 тиков). Облачка PROBE-F показывают реплики, дрейнованные
+# в этом окне до тика снимка — те же данные, что видит живая игра.
+BUBBLE_WINDOW_GAME_SEC = 120.0
+
+
+def _delivery_type(exposure: str) -> str:
+    """exposure реплики → стиль пузыря (тот же словарь семантики, что в игре)."""
+    value = str(exposure or "").strip().lower()
+    if value == "shout":
+        return "SHOUT"
+    if value == "whisper":
+        return "WHISPER"
+    return "NORMAL"
+
+
+def _collect_speech_bubbles(scene_state: dict[str, Any], snapshot_time: float) -> dict[str, dict[str, Any]]:
+    """PROBE-F (ТЗ §17.14/§17.15): облачка реплик — из канала игры
+    `scene_state["recent_dialogues"]` (писец task_scheduler.py:1045/375,
+    формат {speaker_id, text, exposure, timestamp, arrival_game_time}).
+
+    Фаза видимости — каноническая, от тика снимка (ТЗ §11.2): реплика
+    показана, если дрейновалась в окне BUBBLE_WINDOW_GAME_SEC до снимка
+    (future не показывается). Последняя реплика на спикера — тот же
+    формат {npc_id: bubble}, что у game_screen.npc_speech_bubbles.
+    Каноническая фаза 1.0 (полное удержание): tick подставлен так, чтобы
+    fade-механика живого FocusRenderer дала alpha 255 — фазовая анимация
+    в кадре не воспроизводится, манифест помечает "phases": "canonical"."""
+    entries = scene_state.get("recent_dialogues")
+    if not isinstance(entries, list):
+        return {}
+    from pygame.time import get_ticks
+
+    now = get_ticks()
+    bubbles: dict[str, dict[str, Any]] = {}
+    for entry in entries:
+        if not isinstance(entry, dict):
+            continue
+        arrival = max(
+            float(entry.get("arrival_game_time", 0.0) or 0.0),
+            float(entry.get("timestamp", 0.0) or 0.0),
+        )
+        if arrival <= snapshot_time - BUBBLE_WINDOW_GAME_SEC or arrival > snapshot_time:
+            continue
+        speaker = str(entry.get("speaker_id") or "")
+        text = str(entry.get("text") or "").strip()
+        if not speaker or not text:
+            continue
+        # Последняя реплика спикера в окне побеждает (порядок append).
+        bubbles[speaker] = {
+            "text": text,
+            "tick": now - 1000,  # каноническая фаза: удержание (0.2с < age < 5с)
+            "delivery_type": _delivery_type(str(entry.get("exposure") or "")),
+            "auditory_clarity": 1.0,
+            "attention_weight": 0.0,
+        }
+    return bubbles
 
 
 def _npc_hp(entry: dict[str, Any]) -> int | None:
@@ -176,8 +233,12 @@ def _draw_activity_overlay(surface: pygame.Surface, record: dict[str, Any]) -> N
 
 
 def render_frame(
-    record: dict[str, Any], size: tuple[int, int], overlay: str = "none"
-) -> tuple[pygame.Surface, list[dict[str, str]]]:
+    record: dict[str, Any],
+    size: tuple[int, int],
+    overlay: str = "none",
+    bubbles: dict[str, dict[str, Any]] | None = None,
+    bubble_renderer: Any = None,
+) -> tuple[pygame.Surface, list[dict[str, str]], dict[str, Any]]:
     """Один кадр = чистая функция снапшота (ТЗ §11.1).
 
     Симметрия (ревью Мастера 2026-12-28 #2): по умолчанию кадр = чистая
@@ -186,7 +247,12 @@ def render_frame(
 
     PROBE-R: вместе с кадром возвращает препятствия, отрисованные
     fallback-прямоугольником (у SceneRenderer спрайта не нашлось) —
-    зарегистрированная заглушка вместо нормального вида."""
+    зарегистрированная заглушка вместо нормального вида.
+
+    PROBE-F: облачка реплик (bubbles из _collect_speech_bubbles) рисуются
+    тем же FocusRenderer, что в живой игре (§17.15 — тест не создаёт
+    собственный визуальный слой; реплики — данные игры). Пузырь без
+    координат спикера в кадре не рисуется — позицию не выдумываем."""
     scene_state = record["scene_state"]
     perceived = _build_perceived_scene(scene_state, PerceptionConfig())
     walls = list(scene_state.get("spatial_walls") or [])
@@ -209,7 +275,7 @@ def render_frame(
                     "cause": "sprite_not_found",
                 }
             )
-    renderer.render(
+    render_coords = renderer.render(
         scene=perceived,
         scene_w=scene_w,
         scene_h=scene_h,
@@ -220,9 +286,29 @@ def render_frame(
         ambient_state=scene_state.get("ambient_phenomenology"),
         bed_occupancy=scene_state.get("bed_occupancy"),
     )
+    bubbles_drawn = 0
+    on_screen: dict[str, dict[str, Any]] = {}
+    if bubble_renderer is not None:
+        npc_coords = render_coords.get("npcs", {}) if isinstance(render_coords, dict) else {}
+        speech_bubbles = bubbles or {}
+        on_screen = {
+            npc_id: bubble
+            for npc_id, bubble in speech_bubbles.items()
+            if npc_id in npc_coords
+        }
+        if on_screen:
+            bubble_renderer.draw_bubbles(
+                surface,
+                npc_coords,
+                on_screen,
+                render_coords.get("player", {}) if isinstance(render_coords, dict) else {},
+                None,
+            )
+            bubbles_drawn = len(on_screen)
     if overlay == "activity":
         _draw_activity_overlay(surface, record)  # диагностический слой (ТЗ §8.4)
-    return surface, obstacle_fallbacks
+    diagnostics = {"bubbles_drawn": bubbles_drawn, "bubbles_in_window": len(bubbles or {}), "bubbles_ids": sorted(on_screen)}
+    return surface, obstacle_fallbacks, diagnostics
 
 
 def _frame_label(record: dict[str, Any]) -> str:
@@ -294,6 +380,7 @@ def main() -> None:
     parser.add_argument("--crop", type=int, default=0, help="крупный план: px (0 = выкл)")
     parser.add_argument("--crop-npc", default="", help="центрировать кроп на НПС")
     parser.add_argument("--overlay", default="none", help="диагностический слой: none | activity (кадр помечается в отчёте)")
+    parser.add_argument("--no-bubbles", action="store_true", help="выключить облачка реплик (PROBE-F; по умолчанию — игровая наблюдаемость)")
     args = parser.parse_args()
 
     in_path = Path(args.in_file)
@@ -332,10 +419,26 @@ def main() -> None:
     report_frames: list[dict[str, Any]] = []
     failed_frames: list[dict[str, Any]] = []
     fallback_register: list[dict[str, Any]] = []
+    bubbles_total = 0
+    # PROBE-F: облачка рисует тот же FocusRenderer, что живая игра
+    # (§17.15: тест не создаёт собственный слой). Без style → литералы,
+    # как в игре без верстака.
+    from focus_renderer import FocusRenderer
+
+    bubble_renderer = None if args.no_bubbles else FocusRenderer(caption_font)
     for index, record in enumerate(records):
         tick = record.get("tick")
         try:
-            surface, obstacle_fallbacks = render_frame(record, size, overlay=args.overlay)
+            scene_state = record.get("scene_state") or {}
+            speech_bubbles = (
+                _collect_speech_bubbles(scene_state, float(record.get("game_time", 0.0) or 0.0))
+                if bubble_renderer is not None
+                else {}
+            )
+            surface, obstacle_fallbacks, diagnostics = render_frame(
+                record, size, overlay=args.overlay, bubbles=speech_bubbles, bubble_renderer=bubble_renderer
+            )
+            bubbles_total += diagnostics["bubbles_drawn"]
             if args.crop or args.crop_npc:
                 surface = _crop_center(surface, args.crop, args.crop_npc, record["scene_state"])
             name = (
@@ -357,6 +460,7 @@ def main() -> None:
                     "npc": record.get("npc"),
                     "group": record.get("group"),
                     "fallbacks": frame_fallbacks,
+                    "bubbles": diagnostics["bubbles_ids"],
                 }
             )
             for entry in frame_fallbacks:
@@ -382,6 +486,23 @@ def main() -> None:
         "sheet_errors": sheet_errors,
         "fallbacks": fallback_register,
         "overlays": [args.overlay] if args.overlay != "none" else [],
+        # PROBE-G (ТЗ §17.4): параметры рендера — воспроизводимость кадра
+        # доказуема (камера/шрифт/восприятие/фаза), а не только результат.
+        "render": {
+            "resolution": f"{size[0]}x{size[1]}",
+            "font": FONT_NAME_MAIN,
+            "font_size_px": caption_font.get_height(),
+            "camera": "centered_on_player",
+            "perception": "PerceptionConfig() (дефолт игры)",
+            "phases": "canonical",
+        },
+        # PROBE-F: облачка реплик — игровая наблюдаемость, канал игры
+        # (recent_dialogues); окно фиксируется — кадр воспроизводим.
+        "speech_bubbles": {
+            "enabled": bubble_renderer is not None,
+            "window_game_sec": BUBBLE_WINDOW_GAME_SEC,
+            "drawn_total": bubbles_total,
+        },
         "hp_source": "body_state.current_hp (поле body_state_hp от frame_probe; ADR-HP-UNIFICATION)",
     }
     (out_dir / "render_report.json").write_text(
@@ -391,7 +512,7 @@ def main() -> None:
     print(
         f"[frame_renderer] ИТОГО: кадров={len(report_frames)} листов={len(sheets)}"
         f" failed_frames={len(failed_frames)} sheet_errors={len(sheet_errors)}"
-        f" fallbacks={len(fallback_register)} -> {out_dir}"
+        f" fallbacks={len(fallback_register)} bubbles={bubbles_total} -> {out_dir}"
     )
     if has_errors:
         raise SystemExit(2)  # громкий сигнал при полном отчёте (PROBE-R п.5–6:
