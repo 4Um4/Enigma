@@ -2,7 +2,8 @@
 """
 path: backend/app/services/npc/attention_config.py
 Назначение: Конфигурация CognitionContext v0 (внимание/рефлекс/ориентация).
-    Feature-флаг COGNITION_V0 (env, default OFF = полный no-op) по прецеденту
+    Feature-флаг COGNITION_V0 (env, default ON с 2026-12-29 по вердикту
+    Мастера; выключение: COGNITION_V0=0) по прецеденту
     ARBITER_ENFORCEMENT (commitment_arbiter.py:35-39): значение читается при
     импорте; тесты monkeypatch-ят атрибут модуля напрямую и не затронуты.
     Здесь же (P2/P3) появятся калибруемые пороги внимания — единый дом
@@ -14,8 +15,10 @@ path: backend/app/services/npc/attention_config.py
 import os
 
 # CognitionContext v0: обнаружение/ориентация/наблюдение (Этапы 1-3 ТЗ).
-# default OFF: тик байтово идентичен легаси (shadow-паттерн ADR-O-363).
-# Rollback: COGNITION_V0 unset/"" = механизм полностью отключён.
+# default ON (вердикт Мастера 2026-12-29 «включить в дефолт», rollout-цикл
+# S362 завершён: baseline+OFF-поведение зафиксированы, micro/SUPERBOX зелёные,
+# F5-сценарий подтверждён в диаг-прогоне pamyat_ovespas v2 — ORIENT/подход).
+# Rollback: COGNITION_V0=0 / "false" / "" — механизм полностью отключён.
 # ── Калибруемые пороги внимания v0 (Устав: без магических чисел в редюсере).
 # Значения стартовые, не законы мира — калибровка через лабораторию (ADR-O-361).
 
@@ -78,8 +81,9 @@ ATTENTION_LOST_EVIDENCE_DECAY: float = 0.85
 ATTENTION_LOST_GC_TICKS: int = 30
 
 
-COGNITION_V0: bool = os.environ.get("COGNITION_V0", "").strip().lower() in (
-    "1",
-    "true",
-    "yes",
+COGNITION_V0: bool = os.environ.get("COGNITION_V0", "1").strip().lower() not in (
+    "0",
+    "false",
+    "no",
+    "",
 )
