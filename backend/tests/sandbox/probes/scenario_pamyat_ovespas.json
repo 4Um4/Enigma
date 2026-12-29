@@ -10,9 +10,12 @@
     { "step": 6, "type": "turn", "action": "ударить Люсю в нос", "partner": "maid_lusya", "expect": "урон Люси; свидетели (Торнин и кто рядом) видят или слышат" },
     { "step": 7, "type": "idle_ticks", "ticks": 10 },
     { "step": 8, "type": "turn", "action": "Торнин, знаешь меня?", "partner": "tavern_keeper_tornin", "expect": "ответ из памяти: овцепас, только что представился; удар по Люсе — если увидел/услышал; тон по отношениям" },
-    { "step": 9, "type": "idle_ticks", "ticks": 4100 },
-    { "step": 10, "type": "clock" },
-    { "step": 11, "type": "turn", "action": "Торнин, знаешь меня?", "partner": "tavern_keeper_tornin", "expect": "ответ через сутки: помнит вчерашнего овцепаса и вчерашний удар, не путает со сегодняшним днём" }
+    { "step": 9, "type": "memory_dump", "npcs": ["tavern_keeper_tornin"], "expect": "СРАЗУ: факт знакомства и удар в памяти Торнина (детерминированный, без LLM)" },
+    { "step": 10, "type": "idle_ticks", "ticks": 4090 },
+    { "step": 11, "type": "clock" },
+    { "step": 12, "type": "memory_dump", "npcs": ["tavern_keeper_tornin"], "expect": "ЧЕРЕЗ СУТКИ: те же факты живы (decay 0.05/день; инвариант «был разговор не умирает»)" },
+    { "step": 13, "type": "turn", "action": "Торнин, знаешь меня?", "partner": "tavern_keeper_tornin", "expect": "ответ через сутки: помнит вчерашнего овцепаса и вчерашний удар, не путает со сегодняшним днём" },
+    { "step": 14, "type": "memory_dump", "npcs": ["tavern_keeper_tornin"], "expect": "после финального вопроса: память консолидирована" }
   ],
   "probe": {
     "until": "tick:4200",
