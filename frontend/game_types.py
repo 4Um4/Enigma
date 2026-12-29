@@ -80,6 +80,12 @@ class PerceivedEntity:
     delivery_type: str = "NORMAL"
     current_expression: str = "neutral"  # S172: Visual Casting System (tense, shouting, etc.)
 
+    # --- П3: тело (ADR ТЗ PROBE-01 §17.15, вердикт Мастера 2026-12-29) ---
+    # Проекция body_state (SSOT, ADR-HP-UNIFICATION). None = данные не дошли —
+    # полоска/слово не рисуются (неизвестность не маскируется здоровьем).
+    hp: Optional[int] = None
+    max_hp: Optional[int] = None
+
     # --- Traversal Layer (Спринт 30: Dual-Time Ontology) ---
     # Бэкенд компрессирует время, фронтенд разархивирует его непрерывным движением
     traversal_status: str = "IDLE"  # PENDING, MOVING, ARRIVED, CANCELLED

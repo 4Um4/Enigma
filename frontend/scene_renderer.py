@@ -40,6 +40,7 @@ from game_types import (  # noqa: E402
     PerceivedEntity,
     PerceivedScene,
 )
+from i18n import health_word  # noqa: E402  # П3: слово шкалы здоровья (данные)
 from map_editor.sprite_registry import get_entity_sprite, sprite_registry  # noqa: E402
 
 # S176: Путь к файлам кампаний для загрузки кастомных спрайтов
@@ -612,6 +613,13 @@ class SceneRenderer:
             # Inference badges — маленькие индикаторы
             self._draw_inference_badges(entity, sx, sy + radius + 4)
 
+            # П3 (вердикт Мастера 2026-12-29 «всё одобряю», ТЗ PROBE-01 §17.15):
+            # полоска ОЗ под НПС + слово шкалы. hp None = данные не дошли —
+            # не рисуем (неизвестность не маскируется «Здоров»); body_hidden
+            # (спящий на кровати) — тела нет, бейджа нет.
+            if getattr(entity, "hp", None) is not None and not getattr(entity, "body_hidden", False):
+                self._draw_hp_bar(entity, sx, sy + radius + 14)
+
             # BUG-S120.3: Текст проявлений рисуется выше (ADR-MANIFEST), квадраты убраны
             # BUG-P1-01: Рисуем конус взгляда (сектор) по body_heading
             if hasattr(entity, "body_heading"):
@@ -739,6 +747,38 @@ class SceneRenderer:
             if color and inf.confidence > 0.4:
                 pygame.draw.circle(self.screen, color, (sx + x_offset, sy), 3)
                 x_offset += 8
+
+    # П3: геометрия полоски ОЗ (константы — стиль окрестности имён/бейджей)
+    _HP_BAR_W = 36
+    _HP_BAR_H = 4
+
+    def _draw_hp_bar(self, entity: PerceivedEntity, sx: int, sy: int) -> None:
+        """П3 (ТЗ PROBE-01 §17.15): полоска ОЗ под НПС + слово шкалы рядом.
+
+        Шкала слов — данные (i18n.HEALTH_SCALE), одна для UI и ответов НПС;
+        цифры игроку не показываются (вердикт Мастера 2026-12-28: слова вместо
+        цифр; цифры — только симуляция/PROBE state_diff). Полоска — пропорция
+        hp/max_hp; нет max_hp (None) — слово без полоски (доля не вычислима).
+        """
+        hp = float(entity.hp or 0)
+        max_hp = getattr(entity, "max_hp", None)
+        word = health_word(entity.hp, max_hp)
+        if not word:
+            return
+
+        _w, _h = self._HP_BAR_W, self._HP_BAR_H
+        _x = sx - _w // 2
+        if max_hp and max_hp > 0:
+            # Подложка + доля: тёмная база, тело полоски — приглушённый бордовый
+            # (без «весёлых» зелёных/красных — стиль серо-приглушённой игры).
+            pygame.draw.rect(self.screen, (40, 36, 34), (_x, sy, _w, _h), border_radius=2)
+            _frac = max(0.0, min(1.0, hp / float(max_hp)))
+            _fill_w = max(2, int(_w * _frac)) if _frac > 0 else 0
+            if _fill_w:
+                pygame.draw.rect(self.screen, (150, 60, 50), (_x, sy, _fill_w, _h), border_radius=2)
+
+        _label = self.font_tooltip.render(word, True, (170, 160, 155))
+        self.screen.blit(_label, (sx - _label.get_width() // 2, sy + _h + 2))
 
     def _draw_player(
         self,

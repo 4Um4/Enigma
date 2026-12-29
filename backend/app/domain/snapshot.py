@@ -88,6 +88,13 @@ class NPCPositionDTO:
     exertion_level: float = 0.0  # ETKE-IK: Уровень усталости (0.0-1.0)
     in_transition: bool = False  # M3: NPC в boundary_dwell (стоит в двери) — рендер «идёт»
     body_hidden: bool = False  # FEAT-01: тело спящего не рисуется (visible=True сохраняется)
+    # П3 (ADR в ТЗ PROBE-01 §17.15, вердикт Мастера 2026-12-29 «всё одобряю»):
+    # проекция SSOT body_state (ADR-HP-UNIFICATION). None = данные не дошли —
+    # фронт не рисует бейдж (неизвестность не маскируется здоровьем).
+    # max_hp приложен к одобренному проекту (там был только hp): без него
+    # доля hp/макс не вычислима честно — 100-магию не заводим.
+    hp: Optional[int] = None
+    max_hp: Optional[int] = None
 
 
 @dataclass(frozen=True)

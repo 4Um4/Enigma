@@ -162,6 +162,37 @@ def activity_ru(activity_key: str) -> str:
     return t(f"act:{activity_key}", activity_key.replace("_", " "))
 
 
+# П3 (вердикт Мастера 2026-12-28 «слова вместо цифр»): шкала здоровья —
+# ДАННЫЕ (правятся здесь, не в рендере), одна для UI и для ответов НПС о
+# самочувствии (эпистемика §17: персонаж знает слово, не цифру).
+# Калибровочные пороги доли hp/max_hp (ТЗ PROBE-01 §17.15): НИЖНИЕ границы
+# диапазонов, порядок строго убывающий; слово = первый порог ≤ доля.
+HEALTH_SCALE: list[tuple[float, str]] = [
+    (0.90, "health:healthy"),    # ≥ 90% — Здоров
+    (0.60, "health:bad"),        # ≥ 60% — Плохо (видны следы побоев)
+    (0.30, "health:wounded"),    # ≥ 30% — Ранен
+    (0.05, "health:terrible"),   # ≥ 5% — Херово
+    (0.0, "health:half_faint"),  # < 5% — Полуобморок (стык consciousness — TODO: отдельный канал)
+]
+
+L["health:healthy"] = "Здоров"
+L["health:bad"] = "Плохо"
+L["health:wounded"] = "Ранен"
+L["health:terrible"] = "Херово"
+L["health:half_faint"] = "Полуобморок"
+
+
+def health_word(hp: float | None, max_hp: float | None) -> str:
+    """Доля hp → слово шкалы (ЕДИНАЯ точка для UI и симуляции)."""
+    if hp is None or not max_hp:
+        return ""  # нет данных — честно пусто (не «Здоров»)
+    fraction = float(hp) / float(max_hp)
+    for threshold, key in HEALTH_SCALE:
+        if fraction >= threshold:
+            return t(key)
+    return t(HEALTH_SCALE[-1][1])
+
+
 def manifest_color(manifest_key: str):
     """Цвет по типу физического проявления (НЕ эмоция!).
     Холодные = застывание. Серые = потеря координации. Тёплые = избыточная моторика. Тёмные = деградация."""

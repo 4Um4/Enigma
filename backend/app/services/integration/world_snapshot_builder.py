@@ -65,7 +65,7 @@ class WorldSnapshotBuilder:
         if not scene_state:
             return self._empty_snapshot(tick, recent_dialogues)
 
-        npc_positions = self._extract_npc_positions(scene_state)
+        npc_positions = self._extract_npc_positions(scene_state, all_npcs_raw=all_npcs_raw)
         bed_occupancy = self._extract_bed_occupancy(scene_state)
 
         # INV-DEF: Проверка инвариантов WorldSnapshot
@@ -260,7 +260,7 @@ class WorldSnapshotBuilder:
             observed_facts=getattr(domain_perception, "observed_facts", []),  # noqa: ENIGMA002
         )
 
-    def _extract_npc_positions(self, scene_state: Dict) -> Dict[str, NPCPositionDTO]:
+    def _extract_npc_positions(self, scene_state: Dict, all_npcs_raw: Optional[List[Dict]] = None) -> Dict[str, NPCPositionDTO]:
         """Вытаскивает позиции NPC из scene_state['npc_positions'].
         БАГ I FIX: Фильтрует NPC по текущей локации — NPC в других локациях не отрисовываются.
         A2-FIX: Возвращает Dict[str, NPCPositionDTO] напрямую, не List."""
@@ -286,6 +286,19 @@ class WorldSnapshotBuilder:
         # «полюбому» — и в going_to_sleep, и в sleeping; возврат тела —
         # уход с BED-узла (снапшот пересчитывается каждый тик).
         _bed_nodes = {obs.get("bed_node") for obs in scene_state.get("spatial_obstacles", []) if obs.get("bed_node")}
+
+        # П3 (ADR ТЗ PROBE-01 §17.15): hp-карта из SSOT body_state
+        # (ADR-HP-UNIFICATION). all_npcs_raw — живые NPC с body_state
+        # (game_loop: страховка BODY_STATE_HEALTHY). Нет NPC в карте →
+        # hp=None: фронт не рисует бейдж, не маскирует неизвестность.
+        _hp_map: Dict[str, Dict[str, Any]] = {}
+        for _npc in all_npcs_raw or []:
+            if not isinstance(_npc, dict):
+                continue
+            _nid = str(_npc.get("npc_id") or _npc.get("id") or "")
+            _bs = _npc.get("body_state")
+            if _nid and isinstance(_bs, dict):
+                _hp_map[_nid] = _bs
 
         for npc_id, data in npc_positions.items():
             # ADR-048: player читается через _extract_player_position,
@@ -324,6 +337,19 @@ class WorldSnapshotBuilder:
                 velocity=data.get("velocity", (0.0, 0.0)),
                 exertion_level=data.get("exertion_level", 0.0),
                 in_transition=npc_id in (scene_state.get("boundary_dwell") or {}),
+                # П3: проекция тела в снапшот (None = нет данных — не рисуем)
+                hp=(
+                    int(_hp_map[npc_id]["current_hp"])
+                    if npc_id in _hp_map
+                    and isinstance(_hp_map[npc_id].get("current_hp"), (int, float))
+                    else None
+                ),
+                max_hp=(
+                    int(_hp_map[npc_id]["max_hp"])
+                    if npc_id in _hp_map
+                    and isinstance(_hp_map[npc_id].get("max_hp"), (int, float))
+                    else None
+                ),
             )
 
         return result

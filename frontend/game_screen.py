@@ -167,6 +167,22 @@ def _build_perceived_scene(scene_state: dict, config: PerceptionConfig) -> Perce
                 activity=npc_data.get("activity", "idle"),
                 in_transition=bool(npc_data.get("in_transition", False)),
                 body_hidden=bool(npc_data.get("body_hidden", False)),
+                # П3: тело в снапшоте (канон DTO hp/max_hp; body_state_hp —
+                # пробный писец frame_probe). None = не рисуем (честно пусто).
+                hp=next(
+                    (
+                        int(v)
+                        for k in ("hp", "body_state_hp")
+                        for v in [npc_data.get(k)]
+                        if isinstance(v, (int, float))
+                    ),
+                    None,
+                ),
+                max_hp=(
+                    int(npc_data["max_hp"])
+                    if isinstance(npc_data.get("max_hp"), (int, float))
+                    else None
+                ),
                 in_attention=(config.player_focus.focus_entity_id == npc_id),
                 inferences=_inferences,
                 # Спринт 30: Каузальная презентация. Передаем кинематику в рендерер для непрерывного lerp
