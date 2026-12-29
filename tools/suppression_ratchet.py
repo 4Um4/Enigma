@@ -31,7 +31,7 @@ BASELINE_PATH = Path(__file__).resolve().parent / "suppression_baseline.json"
 # Каталоги скана: код + тесты (доки/аудиты не код).
 SCAN_DIRS = ("backend", "frontend", "tools")
 
-# noqa: считаем ПО КОДАМ: `# noqa` без кодов = 1 подавление; `# noqa: A123, B456` = 2.
+# noqa: считаем ПО КОДАМ: без кодов = 1 подавление; с кодами A123, B456 = 2.
 _NOQA_RE = re.compile(r"#\s*noqa\b(?::\s*(?P<codes>[A-Z][0-9]+(?:\s*,\s*[A-Z][0-9]+)*))?")
 # pytest-маркеры подавления (строчные имена после mark.).
 _PYTEST_MARK_RE = re.compile(r"@pytest\.mark\.(skip|skipif|xfail)\b")
