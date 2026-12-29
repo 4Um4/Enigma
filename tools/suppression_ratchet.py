@@ -7,10 +7,10 @@
 #   docs/MUTATIONS.md). Новый подавляющий комментарий/маркер по умолчанию
 #   = FAIL: сначала доказать нужность, потом записать в baseline.
 # Что считается:
-#   noqa:      `# noqa` / `# noqa: CODE` (split по кодам — счёт подавлений, не строк);
+#   noqa:      комментарий noqa / noqa с кодами (split по кодам — счёт подавлений, не строк);
 #   pytest:    @pytest.mark.skip, @pytest.mark.skipif, @pytest.mark.xfail,
 #              pytest.skip(...), pytest.xfail(...) — только .py в tests;
-#   mypy/ruff: `# type: ignore`, `# mypy: ignore-errors` (строки).
+#   mypy/ruff: `type: ignore`, `mypy: ignore-errors` (строки).
 # Зависимости: стандартная библиотека (re, sys, json, pathlib).
 # Основные сущности: SUPPRESSION_PATTERNS, count_suppressions(), main().
 # Запуск: из корня репозитория (локально или в CI static-analysis).
