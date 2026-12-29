@@ -7,7 +7,7 @@
 #   docs/MUTATIONS.md). Новый подавляющий комментарий/маркер по умолчанию
 #   = FAIL: сначала доказать нужность, потом записать в baseline.
 # Что считается:
-#   noqa:      комментарий noqa / noqa с кодами (split по кодам — счёт подавлений, не строк);
+#   подавители noqa (с кодами/без) — счёт по кодам, не строк;
 #   pytest:    @pytest.mark.skip, @pytest.mark.skipif, @pytest.mark.xfail,
 #              pytest.skip(...), pytest.xfail(...) — только .py в tests;
 #   mypy/ruff: `type: ignore`, `mypy: ignore-errors` (строки).
@@ -31,7 +31,7 @@ BASELINE_PATH = Path(__file__).resolve().parent / "suppression_baseline.json"
 # Каталоги скана: код + тесты (доки/аудиты не код).
 SCAN_DIRS = ("backend", "frontend", "tools")
 
-# noqa: считаем ПО КОДАМ: без кодов = 1 подавление; с кодами A123, B456 = 2.
+# Считаем подавители noqa ПО КОДАМ: без кодов = 1 подавление; с кодами A123, B456 = 2.
 _NOQA_RE = re.compile(r"#\s*noqa\b(?::\s*(?P<codes>[A-Z][0-9]+(?:\s*,\s*[A-Z][0-9]+)*))?")
 # pytest-маркеры подавления (строчные имена после mark.).
 _PYTEST_MARK_RE = re.compile(r"@pytest\.mark\.(skip|skipif|xfail)\b")
