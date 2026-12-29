@@ -5,6 +5,7 @@
 
 | Утилита | Назначение |
 |---|---|
+| `suppression_ratchet.py` | Ф-9 (аудит Мастера 2026-12-29): храповик подавлений — noqa (по кодам), pytest skip/xfail, type: ignore, mypy ignore-errors. Рост → exit 1 (повышение baseline — только по вердикту Мастера); снижение легально (`--update-baseline`). Baseline: `tools/suppression_baseline.json` |
 | `sync_trees.py` | Ф-6 (вердикт 2026-12-29): проверяемый перенос путей между рабочими деревьями с гейтами (staged ⊆ список, add явным списком, без push). Пример: `python tools/sync_trees.py --from . --to ../Enigma_094_publish --paths docs/MUTATIONS.md --message "sync: ..."` |
 | `APS.py` | Анализ графа зависимостей `backend/app` → `deps_compressed.json` + `deps_stats.json` (в корне репо). Артефакты не tracked — регенерируются запуском |
 | `cycle_detector.py` | Поиск циклов в `deps_compressed.json` (сначала запустить `tools/APS.py`) |

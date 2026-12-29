@@ -1,0 +1,8 @@
+{
+ "counts": {
+  "mypy_ignore": 0,
+  "noqa": 1135,
+  "pytest_skip_xfail": 61,
+  "type_ignore": 79
+ }
+}
