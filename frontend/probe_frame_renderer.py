@@ -495,6 +495,9 @@ def main() -> None:
             "camera": "centered_on_player",
             "perception": "PerceptionConfig() (дефолт игры)",
             "phases": "canonical",
+            # PROBE-G §17.4: семя — детерминированное от тика
+            # (tick_orchestrator:1160 rng_seed=ctx.tick_number; кадр = f(tick)).
+            "rng_seed": "tick_number (tick_orchestrator:1160)",
         },
         # PROBE-F: облачка реплик — игровая наблюдаемость, канал игры
         # (recent_dialogues); окно фиксируется — кадр воспроизводим.

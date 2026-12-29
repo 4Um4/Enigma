@@ -616,9 +616,12 @@ class SceneRenderer:
             # П3 (вердикт Мастера 2026-12-29 «всё одобряю», ТЗ PROBE-01 §17.15):
             # полоска ОЗ под НПС + слово шкалы. hp None = данные не дошли —
             # не рисуем (неизвестность не маскируется «Здоров»); body_hidden
-            # (спящий на кровати) — тела нет, бейджа нет.
+            # (спящий на кровати) — тела нет, бейджа нет. Смещение — ниже
+            # манифест-зоны (focus_renderer.draw_manifestations рисует текст
+            # на sy+radius+14; полоска не должна под ним прятаться).
             if getattr(entity, "hp", None) is not None and not getattr(entity, "body_hidden", False):
-                self._draw_hp_bar(entity, sx, sy + radius + 14)
+                _hp_y = sy + radius + 14 + self.font_small.get_height() + 2
+                self._draw_hp_bar(entity, sx, _hp_y)
 
             # BUG-S120.3: Текст проявлений рисуется выше (ADR-MANIFEST), квадраты убраны
             # BUG-P1-01: Рисуем конус взгляда (сектор) по body_heading
