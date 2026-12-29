@@ -12,7 +12,7 @@ from typing import Optional
 
 import pygame
 from constants import COLOR_MANIFEST_DEFAULT
-from i18n import t  # noqa: E402  # M4: лейблы состояний
+from i18n import activity_ru, t  # noqa: E402  # M4: лейблы состояний; П3: занятия
 
 
 class FocusRenderer:
@@ -137,6 +137,20 @@ class FocusRenderer:
                 continue
 
             _activity = getattr(entity, "activity", "idle")
+
+            # П3 (вердикт Мастера 2026-12-29, ТЗ PROBE-01 §17.15): постоянный
+            # словесный индикатор занятия в игре — те же слова, что показывал
+            # PROBE activity-overlay (закон симметрии: что видно в кадре пробы,
+            # видно и в игре). idle не подписываем — «без дела» над каждым
+            # свободным NPC превращает лейбл в шум. sleeping/going_to_sleep и
+            # in_transition имеют собственные постоянные маркеры выше.
+            if (
+                _activity not in ("idle", "sleeping", "going_to_sleep")
+                and not getattr(entity, "in_transition", False)
+            ):
+                _act_lbl = self.font_small.render(activity_ru(_activity), True, (150, 150, 170))
+                _lbl_y = _coords["sy"] - _coords["radius"] - 46
+                screen.blit(_act_lbl, (_coords["sx"] - _act_lbl.get_width() // 2, _lbl_y))
 
             # S165: Запускаем таймер только при смене активности
             if _activity != self._activity_cache.get(entity.entity_id):
