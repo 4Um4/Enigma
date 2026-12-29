@@ -108,6 +108,20 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
     "event_memory.secret_id": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
     "event_memory.fulfilled": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
     "event_memory.contract_ref": FieldCausality("DEBT", organ="memory", terminal=None, authority="CG-D-11"),
+    # SP-4A (ADR-O-465): режим организма NORMAL/STRAINED/SURVIVAL/CRITICAL —
+    # writer survival_mode_step (world_pass, единственный), читатель —
+    # viability_constraints → Activity Constraints (SP-4C).
+    "body_state.survival_mode": FieldCausality(
+        "DEBT", organ="body", terminal="decision", authority="ADR-O-465"
+    ),
+    # SP-3 (ADR-O-462 §13): долги восстановления (список) — писатели
+    # body_reserve ops, читатель world_pass (внутренний контур тела).
+    "body_state.recovery_debts": FieldCausality("DEBT", organ="body", terminal=None, authority="ADR-O-462"),
+    # Персист-колонка SQLite (sqlite_store): id записи события при сохранении.
+    "event_memory.event_id": FieldCausality("DEBT", organ="memory", terminal="persistence", authority="ADR-O-414"),
+    # День последнего применения decay (working_memory.apply_decay — единственный
+    # писатель; читатель sqlite_store/восстановление).
+    "event_memory.last_decay_day": FieldCausality("DEBT", organ="memory", terminal="persistence", authority="ADR-O-414"),
     "event_memory.is_compressed": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
     "event_memory.compressed_from": FieldCausality("DEBT", organ="memory", terminal=None, authority="CG-D-12"),
     "event_memory.actor_id": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),

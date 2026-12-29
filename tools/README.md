@@ -9,6 +9,7 @@
 | `sync_trees.py` | Ф-6 (вердикт 2026-12-29): проверяемый перенос путей между рабочими деревьями с гейтами (staged ⊆ список, add явным списком, без push). Пример: `python tools/sync_trees.py --from . --to ../Enigma_094_publish --paths docs/MUTATIONS.md --message "sync: ..."` |
 | `APS.py` | Анализ графа зависимостей `backend/app` → `deps_compressed.json` + `deps_stats.json` (в корне репо). Артефакты не tracked — регенерируются запуском |
 | `cycle_detector.py` | Поиск циклов в `deps_compressed.json` (сначала запустить `tools/APS.py`) |
+| `llm_reaper.py` | Чистка llama-сирот (просьба Мастера 2026-12-29): работяга = слушает :8181; сирота = llama без порта — убивается `--clean`; неиспользуемый работяг (lease=0) — только `--clean --kill-idle` (по замыслу сервер «горячий»); чужие процессы не трогает. Запуск после live-прогонов |
 | `llm_server_manager.py` | Управление локальным LLM-сервером (llama.cpp: старт/стоп/health) |
 | `validate_doc_refs.py` | Проверка существования путей, упомянутых в docs/*.md |
 | `preflight.py` | Предзапусковая проверка окружения backend |
