@@ -24,9 +24,19 @@ class Phase1InputDeps:
 
 
 def publish_player_intent(ctx: _TickContext, intent: Any) -> None:
-    """Публикация разрешенного намерения игрока в шину."""
-    from app.domain.events import EventDTO
-    from app.services.events.event_bus import get_event_bus
+    """Публикация разрешенного намерения игрока в шину.
+
+    П3-фикс двухистинности (вердикт Мастера 2026-12-29, ТЗ PROBE-01 §17.17-2):
+    attack-класс публикуется ТОЛЬКО за WV-гейтом —
+    `turn_pipeline: publish_classified_player_event` (PLAYER_ATTACKED, гейт:
+    dm_result.is_valid + not action_rejected + BodyArbiter AUTHORIZED).
+    Публикация факта атаки здесь (до World Validation) создавала фантом:
+    NPC-контур потреблял событие-намерение как факт даже на промахе
+    (диаг pamyat_ovespas: 4×ATTACK при цели в 8.9 м; combat при этом честно
+    давал miss). Замах (WV-отклонение) — dm_phase кладёт в hub_event
+    PLAYER_ATTACK_ATTEMPTED: свидетели с LOS реагируют спектром
+    (WARN/FLEE), цель — право на самооборону (decision_hub).
+    """
     from app.services.events.event_types import EventType
 
     _evt_map = {
@@ -34,6 +44,15 @@ def publish_player_intent(ctx: _TickContext, intent: Any) -> None:
         "player_attacks": EventType.PLAYER_ATTACKS,
     }
     _act = getattr(intent, "action", "") or ""  # noqa: ENIGMA002
+    if _act in _evt_map:
+        # Атака: факт публикуется после WV (см. docstring). Здесь молчание —
+        # не потеря события, а перенос публикации за физическую валидацию.
+        logger.info("[ATTEMPT] publish_player_intent: attack deferred to WV-gate (попытка ≠ событие)")
+        return
+
+    from app.domain.events import EventDTO
+    from app.services.events.event_bus import get_event_bus
+
     _resolved_type = _evt_map.get(_act, EventType.PLAYER_INTERACTS)
 
     _params = getattr(intent, "parameters", None)  # noqa: ENIGMA002

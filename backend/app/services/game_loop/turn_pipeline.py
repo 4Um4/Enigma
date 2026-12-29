@@ -526,6 +526,37 @@ class TurnPipeline:
             _dp = (_lg_la(shared_context, "dialogue_partner", "") or "").strip()
             _dp_valid = bool(_dp) and _dp in (scene_state.get("npc_positions") or {})
 
+            # П3-фикс двухистинности (вердикт Мастера 2026-12-29, §17.17-2):
+            # WV вердикт готов — немедленно пересматриваем hub_event для
+            # NPC-фазы. Отклонённая атака = ЗАМАХ (player_attack_attempted,
+            # success=False): свидетели с LOS реагируют спектром (WARN/FLEE),
+            # цель — право на самооборону (decision_hub); тип player_attacks
+            # остаётся только для валидного удара («попытка ≠ событие» —
+            # диагностика pamyat_ovespas: 4×ATTACK на промахе из 8.9 м).
+            # Здесь, а не в dm_phase: action_rejected известен только теперь
+            # (dm_phase отработал до WV).
+            if _wv_rejected and _ctx.hub_event is not None:
+                from app.services.events.event_types import EventType
+
+                _hub_et = _ctx.hub_event.event_type
+                _hub_et_val = _hub_et.value if hasattr(_hub_et, "value") else str(_hub_et)
+                if _hub_et_val in (
+                    EventType.PLAYER_ATTACKS.value,
+                    EventType.PLAYER_ATTACK.value,
+                    "player_attacks",
+                    "player_attack",
+                ):
+                    import dataclasses as _dc_hub
+
+                    _ctx.hub_event = _dc_hub.replace(
+                        _ctx.hub_event,
+                        event_type=EventType.PLAYER_ATTACK_ATTEMPTED,
+                        success=False,
+                    )
+                    logger.warning(
+                        "[ATTEMPT] hub_event: player_attacks → player_attack_attempted (WV-отклонение; замах ≠ факт)"
+                    )
+
             # Step 3.2 Stage C2b: SOCIOAL_ACTION публикуется только при
             # BodyArbiter AUTHORIZED и WV не отклонил. Fail-closed.
             # Перемещено после BodyArbiter и WV.

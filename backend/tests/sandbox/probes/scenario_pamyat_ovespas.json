@@ -5,7 +5,7 @@
     { "step": 1, "type": "idle_ticks", "ticks": 5 },
     { "step": 2, "type": "turn", "action": "Здравствуй, Торнин. Я овцепас, моё дело — овцы.", "partner": "tavern_keeper_tornin", "expect": "знакомство записано в память Торнина как факт встречи" },
     { "step": 3, "type": "idle_ticks", "ticks": 10 },
-    { "step": 4, "type": "turn", "action": "подойти к Люсе вплотную", "partner": "maid_lusya", "expect": "игрок рядом с Люсей (досягаемость 2.0 м); слой внимания NPC отмечает приближение" },
+    { "step": 4, "type": "turn", "action": "подойти к Люсе вплотную", "expect": "игрок рядом с Люсей (досягаемость 2.0 м); слой внимания NPC отмечает приближение; БЕЗ partner — иначе ход распознаётся как диалог издалека (урок v3: partner → DIALOGUE-режим, движения нет)" },
     { "step": 5, "type": "idle_ticks", "ticks": 15 },
     { "step": 6, "type": "turn", "action": "ударить Люсю в нос", "partner": "maid_lusya", "expect": "урон Люси; свидетели (Торнин и кто рядом) видят или слышат" },
     { "step": 7, "type": "idle_ticks", "ticks": 10 },

@@ -262,6 +262,9 @@ def run_dm_phase(
                 logger.warning("[DM_PHASE] scene_manager not found in game_loop. LoS change skipped.")
         # ADR-ACTION-BRIDGE: Гарантируем, что DecisionHub получит EventContext, а не EventDTO.
         # EventDTO имеет поле 'type', EventContext имеет 'event_type' и прямые поля семантики.
+        # П3 (§17.17-2): hub_event здесь — по классификации Router; если WV
+        # отклонит атаку, пересмотр на PLAYER_ATTACK_ATTEMPTED делается
+        # turn_pipeline ПОСЛЕ WV-блока (action_rejected здесь ещё неизвестен).
         _raw_event = dm_result.event_context
         if isinstance(_raw_event, HubEventContext):
             _base_event = _raw_event

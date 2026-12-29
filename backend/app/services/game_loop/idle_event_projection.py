@@ -119,6 +119,9 @@ EXCLUDED_EVENT_TYPES: Dict[EventType, str] = {
     EventType.PLAYER_ATTACKED: "авторство игрока",
     EventType.PLAYER_ATTACK: "авторство игрока",
     EventType.PLAYER_ATTACKS: "авторство игрока",
+    # П3 (§17.17-2): замах — попытка без физики (WV-отклонение); эмоции
+    # видевших — reaction_subscriber (мягче факта); урона не несёт.
+    EventType.PLAYER_ATTACK_ATTEMPTED: "авторство игрока (попытка: эмоции свидетелей, без физики)",
     EventType.PLAYER_INSULTS: "авторство игрока",
     EventType.PLAYER_THREATENS: "авторство игрока",
     EventType.PLAYER_HELPERS: "авторство игрока",

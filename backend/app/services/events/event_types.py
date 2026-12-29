@@ -86,6 +86,13 @@ class EventType(str, Enum):
     PLAYER_ASKS_WHY = "player_asks_why"
     PLAYER_INTERACTS = "player_interacts"
     PLAYER_ATTACKS = "player_attacks"
+    # П3-фикс двухистинности (вердикт Мастера 2026-12-29, ТЗ PROBE-01 §17.17-2):
+    # замах с промахом (WV-отклонение: цель вне досягаемости) — НЕ факт атаки
+    # (player_attacks публикуется за WV-гейтом), но и НЕ невидимость:
+    # свидетели с LOS видят замах и реагируют спектром (заорать/ответить/
+    # убежать — по оценке ситуации; attack-скор привилегии НЕ получает,
+    # цель замаха получает право на самооборону).
+    PLAYER_ATTACK_ATTEMPTED = "player_attack_attempted"
 
     # ── S4: Semantic Pipeline — социальные/экономические интенты ──────────
     OFFER_JOB = "offer_job"

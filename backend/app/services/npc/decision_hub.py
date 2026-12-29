@@ -832,14 +832,24 @@ class DecisionHub:
 
         # ADR-O-112: Пост-хок буст самообороны. Провокация насилием конвертирует
         # страх в ярость — ATTACK должен быть конкурентоспособен с FLEE.
+        # П3 (§17.17-2): замах (player_attack_attempted) — та же труба
+        # самообороны/страха, но провокация-факт в _PROVOCATION_TYPES НЕ
+        # включает его для свидетелей (спектр WARN/FLEE, не автоАТТАК).
         _et = event.event_type
         _et_val = _et.value if hasattr(_et, "value") else str(_et)
         _is_violence = _et in (
             "player_attacks",
             "PLAYER_ATTACKED",
+            "player_attack_attempted",
             "combat",
             "capture",
-        ) or _et_val in ("player_attacks", "PLAYER_ATTACKED", "combat", "capture")
+        ) or _et_val in (
+            "player_attacks",
+            "PLAYER_ATTACKED",
+            "player_attack_attempted",
+            "combat",
+            "capture",
+        )
         if _is_violence:
             # GAP10 FIX: Самозащита — ТОЛЬКО для цели атаки.
             # Свидетели должны бояться, а не нападать.
@@ -1535,6 +1545,11 @@ class DecisionHub:
         elif intent in (Intent.ATTACK.value, Intent.INTIMIDATE.value):
             # Агрессия требует явной провокации — строковое сравнение (EventContext.event_type: str)
             # Без провокации штраф -0.54 делает ATTACK хуже чем TALK/WARN
+            # П3 (§17.17-2, вердикт Мастера): замах (player_attack_attempted) —
+            # провокация ТОЛЬКО для цели (её замахнулись ударить — «ударить в
+            # ответ»); свидетели конверсию страха в ярость НЕ получают —
+            # их спектр: заорать (WARN/CALL_FOR_HELP) / убежать (FLEE), а
+            # ATTACK только через высокие угрозы/агрессию (S118).
             _PROVOCATION_TYPES = {
                 "player_attacks",
                 "PLAYER_ATTACKED",
@@ -1555,9 +1570,13 @@ class DecisionHub:
 
             _et = event.event_type
             _et_val = _et.value if hasattr(_et, "value") else str(_et)
+            _is_attack_attempt_on_me = _et_val == "player_attack_attempted" and (
+                event.target_id is not None and event.target_id == state.npc_id
+            )
             is_provoked = (
                 _et in _PROVOCATION_TYPES
                 or _et_val in _PROVOCATION_TYPES
+                or _is_attack_attempt_on_me
                 or threat_level >= PROVOCATION_THREAT_THRESHOLD
                 or _is_high_threat  # S118: Триггер из PerceptualKernel
             )
@@ -1702,14 +1721,23 @@ class DecisionHub:
 
         # Близкое насилие: страх определяет, насколько это угрожает (S72)
         # ADR-O-112 FIX: Добавлен "PLAYER_ATTACKED" (legacy alias) для снятия слепоты DecisionHub
+        # П3 (§17.17-2): замах — в той же трубе релевантности (видевшие замах
+        # реагируют: заорать/убежать/ответить — по оценке ситуации).
         _et = event.event_type
         _et_val = _et.value if hasattr(_et, "value") else str(_et)
         _is_violence = _et in (
             "player_attacks",
             "PLAYER_ATTACKED",
+            "player_attack_attempted",
             "combat",
             "capture",
-        ) or _et_val in ("player_attacks", "PLAYER_ATTACKED", "combat", "capture")
+        ) or _et_val in (
+            "player_attacks",
+            "PLAYER_ATTACKED",
+            "player_attack_attempted",
+            "combat",
+            "capture",
+        )
         if _is_violence and event.distance <= 10.0:
             # S72: Страх модулирует реакцию на насилие.
             # fear=0.25 (нейтральный) → +0.5×intensity (как раньше)
@@ -2317,6 +2345,7 @@ class DecisionHub:
         if intent in (Intent.ATTACK.value, Intent.INTIMIDATE.value) and _d97_et_val in (
             "player_attacks",
             "PLAYER_ATTACKED",
+            "player_attack_attempted",
             "actor_attacks",
             "ACTOR_ATTACKS",
             "combat",

@@ -52,6 +52,7 @@ logger = logging.getLogger(__name__)
 _REACTION_EVENT_TYPES: list[EventType] = [
     EventType.PLAYER_ATTACKS,
     EventType.PLAYER_ATTACK,
+    EventType.PLAYER_ATTACK_ATTEMPTED,  # П3: замах — видевшие реагируют эмоцией
     EventType.PLAYER_ATTACKED,
     EventType.PLAYER_THREATENS,
     EventType.PLAYER_INSULTS,
@@ -68,9 +69,12 @@ _REACTION_EVENT_TYPES: list[EventType] = [
 # stress_base: изменение стресса для среднего наблюдателя
 # fear_base: изменение страха для среднего наблюдателя
 # trust_actor_base: изменение доверия к источнику события (отрицательное = потеря)
+# П3 (§17.17-2): замах (player_attack_attempted) — реакция эмоций мягче факта:
+# видевшие возмутятся/напрягутся, но «не били» — веса ~60% от player_attacks.
 _REACTION_RULES: dict[str, tuple[float, float, float]] = {
     "player_attacks": (15.0, 10.0, -8.0),
     "player_attack": (15.0, 10.0, -8.0),
+    "player_attack_attempted": (9.0, 6.0, -5.0),
     "player_attacked": (20.0, 15.0, -12.0),
     "player_threatens": (10.0, 8.0, -4.0),
     "player_threatens_indirect": (7.0, 5.0, -2.0),
@@ -278,8 +282,11 @@ class ReactionSubscriber:
                 "player_threatens",
                 "player_attacks",
                 "player_attack",
+                "player_attack_attempted",  # П3: замах на меня = угроза (чуть мягче удара)
             ):
-                _threat_delta_target = 0.8 if rule_key == "player_threatens" else 0.6
+                _threat_delta_target = (
+                    0.8 if rule_key == "player_threatens" else (0.5 if rule_key == "player_attack_attempted" else 0.6)
+                )
                 from app.domain.state_delta_proposal import StateDeltaProposal
                 from app.services.memory.delta_gate import DeltaGate
 
@@ -379,9 +386,10 @@ class ReactionSubscriber:
                     "player_attacks",  # AG1-D3: канонический enum (живой)
                     "player_attacked",  # легаси-имена (совместимость)
                     "player_attack",
+                    "player_attack_attempted",  # П3: видевшие замах — угроза (мягче факта)
                     "combat",
                 ):
-                    _threat_delta = 0.3 * intensity  # Свидетельство насилия → угроза
+                    _threat_delta = (0.2 if rule_key == "player_attack_attempted" else 0.3) * intensity
                     _threat_reason = f"witnessed_violence:{rule_key}"
 
                 if _threat_delta > 0.0:
