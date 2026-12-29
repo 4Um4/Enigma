@@ -79,7 +79,19 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="Чистка llama-сирот и неиспользуемых работяг")
     ap.add_argument("--clean", action="store_true", help="убить сирот (и неиспользуемых при --kill-idle)")
     ap.add_argument("--kill-idle", action="store_true", help="убить также работягу без активных lease")
+    ap.add_argument("--watch", type=int, default=0, metavar="MIN",
+                    help="невидимый страж: проверка сирот каждые MIN минут (автозапуск HKCU Run)")
     ns = ap.parse_args()
+
+    while True:
+        _sweep(ns)
+        if ns.watch <= 0:
+            return 0
+        # Невидимый страж: pythonw без окна; тихий сон между проходами.
+        __import__("time").sleep(ns.watch * 60)
+
+
+def _sweep(ns: argparse.Namespace) -> None:
 
     llama_pids = _port_listeners(LLAMA_PORT)
     host_pids = _port_listeners(HOST_PORT)
