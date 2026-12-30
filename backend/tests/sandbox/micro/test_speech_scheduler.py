@@ -58,19 +58,18 @@ def test_dialogue_cadence() -> None:
         "payload": {"target_id": "A", "intent_type": "talk", "topic": "долг"},
     }
 
-    # IRON RIVER F2: admit() требует каузальную ось game_time_seconds;
-    # AMBIENT-CADENCE: talk/request_service — не produces_claim → ambient-порог
-    # 600 game-сек (12 тиков * 10 сек; 300 оси уже не хватает).
-    # A->B->A на оси: семантика теста неизменна.
-    admitted, _ = scheduler.admit(task_a, game_time_seconds=700.0)
-    assert admitted == True, "A should speak"
-
-    # A->A внутри ambient-порога (300 < 600 от последней реплики A) — PACING.
+    # IRON RIVER F2: admit требует каузальную ось game_time_seconds.
+    # ADR-470 (S458): talk требует LLM — это canonical, не ambient-порог.
+    # Фикс-гонки 2026-12-30: NPC→NPC гейтится по ПАРЕ (300 game-сек),
+    # пейсинг актора на NPC→NPC больше не действует.
     admitted, _ = scheduler.admit(task_a, game_time_seconds=1000.0)
-    assert admitted == False, "A should be denied (pacing)"
-
-    admitted, _ = scheduler.admit(task_b, game_time_seconds=1000.0)
-    assert admitted == True, "B should respond"
+    assert admitted == True, "A should speak: pair A->B cold"
+    # Повтор A в ту же пару B раньше 300 game-сек — PACING по паре.
+    admitted, _ = scheduler.admit(task_a, game_time_seconds=1100.0)
+    assert admitted == False, "repeat A->B <300s denied by pair pacing"
+    # B отвечает A — другая пара (B->A), своя пара холодна: допущено.
+    admitted, _ = scheduler.admit(task_b, game_time_seconds=1101.0)
+    assert admitted == True, "B should respond: own pair cold"
 
     print("✅ PASS: Dialogue Cadence A->B allowed, A->A denied.")
 

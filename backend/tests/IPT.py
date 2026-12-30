@@ -736,6 +736,10 @@ def inv_dialogue_e2e_llm(world: TestWorld) -> InvariantResult:
     _journal = avatar.get_journal(world.campaign_id) or []
     _j_texts = [_j.get("text", "") for _j in _journal]
     _missing_journal = [u for u in _utterances if not any(_speech_body(u[2])[:60] in _t for _t in _j_texts)]
+    if _missing_journal:
+        _mj_head = "; ".join(f"{u[0]}->{u[1]}: {u[2][:50]!r}" for u in _missing_journal)
+        print(f"   [E2E-DIAG] журнал: нет {len(_missing_journal)} из {len(_utterances)}: {_mj_head}")
+        print(f"   [E2E-DIAG] журнал содержит {len(_j_texts)} записей; последние 5: {[(str(_j.get('speaker', '?')), str(_j.get('text', ''))[:40]) for _j in _journal[-5:]]}")
 
     # ── Шаг 5. ОБЛАКА: NarrativeProjector даёт те же реплики (та же сборка,
     #    что в GameLoop._inject_presentation_fields — game_loop.py:1689-1705).

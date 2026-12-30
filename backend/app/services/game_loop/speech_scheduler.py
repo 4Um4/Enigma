@@ -61,6 +61,7 @@ class SpeechScheduler:
         speaker_id = task_dict.get("owner_id", "")
         payload = task_dict.get("payload", {})
         target_id = payload.get("target_id", "all")
+        pair_key = f"{speaker_id}->{target_id}"
 
         if not speaker_id:
             return True, "ADMITTED"  # Неизвестный спикер — пропускаем
@@ -105,12 +106,25 @@ class SpeechScheduler:
         # редкий порог как прежде.
         _npc_to_npc = bool(target_id) and target_id != "player" and speaker_id != "player"
         _latency_eff = _latency
+        _gate_ts = last_speech
         if _is_ambient:
             _latency_eff = _lat_amb
         elif _npc_to_npc and not target_id.endswith("player"):
+            # Пейсинг ПАРЫ (не актора): темп продолжающегося разговора задаёт
+            # конкретная пара собеседников. Гонка 2026-12-30 (IPT INV-E2E,
+            # флак 1/3): окно пейсинга актора открывалось в тот же тик, что и
+            # окно агенды (болтовня с unknown), агендная задача всплывала из
+            # очереди первой и обновляла last_speech — прямой разговор с
+            # другим адресатом голодал по 300+ game-сек за круг, десятки
+            # кругов подряд. _pair_last_speech и ранее писался (:132), но
+            # никогда не читался — мёртвое поле по определению.
+            _gate_ts = self._pair_last_speech_ts.get(pair_key, 0.0)
             _latency_eff = max(_latency, 300.0)
-        if now - last_speech < _latency_eff:
-            logger.debug(f"[SPEECH_SCHED] Denied {speaker_id}: Pacing limit (now={now:.2f}, last={last_speech:.2f})")
+        if now - _gate_ts < _latency_eff:
+            logger.debug(
+                f"[SPEECH_SCHED] Denied {speaker_id}->{target_id}: Pacing limit "
+                f"(now={now:.2f}, gate_ts={_gate_ts:.2f}, latency={_latency_eff})"
+            )
             return False, "PACING"
 
         intent_type = payload.get("intent_type", "talk")
@@ -118,7 +132,6 @@ class SpeechScheduler:
 
         # 2. Causal Context Deduplication
         causal_context_version = f"{speaker_id}->{target_id}:{intent_type}:{topic}"
-        pair_key = f"{speaker_id}->{target_id}"
 
         admitted_context, admitted_ts = self._admitted_contexts.get(pair_key, ("", 0.0))
         if admitted_context == causal_context_version:
