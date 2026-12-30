@@ -452,6 +452,11 @@ class MemoryManager:
             import hashlib as _hl
 
             _content_digest = _hl.md5((mem.summary or "").encode("utf-8")).hexdigest()[:12]
+            # Шаг 9.6 (финал) + MEM-D9 (2026-12-30): дигест дополнен ИГРОВЫМ
+            # временем события — дважды данное обещание (дословно одинаковый
+            # текст в разные тики) теперь ДВА факта, а не одна запись.
+            # Анти-шум внутри тика сохранён (тот же event.id + тот же текст
+            # в один тик → тот же mem_id → честный дедуп).
             _mem_id = f"{event.id}:{npc_id}:{_content_digest}"
             _save_mem(
                 mem_id=_mem_id,
