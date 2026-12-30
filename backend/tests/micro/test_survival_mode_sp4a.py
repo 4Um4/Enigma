@@ -198,6 +198,11 @@ class TestGuards:
             "backend/app/services/phases/world_pass.py",
             "backend/app/services/npc/life_engine.py",
             "backend/app/services/tick_utils.py",
+            # SP-4C-C1: combat-снапшоты — read-only консьюмер risk_premium_for
+            # (та же проекция, что tick_utils; запись поля запрещена AST-гейтом).
+            "backend/app/services/combat/combat_subscriber.py",
+            # causality_manifest — декларация контракта (CONSUMER-GAP), не код.
+            "backend/app/models/causality_manifest.py",
         }
         strays = [f for f in out if f not in allowed]
         assert not strays, f"писатели survival_mode ВНЕ механизма: {strays}"

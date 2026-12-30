@@ -164,7 +164,12 @@ class TestPersistenceAndHistory:
             ["git", "grep", "-l", "recovery_debts", "--", "backend/app"],
             cwd=_BACKEND.parent, capture_output=True, text=True,
         ).stdout.splitlines()
-        allowed = {"backend/app/domain/body_reserve.py", "backend/app/services/phases/world_pass.py"}
+        allowed = {
+            "backend/app/domain/body_reserve.py",
+            "backend/app/services/phases/world_pass.py",
+            # causality_manifest — декларация контракта (CONSUMER-GAP), не код.
+            "backend/app/models/causality_manifest.py",
+        }
         strays = [f for f in out if f not in allowed]
         assert not strays, f"писатели recovery_debts ВНЕ механизма: {strays}"
         import ast
