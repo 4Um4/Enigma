@@ -3,6 +3,13 @@
 Назначение: Sims-слой для локальной генерации ambient-реплик без LLM.
 Зависимости: app.domain.execution, app.domain.communication
 Основные сущности: NpcConversation
+
+⚠ ЗАПЕЧАТАНО СПЕЦИАЛЬНО (вердикт Мастера 2026-12-30): ВХОД В ИГРУ ОБРУБЛЕН —
+гейт AMBIENT_SIMS_INGAME в task_scheduler дропает ambient-задачи до
+исполнения, файл фраз для игры не читается. Слой остаётся КАК СБОРНИК
+ФРАЗ / учебный материал для будущих НПС-моделей (не мусор, не удаляем).
+NPC→NPC живая речь — канонический LLM-канал (canonical → DialogueExecutor).
+Открыть канал для тестов: env AMBIENT_SIMS_INGAME=1.
 """
 
 from __future__ import annotations

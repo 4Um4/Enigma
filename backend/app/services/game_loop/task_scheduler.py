@@ -568,12 +568,39 @@ class TaskScheduler:
                 # Если интент produces_claim=True ИЛИ payload содержит proposition -> canonical.
                 # Иначе -> ambient. Это предотвращает переполнение canonical-очереди
                 # экономическими и социальными интентами без proposition.
-                if _has_prop or produces_claim(_intent_type):
+                # S216 FIX (027.1) + AMBIENT-SIMS-SEAL (вердикт Мастера 2026-12-30):
+                # Классификация canonical/ambient. LLM-требующие интенты (talk и
+                # др. requires_llm) — ВСЕГДА canonical (DialogueExecutor): раньше
+                # talk без proposition падал в ambient и исполнялся заготовленной
+                # Sims-фразой — LLM не звался вовсе (в облачках был canned-шум,
+                # «Монахиня убежала с наёмником» вместо живой речи). Sims-слой
+                # запечатан (см. гейт ниже) — ambient остаётся только для не-LLM
+                # не-claim интентов, и те в игру не публикуются.
+                if _has_prop or produces_claim(_intent_type) or _requires_llm:
                     _task_type = "canonical"
                     _priority = 8  # Высокий приоритет по контракту DialogueQueue (выше = важнее)
                 else:
                     _task_type = "ambient"
                     _priority = 3  # Низкий приоритет
+
+                # AMBIENT-SIMS-SEAL (вердикт Мастера 2026-12-30): детерминированные
+                # ambient-реплики («Монахиня убежала с наёмником» — Sims-слой
+                # npc_conversation.py) в игру больше не идут — входы в файл фраз
+                # перекрыты СПЕЦИАЛЬНО; слой остаётся сборником/учебным материалом
+                # для будущих НПС-моделей. NPC→NPC живая речь — канонический
+                # LLM-канал (canonical). Открытие слоя — только env
+                # AMBIENT_SIMS_INGAME=1 (тесты канала ставят флаг сами).
+                from app.domain.constants import AMBIENT_SIMS_INGAME as _sims_ingame
+
+                if _task_type == "ambient" and not _sims_ingame:
+                    logger.info(
+                        f"[AMBIENT_SIMS_SEALED] skip: speaker={speaker_id} intent={_intent_type!r} "
+                        f"(Sims-слой запечатан вердиктом Мастера 2026-12-30; входы в файл фраз обрублены)"
+                    )
+                    # Дедуп-ключ сбрасываем: интент честно не исполнен (не «висит
+                    # в очереди») — S262-контракт дропа соблюдается на этом пути.
+                    self._enqueued_keys.discard((speaker_id, _intent_type))
+                    continue
 
                 # S262 (очередной затор): enqueue-дедуп спикер+интент —
                 # постоянные интенты (TRADE/CALL_FOR_HELP/OFFER_JOB каждый
@@ -889,7 +916,19 @@ class TaskScheduler:
 
             # Блокер 5: Маршрутизация ambient -> NpcConversation, canonical -> DialogueExecutor
             executor: Any  # S313: два несводимых типа исполнителей в одной переменной
+            # AMBIENT-SIMS-SEAL (вердикт Мастера 2026-12-30): финальный гейт — задачи,
+            # приехавшие в ambient-очередь напрямую (минуя submit-классификацию),
+            # до Sims-фраз не доходят. Слой запечатан СПЕЦИАЛЬНО (сборник/учебный
+            # материал); открытие — только env AMBIENT_SIMS_INGAME=1 (тесты канала).
             if _task_type == "ambient":
+                from app.domain.constants import AMBIENT_SIMS_INGAME as _sims_ingame
+
+                if not _sims_ingame:
+                    logger.info(
+                        f"[AMBIENT_SIMS_SEALED] drop from queue: task={task.task_id} "
+                        f"(Sims-слой запечатан вердиктом Мастера 2026-12-30)"
+                    )
+                    continue
                 executor = self._ambient_executor
             else:
                 executor = self._executors.get(task.kind)
