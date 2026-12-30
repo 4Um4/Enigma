@@ -813,7 +813,9 @@ class TickOrchestrator:
                 try:
                     if ctx.scene_state:
                         from pathlib import Path as _Path
-                        from typing import PathLike as _PathLike
+                        # typing.PathLike удалён из современных версий Python —
+                        # канонический os.PathLike (тик_orchestrator mypy).
+                        from os import PathLike as _PathLike
 
                         from app.services.world.tick_world_reconciler import reconcile_tick_world
                         from app.services.world.world_state import WorldStateStore as _WSS

@@ -24,6 +24,7 @@ import logging
 from typing import TYPE_CHECKING, Any, List, Optional
 
 from app.core.loud_getattr import loud_getattr as _lg_la
+from app.domain.survival_mode import risk_premium_for
 
 if TYPE_CHECKING:
     # ADR-O-373 (вердикт Q7): аннотации контракта снапшота — только типизация;
@@ -345,6 +346,11 @@ class CombatSubscriber:
                 injuries_by_zone[zone] = []
             injuries_by_zone[zone].append(inj)
 
+        # SP-4C-C1 (Model C): риск-надбавка — производное режима организма и
+        # метки активности; та же проекция, что в tick_utils.build_npc_snapshots.
+        _activity = str(npc.get("activity", "") or npc.get("routine", {}).get("current", "") or "")
+        _risk_premium = float(risk_premium_for(body_state, _activity))
+
         return NPCStateSnapshot(
             npc_id=npc_id,
             # S2B.5 / ADR-O-373: единая плоская проекция контракта снапшота
@@ -353,9 +359,10 @@ class CombatSubscriber:
                 if isinstance(npc.get("velocity"), (tuple, list)) and len(npc["velocity"]) >= 2
                 else (0.0, 0.0)
             ),
-            activity=str(npc.get("activity", "") or npc.get("routine", {}).get("current", "") or ""),
+            activity=_activity,
             coupling_mode=str((body_state.get("coupling_profile") or {}).get("coupling_mode", "") or ""),
             body_mass=float(body_state.get("body_mass", 1.0)),
+            risk_premium=_risk_premium,
             stress=float(psyche.get("stress", 0.0)),
             relationship_cache=npc.get("relationship_cache", {}),
             base_values=npc.get("base_values", {}),
@@ -409,6 +416,15 @@ class CombatSubscriber:
                 injuries_by_zone[zone] = []
             injuries_by_zone[zone].append(inj)
 
+        # SP-4C-C1 (Model C): риск-надбавка игрока — та же проекция, что в
+        # tick_utils.build_npc_snapshots (производное режима + метки активности).
+        _player_activity = str(
+            (player_dict.get("activity", "") if player_dict else "")
+            or (player_dict.get("routine", {}).get("current", "") if player_dict else "")
+            or ""
+        )
+        _risk_premium = float(risk_premium_for(_body, _player_activity))
+
         return NPCStateSnapshot(
             npc_id="player",
             stress=0.0,
@@ -435,13 +451,10 @@ class CombatSubscriber:
                 and len(player_dict["velocity"]) >= 2
                 else (0.0, 0.0)
             ),
-            activity=str(
-                (player_dict.get("activity", "") if player_dict else "")
-                or (player_dict.get("routine", {}).get("current", "") if player_dict else "")
-                or ""
-            ),
+            activity=_player_activity,
             coupling_mode=str((_body.get("coupling_profile") or {}).get("coupling_mode", "") or ""),
             body_mass=float(_body.get("body_mass", 1.0)),
+            risk_premium=_risk_premium,
             injuries_by_zone=injuries_by_zone,
             base_abilities=_base_abilities,
             modifiers=_modifiers,
