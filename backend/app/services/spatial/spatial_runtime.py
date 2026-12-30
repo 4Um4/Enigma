@@ -267,12 +267,24 @@ def sound_reach(base_radius: float, scene_state: Dict[str, Any]) -> float:
     """
     R4.4: радиус распространения звука с динамической плотностью.
     Шум усиливает дальность, плотность (стены/толпа) гасит.
+
+    CAP метражом помещения (вердикт Мастера 2026-12-30 «радиус — по
+    человеческим нормам, вычисли метраж комнаты»): sound_reach не может
+    превышать диагональ комнаты (scene_state["perception_caps"]["room_diag_m"]
+    — писец scene_init._ensure_perception_caps). В маленькой комнате крик
+    слышен всюду в комнате, но не «сквозь стены» — стены режут CAP.
     """
     scene_state = normalize_scene_state(scene_state)
     modifiers = _effective_modifiers(scene_state)
     noise = float(modifiers.get("noise", 0.0))
     density = modifiers["density"]
-    return float(max(0.5, base_radius + noise * 4.0 - density * 3.0))
+    _reach = float(max(0.5, base_radius + noise * 4.0 - density * 3.0))
+    # CAP комнатой (вычислимая перцепция): стены раньше громкости.
+    _caps = scene_state.get("perception_caps") or {}
+    _room_diag = float(_caps.get("room_diag_m", 0.0) or 0.0)
+    if _room_diag > 0.0:
+        _reach = min(_reach, max(_room_diag, 2.0))
+    return _reach
 
 
 # Радиусы восприятия по tier — вызывающий код передаёт нужный.

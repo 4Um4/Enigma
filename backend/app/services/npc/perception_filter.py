@@ -133,8 +133,14 @@ def _can_see(
     if distance >= 999.0:
         return False
 
-    # R4: Жёсткий cap 15m — NPC не воспринимает за пределами радиуса
-    if distance >= 15.0:
+    # R4: CAP видимости — вычислимая перцепция (вердикт Мастера 2026-12-30):
+    # метраж комнаты (perception_caps.sight_m — писец scene_init) режет
+    # зрение раньше hardcoded 15 м; дефолт 15.0 если писца нет (старые сцены).
+    _caps = scene_state.get("perception_caps") or {}
+    _sight_cap = float(_caps.get("sight_m", 0.0) or 0.0)
+    if _sight_cap <= 0.0:
+        _sight_cap = 15.0
+    if distance >= _sight_cap:
         return False
 
     if not line_of_sight(distance, scene_state):

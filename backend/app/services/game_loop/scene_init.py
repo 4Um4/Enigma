@@ -6,9 +6,10 @@ path: backend/app/services/game_loop/scene_init.py
 """
 
 import logging
+import math
 import time as _time
 from pathlib import Path
-from typing import Any, cast
+from typing import Any, Optional, cast
 
 from app.core.calendar import Calendar
 
@@ -517,8 +518,11 @@ def ensure_scene_initialized(loop: Any, campaign_id: str) -> dict:
     # F3 (S292): точка 2 lifecycle — heal топологии до стен-веток
     scene_state = _ensure_player_topology(loop, campaign_id, scene_state)
 
-    # Стены уже есть — ничего не делаем
+    # Стены уже есть — проверяем perception_caps (вычислимая перцепция,
+    # вердикт Мастера 2026-12-30: радиусы — из метража комнаты по человеческим
+    # нормам, не magic-числа).
     if scene_state.get("spatial_walls"):
+        _ensure_perception_caps(loop, campaign_id, location, scene_state)
         loop.scene_manager.save_scene_state(campaign_id, scene_state)
         return scene_state
 
@@ -530,6 +534,64 @@ def ensure_scene_initialized(loop: Any, campaign_id: str) -> dict:
         walls = _enrich_walls_from_editor(scene_state, editor_data)
         if walls:
             scene_state["spatial_walls"] = walls
-            loop.scene_manager.save_scene_state(campaign_id, scene_state)
+        _ensure_perception_caps(loop, campaign_id, location, scene_state, editor_data=editor_data)
+        loop.scene_manager.save_scene_state(campaign_id, scene_state)
 
     return scene_state
+
+
+def _ensure_perception_caps(
+    loop: Any,
+    campaign_id: str,
+    location: str,
+    scene_state: dict,
+    editor_data: Optional[dict] = None,
+) -> None:
+    """Писец вычислимой перцепции: метраж комнат → CAPы слышимости/видимости.
+
+    Вердинакт Мастера 2026-12-30: «радиус — согласно человеческим нормам;
+    вычисли метраж комнаты, по ней определи размер области видимости и
+    слышимости людей». Метраж — статическое свойство локации: вычисляется
+    один раз из editor JSON (rooms x/y/w/h → диагонали), кладётся в
+    scene_state["perception_caps"] и потребляется мембранами
+    (sound_reach / perception_filter._can_see) как CAP. Идемпотентен.
+    """
+    if scene_state.get("perception_caps"):
+        return
+    from app.domain.space_perception import (
+        HEARING_SHOUT_M,
+        HEARING_SPEECH_M,
+        SIGHT_NOTICE_M,
+        bounded_by_room,
+    )
+
+    _editor = editor_data
+    if _editor is None:
+        _editor = loop.scene_manager._find_editor_location(campaign_id, location) or (
+            loop.scene_manager._find_first_editor_location(campaign_id)
+        )
+    if not _editor:
+        return
+    _diag = 0.0
+    for _room in (_editor.get("rooms") or []):
+        _w = float(_room.get("width") or _room.get("w") or 0.0)
+        _h = float(_room.get("height") or _room.get("h") or 0.0)
+        if _w > 0 and _h > 0:
+            _d = math.hypot(_w, _h)
+            if _d > _diag:
+                _diag = _d
+    if _diag <= 0.0:
+        return
+    scene_state["perception_caps"] = {
+        "room_diag_m": round(_diag, 2),
+        # CAPы по человеческим нормам (domain/space_perception) × метраж:
+        "sight_m": bounded_by_room(SIGHT_NOTICE_M, _diag),
+        "hearing_shout_m": bounded_by_room(HEARING_SHOUT_M, _diag),
+        "hearing_speech_m": bounded_by_room(HEARING_SPEECH_M, _diag),
+    }
+    logger.info(
+        f"[PERCEPTION_CAPS] {campaign_id}/{location}: room_diag={_diag:.1f} м, "
+        f"sight={scene_state['perception_caps']['sight_m']} м, "
+        f"hearing_shout={scene_state['perception_caps']['hearing_shout_m']} м, "
+        f"hearing_speech={scene_state['perception_caps']['hearing_speech_m']} м"
+    )
