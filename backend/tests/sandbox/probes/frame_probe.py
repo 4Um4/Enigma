@@ -196,16 +196,21 @@ class ProbeRunner(sp.ScenarioRunner):
                     fired.append(rec)
         return fired
 
-    def _capture(self, scene: dict[str, Any], reason: str, npc: str = "") -> None:
-        """Снимок кадра: полный scene_state + паспорт (ТЗ §8)."""
+    def _capture(self, scene: dict[str, Any], reason: str, npc: str = "", loc: str = "") -> None:
+        """Снимок кадра: полный scene_state + паспорт (ТЗ §8).
+
+        loc — явная локация снапшота (ADR-469 этап 3: мульти-сценовые
+        кадры «видимость мира»); пусто = активная сцена (группа без префикса).
+        """
         tick = self._world.tick
         game_time = self._world.game_time_seconds
         positions = scene.get("npc_positions") or {}
         entry = positions.get(npc) or {}
+        _loc_part = f"{loc}|" if loc else ""
         group = (
             f"{npc}|{str(entry.get('activity', ''))[:16]}|{pp.day_part(game_time)}"
             if npc
-            else f"scene|{pp.day_part(game_time)}"
+            else f"scene|{_loc_part}{pp.day_part(game_time)}"
         )
         if self._group_counts[group] >= self.cfg.per_group_cap and reason == "frontier":
             return
@@ -271,6 +276,24 @@ class ProbeRunner(sp.ScenarioRunner):
             if scene is None:
                 scene = self._scene()
             self._capture(scene, "sample", "")
+            # ADR-469 этап 3 (вердикт Мастера «до Вехи-7 — давай»): видимость
+            # МИРА — снапшот всех локаций кампании, не только сцены игрока
+            # (иначе ревью слепо к жизни оффскрина: «Борко спит на посту»
+            # не доказать кадром). Раз в сэмпл — на каждую локацию.
+            try:
+                from app.services.spatial.spatial_registry import SpatialRegistry as _SRv3
+
+                _regv3 = _SRv3.get_or_load(self._world.campaign_id)
+                for _loc_id in (_regv3.get_all_location_ids() if _regv3 else []):
+                    if _loc_id == scene.get("location_id"):
+                        continue
+                    _other = self._world.game_loop.get_scene_state(
+                        self._world.campaign_id, _loc_id
+                    )
+                    if _other:
+                        self._capture(_other, "sample", "", loc=_loc_id)
+            except Exception as _multi_err:  # noqa: BLE001 — видимость мира не роняет тик
+                logger.debug(f"[FRAME_PROBE] multi-scene capture skipped: {_multi_err}")
 
         # 4) Ленты: отложенные триггером тики.
         if tick in self._pending_ticks:
