@@ -90,10 +90,8 @@ class SpeechScheduler:
             # DENIED каждые <600 сек: NPC→NPC-реплики не успевали
             # материализоваться (INV-DIALOGUE-E2E-LLM «не материализовалась
             # за 214 тиков»).
-            from app.domain.intent_profiles import (
-                produces_claim as _produces_claim,
-                requires_llm_materialization as _requires_llm,
-            )
+            from app.domain.intent_profiles import produces_claim as _produces_claim
+            from app.domain.intent_profiles import requires_llm_materialization as _requires_llm
 
             _it = payload.get("intent_type", "talk")
             _is_ambient = not _produces_claim(_it) and not _requires_llm(_it)

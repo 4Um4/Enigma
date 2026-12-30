@@ -10,7 +10,7 @@
 #             location_sight_cap_m, location_hearing_cap_m
 
 import math
-from typing import Final, List, Optional, Sequence, Tuple
+from typing import Dict, Final, List, Optional, Sequence, Tuple
 
 # ─────────────────────────────────────────────────────────────────────────────
 # Человеческие нормы восприятия (метры).
@@ -82,7 +82,7 @@ def bounded_by_room(norm_m: float, room_diag_m: float) -> float:
     return float(min(max(norm_m, _MIN_PERCEPTION_M), max(room_diag_m, _MIN_PERCEPTION_M)))
 
 
-def location_sight_cap_m(rooms_geometry: Optional[dict]) -> float:
+def location_sight_cap_m(rooms_geometry: Optional[Dict[str, List[Tuple[float, float]]]]) -> float:
     """CAP видимости локации: диагональ самой большой комнаты (стены режут).
 
     rooms_geometry — карта room_id → полигон (SpatialService.rooms_geometry).
@@ -94,7 +94,7 @@ def location_sight_cap_m(rooms_geometry: Optional[dict]) -> float:
     return bounded_by_room(SIGHT_NOTICE_M, diag)
 
 
-def location_hearing_cap_m(rooms_geometry: Optional[dict], loudness_m: float) -> float:
+def location_hearing_cap_m(rooms_geometry: Optional[Dict[str, List[Tuple[float, float]]]], loudness_m: float) -> float:
     """CAP слышимости локации для громкости loudness_m (норма источника).
 
     loudness_m — радиус громкости источника (норма/ADR-148 таблица);

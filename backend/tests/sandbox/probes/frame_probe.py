@@ -55,6 +55,8 @@ import probe_predicates as pp  # noqa: E402
 _REPO_ROOT = Path(__file__).resolve().parents[4]
 RENDERER = _REPO_ROOT / "frontend" / "probe_frame_renderer.py"
 
+logger = logging.getLogger("frame_probe")  # тихие диагностические ветки (except-пути)
+
 # Пересчёт времени (ADR-O-449; ТЗ §5.3): 1 тик = 10 игровых секунд,
 # 360 тиков = игровой час, 8640 тиков = игровые сутки.
 TICKS_PER_GAME_HOUR = 360
