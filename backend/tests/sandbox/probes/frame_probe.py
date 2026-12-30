@@ -565,6 +565,8 @@ def _run_renderer(args: argparse.Namespace, out_dir: Path) -> Any:
         str(args.height),
         "--sheet-cols",
         str(args.sheet_cols),
+        "--sheet-cell",
+        str(args.sheet_cell),
     ]
     if args.crop:
         cmd += ["--crop", str(args.crop)]
@@ -661,6 +663,7 @@ def main() -> None:
     parser.add_argument("--width", type=int, default=1280)
     parser.add_argument("--height", type=int, default=720)
     parser.add_argument("--sheet-cols", type=int, default=12)
+    parser.add_argument("--sheet-cell", type=int, default=320, help="ширина ячейки листа (рендерер); 960 — читаемые")
     parser.add_argument("--crop", type=int, default=0)
     parser.add_argument("--crop-npc", default="")
     parser.add_argument("--overlay", default="none", help="диагностический слой: none | activity (машинно помечается в манифесте)")
