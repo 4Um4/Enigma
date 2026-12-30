@@ -1779,6 +1779,34 @@ class DialogueExecutor:
             # одноразовый импульс; DecisionHub следующего тика сам взвесит
             # (давление искривляет utility, не приказывает - ADR-O-391).
             if not validation.is_fallback:
+                # NL-8b Receptivity Contract (шаг 3.1 / NL-D19, Веха-1): ответ
+                # обязан отражать акт адресации («кто ты?» → имя, «что делаешь?»
+                # → активность, «как дела?» → самочувствие). DEAF — наблюдаемость
+                # (лог [NL_DEAF] — метрика шва), не блок: перегенерация — полный
+                # гвард NL-8 (шаг 5.5, после зелёного NL-9).
+                try:
+                    from app.services.npc.dialogue_impulse import (
+                        extract_last_player_line as _rv_line,
+                    )
+                    from app.services.verbalization.receptivity_validator import (
+                        validate_receptivity as _rv_check,
+                    )
+
+                    _rv_question = _rv_line(_stm_text)
+                    if _rv_question:
+                        _rv = _rv_check(
+                            raw_input=_rv_question,
+                            response_text=str(validation.text or raw or ""),
+                            npc_name=str(_target_name or ""),
+                        )
+                        if _rv is not None and not _rv.bound:
+                            logger.warning(
+                                f"[NL_DEAF] npc={task.owner_id} topic={_rv.topic} "
+                                f"cause={_rv.cause} — ответ не отражает адресацию "
+                                f"(вопрос: {_rv_question[:80]!r})"
+                            )
+                except Exception as _rv_err:  # noqa: BLE001 — наблюдатель не роняет диалог
+                    logger.debug(f"[NL_DEAF] validator skipped: {_rv_err}")
                 try:
                     from app.services.npc.dialogue_impulse import (
                         add_from_dialogue as _k23_add,
