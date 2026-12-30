@@ -327,24 +327,27 @@ def build_sheets(
     frames: list[dict[str, Any]],
     cols: int,
     font: pygame.font.Font,
+    cell_w: int = SHEET_CELL[0],
 ) -> tuple[list[str], list[dict[str, str]]]:
     """Контактные листы (ТЗ §8.3): сетка миниатюр с подписями, ≤ 96 на лист.
 
     PROBE-R: битый кадр не роняет лист — красная ячейка + зарегистрированная
-    ошибка в отчёте (наблюдатель не превращает неизвестное в нормальное)."""
+    ошибка в отчёте (наблюдатель не превращает неизвестное в нормальное).
+    Урок Мастера 2026-12-30: миниатюры 320px нечитаемы — ячейка масштабируется
+    (--sheet-cell 640/1280 → листы, которые можно разглядеть)."""
     sheets: list[str] = []
     sheet_errors: list[dict[str, str]] = []
-    per_sheet = cols * 4  # 4 ряда миниатюр на лист (48 при 12 колонках)
+    cell_w = max(160, int(cell_w))
+    cell_h = int(cell_w * SHEET_CELL[1] / SHEET_CELL[0])  # пропорция кадра+подпись
+    per_sheet = cols * 4  # 4 ряда ячеек на лист
     for base in range(0, len(frames), per_sheet):
         chunk = frames[base : base + per_sheet]
         rows = (len(chunk) + cols - 1) // cols
-        sheet = pygame.Surface((cols * SHEET_CELL[0], rows * SHEET_CELL[1]))
+        sheet = pygame.Surface((cols * cell_w, rows * cell_h))
         sheet.fill((24, 24, 28))
         for i, frame_info in enumerate(chunk):
             col, row = i % cols, i // cols
-            cell = pygame.Rect(
-                col * SHEET_CELL[0], row * SHEET_CELL[1], SHEET_CELL[0], SHEET_CELL[1]
-            )
+            cell = pygame.Rect(col * cell_w, row * cell_h, cell_w, cell_h)
             try:
                 # PROBE-R фикс (дефект v1, вскрыт стражем test_probe_r_reporting):
                 # 'file' в отчёте — путь относительно out_dir, а pygame.image.load
@@ -353,7 +356,7 @@ def build_sheets(
                 # молча давала красные ячейки на ВСЕХ листах при cwd ≠ out_dir.
                 # Загрузка привязана к out_dir явно.
                 image = pygame.image.load(str(out_dir / frame_info["file"]))
-                image = pygame.transform.smoothscale(image, (SHEET_CELL[0], SHEET_CELL[1] - 24))
+                image = pygame.transform.smoothscale(image, (cell_w, cell_h - 24 * cell_w // SHEET_CELL[0]))
                 sheet.blit(image, cell.topleft)
             except Exception as exc:  # noqa: BLE001 — лист переживает битый кадр, ошибка регистрируется
                 pygame.draw.rect(sheet, (60, 20, 20), cell)
@@ -361,7 +364,7 @@ def build_sheets(
                     {"frame": str(frame_info.get("file", "?")), "error": f"{type(exc).__name__}: {exc}"}
                 )
             label = font.render(_frame_label(frame_info), True, (220, 220, 220))
-            sheet.blit(label, (cell.x + 4, cell.y + SHEET_CELL[1] - 22))
+            sheet.blit(label, (cell.x + 4, cell.y + cell_h - 22))
         name = f"sheet_{len(sheets) + 1:02d}.png"
         pygame.image.save(sheet, str(out_dir / name))
         sheets.append(name)
@@ -377,6 +380,7 @@ def main() -> None:
     parser.add_argument("--width", type=int, default=DEFAULT_SIZE[0])
     parser.add_argument("--height", type=int, default=DEFAULT_SIZE[1])
     parser.add_argument("--sheet-cols", type=int, default=SHEET_COLS)
+    parser.add_argument("--sheet-cell", type=int, default=SHEET_CELL[0], help="ширина ячейки листа, px (320 дефолт; 640/1280 — читаемые)")
     parser.add_argument("--crop", type=int, default=0, help="крупный план: px (0 = выкл)")
     parser.add_argument("--crop-npc", default="", help="центрировать кроп на НПС")
     parser.add_argument("--overlay", default="none", help="диагностический слой: none | activity (кадр помечается в отчёте)")
@@ -476,7 +480,9 @@ def main() -> None:
                 }
             )
 
-    sheets, sheet_errors = build_sheets(out_dir, report_frames, max(1, args.sheet_cols), caption_font)
+    sheets, sheet_errors = build_sheets(
+        out_dir, report_frames, max(1, args.sheet_cols), caption_font, cell_w=args.sheet_cell
+    )
 
     report = {
         "rendered": len(report_frames),
