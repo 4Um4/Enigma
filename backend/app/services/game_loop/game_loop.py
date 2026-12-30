@@ -1539,6 +1539,36 @@ class GameLoop:
                             _target_scene["environment"] = _tenv
                     self.scene_manager.save_scene_state(campaign_id, _target_scene)
                     logger.info(f"[IDLE_TICK] S186: создана сцена цели переноса {_ploc}")
+            # ADR-469 (этап 1, вердикт Мастера 2026-12-30 «до Вехи-7 — давай»):
+            # мир живёт с ПЕРВОГО тика — локации кампании инициализируются сразу,
+            # а не первым визитом игрока: иначе НПС дальних локаций мертвы
+            # (сценоцентричная симуляция — SUPERBOX-критерий аудита). Время/среда
+            # наследуются активной сценой (паттерн S186 «_load_or_create», не
+            # сырой initialize_scene с tick=0).
+            if _sm_persistence is not None:
+                from app.core.calendar import Calendar as _Cal469
+
+                _act_tick = int(_active_scene.get("tick", 0)) if _active_scene else 0
+                _act_gt = float(_active_scene.get("game_time_seconds", 43200.0)) if _active_scene else 43200.0
+                _act_env = (_active_scene or {}).get("environment") or {}
+                _tod469 = _act_env.get("time_of_day") or (
+                    _Cal469.format_time(int(_act_gt)) if _act_gt > 0 else None
+                )
+                for _loc_key in _location_ids:
+                    if self.scene_manager.get_scene_state(campaign_id, _loc_key) is not None:
+                        continue
+                    try:
+                        _new469 = self.scene_manager.initialize_scene(campaign_id, _loc_key, _tod469 or "12:00")
+                        _new469["tick"] = _act_tick
+                        _new469["game_time_seconds"] = _act_gt
+                        _env469 = dict(_new469.get("environment") or {})
+                        if _tod469:
+                            _env469["time_of_day"] = str(_tod469)
+                            _new469["environment"] = _env469
+                        self.scene_manager.save_scene_state(campaign_id, _new469)
+                        logger.info(f"[IDLE_TICK] ADR-469: инициализирована локация кампании {_loc_key} (мир живёт с первого тика)")
+                    except Exception as _e469:
+                        logger.warning(f"[IDLE_TICK] ADR-469: не удалось инициализировать {_loc_key}: {_e469}")
                 if _ploc not in _location_ids:
                     _location_ids.append(_ploc)
         except Exception as e:
