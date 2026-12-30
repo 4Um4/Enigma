@@ -19,7 +19,7 @@ from pathlib import Path
 def run_git(workdir: Path, args: list[str]) -> str:
     """Выполнить git-команду в дереве; ошибка = ValueError с выводом."""
     result = subprocess.run(
-        ["git", *args],
+        ["git", "-c", "core.quotepath=off", *args],
         cwd=workdir,
         capture_output=True,
         text=True,
