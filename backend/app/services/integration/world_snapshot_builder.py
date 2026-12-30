@@ -318,9 +318,16 @@ class WorldSnapshotBuilder:
             _real_name, _display_name, _confidence = self._resolve_display_name(npc_id, data, scene_state)
 
             _node_tail = str(data.get("position", "")).split(":")[-1]
-            _body_hidden = (bool(data.get("body_hidden", False)) or (_node_tail in _bed_nodes)) and (
-                npc_id not in _traversing
-            )
+            # FEAT-01 + урок Мастера 2026-12-30 (кадр f001098/сутки: «всю игру
+            # только Люсю и видно»): мигрант, уснувший в другой локации, приехал
+            # с залипшим body_hidden=True и навсегда пропадал из отрисовки
+            # бодрствующим. Тело прячем только при ЧЕСТНОМ сне: физиологический
+            # флаг ПОДТВЕРЖДЁН лейблом активности спящего, либо NPC на
+            # кроватном узле; в транзите не прячем (как и раньше).
+            _sleeping_label = str(data.get("activity", "")).lower() in ("sleeping", "lying", "bed_ridden")
+            _body_hidden = (
+                (bool(data.get("body_hidden", False)) and _sleeping_label) or (_node_tail in _bed_nodes)
+            ) and (npc_id not in _traversing)
             result[npc_id] = NPCPositionDTO(
                 npc_id=npc_id,
                 # S132.1: Передаем local_position с x, y, z

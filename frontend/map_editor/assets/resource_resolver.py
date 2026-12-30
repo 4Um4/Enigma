@@ -154,7 +154,20 @@ class LegacyDirResolver:
         if candidate_png.is_file():
             return candidate_png
 
-        # 10. Не найден
+        # 10. Фолбэк «текстуры/» (урок Мастера 2026-12-30: НПС в кадрах были
+        #     треугольниками-заглушками — спрайт-листы персонажей лежат в
+        #     pixels/текстуры/Pers/..., а карты ссылаются «Pers/...» без
+        #     префикса). Тот же R2-контроль внутри root; без записи.
+        _rel = candidate.relative_to(self._root) if self._root in candidate.parents or candidate.parent == self._root else Path(*parts)
+        for _fb in (Path(str(self._root.joinpath("текстуры", *_rel.parts)) + ".png"), self._root.joinpath("текстуры", *_rel.parts)):
+            try:
+                _fb.resolve().relative_to(root_resolved)
+            except (ValueError, OSError):
+                continue
+            if _fb.is_file():
+                return _fb
+
+        # 11. Не найден
         return None
 
 
