@@ -793,7 +793,7 @@ def _xray_memory(game_loop: Any, campaign_id: str, npc_id: str) -> Dict[str, Any
     xray: Dict[str, Any] = {}
 
     # — SQLite-ветка (путь решений с Шага 7) —
-    _cache = _mm.load_narrative_from_sqlite(campaign_id, npc_id)
+    _cache = _mm.load_full_memory(campaign_id, npc_id)
     if _cache:
         xray["narrative_cache_sqlite"] = [
             {

@@ -167,7 +167,7 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
             _history_text = ""
             if _svc and _svc.memory_manager and _target_id and _target_id != "all":
                 try:
-                    _cache = _svc.memory_manager.load_narrative_from_sqlite(ctx.campaign_id, intent.speaker)
+                    _cache = _svc.memory_manager.load_full_memory(ctx.campaign_id, intent.speaker)
                     _memories = _svc.memory_manager.recall(
                         narrative_cache=_cache,
                         target_npc_id=_target_id,

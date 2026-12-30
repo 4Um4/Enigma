@@ -514,9 +514,49 @@ class MemoryManager:
             except Exception as e:
                 logger.warning(f"[MEMORY] Failed to restore EventMemory for {npc_id}: {e}")
 
-        # Сортировка по importance и лимит — как в apply()
+        # Сортировка по importance; срез NARRATIVE_CACHE_MAX — только для
+        # рестарта-восстановления кэша (контракт narrative_cache — промпт-бюджет).
         _result.sort(key=lambda f: f.importance, reverse=True)
         return tuple(_result[:NARRATIVE_CACHE_MAX])
+
+    def load_full_memory(
+        self,
+        campaign_id: str,
+        npc_id: str,
+    ) -> Tuple[EventMemory, ...]:
+        """Этап 4.4 (NL-1/MEM-1): read-path ЗА пределами top-10 — ПОЛНАЯ память
+        NPC из SQLite (все записи, importance-sorted, без среза кэша).
+
+        Потребители — каналы, которым нужна полнота (история NPC→NPC-диалога
+        T-04, X-Ray панель), а не промпт-бюджет. Промпт-кэш (top-10) не трогаем:
+        это отдельный контракт narrative_cache. Рестарт-восстановление кэша —
+        load_narrative_from_sqlite (со срезом), не этот метод.
+        """
+        _store = self._layered.store
+        _load_mems = getattr(_store, "load_event_memories", None)  # noqa: ENIGMA002
+        if not callable(_load_mems):
+            return ()
+        _raw_list: Any = _load_mems(campaign_id, npc_id) or []
+        _result: List[EventMemory] = []
+        for _d in _raw_list:
+            _d = dict(_d)
+            _stage_str = _d.pop("stage", "FRESH")
+            try:
+                _d["stage"] = MemoryStage(_stage_str)
+            except ValueError:
+                _d["stage"] = MemoryStage.FRESH
+            _d.pop("created_at", None)
+            _d.pop("id", None)
+            _d.pop("campaign_id", None)
+            try:
+                _mem = EventMemory(**_d)
+            except Exception as e:  # noqa: BLE001 — битая строка не роняет read-path
+                logger.warning(f"[MEMORY] load_full_memory skip {npc_id}: {e}")
+                continue
+            if not _mem.is_forgotten:
+                _result.append(_mem)
+        _result.sort(key=lambda f: f.importance, reverse=True)
+        return tuple(_result)
 
     # ──────────────────────────────────────────────────────────────────────
     # Pressure — доступ к счётчику DialogueSession (Этап 5 prep)
