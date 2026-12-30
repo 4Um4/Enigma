@@ -248,6 +248,19 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                             _prepared_prompt += f"Важные ограничения: {_v_ctx.author_notes}. "
                         if _v_ctx.emotional_nuance:
                             _prepared_prompt += f"Твоё текущее состояние: {_v_ctx.emotional_nuance}. "
+                        # Шаг 5.1 (NL-3, Веха-1): оживление recall-канала — воспоминания
+                        # в промпт. recalled_facts уже тематические (recall по цели/
+                        # триггерам, бюджет K ≤ 5 — лимит recall'а), чужие секреты —
+                        # отдельный запретный блок (NL-3: «чужие секреты — нет»).
+                        if _v_ctx.recalled_facts:
+                            _facts_lines = "; ".join(
+                                str(_m.summary)[:160] for _m in _v_ctx.recalled_facts[:5]
+                            )
+                            _prepared_prompt += f"[Что ты помнишь о собеседнике и событиях]: {_facts_lines}. "
+                        if _v_ctx.suppressed_secrets:
+                            _prepared_prompt += (
+                                "[Некоторые вещи ты скрываешь — не раскрывай их без причины]. "
+                            )
                         # EMB-1 E1.1 (SPEAK-GATE): забираем вычисленные гейты тела
                         # (can_speak вычислялся здесь и терялся — R2 диагностики ТЗ).
                         _can_speak = bool(_v_ctx.can_speak)
