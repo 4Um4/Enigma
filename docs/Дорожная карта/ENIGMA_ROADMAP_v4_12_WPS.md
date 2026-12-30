@@ -3927,7 +3927,7 @@ EPI-CLIMATE — исследование/прототип после LOG+MAT (п
 |---|---|---|
 | LOD AdaptiveTickLoader (порог 12 NPC, гистерезис 5/50; дальние локации — только Фаза 10) | `adaptive_tick_loader.py:11–68`, `tick_orchestrator.py:1014–1018` | LIVE; детерминизм DET-1 ✅ |
 | Tier-планирование LifeEngine (major / minor ÷3 / mass — пропуск) | `life_engine.py:746–816`, `backend/app/core/constants.py:168` | LIVE |
-| OFFSCREEN-SKIP (NPC вне помеченных локаций пропускаются полностью, не упрощаются) | `life_engine.py:636–665` | LIVE — см. инвариант I-6 |
+| OFFSCREEN-SKIP (NPC вне помеченных локаций пропускаются полностью, не упрощаются) | `life_engine.py:693–707` (S112-якорь 702-706) | LIVE — см. инвариант I-6; **SUPERBOX-доказательство 2026-12-30 (гранца-проба 8705 тиков): Борко в city_gate — 0 событий/0 памяти на 4000+ тиков (последняя запись памяти тик 6310, событие тик 4680); позиция — призрак world_state-зеркала. Аудит-формула подтверждена: «сценоцентричная симуляция с расширенной декорацией». Требует ADR-вердикта Мастера (LOD-оффскрин-симуляция vs skip)** |
 | Пропуск решения для MOVING-NPC + инерция/насыщение интента | `architecture/spatial.yaml:33`, `constants.py:80–95` | LIVE |
 | Речевые ограничители (6 спикеров/ход; очередь 20/мин, кулдаун 30с, backpressure 0.7; один LLM-executor) | `backend/app/core/constants.py:161`, `execution/dialogue_queue.py:41–49` | LIVE |
 | D8P STALE-гейт (возраст > 3 тиков — отброс с причиной; bound 512) | `intelligence_queue.py:51–111, 259–297` | LIVE (D8P prod ON) |
