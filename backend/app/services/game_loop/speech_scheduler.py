@@ -84,12 +84,34 @@ class SpeechScheduler:
         )
         _is_ambient = False
         try:
-            from app.domain.intent_profiles import produces_claim as _produces_claim
+            # ADR-470-стык: семантика «ambient» консистентна с task_scheduler —
+            # не claim И не requires_llm. Раньше talk (requires_llm=True,
+            # produces_claim=False) считался ambient → PACING 600 game-сек →
+            # DENIED каждые <600 сек: NPC→NPC-реплики не успевали
+            # материализоваться (INV-DIALOGUE-E2E-LLM «не материализовалась
+            # за 214 тиков»).
+            from app.domain.intent_profiles import (
+                produces_claim as _produces_claim,
+                requires_llm_materialization as _requires_llm,
+            )
 
-            _is_ambient = not _produces_claim(payload.get("intent_type", "talk"))
+            _it = payload.get("intent_type", "talk")
+            _is_ambient = not _produces_claim(_it) and not _requires_llm(_it)
         except Exception:
             _is_ambient = False
-        if now - last_speech < (_lat_amb if _is_ambient else _latency):
+        # Бюджет агенды (ADR-470: живая NPC→NPC речь теперь через LLM):
+        # разговоры с игроком — быстрый порог; NPC→NPC-агенда — средний
+        # (30 тиков), чтобы канон-очередь успевала дренироваться
+        # (INV-DIALOGUE-E2E-LLM: реплики агенды при 120-сек пороге
+        # не успевали за wall-окно прогона). AMBIENT-класс (запечатан) —
+        # редкий порог как прежде.
+        _npc_to_npc = bool(target_id) and target_id != "player" and speaker_id != "player"
+        _latency_eff = _latency
+        if _is_ambient:
+            _latency_eff = _lat_amb
+        elif _npc_to_npc and not target_id.endswith("player"):
+            _latency_eff = max(_latency, 300.0)
+        if now - last_speech < _latency_eff:
             logger.debug(f"[SPEECH_SCHED] Denied {speaker_id}: Pacing limit (now={now:.2f}, last={last_speech:.2f})")
             return False, "PACING"
 

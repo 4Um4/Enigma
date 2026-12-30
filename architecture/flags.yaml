@@ -239,6 +239,14 @@ flags:
     adr: Understanding S294-S296; S362 rollout завершён 2026-12-29 (вердикт Мастера «включить в дефолт»; FULL micro 2087, F5-прогон v0_default_check, OFF-rollback COGNITION_V0=0)
     owner: A
     note: "слой внимания NPC (обнаружение/ориентация/подход); выключение COGNITION_V0=0 — полный no-op"
+  AMBIENT_SIMS_INGAME:
+    type: env
+    read_mode: import
+    default: "0"
+    verdict: KEEP-LOG
+    adr: ADR-470
+    owner: A
+    note: "Sims-слой детерминированных ambient-реплик запечатан для игры; открытие = только тесты канала; живая речь NPC→NPC — canonical LLM-канал"
 
   # ── KEEP-LOG (диагностика / lab) ────────────────────────────────────────
   ENIGMA_DIALOGUE_LOG:

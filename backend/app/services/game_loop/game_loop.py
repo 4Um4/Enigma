@@ -611,16 +611,39 @@ class GameLoop:
                 # по-прежнему громкая.
                 _active_entry = next(iter(_campaign_scenes.values()))
             elif _campaign_scenes:
-                _active_entry = next(iter(_campaign_scenes.values()))  # fallback: любая доступная
-                # DEF-1: fail-wrong обязан быть наблюдаемым (был тихий).
-                logger.warning(
-                    f"[SPATIAL-PROVIDER] DEF-1 fallback: loc={_current_loc!r} не в реестре "
-                    f"(keys={list(_campaign_scenes.keys())}) — отдаю SQ чужой локации"
-                )
+                # ADR-469-этап 3 (мульти-сценовые тики): реестр содержит
+                # ВСЕ локации тика; eavesdrop-мембрана — слух ИГРОКА, её SQ
+                # обязан быть снимком сцены С ИГРОКОМ (иначе пустая дальняя
+                # сцена отдаёт dist=999 → журнал «журнал: нет N» молча).
+                _with_player = [
+                    (_lid, _entry)
+                    for _lid, _entry in _campaign_scenes.items()
+                    if "player" in (getattr(_entry[1], "_npc_positions", None) or {})
+                ]
+                if _with_player:
+                    _active_entry = _with_player[0][1]
+                else:
+                    _active_entry = next(iter(_campaign_scenes.values()))
+                    # DEF-1: fail-wrong обязан быть наблюдаемым (был тихий).
+                    logger.warning(
+                        f"[SPATIAL-PROVIDER] DEF-1 fallback: loc={_current_loc!r} не в реестре "
+                        f"(keys={list(_campaign_scenes.keys())}) — отдаю SQ чужой локации"
+                    )
             else:
                 _active_entry = None
         if _active_entry is not None:
-            return _active_entry[1]
+            _dbg_pos = getattr(_active_entry[1], "_npc_positions", None) or {}
+            if _dbg_pos:
+                logger.info(
+                    f"[SPATIAL-PROVIDER] active-registry: campaign={_provider_cid} "
+                    f"entries={list(_campaign_scenes.keys()) if _campaign_scenes else []} "
+                    f"chosen_positions={len(_dbg_pos)} has_player={'player' in _dbg_pos}"
+                )
+                return _active_entry[1]
+            # Пустой SQ в реестре (сцена без материализованных позиций) бесполезен
+            # для мембраны (dist=999 → журнал/облака молча глохнут) — деградация
+            # к живой SSOT-сцене ниже, честная позиция вместо мёртвого снимка.
+            logger.info("[SPATIAL-PROVIDER] active-registry пуст — деградация к SSOT-сцене")
 
         # B4-WITNESS FIX: между тиками реестр пуст (release в finally после
         # хода/idle), но события публикуются именно в этой паузе — подписчик
@@ -646,7 +669,8 @@ class GameLoop:
                 logger.info(
                     f"[SPATIAL-PROVIDER] между-тиковый SQ из SSOT-сцены: "
                     f"campaign={_provider_cid} loc={_loc_now} "
-                    f"n={len(_scene_now.get('npc_positions', {}))}"
+                    f"n={len(_scene_now.get('npc_positions', {}))} "
+                    f"keys={sorted((_scene_now.get('npc_positions') or {}).keys())[:8]}"
                 )
                 return _sq_now
         except Exception as _sq_now_err:  # noqa: ENIGMA001

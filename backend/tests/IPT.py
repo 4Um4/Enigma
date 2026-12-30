@@ -555,7 +555,9 @@ def inv_dialogue_e2e_llm(world: TestWorld) -> InvariantResult:
     import time as _time
     import logging as _log
 
-    _diag_h = _log.FileHandler("backend/logs/ipt_e2e_diag.log", mode="w", encoding="utf-8")
+    _diag_path = Path(__file__).resolve().parent.parent / "logs" / "ipt_e2e_diag.log"
+    _diag_path.parent.mkdir(parents=True, exist_ok=True)
+    _diag_h = _log.FileHandler(str(_diag_path), mode="w", encoding="utf-8")
     _diag_h.setFormatter(_log.Formatter("%(asctime)s %(name)s %(levelname)s %(message)s"))
     _root_log = _log.getLogger()
     _root_log.addHandler(_diag_h)
