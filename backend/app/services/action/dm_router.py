@@ -98,6 +98,23 @@ _ACTION_LEMMAS: dict[str, frozenset[str]] = {
             "спрятаться",
         }
     ),
+    # П3 (аудит 2026-12-30): «подойти» не имел категории — Router падал в
+    # player_interacts → PLAYER_SPOKE → MacroMovementGoal не инжектился →
+    # удар всегда из 9 м → WV REJECTED (движение игрока речью недостижимо).
+    # Леммы подхода — категорией движения; «бежать» НЕ сюда (flees выше).
+    "player_moves": frozenset(
+        {
+            "подойти",
+            "подходить",
+            "пойти",
+            "идти",
+            "приблизиться",
+            "приближаться",
+            "шагнуть",
+            "шагать",
+            "следовать",
+        }
+    ),
     "player_threatens": frozenset(
         {
             "угрожать",
@@ -259,6 +276,7 @@ class DMRouter:
             "player_threatens_indirect": "SANDBOX_SOCIAL",
             "player_insults": "SANDBOX_SOCIAL",
             "player_interacts": "SANDBOX_MILD",
+            "player_moves": "MOVE",
         }
         return _MAPPING.get(event_type, "UNKNOWN")
 

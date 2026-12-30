@@ -573,6 +573,7 @@ def publish_classified_player_event(
         "move": EventType.PLAYER_MOVED,
         "stealth": EventType.PLAYER_MOVED,
         "player_flees": EventType.PLAYER_MOVED,  # BUG-DLG-004 FIX: NPC реагируют на бегство игрока
+        "player_moves": EventType.PLAYER_MOVED,  # П3: «подойти к X» — событие движения (замах из ≤2.0 м достижим)
     }
     _raw_type = shared_context.action_type or "dialogue"
 

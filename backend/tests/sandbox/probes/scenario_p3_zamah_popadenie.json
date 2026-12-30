@@ -1,0 +1,12 @@
+{
+  "name": "p3_zamah_popadenie",
+  "description": "П3 (аудит п.2): вариация «замах → попадание». Подход рабочим movement-интентом (фикс player_moves), удар с ≤2.0 м — факт попадания в память свидетелей. Инвариант: свидетельские знания соответствуют реальному событию (попадание — событие атаки, не замах).",
+  "steps": [
+    {"step": "1", "type": "idle_ticks", "ticks": "5"},
+    {"step": "2", "type": "turn", "action": "подойти к Люсе вплотную", "expect": "PLAYER_MOVE: MacroMovementGoal инжектируется, игрок движется к Люсе (фикс dm_router player_moves)"},
+    {"step": "3", "type": "idle_ticks", "ticks": "25"},
+    {"step": "4", "type": "turn", "action": "ударить Люсю в нос", "partner": "maid_lusya", "expect": "дистанция ≤2.0 м → удар ПРОХОДИТ (WV не режет); CombatSubscriber: contact != MISS"},
+    {"step": "5", "type": "idle_ticks", "ticks": "10"},
+    {"step": "6", "type": "memory_dump", "npcs": "['maid_lusya', 'tavern_keeper_tornin']", "expect": "в памяти Люси — факт удара (player_attacks, реальное событие); у свидетелей — то же, если в радиусе восприятия"}
+  ]
+}

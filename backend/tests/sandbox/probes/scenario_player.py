@@ -546,11 +546,20 @@ class ScenarioRunner:
         Детерминизм: сортировка по (npc_id, id); поля — колонки схемы.
         Read-only: mode=ro (Закон XI — наблюдение мир не мутирует).
         """
+        import ast
         import sqlite3
 
         from app.core.config import settings
 
-        npcs = [str(n) for n in step.get("npcs", [])]
+        _raw_npcs = step.get("npcs", [])
+        if isinstance(_raw_npcs, str):
+            # Сценарий даёт npcs строкой-литералом "['a','b']" — парсим честно
+            # (посимвольный обход ломал фильтр: count=0 при непустой памяти).
+            try:
+                _raw_npcs = ast.literal_eval(_raw_npcs)
+            except (ValueError, SyntaxError):
+                _raw_npcs = [_raw_npcs]
+        npcs = [str(n) for n in _raw_npcs]
         db_path = Path(settings.saves_dir) / "enigma_memory.db"
         if not db_path.exists():
             self._log(step=step_no, kind="memory_dump", error=f"no db: {db_path}")
