@@ -31,9 +31,20 @@ class _Claim:
 class _Session:
     def __init__(self) -> None:
         self.claims: list = []
+        self.known_names: dict = {}
 
     def add_claim(self, text: str, speaker: str, confidence: float, tick: int, event_id: str = "") -> None:
         self.claims.append(_Claim(event_id))
+
+    def add_self_introduction(self, speaker: str, name: str, tick: int, event_id: str = "") -> bool:
+        # Контракт DialogueSession (DLG-L2): дедуп по event_id и (speaker, name).
+        if event_id and any(c.event_id == event_id for c in self.claims):
+            return False
+        if self.known_names.get(speaker) == name:
+            return False
+        self.known_names[speaker] = name
+        self.add_claim(f"представился как «{name}»", speaker, 0.9, tick, event_id)
+        return True
 
 
 class _Memory:

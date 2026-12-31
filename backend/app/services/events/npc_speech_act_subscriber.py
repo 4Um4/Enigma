@@ -28,7 +28,6 @@ from app.domain.communication import SELF_TALK_SENTINEL
 logger = logging.getLogger(__name__)
 
 _MAX_NAME_LEN = 64
-_INTRO_CONFIDENCE = 0.9
 
 
 class NpcSpeechActSubscriber:
@@ -81,20 +80,13 @@ class NpcSpeechActSubscriber:
                     continue
 
                 session = self._memory.get_dialogue_session(campaign_id, listener, partner_id=speaker)
-                # Идемпотентность по event_id (Claim Bridge, ADR-O-404):
-                # работает между контурами — если NpcDialogueSubscriber._process_canonical
-                # уже написал Claim с тем же event_id, дубль не пройдёт.
-                if event_id and any(c.event_id == event_id for c in _lg_la(session, "claims", [])):
-                    logger.debug(f"[NPC_SPEECH_ACT] дубль event_id={event_id[:8]} — skip")
+                # DLG-L2 + Claim Bridge (ADR-O-404): идемпотентность по
+                # event_id и по (speaker, name) — симметрично PLAYER-пути.
+                if not session.add_self_introduction(
+                    speaker=speaker, name=name, tick=tick, event_id=event_id
+                ):
+                    logger.debug(f"[NPC_SPEECH_ACT] повтор/дубль SELF_INTRO «{name}» — skip")
                     continue
-
-                session.add_claim(
-                    text=f"представился как «{name}»",
-                    speaker=speaker,
-                    confidence=_INTRO_CONFIDENCE,
-                    tick=tick,
-                    event_id=event_id,
-                )
                 logger.info(
                     f"[NPC_SPEECH_ACT] SELF_INTRODUCTION → claim в сессию "
                     f"listener={listener}, partner={speaker} "

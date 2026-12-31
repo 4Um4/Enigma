@@ -421,11 +421,11 @@ CORPUS: Tuple[DLGScenario, ...] = (
         expected_open_questions_count=0,
         known_red_for=("DLG-3",),
     ),
-    # ── Repeat guard (DLG-L2 — отсутствует) ──────────────────────────────────
+    # ── Repeat guard (DLG-L2 — закрыт повтор по speaker+name) ────────────────
     DLGScenario(
         scenario_id="dlg-016",
         category="repeat_guard",
-        description="2× SELF_INTRO (разные event_id, одно имя) → 2 claims, нет guard (KNOWN-RED DLG-2)",
+        description="2× SELF_INTRO (разные event_id, одно имя) → 1 claim (гвардия DLG-L2)",
         ref_3_6="DLG-L2",
         speaker="player",
         event_type=EventType.PLAYER_SPOKE.value,
@@ -433,11 +433,11 @@ CORPUS: Tuple[DLGScenario, ...] = (
         text="Меня зовут Мю",
         event_id="evt-dlg-016",
         target_id="merchant_goran",
-        expected_claims_count=2,
+        expected_claims_count=1,
         expected_claim_contains=("Мю",),
         expected_topic=None,
         expected_open_questions_count=0,
-        known_red_for=("DLG-2",),
+        known_red_for=(),
     ),
     DLGScenario(
         scenario_id="dlg-017",
@@ -579,7 +579,7 @@ def _run_scenario(scenario: DLGScenario) -> ScenarioResult:
                 sub.on_player_spoke(event)
                 sub.on_player_spoke(event)
             elif scenario.scenario_id == "dlg-016":
-                # Два SELF_INTRO с разными event_id → 2 claims (нет guard)
+                # Два SELF_INTRO с разными event_id → 1 claim (гвардия DLG-L2)
                 sub.on_player_spoke(event)
                 event2 = _spoke_event(
                     acts=scenario.semantic_acts,

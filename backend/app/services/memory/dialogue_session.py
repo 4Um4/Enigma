@@ -3,13 +3,22 @@
 Хранится в RAM, не персистится. Ключ — campaign_id:npc_id:session.
 
 path: /backend/app/services/memory/dialogue_session.py
-Назначение: Кратковременная память диалога (STM) — буфер последних 5 реплик в RAM
+Назначение: Кратковременная память диалога (STM) — буфер последних реплик в RAM
+    + DLG-2 (DLG-L2): состояние беседы (устойчивое знакомство, гвардия
+    повторного представления, continuation target для своей мысли, якоря
+    анафоры). Не источник истины о мире — проекция хода разговора.
 Зависимости: нет (чистый dataclass)
-Основные сущности: DialogueTurn, DialogueSession
+Основные сущности: DialogueTurn, DialogueSession, Claim, OpenQuestion
 """
 
+import re
 from dataclasses import dataclass, field
-from typing import List, Optional, Tuple
+from typing import Dict, List, Optional, Tuple
+
+# DLG-2: единственная константа уверенности самопредставления (subscribers импортируют)
+INTRO_CONFIDENCE = 0.9
+_INTRO_CLAIM_RE = re.compile(r"^представился как «(.+)»$")
+_THOUGHT_EXCERPT_LEN = 160
 
 
 @dataclass
@@ -79,6 +88,15 @@ class DialogueSession:
     last_pressure_type: str = ""
     emotional_markers: List[str] = field(default_factory=list)
 
+    # DLG-2 (DLG-L2): устойчивое состояние знакомства (speaker → имя).
+    # Переживает clear() между беседами/тиками, чтобы новая беседа через
+    # 50 тиков не начиналась с повторного знакомства. SSOT факта знакомства;
+    # Claim — его событийная проекция для cognition.
+    known_names: Dict[str, str] = field(default_factory=dict)
+    # DLG-2: состояние мысли владельца сессии — текст его последней реплики,
+    # который нужно продолжить или уточнить в ответ на реплику партнёра.
+    thought_state: str = ""
+
     # Lifecycle
     started_tick: int = 0
     last_activity_tick: int = 0
@@ -94,6 +112,10 @@ class DialogueSession:
         if len(self.buffer) > self.max_size:
             self.buffer.pop(0)
         self.last_activity_tick = tick
+        # DLG-2: мысль владельца сессии привязана к его последней реплике
+        # и сохраняется, когда партнёр отвечает (связь «я сказал → отвечаю»).
+        if speaker == self.npc_id:
+            self.thought_state = text
         self._detect_topic(text)
 
     def add(self, speaker: str, text: str) -> None:
@@ -145,6 +167,37 @@ class DialogueSession:
             for c in open_claims[:-10]:
                 c.status = "withdrawn"
 
+    def add_self_introduction(self, speaker: str, name: str, tick: int, event_id: str = "") -> bool:
+        """DLG-L2: регистрирует самопредставление не более одного раза на speaker.
+
+        Контракт:Speaker + name (не event_id только) — гвардия повторного
+        знакомства при разных event_id; смена имени отзывает прежний
+        intro-claim (коррекция). Возвращает True, если запись новая/обновлена, False для
+        повтора того же имени или дубля event_id.
+        """
+        clean_name = str(name or "").strip()
+        if not clean_name:
+            return False
+        if event_id and any(c.event_id == event_id for c in self.claims):
+            return False
+        previous = self.known_names.get(speaker)
+        if previous is not None and previous.casefold() == clean_name.casefold():
+            return False
+        if previous is not None:
+            # Коррекция имени: старый intro-claim больше не активен.
+            for claim in self.claims:
+                if claim.speaker == speaker and _INTRO_CLAIM_RE.match(claim.text):
+                    claim.status = "withdrawn"
+        self.known_names[speaker] = clean_name
+        self.add_claim(
+            text=f"представился как «{clean_name}»",
+            speaker=speaker,
+            confidence=INTRO_CONFIDENCE,
+            tick=tick,
+            event_id=event_id,
+        )
+        return True
+
     def add_open_question(self, text: str, asked_by: str, addressed_to: str, tick: int) -> None:
         self.open_questions.append(
             OpenQuestion(text=text, asked_by=asked_by, addressed_to=addressed_to, timestamp_tick=tick)
@@ -163,7 +216,7 @@ class DialogueSession:
         Consumption v0: claims/вопросы рендерятся и при пустом буфере —
         реплики игрока не пишут turn'ы в сессию NPC, и без этого гарда
         Claim от SELF_INTRODUCTION не доезжает до cognition NPC."""
-        if not self.buffer and not self.claims and not self.open_questions:
+        if not self.buffer and not self.claims and not self.open_questions and not self.known_names:
             return ""
         lines = ["[Краткая память — текущий разговор]"]
         if self.partner_id:
@@ -193,7 +246,43 @@ class DialogueSession:
                 lines.append("Открытые вопросы:")
                 for q in unanswered:
                     lines.append(f"  ? {q.text} (спросил {q.asked_by} → {q.addressed_to})")
+        state_lines = self._continuity_lines()
+        if state_lines:
+            lines.append("[Состояние беседы]")
+            lines.extend(state_lines)
         return "\n".join(lines)
+
+    def _continuity_lines(self) -> List[str]:
+        """DLG-2: детерминированная проекция состояния беседы в промпт.
+
+        Анафора не угадывается LLM: модель получает реальные якоря текущей
+        сессии (имя партнёра, тема, открытый вопрос), по которым разрешать
+        «это/тот/она». Continuation target помечает свою последнюю реплику,
+        чтобы ответ продолжал мысль, а не начинался с нового приветствия.
+        Ограничение partner_id == "player": трек DLG-L2 «ИГРОК=НПС»; в общей
+        сессии NPC↔NPC нет единственного «я» для маркера продолжения.
+        """
+        lines: List[str] = []
+        if self.known_names:
+            intro = ", ".join(f"{s} → «{n}»" for s, n in sorted(self.known_names.items()))
+            lines.append(f"  Уже представились: {intro}. Не повторяй представление и не переспрашивай имя.")
+        if self.partner_id == "player":
+            if self.thought_state:
+                excerpt = self.thought_state[:_THOUGHT_EXCERPT_LEN]
+                lines.append(
+                    f"  Твоя последняя реплика: «{excerpt}» — продолжай эту мысль "
+                    "или реагируй на ответ; при активной беседе не повторяй приветствие."
+                )
+            elif self.buffer:
+                lines.append("  Беседа уже идёт — не повторяй приветствие и представление.")
+        if self.buffer:
+            partner = self.known_names.get(self.partner_id) or self.partner_id
+            anchors = [f"собеседник — {partner}", f"тема — {self.topic or 'не задана'}"]
+            unanswered = [q for q in self.open_questions if not q.answered]
+            if unanswered:
+                anchors.append(f"последний открытый вопрос — «{unanswered[-1].text}»")
+            lines.append("  Разрешай местоимения («это», «тот», «она») по контексту: " + "; ".join(anchors) + ".")
+        return lines
 
     def consolidate_to_event_memory_summary(self) -> str:
         """Для EventMemory на завершении диалога."""
@@ -218,14 +307,20 @@ class DialogueSession:
         return ". ".join(summary_parts) + "."
 
     def clear(self) -> None:
-        """Очистить буфер (при завершении диалога)."""
+        """Очистить ход беседы (при завершении диалога).
+
+        DLG-L2: claims и known_names сохраняются — факт знакомства и
+        утверждения переживают смену сцены/тиков, чтобы новая беседа не
+        начиналась с повторного представления. Полное стирание — только
+        purge-путь reset_campaign_state (новая игра).
+        """
         self.buffer.clear()
         self.topic = None
         self.topic_confidence = 0.0
         self.emotional_markers.clear()
         self._pressure_by_topic.clear()
         self.last_pressure_type = ""
-        self.claims.clear()
+        self.thought_state = ""
         self.open_questions.clear()
         self.topic_history.clear()
 

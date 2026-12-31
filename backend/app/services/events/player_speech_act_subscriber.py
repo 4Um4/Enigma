@@ -20,7 +20,6 @@ from app.core.loud_getattr import loud_getattr as _lg_la
 logger = logging.getLogger(__name__)
 
 _MAX_NAME_LEN = 64
-_INTRO_CONFIDENCE = 0.9
 
 
 class PlayerSpeechActSubscriber:
@@ -135,19 +134,11 @@ class PlayerSpeechActSubscriber:
         DialogueSession (кратковременная cognition) + EpistemicStore
         через ClaimEventSubscriber (детерминированный Шаг 4, без LLM)."""
         session = self._memory.get_dialogue_session(campaign_id, npc_id, partner_id="player")
-        if event_id and any(
-            c.event_id == event_id
-            for c in getattr(session, "claims", [])  # noqa: ENIGMA002
-        ):
-            logger.debug(f"[SPEECH_ACT] дубль event_id={event_id[:8]} для {npc_id} — skip")
+        # DLG-L2: гвардия повторного знакомства по (speaker, name), а не только
+        # по event_id — повторное «Меня зовут Мю» в той же беседе не пишет claim.
+        if not session.add_self_introduction(speaker="player", name=name, tick=tick, event_id=event_id):
+            logger.debug(f"[SPEECH_ACT] повтор/дубль SELF_INTRO «{name}» для {npc_id} — skip")
             return
-        session.add_claim(
-            text=f"представился как «{name}»",
-            speaker="player",
-            confidence=_INTRO_CONFIDENCE,
-            tick=tick,
-            event_id=event_id,
-        )
         _claim_sub = self._get_claim_subscriber()
         if _claim_sub is not None:
             import dataclasses as _dc

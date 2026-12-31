@@ -132,8 +132,15 @@ class MemoryManager:
         session = self.get_dialogue_session(campaign_id, npc_id, partner_id)
         session.add_turn(speaker=speaker, text=text, target_id=target_id, intent=intent, tone=tone, tick=tick)
 
-    def clear_dialogue_session(self, campaign_id: str, npc_id: str, partner_id: str = "player") -> None:
-        """Очищает STM при завершении диалога (NPC ушёл, смена сцены)."""
+    def clear_dialogue_session(
+        self, campaign_id: str, npc_id: str, partner_id: str = "player", *, purge: bool = False
+    ) -> None:
+        """Очищает STM при завершении диалога (NPC ушёл, смена сцены).
+
+        DLG-L2: по умолчанию session.clear() сохраняет claims и known_names —
+        знакомство переживает смену сцены/тиков. purge=True (новая игра)
+        удаляет сессию вместе с устойчивым состоянием.
+        """
         # BUG-DLG-007 FIX: Используем симметричный сортированный ключ, как в get_dialogue_session.
         pair_key = tuple(sorted((npc_id, partner_id)))
         key = f"{campaign_id}:{pair_key[0]}:{pair_key[1]}"
@@ -161,9 +168,10 @@ class MemoryManager:
             )
 
         session.clear()
-        self._dialogue_sessions.pop(key, None)
+        if purge:
+            self._dialogue_sessions.pop(key, None)
 
-    def clear_all_dialogue_sessions(self, campaign_id: str) -> None:
+    def clear_all_dialogue_sessions(self, campaign_id: str, *, purge: bool = False) -> None:
         """Очищает все STM-сессии кампании — игрок ушёл из локации."""
         keys_to_remove = [k for k in self._dialogue_sessions if k.startswith(f"{campaign_id}:")]
         for key in keys_to_remove:
@@ -171,7 +179,7 @@ class MemoryManager:
             parts = key.split(":")
             if len(parts) >= 3:
                 _, npc_a, npc_b = parts[0], parts[1], parts[2]
-                self.clear_dialogue_session(campaign_id, npc_a, npc_b)
+                self.clear_dialogue_session(campaign_id, npc_a, npc_b, purge=purge)
             else:
                 self._dialogue_sessions.pop(key, None)
 
@@ -181,8 +189,8 @@ class MemoryManager:
         _recent_cache). Идемпотентен. Канон (campaign_canon) переживает reset.
         Возвращает сводку для отчёта new_game."""
         result = {"playthrough_files": 0, "sqlite_rows": 0}
-        # 1. STM-сессии (публичный API)
-        self.clear_all_dialogue_sessions(campaign_id)
+        # 1. STM-сессии (публичный API; новая игра стирает и устойчивое знакомство)
+        self.clear_all_dialogue_sessions(campaign_id, purge=True)
         # 2. Тик-счётчик (владелец — MemoryManager)
         if hasattr(self, "_tick_counters"):
             self._tick_counters.pop(campaign_id, None)
