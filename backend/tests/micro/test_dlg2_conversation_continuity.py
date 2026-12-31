@@ -211,3 +211,74 @@ def test_dlg0_corpus_repeat_guard_scenario_stays_green() -> None:
     assert all(c.passed for c in result.checks if c.applicable), (
         f"dlg-016 должен быть PASS: {[(c.check_id, c.detail) for c in result.checks]}"
     )
+
+
+# ── DLG-2 этап 2: жёсткий гвард повторного greeting (DialogueExecutor) ───────
+
+
+def _greeting_executor(mm: MemoryManager):
+    from app.services.execution.dialogue_executor import DialogueExecutor
+
+    mock_router = MagicMock()
+    mock_router.request_for_agent.return_value = "Привет!"
+    executor = DialogueExecutor(router=mock_router, memory_manager=mm)
+    mock_validation = MagicMock()
+    mock_validation.is_fallback = False
+    mock_validation.text = "Привет!"
+    executor._validator = MagicMock()
+    executor._validator.validate.return_value = mock_validation
+    return executor
+
+
+def _greeting_task(intent_type: str):
+    from app.domain.communication import DialogueRequest, ExposureLevel
+    from app.domain.execution import QueuedTask
+
+    req = DialogueRequest(
+        topic="greeting", target_id="player", exposure=ExposureLevel.from_semantic("normal"), intent_type=intent_type
+    )
+    return QueuedTask(
+        task_id="t-dlg2",
+        tick=10,
+        counter=1,
+        kind="dialogue",
+        priority=1,
+        state="pending",
+        creator_system="test",
+        owner_id=NPC,
+        target_ids=["player"],
+        payload=req,
+        created_tick=10,
+        campaign_id=CAMPAIGN,
+    )
+
+
+def test_active_conversation_greeting_demoted_to_talk(caplog) -> None:
+    """DLG-GC-02: greeting при живой беседе (buffer непуст) понижается до talk."""
+    import logging
+
+    mm = _manager()
+    mm.add_dialogue_turn(CAMPAIGN, NPC, "player", "Привет, я Мю", tick=1)
+    mm.add_dialogue_turn(CAMPAIGN, NPC, NPC, "Здравствуйте", tick=2)
+    executor = _greeting_executor(mm)
+    with caplog.at_level(logging.WARNING, logger="app.services.execution.dialogue_executor"):
+        text = executor._generate_with_router(_greeting_task("greeting"), _greeting_task("greeting").payload)
+    assert text == "Привет!"
+    assert any("[DLG-L2]" in r.message for r in caplog.records), "greeting не понижен при активной беседе"
+
+
+def test_new_conversation_after_clear_keeps_greeting(caplog) -> None:
+    """Новая беседа после clear (знакомство пережито, буфер пуст) — greeting остаётся."""
+    import logging
+
+    mm = _manager()
+    mm.get_dialogue_session(CAMPAIGN, NPC).add_self_introduction("player", "Мю", tick=1, event_id="evt-1")
+    mm.add_dialogue_turn(CAMPAIGN, NPC, "player", "Привет", tick=1)
+    mm.add_dialogue_turn(CAMPAIGN, NPC, NPC, "Здравствуйте", tick=2)
+    mm.clear_dialogue_session(CAMPAIGN, NPC)
+    executor = _greeting_executor(mm)
+    with caplog.at_level(logging.WARNING, logger="app.services.execution.dialogue_executor"):
+        task = _greeting_task("greeting")
+        text = executor._generate_with_router(task, task.payload)
+    assert text == "Привет!"
+    assert not any("[DLG-L2]" in r.message for r in caplog.records), "новая беседа ложно сочтена активной"

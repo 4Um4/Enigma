@@ -868,6 +868,24 @@ class DialogueExecutor:
 
             req = _dc_replace(req, intent_type="approach")
 
+        # DLG-L2 гвард повторов: активная беседа не открывается заново.
+        # greeting при живом буфере беседы понижается до talk — повторное
+        # приветствие в 5+ ходовой беседе = дефект (гейт DLG-GC-02).
+        # Признак активности — маркеры to_prompt_block (мокобезопасно):
+        # знакомство-без-буфера после clear() greeting НЕ понижает — новая
+        # беседа вправе открыться приветствием (без повторного знакомства).
+        if req.intent_type == "greeting" and _stm_text:
+            from app.services.memory.dialogue_session import MARKER_CONTINUATION, MARKER_ONGOING
+
+            if MARKER_ONGOING in _stm_text or MARKER_CONTINUATION in _stm_text:
+                logger.warning(
+                    f"[DLG-L2] greeting при активной беседе {task.owner_id} -> {req.target_id} "
+                    "понижен до 'talk' (гвард повторов DLG-GC-02)."
+                )
+                from dataclasses import replace as _dc_replace_g
+
+                req = _dc_replace_g(req, intent_type="talk")
+
         if _stm_text:
             _history_text += f"\n[Контекст текущего разговора]\n{_stm_text}\n"
 

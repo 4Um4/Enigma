@@ -20,6 +20,11 @@ INTRO_CONFIDENCE = 0.9
 _INTRO_CLAIM_RE = re.compile(r"^представился как «(.+)»$")
 _THOUGHT_EXCERPT_LEN = 160
 
+# DLG-L2: маркеры активной беседы в промпт-блоке. Потребители (DialogueExecutor)
+# определяют по ним «беседа уже идёт» без чтения внутренностей сессии.
+MARKER_ONGOING = "Беседа уже идёт"
+MARKER_CONTINUATION = "Твоя последняя реплика"
+
 
 @dataclass
 class Claim:
@@ -270,11 +275,11 @@ class DialogueSession:
             if self.thought_state:
                 excerpt = self.thought_state[:_THOUGHT_EXCERPT_LEN]
                 lines.append(
-                    f"  Твоя последняя реплика: «{excerpt}» — продолжай эту мысль "
+                    f"  {MARKER_CONTINUATION}: «{excerpt}» — продолжай эту мысль "
                     "или реагируй на ответ; при активной беседе не повторяй приветствие."
                 )
             elif self.buffer:
-                lines.append("  Беседа уже идёт — не повторяй приветствие и представление.")
+                lines.append(f"  {MARKER_ONGOING} — не повторяй приветствие и представление.")
         if self.buffer:
             partner = self.known_names.get(self.partner_id) or self.partner_id
             anchors = [f"собеседник — {partner}", f"тема — {self.topic or 'не задана'}"]
