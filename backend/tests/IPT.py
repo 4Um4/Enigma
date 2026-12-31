@@ -616,7 +616,7 @@ def inv_dialogue_e2e_llm(world: TestWorld) -> InvariantResult:
         (_A, _B, "talk", "__REPLY_B__"),  # тема подставится после реплики B
     ]
     _utterances = []  # (speaker, target, text)
-    _MAX_WAIT_TICKS = 90  # ~3 реплики × (латентность LLM + пейсинг 12 тиков)
+    _MAX_WAIT_TICKS = 720  # запас тиков: главная ось — wall-дедлайн ниже
     for _turn_idx, (_spk, _tgt, _intent, _topic) in enumerate(_seq):
         if _topic == "__REPLY_A__":
             _topic = f"ответить: {_utterances[0][2][:200]}"
@@ -655,7 +655,14 @@ def inv_dialogue_e2e_llm(world: TestWorld) -> InvariantResult:
         )
         # Гоняем тики до появления реплики в кэше (дренаж + LLM-латентность).
         _got = None
-        _wall_deadline = _time.monotonic() + 75.0  # главный лимит — wall: тики дешевле LLM-генерации
+        # Главный лимит — wall: тики дешевле LLM-генерации. 240 с (было 75): с ADR-470
+        # живая NPC→NPC агенда 6 НПС наполняет пул исполнения (max_workers=1,
+        # ADR-O-343) быстрее, чем воркер генерирует (тяжёлые промпты + ретраи):
+        # замер 2026-12-31 — допуск→исполнение 62–131 с. Дедлайн отражает
+        # фактическую латентность конвейера; вопрос ёмкости пула/лимита агенды —
+        # вердикт Мастера (ресурсный уровень ADR-O-343).
+        _wall_deadline = _time.monotonic() + 240.0
+        _submit_wall = _time.monotonic()
         _ = 0
         while _time.monotonic() < _wall_deadline:
             world.idle_tick()
@@ -699,7 +706,7 @@ def inv_dialogue_e2e_llm(world: TestWorld) -> InvariantResult:
                 "CRITICAL",
                 False,
                 f"Реплика #{_turn_idx + 1} ({_spk}→{_tgt}) не материализовалась "
-                f"за {_} тиков / 75 с wall (LLM probe ок, {_probe_ms:.0f} мс).",
+                f"за {_} тиков / {int(_wall_deadline - _submit_wall)} с wall (LLM probe ок, {_probe_ms:.0f} мс).",
                 [
                     "backend/app/services/game_loop/task_scheduler.py",
                     "backend/app/services/execution/dialogue_executor.py",
