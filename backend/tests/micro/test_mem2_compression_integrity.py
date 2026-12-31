@@ -117,3 +117,27 @@ def test_compressed_from_single_id_space() -> None:
         else:
             expected = f"uuid-{i}:npc1:{_hl.md5(mems[i].summary.encode()).hexdigest()[:12]}"
             assert ref == expected, f"ссылка вне единого пространства: {ref!r} != {expected!r}"
+
+
+def test_abstraction_persisted_to_sqlite(tmp_path) -> None:
+    """MEM-D8 часть 2: абстракция персистится в SQLite (runtime truth,
+    Закон 4.2.1) с mem_id compressed:{npc}:{tick}:{digest} — переживает
+    рестарт и видна LTM-контуру. Дigest различает повторные сжатия."""
+    from app.services.memory.sqlite_store import SqliteMemoryStore
+
+    store = SqliteMemoryStore(db_path=str(tmp_path / "m.db"))
+    mm = MemoryManager(LayeredMemory(store), data_dir=str(tmp_path))
+    mems = tuple(_make_mem(summary=f"болтовня {i}", _n=i) for i in range(3))
+    result = mm.compress_narrative_cache(mems, campaign_id="c1")
+    compressed = [m for m in result if m.is_compressed]
+    assert compressed, "абстракция не создана"
+    # запись в SQLite жива и резолвится по unified mem_id
+    import hashlib as _hl
+    cm = compressed[0]
+    d = _hl.md5((cm.summary or "").encode()).hexdigest()[:12]
+    row = store._conn.execute(
+        "SELECT summary, provenance FROM event_memories WHERE id = ?",
+        (f"compressed:{cm.npc_id}:{cm.tick}:{d}",),
+    ).fetchone()
+    assert row is not None, "абстракция не попала в SQLite"
+    assert row[1] == "compressed"

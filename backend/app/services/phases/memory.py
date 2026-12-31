@@ -41,7 +41,7 @@ def execute_memory_phase(ctx: _TickContext, memory_manager: Any) -> int:
                 continue
             try:
                 npc_state = load_l2_state_from_runtime_dict(npc_dict)
-                _compressed = memory_manager.compress_narrative_cache(npc_state.narrative_cache)
+                _compressed = memory_manager.compress_narrative_cache(npc_state.narrative_cache, campaign_id=ctx.campaign_id)
                 if _compressed != npc_state.narrative_cache:
                     npc_state.narrative_cache = _compressed
                     # ADR-117: to_persistence_dict — staticmethod, вызов через класс

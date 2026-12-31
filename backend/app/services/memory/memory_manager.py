@@ -768,6 +768,7 @@ class MemoryManager:
     def compress_narrative_cache(
         self,
         narrative_cache: Tuple[EventMemory, ...],
+        campaign_id: str = "",
     ) -> Tuple[EventMemory, ...]:
         """Сжимает группу похожих событий в одну абстракцию.
 
@@ -792,6 +793,28 @@ class MemoryManager:
         for r in results:
             _removed_obj_ids.update(r.removed_object_ids)
             compressed_mems.append(r.compressed)
+
+        # 3.3/MEM-2 (MEM-D8, часть 2): абстракция персистится в SQLite —
+        # runtime truth (Закон 4.2.1). Без этого сжатая память живёт только
+        # в world_state JSON, невидима для LTM-контура (decay/restore).
+        # mem_id абстракции: "compressed:" + npc + tick + digest — уникален
+        # per-сжатие (урок MEM-D9: md5 от текста каннибализирует повторы;
+        # tick различает повторные сжатия).
+        if compressed_mems:
+            import hashlib as _hl2
+
+            _store = self._layered.store
+            _save_mem = getattr(_store, "save_event_memory", None)
+            if callable(_save_mem):
+                for cm in compressed_mems:
+                    _c_digest = _hl2.md5((cm.summary or "").encode("utf-8")).hexdigest()[:12]
+                    _save_mem(
+                        mem_id=f"compressed:{cm.npc_id}:{cm.tick}:{_c_digest}",
+                        campaign_id=campaign_id,
+                        mem_data=cm,
+                    )
+            else:
+                logger.debug("[MEM] store без save_event_memory — абстракции только в RAM-кэше")
 
         # Строим новый кэш: переживают только записи, не вошедшие в абстракции
         kept = [m for m in narrative_cache if id(m) not in _removed_obj_ids]
