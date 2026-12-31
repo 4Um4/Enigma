@@ -895,6 +895,11 @@ class GameLoop:
                 store=_epistemic_store,
                 spatial_query_provider=self._get_spatial_query_for_subscriber,
                 tick_provider=lambda: self._tick_orch.get_current_tick(_campaign_id),
+                # 3.2/MEM-1 (MEM-D39): witness-канал памяти L2 — наблюдение
+                # становится не только убеждением, но и воспоминанием.
+                memory_manager=self.memory_manager,
+                npc_states_provider=lambda: self._resolve_npcs_snapshot(_campaign_id),
+                campaign_id_provider=lambda: _campaign_id,
             )
             _bus.subscribe(EventType.THEFT, _obs_sub.on_world_event)
             # G3-B (мини-ревизия ADR-O-360): player-атака — наблюдаемое
