@@ -56,10 +56,20 @@ def _resolve_template(tags: Tuple[str, ...]) -> str:
 
 @dataclass(frozen=True)
 class CompressionResult:
-    """Результат одной операции сжатия."""
+    """Результат одной операции сжатия.
+
+    removed_object_ids — идентичность (id()) исходных EventMemory-объектов:
+    единственный ключ удаления, устойчивый к тому, что sequence_id в проде
+    всегда 0 (никогда не присваивается) и у EventMemory нет поля id —
+    прежний removed_ids=("seq_0", ...) при kept-фильтре по ключу выметал
+    ВЕСЬ кэш при первом сжатии (MEM-D5, вместе с секретами).
+    removed_ids — строковые ссылки исходников (легаси/лог; единое
+    id-пространство — MEM-D8, отдельный шаг).
+    """
 
     compressed: EventMemory  # новая абстракция
-    removed_ids: Tuple[str, ...]  # ID исходных событий
+    removed_ids: Tuple[str, ...]  # строковые ссылки исходных событий
+    removed_object_ids: Tuple[int, ...] = ()  # id() исходных объектов — ключ фильтра
 
 
 # ── Мета-паттерны: комбинация черт → новая черта (Этап 10) ──
@@ -171,6 +181,7 @@ class MemoryPromotionEngine:
                 CompressionResult(
                     compressed=compressed,
                     removed_ids=tuple(getattr(e, "id", f"seq_{e.sequence_id}") for e in batch),
+                    removed_object_ids=tuple(id(e) for e in batch),
                 )
             )
 

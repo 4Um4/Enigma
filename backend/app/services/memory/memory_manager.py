@@ -780,16 +780,21 @@ class MemoryManager:
         if not results:
             return narrative_cache
 
-        # Собираем ключи событий, которые были сжаты
-        _removed_keys: set = set()
+        # Собираем ключи событий, которые были сжаты.
+        # 3.3/MEM-2 (MEM-D5): фильтр по ОБЪЕКТНОЙ идентичности — ключ
+        # "seq_{sequence_id}" в проде выметал весь кэш (все sequence_id = 0,
+        # поле id у EventMemory отсутствует → removed_ids = ("seq_0", ...)
+        # для ЛЮБОЙ группы). Сжатие обязано удалять РОВНО те записи, что
+        # вошли в абстракцию; секреты (is_secret не кандидат) и высоко
+        # значимые события переживают сжатие гарантированно.
+        _removed_obj_ids: set = set()
         compressed_mems: List[Any] = []
         for r in results:
-            _removed_keys.update(r.removed_ids)
+            _removed_obj_ids.update(r.removed_object_ids)
             compressed_mems.append(r.compressed)
 
-        # Строим новый кэш: не сжатые + сжатые абстракции
-        # Ключ = sequence_id (EventMemory не имеет UUID)
-        kept = [m for m in narrative_cache if f"seq_{m.sequence_id}" not in _removed_keys]
+        # Строим новый кэш: переживают только записи, не вошедшие в абстракции
+        kept = [m for m in narrative_cache if id(m) not in _removed_obj_ids]
         new_cache = kept + compressed_mems
         new_cache.sort(key=lambda m: m.importance, reverse=True)
         return tuple(new_cache)
