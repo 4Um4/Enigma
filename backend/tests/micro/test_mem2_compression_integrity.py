@@ -83,3 +83,37 @@ def test_engine_removed_object_ids_filled() -> None:
     r = results[0]
     assert r.removed_object_ids == tuple(id(m) for m in mems)
     assert set(r.removed_object_ids).isdisjoint({id(r.compressed)})
+
+
+def test_compressed_from_single_id_space() -> None:
+    """MEM-D8 (часть 1): compressed_from ссылается на исходники в том же
+    формате, каким SQLite хранит записи (event_id:npc_id:digest) — ссылка
+    переживает рестарт и резолвится в БД. Записи без event_id — честный
+    seq-фолбэк."""
+    import hashlib as _hl
+
+    engine = MemoryPromotionEngine()
+    mems = [
+        EventMemory(
+            event_type="npc_spoke",
+            target_id="player",
+            emotion_tag="neutral",
+            day=0,
+            importance=0.3,
+            summary=f"факт {i}",
+            npc_id="npc1",
+            tags=("npc_spoke",),
+            event_id=f"uuid-{i}" if i > 0 else "",
+        )
+        for i in range(3)
+    ]
+    results = engine.compress(mems)
+    r = results[0]
+    refs = list(r.compressed.compressed_from)
+    assert len(refs) == 3
+    for i, ref in enumerate(refs):
+        if i == 0:
+            assert ref == "seq_0", f"легаси-запись без event_id → seq-фолбэк: {ref!r}"
+        else:
+            expected = f"uuid-{i}:npc1:{_hl.md5(mems[i].summary.encode()).hexdigest()[:12]}"
+            assert ref == expected, f"ссылка вне единого пространства: {ref!r} != {expected!r}"

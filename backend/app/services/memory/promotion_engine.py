@@ -72,7 +72,23 @@ class CompressionResult:
     removed_object_ids: Tuple[int, ...] = ()  # id() исходных объектов — ключ фильтра
 
 
-# ── Мета-паттерны: комбинация черт → новая черта (Этап 10) ──
+# ── 3.3/MEM-2 (MEM-D8, часть 1): единое id-пространство ──────────────────────
+def _stable_ref(e: EventMemory) -> str:
+    """Стабильная ссылка на исходник для compressed_from: тот же формат
+    mem_id, каким запись персистится в SQLite (memory_manager.apply:
+    '{event.id}:{npc_id}:{md5(summary)[:12]}'). Прежнее значение всегда
+    было 'seq_0' (у EventMemory нет поля id, sequence_id не присваивается) —
+    compressed_from не переживал рестарт и не связывал абстракцию с БД.
+    Легаси (event_id пуст) — честный fallback по sequence_id."""
+    import hashlib as _hl
+
+    if getattr(e, "event_id", ""):
+        digest = _hl.md5((e.summary or "").encode("utf-8")).hexdigest()[:12]
+        return f"{e.event_id}:{e.npc_id}:{digest}"
+    return f"seq_{e.sequence_id}"
+
+
+
 
 # Формат: (условие: Dict[trait, min_weight], результат: (trait_name, delta))
 _IDENTITY_RULES: List[Tuple[Dict[str, float], Tuple[str, float]]] = [
@@ -174,13 +190,13 @@ class MemoryPromotionEngine:
                 provenance="compressed",
                 related_claim_ids=tuple(sorted(_related)),
                 actor_id=batch[0].actor_id,
-                compressed_from=tuple(getattr(e, "id", f"seq_{e.sequence_id}") for e in batch),
+                compressed_from=tuple(_stable_ref(e) for e in batch),  # 3.3/MEM-8: единое id-пространство
             )
 
             results.append(
                 CompressionResult(
                     compressed=compressed,
-                    removed_ids=tuple(getattr(e, "id", f"seq_{e.sequence_id}") for e in batch),
+                    removed_ids=tuple(_stable_ref(e) for e in batch),
                     removed_object_ids=tuple(id(e) for e in batch),
                 )
             )
