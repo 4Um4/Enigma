@@ -1,0 +1,9 @@
+{
+  "actors": 200,
+  "parts_per_actor": 7,
+  "capsules": 1400,
+  "contacts": 1200,
+  "build_seconds": 0.004667800000788702,
+  "contact_seconds": 0.027230100000451785,
+  "total_seconds": 0.03189790000124049
+}

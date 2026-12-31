@@ -1,4 +1,4 @@
-# ENIGMA Session State — 2026-12-23 23:35
+# ENIGMA Session State — 2026-12-30 18:08
 
 Кампания: `?` | Игрок: `?`
 
@@ -16,25 +16,28 @@
 
 ## DNA — МЕТРИКИ ЗДОРОВЬЯ СИСТЕМЫ
 
-_Сессия: 0.9 мин | Тиков: 12 | LLM-вызовов: 6_
+_Сессия: 0.4 мин | Тиков: 0 | LLM-вызовов: 0_
 
 | Метрика | Значение | Δ от прошлой | Интерпретация для LLM |
 |---------|----------|--------------|----------------------|
-| **SHI** (Simulation Health) | 100% | → +0.0% | ✅ норма: NPC активно принимают решения |
-| **NPI** (NPC Pipeline) | 100% | → +0.0% | ✅ 6/6 NPC с реальными координатами |
+| **SHI** (Simulation Health) | 0% | ↓ -100.0% | ⛔ МЕРТВА: решений нет. Проверь DecisionHub.compute() |
+| **NPI** (NPC Pipeline) | 0% | ↓ -100.0% | нет данных о NPC |
 | **OBI** (Obedience) | 0% | → +0.0% | нет директив в сессии — OBI не применим |
 | **SCF** (Spatial Coherence) | 1.0 | → +0.0 | ✅ пространство целостно: граф загружен корректно |
 | **ADR** (Debt Ratio) | 0.00 | → +0.0 | нет ADR-записей — невозможно оценить |
-| **CVS** (Causal Velocity) | 6.59/мин | ↑ +1.9 | ✅ 6.59/мин: активная сессия |
+| **CVS** (Causal Velocity) | 0.00/мин | ↓ -3.2 | LLM не вызывалась: сессия без действий игрока |
 | **PFI** (Pre-Bus Failure) | 0% | → +0.0% | ✅ норма: пред-шинных отказов нет — CDS видит всё |
 | **Tracebacks** | 0 (AttrErr=0, TypeErr=0) | → | ✅ норма |
 | **BCI** (Belief Crystallization) | 0 (idx=0.00) | → | ⚠️ Память не кристаллизуется (BCI=0) |
-| **BPI** (Break Progress) | 83 (broken=0) | → | ✅ Давление доходит |
+| **BPI** (Break Progress) | 0 (broken=0) | → | ⚠️ NPC не ломаются (BPI=0) |
 | **NEI** (Need Urgency) | 0 (critical=0) | → | ⚠️ NPC слишком комфортны (NEI=0) |
 | **DRI** (Response Integrity) | 100% | → +0.0% | ✅ LLM отвечает на все запросы |
 | **DPI** (Dialogue Pipeline) | 100% | → +0.0% | ✅ Конвейер диалогов стабилен |
 
-_История: `reports/dna_history.jsonl` — 80 записей_
+**Системные сигналы (требуют внимания):**
+- NPI упал на -100%: spatial pipeline деградировал между сессиями
+
+_История: `reports/dna_history.jsonl` — 84 записей_
 
 ## 🟢 КРАСНЫЕ ИНВАРИАНТЫ — ТИХИЕ ДЕГРАДАЦИИ
 
@@ -54,17 +57,18 @@ _Не обнаружено — игра жива._
 _(баги не обнаружены в этой сессии)_
 
 ### Последние изменения (git log -5):
-  - 7bec46cb test: multi-run x3 GLM 87.51 / Lumimaid 86.24 (детерминированы, разброс 0); пульс загрузки в харнессе; итог-документ
-  - 985724de rename: model_id qwen_7b -> lumimaid_v02_8b по всему коду и user_settings (легаси-обманка снята: файл всегда был Lumimaid)
-  - 0a2f7c17 Выбор LLM (Z.ai v2): probe v2 + Live-DM на b13559; вердикт — Lumimaid эталон, GLM-4.6V финалист; патч харнесса --reasoning-budget 0
-  - 70198a79 test: live_dm_probe — реплей production DM-вызовов на кандидат-моделях + артефакты live_dm_replay
-  - 7e7140c4 test: probe_v2 — харнесс прогона моделей (18 фрагментов) + отчёты 6 моделей + leaderboard; GLM-4.6V-Flash NO-GO 46.74 — thinking-модель, 6/18 отказов, фикс --reasoning-budget 0 pending
+  - 33dc8460 MUTATIONS S458-бис: ADR-468 исполнена (вычислимая перцепция, метраж таверны 210 м2), ADR-469 закреплена (LOD-оффскрин до Вехи-7), sutki-пакет Мастеру, гейты микропрогонов зелёные
+  - 31367529 Sutki-ревью-пакет v2e: 30 листов (облачка реплик PROBE-F + ОЗ-бейджи ADR-467), 1439 кадров/снапшотов, failed_frames=0, hp_missing=0, 4 группы активностей; фильтр --no-filter (обзорный пакет — предикат npc_sitting не срабатывает: позы «сидя» кинематикой не помечены, отдельная тема). Листы скопированы Мастеру на рабочий стол
+  - 7bc0ec62 ADR-468 (вычислимая перцепция: нормы слуха/зрения + CAP метражом комнаты; таверна 210 м2: зал 18.4 м, подсобка 9.3 м) и ADR-469 (SUPERBOX: LOD-оффскрин вместо OFFSCREEN-SKIP — мир симулируется вне сцены; вердикт Мастера «до Вехи-7 — давай») закреплены + IMPACT-файлы
+  - 906391d7 Гейты single-writer расширены легитимными консьюмерами: combat_subscriber (risk_premium_for read-only — та же проекция tick_utils, SP-4C-C1) + causality_manifest (декларация контракта CONSUMER-GAP, вчерашняя); оба — читатели/декларации, не писатели (AST-гейт прямой записи сохранён). FULL micro 2087 passed/19 skipped. Логи гранца-пробы в коммит
+  - 9b8b5d3b MUTATIONS S458: аудит Мастера верифицирован по коду и прогонам — Mypy 0, NL-D3 day закрыта доказательством, NL-D4 корень, П3-инвариант обе стороны, SUPERBOX=OFFSCREEN-SKIP; П3-инфра движение; live-приёмка овцепаса; вопросы на вердикт (INV-DIALOGUE-E2E-LLM проба↔мембрана, SUPERBOX ADR)
 
 ### Последние записи MUTATIONS.md:
   - (MUTATIONS.md не найден)
 
 ### Файлы с активными TODO/FIXME:
   - C:\DDD\Codex\VSC_Enigma\Enigma\backend\app\core\constants.py
+  - C:\DDD\Codex\VSC_Enigma\Enigma\backend\app\domain\body_conditions.py
   - C:\DDD\Codex\VSC_Enigma\Enigma\backend\app\domain\constants.py
   - C:\DDD\Codex\VSC_Enigma\Enigma\backend\app\domain\decision_context.py
   - C:\DDD\Codex\VSC_Enigma\Enigma\backend\app\domain\intent_profile.py
@@ -73,7 +77,6 @@ _(баги не обнаружены в этой сессии)_
   - C:\DDD\Codex\VSC_Enigma\Enigma\backend\app\models\cfrm.py
   - C:\DDD\Codex\VSC_Enigma\Enigma\backend\app\models\npc_state.py
   - C:\DDD\Codex\VSC_Enigma\Enigma\backend\app\models\phase8.py
-  - C:\DDD\Codex\VSC_Enigma\Enigma\backend\app\models\pipeline_context.py
 
 ---
 
@@ -83,13 +86,8 @@ _(баги не обнаружены в этой сессии)_
 (не определено — обнови MUTATIONS.md)
 
 ### Состояние рендеринга (из последней сессии игры):
-- NPC с известными координатами (6):
-  - `maid_lusya`: x=35.3 y=1.6
-  - `blacksmith_orm`: x=29.5 y=3.7
-  - `guard_borko`: x=35.5 y=3.1
-  - `merchant_goran`: x=31.5 y=2.4
-  - `thief_shadow`: x=33.8 y=9.7
-  - `tavern_keeper_tornin`: x=32.2 y=1.6
+- NPC с известными координатами (0):
+  - _(нет данных о координатах — SNAPSHOT-паттерн не сработал)_
 - NPC без координат (lerp не работает, 0):
   - _(нет)_
 - Граф-fallback локаций: нет
@@ -111,7 +109,7 @@ _(см. секции #1 и #3 — файлы backend/app/services/)_
 ### Состояние симуляции (последняя сессия игры):
 
 **Tick Pipeline:**
-Тиков: 12 | Decisions > 0: 2/12 | LLM: 6 вызовов / 12 ответов | Симуляция: ✅ живёт
+Тиков: 0 | Decisions > 0: 0/0 | LLM: 0 вызовов / 0 ответов | Симуляция: ✅ живёт
 - LLM "Ничего не произошло": 0 раз
 - LLM CJK-галлюцинации: 0 строк
 - Стартап backend: ✅
@@ -121,17 +119,10 @@ _(см. секции #1 и #3 — файлы backend/app/services/)_
   - _(нет)_
 
 **Movement Pipeline (по NPC):**
-| NPC | Intent | Score | Traversal | Координаты | Виден игроку |
-|-----|--------|-------|-----------|------------|--------------|
-| blacksmith_orm | talk | 0.750 | ✅ | x=29.5 y=3.7 | ✅ |
-| guard_borko | report | 0.515 | ✅ | x=35.5 y=3.1 | ✅ |
-| maid_lusya | idle | 0.000 | ✅ | x=35.3 y=1.6 | ✅ |
-| merchant_goran | talk | 0.539 | ✅ | x=31.5 y=2.4 | ✅ |
-| tavern_keeper_tornin | idle | 0.000 | ✅ | x=32.2 y=1.6 | ✅ |
-| thief_shadow | idle | 0.000 | ⏸ | x=33.8 y=9.7 | ✅ |
+_Нет данных по NPC_
 
 **NPC с разрывом в pipeline (intent есть, traversal нет):**
-  - `thief_shadow`: intent=idle, traversal=❌, coords=None
+  - _(нет разрывов в movement pipeline)_
 
 ### Каузальные разрывы:
 
