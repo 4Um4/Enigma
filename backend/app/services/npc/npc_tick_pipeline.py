@@ -1776,6 +1776,8 @@ def build_verbalization_context(
     raw_input: str,
     campaign_id: str = "",
     topic: str = "",
+    dominant_drive: str = "neutral",
+    redirect_magnitude: float = 0.0,
 ) -> Any:
     """Упаковка данных NPC в VerbalizationContext для LLM-промпта."""
     from app.services.verbalization.state_interpreter import StateInterpreter
@@ -1836,7 +1838,7 @@ def build_verbalization_context(
         intent_target=intent_target,
         topic=topic,
         scene_hint=_scene_hint,
-        emotional_nuance=generate_emotional_nuance(state_for_llm),
+        emotional_nuance=generate_emotional_nuance(state_for_llm, dominant_drive=dominant_drive, redirect_magnitude=redirect_magnitude),
         speech_style=_dominant_drive,
         voice_profile=profile_l0.voice_profile,
         backstory=profile_l0.backstory,

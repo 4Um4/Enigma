@@ -96,10 +96,19 @@ _WILL_STATE_NUANCE: dict[str, str] = {
 }
 
 
-def generate_emotional_nuance(state: NPCState) -> str:
+def generate_emotional_nuance(
+    state: NPCState,
+    dominant_drive: str = "neutral",
+    redirect_magnitude: float = 0.0,
+) -> str:
     """
     Python генерирует полное описание состояния NPC из чисел.
     Включает эмоцию, трейты и will_state — единая строка для LLM.
+
+    NL-D2 (Веха-1 5.2): причина решения (победивший драйв и redirect из
+    decision-трейса ADR-O-205) передаётся параметром из CommunicationIntent —
+    прежде читалась getattr'ом с NPCState, где таких полей никогда не было:
+    ветки нарратива причины были мёртвым кодом.
     """
     parts: list[str] = []
     # BUG-EPISTEMIC FIX (§17): Читаем affective_load (проекция), а не скрытый stress
@@ -109,8 +118,8 @@ def generate_emotional_nuance(state: NPCState) -> str:
     # ADR-O-205: Narrative Projection.
     # Нарратив строится на основе победившего драйва (dominant_drive), а не EmotionTag.
     # Разум рассказывает себе историю о причине действия.
-    _dominant_drive = getattr(state, "dominant_drive", "neutral")
-    _redirect = getattr(state, "redirect_magnitude", 0.0)
+    _dominant_drive = dominant_drive
+    _redirect = redirect_magnitude
 
     if _dominant_drive == "control" and _redirect > 0:
         if stress > 70:

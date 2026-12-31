@@ -475,6 +475,12 @@ class DecisionHub:
             # 4.3/ЭТАП-1 (В2): перенос lineage в DialogueRequest-цепочку.
             claim_id=_claim_lineage[0],
             original_source_id=_claim_lineage[1],
+            # NL-D2 / ADR-O-205: причина решения (decision-трейс) идёт наверх —
+            # нарратив реплики строится на победившем драйве, а не EmotionTag.
+            # getattr fail-open: хаб, построенный мимо __init__ (sandbox/тесты
+            # через __new__), говорит как прежде (neutral/0.0).
+            dominant_drive=getattr(self, "_last_dominant_drive", "neutral"),  # noqa: ENIGMA002
+            redirect_magnitude=float(getattr(self, "_last_redirect", 0.0) or 0.0),  # noqa: ENIGMA002
         )
 
     @staticmethod

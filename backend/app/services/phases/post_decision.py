@@ -227,6 +227,11 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                             raw_input=_raw_input,
                             campaign_id=ctx.campaign_id,
                             topic=intent.topic,
+                            # NL-D2 / ADR-O-205: причина решения из CommunicationIntent
+                            # (decision-трейс). getattr fail-open — легаси-intent без
+                            # полей говорит как прежде (neutral/0.0).
+                            dominant_drive=getattr(intent, "dominant_drive", "neutral"),  # noqa: ENIGMA002
+                            redirect_magnitude=float(getattr(intent, "redirect_magnitude", 0.0) or 0.0),  # noqa: ENIGMA002
                         )
 
                         # V8-DLG-10 FIX: Собираем статическую часть промпта из VerbalizationContext.

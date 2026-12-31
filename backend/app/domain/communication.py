@@ -135,6 +135,11 @@ class CommunicationIntent:
     # 4.3/ЭТАП-1 (В2): lineage исходной линии (перенос из EpistemicContext).
     claim_id: Optional[str] = None
     original_source_id: Optional[str] = None
+    # NL-D2 / ADR-O-205 (Веха-1 5.2): причина решения из decision-трейса.
+    # Нарратив строится на победившем драйве события, а не EmotionTag —
+    # «Разум рассказывает себе историю о причине действия».
+    dominant_drive: str = "neutral"  # control/fear/desire/... — победивший драйв
+    redirect_magnitude: float = 0.0  # величина и знак redirect (±: к контролю/от страха)
 
     def to_dict(self) -> Dict[str, Any]:
         """Э6 (Н-40): JSON-сериализация для scene_state-персистентности
@@ -158,6 +163,8 @@ class CommunicationIntent:
             "claim_id": self.claim_id,
             "original_source_id": self.original_source_id,
             "proposition": proposition_dict,
+            "dominant_drive": self.dominant_drive,
+            "redirect_magnitude": self.redirect_magnitude,
         }
 
     @staticmethod
@@ -182,6 +189,10 @@ class CommunicationIntent:
             thread_id=d.get("thread_id", ""),
             priority=d.get("priority", 0.5),
             proposition=_prop,
+            # NL-D2: причина решения переносится через транспорт (дефолты —
+            # fail-open для легаси-словарей без этих полей).
+            dominant_drive=d.get("dominant_drive", "neutral"),
+            redirect_magnitude=float(d.get("redirect_magnitude", 0.0)),
             claim_id=d.get("claim_id"),
             original_source_id=d.get("original_source_id"),
         )
