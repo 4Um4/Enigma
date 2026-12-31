@@ -238,6 +238,12 @@ class EventMemory:
     # 4.3/этап-4 (словарь provenance): direct_observation | direct_dialogue |
     # chronicle | legacy | unknown; unknown — только невосстановимое.
     provenance: str = "unknown"
+    # 3.2/MEM-1 (пerspective записи): роль записывающего относительно события.
+    # "actor" — сам совершил (свою реплику/действие); "hearer" — прямой
+    # адресат (слышал напрямую); "witness" — свидетель со стороны; "" —
+    # легаси/невосстановимо. Канал восприятия (видел/слышал/рассказали)
+    # кодируется provenance + clarity; здесь — КТО записывает.
+    perspective: str = ""
     # EventBus identity исходного события; пустая строка — legacy/производная память.
     event_id: str = ""
     # Последний игровой день, уже включённый в decay; None для легаси = day записи.

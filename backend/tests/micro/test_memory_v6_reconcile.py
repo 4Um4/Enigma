@@ -74,8 +74,8 @@ def test_startup_gate_registers_reconciliation(tmp_path: Path, monkeypatch: pyte
     assert not errors
     chain = mr._merged_specs("enigma_memory")
     assert [(spec.from_version, spec.to_version) for spec in chain][-4:] == [
-        (2, 3),
         (3, 4),
         (4, 5),
         (5, 6),
+        (6, 7),
     ]

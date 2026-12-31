@@ -129,11 +129,14 @@ def test_batch_resave_preserves_backfill(tmp_path):
     MEMORY_V3_SPEC.apply(conn)
     # 4.3/этап-4: batch write-путь пишет related_claim_ids_json/tick/
     # provenance (v4-колонки). Прод-жизненный цикл (startup_gate) всегда
-    # доводит схему до v5 — тест повторяет полную цепочку.
+    # доводит схему до HEAD — тест повторяет полную цепочку (v6/v7 —
+    # 3.2/MEM-1: perspective пишется batch-путём).
     MEMORY_V4_SPEC.apply(conn)
-    from app.services.memory.schema_migrations import MEMORY_V5_SPEC
+    from app.services.memory.schema_migrations import MEMORY_V5_SPEC, MEMORY_V6_SPEC, MEMORY_V7_SPEC
 
     MEMORY_V5_SPEC.apply(conn)
+    MEMORY_V6_SPEC.apply(conn)
+    MEMORY_V7_SPEC.apply(conn)
     conn.commit()
     before = conn.execute(
         "SELECT importance_original, provenance FROM event_memories WHERE id='npc0_seq_0_0'"

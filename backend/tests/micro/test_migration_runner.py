@@ -102,7 +102,13 @@ def test_T1_fresh_chain_parity_with_store(tmp_path):
     (замок двух копий DDL: ALTER аппендит колонку в конец — сравниваем
     множества, не тексты sqlite_master)."""
     from app.services.memory.sqlite_store import SqliteMemoryStore
-    from app.services.memory.schema_migrations import MEMORY_V3_SPEC, MEMORY_V4_SPEC, MEMORY_V5_SPEC
+    from app.services.memory.schema_migrations import (
+        MEMORY_V3_SPEC,
+        MEMORY_V4_SPEC,
+        MEMORY_V5_SPEC,
+        MEMORY_V6_SPEC,
+        MEMORY_V7_SPEC,
+    )
 
     store_db = tmp_path / "store.db"
     store = SqliteMemoryStore(store_db)
@@ -118,9 +124,12 @@ def test_T1_fresh_chain_parity_with_store(tmp_path):
     # так же, как v3 (S1-канал register_migrations).
     mr.register_migrations(MEMORY_V4_SPEC)
     mr.register_migrations(MEMORY_V5_SPEC)
+    # 3.2/MEM-1: v6 (курсор decay) и v7 (perspective записи) — тот же канал.
+    mr.register_migrations(MEMORY_V6_SPEC)
+    mr.register_migrations(MEMORY_V7_SPEC)
     out = mr.run_startup_migrations([_reg(runner_db)])[0]
     assert out.status == "ok"
-    assert out.applied == ((0, 1), (1, 2), (2, 3), (3, 4), (4, 5))
+    assert out.applied == ((0, 1), (1, 2), (2, 3), (3, 4), (4, 5), (5, 6), (6, 7))
     # приёмка v4: новая строка ПОСЛЕ миграции получает DEFAULT '[]'
     import sqlite3 as _sq
     _c = _sq.connect(runner_db)
@@ -139,7 +148,7 @@ def test_T1_fresh_chain_parity_with_store(tmp_path):
     assert s_objs == r_objs
     assert s_cols == r_cols
     # стор свою БД не версифицирует — версифицирует раннер (Шаг D на живых)
-    assert r_ver == 5 and s_ver == 0
+    assert r_ver == 7 and s_ver == 0
 
 
 def test_T2_v1_legacy_migrates_data_preserved(tmp_path):

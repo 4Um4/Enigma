@@ -312,6 +312,17 @@ class MemoryManager:
         else:
             _provenance = "direct_observation"
 
+        # 3.2/MEM-1: роль записывающего (perspective записи). Запись ведётся
+        # per-NPC (DialogueMemorySubscriber итерирует затронутых) — одна и та
+        # же реплика в памяти спикера, адресата и свидетеля — три разные
+        # записи с разной ролью. npc_id — ЧЬЯ память пишется (payload).
+        if npc_id and npc_id == (event.source or ""):
+            _perspective = "actor"
+        elif npc_id and npc_id == str(payload.get("target_id", "")):
+            _perspective = "hearer"
+        else:
+            _perspective = "witness"
+
         # 4.3/ЭТАП-5 (мост): память о разговоре НЕ свидетельство о событии —
         # EventMemory получает ССЫЛКУ на линию утверждения (claim_id из
         # payload; В2: диалоговый слой только переносит метаданные).
@@ -394,6 +405,7 @@ class MemoryManager:
             day=_memory_day,
             tick=_event_time,
             provenance=_provenance,
+            perspective=_perspective,
             event_id=str(event.id),
             last_decay_day=_memory_day,
             related_claim_ids=_related_claims,

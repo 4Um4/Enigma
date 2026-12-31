@@ -172,3 +172,36 @@ def register_enigma_memory_v6() -> None:
            for s in _EXTERNAL_SPECS):
         return
     register_migrations(MEMORY_V6_SPEC)
+
+
+# ── 3.2/MEM-1 (Веха-3): perspective записи (роль записывающего) ──────────────
+# actor — сам совершил; hearer — прямой адресат; witness — свидетель;
+# '' — легаси/невосстановимо. Семантика живёт в EventMemory.perspective.
+
+def _apply_v7(conn: sqlite3.Connection) -> None:
+    # Чистая функция соединения: только execute, без COMMIT (ведёт раннер).
+    conn.execute("ALTER TABLE event_memories ADD COLUMN perspective TEXT DEFAULT ''")
+
+
+MEMORY_V7_SPEC = MigrationSpec(
+    store_id="enigma_memory",
+    from_version=6,
+    to_version=7,
+    owner="3.2/MEM-1",
+    description=(
+        "event_memories.perspective TEXT DEFAULT '' — роль записывающего"
+        " (actor/hearer/witness); storage-only в БД, модель EventMemory"
+        " расширяется полем perspective (легаси-строки = '')"
+    ),
+    apply=_apply_v7,
+)
+
+
+def register_enigma_memory_v7() -> None:
+    """Единственная точка регистрации spec 6->7 (S1); идемпотентна."""
+    from app.services.state.migration_runner import _EXTERNAL_SPECS, register_migrations
+
+    if any(s.store_id == MEMORY_V7_SPEC.store_id and s.from_version == MEMORY_V7_SPEC.from_version
+           for s in _EXTERNAL_SPECS):
+        return
+    register_migrations(MEMORY_V7_SPEC)

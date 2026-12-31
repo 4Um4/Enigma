@@ -185,6 +185,7 @@ class SqliteMemoryStore:
                 occurrence_count INTEGER DEFAULT 1,
                 rel_snapshot_json TEXT DEFAULT '[]',
                 provenance TEXT DEFAULT 'unknown',
+                perspective TEXT DEFAULT '',
                 created_at TEXT NOT NULL,
                 related_claim_ids_json TEXT DEFAULT '[]',
                 last_decay_day INTEGER
@@ -467,8 +468,8 @@ class SqliteMemoryStore:
                         decay_rate, stage, sequence_id, tags_json, is_secret,
                         known_by_json, hidden_from_json, fulfilled, contract_ref,
                         is_compressed, compressed_from_json, secret_id, created_at,
-                        related_claim_ids_json, tick, provenance, event_id, last_decay_day
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        related_claim_ids_json, tick, provenance, event_id, last_decay_day, perspective
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                     (
                         mem_id,
                         d.get("npc_id", ""),
@@ -500,6 +501,7 @@ class SqliteMemoryStore:
                         d.get("provenance", "unknown"),
                         d.get("event_id", ""),
                         d.get("last_decay_day"),
+                        d.get("perspective", ""),
                     ),
                 )
                 self._conn.commit()
@@ -590,8 +592,8 @@ class SqliteMemoryStore:
                             decay_rate, stage, sequence_id, tags_json, is_secret,
                             known_by_json, hidden_from_json, fulfilled, contract_ref,
                             is_compressed, compressed_from_json, secret_id, created_at,
-                            related_claim_ids_json, tick, provenance, event_id, last_decay_day
-                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                            related_claim_ids_json, tick, provenance, event_id, last_decay_day, perspective
+                        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                         ON CONFLICT(id) DO UPDATE SET
                             npc_id=excluded.npc_id, campaign_id=excluded.campaign_id,
                             event_type=excluded.event_type, target_id=excluded.target_id,
@@ -608,6 +610,7 @@ class SqliteMemoryStore:
                             related_claim_ids_json=excluded.related_claim_ids_json,
                             tick=excluded.tick, provenance=excluded.provenance,
                             event_id=excluded.event_id,
+                            perspective=excluded.perspective,
                             last_decay_day=excluded.last_decay_day""",
                         (
                             mem_id,
@@ -640,6 +643,7 @@ class SqliteMemoryStore:
                             d.get("provenance", "unknown"),
                             d.get("event_id", ""),
                             d.get("last_decay_day"),
+                            d.get("perspective", ""),
                         ),
                     )
                 self._conn.commit()
