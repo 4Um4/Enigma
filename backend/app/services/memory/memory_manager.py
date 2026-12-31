@@ -979,6 +979,16 @@ class MemoryManager:
         last = self._tick_counters.get(campaign_id, 0)
         if current_tick - last < DECAY_EVERY:
             return []
+        if current_game_day is None and game_days is None:
+            # MEM-D2: легаси-ось (1.0 игрового дня за проход) не согласована
+            # с календарём (8640 тиков/сутки → 86× ускорение). Production
+            # обязан звать с current_game_day; громко, не молча — новый
+            # вызов без календарной оси должен быть виден сразу.
+            logger.warning(
+                "[MEM-D2] run_decay_if_needed без current_game_day/game_days — "
+                f"легаси-ось 1.0 дня за проход (campaign={campaign_id!r}); "
+                "переведи вызов на календарную ось memory_day()."
+            )
         elapsed_game_days = 1.0 if game_days is None else max(0.0, float(game_days))
         if current_game_day is not None:
             previous_day = self._last_decay_day.get(campaign_id, current_game_day)

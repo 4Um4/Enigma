@@ -121,27 +121,28 @@ def execute_memory_phase(ctx: _TickContext, memory_manager: Any) -> int:
             NPCState.to_persistence_dict(npc_state, npc_state_dict)
             processed += 1
 
-    # ── Блок 4: V8-MEM-1 FIX — Decay & Resonance (L3 Identity cascade) ──
-    # P1.6: run_decay_and_resonance (working_memory_tick) - мёртвая, не вызывается
-    # нигде; тикет Ф8 (реформа памяти §9). Живой путь затухания/резонанса -
-    # run_decay_if_needed (сам проверяет раз в N тиков) + detect_resonance ниже.
+    # ── Блок 4: V8-MEM-1 FIX — Resonance (L3 Identity cascade) ──
+    # MEM-D2 (единый decay-контур): повторный run_decay_if_needed здесь
+    # УДАЛЁН. Decay выполняется один раз за тик в PRELOAD-блоке выше —
+    # на календарной оси (memory_day(game_time_seconds)). Прежний второй
+    # вызов без current_game_day падал в легаси-ветку game_days=1.0
+    # (86× ускорение против календаря 8640 тиков/сутки) и оставался
+    # no-op только из-за порядка вызовов (_tick_counters уже выставлен).
+    # GREEN GATE сохранён: резонанс (кристаллизация L2.5) — только при
+    # событиях, ADR-S86.7.
     _active_npc_ids = [n.get("id") for n in ctx.npc_states if n.get("id")]
     if _active_npc_ids:
         try:
-            _identity_weights = memory_manager.run_decay_if_needed(ctx.campaign_id, ctx.tick_number)
-            if _identity_weights:
-                # V8-MEM-13: резонанс per-NPC из буфера campaign:npc —
-                # один общий резонанс = контаминация всех NPC чужими паттернами
-                for npc_id in _active_npc_ids:
-                    _resonance = memory_manager.detect_resonance(ctx.campaign_id, npc_id, actor_id="player")
-                    if not _resonance:
-                        continue
-                    memory_manager.commit_identity_deltas(
-                        ctx.campaign_id, npc_id, _resonance, provenance="resonance"
-                    )
+            for npc_id in _active_npc_ids:
+                _resonance = memory_manager.detect_resonance(ctx.campaign_id, npc_id, actor_id="player")
+                if not _resonance:
+                    continue
+                memory_manager.commit_identity_deltas(
+                    ctx.campaign_id, npc_id, _resonance, provenance="resonance"
+                )
         except Exception as e:
             logger.error(
-                f"[PHASE_3_MEMORY] decay/resonance (run_decay_if_needed) failed: {e}. Пробрасываем исключение.",
+                f"[PHASE_3_MEMORY] resonance failed: {e}. Пробрасываем исключение.",
                 exc_info=True,
             )
             raise
