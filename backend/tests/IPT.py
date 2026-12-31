@@ -678,11 +678,21 @@ def inv_dialogue_e2e_llm(world: TestWorld) -> InvariantResult:
                     f"pending={_q.pending_count() if _q else '?'} heap={_heap_view}"
                 )
             for _d in scheduler.get_recent_dialogues(world.game_time_seconds):
+                # B4-корень (улика 2026-12-31, прогоны postfix 1/2): проба
+                # принимала молчание «…» за материализованную реплику —
+                # но молчание (speak-gate / sanitize-срез / repeat-fallback)
+                # легитимно НЕ пишется в журнал и в STM (C2.3, FIX-K15: «…» —
+                # отсутствие реплики, не текст). Инвариант доказывает ЖИВУЮ
+                # речь: silence-тексты не считаются материализацией.
+                # Импорт по месту: проба живёт вне app-контекста тестов.
+                from app.services.verbalization.speaker_binding import SILENCE_TEXTS as _silence
+
                 if (
                     _d.get("speaker_id") == _spk
                     and _d.get("target_id") == _tgt
                     and _d.get("text")
                     and not _got
+                    and str(_d.get("text")).strip() not in _silence
                     and (_d.get("arrival_game_time") or 0.0) >= _submit_gt
                 ):
                     if not any(u[2] == _d.get("text") for u in _utterances):

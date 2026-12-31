@@ -500,7 +500,7 @@ class TaskScheduler:
         # [GC-I01-E2] GC-INTERRUPT-01: причина прерывания (закон №16, локальный
         # импорт — прецедент файла; шрам-закон №1: поверхность перед использованием).
         from app.domain.action_commitment import INTERRUPT_TASK_STALE_INTENT
-        from app.domain.intent_profiles import requires_llm_materialization
+        from app.domain.intent_profiles import materialization_route  # локальный прецедент файла (шрам-закон №1)
 
         for task_dict in pending:
             if task_dict.get("kind") == "dialogue":
@@ -521,9 +521,25 @@ class TaskScheduler:
                         _has_prop,
                     )
 
+                # LLM-MATERIALIZATION-001: materialization_route импортирован на уровне модуля (строка 42).
                 # S216 FIX (027.1): Fast-path для задач, не требующих LLM (warn, spread_rumor, steal).
                 # Они исполняются синхронно, минуя DialogueQueue, чтобы не создавать backlog.
-                _requires_llm = requires_llm_materialization(_intent_type) or (
+                # LLM-MATERIALIZATION-001 (вердикт Мастера 2026-12-31): маршрут
+                # материализации вместо дефолт-ловушки «неизвестный → LLM».
+                # Silent-интенты (approach, change_role, ... — 82% допусков λ в
+                # замере LLM-THROUGHPUT-001) идут fast-path без LLM; неизвестный
+                # без proposition — карантин (не в LLM, не молча); неизвестный
+                # с proposition — в LLM (причинный груз P3 защищён).
+                _route = materialization_route(_intent_type, has_proposition=_has_prop)
+                if _route == "quarantine":
+                    logger.warning(
+                        f"[TASK_SCHED] INTENT_QUARANTINE: speaker={speaker_id} intent={_intent_type!r} "
+                        f"→ QUARANTINED (неизвестный интент без proposition; "
+                        f"зарегистрируйте профиль в intent_profiles.INTENT_PROFILES)"
+                    )
+                    self._record_task_outcome(speaker_id, "QUARANTINED", fail_reason="unknown_intent")
+                    continue
+                _requires_llm = _route == "llm" or (
                     _intent_type == "spread_rumor" and _payload.get("proposition") is not None
                 )
                 if not _requires_llm:

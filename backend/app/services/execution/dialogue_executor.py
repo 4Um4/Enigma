@@ -19,7 +19,11 @@ from app.domain.disclosure import (
     SocialTargetKind,
 )
 from app.domain.execution import Artifact, QueuedTask
-from app.domain.intent_profiles import requires_dialogue_context, requires_llm_materialization
+from app.domain.intent_profiles import (
+    get_materialization_class,
+    requires_dialogue_context,
+    requires_llm_materialization,
+)
 from app.domain.player_epistemics import SurfaceEvent, SurfaceKind
 from app.services.npc.disclosure_decision import decide_disclosure
 from app.services.npc.knowledge_retrieval import retrieve_knowledge
@@ -216,6 +220,42 @@ class DialogueExecutor:
         if self._router is None:
             logger.warning("[DIALOGUE_EXEC] ModelRouter is None! Fallback to stub.")
             text = f"[Заглушка] {task.owner_id} обращается к {req.target_id} по теме: '{req.topic}'"
+        elif (
+            not requires_llm_materialization(req.intent_type)
+            and get_materialization_class(req.intent_type) == "silent"
+        ):
+            # LLM-MATERIALIZATION-001 (улика 2026-12-31, прогон postfix-4):
+            # немой класс (approach, change_role, ... — механика тела) НЕ
+            # публикует реплику-заглушку. Раньше заглушки («[approach] X -> Y:
+            # наблюдение») уходили NPC_SPOKE → EventMemory → промпт-блок
+            # «[Ты помнишь из прожитой жизни]» заполнялся журнальным мусором →
+            # 8B-модель копировала нотацию журнала → repeat-шторм валидатора
+            # (8 фоллбэков за 16 с) → реплики терялись. Контракт C2.3/FIX-K15
+            # (тот же, что speak-gate): no_valid_response — materializer не
+            # публикует, память чиста; действие видно телом и маркерами.
+            logger.info(
+                f"[DIALOGUE_EXEC] silent-gate: {task.owner_id} intent={req.intent_type!r} → телесное молчание (no LLM, no NPC_SPOKE)"
+            )
+            yield Artifact(
+                task_id=task.task_id,
+                success=True,
+                result_type="dialogue_line",
+                data={
+                    "speaker_id": task.owner_id,
+                    "target_id": req.target_id,
+                    "text": "…",
+                    "no_valid_response": True,
+                    "exposure": req.exposure.semantic,
+                    "topic": req.topic,
+                    "emotional_state": req.emotional_state,
+                    "proposition": None,
+                    "claim_id": _loud_getattr(req, "claim_id", None),
+                    "original_source_id": _loud_getattr(req, "original_source_id", None),
+                    "intent_type": req.intent_type,
+                    "text_source": "deterministic",
+                },
+            )
+            return
         elif not requires_llm_materialization(req.intent_type) and not (
             req.intent_type == "spread_rumor" and _proposition is not None
         ):
