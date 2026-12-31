@@ -100,6 +100,10 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
     # (related_claim_ids — мост S444/3, live закрыт).
     "event_memory.tick": FieldCausality("DEBT", organ="memory", terminal="persistence", authority="ADR-O-414"),
     "event_memory.provenance": FieldCausality("DEBT", organ="memory", terminal="persistence", authority="ADR-O-414"),
+    # 3.2/MEM-1: роль записывающего (actor/hearer/witness; ''=легаси). Пишется
+    # в apply, живёт в SQLite; читатели (селективный recall по роли, NL-9
+    # самоинтерпретация, MEM-5 рассказ) — будущие шаги карты.
+    "event_memory.perspective": FieldCausality("DEBT", organ="memory", terminal="persistence", authority="3.2/MEM-1"),
     "event_memory.related_claim_ids": FieldCausality(
         "DEBT", organ="memory", terminal=None, authority="ADR-O-414"
     ),
