@@ -163,6 +163,10 @@ class ObservationSubscriber:
         clarity, тот же event_id-позвоночник, что у прямой записи)."""
         if not witnesses:
             return
+        # гейты Optional-провайдеров (mypy misc/union-attr): провайдеры None
+        # (легаси/тесты) — witness-память не пишется, эпистемика прежняя
+        if self._memory is None or self._get_npc_states is None:
+            return
         try:
             _npc_states = self._get_npc_states() or []
             if not _npc_states:

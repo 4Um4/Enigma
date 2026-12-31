@@ -83,8 +83,9 @@ def normalize_intent_key(intent_type: Any) -> str:
     нижнему регистру; для enum-объектов берётся .value напрямую.
     """
     if not isinstance(intent_type, str):
-        intent_type = getattr(intent_type, "value", str(intent_type))
-    key = intent_type.strip().lower()
+        # str() вокруг getattr: getattr возвращает Any (mypy no-any-return)
+        intent_type = str(getattr(intent_type, "value", str(intent_type)))
+    key = str(intent_type).strip().lower()
     if key.startswith("intent."):
         key = key[len("intent.") :]
     return key
