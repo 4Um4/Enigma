@@ -7,20 +7,19 @@ path: /frontend/constants.py
 
 Назначение: Константы frontend (pygame, тайминги, UI). Не зависит от app/.
 Зависимости: нет
-Основные сущности: IDLE_TICK_*
+Основные сущности: PROJECT_VERSION, DIALOGUE_BULLET_TIME_DIVISOR
 """
 
 # ─── Версия проекта ────────────────────────────────────────────────
 # Единственное место во frontend, где версия задаётся явно.
 # Истина: backend/pyproject.toml (строка 7). Дублируется для UI в точности без префикса 'v' для единообразия SSOT.
-PROJECT_VERSION: str = "0.5.4.9.6"
+PROJECT_VERSION: str = "0.5.4.9.7"
 
-# Тайминги опроса backend в зависимости от расстояния до ближайшего NPC
-IDLE_TICK_NEAR_MS: int = 500
-IDLE_TICK_MID_MS: int = 1_500
-IDLE_TICK_FAR_MS: int = 3_000
-IDLE_TICK_NEAR_RADIUS: float = 5.0
-IDLE_TICK_MID_RADIUS: float = 15.0
+# UX-DLG-BULLET-TIME (вердикт Мастера 2027-01-02): при открытом вводе диалога
+# мир не стоит, а идёт глобальным слоу-мо — тики реже в этот множитель,
+# игровое время за тик прежнее. Время едино для всего мира всегда.
+DIALOGUE_BULLET_TIME_DIVISOR: int = 5  # тик 500 мс -> 2500 мс при вводе
+
 # TAB Dialogue Focus (×4) — GC-DIALOGUE-01 / §8: интервал опроса тика при
 # фокусе диалогового ввода (TAB) делится на 4 — режим внимания, НЕ режим
 # симуляции. Floor 125 = NEAR 500 // 4: не чаще 8 тик/с (DDOS-защита бэкенда

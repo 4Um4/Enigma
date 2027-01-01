@@ -247,14 +247,7 @@ def _build_perceived_scene(scene_state: dict, config: PerceptionConfig) -> Perce
 # Плавная интерполяция между DTO-снимками — отдельная задача
 from api_client import ActionQueue, create_game_gateway  # noqa: E402
 
-# Тайминги опроса backend из constants.py (frontend-side)
-from constants import (  # noqa: E402
-    IDLE_TICK_FAR_MS,
-    IDLE_TICK_MID_MS,
-    IDLE_TICK_MID_RADIUS,
-    IDLE_TICK_NEAR_MS,
-    IDLE_TICK_NEAR_RADIUS,
-)
+from constants import DIALOGUE_BULLET_TIME_DIVISOR  # noqa: E402
 from end_screen_renderer import EndScreenRenderer  # noqa: E402
 from i18n import activity_ru, manifest_color  # noqa: E402
 
@@ -400,16 +393,6 @@ def _nearest_npc_distance(scene_state: dict) -> float:
         if dist < min_dist:
             min_dist = dist
     return min_dist
-
-
-def _idle_tick_interval_ms(nearest_dist: float) -> int:
-    """Фаза 2.1 — интервал тика зависит от расстояния до ближайшего NPC."""
-    if nearest_dist <= IDLE_TICK_NEAR_RADIUS:
-        return IDLE_TICK_NEAR_MS
-    elif nearest_dist <= IDLE_TICK_MID_RADIUS:
-        return IDLE_TICK_MID_MS
-    else:
-        return IDLE_TICK_FAR_MS
 
 
 def _resolve_visual_xy(npc_id: str, scene_state: dict) -> dict:
@@ -769,7 +752,8 @@ class GameScreen:
         held_keys: set[int] = set()
 
         # Idle tick: тикаем мир пока игрок не делает действие
-        # 4.0б: distance-интервал удалён (вариант А, 500 мс); _idle_tick_interval_ms и IDLE_TICK_* сохранены как резерв варианта Б
+        # 4.0б/S467: distance-интервал удалён (вариант А, фикс 500 мс);
+        # резерв варианта Б (IDLE_TICK_*) вычищен — время мира едино всегда
         _last_idle_tick = 0  # Немедленный первый idle_tick — мир стартует сразу
         _idle_tick_result: list = []  # потокобезопасный буфер результата
         _idle_tick_running = [False]  # флаг активного запроса
@@ -1586,7 +1570,7 @@ class GameScreen:
                 )
                 logger.debug(f"[TELEGRAPH] event-driven: {_telegraph_text}")
 
-            # 4.0б (вердикт Мастера): фиксированный интервал 500 мс; при открытом диалоговом вводе время стоит (гейт UX-DLG-PAUSE)
+            # 4.0б (вердикт Мастера): фиксированный интервал 500 мс; при открытом диалоговом вводе — глобальный слоу-мо (UX-DLG-BULLET-TIME, S467)
             _now = pygame.time.get_ticks()
             # TAB Dialogue Focus: режим внимания, НЕ режим симуляции. Базовый
             # 4.0б Вариант А (вердикт Мастера): календарная скорость мира не
@@ -1600,6 +1584,11 @@ class GameScreen:
             # календаря = 10*ts/0.5 = 20*ts игр.сек/сек — одинакова NEAR/MID/FAR
             # при любом ts. Вариант Б (кратный тик) — отложен в реестр техдолга.
             _tick_interval = 500
+            # UX-DLG-BULLET-TIME (S467, вердикт Мастера): при открытом вводе
+            # диалога мир не стоит, а идёт глобальным слоу-мо — тики реже,
+            # игровое время за тик прежнее, время едино для всего мира.
+            if text_input.visible:
+                _tick_interval = 500 * DIALOGUE_BULLET_TIME_DIVISOR
             # Запускаем новый idle_tick если пора и предыдущий завершён
             if _now - _last_idle_tick >= _tick_interval and not _idle_tick_running[0]:
                 # B1.4-FIX: убран contextlib.suppress(Exception), который маскировал
@@ -1615,8 +1604,6 @@ class GameScreen:
                     not _skip_time_active[0]
                     and not self.workbench_paused
                     and not _llm_ctrl.llm_paused  # COV-2/D61: мир стоит
-                    and not text_input.visible  # UX-DLG-PAUSE (Тай): мир ждёт,
-                    # пока открыта панель ввода диалога (от прибытия :1091 до Tab :845)
                 ):
                     _idle_tick_running[0] = True
                     _last_idle_tick = _now
