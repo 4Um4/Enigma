@@ -215,11 +215,12 @@ flags:
   BC2_ENABLED:
     type: env
     read_mode: call
-    default: ""
-    verdict: ROLLOUT-PENDING
-    adr: "ADR-O-XXX (BC-2, pending)"
+    default: "1"
+    verdict: ROLLOUT-ON
+    adr: "ADR-O-XXX (BC-2)"
     owner: A
-    note: "BC-2 CONTEXTUAL EXPECTATION: Conclusion->Expectation bridge; dormant default OFF"
+    rollout_note: "S467: вердикт Мастера — замыкает контур «опыт → вывод (BC-1) → ожидание»; отключение BC2_ENABLED=0; приёмка: test_bc2_expectation_layer 14 + full-pytest"
+    note: "BC-2 CONTEXTUAL EXPECTATION: Conclusion->Expectation bridge"
   DESIRES_ENABLED:
     type: env
     read_mode: call

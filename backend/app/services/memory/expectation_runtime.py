@@ -14,15 +14,17 @@ logger = logging.getLogger(__name__)
 
 
 def bc2_enabled() -> bool:
-    """Env-флаг BC2_ENABLED (default OFF = полный no-op).
-
-    Прецедент BC1_ENABLED (conclusion_runtime.py:22-25).
-    """
-    return os.environ.get("BC2_ENABLED", "").strip().lower() in (
-        "1",
-        "true",
-        "on",
-        "yes",
+    """Env-флаг BC2_ENABLED. Default ON — вердикт Мастера 2027-01-02
+    (S467: контур выводов BC-1 включён, ожидания BC-2 замыкают лестницу
+    «опыт → вывод → ожидание»); явное отключение — BC2_ENABLED=0/false/
+    no/off (INV-BC2-NOOP как режим OFF). Прецедент BC1_ENABLED
+    (conclusion_runtime.py)."""
+    return os.environ.get("BC2_ENABLED", "1").strip().lower() not in (
+        "0",
+        "false",
+        "no",
+        "off",
+        "",
     )
 
 
