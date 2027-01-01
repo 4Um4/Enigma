@@ -448,7 +448,16 @@ class MemoryManager:
         self._working.push(f"{campaign_id}:{npc_id}", mem)
 
         # 7. narrative_cache — ТОЛЬКО через MemoryManager (Закон 4.1.2)
+        # MEM-D7 (остаток, 2027-01-01): fallback-канал (dialogue_line) наследует
+        # event_id позвоночника NPC_SPOKE (ADR-O-404) — тот же факт приходит
+        # в apply дважды (основной канал + fallback при сбое STM). Один факт —
+        # одно место: прежняя запись того же event_id заменяется свежей
+        # версией (последний apply несёт более новую важность/стадию).
+        # Записи без event_id (legacy-сеялки) не дедуплицируются.
         cache = list(npc_state.narrative_cache)
+        _mem_eid = str(mem.event_id or "")
+        if _mem_eid:
+            cache = [c for c in cache if str(getattr(c, "event_id", "") or "") != _mem_eid]
         cache.append(mem)
         cache.sort(key=lambda f: f.importance, reverse=True)
         npc_state.narrative_cache = tuple(cache[:NARRATIVE_CACHE_MAX])
