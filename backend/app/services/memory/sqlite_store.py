@@ -555,6 +555,27 @@ class SqliteMemoryStore:
             logger.error(f"[SQLITE] load_event_memories failed: {e}")
             return []
 
+    def forgotten_event_ids(self, campaign_id: str) -> set:
+        """Множество event_id записей кампании, дошедших до FORGOTTEN.
+
+        MEM-D3 (рестарт-инвариант «забытое не воскресает»): read-only —
+        источник истины остаётся этой таблицей; потребители (purge
+        JSON-носителя narrative_cache) ничего не пишут.
+        Записи без event_id (legacy-сеялки) не возвращаются — их
+        забывание через этот признак не отслеживается.
+        """
+        try:
+            with self._lock:
+                rows = self._conn.execute(
+                    """SELECT event_id FROM event_memories
+                       WHERE campaign_id = ? AND stage = 'forgotten' AND event_id != ''""",
+                    (campaign_id,),
+                ).fetchall()
+            return {str(r["event_id"]) for r in rows}
+        except sqlite3.Error as e:
+            logger.error(f"[SQLITE] forgotten_event_ids failed: {e}")
+            return set()
+
     def save_event_memories_batch(
         self,
         campaign_id: str,

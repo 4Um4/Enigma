@@ -539,6 +539,60 @@ class MemoryManager:
         _result.sort(key=lambda f: f.importance, reverse=True)
         return tuple(_result[:NARRATIVE_CACHE_MAX])
 
+    def purge_forgotten_from_runtime(self, campaign_id: str, npc_dicts: Any) -> int:
+        """MEM-D3 (рестарт-инвариант «забытое в сессии не воскресает»).
+
+        Рамка проблемы: WorkingMemory.apply_decay() выметает FORGOTTEN из
+        RAM-буфера, LTM-ветка run_decay_if_needed() затухает SQLite, но
+        третий носитель — npc_dict["narrative_cache"] (JSON-копия времени
+        создания) — затухание никогда не догоняет: при рестарте сцены
+        _restore_narrative_cache воскрешает забытое с исходной важностью
+        (доказано зондом: stage=fresh, importance=1.0 после забывания).
+
+        Фикс по иерархии истины (ADR-O-443: SQLite event_memories — runtime
+        truth): записи JSON-кэша с event_id, дошедшим в SQLite до FORGOTTEN,
+        удаляются. Ownership не меняется: MemoryManager — единственный
+        писатель narrative_cache (Закон 4.1.2), вызов — Фаза 3 (после decay,
+        до решений — transient-окно рестарта закрывается в первый же тик).
+
+        Args:
+            campaign_id: идентификатор кампании.
+            npc_dicts: iterable dict'ов NPC runtime-снимка (формат to_persistence_dict).
+
+        Returns:
+            Число удалённых записей (для лога/теста). Записи без event_id
+            (legacy-сеялки) не трогаются.
+        """
+        _forgotten_ids = getattr(self._layered.store, "forgotten_event_ids", None)  # noqa: ENIGMA002
+        if not callable(_forgotten_ids):
+            return 0  # store без метода — старый контракт, purge невозможен (не молчаливая потеря: см. страж-тест)
+        forgotten = _forgotten_ids(campaign_id)
+        if not forgotten:
+            return 0
+
+        purged = 0
+        for npc_dict in npc_dicts:
+            if not isinstance(npc_dict, dict):
+                continue
+            cache = npc_dict.get("narrative_cache")
+            if not isinstance(cache, list) or not cache:
+                continue
+            kept = []
+            for item in cache:
+                if not isinstance(item, dict):
+                    kept.append(item)
+                    continue
+                event_id = str(item.get("event_id", "") or "")
+                if event_id and event_id in forgotten:
+                    purged += 1
+                    continue
+                kept.append(item)
+            if len(kept) != len(cache):
+                npc_dict["narrative_cache"] = kept
+        if purged:
+            logger.info(f"[MEM-D3] purge forgotten from runtime cache: campaign={campaign_id!r} removed={purged}")
+        return purged
+
     def load_full_memory(
         self,
         campaign_id: str,

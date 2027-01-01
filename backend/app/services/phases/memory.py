@@ -73,6 +73,15 @@ def execute_memory_phase(ctx: _TickContext, memory_manager: Any) -> int:
         logger.error(f"[PHASE_3_MEMORY] persistent decay failed: {e}. Пробрасываем исключение.", exc_info=True)
         raise
 
+    # MEM-D3: рестарт-инвариант «забытое в сессии не воскресает» — JSON-носитель
+    # narrative_cache сверяется с SQLite-truth (FORGOTTEN event_id вычищаются)
+    # в тот же тик, до решений/вербализации (Фаза 3 всегда раньше Фаз 4/5).
+    try:
+        memory_manager.purge_forgotten_from_runtime(ctx.campaign_id, ctx.npc_states)
+    except Exception as e:
+        logger.error(f"[PHASE_3_MEMORY] purge forgotten failed: {e}. Пробрасываем исключение.", exc_info=True)
+        raise
+
     # ── GREEN GATE: Memory cannot generate identity without causal input ──
     # Запрет кристаллизации L2.5 в idle-тиках (ADR-S86.7, предотвращение фантомного дрейфа)
     if not ctx.phase_2_events:
