@@ -12,6 +12,7 @@
 
 **Исходный срез:** `Enigma-V.0.5.4.7.7_-_3`
 **Область:** фаза 8 реакций свидетелей (`reaction_subscriber.py`, планируемый `witness_appraisal.py` по VIS-2), домен-слой DTO (`domain/events.py`, новый `domain/attribution.py`), решающий контур (`decision_hub.py`, `phases/decision.py`, `npc_tick_pipeline.py`), вербализация (`state_interpreter.py`, `scene_outcome_builder.py`), dev-слой 4 (`routes_debug.py`, `debug_window.py`, оверлей VIS-2), рендер свидетелей (VIS-1). Проектная база Части II: `architecture/identity.yaml` (L0–L3, S118), `docs/Почти Актуальные TZ/PSY-ARCH-01_Unified_Psychological_Dynamics.md` (AppraisalEngine).
+> ⚠️ D-09 (помечено 2027-01-01, S466-тер): файл `PSY-ARCH-01_Unified_Psychological_Dynamics.md` в корпусе отсутствует (не найден ни в `docs/`, ни в аудита́х) — база недоступна; при старте SOC-1 Э2 восстановить источник или заменить базу вердиктом.
 **Связанные ТЗ:** **EMB-1** (тело адресата угрозы), **VIS-1** (жёлтая строка свидетеля), **VIS-2** (аппрайзал свидетеля + телепатия разработчика).
 
 **Предусловия (прямое требование владельца: «сначала закрыть существующие дефекты ENIGMA. Не добавлять новые подсистемы поверх нестабабильных»):** EMB-1, VIS-1, VIS-2 реализованы и зелёные до начала SOC-1 Э2. SOC-1 не трогает их контуры — только надстраивается.
