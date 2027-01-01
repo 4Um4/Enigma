@@ -2292,3 +2292,5 @@ A10 event_tick (f54c0348), SPEAKER_BIND жанровое различение (0
 **Проверки:** validate_doc_refs — все файлы существуют (1 стоячий line-drift MUTATIONS:1302 — известный, историческая запись не правится). MRR-уровень убеждений — EKR-сверка: повторяемость→вывод об агенте = уникальная работа BC-1 (Anti-Bond, BC1_PRE_FLIGHT); BeliefTransitionEngine-путь НЕ делается; стык MRR→BC-1 — на вердикт Мастера о включении BC1_ENABLED (COV-0-протокол).
 
 **Коммит:** f8e45657 + ceedec3b + 3615a5d1 + 78085ab3. · ✅
+
+**Дополнение S466-тер (AUD-D7):** закрыт долг «print→logger» — все 29 print в `backend/app/main.py` переведены на logger.info/warning/error по смыслу (C-06 снят); smoke-импорт app.main + test_d70_startup_gate (20 passed) + FULL micro 2208 passed; roadmap-реестр (:1178/:1204) обновлён. Коммит 813bc3b3.
