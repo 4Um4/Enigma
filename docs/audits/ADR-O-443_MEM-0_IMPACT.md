@@ -101,3 +101,22 @@ Docs-only. `git revert` коммита ADR-O-443 + IMPACT откатывает �
 ## Источники
 
 ROADMAP §16.0–16.10, §7.9 MEM-D1…D43, §9.3e MEM-GC-01…09, §16.4 MEM-0 (6 подпунктов), §16.6 ADR-кандидаты, CAUSAL_CONTRACT §10.4, ADR-O-307 (травма), ADR-O-413 (affection), ADR-O-441 (persistence). Черновик онтологии: `reports/MEM-0_ADR_DRAFT.md` (PROPOSED → APPROVED 2026-11-14).
+
+---
+
+## Дополнение S463 (2027-01-01) — MEM-D3: рестарт-инвариант «забытое не воскресает»
+
+**Что исполнено (в рамках данного ADR, не новый ADR):** контракт «SQLite event_memories — runtime truth» доведён до третьего носителя. Триада носителей: WorkingMemory (RAM-буфер) / SQLite (truth) / npc_dict["narrative_cache"] (JSON-проекция). До S463 JSON-проекция не догоняла затухание: `_restore_narrative_cache` воскрешал FORGOTTEN с исходной важностью (зонд: stage=fresh, importance=1.0).
+
+**Изменения (FIX_SCOPE: 3, домен memory, ownership не изменён):**
+- `sqlite_store.forgotten_event_ids(campaign_id)` — read-only set event_id со stage='forgotten';
+- `MemoryManager.purge_forgotten_from_runtime(campaign_id, npc_dicts)` — вычистка забытых event_id из JSON-носителя; MemoryManager остаётся единственным писателем narrative_cache (Закон 4.1.2);
+- вызов в Фазе 3 PRELOAD после decay, до решений/вербализации (transient-окно рестарта закрывается первым тиком).
+
+**Потребители:** dialogue_executor (решето секретов, merge DB+JSON), observation_subscriber, npc_tick_pipeline — больше не получают воскресшее забытое после рестарта.
+
+**RAM/латентность:** один SELECT по кампании за тик decay-прохода (индексированный stage-фильтр); purge — O(cache) на изменённых NPC; расход ничтожный.
+
+**Откат:** revert коммита S463; метод store read-only, схемы БД не касается.
+
+**Тесты:** `backend/tests/micro/test_mem3_forgotten_no_resurrection.py` (6 стражей; RED-чувствительность подтверждена). MEM-D38 (cue-воскрешение) НЕ закрывается — MEM-5. MEM-GC-03 не заявляется.
