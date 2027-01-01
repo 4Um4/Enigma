@@ -131,11 +131,14 @@ def _dialogue_pressure_seed(harness, npc_id: str, turns: int = 3) -> None:
     mm = harness.game_loop.memory_manager
     cid = _harness_campaign(harness)
     for i in range(turns):
+        # S467-догон: _detect_topic перешёл на целые слова (\b-регэксп против
+        # ложного «ход» в «приходят») — сеятель обязан использовать точную
+        # словоформу из keyword-реестра («подвал», не «в подвале»).
         mm.add_dialogue_turn(
             campaign_id=cid,
             npc_id=npc_id,
             speaker="player",
-            text=f"Говорят, в подвале что-то слышали ({i}).",
+            text=f"Говорят, про подвал слышали ({i}).",
             target_id=npc_id,
             intent="question",
             tick=100 + i,
