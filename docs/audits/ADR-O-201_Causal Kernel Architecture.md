@@ -1,4 +1,4 @@
-﻿# ADR-O-201 Impact Audit
+# ADR-O-201 Impact Audit
 > Этот файл — детальный аудит ОДНОГО ADR. Единый атлас всех ADR: `docs/ADR (Architecture Decision Records).md`
 
 `ADR-O-201` [STANDARD] **Causal Kernel Architecture**
@@ -14,6 +14,8 @@
 > **Аудит:** 2026-06-19 (см. ADR_STATUS_MATRIX.md)
 >
 > **Нота (2026-12-22, DOCS_REVIEW B-02):** блок «СТАТУС/Реальное состояние/План ремонта/Аудит» выше — исторический срез аудита 2026-06-19 (ADR_STATUS_MATRIX.md удалён из репо); актуальное состояние решения — поле «Статус» ниже и атлас.
+
+> **Нота-уточнение (2027-01-02, S467, D-03):** уточнение к ноте 2026-12-22 — ADR_STATUS_MATRIX.md не «удалён из репо», а никогда не был под git; актуальное состояние — атлас docs/ADR (Architecture Decision Records).md.
 
 > **Тип:** ONTO (Онтологический сдвиг)
 > **Статус:** PHASE_3_READY

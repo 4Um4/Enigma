@@ -321,7 +321,7 @@ Files: `scripts/lint_consumer_gap.py`, `backend/app/models/causality_manifest.py
 
 ## 📜 STANDALONE ADR (Specific Architectural Decisions)
 
-> **Формат един (шаблон без бэктиков, чтобы парсер не породил фантомный узел):** ADR-X [TYPE] **Title** (сессии) → Суть → Taboo → Status → Files. Парсер ADR-Net читает заголовок и Files; полный Files-список и детали решения — `docs/audits/ADR-X_IMPACT.md` (перекрывает Files атласа). Полный архив решений (вкл. не развёрнутые здесь) — 159 файлов audits; конвенция IMPACT-шапок: ADR-X [STANDARD] **IMPACT** (без бэктиков — иначе парсер рождает фантомный узел ADR-X в графе). Решениям эпохи до S204 (введение Устава §11.4) IMPACT не создаётся — историческое. Различай namespace: `ADR-408` [FIX] ≠ `ADR-O-408` [ONTO]. O-379/380/381 задокументированы как DOM-законы L8.2/L14.5/L14.6 — в STANDALONE не дублируются.
+> **Формат един (шаблон без бэктиков, чтобы парсер не породил фантомный узел):** ADR-X [TYPE] **Title** (сессии) → Суть → Taboo → Status → Files. Парсер ADR-Net читает заголовок и Files; полный Files-список и детали решения — `docs/audits/ADR-X_IMPACT.md` (перекрывает Files атласа). Полный архив решений (вкл. не развёрнутые здесь) — 333 файла audits (счёт сверен S467, 2027-01-02; ранее стояло 159); конвенция IMPACT-шапок: ADR-X [STANDARD] **IMPACT** (без бэктиков — иначе парсер рождает фантомный узел ADR-X в графе). Решениям эпохи до S204 (введение Устава §11.4) IMPACT не создаётся — историческое. Различай namespace: `ADR-408` [FIX] ≠ `ADR-O-408` [ONTO]. O-379/380/381 задокументированы как DOM-законы L8.2/L14.5/L14.6 — в STANDALONE не дублируются.
 
 `ADR-O-328/341` [ONTO] **Dual Rail Boundary Consistency** (S148/S149)
 Суть: при `cross_loc_materialize` вычисление `is_boundary` основывается на `SceneChange.cause`, а не на мутированном `location_id`; `EventCompiler` гарантирует `is_boundary=True`; `MovementEngine` не создаёт `SceneChange` без `target_location_id`.
@@ -1207,6 +1207,7 @@ Files: ``backend/app/services/events/event_types.py`` (enum), ``backend/app/serv
 ---
 
 ADR-O-440 [STANDARD] **DecisionHub READ ONLY + StateDeltas.pressure_accumulator_update + WARA §12.2 round-trip** (S423; renumber с O-439 — коллизия с pre-existing P1-01 ADR-O-439 Coordinate Frame W, обнаружено 2026-11-13)
+Status: IMPLEMENTED (исполнено в S423; спец-поле в StateDeltas живёт, гейт manifest-декларации действует)
 Суть: `DecisionHub.compute()` восстановлен как READ ONLY — прямые мутации `state.pressure_accumulator[acc_key]` (decision_hub.py:880,916) перенесены в спец-поле `StateDeltas.pressure_accumulator_update` (прецедент `intent`/`intent_tick`, state_delta.py:151). Дополнительно: `npc_state.pressure_accumulator` (causality_manifest:141 — DEBT, terminal=decision) был разорван по WARA §12.2 — `to_persistence_dict` не писал, `from_legacy` не читал; механизм гистерезиса DecisionHub не работал в проде. Восстановлено симметрично (`to_persistence_dict:1013` ↔ `from_legacy:1333`, tuple-key "from|to"). Manifest: `state_delta.pressure_accumulator_update` объявлен (DEBT, organ=relationship, terminal=decision, authority=CG-D-B1) — закрывает INV-CONSUMER-GAP-ORPHAN. Табу: прямая мутация `state.pressure_accumulator` из compute() запрещена; новые StateDeltas-поля требуют manifest-декларации. severity D-A02: HIGH → CRIT.
 
 ---
