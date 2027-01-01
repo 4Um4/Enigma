@@ -1,0 +1,20 @@
+{
+  "name": "QUEUE-6NPC — player-addressed latency под живой нагрузкой 6 NPC (вердикт Мастера 2027-01-01 п.6: p50/p90/p99, сравнение с малым прогоном)",
+  "source": "S465-бис: синтетический залп в DialogueQueue исчерпал точность; честный замер — полный путь игрока (run_turn) при живой агенде NPC↔NPC.",
+  "steps": [
+    {"step": 1, "type": "idle_ticks", "ticks": 30, "expect": "мир просыпается; агенда NPC↔NPC начинает работать"},
+    {"step": 2, "type": "turn", "partner": "tavern_keeper_tornin", "action": "Торнин, как пройти на рынок?", "expect": "реплика Торнина к игроку; замер latency"},
+    {"step": 3, "type": "idle_ticks", "ticks": 15, "expect": "нагрузка: агенда NPC↔NPC работает"},
+    {"step": 4, "type": "turn", "partner": "maid_lusya", "action": "Люся, чем сегодня занята?", "expect": "реплика Люси; замер latency"},
+    {"step": 5, "type": "idle_ticks", "ticks": 15, "expect": "нагрузка"},
+    {"step": 6, "type": "turn", "partner": "guard_borko", "action": "Борько, все спокойно в городе?", "expect": "реплика Борько; замер latency"},
+    {"step": 7, "type": "idle_ticks", "ticks": 15, "expect": "нагрузка"},
+    {"step": 8, "type": "turn", "partner": "merchant_goran", "action": "Горан, что новенького в торговле?", "expect": "реплика Горана; замер latency"},
+    {"step": 9, "type": "idle_ticks", "ticks": 15, "expect": "нагрузка"},
+    {"step": 10, "type": "turn", "partner": "blacksmith_orm", "action": "Орм, не подковать ли коня?", "expect": "реплика Орма; замер latency"},
+    {"step": 11, "type": "idle_ticks", "ticks": 15, "expect": "нагрузка"},
+    {"step": 12, "type": "turn", "partner": "thief_shadow", "action": "Тень, что слышно в переулках?", "expect": "реплика Тени; замер latency"},
+    {"step": 13, "type": "idle_ticks", "ticks": 40, "expect": "выходная пауза: дожим незавершённых задач агенды"},
+    {"step": 14, "type": "memory_dump", "npcs": ["tavern_keeper_tornin", "maid_lusya", "guard_borko", "merchant_goran", "blacksmith_orm", "thief_shadow"], "expect": "снимок памяти всех шести после нагрузки"}
+  ]
+}
