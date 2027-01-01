@@ -185,6 +185,25 @@ async def health() -> dict[str, Any]:
     }
 
 
+@app.post("/revive")
+async def revive() -> dict[str, Any]:
+    """S465 (вердикт Мастера 2027-01-01): сторож «во время запроса».
+
+    Проверяет живость llama-server и поднимает при смерти — БЕЗ выдачи
+    lease (не клиентский путь). Вызывается клиентом (llama_cpp_provider)
+    при обрыве соединения в retry-цикле: нет запросов — сторож молчит
+    (никаких фоновых «призраков», требование Мастера). Идемпотентен:
+    живой сервер проходит health-check без перезапуска.
+    """
+    success, reason = await _ensure_llama_server()
+    return {
+        "revived": success,
+        "reason": reason,
+        "llama_ready": _broker_state["llama_ready"],
+        "llama_url": _broker_state["llama_url"],
+    }
+
+
 @app.post("/ensure", response_model=EnsureResponse)
 async def ensure(req: EnsureRequest) -> EnsureResponse:
     success, reason = await _ensure_llama_server()

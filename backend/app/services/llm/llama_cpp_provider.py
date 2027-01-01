@@ -48,6 +48,46 @@ def _strip_thinking(text: str) -> str:
     return text.strip()
 
 
+# S465 (вердикт Мастера 2027-01-01): сторож «во время запроса».
+# При обрыве соединения с llama-server (сервер умер под нагрузкой) клиент
+# просит брокера-владельца (§19) проверить и поднять сервер через
+# POST /revive — ДО следующей retry-попытки. Нет запросов — сторож молчит
+# (никаких фоновых процессов-«призраков», требование Мастера).
+# HTTP-ошибки сервера (4xx/5xx) revive не триггерят: сервер жив, проблема
+# в запросе. Защита от рекурсии: revive сам не ретраится.
+def _revive_via_host() -> bool:
+    """Просит LLM Host (владельца) проверить/поднять llama-server.
+
+    Returns:
+        True — брокер ответил и сервер поднят/жив; False — брокер
+        недоступен (legacy-режим, оживление невозможно) или отказ.
+    """
+    try:
+        _host = f"http://127.0.0.1:{settings.llm_host_port}"
+        _req = urllib.request.Request(
+            _host + "/revive",
+            data=b"{}",
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        _opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        # cold start llama 120-180с (B6) — ждём столько же, сколько /ensure
+        with _opener.open(_req, timeout=settings.model_load_timeout_sec) as _resp:
+            _data = json.loads(_resp.read().decode("utf-8"))
+            ok = bool(_data.get("revived"))
+            logger.info(f"[LLM_REVIVE] host replied: revived={ok} reason={_data.get('reason')}")
+            return ok
+    except Exception as e:  # noqa: BLE001 — брокер мёртв/недоступен: оживление невозможно
+        logger.warning(f"[LLM_REVIVE] host unavailable: {e}")
+        return False
+
+
+def _is_connection_failure(exc: BaseException) -> bool:
+    """Обрыв транспорта (сервер умер/недоступен) — кандидат на revive.
+    HTTPError — сервер ЖИВ и ответил ошибкой: revive не нужен."""
+    return not isinstance(exc, urllib.error.HTTPError)
+
+
 # Только ASCII стоп-токены
 DEFAULT_STOP_TOKENS = [
     "</s>",
@@ -225,6 +265,10 @@ class LlamaCppProvider(StreamingLlmProvider):
                     logger.warning(
                         f"[LLM_RETRY] attempt {attempt + 1}/{max_retries} failed: {type(e).__name__}: {e}. Retrying in {delay}s..."
                     )
+                    # S465: обрыв транспорта → сторож «во время запроса» —
+                    # владелец проверяет/поднимает сервер до след. попытки
+                    if _is_connection_failure(e):
+                        _revive_via_host()
                     time.sleep(delay)
                 else:
                     logger.error(f"[LLM_RETRY] all {max_retries} attempts failed. Last error: {type(e).__name__}: {e}")
@@ -311,6 +355,9 @@ class LlamaCppProvider(StreamingLlmProvider):
                     logger.warning(
                         f"[LLM_RETRY_GRAMMAR] attempt {attempt + 1}/{max_retries} failed: {type(e).__name__}: {e}. Retrying in {delay}s..."
                     )
+                    # S465: обрыв транспорта → сторож «во время запроса»
+                    if _is_connection_failure(e):
+                        _revive_via_host()
                     time.sleep(delay)
                 else:
                     logger.error(
@@ -529,6 +576,9 @@ class LlamaCppProvider(StreamingLlmProvider):
                     logger.warning(
                         f"[LLM_RETRY] attempt {attempt + 1}/{max_retries} failed: {type(e).__name__}: {e}. Retrying in {delay}s..."
                     )
+                    # S465: обрыв транспорта → сторож «во время запроса»
+                    if _is_connection_failure(e):
+                        _revive_via_host()
                     time.sleep(delay)
                 else:
                     logger.error(f"[LLM_RETRY] all {max_retries} attempts failed. Last error: {type(e).__name__}: {e}")
