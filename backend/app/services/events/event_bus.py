@@ -104,13 +104,16 @@ class EventBus:
         if self._identity_provider is None:
             return event
         try:
+            # MEM-D41: ровно ОДИН вызов провайдера. Прежде вызов дублировался
+            # (try + повтор после except) — каждый publish сжигал 2 ординала;
+            # детерминированно, но семантика ординалов искажена (пропуск
+            # чисел и сдвиг нумерации последующих событий).
             _tick, _ordinal = self._identity_provider(event.type, event.source)
         except LookupError:
             # Громкая телеметрия, provisional fallback: событие не теряется,
             # но отсутствие сцены фиксируется (L4-дисциплина, не молчание)
             logger.error(f"[EVENT_IDENTITY] no scene for {event.type}/{event.source} — provisional id")
             return event
-        _tick, _ordinal = self._identity_provider(event.type, event.source)
         _payload = event.payload
         if isinstance(_payload, dict) and "event_tick" not in _payload:
             # SPATIAL-UNIFICATION (B4): прованс по умолчанию = identity-тик
