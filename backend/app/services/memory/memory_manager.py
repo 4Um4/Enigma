@@ -351,7 +351,17 @@ class MemoryManager:
         scene_state = payload.get("scene_state", {})
         from app.services.npc.perception_filter import _npc_distance
 
-        distance = _npc_distance(npc_id, spatial_query) if spatial_query else 99.9
+        # MEM-D6: clarity считается от дистанции ЗАПИСЫВАЮЩЕГО до ИСТОЧНИКА
+        # события, не до игрока. Прежде: свидетель рядом с местом события
+        # помнил «смутно» (дистанция NPC→игрок), а NPC в прямом диалоге
+        # с другим NPC — clarity по несвязанной дистанции до игрока.
+        # Источник — игрок (или источник неизвестен) → прежняя дистанция
+        # до игрока (легитимный случай прямой реплики игроку).
+        _source_id = str(event.source or "")
+        if spatial_query is not None and _source_id and _source_id not in ("player", npc_id):
+            distance = spatial_query.distance(npc_id, _source_id)
+        else:
+            distance = _npc_distance(npc_id, spatial_query) if spatial_query else 99.9
         light_level = scene_state.get("environment", {}).get("light_level", "dim")
         npc_stress = payload.get("npc_stress", getattr(npc_state, "stress", 0.0))
 
