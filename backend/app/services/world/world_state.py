@@ -10,9 +10,12 @@ Format: odin JSON-fayl na kampaniyu (reshenie 6.1, versiyonirovanie schema/coord
 from __future__ import annotations
 
 import json
+import logging
 import os
 from pathlib import Path
 from typing import Any, Dict, Optional, cast
+
+logger = logging.getLogger(__name__)
 
 SCHEMA_VERSION = 1
 COORD_FRAME_VERSION = 1
@@ -45,7 +48,20 @@ class WorldStateStore:
     def load(self, campaign_id: str) -> Dict[str, Any]:
         p = self.state_path(campaign_id)
         if not p.exists():
-            return _default_state()
+            # Ф-8 (вердикт Мастера 2027-01-01): runtime-состояние мира вне git;
+            # при первом запуске (файла нет) — один раз копируем шаблон
+            # (world_state.template.json: births + стартовые позиции, время 0).
+            # Шаблона нет — дефолт (прежнее поведение, тесты/tmp-каталоги).
+            template = p.parent / "world_state.template.json"
+            if template.exists():
+                p.parent.mkdir(parents=True, exist_ok=True)
+                state = json.loads(template.read_text(encoding="utf-8-sig"))
+                state.setdefault("world_time", {"sim_tick": 0, "game_time_seconds": 0.0})
+                state["world_time"] = {"sim_tick": 0, "game_time_seconds": 0.0}
+                self.save(campaign_id, state)
+                logger.info(f"[WORLD_STATE] инициализация из шаблона: {p}")
+            else:
+                return _default_state()
         with p.open("r", encoding="utf-8") as f:
             state = json.load(f)
         # tochka modernizacii shemy: migracii po coord_frame_version (6.6)

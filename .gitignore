@@ -101,3 +101,7 @@ _backup/
 # Playtest-дампы: runtime-артефакты (решение Мастера 2027-01-01: новые дампы в push не идут;
 # snapshots.jsonl 149 МБ > лимита GitHub 100 МБ). Уже отслеженные файлы остаются в истории.
 docs/playtests/
+
+# Ф-8 (вердикт Мастера 2027-01-01): runtime-состояние мира — вне git;
+# шаблон (world_state.template.json) — в git, рабочие файлы — нет
+backend/data/worlds/*/world_state.json
