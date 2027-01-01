@@ -2169,3 +2169,19 @@ A10 event_tick (f54c0348), SPEAKER_BIND жанровое различение (0
 **Этап C — регрессионный аудит.** MEM-D5/D8 + DLG-2 + p0_campaign_reset + self_intro: 36 passed; секреты/eavesdrop/disclosure/chronicle-seed: 55 passed; save_load/secret_identity/anti_bond/phase_a: 103 passed; `test_compression_stage9.py`: 11 passed. **NL-D4 (MemoryCrystal): UNVERIFIED** — писца в проде нет (`sqlite_store.save_crystal`: «в production не вызывается»), вердикт «подключить или удалить» на Мастере.
 
 **Вердикты: Этап A VERIFIED** (замеры свежие, методика воспроизведена); **starvation UNPROVEN** (полоса не требуется); **Этап B PARTIALLY VERIFIED** (транспорт трассы доказан rules-прогоном; live-прогон трассы и сам корпус V-LUCY-01 — за архитектором); **Этап C VERIFIED, кроме NL-D4** (UNVERIFIED/вердикт). **Блокеры:** player_interacts event_id-коллизия (писец не найден); chain3-сцена против мембраны; NL-D4; Ф-8-стык saves_dir. Правка `scenario_player.py` — ruff/compileall чисто; живые прогоны (IPT 60/0, rules r1/r2, chain3×4) выполнены на ней.
+
+## S462-бис — 2027-01-01 (продолжение): ЧЕТЫРЕ МЕТРИКИ ОЧЕРЕДИ (вердикт Мастера) + корень «невидимого ожидания» — PACING-отскок обнулял возраст задачи
+
+**Метрики Мастера (дополнение к λ/μ):** queue depth · queue wait p90 · старейшая задача · **player-addressed latency** («можно иметь λ/μ=0.12 и всё равно голодать — это другой вид отказа»). Реализовано как наблюдаемость (L4, без изменения политики очереди): `DialogueQueue.requeue(task)` + `oldest_wait(game_time)`; в `task_scheduler` drain при старте обслуживания — строка `[QUEUE_METRICS] task_id wait_game pending oldest_wait_game target prio type` (одна на допущенную задачу + вся очередь в ней).
+
+**Корневой дефект наблюдаемости найден и вылечен:** PACING-ветка drain делала `enqueue` ЗАНОВО — задача получала новый task_id и новый `enqueued_at` → возраст обнулялся на каждом отскоке; долгое ожидание (в т.ч. голодание) было **невидимо принципиально** для любых замеров (в т.ч. для методики LLM-THROUGHPUT-001 — там wait не измерялся вовсе). Теперь возврат через `requeue`: идентичность и оригинальный enqueued_at сохранены → FIFO внутри приоритета честный, wait считается от первого enqueue. Размер очереди инвариантен (1 dequeue → 1 push), backpressure не обходится (возврат после dequeue), determinism не деградирует (сортировка кучи детерминирована).
+
+**Решающий замер (live, mixed-нагрузка: NPC↔NPC prio 8 + NPC→player prio 8, 3 круга, 0.7 мин wall, все 6 реплик материализованы):**
+| Метрика | Значение |
+|---|---|
+| Queue depth | max 2 (капа 20), среднее 1.0, финал 0 |
+| Queue wait p90 | 310 game-сек (медиана 10) |
+| Старейшая задача | 300 game-сек — NPC↔NPC на PACING-отскоках (раньше было невидимо) |
+| **Player-addressed latency** | **медиана 10 game-сек, max 120** против NPC p90 313 — **игрок обслуживается в разы быстрее агенды; вытеснения нет** |
+
+(Первый прогон содержал артефакт wrapper'а: сабмит до инициализации game_time сцены — wait≈68410s у 2 задач; отбракован, гейт «тик до сабмита» вписан в probe.) Артефакт-логи: `backend/logs/vlucy_player_latency_diag.log`, разборщик — временный (Temp, не в репо). Стражи: 3 в `tests/micro/test_queue_metrics_observability.py` (requeue сохраняет id+возраст; FIFO по оригинальному enqueue; oldest_wait по каузальной оси + кламп отрицательного). Проверки: FULL micro **2175 passed**/19 skipped/1 xfailed, ruff 0, live-прогон на новой наблюдаемости зелёный. **Вывод для вердикта о полосе:** разные виды отказа разведены числами; голодание игрока не подтверждено (prio-механизм + cooldown-order работают); повторить замер при нагрузке 6+ NPC — после V-LUCY-01.

@@ -193,5 +193,24 @@ class DialogueQueue:
         """Отметить задачу как выполненную."""
         pass  # В текущей реализации не требуется, так как dequeue_next уже вытащил задачу
 
+    def requeue(self, task: QueuedDialogue) -> None:
+        """PACING-возврат задачи в очередь БЕЗ пересоздания.
+
+        Метрики очереди (вердикт Мастера: глубина / wait p90 / старейшая
+        задача / player-addressed latency): прежний путь «enqueue заново»
+        выдавал задаче новый task_id и новый enqueued_at — возраст задачи
+        обнулялся на каждом отскоке, и долгое ожидание (в т.ч. голодание)
+        было невидимо для измерений. requeue сохраняет идентичность и
+        original enqueued_at: FIFO внутри приоритета честный, wait считается
+        от первого enqueue. Размер инвариантен: один dequeue → один push.
+        """
+        heapq.heappush(self._heap, task)
+
+    def oldest_wait(self, game_time_seconds: float) -> float:
+        """Возраст старейшей задачи в очереди (каузальная ось), 0 если пусто."""
+        if not self._heap:
+            return 0.0
+        return max(0.0, game_time_seconds - min(t.enqueued_at for t in self._heap))
+
     def pending_count(self) -> int:
         return len(self._heap)

@@ -725,12 +725,19 @@ class TaskScheduler:
                     # чужие задачи — иначе первая непрошедшая разрывает
                     # весь дренаж (processed=1 при 20 ожидающих, S262-замер).
                     # continue: следующий кандидат очереди.
-                    self._dialogue_queue.enqueue(
-                        task_type=_task_type,
-                        payload=_eligible.payload,
-                        priority=-_eligible.priority,  # heapq инвертирует обратно
-                        game_time_seconds=_game_time,
-                    )
+                    # Метрики очереди (вердикт Мастера): возврат через requeue —
+                    # прежний «enqueue заново» выдавал новый task_id и новый
+                    # enqueued_at, обнуляя возраст задачи на каждом PACING-
+                    # отскоке (долгое ожидание/голодание были невидимы).
+                    if hasattr(self._dialogue_queue, "requeue"):
+                        self._dialogue_queue.requeue(_eligible)
+                    else:  # мок в тестах без нового метода — прежний путь
+                        self._dialogue_queue.enqueue(
+                            task_type=_task_type,
+                            payload=_eligible.payload,
+                            priority=-_eligible.priority,  # heapq инвертирует обратно
+                            game_time_seconds=_game_time,
+                        )
                     continue
                 elif _reason == "DEDUP":
                     # Уничтожаем спам-дубликат
@@ -741,6 +748,21 @@ class TaskScheduler:
                     if _dedup_intent:
                         self._enqueued_keys.discard((task_dict.get("owner_id", ""), _dedup_intent))
                     continue
+
+            # ЧЕТЫРЕ МЕТРИКИ ОЧЕРЕДИ (вердикт Мастера, S462-бис): глубина,
+            # ожидание задачи, старейшая задача, player-addressed latency.
+            # Съём в момент старта обслуживания (dequeue + admit, main thread).
+            # PACING-возвраты не сбрасывают возраст (requeue) — wait честен.
+            # target из payload: latency игрока сравнивается с агендой NPC.
+            _qm_wait = max(0.0, _game_time - _eligible.enqueued_at)
+            _qm_pending = self._dialogue_queue.pending_count() if hasattr(self._dialogue_queue, "pending_count") else -1
+            _qm_oldest = self._dialogue_queue.oldest_wait(_game_time) if hasattr(self._dialogue_queue, "oldest_wait") else -1.0
+            logger.info(
+                f"[QUEUE_METRICS] task_id={_eligible.task_id} wait_game={_qm_wait:.0f}s "
+                f"pending={_qm_pending} oldest_wait_game={_qm_oldest:.0f}s "
+                f"target={task_dict.get('payload', {}).get('target_id', '?')} "
+                f"prio={-_eligible.priority} type={_task_type}"
+            )
 
             # B (пункт 10, решение Мастера): liveness-гейт при dequeue — смерть
             # прерывает mid-generation: реплика мёртвого не материализуется,
