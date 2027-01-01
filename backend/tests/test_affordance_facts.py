@@ -102,7 +102,8 @@ def test_empty_world_honest_empty() -> None:
 
 
 def test_off_flag_is_noop(monkeypatch) -> None:
-    monkeypatch.delenv("W3_G2_ENABLED", raising=False)
+    # S467: default ON — режим OFF задаётся явно (INV-NOOP сохранён как режим).
+    monkeypatch.setenv("W3_G2_ENABLED", "0")
     scene = _scene_with_weapon()
     assert run_affordance_facts_guarded(1, _snapshot(scene), _npcs(), _LOC) == {}
 

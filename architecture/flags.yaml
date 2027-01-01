@@ -149,8 +149,9 @@ flags:
   W3_G2_ENABLED:
     type: env
     read_mode: call
-    default: ""
-    verdict: ROLLOUT-PENDING
+    default: "1"
+    verdict: ROLLOUT-ON
+    rollout_note: "S467: вердикт Мастера «включать всё с проверкой»; отключение W3_G2_ENABLED=0; приёмка: test_affordance_facts 33 + full-pytest"
     adr: ADR-O-378
     owner: B
   W3_SHADOW_ENABLED:
@@ -202,8 +203,9 @@ flags:
   BC1_ENABLED:
     type: env
     read_mode: call
-    default: ""
-    verdict: ROLLOUT-PENDING
+    default: "1"
+    verdict: ROLLOUT-ON
+    rollout_note: "S467: вердикт Мастера 2027-01-02; отключение BC1_ENABLED=0; приёмка: full-pytest 4692+0 (после фиксов), bc1_conclusion_test 6/6"
     adr: ADR-O-381
     owner: A
     note: "открывается вместе с BC-2 (CONCLUSION->EXPECTATION)"

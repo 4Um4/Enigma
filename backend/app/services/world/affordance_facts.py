@@ -42,12 +42,15 @@ WEAPON_ARCHETYPES: Tuple[str, ...] = ("weapon",)
 
 
 def _g2_enabled() -> bool:
-    """Env-флаг W3_G2_ENABLED (default OFF = полный no-op)."""
-    return os.environ.get("W3_G2_ENABLED", "").strip().lower() in (
-        "1",
-        "true",
-        "yes",
-        "on",
+    """Env-флаг W3_G2_ENABLED. Default ON — вердикт Мастера 2027-01-02
+    (S467: включение dormant-контуров с приёмкой каждого); явное
+    отключение — W3_G2_ENABLED=0/false/no/off."""
+    return os.environ.get("W3_G2_ENABLED", "1").strip().lower() not in (
+        "0",
+        "false",
+        "no",
+        "off",
+        "",
     )
 
 

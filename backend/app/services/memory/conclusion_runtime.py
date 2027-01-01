@@ -23,11 +23,15 @@ logger = logging.getLogger(__name__)
 def bc1_enabled() -> bool:
     """Env-флаг BC1_ENABLED. Default ON — вердикт Мастера 2027-01-02
     (S467: контур выводов включён с испытательным прогоном). Явное
-    отключение — BC1_ENABLED=0/false/no/off; прецедент W3_G2_ENABLED."""
-    _raw = os.environ.get("BC1_ENABLED")
-    if _raw is None:
-        return True
-    return _raw.strip().lower() not in ("0", "false", "no", "off")
+    отключение — BC1_ENABLED=0/false/no/off (INV-BC1-NOOP как режим OFF);
+    прецедент W3_G2_ENABLED."""
+    return os.environ.get("BC1_ENABLED", "1").strip().lower() not in (
+        "0",
+        "false",
+        "no",
+        "off",
+        "",
+    )
 
 
 def ensure_conclusion_layer(orchestrator: Any) -> None:
