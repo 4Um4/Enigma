@@ -178,17 +178,18 @@ def test_new_row_after_migration_is_unknown_not_legacy(tmp_path):
     assert eid == ""
 
 
-def test_fresh_db_classifier_v5(tmp_path):
+def test_fresh_db_classifier_v7(tmp_path):
     # Свежая схема соответствует последней версии.
     SqliteMemoryStore(tmp_path / "fresh2.db")
     conn = sqlite3.connect(tmp_path / "fresh2.db")
-    assert mr._classify_enigma_memory(conn) == 5
+    assert mr._classify_enigma_memory(conn) == 7
     cols = {r[1] for r in conn.execute("PRAGMA table_info(event_memories)")}
     conn.close()
     assert {
         "provenance", "importance_original", "occurrence_count",
         "related_claim_ids_json",
         "last_decay_day",
+        "perspective",
     } <= cols
 
 

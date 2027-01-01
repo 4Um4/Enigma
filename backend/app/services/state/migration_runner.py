@@ -421,7 +421,12 @@ def _classify_enigma_memory(conn: sqlite3.Connection) -> int:
     if "last_decay_day" not in _table_columns(conn, "event_memories"):
         return 4
     # v5 (MEM lifecycle): последняя применённая игровая дата decay.
-    return 5
+    if "perspective" not in _table_columns(conn, "event_memories"):
+        return 5
+    # v7 (MEM-1): роль записывающего уже находится в схеме.
+    # Без этого маркера свежая БД классифицируется v5, после чего startup
+    # повторно исполняет 6→7 и падает на duplicate column.
+    return 7
 
 
 def _classify_enigma_runtime(conn: sqlite3.Connection) -> int:

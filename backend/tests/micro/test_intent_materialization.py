@@ -9,12 +9,18 @@
 # Основные сущности: test_registry_covers_all_enum_intents, test_normalization,
 # test_class_materialization, test_route_quarantine, test_route_proposition_safety
 
+from __future__ import annotations
+
 import os
 import sys
+from typing import TYPE_CHECKING
 
 sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..")))
 
 import pytest
+
+if TYPE_CHECKING:
+    from app.domain.execution import QueuedTask
 
 from app.domain.intent_profiles import (
     INTENT_PROFILES,
