@@ -229,6 +229,7 @@ ENIGMA использует LLM в ТРЁХ отдельных контурах.
 | response_format | (не установлен) | {"type": "json_object"} |
 | GBNF | (не установлен?) | chronicle_decompose.gbnf |
 | seed | (нет) | 42 |
+> ⚠️ D-12 (помечено 2027-01-01, S466-тер): файл `LLM_MODELS_2026_CCH_TEST.md` удалён из корпуса (реестр чистки — `EDINYJ_REESTR_OTKRYTYKh_KhVOSTOV_1.md:230`, восстановление из git по §1.2-а roadmap); методика/формула инвентаризированы в `docs/research/LLM_PREVIOUS_TESTS_INVENTORY.md`.
 
 ВАЖНО: Probe v2 измеряет CAPABILITY (детерминизм, JSON, schema). Production работает с КРЕАТИВНОСТЬЮ (temp=0.9). Модель может показать SCORE 90 в probe, но вести себя иначе в production. Для Этапа 7 (результат) — учитывать этот разрыв.
 
