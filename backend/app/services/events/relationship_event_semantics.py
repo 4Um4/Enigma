@@ -33,15 +33,18 @@ logger = logging.getLogger(__name__)
 
 
 def relationship_events_enabled() -> bool:
-    """Env-флаг RELATIONSHIP_EVENTS_ENABLED (default OFF = полный no-op,
-    байт-идентичный baseline; прецеденты BC1_ENABLED / W3_G3_ENABLED).
-    Флаг читается один раз при инстанцировании — динамическое включение
-    на лету не поддерживается (консистентно с conclusion_runtime)."""
-    return os.environ.get("RELATIONSHIP_EVENTS_ENABLED", "").strip().lower() in (
-        "1",
-        "true",
-        "yes",
-        "on",
+    """Env-флаг RELATIONSHIP_EVENTS_ENABLED. Default ON — вердикт
+    Мастера 2027-01-02 (S467: включение dormant-контуров с приёмкой
+    каждого); явное отключение — RELATIONSHIP_EVENTS_ENABLED=0/false/
+    no/off (полный no-op, байт-идентичный baseline). Флаг читается один
+    раз при инстанцировании — динамическое включение на лету не
+    поддерживается (консистентно с conclusion_runtime)."""
+    return os.environ.get("RELATIONSHIP_EVENTS_ENABLED", "1").strip().lower() not in (
+        "0",
+        "false",
+        "no",
+        "off",
+        "",
     )
 
 

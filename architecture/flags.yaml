@@ -190,8 +190,9 @@ flags:
   RELATIONSHIP_EVENTS_ENABLED:
     type: env
     read_mode: call
-    default: ""
-    verdict: ROLLOUT-PENDING
+    default: "1"
+    verdict: ROLLOUT-ON
+    rollout_note: "S467: вердикт Мастера «включать всё с проверкой»; отключение RELATIONSHIP_EVENTS_ENABLED=0; приёмка: re_m2d_needs_scenario + full-pytest"
     adr: ADR-O-418
     owner: A
   RELATIONSHIP_DYNAMICS_ENABLED:
