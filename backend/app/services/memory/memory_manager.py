@@ -506,6 +506,16 @@ class MemoryManager:
         # C-16 FIX: assess_beliefs был мёртвым кодом (результат не записывался).
         # Убран, чтобы не вводить в заблуждение. Реально пишет только BeliefTransitionEngine.
 
+        # MRR (Memory Reconsolidation & Reinforcement): родственное значимое
+        # повторение усиливает старые следы того же NPC (эпизодический уровень;
+        # вердикт Мастера 2027-01-01). Уровни убеждений/ожиданий — смежные
+        # контуры, отдельные шаги. Fail-open: сбой переосмысления не роняет
+        # запись памяти (эпизод уже записан — главный эффект apply сохранён).
+        try:
+            self.reconsolidate(campaign_id, npc_id, mem, npc_state=npc_state)
+        except Exception as _mrr_err:
+            logger.warning(f"[MRR] reconsolidate failed for {npc_id}: {_mrr_err}")
+
         return npc_state
 
     # ──────────────────────────────────────────────────────────────────────
@@ -611,6 +621,137 @@ class MemoryManager:
         if purged:
             logger.info(f"[MEM-D3] purge forgotten from runtime cache: campaign={campaign_id!r} removed={purged}")
         return purged
+
+    # MRR (Memory Reconsolidation & Reinforcement, вердикт Мастера 2027-01-01):
+    # сила усиления следа — начальная проектная гипотеза 0.15 (не психологическая
+    # константа). Убывающий эффект и кап — в формуле (остаток до 1.0).
+    MRR_REINFORCE_FACTOR: float = 0.15
+    # Порог родства: Жаккар-пересечение тегов ниже — события не «родственные»
+    # (дважды опоздал ≠ предатель: бытовой шум не усиливает след).
+    MRR_OVERLAP_THRESHOLD: float = 0.2
+
+    def reconsolidate(
+        self,
+        campaign_id: str,
+        npc_id: str,
+        new_mem: "EventMemory",
+        npc_state: Any = None,
+    ) -> int:
+        """MRR (эпизодический уровень, вердикт Мастера 2027-01-01): родственное
+        значимое повторение усиливает старый след того же NPC.
+
+        Семантика NL-INV-CONSOLIDATION (REINFORCEMENT): усиление НЕ меняет
+        confidence записи, НЕ пишет убеждений/отношений (похожесть ≠
+        подтверждение факта — выводы вердикт BC-контура) — только
+        доступность эпизода для последующего извлечения.
+
+        Формула (убывающий эффект, встроенный кап):
+            delta = 0.15 * overlap * new_importance * (1.0 - old_importance)
+        overlap — Жаккар по тегам; old_importance растёт → дельта падает;
+        importance клампится в [0,1] — накопление ограничено.
+
+        Граница с MEM-D3/MEM-D38: FORGOTTEN-эпизоды не переосмысляются
+        (воскрешение — отдельный механизм MEM-5 с признаком неуверенности;
+        усиление ≠ cue-воскрешение).
+
+        Глубина поиска — вся жизнь NPC (runtime truth: SQLite event_memories),
+        без перебора всего подряд: выборка узкая (campaign_id, npc_id).
+        Изменённые записи персистятся той же LTM-веткой (save_event_memories_batch);
+        RAM-кэш обновляется через замену по event_id (дедуп MEM-D7-остатка).
+
+        Args:
+            campaign_id: кампания.
+            npc_id: ЧЬЯ память переосмысляется (новый эпизод уже её записан).
+            new_mem: только что записанный эпизод-триггер.
+            npc_state: опционально — RAM-носитель (apply-путь); усиленные
+                версии заменяются в narrative_cache по event_id (дедуп MEM-D7).
+
+        Returns:
+            Число усиленных следов (для лога/теста).
+        """
+        from app.models.npc_state import _resolve_stage as _stage_of
+        if new_mem.is_forgotten or not new_mem.tags or new_mem.importance <= 0.0:
+            return 0
+        _store = self._layered.store
+        _load = getattr(_store, "load_event_memories", None)  # noqa: ENIGMA002
+        _save_batch = getattr(_store, "save_event_memories_batch", None)  # noqa: ENIGMA002
+        if not (callable(_load) and callable(_save_batch)):
+            return 0
+
+        new_tags = {str(t) for t in new_mem.tags}
+        new_eid = str(new_mem.event_id or "")
+        rows = _load(campaign_id, npc_id) or []
+        changed: List[Dict[str, Any]] = []
+        for row in rows:
+            eid = str(row.get("event_id", "") or "")
+            if not eid or eid == new_eid:
+                continue  # сеялки без event_id и сам триггер не переосмысляются
+            try:
+                stage = MemoryStage(row.get("stage", "FRESH"))
+            except ValueError:
+                stage = MemoryStage.FRESH
+            if stage == MemoryStage.FORGOTTEN:
+                continue  # MRR не воскресает (граница MEM-D3/MEM-D38)
+            old_tags = {str(t) for t in (row.get("tags") or ())}
+            union = new_tags | old_tags
+            if not union:
+                continue
+            overlap = len(new_tags & old_tags) / len(union)
+            if overlap < self.MRR_OVERLAP_THRESHOLD:
+                continue
+            old_importance = float(row.get("importance", 0.0))
+            delta = (
+                self.MRR_REINFORCE_FACTOR
+                * overlap
+                * float(new_mem.importance)
+                * (1.0 - old_importance)
+            )
+            if delta <= 0.0:
+                continue
+            data = dict(row)
+            data["importance"] = round(max(0.0, min(1.0, old_importance + delta)), 4)
+            # Стадия — производная важности (SSOT): поднимается по шкале
+            # _resolve_stage естественно, форсирование свежести запрещено.
+            data["stage"] = _stage_of(data["importance"]).value
+            changed.append(data)
+
+        if not changed:
+            return 0
+        _save_batch(campaign_id, npc_id, changed)
+
+        # RAM-носитель: усиленные версии заменяют прежние по event_id
+        # (MemoryManager — единственный писатель narrative_cache, Закон 4.1.2;
+        # прямой setattr из чужого модуля роняет writer-гейт NPCState).
+        if npc_state is not None:
+            changed_ids = {str(c.get("event_id", "")) for c in changed}
+            from dataclasses import replace as _dc_replace  # noqa: F401 — см. правило адаптеров
+
+            from app.models.npc_state import EventMemory as _EM_RR
+
+            rebuilt = []
+            for m in npc_state.narrative_cache:
+                mid = str(getattr(m, "event_id", "") or "")
+                if mid in changed_ids:
+                    row = next(c for c in changed if str(c.get("event_id", "")) == mid)
+                    # storage-only колонки SQLite не входят в EventMemory
+                    # (прецедент load_full_memory: pop id/created_at/campaign_id)
+                    row = dict(row)
+                    for _storage in ("id", "created_at", "campaign_id"):
+                        row.pop(_storage, None)
+                    row["tags"] = tuple(row.get("tags") or ())
+                    row["known_by"] = tuple(row.get("known_by") or ())
+                    row["hidden_from"] = tuple(row.get("hidden_from") or ())
+                    rebuilt.append(_EM_RR(**row))
+                else:
+                    rebuilt.append(m)
+            # Гейт писателя NPCState пропускает этот модуль (_ALLOWED_WRITERS)
+            npc_state.narrative_cache = tuple(rebuilt)
+
+        logger.info(
+            f"[MRR] reconsolidation: npc={npc_id} trigger={new_mem.event_type} "
+            f"reinforced={len(changed)} (factor={self.MRR_REINFORCE_FACTOR})"
+        )
+        return len(changed)
 
     def load_full_memory(
         self,
