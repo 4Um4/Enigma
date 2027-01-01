@@ -919,8 +919,9 @@ class GameLoop:
                 from app.services.memory.conclusion_runtime import bc1_enabled
                 from app.services.npc.conclusion_store import ConclusionStore
 
-                # Dormant-дисциплина (INV-BC1-NOOP): restore только при ON;
-                # при OFF старые conclusions лежат в scene_state нетронутыми
+                # Дисциплина флага (INV-BC1-NOOP): restore только при ON
+                # (default ON с S467); при OFF старые conclusions лежат в
+                # scene_state нетронутыми
                 # (байт-идентичный проход, ключ не переписывается).
                 _conclusion_data = _scene.get("conclusions", []) if _scene and bc1_enabled() else []
                 if _conclusion_data:

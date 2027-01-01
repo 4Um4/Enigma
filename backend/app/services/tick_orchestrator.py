@@ -3085,7 +3085,8 @@ class TickOrchestrator:
         # паттерн G2-продюсера (:1877): оркестратор зовёт guarded-функцию,
         # модуль инкапсулирует слой. NO-VACUUM: вход — ТОЛЬКО события
         # EXPERIENCE_DELTA_COMMITTED текущего тика (коллектор), не состояние.
-        # OFF (BC1_ENABLED, default) = no-op без вычислений (INV-BC1-NOOP).
+        # OFF (BC1_ENABLED=0) = no-op без вычислений (INV-BC1-NOOP);
+        # default ON — вердикт Мастера S467.
         from app.services.memory.conclusion_runtime import (
             run_conclusion_formation_guarded,
         )

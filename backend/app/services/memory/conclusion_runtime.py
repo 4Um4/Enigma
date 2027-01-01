@@ -1,7 +1,8 @@
 # backend/app/services/memory/conclusion_runtime.py
 """
-Назначение: BC-1/ADR-O-381 — runtime-проводка слоя (dormant): env-флаг
-    BC1_ENABLED (default OFF = полный no-op, INV-BC1-NOOP), ленивая
+Назначение: BC-1/ADR-O-381 — runtime-проводка слоя: env-флаг
+    BC1_ENABLED (default ON с 2027-01-02, вердикт Мастера S467;
+    отключение = полный no-op, INV-BC1-NOOP), ленивая
     инициализация store/gate при ON, инвокация ConclusionEngine в Фазе 9
     (wrapper оркестратора), drain коллектора. Паттерн G2 (ADR-O-378):
     guarded-функция с деградацией, не падение тика (D5).
@@ -20,14 +21,13 @@ logger = logging.getLogger(__name__)
 
 
 def bc1_enabled() -> bool:
-    """Env-флаг BC1_ENABLED (default OFF = полный no-op; прецедент
-    W3_G2_ENABLED, affordance_facts.py:43-50)."""
-    return os.environ.get("BC1_ENABLED", "").strip().lower() in (
-        "1",
-        "true",
-        "yes",
-        "on",
-    )
+    """Env-флаг BC1_ENABLED. Default ON — вердикт Мастера 2027-01-02
+    (S467: контур выводов включён с испытательным прогоном). Явное
+    отключение — BC1_ENABLED=0/false/no/off; прецедент W3_G2_ENABLED."""
+    _raw = os.environ.get("BC1_ENABLED")
+    if _raw is None:
+        return True
+    return _raw.strip().lower() not in ("0", "false", "no", "off")
 
 
 def ensure_conclusion_layer(orchestrator: Any) -> None:

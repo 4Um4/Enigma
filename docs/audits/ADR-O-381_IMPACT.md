@@ -1,12 +1,13 @@
 ﻿`ADR-O-381` [STANDARD] **IMPACT**
 Files: backend/tests/sandbox/SUPERBOX/scenarios/bc1_conclusion_test.py
-# ADR-O-381 Impact Audit — Conclusion Layer (BC-1, dormant)
+# ADR-O-381 Impact Audit — Conclusion Layer (BC-1)
 
 > Детальный аудит ОДНОГО ADR. Единый атлас: docs/ADR (Architecture Decision Records).md (DOM-06&09, L14.6).
 > Статус: ACTIVE — реализована S247 (слои: dom/conclusions, conclusion_engine/gate/runtime, conclusion_store; проводки orchestrator: init-ensure, wrapper Фазы 9, pre-commit проекция, restore при ON; EventType CONCLUSION_FORMED). Приёмка bc1_conclusion_test 6/6 GREEN; гейты: IPT 45/45, замки 45/45, ruff clean, B0-parity (Люся точный, Горан seed=0). PRE-FLIGHT: вердикты F1a/F2б/F2c/F3а + NO-VACUUM (S243, docs/audits/BC1_PRE_FLIGHT.md §13).
+> **Обновление S467 (2027-01-02, вердикт Мастера): контур включён — `BC1_ENABLED` default ON; явное отключение `BC1_ENABLED=0` возвращает полный no-op (INV-BC1-NOOP сохранён как режим OFF).**
 
 ## Решение
-Новый авторизованный переход состояния EXPERIENCE → CONCLUSION: триплет (subject/predicate/object) + confidence [0..1] + evidence[event_ids] + source=DIRECT_EXPERIENCE. Тропа: Фаза 9 (при phase_2_events) → ConclusionEngine (pure) → ConclusionGate (по образу DeltaGate: закрытый predicate-реестр — старт ОДИН предикат IS_DANGEROUS; кламп; идемпотентность) → ConclusionStore.apply (единственный write-path) → CONCLUSION_FORMED (observation-only, Закон XI). Слой dormant: BC1_ENABLED default OFF = no-op; мост CONCLUSION→EXPECTATION закрыт до BC-2.
+Новый авторизованный переход состояния EXPERIENCE → CONCLUSION: триплет (subject/predicate/object) + confidence [0..1] + evidence[event_ids] + source=DIRECT_EXPERIENCE. Тропа: Фаза 9 (при phase_2_events) → ConclusionEngine (pure) → ConclusionGate (по образу DeltaGate: закрытый predicate-реестр — старт ОДИН предикат IS_DANGEROUS; кламп; идемпотентность) → ConclusionStore.apply (единственный write-path) → CONCLUSION_FORMED (observation-only, Закон XI). Мост CONCLUSION→EXPECTATION закрыт до BC-2.
 
 ## Инварианты (вердикты владельца)
 - NO-VACUUM: без новых EXPERIENCE_DELTA → ноль CONCLUSION_FORMED → ноль записей. Вход ConclusionEngine — новые дельты/трейсы тика, НЕ текущее состояние.
