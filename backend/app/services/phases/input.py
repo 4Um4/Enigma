@@ -52,6 +52,7 @@ def publish_player_intent(ctx: _TickContext, intent: Any) -> None:
 
     from app.domain.events import EventDTO
     from app.services.events.event_bus import get_event_bus
+    from app.services.events.event_identity import next_event_identity
 
     _resolved_type = _evt_map.get(_act, EventType.PLAYER_INTERACTS)
 
@@ -59,6 +60,14 @@ def publish_player_intent(ctx: _TickContext, intent: Any) -> None:
     _target_id = getattr(_params, "target_id", "") if _params else ""  # noqa: ENIGMA002
     _target_ref = getattr(_params, "target_reference", "") if _params else ""  # noqa: ENIGMA002
     _sem_action = getattr(_params, "semantic_action", _act) if _params else _act
+
+    # Identity-контракт (ADR Event Identity): id = (тип, источник, тик, ordinal).
+    # Прежний вызов с дефолтами давал md5("player_interacts:player:0.0:0") —
+    # ОДИН id на КАЖДЫЙ ход игрока: разные реплики в памяти NPC имели один
+    # event_id (коллизия найдена трассой V-LUCY-01; дедуп по event_id на
+    # этом пути ронял разные события как «дубль»). ordinal=0 легален только
+    # при доказанной кардинальности 1 — у воли игрока её нет.
+    _evt_tick, _evt_ordinal = next_event_identity(ctx.scene_state, _resolved_type.value, "player")
 
     get_event_bus().publish(
         EventDTO.create(
@@ -71,6 +80,8 @@ def publish_player_intent(ctx: _TickContext, intent: Any) -> None:
                 "target_reference": _target_ref,
                 "semantic_action": _sem_action,
             },
+            timestamp=float(_evt_tick),
+            ordinal=_evt_ordinal,
         )
     )
 

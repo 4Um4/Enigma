@@ -25,6 +25,31 @@ _THOUGHT_EXCERPT_LEN = 160
 MARKER_ONGOING = "Беседа уже идёт"
 MARKER_CONTINUATION = "Твоя последняя реплика"
 
+# Ф-4-класс, локальный минимум (до LLM-экстрактора): тема по ЦЕЛЫМ словам,
+# не по подстроке — «ход» находил «basement» в «приходят» (трасса V-LUCY-01).
+_TOPIC_KEYWORDS = {
+    "подвал": "basement",
+    "тайник": "basement",
+    "ход": "basement",
+    "гильдия": "guild",
+    "воры": "guild",
+    "торговля": "trade",
+    "купить": "trade",
+    "продать": "trade",
+    "метель": "weather",
+    "погода": "weather",
+    "снег": "weather",
+    "дождь": "weather",
+    "ветер": "weather",
+    "холод": "weather",
+    "борко": "guard_borko",
+    "страж": "guard",
+    "торнин": "tavern_keeper",
+    "кузнец": "blacksmith",
+    "орм": "blacksmith",
+}
+_TOPIC_PATTERNS = {w: re.compile(rf"\b{re.escape(w)}\b", re.IGNORECASE) for w in _TOPIC_KEYWORDS}
+
 
 @dataclass
 class Claim:
@@ -128,34 +153,13 @@ class DialogueSession:
         self.add_turn(speaker=speaker, text=text)
 
     def _detect_topic(self, text: str) -> None:
-        """Детекция темы по ключевым словам (временная, до LLM-экстрактора)."""
-        _lower = text.lower()
-        _keywords = {
-            "подвал": "basement",
-            "тайник": "basement",
-            "ход": "basement",
-            "гильдия": "guild",
-            "воры": "guild",
-            "торговля": "trade",
-            "купить": "trade",
-            "продать": "trade",
-            "метель": "weather",
-            "погода": "weather",
-            "снег": "weather",
-            "дождь": "weather",
-            "ветер": "weather",
-            "холод": "weather",
-            "борко": "guard_borko",
-            "страж": "guard",
-            "торнин": "tavern_keeper",
-            "кузнец": "blacksmith",
-            "орм": "blacksmith",
-        }
-        for _word, _topic in _keywords.items():
-            if _word in _lower:
-                self.topic = _topic
+        """Детекция темы по целым словам (временная, до LLM-экстрактора).
+        Прежняя подстрока ловила «ход» внутри «приходят» (ложный basement)."""
+        for _word, _pattern in _TOPIC_PATTERNS.items():
+            if _pattern.search(text):
+                self.topic = _TOPIC_KEYWORDS[_word]
                 self.topic_confidence = 0.6  # Базовая уверенность для keyword-match
-                self._pressure_by_topic[_topic] = self._pressure_by_topic.get(_topic, 0) + 1
+                self._pressure_by_topic[self.topic] = self._pressure_by_topic.get(self.topic, 0) + 1
                 return
 
     def get_pressure(self, topic: str | None) -> int:
