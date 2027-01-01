@@ -1,6 +1,6 @@
 # DTO Registry — Каузальный Атлас Контрактов ENIGMA
 
-> **Статус:** ACTIVE | **Сессия:** S201 | **Версия:** 8.0 (Unified & Expanded)
+> **Статус:** ACTIVE | **Сессия:** S410 | **Версия:** 10.0 (USL-раздел §15 — историческая запись: кластер удалён, см. футер §15)
 > **Основание:** CAUSAL CONTRACT v2.0, ADR-O-208/305A, ADR-O-354/355/357/358 (Epistemic Core)
 > 
 > **Формат для LLM:** `📦 DTO` → `🔗 Поток` → `📁 Файл` → `🚫 КАУЗАЛЬНЫЕ ЗАПРЕТЫ`.
@@ -723,6 +723,6 @@
 - `USLSourceKind` (9), `USLSourceRef`, `USLEpistemics`, `USLEntityRef`, `USLPredicate` (15), `USLEvent`, `USLTimeKind` (6), `USLAnchorKind` (7), `USLCausalRelation` (4), `USLCausalLink`, `USLRelation`, `USLModality` (4), `USLModal`, `USLContext`, `make_unit_id()`.
 - 🚫 **ЗАПРЕТ:** расширение USLPredicate без мини-ADR; смешение DURATION и RELATIVE; ORDER → CAUSES автоматически; скаляры в USLRelation.
 
-**Статус: USL-1.1–1.5 реализованы (S380-S410).** BiographyAdapter (USL-1.2) + InteractiveLanguageAdapter (USL-1.3) + Free ASSERT path (USL-1.4, `8caefebc`) + CanonicalRegistry bridge (USL-1.5, S410). IPT 54/0/0 + USL pytest 96/96. 0 feature flags.
+**Статус (исправлено 2027-01-01, S466-тер): REMOVED/НЕ РЕАЛИЗОВАНО** — кластер USL удалён из кода (501b4fec; USLUnit в коде 0); строки ниже — историческая запись спеки, не факт кода (§13.5: код > документы). Прежняя метка «реализованы (S380-S410)» была ложной. BiographyAdapter (USL-1.2) + InteractiveLanguageAdapter (USL-1.3) + Free ASSERT path (USL-1.4, `8caefebc`) + CanonicalRegistry bridge (USL-1.5, S410). IPT 54/0/0 + USL pytest 96/96. 0 feature flags.
 *Версия: 10.0 (USL: +§15 Universal Semantic Layer — USLUnit + USLTimeExpression + 16 вложенных типов, ADR-O-437)*
 *Сессия: S410 | Записей 📦: 80 | Список песочниц — канон (запрет → тест) | IPT 51/51 | Архив v8.0: git show b59dac3f*
