@@ -70,6 +70,9 @@ def _submit_dialogue(world, scheduler, speaker, target, intent, topic):
     # Канал сабмита — DialogueQueue напрямую: форма ровно та, что execute_pending
     # кладёт на task_scheduler.py:615-623; canonical (приоритет 8) не рвётся
     # Backpressure (ambient дропается при 70% заполнения).
+    # S462: мембрана честно режет по дистанции (normal=6м). Пин до сабмита,
+    # чтобы допуск/исполнение не ловили дрейф позиций (класс «проба ≠ мир»).
+    _pin_positions(world)
     scheduler._dialogue_queue.enqueue(
         task_type="canonical",
         payload={
@@ -111,8 +114,10 @@ def _pin_positions(world) -> None:
         ("player", (29.5, 6.5)),
     ):
         _d = _pos.get(_nid)
-        if isinstance(_d, dict):
-            _d["local_position"] = {"x": _x, "y": _y, "z": 0.0}
+        if not isinstance(_d, dict):
+            _d = {}
+            _pos[_nid] = _d
+        _d["local_position"] = {"x": _x, "y": _y, "z": 0.0}
 
 
 def _wait_utterance(world, scheduler, speaker, target, seen_texts, submit_gt):
@@ -202,6 +207,10 @@ def run_scenario(world, scheduler, avatar, projector, scenario: Scenario, runs: 
         print(f"\n--- прогон {run_idx + 1}/{runs} ---")
         utterances = []  # (speaker, target, text)
         turn_checks = []  # [(turn_no, {check: bool})]
+        # S463-проба: TTL реплики в кэше 120 game-сек (F9a) — облака снимаем
+        # СРАЗУ после каждого хода, а не после всех (поздние реплики 1-2
+        # честно выпадали из recent-окна и проба ложно считала их невидимыми).
+        seen_clouds: set = set()
 
         for turn_no, (spk, tgt, intent, topic) in enumerate(scenario.sequence, 1):
             if topic == "__REPLY_prev__":
@@ -227,14 +236,15 @@ def run_scenario(world, scheduler, avatar, projector, scenario: Scenario, runs: 
             print(f"    ДУМАЕТ (STM, до 400 симв.): {_stm_block(world, spk, tgt)[:400]!r}")
             print(f"    ГОВОРИТ: {text!r}")
             utterances.append((spk, tgt, text))
+            seen_clouds |= _cloud_pairs(world, scheduler, projector)
             turn_checks.append((turn_no, checks))
             if turn_no == 1:  # пейсинг SpeechScheduler: 120 game-сек между репликами A
                 for _ in range(13):
                     world.idle_tick()
 
-        # Журнал и облака — после всех ходов прогона (реплики должны дойти до обоих)
+        # Журнал — после всех ходов; облака уже накоплены per-turn (TTL F9a)
         j_texts = _journal_texts(avatar, world.campaign_id)
-        clouds = _cloud_pairs(world, scheduler, projector)
+        clouds = seen_clouds
         print(f"    журнал ({len(j_texts)} записей, последние 4): {[t[:70] for t in j_texts[-4:]]}")
         print(f"    облака (спикеры): {sorted({s for s, _ in clouds})}")
         for turn_no, checks in turn_checks:
