@@ -97,15 +97,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     logging.getLogger().addHandler(_cds_handler)
     logger.info(f"[CDS] FileHandler initialized: {_cds_log_path}")
 
-    print("\n=== STARTUP: Enigma Backend ===")
+    logger.info("\n=== STARTUP: Enigma Backend ===")
 
     # 1. LLM Router
     try:
         initialize_router()
-        print("✓ LLM Router initialized")
+        logger.info("✓ LLM Router initialized")
     except Exception as e:
         logger.error(f"[STARTUP] LLM Router failed: {e}")
-        print(f"✗ LLM Router error: {e}")
+        logger.error(f"✗ LLM Router error: {e}")
 
     # 1.5 ModelPool — регистрирует модели из settings.available_models
     try:
@@ -113,10 +113,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
         results = initialize_model_pool()
         loaded = sum(1 for v in results.values() if v)
-        print(f"✓ ModelPool initialized ({loaded}/{len(results)} models)")
+        logger.info(f"✓ ModelPool initialized ({loaded}/{len(results)} models)")
     except Exception as e:
         logger.error(f"[STARTUP] ModelPool failed: {e}")
-        print(f"✗ ModelPool error: {e}")
+        logger.error(f"✗ ModelPool error: {e}")
 
     # 2. ErrorInterpreter + VRAMMonitor
     try:
@@ -124,10 +124,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         vram = get_vram_monitor()
         # Устанавливаем VRAM baseline ЗДЕСЬ — исправляет ложные утечки (+5757 MB)
         await vram.start_session()
-        print("~ ErrorInterpreter initialized; VRAMMonitor — ЗАГЛУШКА (S142), телеметрия нулевая")
+        logger.error("~ ErrorInterpreter initialized; VRAMMonitor — ЗАГЛУШКА (S142), телеметрия нулевая")
     except Exception as e:
         logger.error(f"[STARTUP] Monitor init failed: {e}")
-        print(f"✗ Monitor error: {e}")
+        logger.error(f"✗ Monitor error: {e}")
 
     # 3. JSONL startup log
     try:
@@ -139,7 +139,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 "log_dir": str(settings.log_dir),
             }
         )
-        print("✓ JSONL startup log written")
+        logger.info("✓ JSONL startup log written")
     except Exception as e:
         logger.warning(f"[STARTUP] JSONL log failed: {e}")
 
@@ -149,7 +149,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         pool.debug = True
         logging.getLogger("app.services.llm.provider_manager").setLevel(logging.DEBUG)
         # Старый model_router удалён
-        print("✓ ModelPool.debug = True")
+        logger.info("✓ ModelPool.debug = True")
     except Exception as e:
         logger.warning(f"[STARTUP] ModelPool debug failed: {e}")
 
@@ -167,7 +167,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     _game_loop = None
     try:
         _game_loop = build_game_loop(DATA_DIR)
-        print("✓ GameLoop initialized")
+        logger.info("✓ GameLoop initialized")
 
         # Startup Gate (ADR-O-426 Шаг 4 / D70): config → migrations → schema.
         # Миграции (Шаг 1 wiring, вердикт В3) — единый путь в рантайме;
@@ -178,7 +178,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             game_loop=_game_loop,
         )
         app.state.startup_gate = _gate_result
-        print(
+        logger.info(
             f"✓ Startup gate passed (migrations: {len(_gate_result.migrations)}, "
             f"config warnings: {len(_gate_result.config_warnings)})"
         )
@@ -191,7 +191,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         logger.error(f"[STARTUP] Startup gate FAILED: step={e.step}")
         for err in e.errors:
             logger.error(f"[STARTUP]   - {err}")
-        print(f"✗ Startup gate failed (step={e.step}): {e.detail}")
+        logger.error(f"✗ Startup gate failed (step={e.step}): {e.detail}")
         if _game_loop is not None:
             try:
                 _game_loop.dispose()
@@ -205,7 +205,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         # ранее глотали и оставляли game_loop=None, что позволяло uvicorn
         # обслуживать запросы с мёртвым ядром (COV-D70).
         logger.error(f"[STARTUP] GameLoop/gate crashed: {e}", exc_info=True)
-        print(f"✗ GameLoop/gate error: {e}")
+        logger.error(f"✗ GameLoop/gate error: {e}")
         if _game_loop is not None:
             try:
                 _game_loop.dispose()
@@ -233,10 +233,10 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 from app.services.llm.runtime.client import ensure_llm
 
                 ensure_llm(label="backend")
-                print(f"✓ llama-server обеспечен через Host broker ({settings.llama_cpp_server_url})")
+                logger.info(f"✓ llama-server обеспечен через Host broker ({settings.llama_cpp_server_url})")
                 app.state.startup_status["llm_server"] = "ready"
             except Exception as e:
-                print(f"✗ LLM недоступна: {e}")
+                logger.error(f"✗ LLM недоступна: {e}")
                 logger.warning(f"[STARTUP] LLM: {e}")
                 app.state.startup_status["llm_server"] = "failed"
                 app.state.startup_status["llm_error"] = str(e)
@@ -245,7 +245,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
         # 6. LLM server health check
         app.state.startup_status["llm_health"] = "checking"
-        print("\n=== Проверка LLM сервера ===")
+        logger.info("\n=== Проверка LLM сервера ===")
         try:
             provider = LlamaCppProvider()
             is_available = await asyncio.wait_for(
@@ -258,28 +258,28 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             )
             mode = "сервер" if provider.use_server else "CLI"
             icon = "✅" if is_available else "⚠️"
-            print(f"  {icon} LLM ({mode}): {'доступен' if is_available else 'недоступен'}")
+            logger.info(f"  {icon} LLM ({mode}): {'доступен' if is_available else 'недоступен'}")
             logger.info(f"[STARTUP] LLM ({mode}): {'доступен' if is_available else 'недоступен'}")
             app.state.startup_status["llm_health"] = "ready" if is_available else "unavailable"
             if not is_available:
-                print("  Игра запущена в offline-режиме. LLM ответы будут недоступны.")
+                logger.info("  Игра запущена в offline-режиме. LLM ответы будут недоступны.")
         except asyncio.TimeoutError:
-            print("  ⚠️  LLM health check timeout (30s) — продолжаем без LLM")
+            logger.info("  ⚠️  LLM health check timeout (30s) — продолжаем без LLM")
             app.state.startup_status["llm_health"] = "timeout"
         except Exception as e:
-            print(f"  ⚠️  LLM check error: {e}")
+            logger.error(f"  ⚠️  LLM check error: {e}")
             app.state.startup_status["llm_health"] = "error"
 
-        print("\n=== Application startup complete ===\n")
-        print(f"  VRAM:      {get_api_url()}/api/debug/vram\n")
+        logger.info("\n=== Application startup complete ===\n")
+        logger.info(f"  VRAM:      {get_api_url()}/api/debug/vram\n")
 
     _bg_task = asyncio.create_task(_background_llm_startup())
 
     _api = get_api_url()
-    print("\n=== Fast startup complete ===")
-    print(f"  Backend:   {_api}")
-    print(f"  API Docs:  {_api}/docs")
-    print("  LLM:       загружается в фоне (проверяйте /health)...\n")
+    logger.info("\n=== Fast startup complete ===")
+    logger.info(f"  Backend:   {_api}")
+    logger.info(f"  API Docs:  {_api}/docs")
+    logger.info("  LLM:       загружается в фоне (проверяйте /health)...\n")
 
     yield  # ← Сервер ПРИНЯМАЕТ СОЕДИНЕНИЯ немедленно
 
@@ -296,7 +296,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         from app.services.llm.runtime.client import release_lease
 
         release_lease()
-        print("✓ LLM lease released")
+        logger.info("✓ LLM lease released")
     except Exception as e:
         logger.debug(f"release_lease: {e}")
 
@@ -304,7 +304,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         vram = get_vram_monitor()
         await vram.end_session()
-        print("✓ VRAM session ended")
+        logger.info("✓ VRAM session ended")
     except Exception as e:
         logger.warning(f"[B5-FIX] silent failure suppressed: {e}")
 
@@ -317,7 +317,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             _sched = _gl.world_scheduler
             if _sched.is_loop_running:
                 await _sched.stop_background_loop()
-                print("✓ WorldScheduler background loop stopped")
+                logger.info("✓ WorldScheduler background loop stopped")
     except Exception as e:
         logger.warning(f"[SHUTDOWN] WorldScheduler stop failed: {e}")
 
