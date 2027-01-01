@@ -9,6 +9,7 @@
 **FIX:** Внедрена динамическая синхронизация в `npc_orchestration.py`: перед созданием `SpatialQueryService` система читает актуальные координаты из `player_spatial`, резолвит макро-узел через `SpatialService.get_nearest()` и обновляет `npc_positions["player"]`. Теперь цель `"player"` — это живая пространственная истина, а не статичный спавн.
 
 Файл: docs/audits/ADR-048_IMPACT_PLAYER_SYNC.md
+> ⚠️ D-04 (исправлено 2027-01-01, S466-тер): файл `ADR-048_IMPACT_PLAYER_SYNC.md` НЕ СУЩЕСТВУЕТ (не создан/потерян); блок ниже — полная копия его содержимого, сохранённая в этом аудите.
 
 ```markdown
 # ADR-048 Impact Audit: Player Spatial Sync
