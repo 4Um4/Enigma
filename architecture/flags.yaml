@@ -198,8 +198,9 @@ flags:
   RELATIONSHIP_DYNAMICS_ENABLED:
     type: env
     read_mode: call
-    default: ""
-    verdict: ROLLOUT-PENDING
+    default: "1"
+    verdict: ROLLOUT-ON
+    rollout_note: "S467: вердикт Мастера «включать всё с проверкой»; отключение RELATIONSHIP_DYNAMICS_ENABLED=0; коэффициенты Фр1-Фр2 — CALIBRATION_CANDIDATE (Calibration Lab); приёмка: re_gh_dynamics_scenario + full-pytest"
     adr: ADR-O-419
     owner: A
   BC1_ENABLED:

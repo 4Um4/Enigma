@@ -26,14 +26,16 @@ from app.models.state_delta import DeltaDomain, StateDeltas
 from app.services.social.relationship_state_store import RelationshipStateStore
 
 
-# Флаг dormant (прецедент RELATIONSHIP_EVENTS_ENABLED / BC1_ENABLED):
-# default OFF = полный no-op, байт-идентичный baseline.
+# Флаг (прецедент RELATIONSHIP_EVENTS_ENABLED / BC1_ENABLED):
+# S467 (вердикт Мастера 2027-01-02): default ON — контур EMA-динамики
+# включён; явное отключение = полный no-op, байт-идентичный baseline.
 def relationship_dynamics_enabled() -> bool:
-    return os.environ.get("RELATIONSHIP_DYNAMICS_ENABLED", "").strip().lower() in (
-        "1",
-        "true",
-        "yes",
-        "on",
+    return os.environ.get("RELATIONSHIP_DYNAMICS_ENABLED", "1").strip().lower() not in (
+        "0",
+        "false",
+        "no",
+        "off",
+        "",
     )
 
 
