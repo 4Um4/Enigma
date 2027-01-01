@@ -280,6 +280,10 @@ class ScenarioRunner:
                     "seq": next(self._seq),
                     "kind": "event",
                     "type": str(event.type),
+                    # V-LUCY-01 Этап B: сквозной event_id (EventBus identity,
+                    # ADR-O-404) в трассе — звено «перцепция» обязано нести
+                    # тот же id, что память/claim (мост provenance).
+                    "event_id": str(getattr(event, "id", "") or ""),
                     "source": str(event.source),
                     # 3.0 (D2): SOCIAL_ACTION публикует цель под ключом "target"
         # (контракт SocialActionSubscriber), NPC-события — "target_id".
@@ -569,7 +573,8 @@ class ScenarioRunner:
             _cols = (
                 "id, npc_id, event_type, day, tick, provenance, summary,"
                 " is_secret, known_by_json, hidden_from_json,"
-                " is_compressed, compressed_from_json, related_claim_ids_json"
+                " is_compressed, compressed_from_json, related_claim_ids_json,"
+                " event_id, perspective"
             )
             if npcs:
                 rows = conn.execute(
@@ -603,6 +608,10 @@ class ScenarioRunner:
                 "is_compressed": bool(r[10]),
                 "compressed_from": _j(r[11]),
                 "related_claim_ids": _j(r[12]),
+                # V-LUCY-01 Этап B: сквозная идентичность записи памяти
+                # (event_id, ADR-O-404) и роль записывающего (MEM-1).
+                "event_id": r[13] or "",
+                "perspective": r[14] or "",
             }
             for r in rows
         ]
