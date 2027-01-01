@@ -178,7 +178,13 @@ def test_gc09b_body_exhaustion_blocks_intents(harness):
         )
 
         # R1 causal-claim (усиленная форма исходного): chronic cap 0.3
-        # множит scores capped-интентов: B[k] ≈ round(A[k] * 0.3, 4)
+        # множит scores capped-интентов: B[k] ≈ round(A[k] * 0.3, 4).
+        # S467-догон SP-4C-C2 (вердикт Мастера: DecisionHub читает fatigue):
+        # для активных интентов (ATTACK/INTIMIDATE/APPROACH) поверх cap
+        # применяется fatigue-множитель (1.0-0.2 при fatigue>=90; FLEE —
+        # выживание, не штрафуется).
+        _b_fatigue = float(_b_body.get("fatigue", 0.0) or 0.0)
+        _fatigue_mult = 1.0 - (0.2 if _b_fatigue >= 90.0 else (0.1 if _b_fatigue >= 70.0 else 0.0))
         for _k in ("flee", "attack", "approach"):
             _va = _a.scores_trace.get(_k)
             _vb = _b.scores_trace.get(_k)
@@ -186,9 +192,10 @@ def test_gc09b_body_exhaustion_blocks_intents(harness):
                 f"GC09-B R1: capped-ось '{_k}' отсутствует в scores_trace — "
                 "кандидат-набор теста не совпадает со словарём хаба"
             )
-            assert abs(_vb - round(_va * 0.3, 4)) <= 0.0002, (
+            _expected_mult = 0.3 * (_fatigue_mult if _k != "flee" else 1.0)
+            assert abs(_vb - round(_va * _expected_mult, 4)) <= 0.0002, (
                 f"GC09-B R1 RED: chronic cap не применяется к '{_k}' "
-                f"(A={_va}, B={_vb}; ожидание ~A*0.3={round(_va * 0.3, 4)}). "
+                f"(A={_va}, B={_vb}; ожидание ~A*{_expected_mult}={round(_va * _expected_mult, 4)}). "
                 "Диагноз S254 L4-F8/F9: translator пишет constraints "
                 "{'FLEE':0.3,...}, DecisionHub их не потребляет — ФАЗА 1 "
                 "(decision_hub.py:565) мертва по кейсу ('FLEE' vs 'flee'), "

@@ -1569,6 +1569,8 @@ class GameLoop:
                             _target_scene["environment"] = _tenv
                     self.scene_manager.save_scene_state(campaign_id, _target_scene)
                     logger.info(f"[IDLE_TICK] S186: создана сцена цели переноса {_ploc}")
+                if _ploc not in _location_ids:
+                    _location_ids.append(_ploc)  # S467: перенесено из легаси-хвоста (NameError при пустых transfers)
             # ADR-469 (этап 1, вердикт Мастера 2026-12-30 «до Вехи-7 — давай»):
             # мир живёт с ПЕРВОГО тика — локации кампании инициализируются сразу,
             # а не первым визитом игрока: иначе НПС дальних локаций мертвы
@@ -1599,8 +1601,6 @@ class GameLoop:
                         logger.info(f"[IDLE_TICK] ADR-469: инициализирована локация кампании {_loc_key} (мир живёт с первого тика)")
                     except Exception as _e469:
                         logger.warning(f"[IDLE_TICK] ADR-469: не удалось инициализировать {_loc_key}: {_e469}")
-                if _ploc not in _location_ids:
-                    _location_ids.append(_ploc)
         except Exception as e:
             logger.warning(f"[IDLE_TICK] S186 target-scene ensure failed: {e}")
 
@@ -1785,7 +1785,12 @@ class GameLoop:
                 self.scene_manager.commit_tick_result(campaign_id, result.final_scene_state)
 
             # S186 FIX: Обновляем HOT кэш LifeEngine после idle_tick.
-            # Мержим результат с существующим кэшем, чтобы не стереть NPC из других локаций.
+            # S467 FIX (регресс GC09 от SP-4C-B0): мировые дельты (BodyEngine
+            # и др.) применяются ПОСЛЕ Фазы 10 — в мировом проходе, чей мерж
+            # в кэш уже записал пост-pass дикты. Слепой мерж из result
+            # (снят ДО мирового прохода) откатывал кэш к pre-pass состоянию —
+            # физиология не переживалa тик. Мерж дополняет только NPC,
+            # отсутствующих в кэше (исходная цель «не стереть чужие локации»).
             if result and result.all_npcs_raw:
                 _engine = self._get_life_engine()
                 if _engine:
@@ -1793,7 +1798,7 @@ class GameLoop:
                     _updated_npcs = {n.get("npc_id", n.get("id")): n for n in _cached_npcs}
                     for n in result.all_npcs_raw:
                         _nid = n.get("npc_id", n.get("id"))
-                        if _nid:
+                        if _nid and _nid not in _updated_npcs:
                             _updated_npcs[_nid] = n
                     _engine.update_cache(campaign_id, list(_updated_npcs.values()))
 

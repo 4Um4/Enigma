@@ -35,6 +35,10 @@ def mock_ctx():
 
     ctx.npc_services = MagicMock()
     _cache_tuple = (mock_mem,)
+    # S467-догон Этапа 4.4 (b7345964): T-04 read-path перешёл на
+    # load_full_memory (полная память с фильтрами), старый
+    # load_narrative_from_sqlite продюсером больше не зовётся.
+    ctx.npc_services.memory_manager.load_full_memory.return_value = _cache_tuple
     ctx.npc_services.memory_manager.load_narrative_from_sqlite.return_value = _cache_tuple
     ctx.npc_services.memory_manager.recall.return_value = [mock_mem]
 

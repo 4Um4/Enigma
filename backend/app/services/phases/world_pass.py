@@ -131,6 +131,21 @@ def run_world_pass(
         if _aggregated:
             orchestrator._state_applicator.apply_batch(_aggregated, all_npcs_raw, campaign_id)
             result.applied_deltas = len(_aggregated)
+            # S467 FIX (регресс GC09 от SP-4C-B0): носитель мирового прохода —
+            # входная копия execute() (комментарий оркестратора :931), in-place
+            # дельты умирали вместе с копией; LifeEngine-кэш (через который
+            # читают inspect/read и строятся следующие тики) не видел их —
+            # физиология/аффект не переживали тик (RE-класс). Мерж пост-pass
+            # диктов в HOT-кэш — та же семантика, что S186-мерж game_loop:1789.
+            _life = orchestrator._get_life_engine()
+            if _life is not None:
+                _cached = _life.get_npc_states(campaign_id) or []
+                _merged = {n.get("npc_id", n.get("id")): n for n in _cached}
+                for _n in all_npcs_raw:
+                    _nid = _n.get("npc_id") or _n.get("id")
+                    if _nid:
+                        _merged[_nid] = _n
+                _life.update_cache(campaign_id, list(_merged.values()))
 
     # ── 3. Perceptual decay (перенесён из Phase 0.5, Rule 38 / ADR-122) ──
     # Один decay за мировой тик (был: по одному на сцену).

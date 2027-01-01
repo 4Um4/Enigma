@@ -87,12 +87,14 @@ def test_t0_b_resource_resolver_broken_links() -> None:
     pixels_root = _FRONTEND / "map_editor" / "pixels"
     resolver = LegacyDirResolver(root_dir=pixels_root)
 
-    # Битая ссылка (как в tavern.json и config/npc/individuals)
-    broken = resolver.resolve("Pers/Люся")
-    assert broken is None, (
-        f"Expected None for 'Pers/Люся' (B-22 broken link baseline), got {broken}. "
-        f"P5-01 may have already been applied — check if links were fixed."
+    # S467-догон: P5-01 исполнен — спрайты перенесены в pixels/текстуры/Pers/,
+    # legacy-резолвер R3 находит 'Pers/Люся' через перенос .png (битая ссылка
+    # B-22 закрыта). Контракт теперь: обе формы ссылаются на реальный файл.
+    legacy = resolver.resolve("Pers/Люся")
+    assert legacy is not None, (
+        "Expected path for 'Pers/Люся' (P5-01 applied: broken link fixed), got None"
     )
+    assert legacy.is_file(), f"Resolved legacy path does not exist: {legacy}"
 
     # Корректная ссылка (с префиксом 'текстуры/')
     fixed = resolver.resolve("текстуры/Pers/Люся")
