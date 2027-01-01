@@ -44,6 +44,10 @@ def relationship_dynamics_enabled() -> bool:
 # rate × Δt эквивалентно непрерывной интеграции при линейных ставках.
 RE_DYNAMICS_QUANTUM_SECONDS = SECONDS_PER_HOUR  # 3600
 
+# S467: максимальный «нормальный» elapsed между квантами — двойной квант.
+# Больше = контур был выключен/мир спал давно → догонка запрещена (см. выше).
+_BASELINE_QUANTUM_CAP: int = 2
+
 # Плейсхолдеры (вердикт GPT №2 / запрет №15): структура Фр1–Фр2 утверждена,
 # числа — CALIBRATION_CANDIDATE до Calibration Lab.
 RE_DYNAMICS_BG_FRUSTRATION_RATE = 0.02  # 1/день фона фрустрации при p > порога
@@ -116,6 +120,17 @@ def compute_time_driven_deltas(
                 )
             last = float(_book.get("last_quantum_seconds", 0.0))
     elapsed = current_seconds - last
+    # S467 (регресс test_f1_trade, доказан зондом): на мире с накопленным
+    # game_time (68410 с) первый запуск книги дал бы догонку 19 квантов —
+    # разовый буст давления всем RE-потребностям, SEEK_ALLY перекрывает
+    # TRADE у голодного NPC. Каузально честно: давление живёт от включения
+    # контура; время до включения задним числом не вычисляется (нет
+    # доказательств, что оно было давлением — NO-FABRICATION). Отметка
+    # ставится, дельты не выдаются.
+    if _book is None or elapsed > RE_DYNAMICS_QUANTUM_SECONDS * _BASELINE_QUANTUM_CAP:
+        book = need_dynamics_mark(scene_state)
+        book["last_quantum_seconds"] = current_seconds
+        return []
     if elapsed < RE_DYNAMICS_QUANTUM_SECONDS:
         return []
     book = need_dynamics_mark(scene_state)

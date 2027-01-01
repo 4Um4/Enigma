@@ -158,8 +158,14 @@ class TestApplySide:
 
 
 class TestFlagPolarity:
-    def test_default_off(self) -> None:
+    def test_default_off(self, monkeypatch) -> None:
+        # S467: default ON (вердикт Мастера); режим OFF задаётся явно.
+        monkeypatch.setenv("RELATIONSHIP_EVENTS_ENABLED", "0")
         assert relationship_events_enabled() is False
+
+    def test_default_on(self) -> None:
+        # S467: вердикт Мастера — контур включён в проде по умолчанию.
+        assert relationship_events_enabled() is True
 
     def test_profile_registry_consistency(self) -> None:
         # Каждый needs-touching тип имеет профиль; каждый профиль — needs-touching
