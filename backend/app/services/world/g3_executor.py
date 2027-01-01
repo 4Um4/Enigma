@@ -59,13 +59,16 @@ class G3Outcome:
 
 
 def _g3_enabled() -> bool:
-    """Env-флаг W3_G3_ENABLED (default OFF = no-op ДО вычислений;
-    паттерн W3_G2_ENABLED, ADR-O-378)."""
-    return os.environ.get("W3_G3_ENABLED", "").strip().lower() in (
-        "1",
-        "true",
-        "yes",
-        "on",
+    """Env-флаг W3_G3_ENABLED. Default ON — вердикт Мастера 2027-01-02
+    (S467: включение dormant-контуров с приёмкой каждого); явное
+    отключение — W3_G3_ENABLED=0/false/no/off (паттерн W3_G2_ENABLED,
+    ADR-O-378)."""
+    return os.environ.get("W3_G3_ENABLED", "1").strip().lower() not in (
+        "0",
+        "false",
+        "no",
+        "off",
+        "",
     )
 
 

@@ -142,8 +142,9 @@ flags:
   W3_G3_ENABLED:
     type: env
     read_mode: call
-    default: ""
-    verdict: ROLLOUT-PENDING
+    default: "1"
+    verdict: ROLLOUT-ON
+    rollout_note: "S467: вердикт Мастера «включать всё с проверкой»; отключение W3_G3_ENABLED=0; приёмка: test_g3_executor + test_f5_event_to_telegraph + full-pytest"
     adr: ADR-O-410
     owner: B
   W3_G2_ENABLED:

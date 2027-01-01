@@ -2739,16 +2739,14 @@ class TickOrchestrator:
         )
 
         # ADR-O-410 (G3 Этап 2): продюсер объектных целей воли — тот же
-        # вход (freeze-снапшот), тот же флаг W3_G3_ENABLED (default OFF =
-        # пустая карта без вычислений). Pure read (INV-III); детерминизм
-        # nearest+lex — canonical resolver, LLM объекты мира не выбирает.
+        # вход (freeze-снапшот), тот же флаг W3_G3_ENABLED (S467: default
+        # ON, отключение =0 = пустая карта без вычислений). Pure read
+        # (INV-III); детерминизм nearest+lex — canonical resolver, LLM
+        # объекты мира не выбирает.
+        from app.services.world.g3_executor import _g3_enabled
+
         _object_target_map: Dict[str, str] = {}
-        if os.environ.get("W3_G3_ENABLED", "").strip().lower() in (
-            "1",
-            "true",
-            "yes",
-            "on",
-        ):
+        if _g3_enabled():
             try:
                 from app.services.world.object_target_facts import (
                     compute_object_target_facts,

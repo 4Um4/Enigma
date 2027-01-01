@@ -43,7 +43,8 @@ class TestG3StatusVocabulary:
 
 class TestG3DisabledNoop:
     def test_off_returns_skip_disabled_and_preserves_scene(self, monkeypatch):
-        monkeypatch.delenv("W3_G3_ENABLED", raising=False)
+        # S467: default ON — режим OFF задаётся явно (SKIP-семантика сохранена).
+        monkeypatch.setenv("W3_G3_ENABLED", "0")
         scene = _scene()
         out = execute_object_action(scene, "steal", "thief_shadow", "wo_x", tick=7)
         assert out.status is G3Status.G3_SKIP
