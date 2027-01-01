@@ -19,13 +19,14 @@ class TestNoTelepathyInUI:
 
     def test_npc_position_dto_has_no_internal_stats(self) -> None:
         """ДОКАЗЫВАЕТ: DTO позиции NPC, уходящее во фронтенд, не содержит скрытых внутренних параметров."""
-        # Поля, которые NPCState имеет внутри, но фронтенд НЕ ДОЛЖЕН видеть напрямую
+        # Поля, которые NPCState имеет внутри, но фронтенд НЕ ДОЛЖЕН видеть напрямую.
+        # hp/max_hp ИСКЛЮЧЕНЫ из запрета ADR-467 (вердикт Мастера 2026-12-29):
+        # в DTO уходят проекции для СЛОВА-шкалы здоровья (i18n.HEALTH_SCALE);
+        # цифры игроку не показываются — рендерер печатает только слово.
         forbidden_keys = {
             "fear",
             "trust",
             "stress",
-            "hp",
-            "max_hp",
             "pain",
             "blood_loss",
             "shock_impulse",
