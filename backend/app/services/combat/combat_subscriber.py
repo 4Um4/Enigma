@@ -29,6 +29,8 @@ from app.domain.survival_mode import risk_premium_for
 if TYPE_CHECKING:
     # ADR-O-373 (вердикт Q7): аннотации контракта снапшота — только типизация;
     # runtime-импорт NPCStateSnapshot остаётся function-local в билдерах
+    # Шаг 1.6.2: аннотация результата смещения толчком (runtime-импорт — в методе)
+    from app.domain.movement import LocalSteeringGoal
     from app.models.idle_tick import NPCStateSnapshot
 
 from app.domain.constants import ACTION_INTENSITY
@@ -50,6 +52,8 @@ _COMBAT_EVENT_TYPES: list[EventType] = [
     # Шаг 1.4.5 (ТЗ Ветвь 1): приземление после прыжка — травма при ударе
     # выше порога (сама скорость в payload; порог проверяется в _extract).
     EventType.LANDING,
+    # Шаг 1.6.2 (ТЗ Ветвь 1): толчок — малый урон, большое смещение цели.
+    EventType.PLAYER_PUSHED,
 ]
 
 # Дефолтные параметры воздействия (если payload неполный)
@@ -255,6 +259,23 @@ class CombatSubscriber:
             deltas.extend(impact_deltas)
             events_processed += 1
 
+            # Шаг 1.6.2: кинематический эффект толчка — смещение цели БЕЗ
+            # прямой записи позиции: LocalSteeringGoal в pending → MovementEngine
+            # → SSM (единственный писатель; правило «смещение — не мутация»).
+            if str(getattr(event, "type", "")).upper() in ("PLAYER_PUSHED", "player_pushed"):
+                _push_effect = self._shove_displacement(event, intent, npc_by_id, _spatial)
+                if _push_effect is not None:
+                    _shared = getattr(ctx, "shared_context", None)
+                    if _shared is not None:
+                        _pending = getattr(_shared, "pending_movement_intents", None)
+                        if _pending is None:
+                            _pending = []
+                            _shared.pending_movement_intents = _pending
+                        _pending.append(_push_effect)
+                        logger.info(
+                            f"[SHOVE] {intent.target_id} смещается к ({_push_effect.local_target_xy[0]:.2f},{_push_effect.local_target_xy[1]:.2f})"
+                        )
+
         logger.debug(
             f"[COMBAT_SUB_RESULT] events_in={len(events)} processed={events_processed} deltas={len(deltas)} missed={len(missed_targets)}"
         )
@@ -265,6 +286,87 @@ class CombatSubscriber:
         # Добавляем промахи как атрибут — tick_orchestrator прочитает для DM
         result.missed_targets = missed_targets
         return result
+
+    def _shove_displacement(
+        self,
+        event: Any,
+        intent: ImpactIntentDTO,
+        npc_by_id: dict[str, dict],
+        spatial: dict,
+    ) -> Optional["LocalSteeringGoal"]:
+        """Шаг 1.6.2: смещение цели толчком — LocalSteeringGoal (≤1.5 м).
+
+        Δv цели = J/m_цели (импульс из кинематики толчка); смещение — та же
+        Δv на один тик, cap 1.5 м (ТЗ). Позиции — из сцены (SSOT), направление
+        — от толкающего к цели. Нет координат — смещения нет (честно).
+        """
+        import math
+
+        from app.domain.constants import KNOCK_DOWN_DELTA_V, PUSH_SPEED_M_PER_TICK
+        from app.domain.movement import LocalSteeringGoal
+
+        _target = npc_by_id.get(intent.target_id) or {}
+        _target_mass = float((_target.get("body_capabilities") or {}).get("mass_kg") or 70.0)
+        _pusher = npc_by_id.get(intent.actor_id) or {}
+        _pusher_mass = float((_pusher.get("body_capabilities") or {}).get("mass_kg") or 70.0)
+
+        _tp = (spatial.get(intent.target_id) or {}).get("local_position") or {}
+        _pp = (spatial.get(intent.actor_id) or {}).get("local_position") or {}
+        if not _tp.get("x") or not _tp.get("y") or not _pp.get("x") or not _pp.get("y"):
+            logger.debug("[SHOVE] нет координат пары — смещение не строится")
+            return None
+
+        _dx, _dy = _tp["x"] - _pp["x"], _tp["y"] - _pp["y"]
+        _dist = math.hypot(_dx, _dy)
+        if _dist <= 1e-6:
+            _ux, _uy = 0.0, 1.0
+        else:
+            _ux, _uy = _dx / _dist, _dy / _dist
+
+        # импульс толчка: приведённая масса × скорость толкающего (кинематика)
+        from app.domain.impact_kinematics import shove_impulse
+
+        _impulse = shove_impulse(_pusher_mass, PUSH_SPEED_M_PER_TICK, _target_mass)
+        _delta_v = _impulse / _target_mass  # изменение скорости цели (м/тик)
+        _disp = min(1.5, max(0.3, _delta_v))
+
+        # сбит с ног: подножка/повал (knock_down — потеря опоры, валит без
+        # порога) или Δv выше порога (очень сильный толчок). Поза лежания —
+        # Шаг 5.1 (PostureFSM); событие пишется свидетелям уже сейчас.
+        _payload = event.payload if hasattr(event, "payload") else {}
+        _knock_down = bool(_payload.get("knock_down", False)) if isinstance(_payload, dict) else False
+        if _knock_down or _delta_v >= KNOCK_DOWN_DELTA_V:
+            try:
+                from app.domain.events import EventDTO
+                from app.services.events.event_bus import get_event_bus
+
+                get_event_bus().publish(
+                    EventDTO.create(
+                        event_type=EventType.NPC_KNOCKED_DOWN.value,
+                        source=intent.actor_id,
+                        payload={
+                            "actor_id": intent.actor_id,
+                            "target_id": intent.target_id,
+                            "delta_v": round(_delta_v, 4),
+                            "event_tick": None,
+                        },
+                        visibility="public",
+                        radius=10.0,
+                        persistence_level="working",
+                    )
+                )
+            except Exception as _pub_err:  # noqa: ENIGMA001 — падение нотификации не ломает толчок
+                logger.warning("[SHOVE] knock-down событие не опубликовано: %s", _pub_err)
+
+        return LocalSteeringGoal(
+            actor_id=intent.target_id,
+            local_target_xy=(
+                round(_tp["x"] + _ux * _disp, 4),
+                round(_tp["y"] + _uy * _disp, 4),
+            ),
+            reason="shove_displacement",
+            priority=0.9,
+        )
 
     def _extract_impact_intent(self, event: Any, npc_by_id: dict[str, dict]) -> Optional[ImpactIntentDTO]:
         """Извлекает ImpactIntentDTO из EventDTO.payload.
@@ -318,6 +420,28 @@ class CombatSubscriber:
                 f"has no target_id and target_reference '{payload.get('target_reference')}' not found. Pipeline DEAD."
             )
             return None
+
+        # Шаг 1.6.2 (ТЗ Ветвь 1): толчок — сила из кинематики толкающего
+        # (К-9 мост: масса × скорость толчка), не семантическая интенсивность.
+        if str(getattr(event, "type", "")).upper() in ("PLAYER_PUSHED", "player_pushed"):
+            from app.domain.constants import PUSH_SPEED_M_PER_TICK
+
+            if not target_id:
+                logger.warning("[COMBAT_SUB] push без target_id — толкать некого")
+                return None
+            _pusher = npc_by_id.get(actor_id) or {}
+            _pusher_mass = float(
+                ((_pusher.get("body_capabilities") or {}).get("mass_kg")) or 70.0
+            )
+            _push_impulse = _pusher_mass * PUSH_SPEED_M_PER_TICK
+            return ImpactIntentDTO(
+                actor_id=actor_id,
+                target_id=str(target_id),
+                damage_type="blunt",
+                target_zone=str(payload.get("target_zone") or "torso"),
+                force=round(_push_impulse / 10.0, 4),  # К-9: /10 — мост в боевую шкалу
+                weapon_reach=float(payload.get("weapon_reach") or 1.0),
+            )
 
         # Вычисляем силу воздействия
         intensity = payload.get("intensity", 0.5)

@@ -46,6 +46,12 @@ class EventType(str, Enum):
     PLAYER_CAST_SPELL = "player_cast_spell"
     # K26-S2: телесный захват/обездвиживание без удара (семантика GRAPPLE).
     PLAYER_GRAPPLED = "player_grappled"
+    # Шаг 1.6.2 (BUILD_MAP Ф6, ТЗ Ветвь 1): толчок игрока — малый урон,
+    # большое смещение цели (потребители: CombatSubscriber — урон/травма,
+    # микросмещение цели — MovementEngine через pending).
+    PLAYER_PUSHED = "player_pushed"
+    # Сбит с ног (толчок/подножка с высокой Δv); поза лежания — Шаг 5.1.
+    NPC_KNOCKED_DOWN = "npc_knocked_down"
 
     # ── NPC ───────────────────────────────────────────────────────────────
     NPC_STATE_CHANGED = "npc_state_changed"

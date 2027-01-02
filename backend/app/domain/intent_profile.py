@@ -30,6 +30,11 @@ class ActionType(str, Enum):
     # его сверяет _safe_enum (intent_compressor:1089). Без значения здесь
     # raw="GRAPPLE" деградировал в UNCERTAIN (прогон №2, тики 17/18).
     GRAPPLE = "GRAPPLE"
+    # Шаг 1.6.2 (BUILD_MAP Ф6, ТЗ Ветвь 1): физический толчок (SHOVE) —
+    # толкнуть/подножка/повалить. Малый урон, большой кинематический эффект.
+    PUSH = "PUSH"
+    # Подножка/повал: потеря опоры (валит независимо от соотношения масс).
+    KNOCK_DOWN = "KNOCK_DOWN"
     UNCERTAIN = "UNCERTAIN"
 
 

@@ -20,10 +20,11 @@ class ActionType(str, Enum):
     PERSUADE = "PERSUADE"
     OBSERVE = "OBSERVE"
     INTERACT = "INTERACT"
-    # K26-S1b: семантический захват/обездвиживание без удара (схватить,
-    # скрутить, обезвредить — по смыслу намерения). Без enum-значения
-    # _safe_enum молча деградирует LLM-ответ "GRAPPLE" в UNCERTAIN.
     GRAPPLE = "GRAPPLE"
+    # Шаг 1.6.2 (ТЗ Ветвь 1): физический толчок (толкнуть/подножка/повалить).
+    PUSH = "PUSH"
+    # Подножка/повал — тот же интент (PUSH), семантика потери опоры.
+    KNOCK_DOWN = "KNOCK_DOWN"
     UNCERTAIN = "UNCERTAIN"
 
 
@@ -34,6 +35,8 @@ _ACTION_TO_INTENT: dict[ActionType, str] = {
     ActionType.PERSUADE: "TALK",
     ActionType.OBSERVE: "OBSERVE",
     ActionType.INTERACT: "INTERACT",
+    ActionType.PUSH: "PUSH",
+    ActionType.KNOCK_DOWN: "PUSH",
 }
 
 

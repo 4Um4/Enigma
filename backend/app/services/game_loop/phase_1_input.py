@@ -564,6 +564,9 @@ def publish_classified_player_event(
         "player_insults": EventType.PLAYER_INSULTS,
         # K26-S2: семантический захват (цель ADR-091 override player_grapples).
         "player_grapples": EventType.PLAYER_GRAPPLED,
+        # Шаг 1.6.2 (ТЗ Ветвь 1): толчок — отдельная физика (не удар).
+        "player_pushes": EventType.PLAYER_PUSHED,
+        "push": EventType.PLAYER_PUSHED,
         "player_steals": EventType.THEFT,
         "theft": EventType.THEFT,
         "intimidation": EventType.INTIMIDATION,
@@ -585,6 +588,11 @@ def publish_classified_player_event(
         _raw_type = "attack"
         shared_context.action_type = "attack"
         logger.warning(f"[FAST_PATH_ATTACK] Lexical override triggered for input: '{raw_input}'")
+    # Шаг 1.6.2: лексический перехват толчка (SHOVE-семейство) — до MOVE-перехвата.
+    elif any(verb in _raw_lower for verb in ["толкн", "толка", "пихн", "пиха", "пни", "пина", "поднож", "повал", "свал", "столкн"]):
+        _raw_type = "push"
+        shared_context.action_type = "push"
+        logger.warning(f"[FAST_PATH_PUSH] Lexical override triggered for input: '{raw_input}'")
     # S122 FIX: Лексический перехват команды выхода (Fast-Path).
     # LLM может не распознать "выйти", что приведёт к UNCERTAIN.
     elif any(verb in _raw_lower for verb in ["выйти", "выйд", "покинуть", "дверь", "на выход"]):
@@ -658,6 +666,9 @@ def publish_classified_player_event(
             "FLEE": "player_flees",  # BUG-DLG-004 FIX: Маппинг FLEE для IntentCompressor
             # K26-S2: смысловой класс захвата из LLM-компрессора (не лексика).
             "GRAPPLE": "player_grapples",
+            # Шаг 1.6.2: толчок/подножка из компрессора — физика толчка.
+            "PUSH": "player_pushes",
+            "KNOCK_DOWN": "player_pushes",
         }
         _ic_override = _IC_PRIORITY_MAP.get(_semantic_action)
         if _ic_override and _ic_override != _raw_type:
@@ -710,6 +721,10 @@ def publish_classified_player_event(
         _payload["semantic_action"] = _semantic_action
         _payload["physical_force"] = _physical_force
         _payload["social_pressure"] = _social_pressure
+        # Шаг 1.6.2: подножка/повал — потеря опоры (валит без порога Δv);
+        # простой толчок — только импульсное смещение.
+        if _semantic_action in ("KNOCK_DOWN",):
+            _payload["knock_down"] = True
     if _target_reference:
         _payload["target_reference"] = _target_reference.lower()
     # Consumption v0 (вердикт Мастера): semantic_acts доезжают до шины —
