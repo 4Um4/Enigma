@@ -40,6 +40,9 @@
   "function": {
     "components": []
   },
+  "sit_points": [
+    { "dx": 0.0, "dy": 0.0, "facing": 180.0 }
+  ],
   "semantics": {},
   "metadata": {
     "label": "Табурет",

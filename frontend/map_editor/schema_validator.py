@@ -185,11 +185,16 @@ def validate_location(data: dict, source: str) -> tuple[list[str], list[str]]:
     # ME-1.12: spatial-контракт написан, но не вызывался (мёртвая валидация); данные кампаний и шаблонов совместимы (проверено)
     errors.extend(_check_spatial_contract(data, source))
 
+    # Шаг 3.2a (ТЗ Ветвь 1): сидячая мебель обязана нести sit_points
+    warnings: list[str] = []
+    warnings.extend(_check_seats(data, source))
+
     # P3-02: Активация строгого координатного контракта
     frame_errors, frame_warnings = _check_frame_contract(data, source)
     errors.extend(frame_errors)
+    warnings.extend(frame_warnings)
 
-    return errors, frame_warnings
+    return errors, warnings
 
 
 def _check_origin_size(data: dict, source: str) -> list[str]:
@@ -550,3 +555,44 @@ def validate_campaign_meta(data: object, source: str) -> dict:
         if not isinstance(data[key], str):
             raise ValueError(f"{source}: поле '{key}' должно быть строкой, получен {type(data[key]).__name__}")
     return data
+
+# --- Шаг 3.2a (ТЗ Ветвь 1): сидячая мебель и sit_points ---------------------
+
+# Типы-сиденья (блюпринты с компонентом "seat"); расширение реестра — вместе
+# с блюпринтом, не молча.
+_SEAT_TYPES = {"chair", "stool", "bench", "stump_stool", "bed"}
+
+
+def _check_seats(data: dict, source: str) -> list[str]:
+    """Сидячий объект без валидных sit_points — WARNING (не блокирует).
+
+    Поле sit_points — список точек {"dx", "dy", "facing"}: смещение от центра
+    объекта (метры) и направление взгляда сидящего (градусы по часовой от
+    севера). Битая структура точки — WARNING той же природы: данные видны,
+    посадка (ACT-100/PostureFSM) их прочитает, когда появится.
+    """
+    warnings: list[str] = []
+    for idx, obj in enumerate(data.get("objects", [])):
+        if not isinstance(obj, dict):
+            continue
+        oid = obj.get("id", f"<index {idx}>")
+        otype = obj.get("type", "")
+        if otype not in _SEAT_TYPES:
+            continue
+        points = obj.get("sit_points")
+        if not points:
+            warnings.append(
+                f"{source}: объект {oid} ({otype}): сиденье без sit_points — "
+                f"посадка невозможна (добавьте точки в объекте или блюпринте)"
+            )
+            continue
+        if not isinstance(points, list):
+            warnings.append(f"{source}: объект {oid} ({otype}): sit_points — список точек")
+            continue
+        for p_idx, point in enumerate(points):
+            if not isinstance(point, dict) or not all(k in point for k in ("dx", "dy", "facing")):
+                warnings.append(
+                    f"{source}: объект {oid} ({otype}): sit_points[{p_idx}] — "
+                    f"нужны поля dx/dy/facing"
+                )
+    return warnings

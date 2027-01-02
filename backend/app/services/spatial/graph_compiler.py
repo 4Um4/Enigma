@@ -851,6 +851,11 @@ def _build_spatial_data(editor_data: Dict[str, Any]) -> Tuple[List[Dict[str, Any
             _bed_node = _bed_bindings.get(obj.get("id", ""))
             if _bed_node:
                 _obstacle["bed_node"] = _bed_node
+            # Шаг 3.2a (ТЗ Ветвь 1): sit_points мебели доезжают до сцены
+            # (потребитель — посадка ACT-100/PostureFSM, Шаг 5.1).
+            _sit_points = obj.get("sit_points")
+            if _sit_points:
+                _obstacle["sit_points"] = _sit_points
             spatial_obstacles.append(_obstacle)
 
     return spatial_walls, spatial_obstacles
