@@ -836,6 +836,12 @@ def _build_spatial_data(editor_data: Dict[str, Any]) -> Tuple[List[Dict[str, Any
                 # ADR-466: высота объекта для рендера (size.d редактора);
                 # отсутствие — легаси, рендер возьмёт фолбэк-таблицу
                 "d": size.get("d", 0.5),
+                # Шаг 3.2 (ТЗ Ветвь 1): физическая высота препятствия из size.d
+                # редактора; отсутствие d — легаси-карта, дефолт 1.0 (совместимость).
+                # Читатель — SpatialService.get_local_geometry → Obstacle.height
+                # (прыжковое ядро, transition_topology_solver); d и height —
+                # один источник (size.d), но разные дефолты: рендер 0.5, физика 1.0.
+                "height": max(0.0, float(size.get("d", 1.0))),
                 "id": obj.get("id", ""),
                 "type": obj.get("type", "decoration"),
                 "blocks_los": obj.get("cover", 0) >= 0.8,
