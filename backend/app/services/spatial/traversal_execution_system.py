@@ -167,6 +167,49 @@ class TraversalExecutionSystem:
             CommitmentRegistry.mirror_traversal_completed(scene_state, npc_id, current_tick)
 
     @staticmethod
+    def sample_positions(
+        scene_state: Dict[str, Any],
+        current_tick: int,
+        substeps_k: int = 4,
+    ) -> Dict[str, list]:
+        """Шаг 1.3 (BUILD_MAP Ф3.1): подшаг-сэмплы позиций MOVING транзитов.
+
+        ЧИСТАЯ READ-ONLY функция: детерминированные промежуточные позиции
+        {npc_id: [(x, y, z) × K]} внутри тика (dt_sub = 1/K тика, НЕ
+        wall-clock — DET-1). SSOT local_position пишет TES один раз за тик
+        (владелец производной координаты прежний); сэмплы — производные для
+        коллизий, событий близости и анимации фронта. Порядок NPC — по id.
+        """
+        out: Dict[str, list] = {}
+        if substeps_k <= 0:
+            return out
+        _trav_map = scene_state.get("active_traversals") or {}
+        for npc_id in sorted(_trav_map.keys()):
+            trav = _trav_map[npc_id]
+            if not isinstance(trav, dict) or trav.get("status") != "MOVING":
+                continue
+            _waypoints = trav.get("path_waypoints") or []
+            if len(_waypoints) < 2:
+                continue
+            _modes = trav.get("segment_modes") or ["WALK"]
+            _arcs = trav.get("segment_arc_heights") or [0.0]
+            _started = float(trav.get("started_tick", current_tick))
+            _duration = float(trav.get("duration_ticks", 1)) or 1.0
+            _samples = []
+            for k in range(substeps_k):
+                # позиция на подшаге k: elapsed + (k+1)/K доля тика;
+                # elapsed — в тиках ядра (не wall-clock, DET-1)
+                _elapsed = (current_tick - _started) + (k + 1) / substeps_k
+                _progress = min(1.0, max(0.0, _elapsed / _duration))
+                _pos, _seg_idx = TraversalExecutionSystem._interpolate_path(
+                    _waypoints, _progress, _modes, _arcs
+                )
+                _round = lambda v: round(float(v), 4)  # noqa: E731
+                _samples.append((_round(_pos[0]), _round(_pos[1]), _round(_pos[2])))
+            out[npc_id] = _samples
+        return out
+
+    @staticmethod
     def resolve(npc_id: str, scene_state: Dict[str, Any], current_tick: int) -> Tuple[float, float]:
         """Чистая функция: возвращает текущую мировую позицию NPC (x, y)."""
         trav = scene_state.get("active_traversals", {}).get(npc_id)

@@ -23,6 +23,7 @@ from typing import Any, Dict, Tuple
 
 from app.domain.events import EventDTO
 from app.services.events.event_types import EventType
+from app.services.spatial.spatial_hash import SpatialHash  # Шаг 1.3: O(N+P) кандидаты
 
 logger = logging.getLogger(__name__)
 
@@ -50,16 +51,48 @@ def _npc_positions_snapshot(scene_state: Dict[str, Any]) -> Dict[str, Tuple[floa
 def _compute_pair_distances(
     positions: Dict[str, Tuple[float, float, str]],
 ) -> Dict[Tuple[str, str], float]:
-    """Вычисляет расстояния между всеми парами NPC."""
-    ids = list(positions.keys())
+    """Расстояния пар-кандидатов (Шаг 1.3: spatial hash, O(N + P)).
+
+    Кандидаты — пары в радиусе LEAVE-порога (выше события невозможны:
+    close < 2.0, leave < 3.5). Пары дальше радиуса не матчатся —
+    семантика событий сохранена (кандидат нужен только близкой паре).
+    """
+    _flat = {nid: (p[0], p[1]) for nid, p in positions.items()}
+    _hash = SpatialHash(cell_size=_PROXIMITY_CLOSE_THRESHOLD)
+    _hash.rebuild(_flat)
     pairs: Dict[Tuple[str, str], float] = {}
-    for i in range(len(ids)):
-        for j in range(i + 1, len(ids)):
-            x1, y1, _ = positions[ids[i]]
-            x2, y2, _ = positions[ids[j]]
-            dist = math.hypot(x2 - x1, y2 - y1)
-            pairs[(ids[i], ids[j])] = dist
+    for a, b, dist in _hash.query_pairs(_PROXIMITY_LEAVE_THRESHOLD):
+        pairs[(a, b)] = dist
     return pairs
+
+
+def _merged_pair_distances(
+    old_positions: Dict[str, Tuple[float, float, str]],
+    new_positions: Dict[str, Tuple[float, float, str]],
+) -> Tuple[Dict[Tuple[str, str], float], Dict[Tuple[str, str], float]]:
+    """Полные карты дистанций пар-кандидатов для сравнения «было/стало».
+
+    Шаг 1.3: hash даёт кандидатов только из БЛИЗКИХ пар, а события сравнивают
+    дистанции обеих сторон:
+      close: сближение издалека — кандидат от new, old-дистанция достраивается;
+      leave: расхождение — кандидат от old, new-дистанция достраивается.
+    Семантика «нулевой потери событий» сохранена (эталон — полный перебор).
+    """
+    old_pairs = _compute_pair_distances(old_positions)
+    new_pairs = _compute_pair_distances(new_positions)
+    for _pk in new_pairs:
+        if _pk not in old_pairs:
+            _a = old_positions.get(_pk[0])
+            _b = old_positions.get(_pk[1])
+            if _a and _b:
+                old_pairs[_pk] = math.hypot(_b[0] - _a[0], _b[1] - _a[1])
+    for _pk in old_pairs:
+        if _pk not in new_pairs:
+            _a = new_positions.get(_pk[0])
+            _b = new_positions.get(_pk[1])
+            if _a and _b:
+                new_pairs[_pk] = math.hypot(_b[0] - _a[0], _b[1] - _a[1])
+    return old_pairs, new_pairs
 
 
 class SpatialEventDetector:
@@ -112,9 +145,9 @@ class SpatialEventDetector:
                 events.append(event)
                 logger.debug(f"[SPATIAL] {npc_id}: {old_node} → {new_node}")
 
-        # 2. Проксимитет: сравниваем расстояния между парами
-        old_pairs = _compute_pair_distances(old_positions)
-        new_pairs = _compute_pair_distances(new_positions)
+        # 2. Проксимитет: сравниваем расстояния между парами (Шаг 1.3:
+        # hash-кандидаты с достройкой дистанций — нулевая потеря событий)
+        old_pairs, new_pairs = _merged_pair_distances(old_positions, new_positions)
 
         for pair_key, new_dist in new_pairs.items():
             if pair_key not in old_pairs:
