@@ -520,6 +520,7 @@ class ResponseValidator:
         import re as _re_pe
 
         _t_tok = {_w for _w in _re_pe.findall(r"[а-яёa-z0-9]{2,}", text.lower())}
+        _t_tok_norm = _re_pe.sub(r"[^а-яёa-z0-9]+", "", text.lower())
         for line in recent_text.splitlines():
             _low = line.strip().lower()
             prefixes = ("игрок", player_prefix) if player_prefix else ("игрок",)
@@ -532,6 +533,13 @@ class ResponseValidator:
             _p_tok = {_w for _w in _re_pe.findall(r"[а-яёa-z0-9]{2,}", _p_text)}
             if not _p_tok:
                 continue
+            # Плейтест 2027-01-02: дословный повтор короткой реплики игрока
+            # («Вы кто?» — 6 симв.) проходил порог 15 и NPC-попугай отвечал
+            # вопросом игрока. Нормализованное вхождение всей реплики игрока
+            # в ответ — эхо при любой длине (>= 4 симв.: защита от «а»/«да»).
+            _p_norm = _re_pe.sub(r"[^а-яёa-z0-9]+", "", _p_text)
+            if len(_p_norm) >= 4 and _p_norm in _t_tok_norm:
+                return True
             _norm_len = sum(len(_w) for _w in _p_tok) + max(0, len(_p_tok) - 1)
             if _norm_len >= 15 and _p_tok.issubset(_t_tok):
                 return True
