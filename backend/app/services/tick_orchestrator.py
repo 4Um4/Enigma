@@ -114,6 +114,28 @@ def _npc_bodies_map(all_npcs_raw: Any) -> Dict[str, Dict[str, Any]]:
     return out
 
 
+def _npc_physics_map(all_npcs_raw: Any) -> Dict[str, Dict[str, Any]]:
+    """Шаг 1.6 (BUILD_MAP Ф6): карта телесных параметров для физических
+    событий {npc_id: {radius, mass_kg, gravity_scale}} — из BodyCapabilities
+    npc-dict, read-only. Нет тела — человеческий дефолт (детектор)."""
+    out: dict = {}
+    for _npc in all_npcs_raw or []:
+        if not isinstance(_npc, dict):
+            continue
+        _nid = str(_npc.get("npc_id") or _npc.get("id") or "")
+        if not _nid:
+            continue
+        _caps = _npc.get("body_capabilities") or {}
+        if not isinstance(_caps, dict):
+            continue
+        out[_nid] = {
+            "radius": float(_caps.get("radius", 0.35)),
+            "mass_kg": float(_caps.get("mass_kg", 70.0)),
+            "gravity_scale": float(_caps.get("gravity_scale", 1.0)),
+        }
+    return out
+
+
 class TickOrchestrator:
     """
     Оркестратор тика мира.
@@ -2293,6 +2315,7 @@ class TickOrchestrator:
         if _spatial_events := detector.detect_and_publish(
             old_positions=ctx.old_npc_positions,
             new_scene_state=ctx.scene_state,
+            bodies=_npc_physics_map(getattr(ctx, "all_npcs_raw", None)),
         ):
             ctx.phase_2_events.extend(_spatial_events)
             logger.debug(f"[TICK_ORCH] Фаза 2: {len(_spatial_events)} spatial events")

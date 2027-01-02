@@ -1200,6 +1200,10 @@ class NPCState:
                 "max_jump_height": _caps.max_jump_height,
                 "max_jump_distance": _caps.max_jump_distance,
                 "movement_speed": _caps.movement_speed,
+                # Шаг 1.6 / вердикт Мастера 2027-01-03: масса (К-9) и личная
+                # тяжесть (ци-путь) — зеркало контракта тела в persistence.
+                "mass_kg": _caps.mass_kg,
+                "gravity_scale": _caps.gravity_scale,
                 "body_parts": [
                     {
                         "zone_id": part.zone_id,

@@ -25,6 +25,7 @@
   "body_capabilities": {
     "movement_speed": 0.55,
     "radius": 0.3,
-    "height": 1.65
+    "height": 1.65,
+    "mass_kg": 55.0
   }
 }

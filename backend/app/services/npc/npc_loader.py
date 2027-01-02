@@ -123,7 +123,17 @@ def _load_archetype_chain(individual_data: Dict[str, Any]) -> Dict[str, Any]:
 
 # Допустимые ключи = поля BodyCapabilities без body_parts (части рига —
 # не архетипная характеристика, живут в профильных данных).
-_CAP_FIELDS = {"radius", "height", "can_walk", "can_jump", "max_jump_height", "max_jump_distance", "movement_speed"}
+_CAP_FIELDS = {
+    "radius",
+    "height",
+    "can_walk",
+    "can_jump",
+    "max_jump_height",
+    "max_jump_distance",
+    "movement_speed",
+    "mass_kg",  # Шаг 1.6: К-9 мост силы (толчки/коллизии)
+    "gravity_scale",  # вердикт Мастера 2027-01-03: личная тяжесть (ци-путь)
+}
 _CAP_BOOL_FIELDS = {"can_walk", "can_jump"}
 _CAP_RANGES: Dict[str, tuple] = {
     "radius": (0.1, 1.0),
@@ -131,6 +141,8 @@ _CAP_RANGES: Dict[str, tuple] = {
     "max_jump_height": (0.0, 3.0),
     "max_jump_distance": (0.0, 10.0),
     "movement_speed": (0.05, 3.0),
+    "mass_kg": (10.0, 400.0),
+    "gravity_scale": (0.05, 1.5),
 }
 
 

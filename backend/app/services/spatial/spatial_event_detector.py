@@ -98,10 +98,16 @@ def _merged_pair_distances(
 class SpatialEventDetector:
     """Детектор пространственных событий. Без состояния между тиками."""
 
+    # Шаг 1.6 (BUILD_MAP Ф6): телесные дефолты (тело без данных в снапшоте).
+    _DEFAULT_RADIUS_M: float = 0.35
+    _DEFAULT_MASS_KG: float = 70.0
+    _COLLISION_SUBSTEPS: int = 4  # подшаг-сэмплы TES (DET-1)
+
     def detect_and_publish(
         self,
         old_positions: Dict[str, Tuple[float, float, str]],
         new_scene_state: Dict[str, Any],
+        bodies: "Dict[str, Dict[str, float]] | None" = None,
     ) -> list[EventDTO]:
         """Сравнивает позиции, публикует события через EventBus.
 
@@ -191,6 +197,14 @@ class SpatialEventDetector:
                 events.append(event)
                 logger.debug(f"[SPATIAL] Расхождение: {npc_a} ↔ {npc_b} ({new_dist:.1f}м)")
 
+        # 3. Столкновения капсул (Шаг 1.6, BUILD_MAP Ф6): пересечение тел на
+        # подшаг-сэмплах транзитов — событие-факт с импульсом сближения.
+        # БЕЗ силового разрешения (push-apart — отдельный вердикт после Ф8).
+        if bodies:
+            events.extend(
+                self._collision_events(new_scene_state, new_positions, bodies, _event_tick)
+            )
+
         # Публикуем все через EventBus. MEMORY-IDENTITY-01: шина финализирует
         # id только на своей КОПИИ (EventDTO frozen, replace создаёт новый
         # объект), оригинал у издателя остаётся provisional. Phase 3 пишет
@@ -219,4 +233,99 @@ class SpatialEventDetector:
                     finalized.append(event)
             events = finalized
 
+        return events
+
+    # ── Шаг 1.6: столкновения капсул (физические события) ────────────────
+
+    @staticmethod
+    def _body_params(bodies: "Dict[str, Dict[str, float]] | None", npc_id: str) -> Tuple[float, float]:
+        """(radius, mass_kg) тела из карты тел; нет данных — человеческий дефолт."""
+        body = (bodies or {}).get(npc_id) or {}
+        return (
+            float(body.get("radius", SpatialEventDetector._DEFAULT_RADIUS_M)),
+            float(body.get("mass_kg", SpatialEventDetector._DEFAULT_MASS_KG)),
+        )
+
+    def _collision_events(
+        self,
+        new_scene_state: Dict[str, Any],
+        new_positions: Dict[str, Tuple[float, float, str]],
+        bodies: Dict[str, Dict[str, float]],
+        event_tick: "int | None",
+    ) -> list[EventDTO]:
+        """Пересечение капсул тел на подшаг-сэмплах → событие NPC_COLLIDED.
+
+        Скорости — из перемещения за тик (движущиеся — по сэмплам TES,
+        стоящие — нулевые); импульс сближения — кинематика
+        impact_kinematics (приведённая масса × проекция относительной
+        скорости на нормаль). Не более одного события на пару за тик.
+        """
+        from app.domain.impact_kinematics import collision_impulse
+        from app.services.spatial.traversal_execution_system import TraversalExecutionSystem
+
+        _tick = int(new_scene_state.get("tick", 0) or 0)
+        samples = TraversalExecutionSystem.sample_positions(new_scene_state, _tick, self._COLLISION_SUBSTEPS)
+        # траектория тела на тике: сэмплы движущегося или одна точка стоящего
+        tracks: Dict[str, list] = {}
+        for npc_id, (x, y, _n) in new_positions.items():
+            if npc_id in samples:
+                tracks[npc_id] = [(float(px), float(py)) for px, py, _z in samples[npc_id]]
+            else:
+                tracks[npc_id] = [(x, y)]
+
+        _k = self._COLLISION_SUBSTEPS
+        events: list[EventDTO] = []
+        seen: set[Tuple[str, str]] = set()
+        ids = sorted(tracks.keys())
+        for i, a_id in enumerate(ids):
+            a_pts = tracks[a_id]
+            for b_id in ids[i + 1 :]:
+                b_pts = tracks[b_id]
+                r_a, m_a = self._body_params(bodies, a_id)
+                r_b, m_b = self._body_params(bodies, b_id)
+                _touch = r_a + r_b
+                for k in range(_k - 1):
+                    p_a, p_b = a_pts[min(k, len(a_pts) - 1)], b_pts[min(k, len(b_pts) - 1)]
+                    dist = math.hypot(p_b[0] - p_a[0], p_b[1] - p_a[1])
+                    if dist >= _touch:
+                        continue
+                    # скорости подшага: (p[k+1] − p[k]) × K — м/тик
+                    n_a, n_b = a_pts[min(k + 1, len(a_pts) - 1)], b_pts[min(k + 1, len(b_pts) - 1)]
+                    v_a = ((n_a[0] - p_a[0]) * _k, (n_a[1] - p_a[1]) * _k)
+                    v_b = ((n_b[0] - p_b[0]) * _k, (n_b[1] - p_b[1]) * _k)
+                    _nrm_vec = (p_b[0] - p_a[0], p_b[1] - p_a[1])
+                    if _nrm_vec == (0.0, 0.0):
+                        _nrm_vec = (v_b[0] - v_a[0], v_b[1] - v_a[1])
+                    _norm_len = math.hypot(_nrm_vec[0], _nrm_vec[1])
+                    _unit = (_nrm_vec[0] / _norm_len, _nrm_vec[1] / _norm_len) if _norm_len > 1e-9 else (0.0, 0.0)
+                    # скорость сближения — проекция относительной скорости (без массы)
+                    _closing = (v_a[0] - v_b[0]) * _unit[0] + (v_a[1] - v_b[1]) * _unit[1]
+                    impulse = collision_impulse(m_a, m_b, v_a, v_b, _nrm_vec)
+                    # покоящееся соприкосновение (оба стояли в контакте и тик
+                    # назад) — не удар: импульс нулевой
+                    pair = (a_id, b_id)
+                    if impulse <= 1e-9 or pair in seen:
+                        continue
+                    seen.add(pair)
+                    event = EventDTO.create(
+                        event_type=EventType.NPC_COLLIDED.value,
+                        source=a_id,
+                        payload={
+                            "actor_id": a_id,
+                            "target_id": b_id,
+                            "impulse": round(impulse, 4),
+                            "closing_speed": round(max(0.0, _closing), 4),
+                            "x": round(p_a[0], 4),
+                            "y": round(p_a[1], 4),
+                            "event_tick": event_tick,
+                        },
+                        visibility="public",
+                        radius=10.0,
+                        persistence_level="working",
+                    )
+                    events.append(event)
+                    logger.info(
+                        f"[COLLISION] {a_id} × {b_id}: impulse={impulse:.3f} (кг·м/тик) at ({p_a[0]:.1f},{p_a[1]:.1f})"
+                    )
+                    break
         return events

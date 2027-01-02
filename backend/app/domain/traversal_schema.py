@@ -112,10 +112,14 @@ def locomotion_speed_mult(value: str) -> float:
 
 
 # Шаг 1.4.4 (ТЗ Ветвь 1): вертикальная кинематика прыжка.
-# Гравитация — калибровочная константа (м/тик²; CANDIDATE — калибровка Шага 1.8).
+# Гравитация мира — вердикт Мастера (2027-01-03): тяжесть планеты ENIGMA =
+# 0.8 земной (constants.WORLD_GRAVITY_M_PER_TICK2); личный множитель тела
+# (gravity_scale, ци-путь) применяется поверх — в точке вызова, не здесь.
 # None = согласовать с дугой: g_eff = 8·arc/T² — тогда траектория тождественна
 # closed-form параболе рендера (z(t) = 4·arc·s·(1−s)) без численного дрейфа.
-TRAVERSAL_GRAVITY: float = 9.8
+from app.domain.constants import WORLD_GRAVITY_M_PER_TICK2
+
+TRAVERSAL_GRAVITY: float = WORLD_GRAVITY_M_PER_TICK2
 
 
 def jump_initial_speed(arc_height: float, seg_duration_ticks: float, gravity: "float | None" = None) -> float:
