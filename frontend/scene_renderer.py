@@ -258,6 +258,7 @@ class SceneRenderer:
         pose_tense: float = 0.0,
         walking: bool = False,
         walk_phase: float = 0.0,
+        move_dir: float | None = None,
     ) -> None:
         """Манекен из частей с ЧЕСТНЫМ поворотом (ADR-466; фидбек Мастера
         2027-01-02: «крутится всё тело, а не голова; клюв — долой»).
@@ -265,8 +266,11 @@ class SceneRenderer:
         Оси тела берутся в мировых координатах и проецируются как пол:
         вперёд = (cos h, sin h), плечи = перпендикуляр. При повороте плечи
         сужаются до профиля — поворот читается на 360°. Свинг шага —
-        смещение стоп вдоль направления, тоже через проекцию (в экранную
-        глубину не прячется — анимация видна всегда).
+        смещение стоп/кистей вдоль НАПРАВЛЕНИЯ ДВИЖЕНИЯ (move_dir; фидбек
+        Мастера 2027-01-02: «качание из стороны в сторону — зачем?» —
+        качаем вдоль походки, не вдоль взгляда), руки — противофазой ногам
+        и с меньшей амплитудой (свободная походка); в покое конечности
+        висят.
         (sx, sy) — точка пола под фигурой.
         """
         _S = SCALE
@@ -288,8 +292,11 @@ class SceneRenderer:
         _sho_w = int((_h / _S) * (0.34 if _is_female else 0.44) * _S / 2)
         _hip_w = int((_h / _S) * 0.30 * _S / 2)
 
-        # свинг шага: смещение стоп вдоль направления (мир), противофаза
+        # свинг шага: вдоль направления движения (мир), противофаза;
+        # руки качаются вполсилы — свободная походка (фидбек Мастера)
+        _swing_dir = move_dir if move_dir is not None else heading
         _swing = math.sin(walk_phase) * (int(_h * 0.11) if walking else 0)
+        _arm_swing = _swing * 0.55
 
         # тень-основание
         _shadow = pygame.Surface((shadow_radius * 2, max(6, shadow_radius)), pygame.SRCALPHA)
@@ -302,13 +309,15 @@ class SceneRenderer:
 
         _line_w = max(3, int(_h * 0.045))
 
-        def _limb(base_off, swing_sign, length, width):
-            """Конечность: от тазобедра/плеча вниз, стопа/кисть качается по fwd."""
+        def _limb(base_off, swing_sign, length, width, amp):
+            """Конечность: от сустава ВНИЗ (свободное висание в покое —
+            фидбек Мастера 2027-01-02: «руки у всех вверх» — рана), кисть/стопа
+            качается по направлению движения."""
             _bx = sx + base_off[0]
             _by = sy + base_off[1] - 2
-            _k = _swing * swing_sign
-            _fx, _fy = math.cos(heading) * (_k / _S), math.sin(heading) * (_k / _S)
-            _ex, _ey = _pt(_bx, _by, _fx, _fy, lift=length)
+            _k = amp * swing_sign
+            _fx, _fy = math.cos(_swing_dir) * (_k / _S), math.sin(_swing_dir) * (_k / _S)
+            _ex, _ey = _pt(_bx, _by, _fx, _fy, lift=-length)
             pygame.draw.line(self.screen, color_body, (_bx, _by), (_ex, _ey), width)
 
         # порядок: смотрит «на север» (от зрителя) — конечности ЗА телом
@@ -318,10 +327,12 @@ class SceneRenderer:
         _arms = [(-_sho_w, -1), (_sho_w, 1)]
 
         def _draw_limbs():
+            # ноги: от тазобедренного сустава вниз до пола
             for _off, _sg in _legs:
-                _limb((_off, 0), _sg, _leg_h - int(_h * 0.04), _line_w)
+                _limb((_off, _hip_y - sy), _sg, _leg_h - int(_h * 0.04), _line_w, _swing)
+            # руки: от плеча вниз до бедра (свободное висание), противофаза ногам
             for _off, _sg in _arms:
-                _limb((_off, _sho_y - sy + 4), _sg * -1, int(_torso_h * 0.9), _arm_w)
+                _limb((_off, _sho_y - sy + 4), _sg, int(_torso_h * 0.9), _arm_w, _arm_swing)
 
         if _facing_away:
             _draw_limbs()
@@ -590,6 +601,13 @@ class SceneRenderer:
                 entity.traversal_status in ("PENDING", "MOVING")
                 or bool(entity.velocity and (abs(entity.velocity[0]) > 0.01 or abs(entity.velocity[1]) > 0.01))
             )
+            # Свободная походка (фидбек Мастера 2027-01-02): конечности
+            # качаются вдоль фактического направления движения, не взгляда
+            _move_dir = (
+                math.atan2(entity.velocity[1], entity.velocity[0])
+                if _walking and entity.velocity and (abs(entity.velocity[0]) > 0.01 or abs(entity.velocity[1]) > 0.01)
+                else None
+            )
             self._draw_figure(
                 sx,
                 sy,
@@ -602,6 +620,7 @@ class SceneRenderer:
                 pose_tense=_pose_tense,
                 walking=_walking,
                 walk_phase=self._anim_t * 9.0,
+                move_dir=_move_dir,
             )
             if is_focused:
                 pygame.draw.ellipse(
