@@ -141,7 +141,7 @@ def _append_direct_reply_reactions(
             reactions.append(reaction)
 
 
-def _scene_name_forms(scene_state: dict) -> list:
+def _scene_name_forms(scene_state: "dict | None") -> list:
     """Имена NPC вселенной сцены для фильтра прямого голоса (ADR: один
     голос на персонажа): name + display_name из npc_positions и name_gate."""
     _names: list = []

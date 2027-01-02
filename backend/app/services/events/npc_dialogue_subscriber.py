@@ -48,6 +48,12 @@ def _levenshtein(a: str, b: str) -> int:
     return prev[-1]
 
 
+# Ленивый морфологический анализатор и флаг предупреждения — модульный кэш
+# (раньше вешались атрибутами на функцию — mypy такое не пропускает).
+_MORPH_CACHE: "Any | None" = None
+_MORPH_WARNED: bool = False
+
+
 def _name_in_text(name: str, text: str) -> bool:
     """Имя NPC прозвучало в тексте реплики? (плейтест 2027-01-02)
 
@@ -74,10 +80,11 @@ def _name_in_text(name: str, text: str) -> bool:
     try:
         import pymorphy3
 
-        _morph = getattr(_name_in_text, "_morph", None)  # noqa: ENIGMA002 — None = ленивая инициализация ниже
+        global _MORPH_CACHE
+        _morph = _MORPH_CACHE
         if _morph is None:
             _morph = pymorphy3.MorphAnalyzer()
-            _name_in_text._morph = _morph
+            _MORPH_CACHE = _morph
         _n_norm_forms = {p.normal_form for p in _morph.parse(name)}
         for word in _re.findall(r"[а-яёa-zА-ЯЁA-Z]{3,}", text):
             if _norm(word)[0] != _n[0]:
@@ -91,12 +98,13 @@ def _name_in_text(name: str, text: str) -> bool:
                 if _levenshtein(_norm(word), _n) <= 2:
                     return True
     except Exception as _morph_err:  # §1.2: отказ морфологии виден, ступени 1-2 остаются
-        if not getattr(_name_in_text, "_warned", False):
+        global _MORPH_WARNED
+        if not _MORPH_WARNED:
             logging.getLogger(__name__).warning(
                 "[NAME-MATCH] морфология недоступна (%s) — имя распознаётся только по точному/регистронезависимому вхождению",
                 _morph_err,
             )
-            _name_in_text._warned = True
+            _MORPH_WARNED = True
     return False
 
 

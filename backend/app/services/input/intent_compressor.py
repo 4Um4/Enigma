@@ -1160,7 +1160,7 @@ class IntentCompressor:
                         }
                         if val and str(val).upper() in _tz_syn:
                             return cast(Optional[_E], TargetZone(_tz_syn[str(val).upper()]))
-                        return cast(Optional[_E], TargetZone.UNDEFINED)
+                        return cast(Optional[_E], TargetZone("UNDEFINED"))
                     if enum_cls is SocialIntent:
                         if val == "clarify":
                             return SocialIntent.NEUTRAL  # type: ignore

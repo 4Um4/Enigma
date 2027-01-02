@@ -21,6 +21,7 @@ Force -> Tissue -> Pain -> Shock -> Functional Loss.
 - Важно, что эти контракты должны быть достаточно абстрактными, чтобы позволить гибкую реализацию механики насилия в будущем, включая возможность добавления новых типов воздействий, новых зон попадания, и более сложных взаимодействий между атакующими и защищающимися NPC. Это обеспечит нам широкие возможности для развития механики насилия в рамках нашей игры, не требуя постоянного изменения контрактов при добавлении новых фич.
 """
 
+import logging
 import random
 from typing import Any, Dict, List, Optional, Tuple, cast
 
@@ -29,6 +30,8 @@ from app.models.delta_payloads import InjuryDTO, PhysiologyPayload
 from app.models.idle_tick import NPCStateSnapshot
 from app.models.impact import ContactLevel, ImpactIntentDTO
 from app.models.state_delta import DeltaDomain, StateDeltas
+
+logger = logging.getLogger(__name__)
 
 # Вероятности попадания по зонам (если не указана конкретная)
 _ZONE_WEIGHTS = {
@@ -146,8 +149,9 @@ def _resolve_zone_from_geometry(defender: "NPCStateSnapshot", rng: random.Random
 
         sub_zones = combat_zones_for_part(rig_zone)
         return sub_zones[0] if len(sub_zones) == 1 else rng.choice(list(sub_zones))
-    except (ValueError, KeyError, TypeError):
+    except (ValueError, KeyError, TypeError) as _zone_err:
         # Неполная/некалиброванная геометрия — не выдумываем зону, fallback наверх
+        logger.warning("[COMBAT] зона из геометрии не разрешена (%s) — fallback наверх", _zone_err)
         return None
 
 

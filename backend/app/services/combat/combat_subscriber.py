@@ -29,7 +29,7 @@ from app.domain.survival_mode import risk_premium_for
 if TYPE_CHECKING:
     # ADR-O-373 (вердикт Q7): аннотации контракта снапшота — только типизация;
     # runtime-импорт NPCStateSnapshot остаётся function-local в билдерах
-    from app.models.idle_tick import NPCStateSnapshot, SnapshotBodyGeometry
+    from app.models.idle_tick import NPCStateSnapshot
 
 from app.domain.constants import ACTION_INTENSITY
 from app.domain.events import EventDTO
@@ -360,7 +360,8 @@ class CombatSubscriber:
                 )
                 for p in raw_parts
             )
-        except (KeyError, TypeError, ValueError):
+        except (KeyError, TypeError, ValueError) as _geo_err:
+            logger.warning("[COMBAT] неполная геометрия рига (%s) — зона из факта не построена", _geo_err)
             return {}  # неполная геометрия — честный fallback
 
         _entry = spatial_entry or {}

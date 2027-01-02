@@ -103,11 +103,11 @@ class GlobalLifeCommitment:
 
     def __post_init__(self) -> None:
         # Строки — легальный вход формы (тесты, снапшоты): нормализация живая,
-        # mypy её не видит (поле аннотировано LifeStance) — unreachable-метка.
+        # поле аннотировано LifeStance, но в рантайм может прийти строка.
         if not isinstance(self.stance, LifeStance):
-            object.__setattr__(self, "stance", LifeStance(self.stance))  # type: ignore[unreachable]
+            object.__setattr__(self, "stance", LifeStance(self.stance))
         if not isinstance(self.state, LifeCommitmentState):
-            object.__setattr__(self, "state", LifeCommitmentState(self.state))  # type: ignore[unreachable]
+            object.__setattr__(self, "state", LifeCommitmentState(self.state))
         if not self.life_commitment_id.startswith("glc_"):
             raise ValueError(f"life_commitment_id обязан начинаться с glc_: {self.life_commitment_id!r}")
         if not self.npc_id:

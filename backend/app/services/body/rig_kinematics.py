@@ -4,12 +4,15 @@
 # Основные сущности: PartWorldBox, part_world_boxes.
 from __future__ import annotations
 
+import logging
 import random
 from dataclasses import dataclass
 from math import cos, hypot, isfinite, sin
 from typing import Mapping, Tuple
 
 from app.domain.traversal import BodyPart, Pose
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(frozen=True)
@@ -363,7 +366,8 @@ def sample_zone_by_geometry(
     validate_body_parts(parts)
     try:
         boxes = part_world_boxes(local_position, body_heading, posture, parts, posture_offsets)
-    except ValueError:
+    except ValueError as _geom_err:
+        logger.warning("[RIG] геометрия части не построена (%s) — fallback в legacy-веса", _geom_err)
         return None
     weights = [part_box_volume(part) for part in parts]
     total = sum(weights)
