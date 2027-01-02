@@ -454,6 +454,9 @@
 - 📁 `dom/snapshot.py` / `dom/embodied_trace.py`
 - **Наблюдаемое проявление NPC.** `npc_id`, `tags` (List[str]). НЕ эмоция!
 - Моторный след: `instability`, `micro_pause`, `action_interruption`.
+- Внешняя физиология (Шаг 1.0, S468): `pallor` (бледность от кровопотери), `breathlessness`
+  (одышка от усталости/боли) — производные фактов `body_state`, поля опциональные (legacy-совместимо).
+  Cue-ключи `PALE` и `SHORT_OF_BREATH` идут в peripheral_cues; наблюдатель не получает чисел состояния (§27 К18, тест `test_body_manifestation_axes.py::test_no_telepathy_in_projection`).
 
 ### 📦 `NPCVisualState`
 - 📁 `dom/presentation.py`
