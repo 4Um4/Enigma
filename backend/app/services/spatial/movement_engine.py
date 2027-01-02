@@ -1166,30 +1166,46 @@ class MovementEngine:
 
         # S140.1 FIX: Если A* вернул ровно 1 узел — NPC уже стоит на цели.
         if path_nodes and len(path_nodes) == 1:
-            _trace.path_status = PathStatus.ALREADY_AT_TARGET
-            logger.debug(
-                f"[MOVEMENT_TRACE] npc={intent.actor_id} status=ALREADY_AT_TARGET node={path_nodes[0].node_id}"
-            )
-            return []
+            # Точная подводка (2027-01-02): узел достигнут, но цель — точка
+            # (target_local_xy, lp цели): добираем последние метры одним
+            # шагом через обычный конвейер (next_node = текущий узел = финал).
+            _exact_xy = getattr(intent, "target_local_xy", None)
+            if _exact_xy is None or (
+                math.hypot(float(_exact_xy[0]) - source_xy[0], float(_exact_xy[1]) - source_xy[1]) <= 0.1
+            ):
+                _trace.path_status = PathStatus.ALREADY_AT_TARGET
+                logger.debug(
+                    f"[MOVEMENT_TRACE] npc={intent.actor_id} status=ALREADY_AT_TARGET node={path_nodes[0].node_id}"
+                )
+                return []
+            next_node = path_nodes[0]
+        else:
+            if not path_nodes or len(path_nodes) < 2:
+                _trace.path_status = PathStatus.NO_PATH
+                _trace.failure = MovementFailure.NO_PATH
+                _trace.reason = f"A* no path to {intent.target_node_id}"
+                logger.warning(
+                    f"[MOVEMENT_TRACE] npc={intent.actor_id} failure={_trace.failure.value} reason={_trace.reason}"
+                )
+                return []
 
-        if not path_nodes or len(path_nodes) < 2:
-            _trace.path_status = PathStatus.NO_PATH
-            _trace.failure = MovementFailure.NO_PATH
-            _trace.reason = f"A* no path to {intent.target_node_id}"
-            logger.warning(
-                f"[MOVEMENT_TRACE] npc={intent.actor_id} failure={_trace.failure.value} reason={_trace.reason}"
-            )
-            return []
+            # Берём первый шаг маршрута (следующий waypoint)
+            next_node = path_nodes[1]
 
         _trace.path_status = PathStatus.VALID_PATH
         _trace.path_nodes = path_nodes
 
-        # Берём первый шаг маршрута (следующий waypoint)
-        next_node = path_nodes[1]
-
         # V8-SP-16.1 FIX: Убрано случайное смещение (_offset_x/_offset_y).
         # Оно уводило NPC за стены (CLEARANCE_FAIL) при движении к boundary nodes.
         target_xy = (next_node.x, next_node.y)
+        # Точная подводка (2027-01-02, проба Б PROBE-01): на ФИНАЛЬНОМ шаге
+        # маршрута целью является точка цели (intent.target_local_xy —
+        # ADR-065 «для подхода к игроку»), не узловая точка: «подошёл, а
+        # удар из 2.8 м» при reach 2.0. Путь из 1 узла (доводка на месте)
+        # тоже финальный — применяется.
+        _tlxy = getattr(intent, "target_local_xy", None)
+        if _tlxy is not None and path_nodes and next_node.node_id == path_nodes[-1].node_id:
+            target_xy = (float(_tlxy[0]), float(_tlxy[1]))
 
         _dist = math.hypot(target_xy[0] - source_xy[0], target_xy[1] - source_xy[1])
 

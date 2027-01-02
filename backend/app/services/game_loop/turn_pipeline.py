@@ -624,36 +624,23 @@ class TurnPipeline:
                 if _target_pos:
                     from app.domain.movement import MacroMovementGoal
 
+                    # Точная подводка (2027-01-02): цель транзита — точка, где
+                    # стоит NPC (target_local_xy, ADR-065), не узловая точка;
+                    # финальный шаг маршрута её исполняет (movement_engine).
+                    _lp_t = scene_state.get("npc_positions", {}).get(_target_id, {}).get("local_position") or {}
                     _player_goal = MacroMovementGoal(
                         actor_id="player",
                         target_node_id=_target_pos,
                         location_id=location,
                         reason="player_action:approach",
                         priority=1.0,
+                        target_local_xy=(
+                            (float(_lp_t["x"]), float(_lp_t["y"]))
+                            if isinstance(_lp_t.get("x"), (int, float)) and isinstance(_lp_t.get("y"), (int, float))
+                            else None
+                        ),
                     )
                     shared_context.pending_movement_intents.append(_player_goal)
-                    # Точная подводка (2027-01-02): узел цели — не точка, где
-                    # стоит NPC (внутри узла до 3+ м; reach 2.0 → «подошёл, а
-                    # удар из 2.8 м»). Носитель обязательства — ПЕРСИСТЕНТНЫЕ
-                    # metadata кампании (прецедент player_world_x/y): сцена-
-                    # overlay тика не переживает служебные ключи между тиками
-                    # (доказано пробой: запись тика 1121 умерла к 1122).
-                    # Исполнитель/стиратель — movement_bridge; xy цели читается
-                    # живьём (догоняет ушедшего).
-                    if _resolved_target_id:
-                        try:
-                            from app.services.campaign_state_service import get_campaign_state_service
-
-                            _csvc = get_campaign_state_service()
-                            _cstate = _csvc.get_campaign_state(campaign_id) if _csvc else None
-                            if _cstate is not None:
-                                _cstate.metadata["exact_approach"] = {
-                                    "actor": "player",
-                                    "target": _resolved_target_id,
-                                    "tick": int(scene_state.get("tick", 0)),
-                                }
-                        except Exception as _ea_err:
-                            logger.warning(f"[EXACT_APPROACH] постановка не удалась: {_ea_err}")
                     logger.warning(f"[PLAYER_MOVE] Injected MacroMovementGoal for player -> {_target_pos}")
 
             # Step 3.2 Stage C2a: Gate MvpController by BodyArbiter + WV.
