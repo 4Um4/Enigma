@@ -4,6 +4,7 @@
 # Основные сущности: PartWorldBox, part_world_boxes.
 from __future__ import annotations
 
+import random
 from dataclasses import dataclass
 from math import cos, hypot, isfinite, sin
 from typing import Mapping, Tuple
@@ -317,3 +318,68 @@ def part_world_boxes(
             )
         )
     return tuple(boxes)
+
+
+def part_box_volume(part: BodyPart) -> float:
+    """Объём AABB части в локальных осях (поворот не меняет произведение размеров)."""
+    return part.size_w * part.size_h * part.size_d
+
+
+def zone_from_point(boxes: Tuple[PartWorldBox, ...], point: Pose) -> str | None:
+    """Возвращает zone_id первой части (детерминированный порядок входа),
+    чей мировой AABB содержит точку; ни одна — None (зона из факта, не из весов).
+    """
+    for box in boxes:
+        if (
+            box.min_x <= point.x <= box.max_x
+            and box.min_y <= point.y <= box.max_y
+            and box.min_z <= point.z <= box.max_z
+        ):
+            return box.zone_id
+    return None
+
+
+def sample_zone_by_geometry(
+    parts: Tuple[BodyPart, ...],
+    body_heading: float,
+    local_position: Pose,
+    posture: str,
+    posture_offsets: Mapping[str, Mapping[str, Pose]],
+    rng: random.Random,
+) -> str | None:
+    """Геометрическое разрешение зоны попадания (Шаг 1.5.5, вердикт Мастера
+    2027-01-02: «зона — из математики, геометрия»).
+
+    Часть выбирается объёмно-взвешенно (вероятность = доля объёма части
+    в силуэте: высокий NPC уязвимее в ноги, ребёнок — в голову, без
+    рукописных весов), точка попадания бросается внутри её мирового AABB —
+    это факт попадания; зона возвращается из факта через zone_from_point.
+    Seeded rng ядра (не wall-clock). Слот D20-кубика Мастера: дискретная
+    лестница бросков заменит uniform-прокатку без смены контракта.
+
+    Возвращает rig zone_id или None (геометрия не калибрована —
+    вызывающий честно падает в legacy-веса).
+    """
+    validate_body_parts(parts)
+    try:
+        boxes = part_world_boxes(local_position, body_heading, posture, parts, posture_offsets)
+    except ValueError:
+        return None
+    weights = [part_box_volume(part) for part in parts]
+    total = sum(weights)
+    if total <= 0.0:
+        return None
+    roll = rng.uniform(0.0, total)
+    accumulator = 0.0
+    chosen_box = boxes[-1]
+    for part, weight, box in zip(parts, weights, boxes):
+        accumulator += weight
+        if roll <= accumulator:
+            chosen_box = box
+            break
+    point = Pose(
+        rng.uniform(chosen_box.min_x, chosen_box.max_x),
+        rng.uniform(chosen_box.min_y, chosen_box.max_y),
+        rng.uniform(chosen_box.min_z, chosen_box.max_z),
+    )
+    return zone_from_point(boxes, point)

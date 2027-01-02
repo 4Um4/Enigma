@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import isfinite
-from typing import Tuple
+from typing import Mapping, Tuple
 
 from app.domain.traversal import BodyPart
 
@@ -19,6 +19,27 @@ HUMANOID_RIG_ZONES: Tuple[str, ...] = (
     "Leg_L",
     "Leg_R",
 )
+
+# Шаг 1.5.2: единый словарь rig-часть → боевые зоны InjuryDTO. Единственный
+# источник соответствия: и риг, и боевая система читают его, чтобы словари
+# не разъехались. Порядок зон внутри части детерминирован (выбор суб-зоны —
+# seeded rng владельца решения, не перебор словаря).
+COMBAT_ZONES_BY_RIG_PART: Mapping[str, Tuple[str, ...]] = {
+    "Head": ("head_skull", "head_face"),
+    "Torso": ("torso_chest", "torso_gut"),
+    "Pelvis": ("torso_groin",),
+    "Arm_L": ("arm_l",),
+    "Arm_R": ("arm_r",),
+    "Leg_L": ("leg_l",),
+    "Leg_R": ("leg_r",),
+}
+
+
+def combat_zones_for_part(zone_id: str) -> Tuple[str, ...]:
+    """Возвращает боевые зоны для rig-части; неизвестная часть — громкая ошибка."""
+    if zone_id not in COMBAT_ZONES_BY_RIG_PART:
+        raise ValueError(f"rig-часть вне единого словаря боевых зон: {zone_id}")
+    return COMBAT_ZONES_BY_RIG_PART[zone_id]
 
 
 @dataclass(frozen=True)

@@ -21,7 +21,7 @@ path: backend/app/services/combat/combat_subscriber.py
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING, Any, List, Optional
+from typing import TYPE_CHECKING, Any, List, Optional, cast
 
 from app.core.loud_getattr import loud_getattr as _lg_la
 from app.domain.survival_mode import risk_premium_for
@@ -29,7 +29,7 @@ from app.domain.survival_mode import risk_premium_for
 if TYPE_CHECKING:
     # ADR-O-373 (вердикт Q7): аннотации контракта снапшота — только типизация;
     # runtime-импорт NPCStateSnapshot остаётся function-local в билдерах
-    from app.models.idle_tick import NPCStateSnapshot
+    from app.models.idle_tick import NPCStateSnapshot, SnapshotBodyGeometry
 
 from app.domain.constants import ACTION_INTENSITY
 from app.domain.events import EventDTO
@@ -134,6 +134,17 @@ class CombatSubscriber:
                 if npc_id == "player":
                     _player_dict_for_snapshot = npc
 
+        # Шаг 1.5.5: read-only проекция пространственной геометрии
+        # (npc_positions: local_position, body_heading) для зонального
+        # разрешения удара из факта; нет сцены — геометрии нет, legacy-веса.
+        _spatial: dict = {}
+        try:
+            _scene = _lg_la(ctx.tick_ctx, "scene_state", None)
+            if isinstance(_scene, dict):
+                _spatial = _scene.get("npc_positions") or {}
+        except AttributeError:
+            _spatial = {}
+
         deltas = []
         events_processed = 0
         missed_targets: list[dict] = []  # Цели вне досягаемости — для DM: {npc_id, distance, max_range}
@@ -194,14 +205,14 @@ class CombatSubscriber:
                     continue
 
             # Получаем снапшоты атакующего и защищающегося
-            attacker_snapshot = self._build_snapshot(intent.actor_id, npc_by_id)
-            defender_snapshot = self._build_snapshot(intent.target_id, npc_by_id)
+            attacker_snapshot = self._build_snapshot(intent.actor_id, npc_by_id, _spatial)
+            defender_snapshot = self._build_snapshot(intent.target_id, npc_by_id, _spatial)
 
             if defender_snapshot is None:
                 # ADR-O-112: Игрок может быть целью. Строим снапшот защиты.
                 # P1 FIX: Передаём player_dict с живым body_state (Rule 60)
                 if intent.target_id == "player":
-                    defender_snapshot = self._make_player_snapshot(_player_dict_for_snapshot)
+                    defender_snapshot = self._make_player_snapshot(_player_dict_for_snapshot, _spatial)
                 else:
                     # Нет цели — нет воздействия (но атакующий устаёт)
                     logger.debug(f"[COMBAT_SUB] target {intent.target_id} not found in npc_by_id, skip")
@@ -210,7 +221,7 @@ class CombatSubscriber:
             # Если атакующий не найден (игрок), строим снапшот из живого body_state
             # P1 FIX: Передаём player_dict с живым body_state (Rule 60)
             if attacker_snapshot is None:
-                attacker_snapshot = self._make_player_snapshot(_player_dict_for_snapshot)
+                attacker_snapshot = self._make_player_snapshot(_player_dict_for_snapshot, _spatial)
 
             # Вызов физического интегратора (Pure Function)
             # IRON RIVER D-1/P0-3 (F3-2): боевой seed — KernelRNG-деривация
@@ -315,7 +326,60 @@ class CombatSubscriber:
         )
 
     @staticmethod
-    def _build_snapshot(npc_id: str, npc_by_id: dict[str, dict]) -> Optional["NPCStateSnapshot"]:
+    def _rig_geometry_fields(
+        npc: Optional[dict],
+        spatial_entry: Optional[dict],
+    ) -> dict:
+        """Шаг 1.5.5: read-only проекция геометрии тела для зонального
+        разрешения удара из факта.
+
+        Пустой dict = геометрия не калибрована/не спроецирована — combat
+        честно падает в legacy-веса зон. Никаких ссылок на живой
+        body_state (проекция, не alias).
+        """
+        caps = ((npc or {}).get("body_capabilities") or {})
+        raw_parts = caps.get("body_parts") or []
+        if not raw_parts:
+            return {}
+        try:
+            from app.domain.traversal import BodyPart
+
+            parts = tuple(
+                BodyPart(
+                    zone_id=str(p["zone_id"]),
+                    offset_x=float(p["offset_x"]),
+                    offset_y=float(p["offset_y"]),
+                    offset_z=float(p["offset_z"]),
+                    size_w=float(p["size_w"]),
+                    size_h=float(p["size_h"]),
+                    size_d=float(p["size_d"]),
+                    mass_share=float(p.get("mass_share", 0.0)),
+                    capsule_axis_x=float(p.get("capsule_axis_x", 0.0)),
+                    capsule_axis_y=float(p.get("capsule_axis_y", 0.0)),
+                    capsule_axis_z=float(p.get("capsule_axis_z", 1.0)),
+                )
+                for p in raw_parts
+            )
+        except (KeyError, TypeError, ValueError):
+            return {}  # неполная геометрия — честный fallback
+
+        _entry = spatial_entry or {}
+        _lp = _entry.get("local_position") or {}
+        if not isinstance(_lp, dict) or _lp.get("x") is None or _lp.get("y") is None:
+            return {}  # нет координаты в сцене — зону из факта не построить
+        return {
+            "local_x": float(_lp["x"]),
+            "local_y": float(_lp["y"]),
+            "body_heading": float(_entry.get("body_heading", 1.5708)),
+            "rig_parts": parts,
+        }
+
+    @staticmethod
+    def _build_snapshot(
+        npc_id: str,
+        npc_by_id: dict[str, dict],
+        spatial: Optional[dict] = None,
+    ) -> Optional["NPCStateSnapshot"]:
         """Строит NPCStateSnapshot из npc_dict.
 
         Использует ту же логику проекции, что и _build_npc_snapshots
@@ -351,7 +415,7 @@ class CombatSubscriber:
         _activity = str(npc.get("activity", "") or npc.get("routine", {}).get("current", "") or "")
         _risk_premium = float(risk_premium_for(body_state, _activity))
 
-        return NPCStateSnapshot(
+        snapshot = NPCStateSnapshot(
             npc_id=npc_id,
             # S2B.5 / ADR-O-373: единая плоская проекция контракта снапшота
             velocity=(
@@ -387,9 +451,22 @@ class CombatSubscriber:
             modifiers=_modifiers,
             statuses=_statuses,
         )
+        # Шаг 1.5.5: геометрия тела защитника — зона удара из факта
+        # (optional-ключи TypedDict; отсутствие = legacy-веса зон)
+        snapshot.update(
+            cast(
+                # partial-геометрия: update легален, все ключи SnapshotBodyGeometry optional
+                "NPCStateSnapshot",
+                CombatSubscriber._rig_geometry_fields(npc, (spatial or {}).get(npc_id)),
+            )
+        )
+        return snapshot
 
     @staticmethod
-    def _make_player_snapshot(player_dict: Optional[dict] = None) -> "NPCStateSnapshot":
+    def _make_player_snapshot(
+        player_dict: Optional[dict] = None,
+        spatial: Optional[dict] = None,
+    ) -> "NPCStateSnapshot":
         """Снапшот игрока для Combat Resolution (ADR-O-112, ADR-128).
 
         P1 FIX: Если player_dict доступен из all_npcs_raw — читаем живой body_state.
@@ -426,7 +503,7 @@ class CombatSubscriber:
         )
         _risk_premium = float(risk_premium_for(_body, _player_activity))
 
-        return NPCStateSnapshot(
+        snapshot: "NPCStateSnapshot" = NPCStateSnapshot(
             npc_id="player",
             stress=0.0,
             relationship_cache={},
@@ -462,3 +539,12 @@ locomotion="",  # Шаг 1.2: контракт снапшота полон
             modifiers=_modifiers,
             statuses=_statuses,
         )
+        # Шаг 1.5.5: геометрия игрока (если есть риг и координата в сцене)
+        snapshot.update(
+            cast(
+                # partial-геометрия: update легален, все ключи SnapshotBodyGeometry optional
+                "NPCStateSnapshot",
+                CombatSubscriber._rig_geometry_fields(player_dict, (spatial or {}).get("player")),
+            )
+        )
+        return snapshot

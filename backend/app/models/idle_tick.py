@@ -20,7 +20,21 @@ from typing import Any, Dict, List, Protocol, Tuple, TypedDict
 from app.models.state_delta import StateDeltas
 
 
-class NPCStateSnapshot(TypedDict):
+class SnapshotBodyGeometry(TypedDict, total=False):
+    """Шаг 1.5.5: геометрия защитника для зонального разрешения удара из факта.
+
+    Опциональные поля (total=False): отсутствие = геометрия не калибрована
+    или не спроецирована билдером — combat честно падает в legacy-веса зон.
+    rig_parts — кортеж BodyPart (app.domain.traversal) профиля тела.
+    """
+
+    local_x: float  # мировая (локальная в сцене) координата X из npc_positions.local_position
+    local_y: float  # мировая (локальная в сцене) координата Y
+    body_heading: float  # ориентация тела в радианах (SSM-поле, ADR-O-315)
+    rig_parts: Tuple[Any, ...]  # части рига из body_capabilities.body_parts
+
+
+class NPCStateSnapshot(SnapshotBodyGeometry):
     """READ-ONLY проекция NPC для idle-обработчиков.
 
     Handlers не видят внутренних деталей scene_state.

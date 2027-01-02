@@ -22,8 +22,9 @@ Force -> Tissue -> Pain -> Shock -> Functional Loss.
 """
 
 import random
-from typing import Any, Dict, List, Tuple, cast
+from typing import Any, Dict, List, Optional, Tuple, cast
 
+from app.domain.traversal import Pose
 from app.models.delta_payloads import InjuryDTO, PhysiologyPayload
 from app.models.idle_tick import NPCStateSnapshot
 from app.models.impact import ContactLevel, ImpactIntentDTO
@@ -96,14 +97,58 @@ def _resolve_contact(
         return ContactLevel.GLANCING
 
 
-def _resolve_target_zone(intent: ImpactIntentDTO, rng: random.Random) -> str:
-    """Определяет куда попало воздействие."""
+def _resolve_target_zone(
+    intent: ImpactIntentDTO,
+    rng: random.Random,
+    defender: Optional["NPCStateSnapshot"] = None,
+) -> str:
+    """Определяет куда попало воздействие.
+
+    Лестница Шага 1.5.5 (вердикт Мастера 2027-01-02): (1) явная зона интента —
+    владелец решения; (2) геометрия тела защитника — зона из факта попадания
+    (объёмно-взвешенная часть, точка внутри её AABB); (3) legacy-веса —
+    честный fallback, когда геометрия не спроецирована (игрок без рига и т.п.).
+    """
     if intent.target_zone:
         return intent.target_zone
+
+    if defender is not None:
+        zone = _resolve_zone_from_geometry(defender, rng)
+        if zone:
+            return zone
 
     zones = list(_ZONE_WEIGHTS.keys())
     weights = list(_ZONE_WEIGHTS.values())
     return rng.choices(zones, weights=weights, k=1)[0]
+
+
+def _resolve_zone_from_geometry(defender: "NPCStateSnapshot", rng: random.Random) -> Optional[str]:
+    """Зона из факта геометрии защитника; None — геометрия неполна (fallback)."""
+    parts = defender.get("rig_parts") or ()
+    local_x = defender.get("local_x")
+    local_y = defender.get("local_y")
+    if not parts or local_x is None or local_y is None:
+        return None
+    try:
+        from app.services.body.rig_kinematics import sample_zone_by_geometry
+
+        rig_zone = sample_zone_by_geometry(
+            parts=tuple(parts),
+            body_heading=float(defender.get("body_heading", 1.5708)),
+            local_position=Pose(float(local_x), float(local_y), 0.0),
+            posture="standing",
+            posture_offsets={"standing": {}},
+            rng=rng,
+        )
+        if rig_zone is None:
+            return None
+        from app.domain.humanoid_rig_profile import combat_zones_for_part
+
+        sub_zones = combat_zones_for_part(rig_zone)
+        return sub_zones[0] if len(sub_zones) == 1 else rng.choice(list(sub_zones))
+    except (ValueError, KeyError, TypeError):
+        # Неполная/некалиброванная геометрия — не выдумываем зону, fallback наверх
+        return None
 
 
 def _calculate_tissue_damage(force: float, contact: ContactLevel, damage_type: str) -> float:
@@ -151,8 +196,8 @@ def resolve_physical_impact(
         )
         return deltas
 
-    # 2. Zone Resolution
-    zone = _resolve_target_zone(intent, rng)
+    # 2. Zone Resolution — зона из факта геометрии защитника (Шаг 1.5.5)
+    zone = _resolve_target_zone(intent, rng, defender)
 
     # 3. Energy Transfer & Tissue Interaction
     structural_damage = _calculate_tissue_damage(intent.force, contact, intent.damage_type)
