@@ -111,12 +111,12 @@ class BehaviorManifestationService:
 
         # Читаем из npc_positions (там лежат дельты и наблюдаемые состояния)
         npc_positions = scene_state.get("npc_positions", {})
-        logger.info(
-            f"[ARCHAE_PRODUCE] npc_pos_count={len(npc_positions)} all_npcs_raw_count={len(all_npcs_raw) if all_npcs_raw else 0}"
-        )
-        print(
-            f"[DIAG_ROSTER] scene_loc={scene_state.get('location_id')} tick={scene_state.get('tick')} pos_keys={list(npc_positions.keys())} raw_n={len(all_npcs_raw or [])} raw={[(n.get('npc_id') or n.get('id'), n.get('location_id'), 'local_position' in n, n.get('position')) for n in (all_npcs_raw or [])[:10]]}"
-        )
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug(
+                "produce_traces: npc_pos=%d raw=%d",
+                len(npc_positions),
+                len(all_npcs_raw or []),
+            )
 
         # Правило X: строим маппинг npc_id → body_state из all_npcs_raw
         # StateApplicator пишет body_state в all_npcs_raw, НЕ в npc_positions
@@ -147,10 +147,13 @@ class BehaviorManifestationService:
             body_state = body_state_map.get(npc_id)
             psyche = psyche_map.get(npc_id, {})
             trace = self._manifest_npc(npc_id, npc_data, body_state, psyche)
-            logger.info(
-                f"[ARCHAE_TRACE_GEN] npc={npc_id} rigid={trace.posture_rigidity:.2f} instab={trace.locomotion_instability:.2f} mpd={trace.micro_pause_density:.2f}"
-            )
-            if trace.locomotion_instability > 0.05 or trace.posture_rigidity > 0.05 or trace.micro_pause_density > 0.05:
+            if (
+                trace.locomotion_instability > 0.05
+                or trace.posture_rigidity > 0.05
+                or trace.micro_pause_density > 0.05
+                or trace.pallor > 0.05
+                or trace.breathlessness > 0.05
+            ):
                 traces.append(trace)
         return traces
 
@@ -179,9 +182,17 @@ class BehaviorManifestationService:
         # S122: Читаем стресс и аффективную нагрузку (§ENIGMA-S72: Эмоция = энергия разрядки)
         stress = float(psyche.get("stress", 0.0)) if psyche else 0.0
         affective_load = float(psyche.get("affective_load", 0.0)) if psyche else 0.0
-        logger.info(
-            f"[ARCHAE_BM] npc={npc_id} has_bs={bool(body_state)} fatigue={fatigue} stress={stress} affect={affective_load} pain={pain} shock={shock_impulse}"
-        )
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug(
+                "manifest npc=%s has_bs=%s fatigue=%s stress=%s affect=%s pain=%s shock=%s",
+                npc_id,
+                bool(body_state),
+                fatigue,
+                stress,
+                affective_load,
+                pain,
+                shock_impulse,
+            )
 
         # Эмоциональные моторные проявления (наблюдаемые, не телепатия)
         # Страх → дрожь, напряжённая поза, застывание
@@ -240,6 +251,20 @@ class BehaviorManifestationService:
             _emo_action_interrupt,
             min(1.0, shock_impulse) if shock_impulse > 0.5 else 0.0,
         )
+
+        # 5. Внешне наблюдаемая физиология (Шаг 1.0, B1.L3):
+        # производные фактов тела — игрок видит «бледен» и «дышит тяжело»,
+        # а не числа состояния (§27: без телепатии).
+        pallor = 0.0
+        if blood_loss > 0.05:
+            pallor = min(1.0, blood_loss * 6.0)
+        breathlessness = 0.0
+        if fatigue > 30.0:
+            breathlessness = min(1.0, (fatigue - 30.0) / 60.0)
+        if pain > 40.0:
+            breathlessness = max(breathlessness, min(1.0, pain / 100.0))
+        if blood_loss > 0.15:
+            breathlessness = max(breathlessness, min(1.0, blood_loss * 2.0))
 
         # P5.3: Generalize BodyConstraint primitive
         _wounds = []
@@ -311,6 +336,8 @@ class BehaviorManifestationService:
             posture_rigidity=posture_rigidity,
             action_interruption=action_interrupt,
             micro_pause_density=micro_pause,
+            pallor=pallor,
+            breathlessness=breathlessness,
             is_frozen=is_frozen,
             is_shaking=is_shaking,
             gait_asymmetry=gait_asymmetry,

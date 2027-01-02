@@ -55,6 +55,12 @@ class PhenomenologyProjectionService:
 
             if getattr(trace, "micro_pause_density", 0.0) > 0.5:
                 cues.append({"npc_id": trace.npc_id, "cue_key": "FREQUENT_PAUSES"})
+            # Шаг 1.0 (B1.L3): внешняя физиология — бледность и одышка.
+            # Игрок видит признаки, а не числа состояния (§27).
+            if getattr(trace, "pallor", 0.0) > 0.4:
+                cues.append({"npc_id": trace.npc_id, "cue_key": "PALE"})
+            if getattr(trace, "breathlessness", 0.0) > 0.5:
+                cues.append({"npc_id": trace.npc_id, "cue_key": "SHORT_OF_BREATH"})
 
             # Правило X: видимые следы физического повреждения (читаем тело, не эмоции)
             _instab = getattr(trace, "locomotion_instability", 0.0)
@@ -118,7 +124,8 @@ class PhenomenologyProjectionService:
                 atm_key = "ATMOSPHERE_UNEASY"
                 atm_intensity = min(1.0, tension_ratio * 0.7)
 
-        logger.info(f"[PERCEPTION_PROJECTOR] Traces={len(traces)} Cues={len(cues)}")
+        if logger.isEnabledFor(logging.DEBUG):
+            logger.debug('PERCEPTION_PROJECTOR traces=%d cues=%d', len(traces), len(cues))
 
         # Cognitive Distortion: влияние состояния аватара на восприятие
         _threat_bias = 0.0

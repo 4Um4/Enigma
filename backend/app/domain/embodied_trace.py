@@ -27,6 +27,10 @@ class EmbodiedTraceDTO:
     gaze_break_rate: float = 0.0  # Отведение взгляда (от низкой compliance/lodge)
     action_interruption: float = 0.0  # Прерванное действие (от shock/path_abort)
     micro_pause_density: float = 0.0  # Частые микро-остановки (от blood_loss/fatigue)
+    # Шаг 1.0 (B1.L3): внешне наблюдаемая физиология — производные фактов тела,
+    # а не числа состояния (§27: игрок видит «бледен», а не blood_loss=0.3)
+    pallor: float = 0.0  # Бледность (от кровопотери), 0-1
+    breathlessness: float = 0.0  # Одышка (от усталости/боли/кровопотери), 0-1
 
     # Производные (вычисляются на фронте для "тупого" рендера)
     is_frozen: bool = False  # posture_rigidity > 0.7

@@ -59,6 +59,10 @@ L = {
     "sym:bleeding": "кровоточит",
     "sym:staggered": "шатается",
     "sym:tense_posture": "напряжён",
+    "sym:limping": "хромает",
+    "sym:arm_guarding": "бережёт руку",
+    "sym:pale": "бледен",
+    "sym:short_of_breath": "тяжело дышит",
     # ── Наблюдаемые физические проявления (НЕ эмоции! тип моторики, не значение) ──
     "manifest:tense": "напряжён",
     "manifest:rigid": "скован",

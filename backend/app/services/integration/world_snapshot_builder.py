@@ -193,6 +193,14 @@ class WorldSnapshotBuilder:
         "FREQUENT_PAUSES": "Часто останавливается",
         "BLOOD_VISIBLE": "Кровь на одежде",
         "PAIN_REACTION": "Держится за рану",
+        "LIMPING": "Хромает",
+        "ARM_GUARDING": "Бережёт руку",
+        "WINCING": "Морщится от боли",
+        "HOLDING_SIDE": "Держится за бок",
+        "BLEEDING": "Кровоточит",
+        "STAGGERED": "Пошатнулся",
+        "PALE": "Бледен как полотно",
+        "SHORT_OF_BREATH": "Тяжело дышит",
     }
 
     _ATM_TEXT_MAP = {
