@@ -239,7 +239,12 @@ class ProbeRunner(sp.ScenarioRunner):
         scene: dict[str, Any] | None = None
 
         # 1) Событийные триггеры (+ лента соседних тиков в pending).
-        for rec in self._trigger_fired():
+        # Сработавший триггер — попадание пробы (2027-01-02: hits_total
+        # считался только из предиката; у проб без filter_spec «hits=0»
+        # врал при сработавшем триггере).
+        _fired = self._trigger_fired()
+        self.hits_total += len(_fired)
+        for rec in _fired:
             self._pending_ticks.update(
                 range(tick + self.cfg.strip_from, tick + self.cfg.strip_to + 1)
             )
