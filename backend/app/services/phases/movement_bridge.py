@@ -97,6 +97,12 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
 
     Мутирует ctx.scene_state через orchestrator._apply_with_shadow_observation.
     """
+    _shared_ctx = getattr(ctx, "shared_context", None)
+    if _shared_ctx is not None:
+        _extra = getattr(_shared_ctx, "pending_movement_intents", None)
+        if _extra:
+            movement_intents = list(movement_intents) + list(_extra)
+            _shared_ctx.pending_movement_intents = []
     if not movement_intents:
         return
 

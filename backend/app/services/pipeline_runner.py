@@ -155,7 +155,17 @@ def build_npc_contexts_from_intents(ctx: Any, mutation: TickMutation) -> None:
     # SLEEP_FIX: Объединяем интенты от Фазы 0 (LifeEngine) и Фазы 5 (DecisionHub),
     # чтобы запланированное движение к кровати не отменялось, если DecisionHub вернул IDLE.
     _phase_5_intents = mutation.movement_intents or []
-    _phase_0_intents = getattr(ctx, "movement_intents", []) or []  # noqa: ENIGMA002
+    _phase_0_intents = getattr(ctx, "movement_intents", []) or []  # noqa: ENIGMA001
+    # Добор shared.pending (2027-01-02): посев в create_tick_context не доезжает
+    # до merge этого же тика (несколько ctx-контуров); pending (инжект хода +
+    # defer точечной подводки approach_exact) — единый хвост, который обязан
+    # исполняться. Писцы pending — контур игрока.
+    _shared_ctx = getattr(ctx, "shared_context", None)
+    if _shared_ctx is not None:
+        _extra = getattr(_shared_ctx, "pending_movement_intents", None) or []
+        if _extra:
+            _phase_0_intents = list(_phase_0_intents) + list(_extra)
+            _shared_ctx.pending_movement_intents = []
     _merged_intents = list(_phase_0_intents)
     for _intent in _phase_5_intents:
         if _intent not in _merged_intents:
