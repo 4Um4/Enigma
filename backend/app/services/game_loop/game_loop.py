@@ -141,6 +141,21 @@ def _append_direct_reply_reactions(
             reactions.append(reaction)
 
 
+def _scene_name_forms(scene_state: dict) -> list:
+    """Имена NPC вселенной сцены для фильтра прямого голоса (ADR: один
+    голос на персонажа): name + display_name из npc_positions и name_gate."""
+    _names: list = []
+    _pos = (scene_state or {}).get("npc_positions") or {}
+    for _d in _pos.values():
+        if isinstance(_d, dict):
+            _names.append(str(_d.get("name") or ""))
+            _names.append(str(_d.get("display_name") or ""))
+    _gate = (scene_state or {}).get("name_gate") or {}
+    if isinstance(_gate, dict):
+        _names.extend(str(v) for v in _gate.values())
+    return [n for n in _names if n and n != "Незнакомец"]
+
+
 # ────────────────────────────────────────────────────────────────────────────────
 # DEGOD ITER5: _PipelineState и build_traces экстрагированы в
 # app/services/game_loop/pipeline_state.py. Re-export сохраняет локальные имена.
@@ -2560,7 +2575,17 @@ class GameLoop:
         # слова молчащего.
         _partner_silent = _bind.status == STATUS_SILENCE
 
-        _dm_text = _dm_response_bound
+        # Один голос на персонажа (критика №3 аудита, вердикт Мастера):
+        # строки прямой речи NPC, вписанные моделью в прозу, изымаются —
+        # голос NPC только у исполнителя реплик, Рассказчик описывает мир.
+        from app.services.verbalization.narrative_speech_filter import strip_npc_direct_speech
+
+        _ss_turn = None
+        if state.shared_context is not None:
+            _ss_turn = state.shared_context.scene_state
+        _dm_text, _stripped = strip_npc_direct_speech(_dm_response_bound, _scene_name_forms(_ss_turn))
+        if _stripped:
+            logger.info("[ONE-VOICE] из нарратива изъяты реплики NPC: %r", _stripped)
         if _dm_text and _dm_text != "Ничего не произошло.":
             # Event Identity (ADR-O-404) + Фаза 3: DM-проза адресуема.
             # DM_NARRATED — observation-only: "Игра предъявила игроку этот
@@ -2874,6 +2899,16 @@ class GameLoop:
         _dm_bound = _bind.text
         _partner_silent = _bind.status == STATUS_SILENCE
 
+        # Один голос на персонажа (паритет с run_turn): прямая речь NPC
+        # в прозе изымается до публикации и persistence.
+        from app.services.verbalization.narrative_speech_filter import strip_npc_direct_speech
+
+        _ss_stream = None
+        if state.shared_context is not None:
+            _ss_stream = state.shared_context.scene_state
+        _dm_bound, _stripped_s = strip_npc_direct_speech(_dm_bound, _scene_name_forms(_ss_stream))
+        if _stripped_s:
+            logger.info("[ONE-VOICE] stream: из нарратива изъяты реплики NPC: %r", _stripped_s)
         if _dm_bound:
             # Журнал + кампейн-память — только проверенный текст (паритет с
             # run_turn: DM_NARRATED + append_journal + persist_dm_response).
