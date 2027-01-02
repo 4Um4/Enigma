@@ -160,8 +160,10 @@ def build_npc_contexts_from_intents(ctx: Any, mutation: TickMutation) -> None:
     # до merge этого же тика (несколько ctx-контуров); pending (инжект хода +
     # defer точечной подводки approach_exact) — единый хвост, который обязан
     # исполняться. Писцы pending — контур игрока.
+    # ТОЛЬКО в сцене игрока: общая очередь съедалась первой локацией итерации
+    # (micro_snap отбивался Atomic-Guard'ом чужой сцены — torn-write).
     _shared_ctx = getattr(ctx, "shared_context", None)
-    if _shared_ctx is not None:
+    if _shared_ctx is not None and "player" in ((ctx.scene_state or {}).get("npc_positions") or {}):
         _extra = getattr(_shared_ctx, "pending_movement_intents", None) or []
         if _extra:
             _phase_0_intents = list(_phase_0_intents) + list(_extra)

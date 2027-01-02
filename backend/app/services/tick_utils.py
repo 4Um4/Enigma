@@ -514,12 +514,12 @@ def create_tick_context(
     # (PipelineContext.pending_movement_intents) и сеются в ctx тика ДО Фазы 5,
     # где pipeline_runner смержит их с NPC-интентами → movement_bridge.
     # Критерий _is_player отсекает time-контекст (interventions=[] → False),
-    # иначе сидирование съело бы интент на пустом _time_ctx.
-    # Диагностика 2027-01-02: точная подводка approach_exact живёт в pending
-    # до завершения макро-транзита (см. movement_bridge), но idle-таки не имеют
-    # player-intervention — микро застревал в pending до следующего хода.
-    # Сеем также при непустом pending (писцы pending — только контур игрока).
-    if shared_context is not None and (getattr(shared_context, "pending_movement_intents", None) or _is_player):
+    # иначе сидирование съело бы интент на пустом _time_ctx (диагностика
+    # 2027-01-02: расширение посева «на непустой pending» заставляло _time_ctx
+    # съедать pending хода до ctx локации — ход умирал в transient-контексте).
+    # Idle-доставка pending — через добор в merge (pipeline_runner) и мост в
+    # movement_bridge, которые читают pending напрямую на любом тике.
+    if _is_player and shared_context is not None:
         _pending = getattr(shared_context, "pending_movement_intents", None)  # noqa: ENIGMA002
         debug_print(
             f"[Z-DIAG] is_player=True pending={len(_pending or [])} "

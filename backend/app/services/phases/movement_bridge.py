@@ -99,7 +99,11 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
     """
     _shared_ctx = getattr(ctx, "shared_context", None)
     if _shared_ctx is not None:
-        _extra = getattr(_shared_ctx, "pending_movement_intents", None)
+        # Досеивание pending — ТОЛЬКО в сцене, где физически есть игрок
+        # (диагностика 2027-01-02: общая очередь съедалась первой локацией
+        # итерации, micro_snap отбивался Atomic-Guard'ом чужой сцены torn-write).
+        _player_in_scene = "player" in ((ctx.scene_state or {}).get("npc_positions") or {})
+        _extra = getattr(_shared_ctx, "pending_movement_intents", None) if _player_in_scene else None
         if _extra:
             movement_intents = list(movement_intents) + list(_extra)
             _shared_ctx.pending_movement_intents = []
