@@ -608,17 +608,21 @@ class TurnPipeline:
             # DEFERRED or WV rejected → movement blocked.
             # _arb_authorized and _wv_rejected computed above (unified gate).
             _sem_action_val = _semantic_field.action_type.value if _semantic_field else ""
+            # Диагностика 2027-01-02 (проба Б PROBE-01): `not _dp_valid`
+            # глушил движение игрока при ЛЮБОМ активном dialogue_partner —
+            # «подойти к Тени» с выбранным партнёром не двигал ноги. Явное
+            # семантическое MOVE (игрок просит ноги, не речь) движёт и при
+            # активном диалоге; речь при партнёре ходит по своему конвейеру.
             if (
                 _sem_action_val == "MOVE"
                 and _resolved_target_id
                 and _arb_authorized
                 and not _wv_rejected
-                and not _dp_valid
             ):
                 _target_id = _resolved_target_id
                 _target_pos = scene_state.get("npc_positions", {}).get(_target_id, {}).get("position", "")
                 if _target_pos:
-                    from app.domain.movement import MacroMovementGoal
+                    from app.domain.movement import LocalSteeringGoal, MacroMovementGoal
 
                     _player_goal = MacroMovementGoal(
                         actor_id="player",
@@ -628,6 +632,21 @@ class TurnPipeline:
                         priority=1.0,
                     )
                     shared_context.pending_movement_intents.append(_player_goal)
+                    # Диагностика 2027-01-02 (проба Б PROBE-01): узел цели — не
+                    # точка, где стоит NPC (внутри узла до 3+ м). После выхода
+                    # на узел макро-цель сворачивается (GATE_B1 collapse), и
+                    # точную подводку добирает микро-интент к local_position
+                    # цели, иначе «подошёл, а удар из 2.8 м» при reach 2.0.
+                    _lp_t = scene_state.get("npc_positions", {}).get(_target_id, {}).get("local_position") or {}
+                    if _lp_t.get("x") is not None and _lp_t.get("y") is not None:
+                        shared_context.pending_movement_intents.append(
+                            LocalSteeringGoal(
+                                actor_id="player",
+                                local_target_xy=(float(_lp_t["x"]), float(_lp_t["y"])),
+                                reason="player_action:approach_exact",
+                                priority=0.9,
+                            )
+                        )
                     logger.warning(f"[PLAYER_MOVE] Injected MacroMovementGoal for player -> {_target_pos}")
 
             # Step 3.2 Stage C2a: Gate MvpController by BodyArbiter + WV.

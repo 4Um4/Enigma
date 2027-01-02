@@ -219,6 +219,30 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
 
         _merged_intents = _resolved_intents
 
+        # Точная подводка «подойти к NPC» (диагностика 2027-01-02, проба Б PROBE-01):
+        # микро-интент approach_exact добирает последние метры до local_position
+        # цели. Пока жив макро-транзит актора (или macro в этой же партии — тогда
+        # микро погибнет в арбитраже S139), микро возвращается в shared pending
+        # и переживает тик; исполняется на первом тике после завершения транзита.
+        # TODO: TTL-гвард от зависшего транзита (петля конечна: транзит конечен).
+        from app.domain.movement import MacroMovementGoal
+
+        _exact = next(
+            (i for i in _merged_intents if getattr(i, "reason", "") == "player_action:approach_exact"),
+            None,
+        )
+        if _exact is not None:
+            _trav = (ctx.scene_state or {}).get("active_traversals", {}).get(_exact.actor_id)
+            _has_macro = any(
+                getattr(i, "actor_id", "") == _exact.actor_id and isinstance(i, MacroMovementGoal)
+                for i in _merged_intents
+            )
+            if _has_macro or (isinstance(_trav, dict) and _trav.get("status") == "MOVING"):
+                _merged_intents.remove(_exact)
+                _shared_ctx = getattr(ctx, "shared_context", None)
+                if _shared_ctx is not None and hasattr(_shared_ctx, "pending_movement_intents"):
+                    _shared_ctx.pending_movement_intents.append(_exact)
+
         orchestrator._apply_drf_scoring_overlay(_merged_intents, ctx)
         me = MovementEngine()
         me.set_spatial_service(_spatial_svc)

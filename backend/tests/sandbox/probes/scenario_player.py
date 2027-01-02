@@ -360,10 +360,18 @@ class ScenarioRunner:
 
         campaign_id = self._world.campaign_id
         player_session_service.heartbeat(campaign_id, self._player_name)
+        # Диагностика 2027-01-02: location был захардкожен как
+        # "tavern_silver_wolf" — файл/ID не существуют (реальный: "tavern",
+        # DEFAULT_LOCATION_ID). Из-за этого fallback позиции игрока
+        # (scene_init._resolve_player_position_fallback) не находил
+        # player_spawn, игрок не регистрировался в npc_positions и
+        # текстовый «подойти» был нем (ранa пробы Б PROBE-01).
+        from app.core.constants import DEFAULT_LOCATION_ID
+
         req = ChatTurnRequest(
             campaign_id=campaign_id,
             world_id="world_1",
-            location="tavern_silver_wolf",
+            location=DEFAULT_LOCATION_ID,
             actions=[PlayerAction(player_name=self._player_name, action=step["action"])],
             dialogue_partner=step.get("partner"),
         )

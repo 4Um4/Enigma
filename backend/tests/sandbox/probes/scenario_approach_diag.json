@@ -1,0 +1,12 @@
+{
+  "name": "approach_diag",
+  "description": "Диагностика 2027-01-02: текстовый APPROACH игрока — инжектируется ли MacroMovementGoal и закрывается ли дистанция",
+  "steps": [
+    { "step": 1, "type": "idle_ticks", "ticks": 10 },
+    { "step": 2, "type": "turn", "action": "подойти к Тени вплотную", "partner": "thief_shadow" },
+    { "step": 3, "type": "idle_ticks", "ticks": 30 }
+  ],
+  "probe": {
+    "until": "tick:60"
+  }
+}

@@ -143,7 +143,33 @@ def _update_player_position(
     # ADR-048: Player как полноправный агент npc_positions. _resolve_reactive_movement ищет position.
     # BUG-SPATIAL-033 FIX: Удалён legacy фоллбэк player_spatial. Чтение позиции только из npc_positions[player].
     if not node.get("position"):
-        node["position"] = ""
+        # Диагностика 2027-01-02 (проба Б PROBE-01): пустой узел игрока делал
+        # текстовый «подойти» немым — MovementEngine строит путь ОТ УЗЛА
+        # (GATE_B1 читает npc_positions[id].position), пусто = путь не строится.
+        # Резолвим узел из координаты тем же источником, что spawn в
+        # scene_factory (_nearest_node_to_xy по editor JSON локации).
+        try:
+            _ed_root = (
+                Path(__file__).resolve().parents[4]
+                / "frontend"
+                / "map_editor"
+                / "campaigns"
+                / str(campaign_id or "")
+                / "locations"
+            )
+            _ed_file = _ed_root / f"{location}.json"
+            if location and _ed_file.exists():
+                import json as _json
+
+                _ed = _json.loads(_ed_file.read_text(encoding="utf-8"))
+                from app.services.scene_state.editor_locator import _nearest_node_to_xy
+
+                node["position"] = _nearest_node_to_xy(_ed, player_position[0], player_position[1])
+                logger.info(f"[SCENE_INIT] player node resolved: {node['position']}")
+        except Exception as _node_err:
+            logger.debug(f"[SCENE_INIT] player node resolve failed: {_node_err}")
+        if not node.get("position"):
+            node["position"] = ""
 
 
 def _sync_game_time(scene_state: dict, shared_context: Any) -> None:
