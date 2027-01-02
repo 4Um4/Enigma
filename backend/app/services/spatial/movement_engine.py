@@ -47,6 +47,8 @@ from app.domain.traversal_schema import (
     MovementPlanResult,
     MovementPlanStatus,
     TraversalProposal,
+    locomotion_speed_mult,
+    traversal_duration_ticks,
 )
 from app.models.spatial_contracts import NodeRole
 from app.services.scene_change import ChangeType, SceneChange
@@ -904,8 +906,9 @@ class MovementEngine:
                 distance += math.hypot(wp[0] - prev_xy[0], wp[1] - prev_xy[1])
                 prev_xy = (wp[0], wp[1])
 
-        speed = intent.body_capabilities.movement_speed
-        duration_ticks = max(1, math.ceil(distance / speed)) if speed > 0 else 1
+        _locomotion = getattr(intent, "locomotion_request", "WALK")
+        speed = intent.body_capabilities.movement_speed * locomotion_speed_mult(_locomotion)
+        duration_ticks = traversal_duration_ticks(distance, intent.body_capabilities.movement_speed, _locomotion)
         topology_version = getattr(svc, "_topology_version", 0)
 
         proposal = TraversalProposal(
@@ -916,6 +919,7 @@ class MovementEngine:
             distance=distance,
             speed=speed,
             duration_ticks=duration_ticks,
+            locomotion=_locomotion,
             source_intent_id=getattr(intent, "intent_id", f"{intent.actor_id}:{intent.reason}"),
             planned_tick=tick,
             topology_version=topology_version,
@@ -992,8 +996,9 @@ class MovementEngine:
                 prev_xy = (wp[0], wp[1])
 
         # 5. Вычисляем длительность
-        speed = intent.body_capabilities.movement_speed
-        duration_ticks = max(1, math.ceil(distance / speed)) if speed > 0 else 1
+        _locomotion = getattr(intent, "locomotion_request", "WALK")
+        speed = intent.body_capabilities.movement_speed * locomotion_speed_mult(_locomotion)
+        duration_ticks = traversal_duration_ticks(distance, intent.body_capabilities.movement_speed, _locomotion)
 
         topology_version = getattr(svc, "_topology_version", 0)
 
@@ -1005,6 +1010,7 @@ class MovementEngine:
             distance=distance,
             speed=speed,
             duration_ticks=duration_ticks,
+            locomotion=_locomotion,
             source_intent_id=getattr(intent, "intent_id", f"{intent.actor_id}:{intent.reason}"),
             planned_tick=tick,
             topology_version=topology_version,

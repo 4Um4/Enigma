@@ -2451,8 +2451,13 @@ class GameScreen:
         _status = str(trav.get("status", "") or "").upper()
         if _status == "PENDING":
             return t("act:heading_to", "направляется к")
+        # Шаг 1.1: режимы локомоции — глагол наблюдения (быстрый бег = бег,
+        # SNEAK/CROUCH — крадётся; FAST_WALK честно остаётся «идёт»)
         _verb_key = {
             "RUN": "act:running_to",
+            "SPRINT": "act:running_to",
+            "SNEAK": "act:sneak_to",
+            "CROUCH": "act:sneak_to",
             "JUMP": "act:jumping_to",
         }.get(_loco, "act:walking_to")
         return t(_verb_key, "идёт к")

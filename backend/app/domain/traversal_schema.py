@@ -6,8 +6,22 @@
 ТОЛЬКО через изменение этого файла.
 
 ADR-XXX: Traversal Schema Canonization.
+
+Мини-ADR (Шаг 1.1, S468; закон №16): расширение контракта режимами локомоции.
+- LocomotionMode (WALK/FAST_WALK/RUN/SPRINT/SNEAK/CROUCH) — данные, не системы;
+- владельцы: заявку режима делает владелец решения (MacroMovementGoal.locomotion_request),
+  факт транзита — traversal_dict['locomotion'] через TraversalProposal (единственный писатель —
+  movement_engine через build_traversal_dict);
+- SSOT множителей — LOCOMOTION_MODES (CANDIDATE до калибровки Шага 1.8); единственная формула
+  длительности — traversal_duration_ticks (ceil(distance / (movement_speed × speed_mult))),
+  других точек вычисления длительности нет;
+- режим не меняет геометрию (узлы/путь/LOS-геометрию) — только длительность и (Шаг 2.5)
+  дальность обнаружения через stealth;
+- легаси JUMP/NONE — честный множитель 1.0, без исключений (детерминизм ядра).
 """
 
+import math
+from enum import Enum
 from typing import Any, Dict, List
 
 # Ключи, которые ОБЯЗАНЫ присутствовать в каждом traversal_dict
@@ -52,6 +66,61 @@ TRAVERSAL_TRANSITIONS: dict[str, set[str]] = {
 }
 
 
+class LocomotionMode(str, Enum):
+    """Режимы локомоции (Шаг 1.1, BUILD_MAP Ф1). Данные, не системы.
+
+    Отдельны от TraversalMode (кинематика сегмента WALK/JUMP/NONE):
+    locomotion — как передвигается тело, TraversalMode — геометрия сегмента.
+    Режим выбирает владелец решения (locomotion_request), физика только
+    исполняет (§22.1); истощение может снизить режим, но не «захотеть» бежать.
+    """
+
+    WALK = "WALK"
+    FAST_WALK = "FAST_WALK"
+    RUN = "RUN"
+    SPRINT = "SPRINT"
+    SNEAK = "SNEAK"
+    CROUCH = "CROUCH"
+
+
+# Калибровочная таблица (CANDIDATE — калибровка по замерам Шага 1.8).
+# speed_mult — множитель базовой скорости BodyCapabilities.movement_speed;
+# load — множитель нагрузки на выносливость (потребитель — Шаг 1.2, стамина-мост);
+# stealth — вклад в маскировку (потребитель — перцепция, Шаг 2.5); влияет на
+# дальность обнаружения, НЕ на геометрию (узлы и путь не меняются).
+LOCOMOTION_MODES: dict[str, dict[str, float]] = {
+    "WALK": {"speed_mult": 1.0, "load": 1.0, "stealth": 0.0},
+    "FAST_WALK": {"speed_mult": 1.4, "load": 1.8, "stealth": 0.1},
+    "RUN": {"speed_mult": 2.0, "load": 3.0, "stealth": 0.2},
+    "SPRINT": {"speed_mult": 3.0, "load": 5.0, "stealth": 0.3},
+    "SNEAK": {"speed_mult": 0.5, "load": 0.8, "stealth": 0.9},
+    "CROUCH": {"speed_mult": 0.4, "load": 0.7, "stealth": 0.8},
+}
+
+# Легаси-значения кинематического TraversalMode в старых данных traversal_dict.
+_LEGACY_LOCOMOTION = {"JUMP", "NONE"}
+
+
+def locomotion_speed_mult(value: str) -> float:
+    """Единственная точка интерпретации locomotion для скорости.
+
+    Неизвестное/легаси-значение (JUMP/NONE) даёт 1.0 — честный WALK,
+    без исключений (детерминизм ядра).
+    """
+    mode = LOCOMOTION_MODES.get(str(value).upper())
+    return float(mode["speed_mult"]) if mode else 1.0
+
+
+def traversal_duration_ticks(distance: float, base_speed: float, locomotion: str = "WALK") -> int:
+    """Единственная формула длительности транзита (Шаг 1.2/1.1).
+
+    duration_ticks = ceil(distance / (base_speed * mult(locomotion))).
+    Геометрию (путь, узлы) не меняет — только длительность.
+    """
+    speed = base_speed * locomotion_speed_mult(locomotion)
+    return max(1, math.ceil(distance / speed)) if speed > 0 else 1
+
+
 def transition_traversal(traversal_dict: Dict[str, Any], new_status: str) -> bool:
     """Выполняет переход статуса traversal через state machine.
 
@@ -86,6 +155,9 @@ def validate_traversal_dict(data: Dict[str, Any]) -> List[str]:
             errors.append(f"missing required key: {key}")
     if data.get("status") not in TRAVERSAL_STATUSES:
         errors.append(f"invalid status: {data.get('status')}")
+    _loco_val = data.get('locomotion')
+    if _loco_val is not None and str(_loco_val).upper() not in (set(LOCOMOTION_MODES) | _LEGACY_LOCOMOTION):
+        errors.append(f'invalid locomotion: {_loco_val}')
     if not isinstance(data.get("path_waypoints"), list):
         errors.append("path_waypoints must be list")
 
@@ -143,6 +215,8 @@ class TraversalProposal:
     # (TARGET_UNKNOWN: legacy-записи/неустановленная цель — не прерывать по reason).
     final_location_id: str = ""
     final_node_id: str = ""
+    # Шаг 1.1: факт режима транзита (заявка — MacroMovementGoal.locomotion_request)
+    locomotion: str = "WALK"
 
 
 class MovementPlanStatus(Enum):
@@ -319,7 +393,7 @@ def build_traversal_dict(proposal: "TraversalProposal") -> Dict[str, Any]:
         "speed": proposal.speed,
         "started_tick": proposal.planned_tick,
         "duration_ticks": proposal.duration_ticks,
-        "locomotion": "WALK",
+        "locomotion": getattr(proposal, "locomotion", "WALK"),
         "status": "PENDING",
         "current_waypoint_idx": 0,
         "segment_modes": list(proposal.segment_modes),  # S132.1: Сохраняем семантику сегментов

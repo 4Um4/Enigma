@@ -45,6 +45,7 @@ L = {
     "act:walking_to": "идёт к",
     "act:running_to": "бежит к",
     "act:jumping_to": "перепрыгивает к",
+    "act:sneak_to": "крадётся к",
     "act:heading_to": "направляется к",
     "act:heading": "направляется",  # [NODE-LABEL-FIX]
     # ── Наблюдаемые симптомы (motor traces → что видит аватар) ──
