@@ -164,6 +164,14 @@ def build_npc_snapshots(
         else:
             _activity = str(npc.get("activity", "") or npc.get("routine", {}).get("current", "") or "")
         _coupling_mode = str((body_state.get("coupling_profile") or {}).get("coupling_mode", "") or "")
+        # Шаг 1.2 (мост 2.1): режим активного транзита — фактическая нагрузка
+        # тела; velocity-писец-призрак демонтирован (ADR-O-458 карта рисков)
+        _locomotion = ""
+        _scene_for_trav = (scene_states or {}).get(_loc)
+        _trav_map = (_scene_for_trav or {}).get("active_traversals") if isinstance(_scene_for_trav, dict) else None
+        _trav = _trav_map.get(npc_id) if isinstance(_trav_map, dict) else None
+        if isinstance(_trav, dict) and str(_trav.get("status", "")) in ("PENDING", "MOVING"):
+            _locomotion = str(_trav.get("locomotion", "WALK") or "WALK")
         _body_mass = float(body_state.get("body_mass", 1.0))
         # SP-4C-C1 (Model C): риск-надбавка = производное (режим, метка
         # активности). Пишется в ПЛОСКУЮ проекцию; писателем режима
@@ -203,6 +211,7 @@ def build_npc_snapshots(
                 velocity=_velocity,
                 activity=_activity,
                 coupling_mode=_coupling_mode,
+                locomotion=_locomotion,
                 body_mass=_body_mass,
                 risk_premium=_risk_premium,
                 affective_load=_affective_load,

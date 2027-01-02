@@ -92,6 +92,28 @@ from app.services.spatial.spatial_event_detector import (
 from app.services.spatial.spatial_service import SpatialService
 
 
+def _npc_bodies_map(all_npcs_raw: Any) -> Dict[str, Dict[str, Any]]:
+    """Шаг 1.2: карта телесного состояния для планирования движения
+    {npc_id: {energy, fatigue, injuries}} — SSOT body_state, read-only.
+    None-поля → дефолты (свежее тело); форма травм — InjuryDTO asdict."""
+    out: dict = {}
+    for _npc in all_npcs_raw or []:
+        if not isinstance(_npc, dict):
+            continue
+        _nid = str(_npc.get("npc_id") or _npc.get("id") or "")
+        if not _nid:
+            continue
+        _bs = _npc.get("body_state") or {}
+        if not isinstance(_bs, dict):
+            continue
+        out[_nid] = {
+            "energy": _bs.get("energy", 100.0),
+            "fatigue": _bs.get("fatigue", 0.0),
+            "injuries": _bs.get("injuries", []),
+        }
+    return out
+
+
 class TickOrchestrator:
     """
     Оркестратор тика мира.
@@ -1807,6 +1829,8 @@ class TickOrchestrator:
                         ctx.scene_state.get("npc_positions", {}),
                         campaign_id=ctx.campaign_id,
                         scene_state=ctx.scene_state,
+                        # Шаг 1.2: телесное состояние (истощение замедляет)
+                        npc_bodies=_npc_bodies_map(getattr(ctx, "all_npcs_raw", None)),
                     )
                     if _changes and self._scene_manager:
                         self._apply_with_shadow_observation(ctx, _changes, phase_label="FAST_PATH_MOVE")

@@ -360,6 +360,7 @@ class CombatSubscriber:
                 else (0.0, 0.0)
             ),
             activity=_activity,
+            locomotion="",  # Шаг 1.2: бой — вне транзита
             coupling_mode=str((body_state.get("coupling_profile") or {}).get("coupling_mode", "") or ""),
             body_mass=float(body_state.get("body_mass", 1.0)),
             risk_premium=_risk_premium,
@@ -453,6 +454,7 @@ class CombatSubscriber:
             ),
             activity=_player_activity,
             coupling_mode=str((_body.get("coupling_profile") or {}).get("coupling_mode", "") or ""),
+locomotion="",  # Шаг 1.2: контракт снапшота полон
             body_mass=float(_body.get("body_mass", 1.0)),
             risk_premium=_risk_premium,
             injuries_by_zone=injuries_by_zone,

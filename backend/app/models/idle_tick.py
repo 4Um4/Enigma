@@ -50,8 +50,11 @@ class NPCStateSnapshot(TypedDict):
     # S2B.5 / ADR-O-373: плоская READ-ONLY проекция для BodyEngine (Phase 0.5).
     # Заполняется билдером снапшотов; mutable-ссылки на body_state ЗАПРЕЩЕНЫ
     # (projection, не alias). combat-билдеры заполняют для единообразия контракта.
-    velocity: Tuple[float, float]  # Скорость — детекция WALK/RUN в BodyEngine
+    velocity: Tuple[float, float]  # Легаси-проекция (писец-призрак; демонтаж Шага 1.2)
     activity: str  # Активность (activity || routine.current — резолвит билдер)
+    # Шаг 1.2 (мост 2.1): режим активного транзита — нагрузка из
+    # LOCOMOTION_MODES (истина движения, не velocity-призрак); "" = нет транзита
+    locomotion: str
     coupling_mode: (
         str  # FULL_WAKE/DROWSY/SLEEP/DEEP_SLEEP/REM (из coupling_profile; S2B6-A: фантомные AWAKE/SLEEPING удалены)
     )

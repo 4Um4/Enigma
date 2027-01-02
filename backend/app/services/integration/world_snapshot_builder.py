@@ -300,13 +300,25 @@ class WorldSnapshotBuilder:
         # (game_loop: страховка BODY_STATE_HEALTHY). Нет NPC в карте →
         # hp=None: фронт не рисует бейдж, не маскирует неизвестность.
         _hp_map: Dict[str, Dict[str, Any]] = {}
+        # ADR-466: телесные данные (пол/рост) из конфига NPC — тот же
+        # all_npcs_raw, что и body_state; отсутствуют → дефолты фронта.
+        _body_map: Dict[str, Dict[str, Any]] = {}
         for _npc in all_npcs_raw or []:
             if not isinstance(_npc, dict):
                 continue
             _nid = str(_npc.get("npc_id") or _npc.get("id") or "")
+            if not _nid:
+                continue
             _bs = _npc.get("body_state")
-            if _nid and isinstance(_bs, dict):
+            if isinstance(_bs, dict):
                 _hp_map[_nid] = _bs
+            _gender_raw = str(_npc.get("gender", "") or "").lower()
+            _g = "female" if "жен" in _gender_raw else ("male" if "муж" in _gender_raw else "")
+            _h = 0.0
+            _caps = _npc.get("body_capabilities")
+            if isinstance(_caps, dict):
+                _h = float(_caps.get("height", 0.0) or 0.0)
+            _body_map[_nid] = {"gender": _g, "height_m": _h}
 
         for npc_id, data in npc_positions.items():
             # ADR-048: player читается через _extract_player_position,
@@ -364,6 +376,8 @@ class WorldSnapshotBuilder:
                     and isinstance(_hp_map[npc_id].get("max_hp"), (int, float))
                     else None
                 ),
+                gender=_body_map.get(npc_id, {}).get("gender", ""),
+                height_m=float(_body_map.get(npc_id, {}).get("height_m", 0.0)),
             )
 
         return result

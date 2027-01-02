@@ -11,7 +11,7 @@
 #     знанием или речью NPC, она просто не публикуется голосом Рассказчика.
 
 import re
-from typing import Dict, List, Tuple
+from typing import List, Tuple
 
 # Лид строки: пробелы/тире перед именем
 _LEAD_RE = re.compile(r"^\s*(?:[-—–*]\s*)?")

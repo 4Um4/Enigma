@@ -50,6 +50,7 @@ from app.domain.traversal_schema import (
     locomotion_speed_mult,
     traversal_duration_ticks,
 )
+from app.domain.vital_state import stamina_speed_modifier
 from app.models.spatial_contracts import NodeRole
 from app.services.scene_change import ChangeType, SceneChange
 from app.services.spatial.local_traversal_planner import LocalTraversalPlanner
@@ -146,7 +147,14 @@ class MovementEngine:
         npc_positions: Optional[Dict] = None,  # ADR-056: Collision Avoidance для LOD0
         campaign_id: Optional[str] = None,  # Для динамической сборки графа чужой локации
         scene_state: Optional[Dict[str, Any]] = None,  # Для SpatialService.build_for_location
+        # Шаг 1.2: телесное состояние планирования {npc_id: {energy, fatigue,
+        # injuries}} — SSOT body_state; None = мостики стамины не работают
+        # (легаси-вызовы — прежняя скорость)
+        npc_bodies: Optional[Dict[str, Dict[str, Any]]] = None,
     ) -> List[SceneChange]:
+        # Проброс телесного состояния в глубину планирования (тик
+        # однопоточен; прецедент set_spatial_service/set_epistemic_store)
+        self._planning_bodies = npc_bodies or {}
         """Обрабатывает список намерений → список SceneChange.
 
         Для каждого intent:
@@ -907,8 +915,24 @@ class MovementEngine:
                 prev_xy = (wp[0], wp[1])
 
         _locomotion = getattr(intent, "locomotion_request", "WALK")
-        speed = intent.body_capabilities.movement_speed * locomotion_speed_mult(_locomotion)
-        duration_ticks = traversal_duration_ticks(distance, intent.body_capabilities.movement_speed, _locomotion)
+        # Шаг 1.2: скорость = база × режим × стамина (истощение/травмы —
+        # стоимость, не veto; SSOT body_state через npc_bodies)
+        _body = (getattr(self, "_planning_bodies", None) or {}).get(
+            str(getattr(intent, "actor_id", "")) or ""
+        )
+        _stamina_mod = (
+            stamina_speed_modifier(
+                float(_body.get("energy", 100.0)),
+                float(_body.get("fatigue", 0.0)),
+                _body.get("injuries"),
+            )
+            if isinstance(_body, dict)
+            else 1.0
+        )
+        speed = intent.body_capabilities.movement_speed * locomotion_speed_mult(_locomotion) * _stamina_mod
+        duration_ticks = traversal_duration_ticks(
+            distance, intent.body_capabilities.movement_speed, _locomotion, stamina_mult=_stamina_mod
+        )
         topology_version = getattr(svc, "_topology_version", 0)
 
         proposal = TraversalProposal(
@@ -997,8 +1021,24 @@ class MovementEngine:
 
         # 5. Вычисляем длительность
         _locomotion = getattr(intent, "locomotion_request", "WALK")
-        speed = intent.body_capabilities.movement_speed * locomotion_speed_mult(_locomotion)
-        duration_ticks = traversal_duration_ticks(distance, intent.body_capabilities.movement_speed, _locomotion)
+        # Шаг 1.2: скорость = база × режим × стамина (истощение/травмы —
+        # стоимость, не veto; SSOT body_state через npc_bodies)
+        _body = (getattr(self, "_planning_bodies", None) or {}).get(
+            str(getattr(intent, "actor_id", "")) or ""
+        )
+        _stamina_mod = (
+            stamina_speed_modifier(
+                float(_body.get("energy", 100.0)),
+                float(_body.get("fatigue", 0.0)),
+                _body.get("injuries"),
+            )
+            if isinstance(_body, dict)
+            else 1.0
+        )
+        speed = intent.body_capabilities.movement_speed * locomotion_speed_mult(_locomotion) * _stamina_mod
+        duration_ticks = traversal_duration_ticks(
+            distance, intent.body_capabilities.movement_speed, _locomotion, stamina_mult=_stamina_mod
+        )
 
         topology_version = getattr(svc, "_topology_version", 0)
 

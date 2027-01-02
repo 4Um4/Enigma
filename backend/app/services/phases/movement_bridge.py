@@ -26,6 +26,28 @@ _RESOLUTION_FAIL_SEEN: Dict[str, int] = {}
 FLEE_PIN_TTL_TICKS = 12
 
 
+def _npc_bodies_map(all_npcs_raw: Any) -> Dict[str, Dict[str, Any]]:
+    """Шаг 1.2: карта телесного состояния для планирования движения
+    {npc_id: {energy, fatigue, injuries}} — SSOT body_state, read-only.
+    None-поля → дефолты (свежее тело); форма травм — InjuryDTO asdict."""
+    out: dict = {}
+    for _npc in all_npcs_raw or []:
+        if not isinstance(_npc, dict):
+            continue
+        _nid = str(_npc.get("npc_id") or _npc.get("id") or "")
+        if not _nid:
+            continue
+        _bs = _npc.get("body_state") or {}
+        if not isinstance(_bs, dict):
+            continue
+        out[_nid] = {
+            "energy": _bs.get("energy", 100.0),
+            "fatigue": _bs.get("fatigue", 0.0),
+            "injuries": _bs.get("injuries", []),
+        }
+    return out
+
+
 def resolve_target_intent(intent: Any, resolver: Any, npc_positions: Dict[str, Dict]) -> tuple:
     """D3-FIX: общий резолв target_intent в адрес движения (оба гейта).
 
@@ -202,12 +224,15 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
         me.set_spatial_service(_spatial_svc)
         # Phase C: персональные знания для PERSONAL_ROUTE GATE
         me.set_epistemic_store(getattr(orchestrator, "_epistemic_store", None))  # noqa: ENIGMA002
+        # Шаг 1.2: телесное состояние → планирование (истощение замедляет)
+        _npc_bodies = _npc_bodies_map(getattr(ctx, "all_npcs_raw", None))
         spatial_changes = me.process_intents(
             _merged_intents,
             tick=ctx.tick_number,
             npc_positions=ctx.scene_state.get("npc_positions", {}),
             campaign_id=ctx.campaign_id,
             scene_state=ctx.scene_state,
+            npc_bodies=_npc_bodies,
         )
 
         if spatial_changes and orchestrator._scene_manager:

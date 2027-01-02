@@ -198,6 +198,31 @@ def _max_zone_loss(injuries: Any, zones: frozenset[str]) -> Dict[str, float]:
     return out
 
 
+from typing import Any as _Any
+
+
+def stamina_speed_modifier(energy: float, fatigue: float, injuries: list[_Any] | None = None) -> float:
+    """Шаг 1.2 (мост 2.2): истощение → множитель скорости планирования.
+
+    SSOT выносливости — body_state.energy/fatigue (новых полей не вводится;
+    К-6: BodySchema.stamina захоронен). Давление через стоимость, не veto
+    (закон №8): истощение замедляет, но не решает «захотеть бежать».
+    Травмы ног — через locomotion_impairment (та же ось, что расход BodyEngine).
+
+    Калибровка CANDIDATE (вердикт-кандидат до замеров Шага 1.8):
+    1.0 (сытой усталости нет) → 0.5 (полное истощение energy=0);
+    fatigue >= 50 добавляет до -30%; ноги сломаны — до -50%.
+    """
+    _e = max(0.0, min(100.0, float(energy)))
+    _f = max(0.0, min(100.0, float(fatigue)))
+    m = 0.5 + 0.5 * min(1.0, _e / 30.0)
+    if _f > 50.0:
+        m *= 1.0 - 0.30 * min(1.0, (_f - 50.0) / 50.0)
+    if injuries:
+        m *= 1.0 - 0.5 * min(1.0, locomotion_impairment(list(injuries)))
+    return max(0.25, m)
+
+
 def locomotion_impairment(injuries: Any) -> float:
     """Совокупная деградация перемещения: 1 − Π(1 − loss) по leg/groin.
 

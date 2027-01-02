@@ -15,6 +15,7 @@ from typing import Any, List
 
 from app.domain.body import is_sleep_coupling
 from app.domain.physiology_loads import PHYSIOLOGICAL_LOADS
+from app.domain.traversal_schema import LOCOMOTION_MODES  # Шаг 1.2: нагрузка режима
 from app.domain.vital_state import locomotion_impairment
 
 logger = logging.getLogger(__name__)
@@ -77,14 +78,13 @@ class BodyEngine:
         if is_sleep_coupling(_coupling):
             return 0.1
 
-        # Velocity → WALK/RUN (movement is expensive)
-        _vel = npc.get("velocity", (0.0, 0.0))
-        if isinstance(_vel, (tuple, list)) and len(_vel) >= 2:
-            _speed = abs(_vel[0]) + abs(_vel[1])
-            if _speed > 0.5:
-                return 0.9  # RUN
-            if _speed > 0.1:
-                return 0.7  # WALK
+        # Шаг 1.2 (мост 2.1): режим транзита — фактическая нагрузка тела
+        # (velocity-ветка демо́нтирована: писец-призрак, ADR-O-458)
+        _loco = str(npc.get("locomotion", "") or "")
+        if _loco:
+            _mode = LOCOMOTION_MODES.get(_loco.upper())
+            if _mode:
+                return float(_mode["load"])
 
         # Activity string → load (ADR-O-373: плоское поле; routine-резолв — в билдере)
         _activity = str(npc.get("activity", "") or "")

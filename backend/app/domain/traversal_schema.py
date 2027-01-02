@@ -111,13 +111,16 @@ def locomotion_speed_mult(value: str) -> float:
     return float(mode["speed_mult"]) if mode else 1.0
 
 
-def traversal_duration_ticks(distance: float, base_speed: float, locomotion: str = "WALK") -> int:
-    """Единственная формула длительности транзита (Шаг 1.2/1.1).
+def traversal_duration_ticks(
+    distance: float, base_speed: float, locomotion: str = "WALK", stamina_mult: float = 1.0
+) -> int:
+    """Единственная формула длительности транзита (Шаги 1.1+1.2).
 
-    duration_ticks = ceil(distance / (base_speed * mult(locomotion))).
+    duration_ticks = ceil(distance / (base_speed * mult(locomotion) * stamina_mult)).
+    Стамина — SSOT body_state (множитель вычислен stamina_speed_modifier).
     Геометрию (путь, узлы) не меняет — только длительность.
     """
-    speed = base_speed * locomotion_speed_mult(locomotion)
+    speed = base_speed * locomotion_speed_mult(locomotion) * max(0.0, float(stamina_mult))
     return max(1, math.ceil(distance / speed)) if speed > 0 else 1
 
 
