@@ -41,6 +41,15 @@ from game_types import (  # noqa: E402
     PlayerFocus,
 )
 from i18n import t  # noqa: E402
+from iso_projection import (  # ADR-466: SSOT проекции (симметрия рендер/клик)
+    ISO_AXONOMETRIC_X as ISO_KX,
+)
+from iso_projection import (
+    ISO_AXONOMETRIC_Y as ISO_KY,
+)
+from iso_projection import (
+    screen_to_world as screen_to_world_iso,
+)
 from keybindings import get_key, load_keybinds  # noqa: E402
 from scene_renderer import SceneRenderer  # noqa: E402
 from text_input import TextInput  # noqa: E402
@@ -247,6 +256,7 @@ def _build_perceived_scene(scene_state: dict, config: PerceptionConfig) -> Perce
 # Плавная интерполяция между DTO-снимками — отдельная задача
 from api_client import ActionQueue, create_game_gateway  # noqa: E402
 from constants import DIALOGUE_BULLET_TIME_DIVISOR  # noqa: E402
+from constants import SCALE_PIXELS_PER_METER as SCALE  # noqa: E402  # ADR-466
 from end_screen_renderer import EndScreenRenderer  # noqa: E402
 from i18n import activity_ru, manifest_color  # noqa: E402
 
@@ -2647,11 +2657,12 @@ class GameScreen:
         _world_px, _world_py = px, py
         if resolver is not None and world_ctx is not None:
             _world_px, _world_py = resolver.local_to_world(px, py, location_id)
-        cam_x = _world_px * 40 - self.screen.get_width() // 2
-        cam_y = _world_py * 40 - self.screen.get_height() // 2
+        # ADR-466: камера и клик — одна изопроекция (симметрия с рендером);
+        # клик интерпретируется на плоскости пола (wz=0)
+        cam_x = self.screen.get_width() // 2 - int((_world_px - _world_py) * ISO_KX * SCALE)
+        cam_y = self.screen.get_height() // 2 - int((_world_px + _world_py) * ISO_KY * SCALE)
 
-        world_x = (pos[0] + cam_x) / 40
-        world_y = (pos[1] + cam_y) / 40
+        world_x, world_y = screen_to_world_iso(pos[0], pos[1], cam_x, cam_y, SCALE, zoom=1.0, wz=0.0)
 
         best_npc = None
         best_dist = 1.5

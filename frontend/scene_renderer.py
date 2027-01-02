@@ -13,10 +13,8 @@ path: /frontend/scene_renderer.py
 import logging
 
 logger = logging.getLogger(__name__)
-import json
 import math  # noqa: E402
 import random  # noqa: E402
-from pathlib import Path
 from typing import Dict, List, Optional, Tuple  # noqa: E402
 
 import pygame  # noqa: E402
@@ -41,10 +39,20 @@ from game_types import (  # noqa: E402
     PerceivedScene,
 )
 from i18n import health_word  # noqa: E402  # П3: слово шкалы здоровья (данные)
-from map_editor.sprite_registry import get_entity_sprite, sprite_registry  # noqa: E402
-
-# S176: Путь к файлам кампаний для загрузки кастомных спрайтов
-_CAMPAIGN_DIR = Path(__file__).parent / "map_editor" / "campaigns"
+from iso_projection import (  # noqa: E402  # ADR-466: SSOT проекции (игра и редактор)
+    ISO_AXONOMETRIC_X as ISO_KX,
+)
+from iso_projection import (
+    ISO_AXONOMETRIC_Y as ISO_KY,
+)
+from iso_projection import (
+    iso_box_faces,
+    world_polygon,
+)
+from iso_projection import (
+    world_to_screen as _iso_w2s,
+)
+from map_editor.sprite_registry import sprite_registry  # noqa: E401,F401  # ADR: единый реестр спрайтов игра=редактор; потребители вернутся с ART PIPELINE (спрайты за «театром теней»)
 from perceptual_momentum import ManifestationProfile, PerceptualMomentum  # noqa: E402
 from presentation_firewall import sanitize_perceptual_input  # noqa: E402
 
@@ -59,24 +67,6 @@ class SceneRenderer:
         ] = {}  # ADR-037: Для Temporal Assembly Delay (x, y, z)
         self._hover_npc_id: Optional[str] = None  # The Fool v2: Для тултипов наблюдений
 
-        # S176: Кэш кастомных спрайтов из JSON карт (id -> [sheet, x, y, w, h])
-        self._custom_sprites = {}
-        if _CAMPAIGN_DIR.exists():
-            for camp_dir in _CAMPAIGN_DIR.iterdir():
-                loc_dir = camp_dir / "locations"
-                if loc_dir.exists():
-                    for json_file in loc_dir.glob("*.json"):
-                        try:
-                            with open(json_file, "r", encoding="utf-8-sig") as f:
-                                data = json.load(f)
-                            for npc in data.get("npcs", []):
-                                if npc.get("sprite"):
-                                    self._custom_sprites[npc["ref_id"]] = npc["sprite"]
-                            for obj in data.get("objects", []):
-                                if obj.get("sprite"):
-                                    self._custom_sprites[obj["id"]] = obj["sprite"]
-                        except Exception:
-                            continue
         self.font_small = pygame.font.SysFont(FONT_NAME_MAIN, FONT_SIZE_SMALL)
         self.font_audio = pygame.font.SysFont(FONT_NAME_MAIN, FONT_SIZE_AUDIO, italic=True)
         self.font_body = pygame.font.SysFont(FONT_NAME_MAIN, FONT_SIZE_BODY)
@@ -129,9 +119,9 @@ class SceneRenderer:
             #     logger.debug(f"[RENDER_TRACE] blood={profile.blood_visibility:.2f}, tunnel={profile.attention_tunneling:.2f}, noise={profile.visual_instability:.2f}")
 
         # Камера центрирована на игроке + Motion Bias (мир "давит" на игрока)
-        cam_x = player_xy[0] * SCALE - self.screen.get_width() // 2
-        cam_y = player_xy[1] * SCALE - self.screen.get_height() // 2
-
+        # ADR-466: центровка в изопроекции — игрок проецируется в центр экрана
+        cam_x = self.screen.get_width() // 2 - int((player_xy[0] - player_xy[1]) * ISO_KX * SCALE)
+        cam_y = self.screen.get_height() // 2 - int((player_xy[0] + player_xy[1]) * ISO_KY * SCALE)
         # ADR-037: Motion Bias — снос камеры давлением среды
         cam_x -= int(profile.motion_bias[0] * SCALE * 2)
         cam_y -= int(profile.motion_bias[1] * SCALE * 2)
@@ -246,23 +236,26 @@ class SceneRenderer:
         if blood_vis > 0.01 or tunnel_factor > 0.01:
             self.screen.blit(overlay, (0, 0))
 
-    def _w2s(self, wx: float, wy: float, cam_x: float, cam_y: float) -> Tuple[int, int]:
-        """Мировые координаты (метры) → экранные (пиксели)"""
-        return int(wx * SCALE - cam_x), int(wy * SCALE - cam_y)
+    def _w2s(self, wx: float, wy: float, cam_x: float, cam_y: float, wz: float = 0.0) -> Tuple[int, int]:
+        """Мировые метры → экран: изометрия ADR-466 (iso_projection — SSOT)"""
+        return _iso_w2s(wx, wy, wz, cam_x, cam_y, SCALE)
 
     def _draw_floor(self, w: float, h: float, cam_x: float, cam_y: float) -> None:
-        """Single-chunk floor (legacy compatibility)."""
-        sx, sy = self._w2s(0, 0, cam_x, cam_y)
-        sw, sh = int(w * SCALE), int(h * SCALE)
-        pygame.draw.rect(self.screen, _COLORS["floor_dim"], (sx, sy, sw, sh))
+        """Single-chunk floor: ромб изометрии (ADR-466)."""
+        diamond = world_polygon([(0, 0, 0), (w, 0, 0), (w, h, 0), (0, h, 0)], cam_x, cam_y, SCALE)
+        pygame.draw.polygon(self.screen, _COLORS["floor_dim"], diamond)
 
     def _draw_floors(self, floor_rects: list, cam_x: float, cam_y: float) -> None:
-        """Multi-chunk floors (S80.3b). Рисует пол для каждого видимого чанка."""
+        """Multi-chunk floors (S80.3b): ромбы изометрии для каждого чанка."""
         for rect in floor_rects:
             ox, oy, w, h = rect[0], rect[1], rect[2], rect[3]
-            sx, sy = self._w2s(ox, oy, cam_x, cam_y)
-            sw, sh = int(w * SCALE), int(h * SCALE)
-            pygame.draw.rect(self.screen, _COLORS["floor_dim"], (sx, sy, sw, sh))
+            diamond = world_polygon(
+                [(ox, oy, 0), (ox + w, oy, 0), (ox + w, oy + h, 0), (ox, oy + h, 0)],
+                cam_x,
+                cam_y,
+                SCALE,
+            )
+            pygame.draw.polygon(self.screen, _COLORS["floor_dim"], diamond)
 
     def _draw_walls(
         self,
@@ -271,14 +264,18 @@ class SceneRenderer:
         cam_y: float,
         scene: PerceivedScene,
     ) -> None:
-        # Собираем ID препятствий которые игрок видит — стены рядом с ними ярче
-        _visible_obstacle_ids = {e.entity_id for e in scene.entities if e.visible and e.entity_type == "object"}
-
+        # ADR-466: стена — проволочный объём теневого театра (низ, верх, стойки);
+        # данные (x1,y1)-(x2,y2) не меняются, высота — CANDIDATE до Шага 3.2.
         for wall in walls:
-            x1, y1 = self._w2s(wall["x1"], wall["y1"], cam_x, cam_y)
-            x2, y2 = self._w2s(wall["x2"], wall["y2"], cam_x, cam_y)
+            x1, y1 = self._w2s(wall["x1"], wall["y1"], cam_x, cam_y, wz=0.0)
+            x2, y2 = self._w2s(wall["x2"], wall["y2"], cam_x, cam_y, wz=0.0)
+            x1t, y1t = self._w2s(wall["x1"], wall["y1"], cam_x, cam_y, wz=self.WALL_HEIGHT)
+            x2t, y2t = self._w2s(wall["x2"], wall["y2"], cam_x, cam_y, wz=self.WALL_HEIGHT)
             color = _COLORS["wall_visible"]
-            pygame.draw.line(self.screen, color, (x1, y1), (x2, y2), 3)
+            pygame.draw.line(self.screen, color, (x1, y1), (x2, y2), 2)
+            pygame.draw.line(self.screen, color, (x1t, y1t), (x2t, y2t), 2)
+            pygame.draw.line(self.screen, color, (x1, y1), (x1t, y1t), 2)
+            pygame.draw.line(self.screen, color, (x2, y2), (x2t, y2t), 2)
 
     def _draw_entities(
         self,
@@ -292,6 +289,11 @@ class SceneRenderer:
         # Подписи и attention-выделение перенесены в _draw_obstacles.
         pass
 
+    # ADR-466: высота стены в метрах (CANDIDATE до авторских данных Шага 3.2)
+    WALL_HEIGHT = 2.5
+    # Высоты объектов (CANDIDATE): честный псевдообъём мебели; авторское
+    # size.d (Шаг 3.2) приоритетнее таблицы.
+    _OBJECT_HEIGHTS = {"bed": 0.6, "table": 0.75, "chair": 0.45, "bench": 0.45, "door": 2.0, "window": 1.2}
     # S81: Типы объектов, которые проходимы (не блокируют движение)
     _PASSABLE_TYPES = {"door", "door_transition", "transition", "window"}
 
@@ -302,71 +304,44 @@ class SceneRenderer:
         cam_y: float,
         bed_occupancy: Dict[str, str],
     ) -> None:
-        """Отрисовывает мебель и препятствия из spatial_obstacles (top-left координаты).
-        Проходимые объекты (двери) рисуются полупрозрачными."""
+        """Мебель — объекты с псевдообъёмом (ADR-466; Мастер 2027-01-02).
+        Высота: size.d из карт, фолбэк — таблица по типу (Шаг 3.2 уточнит)."""
         for obj in obstacles:
-            # Бэкенд отдаёт x, y как левый верхний угол (scene_state_manager:560)
             ox = obj.get("x", 0)
             oy = obj.get("y", 0)
             ow = obj.get("w", 1)
             oh = obj.get("h", 1)
-
-            sx, sy = self._w2s(ox, oy, cam_x, cam_y)
-            sw, sh = int(ow * SCALE), int(oh * SCALE)
-
             obj_type = obj.get("type", "")
-            # Data-driven: passability.walk приоритетнее type-хардкода
             is_passable = obj.get("passability", {}).get("walk", False) or obj_type in self._PASSABLE_TYPES
-
-            # S176 FIX: Приоритет кастомного спрайта из кэша (id объекта)
-            sprite_info = self._custom_sprites.get(obj.get("id"))
-            sprite = None
-            if sprite_info:
-                if len(sprite_info) >= 5:
-                    _t = int(sprite_info[5]) if len(sprite_info) > 5 else 220
-                    _o = int(sprite_info[6]) if len(sprite_info) > 6 else 1
-                    sprite = sprite_registry.get_rect(
-                        sprite_info[0],
-                        int(sprite_info[1]),
-                        int(sprite_info[2]),
-                        int(sprite_info[3]),
-                        int(sprite_info[4]),
-                        _t,
-                        _o,
-                    )
-                elif len(sprite_info) >= 3:
-                    sprite = sprite_registry.get(sprite_info[0], sprite_info[1], sprite_info[2])
-
-            if sprite and sw > 0 and sh > 0:
-                scaled = pygame.transform.scale(sprite, (sw, sh))
-                if is_passable:
-                    # Полупрозрачный рендер для проходимых объектов
-                    scaled.set_alpha(160)
-                self.screen.blit(scaled, (sx, sy))
+            _obj_h = float(obj.get("d") or self._OBJECT_HEIGHTS.get(obj_type, 0.5))
+            _faces = iso_box_faces(ox, oy, 0.0, ow, oh, _obj_h, cam_x, cam_y, SCALE)
+            if is_passable:
+                _c = AGGRESSION_COLORS["peaceful_interaction"]
+                for _poly in _faces.values():
+                    pygame.draw.polygon(self.screen, _c, _poly, 1)
             else:
-                # BUG-S81: Препятствия рисуются как прямоугольники (fallback-логика).
-                if is_passable:
-                    # Проходимые объекты — пунктирная рамка
-                    color = AGGRESSION_COLORS["peaceful_interaction"]
-                    pygame.draw.rect(self.screen, color, (sx, sy, sw, sh), 1, border_radius=3)
-                else:
-                    pygame.draw.rect(
-                        self.screen,
-                        _COLORS["obstacle_visible"],
-                        (sx, sy, sw, sh),
-                        border_radius=3,
-                    )
+                _c_top = _COLORS["obstacle_visible"]
+                _c_side = tuple(max(0, ch - 45) for ch in _c_top)
+                pygame.draw.polygon(self.screen, _c_side, _faces["left"])
+                pygame.draw.polygon(self.screen, _c_side, _faces["right"])
+                pygame.draw.polygon(self.screen, _c_top, _faces["top"])
+                pygame.draw.polygon(self.screen, _c_side, _faces["top"], 1)
 
-            # Подпись спящего: объект занят, игрок видит имя над кроватью/палаткой.
-            # Стиль имени тот же, что у NPC (name_style из верстака), чтобы
-            # подпись читалась как «имя персонажа», а не как служебная метка.
+            # Подпись спящего: над верхней гранью, по центру (стиль имени NPC)
             _sleeper = bed_occupancy.get(obj.get("id", ""))
             if _sleeper:
                 _ns = getattr(self, "name_style", None)
                 _color = _ns.token("text_muted") if _ns is not None else COLOR_TEXT_DIM
                 _label = self.font_small.render(_sleeper, True, _color)
-                # Над верхним краем объекта, по центру (sx, sy — левый верх).
-                self.screen.blit(_label, (sx + sw // 2 - _label.get_width() // 2, sy - _label.get_height() - 2))
+                _sx2, _sy2 = self._w2s(ox, oy, cam_x, cam_y)
+                _sw2 = int(ow * SCALE)
+                self.screen.blit(
+                    _label,
+                    (
+                        _sx2 + _sw2 // 2 - _label.get_width() // 2,
+                        _sy2 - int(_obj_h * SCALE) - _label.get_height() - 2,
+                    ),
+                )
 
     def _draw_npcs(
         self,
@@ -455,81 +430,6 @@ class SceneRenderer:
 
             is_focused = entity.entity_id == focus_id
 
-            # S176 FIX: Приоритет кастомного спрайта из кэша
-            sprite_info = self._custom_sprites.get(entity.entity_id)
-            sprite = None
-            _need_flip = False
-
-            # S177: Поддержка 8-направлений для NPC (dict)
-            if isinstance(sprite_info, dict):
-                # LERP сглаживание heading
-                _target_heading = getattr(entity, "body_heading", 1.5708)
-                _prev_heading = self._prev_npc_headings.get(entity.entity_id, _target_heading)
-                _diff = (_target_heading - _prev_heading + math.pi) % (2 * math.pi) - math.pi
-                _heading = _prev_heading + _diff * 0.15
-                self._prev_npc_headings[entity.entity_id] = _heading
-
-                # Перевод радиан в 8 направлений (0: E, 1: SE, 2: S, 3: SW, 4: W, 5: NW, 6: N, 7: NE)
-                # Pygame Y инвертирован, поэтому -math.degrees
-                _deg = math.degrees(_heading) % 360
-                _dir_idx = int((_deg + 22.5) // 45) % 8
-                _dir_map = ["E", "SE", "S", "SW", "W", "NW", "N", "NE"]
-                _target_dir = _dir_map[_dir_idx]
-
-                # Фоллбэк: если нет диагоналей, ищем ортогональные
-                _dir_keys = [_target_dir]
-                if _target_dir in ("SE", "NE"):
-                    _dir_keys.append("E")
-                elif _target_dir in ("SW", "NW"):
-                    _dir_keys.append("W")
-                elif _target_dir == "E":
-                    _dir_keys.extend(["SE", "NE"])
-                elif _target_dir == "W":
-                    _dir_keys.extend(["SW", "NW"])
-                elif _target_dir == "N":
-                    _dir_keys.append("NE")  # Заглушка
-                elif _target_dir == "S":
-                    _dir_keys.append("SE")  # Заглушка
-
-                _chosen_asset = None
-                for _dk in _dir_keys:
-                    if _dk in sprite_info:
-                        _chosen_asset = sprite_info[_dk]
-                        break
-                if _chosen_asset is None:
-                    _chosen_asset = next(iter(sprite_info.values()), None)
-
-                # S177: Авто-зеркалирование E <-> W. Если левый спрайт совпадает с правым — флипаем
-                if _target_dir in ("W", "SW", "NW"):
-                    _e_asset = sprite_info.get("E") or sprite_info.get("SE") or sprite_info.get("NE")
-                    if _chosen_asset == _e_asset:
-                        _need_flip = True
-                elif _target_dir in ("E", "SE", "NE"):
-                    _w_asset = sprite_info.get("W") or sprite_info.get("SW") or sprite_info.get("NW")
-                    if _chosen_asset == _w_asset:
-                        _need_flip = True
-
-                sprite_info = _chosen_asset
-
-            if sprite_info and isinstance(sprite_info, list):
-                if len(sprite_info) >= 5:
-                    _t = int(sprite_info[5]) if len(sprite_info) > 5 else 220
-                    _o = int(sprite_info[6]) if len(sprite_info) > 6 else 1
-                    sprite = sprite_registry.get_rect(
-                        sprite_info[0],
-                        int(sprite_info[1]),
-                        int(sprite_info[2]),
-                        int(sprite_info[3]),
-                        int(sprite_info[4]),
-                        _t,
-                        _o,
-                    )
-                elif len(sprite_info) >= 3:
-                    sprite = sprite_registry.get(sprite_info[0], sprite_info[1], sprite_info[2])
-
-            if not sprite:
-                sprite = get_entity_sprite(entity.entity_id) or get_entity_sprite("person")
-
             # S176 FIX: Базовый размер NPC уменьшен на 20% для баланса
             npc_size = 90 if is_focused else 76
             radius = npc_size // 2
@@ -554,39 +454,25 @@ class SceneRenderer:
             # S168: Pose Tense - визуализация напряжения тела
             _pose_tense = getattr(entity, "pose_tense", 0.0)
 
-            if sprite:
-                # S176 FIX: Сохраняем пропорции NPC
-                sw, sh = sprite.get_size()
-                ratio = min(npc_size / sw, npc_size / sh)
-                nw, nh = int(sw * ratio), int(sh * ratio)
-                scaled = pygame.transform.smoothscale(sprite, (nw, nh))
-                # S177: Если нужно зеркало (E<->W), применяем flip
-                if _need_flip:
-                    scaled = pygame.transform.flip(scaled, True, False)
-                _rect = scaled.get_rect(center=(sx, sy))
-                self.screen.blit(scaled, _rect)
-
-                if is_focused:
-                    pygame.draw.circle(
-                        self.screen, (255, 255, 255), (sx, sy), npc_size // 2 + 2, 2
-                    )  # Белый контур фокуса
-                elif _pose_tense > 0.5:
-                    # Красный жёсткий контур при напряжении
-                    pygame.draw.circle(self.screen, (200, 50, 50), (sx, sy), npc_size // 2 + 2, 2)
+            # ADR-466 «театр теней» (Мастер 2027-01-02): NPC — капсула
+            # (тень + тело + голова), рост честной шкалы; heading ведёт голову.
+            _shadow = pygame.Surface((radius * 2, max(6, radius)), pygame.SRCALPHA)
+            pygame.draw.ellipse(_shadow, (0, 0, 0, 90), _shadow.get_rect())
+            self.screen.blit(_shadow, (sx - radius, sy - radius // 2))
+            _body_h = int(1.15 * SCALE)
+            _body_w = int(0.5 * SCALE)
+            _body_rect = pygame.Rect(sx - _body_w // 2, sy - _body_h, _body_w, _body_h)
+            if _pose_tense > 0.5:
+                _body_color = (200, 50, 50)
             else:
-                # S168: Цвет треугольника меняется на красный при напряжении
-                if _pose_tense > 0.5:
-                    color = (200, 50, 50)
-                else:
-                    color = _COLORS["npc_focused"] if is_focused else _COLORS["npc_body"]
-                # NEW-ORIENT-002 FIX: Рисуем треугольник вместо круга, чтобы была видна ориентация
-                # _heading уже вычислен и сглажен выше (NEW-SPATIAL-003 FIX)
-                _tip = (sx + 12 * math.cos(_heading), sy + 12 * math.sin(_heading))
-                _left = (sx + 8 * math.cos(_heading + 2.5), sy + 8 * math.sin(_heading + 2.5))
-                _right = (sx + 8 * math.cos(_heading - 2.5), sy + 8 * math.sin(_heading - 2.5))
-                pygame.draw.polygon(self.screen, color, [_tip, _left, _right])
-                if is_focused:
-                    pygame.draw.circle(self.screen, (255, 255, 255), (sx, sy), radius, 2)  # Белый контур периферии
+                _body_color = _COLORS["npc_focused"] if is_focused else _COLORS["npc_body"]
+            pygame.draw.ellipse(self.screen, _body_color, _body_rect)
+            pygame.draw.ellipse(self.screen, _body_color, _body_rect, 1)
+            _head_r = max(4, int(0.16 * SCALE))
+            _head_c = (sx + int(6 * math.cos(_heading)), sy - _body_h - _head_r + 2)
+            pygame.draw.circle(self.screen, _body_color, _head_c, _head_r)
+            if is_focused:
+                pygame.draw.ellipse(self.screen, (255, 255, 255), _body_rect.inflate(6, 6), 2)
 
             # Имя по confidence; S3.8: цвет — из мирового стиля верстака
             # (name_style), фоллбэк — прежние семантические литералы;
@@ -792,20 +678,19 @@ class SceneRenderer:
     ) -> dict:
         import math  # noqa: E402
 
-        sx, sy = self._w2s(xy[0], xy[1], cam_x, cam_y)
-        # Форма стрелки: увеличена для читаемости взгляда поверх PNG текстур
-        base_points = [
-            (16, 0),  # Наконечник
-            (-8, -11),  # Левое крыло
-            (-8, 11),  # Правое крыло
-        ]
-        cos_a = math.cos(facing)
-        sin_a = math.sin(facing)
-        # Поворот точек вокруг (0,0) и смещение к позиции на экране (sx, sy)
-        points = [(bx * cos_a - by * sin_a + sx, bx * sin_a + by * cos_a + sy) for bx, by in base_points]
-        # Яркий контур 3px для видимости поверх любых текстур
-        pygame.draw.polygon(self.screen, _COLORS["player_body"], points)
-        pygame.draw.polygon(self.screen, (200, 230, 255), points, 3)  # Светло-голубой контур зоны
+        # ADR-466: игрок — капсула в теневом театре; стрелка взгляда на полу
+        sx, sy = self._w2s(xy[0], xy[1], cam_x, cam_y, wz=0.0)
+        _shadow = pygame.Surface((32, 16), pygame.SRCALPHA)
+        pygame.draw.ellipse(_shadow, (0, 0, 0, 110), _shadow.get_rect())
+        self.screen.blit(_shadow, (sx - 16, sy - 8))
+        _body_h = int(1.15 * SCALE)
+        _body_w = int(0.5 * SCALE)
+        _body_rect = pygame.Rect(sx - _body_w // 2, sy - _body_h, _body_w, _body_h)
+        pygame.draw.ellipse(self.screen, _COLORS["player_body"], _body_rect)
+        pygame.draw.ellipse(self.screen, (200, 230, 255), _body_rect, 2)
+        _head_r = max(4, int(0.16 * SCALE))
+        _head_c = (sx + int(5 * math.cos(facing)), sy - _body_h - _head_r + 2)
+        pygame.draw.circle(self.screen, (200, 230, 255), _head_c, _head_r)
 
         return {"sx": sx, "sy": sy, "radius": 16}
 
