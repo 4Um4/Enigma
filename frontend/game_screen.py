@@ -175,6 +175,8 @@ def _build_perceived_scene(scene_state: dict, config: PerceptionConfig) -> Perce
                 # ADR-O-319: Имя берётся строго из RecognitionMemory (display_name).
                 # Хардкод npc_id убит (телепатия).
                 display_name=npc_data.get("display_name", "Незнакомец"),
+                gender=npc_data.get("gender", ""),
+                height_m=float(npc_data.get("height_m", 0.0) or 0.0),
                 body_heading=_body_heading,
                 activity=npc_data.get("activity", "idle"),
                 in_transition=bool(npc_data.get("in_transition", False)),

@@ -122,6 +122,10 @@ class PerceivedEntity:
     # --- Uncertainty Layer ---
     final_confidence: float = 0.0
 
+    # ADR-466: телесный диморфизм рендера (пол/рост из конфига NPC через
+    # снапшот). Пусто/0 = нет данных — нейтральный манекен дефолтного роста.
+    gender: str = ""  # "female" | "male" | ""
+    height_m: float = 0.0  # рост в метрах; 0 = дефолт рендера 1.7
     # --- сырые данные из SceneState (для отладки, не для UI) ---
     _raw_data: Dict[str, Any] = field(default_factory=dict, repr=False)
 

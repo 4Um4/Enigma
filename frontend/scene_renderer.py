@@ -240,6 +240,99 @@ class SceneRenderer:
         """Мировые метры → экран: изометрия ADR-466 (iso_projection — SSOT)"""
         return _iso_w2s(wx, wy, wz, cam_x, cam_y, SCALE)
 
+    def _draw_figure(
+        self,
+        sx: int,
+        sy: int,
+        heading: float,
+        color_body: tuple,
+        color_trim: tuple,
+        height_m: float = 1.7,
+        gender: str = "",
+        shadow_radius: int = 16,
+        pose_tense: float = 0.0,
+    ) -> None:
+        """Манекен из частей: тень, ноги, торс, руки, голова (ADR-466).
+
+        Рост height_m — честная шкала метров; пол задаёт силуэт: женский —
+        платье-трапеция, мужской — плечи шире. Цвет/обводка от вызывающего.
+        (sx, sy) — точка ПОЛА под фигурой (уже с учётом z платформы).
+        Нейтральная анатомия: объёмные признаки — силуэт, не деталь.
+        """
+        _S = SCALE
+        _h = max(1.2, height_m if height_m > 0.1 else 1.7) * _S
+        _leg_h = int(_h * 0.42)
+        _torso_h = int(_h * 0.38)
+        _head_r = max(4, int(_h * 0.11))
+        _is_female = gender == "female"
+        _torso_w = int(_h * (0.16 if _is_female else 0.26))
+
+        # тень-основание (пятно контакта с полом)
+        _shadow = pygame.Surface((shadow_radius * 2, max(6, shadow_radius)), pygame.SRCALPHA)
+        pygame.draw.ellipse(_shadow, (0, 0, 0, 90), _shadow.get_rect())
+        self.screen.blit(_shadow, (sx - shadow_radius, sy - shadow_radius // 2))
+
+        _dx = int(_h * 0.06 * (1 if -1.57 < heading < 1.57 else -1))  # лёгкий разворот
+        # ноги (две капсулы-линии)
+        _foot_dy = max(2, int(_h * 0.02))
+        pygame.draw.line(
+            self.screen, color_body,
+            (sx - _torso_w // 4, sy - _leg_h - _foot_dy),
+            (sx - _torso_w // 4 + _dx, sy),
+            max(2, _leg_h // 6),
+        )
+        pygame.draw.line(
+            self.screen, color_body,
+            (sx + _torso_w // 4, sy - _leg_h - _foot_dy),
+            (sx + _torso_w // 4 + _dx, sy),
+            max(2, _leg_h // 6),
+        )
+
+        # торс: женский — платье-трапеция от плеч к полу; мужской — капсула
+        if _is_female:
+            _hem_w = int(_torso_w * 2.1)
+            _shoulder_y = sy - _leg_h - _torso_h
+            pygame.draw.polygon(
+                self.screen,
+                color_body,
+                [
+                    (sx - _torso_w // 2, _shoulder_y),
+                    (sx + _torso_w // 2, _shoulder_y),
+                    (sx + _hem_w // 2, sy - max(2, _leg_h // 5)),
+                    (sx - _hem_w // 2, sy - max(2, _leg_h // 5)),
+                ],
+            )
+            # грудь — силуэтное расширение талии (нейтрально, без деталей)
+            _bust_y = _shoulder_y + int(_torso_h * 0.28)
+            pygame.draw.line(self.screen, color_trim, (sx - _hem_w // 3, _bust_y), (sx + _hem_w // 3, _bust_y), 1)
+        else:
+            _torso_rect = pygame.Rect(sx - _torso_w // 2, sy - _leg_h - _torso_h, _torso_w, _torso_h)
+            pygame.draw.ellipse(self.screen, color_body, _torso_rect)
+            pygame.draw.ellipse(self.screen, color_trim, _torso_rect, 1)
+
+        # руки: от плеч вниз, лёгкий наклон по heading
+        _shoulder_y = sy - _leg_h - _torso_h
+        _arm_len = int(_torso_h * 0.95)
+        _arm_dx = int(_h * 0.05 * math.cos(heading)) + _torso_w // 2 + 2
+        pygame.draw.line(
+            self.screen, color_body,
+            (sx - _arm_dx, _shoulder_y + 2),
+            (sx - _arm_dx - _dx, _shoulder_y + _arm_len),
+            max(2, _torso_w // 7),
+        )
+        pygame.draw.line(
+            self.screen, color_body,
+            (sx + _arm_dx, _shoulder_y + 2),
+            (sx + _arm_dx - _dx, _shoulder_y + _arm_len),
+            max(2, _torso_w // 7),
+        )
+
+        # голова (смещается в сторону взгляда)
+        _head_c = (sx + int(_h * 0.05 * math.cos(heading)), _shoulder_y - _head_r - 1)
+        pygame.draw.circle(self.screen, color_body, _head_c, _head_r)
+        if pose_tense > 0.5:
+            pygame.draw.circle(self.screen, (200, 50, 50), _head_c, _head_r + 2, 1)
+
     def _draw_floor(self, w: float, h: float, cam_x: float, cam_y: float) -> None:
         """Single-chunk floor: ромб изометрии (ADR-466)."""
         diamond = world_polygon([(0, 0, 0), (w, 0, 0), (w, h, 0), (0, h, 0)], cam_x, cam_y, SCALE)
@@ -457,25 +550,30 @@ class SceneRenderer:
             # S168: Pose Tense - визуализация напряжения тела
             _pose_tense = getattr(entity, "pose_tense", 0.0)
 
-            # ADR-466 «театр теней» (Мастер 2027-01-02): NPC — капсула
-            # (тень + тело + голова), рост честной шкалы; heading ведёт голову.
-            _shadow = pygame.Surface((radius * 2, max(6, radius)), pygame.SRCALPHA)
-            pygame.draw.ellipse(_shadow, (0, 0, 0, 90), _shadow.get_rect())
-            self.screen.blit(_shadow, (sx - radius, sy - radius // 2))
-            _body_h = int(1.15 * SCALE)
-            _body_w = int(0.5 * SCALE)
-            _body_rect = pygame.Rect(sx - _body_w // 2, sy - _body_h, _body_w, _body_h)
-            if _pose_tense > 0.5:
-                _body_color = (200, 50, 50)
+            # ADR-466 + вердикт Мастера (2027-01-02): фигура из частей —
+            # голова/торс/руки/ноги, свой рост (height_m) и пол (силуэт).
+            if _pose_tense > 0.5 or is_focused:
+                _body_color = _COLORS["npc_focused"] if is_focused else (200, 50, 50)
             else:
-                _body_color = _COLORS["npc_focused"] if is_focused else _COLORS["npc_body"]
-            pygame.draw.ellipse(self.screen, _body_color, _body_rect)
-            pygame.draw.ellipse(self.screen, _body_color, _body_rect, 1)
-            _head_r = max(4, int(0.16 * SCALE))
-            _head_c = (sx + int(6 * math.cos(_heading)), sy - _body_h - _head_r + 2)
-            pygame.draw.circle(self.screen, _body_color, _head_c, _head_r)
+                _body_color = _COLORS["npc_body"]
+            self._draw_figure(
+                sx,
+                sy,
+                _heading,
+                _body_color,
+                _COLORS["npc_focused"],
+                height_m=getattr(entity, "height_m", 0.0) or 1.7,
+                gender=getattr(entity, "gender", ""),
+                shadow_radius=radius,
+                pose_tense=_pose_tense,
+            )
             if is_focused:
-                pygame.draw.ellipse(self.screen, (255, 255, 255), _body_rect.inflate(6, 6), 2)
+                pygame.draw.ellipse(
+                    self.screen,
+                    (255, 255, 255),
+                    pygame.Rect(sx - radius, sy - int(1.8 * SCALE), radius * 2, int(1.8 * SCALE)),
+                    1,
+                )
 
             # Имя по confidence; S3.8: цвет — из мирового стиля верстака
             # (name_style), фоллбэк — прежние семантические литералы;
@@ -679,22 +777,21 @@ class SceneRenderer:
         cam_y: float,
         facing: float,
     ) -> dict:
-        import math  # noqa: E402
-
-        # ADR-466: игрок — капсула в теневом театре; стрелка взгляда на полу
+        # ADR-466 + вердикт Мастера: игрок — та же фигура из частей
+        # (симметрия онтологии: игрок и NPC — одно тело).
         sx, sy = self._w2s(xy[0], xy[1], cam_x, cam_y, wz=0.0)
-        _shadow = pygame.Surface((32, 16), pygame.SRCALPHA)
-        pygame.draw.ellipse(_shadow, (0, 0, 0, 110), _shadow.get_rect())
-        self.screen.blit(_shadow, (sx - 16, sy - 8))
-        _body_h = int(1.15 * SCALE)
-        _body_w = int(0.5 * SCALE)
-        _body_rect = pygame.Rect(sx - _body_w // 2, sy - _body_h, _body_w, _body_h)
-        pygame.draw.ellipse(self.screen, _COLORS["player_body"], _body_rect)
-        pygame.draw.ellipse(self.screen, (200, 230, 255), _body_rect, 2)
-        _head_r = max(4, int(0.16 * SCALE))
-        _head_c = (sx + int(5 * math.cos(facing)), sy - _body_h - _head_r + 2)
-        pygame.draw.circle(self.screen, (200, 230, 255), _head_c, _head_r)
-
+        _avatar_g = str(getattr(self, "player_gender", "") or "")
+        _avatar_h = float(getattr(self, "player_height_m", 0.0) or 0.0)
+        self._draw_figure(
+            sx,
+            sy,
+            facing,
+            _COLORS["player_body"],
+            (200, 230, 255),
+            height_m=_avatar_h if _avatar_h > 0.1 else 1.7,
+            gender=_avatar_g,
+            shadow_radius=16,
+        )
         return {"sx": sx, "sy": sy, "radius": 16}
 
     def _draw_hud(self, scene: PerceivedScene) -> None:
