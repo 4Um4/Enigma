@@ -2,8 +2,17 @@
   "_version": "1.0",
   "_type": "archetype",
   "_inherits": "_base_humanoid",
-  "visible_markers": ["hammer", "leather_apron", "burn_scars", "soot"],
-  "carried_objects": ["hammer", "tongs", "leather_apron"],
+  "visible_markers": [
+    "hammer",
+    "leather_apron",
+    "burn_scars",
+    "soot"
+  ],
+  "carried_objects": [
+    "hammer",
+    "tongs",
+    "leather_apron"
+  ],
   "body_profile": {
     "max_hp": 130,
     "abilities": {
@@ -15,5 +24,10 @@
       "charisma": 8
     },
     "base_ac": 12
+  },
+  "body_capabilities": {
+    "movement_speed": 0.45,
+    "radius": 0.4,
+    "height": 1.8
   }
 }

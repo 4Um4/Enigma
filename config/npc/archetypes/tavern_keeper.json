@@ -2,8 +2,17 @@
   "_version": "1.0",
   "_type": "archetype",
   "_inherits": "_base_humanoid",
-  "visible_markers": ["apron", "keys"],
-  "carried_objects": ["apron", "keys", "coin_pouch", "food", "Potables"],
+  "visible_markers": [
+    "apron",
+    "keys"
+  ],
+  "carried_objects": [
+    "apron",
+    "keys",
+    "coin_pouch",
+    "food",
+    "Potables"
+  ],
   "body_profile": {
     "max_hp": 110,
     "abilities": {
@@ -15,5 +24,10 @@
       "charisma": 12
     },
     "base_ac": 12
+  },
+  "body_capabilities": {
+    "movement_speed": 0.45,
+    "radius": 0.4,
+    "height": 1.75
   }
 }

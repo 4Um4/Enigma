@@ -115,7 +115,57 @@ def _load_archetype_chain(individual_data: Dict[str, Any]) -> Dict[str, Any]:
     if "_archetype" in individual_data:
         merged["_archetype"] = individual_data["_archetype"]
 
+    # Шаг 3.1 (ТЗ Ветвь 1): тело NPC — данные архетипа, проверяются на рождении.
+    _validate_body_capabilities(merged)
+
     return merged
+
+
+# Допустимые ключи = поля BodyCapabilities без body_parts (части рига —
+# не архетипная характеристика, живут в профильных данных).
+_CAP_FIELDS = {"radius", "height", "can_walk", "can_jump", "max_jump_height", "max_jump_distance", "movement_speed"}
+_CAP_BOOL_FIELDS = {"can_walk", "can_jump"}
+_CAP_RANGES: Dict[str, tuple] = {
+    "radius": (0.1, 1.0),
+    "height": (0.5, 3.0),
+    "max_jump_height": (0.0, 3.0),
+    "max_jump_distance": (0.0, 10.0),
+    "movement_speed": (0.05, 3.0),
+}
+
+
+def _validate_body_capabilities(merged: Dict[str, Any]) -> None:
+    """Валидация блока body_capabilities архетипа (Шаг 3.2, fail-loud).
+
+    Неизвестный ключ или нечисловое значение — ERROR (исключение: битые данные
+    молча превращаются в дефолт dataclass и маскируют опечатку);
+    значение вне физического диапазона — WARNING (геймдизайн-выбор возможен,
+    но подозрителен).
+    """
+    caps = merged.get("body_capabilities")
+    if not caps:
+        return
+    if not isinstance(caps, dict):
+        raise ValueError(
+            f"body_capabilities должен быть словарём полей BodyCapabilities, получено: {type(caps).__name__}"
+        )
+    for key, value in caps.items():
+        if key not in _CAP_FIELDS:
+            raise ValueError(
+                f"body_capabilities.{key} — неизвестное поле (допустимо: {sorted(_CAP_FIELDS)})"
+            )
+        if key in _CAP_BOOL_FIELDS:
+            if not isinstance(value, bool):
+                raise ValueError(f"body_capabilities.{key} — ожидался bool, получено: {value!r}")
+            continue
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise ValueError(f"body_capabilities.{key} — ожидалось число, получено: {value!r}")
+        rng = _CAP_RANGES.get(key)
+        if rng and not (rng[0] <= float(value) <= rng[1]):
+            logger.warning(
+                "[NPC_LOADER] body_capabilities.%s=%s вне диапазона %s — проверьте данные архетипа",
+                key, value, rng,
+            )
 
 
 def reload_archetype_for(npc_dict: Dict[str, Any], new_archetype: str) -> Dict[str, Any]:

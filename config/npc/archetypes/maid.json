@@ -2,10 +2,15 @@
   "_version": "1.0",
   "_type": "archetype",
   "_inherits": "_base_humanoid",
-  "visible_markers": ["maid_dress", "tray"],
-  "carried_objects": ["maid_dress", "tray"],
-  "routine": {
-  },
+  "visible_markers": [
+    "maid_dress",
+    "tray"
+  ],
+  "carried_objects": [
+    "maid_dress",
+    "tray"
+  ],
+  "routine": {},
   "body_profile": {
     "max_hp": 80,
     "abilities": {
@@ -16,5 +21,10 @@
       "wisdom": 12,
       "charisma": 11
     }
+  },
+  "body_capabilities": {
+    "movement_speed": 0.55,
+    "radius": 0.3,
+    "height": 1.65
   }
 }

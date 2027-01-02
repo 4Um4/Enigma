@@ -24,5 +24,14 @@
                                            "charisma":  10
                                        },
                          "base_ac":  10
-                     }
+                     },
+    "body_capabilities":  {
+                              "radius":  0.35,
+                              "height":  1.8,
+                              "can_walk":  true,
+                              "can_jump":  true,
+                              "max_jump_height":  1.0,
+                              "max_jump_distance":  2.0,
+                              "movement_speed":  0.5
+                          }
 }

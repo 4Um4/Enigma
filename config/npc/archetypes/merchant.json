@@ -2,7 +2,11 @@
   "_version": "1.0",
   "_type": "archetype",
   "_inherits": "_base_humanoid",
-  "visible_markers": ["merchant_robes", "coin_purse", "ledger"],
+  "visible_markers": [
+    "merchant_robes",
+    "coin_purse",
+    "ledger"
+  ],
   "carried_objects": [],
   "body_profile": {
     "max_hp": 90,
@@ -15,5 +19,10 @@
       "charisma": 15
     },
     "base_ac": 11
+  },
+  "body_capabilities": {
+    "movement_speed": 0.5,
+    "radius": 0.4,
+    "height": 1.75
   }
 }

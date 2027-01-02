@@ -2,8 +2,16 @@
   "_version": "1.0",
   "_type": "archetype",
   "_inherits": "_base_humanoid",
-  "visible_markers": ["city_guard_armor", "spear", "city_emblem"],
-  "carried_objects": ["spear", "city_guard_armor", "city_emblem"],
+  "visible_markers": [
+    "city_guard_armor",
+    "spear",
+    "city_emblem"
+  ],
+  "carried_objects": [
+    "spear",
+    "city_guard_armor",
+    "city_emblem"
+  ],
   "body_profile": {
     "max_hp": 120,
     "abilities": {
@@ -15,5 +23,10 @@
       "charisma": 10
     },
     "base_ac": 14
+  },
+  "body_capabilities": {
+    "movement_speed": 0.55,
+    "radius": 0.4,
+    "height": 1.85
   }
 }
