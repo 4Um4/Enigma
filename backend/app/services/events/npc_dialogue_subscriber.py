@@ -74,7 +74,7 @@ def _name_in_text(name: str, text: str) -> bool:
     try:
         import pymorphy3
 
-        _morph = getattr(_name_in_text, "_morph", None)
+        _morph = getattr(_name_in_text, "_morph", None)  # noqa: ENIGMA002 — None = ленивая инициализация ниже
         if _morph is None:
             _morph = pymorphy3.MorphAnalyzer()
             _name_in_text._morph = _morph
@@ -90,8 +90,13 @@ def _name_in_text(name: str, text: str) -> bool:
                 # («гора» из «гора дров» отсечена длиной, «люстра» — дистанцией 3)
                 if _levenshtein(_norm(word), _n) <= 2:
                     return True
-    except Exception:  # noqa: ENIGMA001 — морфология недоступна: ступени 1-2 остались
-        pass
+    except Exception as _morph_err:  # §1.2: отказ морфологии виден, ступени 1-2 остаются
+        if not getattr(_name_in_text, "_warned", False):
+            logging.getLogger(__name__).warning(
+                "[NAME-MATCH] морфология недоступна (%s) — имя распознаётся только по точному/регистронезависимому вхождению",
+                _morph_err,
+            )
+            _name_in_text._warned = True
     return False
 
 

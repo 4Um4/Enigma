@@ -312,87 +312,94 @@ PLAYER_RADIUS = 0.25  # Радиус коллизии игрока (в метр�
 
 def _resolve_player_collisions(px: float, py: float, walls: list, obstacles: list) -> tuple[float, float]:
     """Выталкивает игрока из стен и препятствий (Push-out Resolution).
-    Возвращает скорректированные координаты. Обеспечивает скольжение вдоль стен."""
+    Возвращает скорректированные координаты. Обеспечивает скольжение вдоль стен.
+    Фидбек Мастера 2027-01-02 (продавливание стен при давлении на клавиши):
+    push-out выполняется ИТЕРАТИВНО (3 прохода) — выталкивание из одной стены
+    не имеет права вдавливать в соседнюю; одиночный проход при углах осциллировал
+    и позволял «протиснуться» на скорости."""
+    _PASSABLE_TYPES_LOCAL = {"door", "door_transition", "transition", "window"}
 
-    # 1. Стены (отрезки)
-    for wall in walls:
-        x1, y1 = wall.get("x1", 0), wall.get("y1", 0)
-        x2, y2 = wall.get("x2", 0), wall.get("y2", 0)
-        dx, dy = x2 - x1, y2 - y1
-        if dx == 0 and dy == 0:
-            proj_x, proj_y = x1, y1
-        else:
-            t = max(0, min(1, ((px - x1) * dx + (py - y1) * dy) / (dx * dx + dy * dy)))
-            proj_x = x1 + t * dx
-            proj_y = y1 + t * dy
-
-        diff_x = px - proj_x
-        diff_y = py - proj_y
-        dist = math.hypot(diff_x, diff_y)
-
-        if dist < PLAYER_RADIUS:
-            if dist == 0:
-                # Выталкиваем по перпендикуляру к стене
-                nx, ny = -dy, dx
-                norm = math.hypot(nx, ny)
-                if norm > 0:
-                    nx, ny = nx / norm, ny / norm
-                else:
-                    nx, ny = 0, 1
-                px += nx * PLAYER_RADIUS
-                py += ny * PLAYER_RADIUS
+    def _push_out_once(x: float, y: float) -> tuple[float, float]:
+        # 1. Стены (отрезки)
+        for wall in walls:
+            x1, y1 = wall.get("x1", 0), wall.get("y1", 0)
+            x2, y2 = wall.get("x2", 0), wall.get("y2", 0)
+            dx, dy = x2 - x1, y2 - y1
+            if dx == 0 and dy == 0:
+                proj_x, proj_y = x1, y1
             else:
-                push = PLAYER_RADIUS - dist
-                px += (diff_x / dist) * push
-                py += (diff_y / dist) * push
+                t = max(0, min(1, ((x - x1) * dx + (y - y1) * dy) / (dx * dx + dy * dy)))
+                proj_x = x1 + t * dx
+                proj_y = y1 + t * dy
 
-    # 2. Препятствия (AABB прямоугольники). Бэкенд отдаёт левый верхний угол (x, y) + (w, h)
-    # S81-ФИКС: Проходимые объекты не блокируют движение
-    # Data-driven: passability.walk=True → проходимо. Fallback: type в _PASSABLE_TYPES
-    _PASSABLE_TYPES = {"door", "door_transition", "transition", "window"}
-    for obj in obstacles:
-        _passthrough = obj.get("passability", {}).get("walk", None)
-        if _passthrough is True:
-            continue
-        if _passthrough is None and obj.get("type", "") in _PASSABLE_TYPES:
-            continue
-        left = obj.get("x", 0)
-        top = obj.get("y", 0)
-        right = left + obj.get("w", 0)
-        bottom = top + obj.get("h", 0)
+            diff_x = x - proj_x
+            diff_y = y - proj_y
+            dist = math.hypot(diff_x, diff_y)
 
-        # Ближайшая точка на прямоугольнике к игроку
-        closest_x = max(left, min(px, right))
-        closest_y = max(top, min(py, bottom))
-
-        diff_x = px - closest_x
-        diff_y = py - closest_y
-        dist = math.hypot(diff_x, diff_y)
-
-        if dist < PLAYER_RADIUS:
-            if dist == 0:
-                # Игрок внутри прямоугольника — выталкиваем по кратчайшей оси
-                overlap_left = px - left
-                overlap_right = right - px
-                overlap_top = py - top
-                overlap_bottom = bottom - py
-
-                min_overlap = min(overlap_left, overlap_right, overlap_top, overlap_bottom)
-                if min_overlap == overlap_left:
-                    px = left - PLAYER_RADIUS
-                elif min_overlap == overlap_right:
-                    px = right + PLAYER_RADIUS
-                elif min_overlap == overlap_top:
-                    py = top - PLAYER_RADIUS
+            if dist < PLAYER_RADIUS:
+                if dist == 0:
+                    # Выталкиваем по перпендикуляру к стене
+                    nx, ny = -dy, dx
+                    norm = math.hypot(nx, ny)
+                    if norm > 0:
+                        nx, ny = nx / norm, ny / norm
+                    else:
+                        nx, ny = 0, 1
+                    x += nx * PLAYER_RADIUS
+                    y += ny * PLAYER_RADIUS
                 else:
-                    py = bottom + PLAYER_RADIUS
-            else:
-                push = PLAYER_RADIUS - dist
-                px += (diff_x / dist) * push
-                py += (diff_y / dist) * push
+                    push = PLAYER_RADIUS - dist
+                    x += (diff_x / dist) * push
+                    y += (diff_y / dist) * push
 
-    return px, py
+        # 2. Препятствия (AABB прямоугольники). Бэкенд отдаёт левый верхний угол (x, y) + (w, h)
+        # Проходимые объекты не блокируют движение (data-driven passability.walk)
+        for obj in obstacles:
+            _passthrough = obj.get("passability", {}).get("walk", None)
+            if _passthrough is True:
+                continue
+            if _passthrough is None and obj.get("type", "") in _PASSABLE_TYPES_LOCAL:
+                continue
+            left = obj.get("x", 0)
+            top = obj.get("y", 0)
+            right = left + obj.get("w", 0)
+            bottom = top + obj.get("h", 0)
 
+            # Ближайшая точка на прямоугольнике к игроку
+            closest_x = max(left, min(x, right))
+            closest_y = max(top, min(y, bottom))
+
+            diff_x = x - closest_x
+            diff_y = y - closest_y
+            dist = math.hypot(diff_x, diff_y)
+
+            if dist < PLAYER_RADIUS:
+                if dist == 0:
+                    # центр внутри AABB: выталкиваем к ближайшей грани
+                    _to_l, _to_r = x - left, right - x
+                    _to_t, _to_b = y - top, bottom - y
+                    _m = min(_to_l, _to_r, _to_t, _to_b)
+                    if _m == _to_l:
+                        x = left - PLAYER_RADIUS
+                    elif _m == _to_r:
+                        x = right + PLAYER_RADIUS
+                    elif _m == _to_t:
+                        y = top - PLAYER_RADIUS
+                    else:
+                        y = bottom + PLAYER_RADIUS
+                else:
+                    push = PLAYER_RADIUS - dist
+                    x += (diff_x / dist) * push
+                    y += (diff_y / dist) * push
+        return x, y
+
+    _x, _y = px, py
+    for _ in range(3):
+        _nx, _ny = _push_out_once(_x, _y)
+        if abs(_nx - _x) < 1e-6 and abs(_ny - _y) < 1e-6:
+            break
+        _x, _y = _nx, _ny
+    return _x, _y
 
 def _nearest_npc_distance(scene_state: dict) -> float:
     """Минимальное расстояние от игрока до ближайшего NPC с координатами."""
@@ -1227,7 +1234,9 @@ class GameScreen:
                                 _sy_dir += ky
                         if _sx_dir != 0.0 or _sy_dir != 0.0:
                             dx, dy = screen_dir_to_world(_sx_dir, _sy_dir)
+                    self.player_walking = False  # флаг анимации шага (сброс до проверки)
                     if dx != 0 or dy != 0:
+                        self.player_walking = True
                         # Нормализация вектора (устранение бага диагонального ускорения)
                         length = math.hypot(dx, dy)
                         if length > 0:

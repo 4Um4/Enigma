@@ -77,6 +77,9 @@ class SceneRenderer:
         self._prev_npc_headings: Dict[str, float] = {}
         # Темпоральная инерция восприятия (S-curve, гистерезис, стохастика)
         self.momentum = PerceptualMomentum()
+        # Фаза шага анимации ходьбы (накопитель dt; детерминизм не нужен —
+        # это SurfaceVisual, решения на нём не стоят)
+        self._anim_t = 0.0
 
     def render(
         self,
@@ -122,6 +125,7 @@ class SceneRenderer:
         # ADR-466: центровка в изопроекции — игрок проецируется в центр экрана
         cam_x = self.screen.get_width() // 2 - int((player_xy[0] - player_xy[1]) * ISO_KX * SCALE)
         cam_y = self.screen.get_height() // 2 - int((player_xy[0] + player_xy[1]) * ISO_KY * SCALE)
+        self._anim_t += dt
         # ADR-037: Motion Bias — снос камеры давлением среды
         cam_x -= int(profile.motion_bias[0] * SCALE * 2)
         cam_y -= int(profile.motion_bias[1] * SCALE * 2)
@@ -251,6 +255,8 @@ class SceneRenderer:
         gender: str = "",
         shadow_radius: int = 16,
         pose_tense: float = 0.0,
+        walking: bool = False,
+        walk_phase: float = 0.0,
     ) -> None:
         """Манекен из частей: тень, ноги, торс, руки, голова (ADR-466).
 
@@ -261,9 +267,9 @@ class SceneRenderer:
         """
         _S = SCALE
         _h = max(1.2, height_m if height_m > 0.1 else 1.7) * _S
-        _leg_h = int(_h * 0.42)
-        _torso_h = int(_h * 0.38)
-        _head_r = max(4, int(_h * 0.11))
+        _leg_h = int(_h * 0.34)  # фидбек Мастера: ноги короче (было 0.42)
+        _torso_h = int(_h * 0.46)
+        _head_r = max(4, int(_h * 0.12))
         _is_female = gender == "female"
         _torso_w = int(_h * (0.16 if _is_female else 0.26))
 
@@ -273,19 +279,26 @@ class SceneRenderer:
         self.screen.blit(_shadow, (sx - shadow_radius, sy - shadow_radius // 2))
 
         _dx = int(_h * 0.06 * (1 if -1.57 < heading < 1.57 else -1))  # лёгкий разворот
+        # Ходьба: конечности качаются противофазно (фаза шага от времени);
+        # покой — конечности опущены (фидбек Мастера: «ноги ходят, руки
+        # берут и работают» — анимация ноги/руки только в движении).
+        _swing = math.sin(walk_phase) * (int(_h * 0.10) if walking else 0)
+        _swing_arms = -_swing if walking else 0
         # ноги (две капсулы-линии)
         _foot_dy = max(2, int(_h * 0.02))
+        _step_dx = int(_swing * math.cos(heading))
+        _step_dy = int(_swing * math.sin(heading))
         pygame.draw.line(
             self.screen, color_body,
             (sx - _torso_w // 4, sy - _leg_h - _foot_dy),
-            (sx - _torso_w // 4 + _dx, sy),
-            max(2, _leg_h // 6),
+            (sx - _torso_w // 4 + _dx + _step_dx, sy - _foot_dy + _step_dy),
+            max(3, _leg_h // 4),
         )
         pygame.draw.line(
             self.screen, color_body,
             (sx + _torso_w // 4, sy - _leg_h - _foot_dy),
-            (sx + _torso_w // 4 + _dx, sy),
-            max(2, _leg_h // 6),
+            (sx + _torso_w // 4 + _dx - _step_dx, sy - _foot_dy - _step_dy),
+            max(3, _leg_h // 4),
         )
 
         # торс: женский — платье-трапеция от плеч к полу; мужской — капсула
@@ -314,17 +327,19 @@ class SceneRenderer:
         _shoulder_y = sy - _leg_h - _torso_h
         _arm_len = int(_torso_h * 0.95)
         _arm_dx = int(_h * 0.05 * math.cos(heading)) + _torso_w // 2 + 2
+        _arm_swing_dy = int(_swing_arms * abs(math.sin(heading)))
+        _arm_swing_dx = int(_swing_arms * math.cos(heading))
         pygame.draw.line(
             self.screen, color_body,
             (sx - _arm_dx, _shoulder_y + 2),
-            (sx - _arm_dx - _dx, _shoulder_y + _arm_len),
-            max(2, _torso_w // 7),
+            (sx - _arm_dx - _dx + _arm_swing_dx, _shoulder_y + _arm_len + _arm_swing_dy),
+            max(3, _torso_w // 5),
         )
         pygame.draw.line(
             self.screen, color_body,
             (sx + _arm_dx, _shoulder_y + 2),
-            (sx + _arm_dx - _dx, _shoulder_y + _arm_len),
-            max(2, _torso_w // 7),
+            (sx + _arm_dx - _dx - _arm_swing_dx, _shoulder_y + _arm_len - _arm_swing_dy),
+            max(3, _torso_w // 5),
         )
 
         # голова (смещается в сторону взгляда)
@@ -332,6 +347,19 @@ class SceneRenderer:
         pygame.draw.circle(self.screen, color_body, _head_c, _head_r)
         if pose_tense > 0.5:
             pygame.draw.circle(self.screen, (200, 50, 50), _head_c, _head_r + 2, 1)
+        # Куда смотрит: явный клин-взгляд от лица по heading (фидбек
+        # Мастера: «не понятно куда мой персонаж смотрит»)
+        _gx = _head_c[0] + int((_head_r + 7) * math.cos(heading))
+        _gy = _head_c[1] + int((_head_r + 7) * math.sin(heading))
+        _g_left = (
+            _head_c[0] + int(_head_r * math.cos(heading - 0.5)),
+            _head_c[1] + int(_head_r * math.sin(heading - 0.5)),
+        )
+        _g_right = (
+            _head_c[0] + int(_head_r * math.cos(heading + 0.5)),
+            _head_c[1] + int(_head_r * math.sin(heading + 0.5)),
+        )
+        pygame.draw.polygon(self.screen, color_trim, [_g_left, (_gx, _gy), _g_right])
 
     def _draw_floor(self, w: float, h: float, cam_x: float, cam_y: float) -> None:
         """Single-chunk floor: ромб изометрии (ADR-466)."""
@@ -413,8 +441,21 @@ class SceneRenderer:
             _faces = iso_box_faces(ox, oy, 0.0, ow, oh, _obj_h, cam_x, cam_y, SCALE)
             if is_passable:
                 _c = AGGRESSION_COLORS["peaceful_interaction"]
-                for _poly in _faces.values():
-                    pygame.draw.polygon(self.screen, _c, _poly, 1)
+                if obj_type in ("door", "door_transition"):
+                    # Фидбек Мастера: двери выглядели странно рядом со
+                    # стенами. Дверь — полотно проёма: панель высотой
+                    # стены, полупрозрачная (проём читается, дверь видна).
+                    _door_faces = iso_box_faces(
+                        ox, oy, 0.0, max(ow, 0.6), max(oh, 0.2), self.WALL_HEIGHT * 0.92, cam_x, cam_y, SCALE
+                    )
+                    _surf = pygame.Surface(self.screen.get_size(), pygame.SRCALPHA)
+                    for _poly in _door_faces.values():
+                        pygame.draw.polygon(_surf, (*_c, 80), _poly)
+                        pygame.draw.polygon(_surf, (*_c, 200), _poly, 1)
+                    self.screen.blit(_surf, (0, 0))
+                else:
+                    for _poly in _faces.values():
+                        pygame.draw.polygon(self.screen, _c, _poly, 1)
             else:
                 _c_top = _COLORS["obstacle_visible"]
                 _c_side = tuple(max(0, ch - 45) for ch in _c_top)
@@ -556,6 +597,10 @@ class SceneRenderer:
                 _body_color = _COLORS["npc_focused"] if is_focused else (200, 50, 50)
             else:
                 _body_color = _COLORS["npc_body"]
+            _walking = (
+                entity.traversal_status in ("PENDING", "MOVING")
+                or bool(entity.velocity and (abs(entity.velocity[0]) > 0.01 or abs(entity.velocity[1]) > 0.01))
+            )
             self._draw_figure(
                 sx,
                 sy,
@@ -566,6 +611,8 @@ class SceneRenderer:
                 gender=getattr(entity, "gender", ""),
                 shadow_radius=radius,
                 pose_tense=_pose_tense,
+                walking=_walking,
+                walk_phase=self._anim_t * 9.0,
             )
             if is_focused:
                 pygame.draw.ellipse(
@@ -791,6 +838,8 @@ class SceneRenderer:
             height_m=_avatar_h if _avatar_h > 0.1 else 1.7,
             gender=_avatar_g,
             shadow_radius=16,
+            walking=getattr(self, "player_walking", False),
+            walk_phase=self._anim_t * 9.0,
         )
         return {"sx": sx, "sy": sy, "radius": 16}
 
