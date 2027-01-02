@@ -24,9 +24,10 @@ path: frontend/iso_projection.py
 import math
 from typing import List, Tuple
 
-# Классическая изометрия: cos(30°), sin(30°)
+# Классическая изометрия: cos(30°); наклон осей пола калиброван вердиктом
+# Мастера (плейтест 2027-01-02: «камеру чуть более сверху»): 0.5 → 0.44.
 ISO_AXONOMETRIC_X = math.cos(math.radians(30.0))  # ≈ 0.866 — сжатие по горизонтали
-ISO_AXONOMETRIC_Y = math.sin(math.radians(30.0))  # 0.5 — наклон осей пола
+ISO_AXONOMETRIC_Y = 0.44  # наклон осей пола (высота взгляда камеры)
 
 # Направление экранной высоты: мир Z растёт вверх (экранный Y — вниз)
 Z_SCREEN_SIGN = -1.0
@@ -73,6 +74,18 @@ def screen_to_world(
     # обратное к ((wx-wy)*k1, (wx+wy)*k2):
     wx = 0.5 * (dx / (ISO_AXONOMETRIC_X * eff) + dy / (ISO_AXONOMETRIC_Y * eff))
     wy = 0.5 * (dy / (ISO_AXONOMETRIC_Y * eff) - dx / (ISO_AXONOMETRIC_X * eff))
+    return wx, wy
+
+
+def screen_dir_to_world(ex: float, ey: float) -> tuple[float, float]:
+    """Направление НА ЭКРАНЕ (жажание клавиш) → направление В МИРЕ.
+
+    Инверсия плоскости пола проекции: ex = (wx-wy)*KX, ey = (wx+wy)*KY.
+    Клавиша «влево» двигает персонажа влево НА ЭКРАНЕ (вердикт Мастера,
+    плейтест 2027-01-02), физика и коллизии остаются в мировых осях.
+    """
+    wx = 0.5 * (ex / ISO_AXONOMETRIC_X + ey / ISO_AXONOMETRIC_Y)
+    wy = 0.5 * (ey / ISO_AXONOMETRIC_Y - ex / ISO_AXONOMETRIC_X)
     return wx, wy
 
 

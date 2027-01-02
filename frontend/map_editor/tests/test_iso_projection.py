@@ -25,8 +25,8 @@ def test_floor_round_trip():
     for wx, wy in [(0.0, 0.0), (3.5, 7.25), (12.0, 1.0), (-2.0, 5.0)]:
         sx, sy = world_to_screen(wx, wy, 0.0, *_CAM, _SCALE, 1.0)
         rx, ry = screen_to_world(sx, sy, *_CAM, _SCALE, zoom=1.0, wz=0.0)
-        assert abs(rx - wx) < 0.01, (wx, wy, rx, ry)
-        assert abs(ry - wy) < 0.01
+        _tol = (1 / ISO_AXONOMETRIC_X + 1 / ISO_AXONOMETRIC_Y) / _SCALE + 1e-6  # пиксель int()
+        assert abs(rx - wx) < _tol and abs(ry - wy) < _tol, (wx, wy, rx, ry)
 
 
 def test_height_goes_strictly_up():
@@ -42,7 +42,9 @@ def test_screen_to_world_on_elevated_plane():
     """Клик по объекту на высоте: с передачей wz обратная проекция точна."""
     sx, sy = world_to_screen(4.0, 2.0, 0.9, *_CAM, _SCALE)
     wx, wy = screen_to_world(sx, sy, *_CAM, _SCALE, zoom=1.0, wz=0.9)
-    assert abs(wx - 4.0) < 0.01 and abs(wy - 2.0) < 0.01
+    # int()-округление даёт до 1px на ось: допуск = (1/KX + 1/KY)/eff
+    _tol = (1 / ISO_AXONOMETRIC_X + 1 / ISO_AXONOMETRIC_Y) / _SCALE + 1e-6
+    assert abs(wx - 4.0) < _tol and abs(wy - 2.0) < _tol, (wx, wy)
 
 
 def test_axonometric_ratios():

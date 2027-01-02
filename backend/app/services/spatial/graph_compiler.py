@@ -833,6 +833,9 @@ def _build_spatial_data(editor_data: Dict[str, Any]) -> Tuple[List[Dict[str, Any
                 "y": pos["y"] - _h / 2,
                 "w": _w,
                 "h": _h,
+                # ADR-466: высота объекта для рендера (size.d редактора);
+                # отсутствие — легаси, рендер возьмёт фолбэк-таблицу
+                "d": size.get("d", 0.5),
                 "id": obj.get("id", ""),
                 "type": obj.get("type", "decoration"),
                 "blocks_los": obj.get("cover", 0) >= 0.8,

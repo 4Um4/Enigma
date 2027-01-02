@@ -41,11 +41,14 @@ from game_types import (  # noqa: E402
     PlayerFocus,
 )
 from i18n import t  # noqa: E402
-from iso_projection import (  # ADR-466: SSOT проекции (симметрия рендер/клик)
+from iso_projection import (  # ADR-466: SSOT проекции (камера, клик, WASD)
     ISO_AXONOMETRIC_X as ISO_KX,
 )
 from iso_projection import (
     ISO_AXONOMETRIC_Y as ISO_KY,
+)
+from iso_projection import (
+    screen_dir_to_world,
 )
 from iso_projection import (
     screen_to_world as screen_to_world_iso,
@@ -1211,11 +1214,17 @@ class GameScreen:
                     if _auto_dir is not None:
                         dx, dy = _auto_dir
                     else:
+                        # WASD-направления читаются как ЭКРАННЫЕ («влево» = влево
+                        # на экране, вердикт Мастера 2027-01-02) и переводятся в
+                        # мировые оси одним преобразованием проекции.
+                        _sx_dir, _sy_dir = 0.0, 0.0
                         for key in held_keys:
                             if key in _WASD_MAP:
                                 kx, ky = _WASD_MAP[key]
-                                dx += kx
-                                dy += ky
+                                _sx_dir += kx
+                                _sy_dir += ky
+                        if _sx_dir != 0.0 or _sy_dir != 0.0:
+                            dx, dy = screen_dir_to_world(_sx_dir, _sy_dir)
                     if dx != 0 or dy != 0:
                         # Нормализация вектора (устранение бага диагонального ускорения)
                         length = math.hypot(dx, dy)

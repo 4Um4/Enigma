@@ -183,6 +183,7 @@ def build_geometry(editor_data: dict[str, Any]) -> tuple[list[dict], list[dict]]
                 "y": float(pos.get("y", 0.0)) - oh / 2,  # center -> top-left
                 "w": ow,
                 "h": oh,
+                "d": float(obj_size.get("d", 0.5)),  # ADR-466: высота для рендера
                 "type": obj.get("type", "decoration"),
                 "id": obj.get("id", ""),
                 "passability": obj.get("passability", {}),

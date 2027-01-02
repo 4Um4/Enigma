@@ -306,6 +306,9 @@ class SceneRenderer:
     ) -> None:
         """Мебель — объекты с псевдообъёмом (ADR-466; Мастер 2027-01-02).
         Высота: size.d из карт, фолбэк — таблица по типу (Шаг 3.2 уточнит)."""
+        # Painter's algorithm: дальние (меньше x+y) рисуются раньше ближних,
+        # иначе стул «перекрывает» стол и геометрия читается перевёрнутой.
+        obstacles = sorted(obstacles, key=lambda o: (o.get("x", 0) + o.get("y", 0)))
         for obj in obstacles:
             ox = obj.get("x", 0)
             oy = obj.get("y", 0)
