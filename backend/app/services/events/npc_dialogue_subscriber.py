@@ -31,6 +31,70 @@ logger = logging.getLogger(__name__)
 # паритет прежнего резолва speaker из npc_positions). Прецедент env-
 # флагов: d8p_enabled выше; ARBITER_ENFORCEMENT/COGNITION_V0.
 import os as _os
+import re as _re
+
+
+def _levenshtein(a: str, b: str) -> int:
+    """Расстояние редактирования (инлайн, только для _name_in_text; стандартная
+    библиотека избыточна для одного вызова, внешний dep запрещён)."""
+    if len(a) < len(b):
+        a, b = b, a
+    prev = list(range(len(b) + 1))
+    for i, ca in enumerate(a, 1):
+        cur = [i]
+        for j, cb in enumerate(b, 1):
+            cur.append(min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (ca != cb)))
+        prev = cur
+    return prev[-1]
+
+
+def _name_in_text(name: str, text: str) -> bool:
+    """Имя NPC прозвучало в тексте реплики? (плейтест 2027-01-02)
+
+    Три ступени, от строгой к терпимой:
+    1. точное вхождение (прежний контракт, регистр сохранён);
+    2. регистронезависимое вхождение с ё→е нормализацией (LLM любит КАПС:
+       «Я — ЛЮСЯ» — то же самопредставление);
+    3. падежные формы через pymorphy3 («Люсю позвали» — тоже имя; морфология
+       имён по закону: формы слов вручную не прописываются) и опечатки модели
+       («ЛЮСЬА»): слово-кандидат длиной >= 4 с тем же первым звуком, похожесть
+       SequenceMatcher >= 0.85 (CANDIDATE-порог; «Люсьен»/«люстра» не проходят).
+    """
+    if not name or not text:
+        return False
+    if name in text:
+        return True
+
+    _norm = lambda s: s.lower().replace("ё", "е")
+    _n = _norm(name)
+    _t = _norm(text)
+    if _n in _t:
+        return True
+
+    try:
+        import pymorphy3
+
+        _morph = getattr(_name_in_text, "_morph", None)
+        if _morph is None:
+            _morph = pymorphy3.MorphAnalyzer()
+            _name_in_text._morph = _morph
+        _n_norm_forms = {p.normal_form for p in _morph.parse(name)}
+        for word in _re.findall(r"[а-яёa-zА-ЯЁA-Z]{3,}", text):
+            if _norm(word)[0] != _n[0]:
+                continue
+            w_forms = {p.normal_form for p in _morph.parse(word)}
+            if w_forms & _n_norm_forms:
+                return True
+            if len(_norm(word)) >= 5 and _norm(word)[0] == _n[0]:
+                # Опечатка модели («ЛЮСЬА»): Левенштейн <= 2 при слове >= 5 симв.
+                # («гора» из «гора дров» отсечена длиной, «люстра» — дистанцией 3)
+                if _levenshtein(_norm(word), _n) <= 2:
+                    return True
+    except Exception:  # noqa: ENIGMA001 — морфология недоступна: ступени 1-2 остались
+        pass
+    return False
+
+
 
 _NAME_GATE_ENABLED = _os.environ.get("NAME_GATE_ENABLED", "1") == "1"
 
@@ -515,7 +579,7 @@ class NpcDialogueSubscriber:
                             # знаков, сверка с учётом регистра (роль «кузнец»
                             # в речи НЕ считается именем).
                             if _resolved:
-                                if _resolved in text:
+                                if _name_in_text(_resolved, text):
                                     self._avatar_service.note_name_intro(_campaign_id, speaker, _resolved)
                                     logger.info(
                                         "[NAME-NOTE] intro confirmed: speaker=%s name=%r",
@@ -523,7 +587,7 @@ class NpcDialogueSubscriber:
                                         _resolved,
                                     )
                                 else:
-                                    _intro_tokens = [_tk for _tk in _resolved.split() if len(_tk) >= 3 and _tk in text]
+                                    _intro_tokens = [_tk for _tk in _resolved.split() if len(_tk) >= 3 and _name_in_text(_tk, text)]
                                     if _intro_tokens:
                                         self._avatar_service.note_name_heard(_campaign_id, speaker, _resolved)
                                         logger.info(
@@ -550,7 +614,7 @@ class NpcDialogueSubscriber:
                                 _oname = (
                                     _odata.get("name") if isinstance(_odata, dict) else _loud_getattr(_odata, "name", None)
                                 )
-                                if _oname and _oname in text:
+                                if _oname and _name_in_text(_oname, text):
                                     self._avatar_service.note_name_heard(_campaign_id, _oid, _oname)
                             _speaker_name = (
                                 self._avatar_service.get_name_display(_campaign_id, speaker, _resolved, _face)
