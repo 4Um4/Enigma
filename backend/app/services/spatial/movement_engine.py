@@ -369,7 +369,7 @@ class MovementEngine:
                     # S272 (N-1, PHASE-C-DEBT): экстракция target_loc — одна
                     # точка для обеих форм (префикс target ИЛИ location_id).
                     _intent_target_loc = intent.target_node_id.split(":")[0]
-                    # FIX S276 (prefix-authoritative target_loc): вычисленное
+                    # prefix-authoritative target_loc: вычисленное
                     # из префикса назначение ОБЯЗАНО стать target_loc. Раньше
                     # переменная-сирота терялась: cross-loc intent с
                     # location_id текущей локации обходил PERSONAL_ROUTE gate

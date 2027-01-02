@@ -1078,7 +1078,7 @@ class NpcTickPipeline:
                 allies=_opp_allies,
                 steal_target=_steal_target_fact,
             )
-            # [HOTFIX-FOR-ADR-O-366, санкция Мастера W2, DIAGNOSTIC_PROBE_CRASH]:
+            # TickState не несёт will_state (DTO Registry §11):
             # TickState не несёт will_state (DTO Registry §11; воля живёт per-NPC
             # в psyche). Зонд обязан быть менее хрупким, чем наблюдаемый код
             # (DIAG-PROBE-SAFETY): деградирует до None до проброса поля владельцем ADR.

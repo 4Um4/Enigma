@@ -103,7 +103,7 @@ class SqliteMemoryStore:
         """)
         # EMRL E1.2: кристаллы смысла — LTM-знания NPC. PK = триплет +
         # origin_reference (два одинаковых триплета от разных источников —
-        # ДВЕ записи, анти-каннибализация урока 9.6).
+        # две записи: разные источники не каннибализируют друг друга.
         cur.execute("""
             CREATE TABLE IF NOT EXISTS memory_crystals (
                 campaign_id TEXT NOT NULL,

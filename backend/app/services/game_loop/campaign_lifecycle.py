@@ -406,7 +406,7 @@ class CampaignLifecycle:
             raise CampaignResetError(campaign_id, "scene_reinit", str(e)) from e
 
         # === 6.5 F3 (S292): топология тела рождается вместе со сценой ===
-        # Было: player_body_topology=None из scene_factory → idle-тики до
+        # idle-тики до первого действия несли None из scene_factory →
         # первого действия несли None → «Топология недоступна» (БАГ-1 ТЗ
         # проекционного слоя: инициализация была привязана к первому
         # действию в turn_pipeline). Теперь: один init-писатель в точке

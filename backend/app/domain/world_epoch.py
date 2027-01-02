@@ -329,7 +329,7 @@ class TickOverlay(Dict[str, Any]):
         return dict.__contains__(self, key) or key in self._epoch.state
 
     # Обход видит ОБЪЕДИНЕНИЕ epoch и overlay (патч S268/PR-6b-pre).
-    # S268-урок: dict(self)/update(self) на dict-подклассе с переопределённым
+    # dict(self)/update(self) на dict-подклассе с переопределённым
     # __iter__ ЗАЦИКЛИВАЕТСЯ (PyDict_Merge теряет быстрый путь → generic-путь
     # → iter(self) → keys() → dict(self) → ∞). Обход — только через
     # super().keys() = raw-хранилище без виртуальных вызовов.

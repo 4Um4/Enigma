@@ -24,6 +24,14 @@
 - В `architecture/*.yaml` пути к коду — от `backend/app/` (относительное соглашение), не от корня репо.
 - Эти правила согласованы с `D:\OpenHurn\openharn_RU\AGENTS.md` (правила OpenHarn); противоречий между ними нет — при правке одного файла сверяйте второй.
 
+### Дисциплина чтения и команд (экономия токенов)
+
+- **Файлы-гиганты НЕ читать целиком** (>25k токенов каждый): `game_loop.py`, `tick_orchestrator.py`, `life_engine.py`, `decision_hub.py`, `dialogue_executor.py`, `npc_tick_pipeline.py`, `scene_state_manager.py`, `task_scheduler.py`, `movement_engine.py`, `memory_manager.py`, `npc_state.py` — только `rg "имя" -n` + чтение фрагмента ±60 строк. Чтение целиком — только когда задача требует замены модуля.
+- **Игнорировать всегда** (дампы, не код): `_ed_*.txt`, `ipt_*.txt`, `logs/`, `artifacts/`, `reports/`, `saves_census/`, `download/`, `*.jsonl`.
+- **Команды (не изобретать):** `pytest -q -x --tb=short -m micro` — быстрый контур; `pytest -q --tb=short backend/tests/<подсистема>` — точечно; `ruff check . && mypy backend/app` — ворота качества.
+- **Инварианты:** INV-LLM-NOT-SSOT (LLM не источник истины); Law 1.1 — frontend не импортирует backend; детерминизм — никакого `random` без seeded RNG.
+
+
 ## Структура корня (после разделения 02.01.2027)
 
 - Код и контент (не переносить без крайней необходимости — пути захардкожены в рантайме): `backend/` (движок: `app/`, `prompts/`, `data/`), `frontend/`, `config/` (игровой контент), `docs/`, `architecture/`, `scripts/`, `tools/`.

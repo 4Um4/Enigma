@@ -30,7 +30,7 @@ from app.services.npc.kernel_rng import KernelRNG
 # app/models/state_delta.py; dto.py ре-экспортирует канонические объекты
 # (импорт в голове модуля; redundant alias «X as X» — PEP 484 explicit
 # re-export, единственная форма, которую fix=true-автофикс не съедает как
-# F401). Урок S231: комментарии ВНУТРИ import-блока держат I001 живым —
+# Комментарии внутри import-блока держат I001 живым —
 # документация дубля живёт здесь, не между импортами. Дубль определений
 # = Enum Identity Split: aggregate_deltas сравнивал политики РАЗНЫХ классов
 # → PHYSIOLOGY молча падала в algebraic-редукцию (last-wins), вклад одного

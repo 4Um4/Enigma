@@ -2859,7 +2859,7 @@ class GameLoop:
         # говорящего — тот же _apply_speaker_binding, что и в run_turn
         # (вторая реализация запрещена). Адресат передаётся только если
         # определён вызывающей стороной (Этап B.2); без адресата — жанровое
-        # различение урока r4 (повествование легитимно).
+        # повествование легитимно.
         from app.services.verbalization.speaker_binding import STATUS_SILENCE
 
         _bind = self._apply_speaker_binding(

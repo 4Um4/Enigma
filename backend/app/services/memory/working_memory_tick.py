@@ -105,7 +105,7 @@ def write_npc_reactions_to_memory(
                     payload={
                         # Контракт NPC_SPOKE-потребителей (npc_dialogue_subscriber,
                         # dialogue_memory_subscriber): text — реплика, target_id —
-                        # адресат. Было: "content" (никем не читается) + нет
+                        # адресат; поле content без target_id никем не читалось —
                         # target_id → guard подписчика listener=None → return:
                         # RCE-реплики не доходили в журнал/память/убеждения
                         # (BUG-JOURNAL-CHANNEL, S290-археология).
