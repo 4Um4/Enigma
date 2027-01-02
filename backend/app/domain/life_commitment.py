@@ -49,7 +49,6 @@ class LifeStance(str, Enum):
 
 # Открытый профиль классов образа жизни (вердикт Мастера: «любое желание»);
 # класс БЕЗ профиля — GLC живёт как биография БЕЗ utility-веса. Ключи effect
-# = Intent.value НИЖНИЙ регистр (урок Этапа 3: TALK-верхний тихо
 # игнорировался apply_modifiers).
 GLC_CLASS_PROFILE: Dict[str, Dict[str, Any]] = {
     "solitude": {

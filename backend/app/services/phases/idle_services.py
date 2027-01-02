@@ -92,7 +92,6 @@ def run_phase_0_5(ctx: _TickContext, deps: Phase0_5Deps) -> None:
     )
 
     if relationship_dynamics_enabled():
-        # Канон commit_phase (урок I.2 / ADR-O-418 IMPACT): носитель =
         # player-сцена на player-пути, иначе idle-сцена. Отметка кванта и
         # чтение needs обязаны жить в ТОМ ЖЕ носителе, куда Фаза 9/10
         # применит дельты — иначе рассинхрон книги контура.

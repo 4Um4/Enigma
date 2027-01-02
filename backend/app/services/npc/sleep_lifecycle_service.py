@@ -135,7 +135,6 @@ class SleepLifecycleService:
                     # с ней как с NPC (фокус/обращение). visible НЕ трогаем:
                     # иначе снапшот-билдер выбросит NPC из DTO (:279-280).
                     self._body_hidden_change(npc.get("id", "unknown"), tick, True, "sleep_onset_projection"),
-                    # FIX-E (вердикт Мастера): спящий остаётся видимым и
                     # интерактивным — имя над кроватью/палаткой даёт сама
                     # модель на BED-узле (модель сливается с постелью — это
                     # норма). Скрытие при onset отменено; wake-ветки

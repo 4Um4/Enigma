@@ -154,7 +154,6 @@ def select_lived_memories(
         if stm_low and summary[:60] in stm_low:
             continue
         seen.add(key)
-        # В3 (урок r9, ревизия 2026-12-21): блок «прожитой жизни» — события
         # жизни NPC и его собственная речь. Verbal-акты игрока (реплики,
         # записанные перцептивно) живут в STM-блоке диалога: их дубль в
         # lived провоцирует word-theft и раздувает промпт. Не-verbal акты

@@ -26,7 +26,6 @@ from app.services.memory.dialogue_session import DialogueSession
 from app.services.memory.importance_engine import score_event
 from app.services.memory.promotion_engine import MemoryPromotionEngine
 
-# A4-K.1 (S421): legacy RelationshipStore instance не создаётся в прод-пути.
 # Класс остаётся для 18+ тестов-фикстур (mock backend); мигратор читает JSON
 # напрямую через RelationshipStateStore.migrate_legacy_relationships (standalone reader).
 from app.services.memory.resonance_engine import ResonanceEngine
@@ -44,7 +43,6 @@ class MemoryManager:
 
         self._identity_lock = threading.RLock()
         self._working = WorkingMemory(maxlen=self.WORKING_MEMORY_SIZE)
-        # A4-K.1 (S421): S234 cutover завершён — V2 backend сразу в __init__,
         # без создания legacy RelationshipStore-инстанса. M1b.1-совместимость
         # обеспечивается мигратором (RelationshipStateStore.migrate_legacy_relationships
         # — standalone JSON reader, не зависит от класса RelationshipStore).
@@ -1020,7 +1018,6 @@ class MemoryManager:
         # runtime truth (Закон 4.2.1). Без этого сжатая память живёт только
         # в world_state JSON, невидима для LTM-контура (decay/restore).
         # mem_id абстракции: "compressed:" + npc + tick + digest — уникален
-        # per-сжатие (урок MEM-D9: md5 от текста каннибализирует повторы;
         # tick различает повторные сжатия).
         if compressed_mems:
             import hashlib as _hl2

@@ -901,7 +901,6 @@ class NpcTickPipeline:
                         # OpportunityContext (см. DEBT в threat-блоке)
                         allies=0,
                     )
-                    # R7 интерференс-оборона (урок p7_e1): обида —
                     # направленный СОЦИАЛЬНЫЙ акт; если вредителя нет в
                     # сцене и нет ни одного слушателя (изолированная
                     # сцена), продюсер честно молчит — зеркально W5
@@ -971,8 +970,6 @@ class NpcTickPipeline:
                     logger.warning(f"[CAUSAL_SLICE_AFFECTION] producer failed (no-op) for {npc_id}: {_aff_err}")
 
             # R6: дубликат-черновик hunger-блока удалён (двойное применение
-            # патча; урок D-R6-DUPLICATE-PATCH). Единственный блок — выше.
-
             # S198 FIX: SLEEP_GUARD не должен полностью обрывать каузальную цепь.
             # Если drives is None (спящий NPC), используем fallback на base_drives,
             # чтобы DecisionHub мог вычислить utility и эпистемика могла его перебить.
@@ -1165,7 +1162,6 @@ class NpcTickPipeline:
             except Exception as _mem_err:
                 logger.warning(f"[MEM-3] npc_memory_modifiers failed for {npc_id}: {_mem_err}")
 
-            # FIX-K23 (DIAG138a): одноразовые импульсы диалога -> utility.
             # Прецедент MEM-3 выше: давление искривляет, не приказывает.
             _k23_mods = None
             try:
@@ -1349,7 +1345,6 @@ class NpcTickPipeline:
                 # SLEEP_FIX_V3 #2: reactive SLEEP_GUARD проверяет _should_sleep
                 # (вычислен выше в V3-1), а не routine["current"]. NPC в transit
                 # тоже защищён от реактивных движений.
-                # FIX-EC-3: Target-обязательный intent без резолвнутой цели
                 # (пустая комната: TRADE/TALK в city_gate кроме player-стаба)
                 # ронял тик валидатором npc_state:878 ("TALK without target").
                 # Деградация в observe — тот же паттерн, что SLEEP_GUARD ниже.
@@ -1884,7 +1879,6 @@ def _resolve_reactive_movement(
     ADR-102: Единственный источник графа — SpatialService. load_graph удалён.
     ADR-048: Если передан spatial_query, чтение позиций идёт ТОЛЬКО через него.
     """
-    # FIX-PLAYER-AGENCY: аватар игрока не двигается автономно. Реактивный
     # flee для "player" — авто-бегство без ввода: аватар перебегал локации
     # в обход игрок-хода (метаданные локации не обновлялись → камера и
     # сцена расходились). Движение игрока — только через игрок-действия.

@@ -88,7 +88,6 @@ class ResponseValidator:
         if self._is_meta_speech(text, injected_directive):
             return self._fallback("meta_speech")
 
-        # FIX-K18 (DEF-NOTATION): модель 8B списывает формат журнала
         # («Игрок → thief_shadow [dialogue]:», «- Торнин Серебряная Луна →
         # незнакомец: Выпейте чая...», D80b). Нотация вырезается ДО прочих
         # проверок: она и в речь просачивалась, и SELF_INTRO (RM-INTRO-MATCH)
@@ -98,14 +97,12 @@ class ResponseValidator:
         if not text:
             return self._fallback("empty")
 
-        # FIX-K18 (DEF-NARRATION): авторская ремарка в канале прямой речи
         # («Что ждешь? - тихо произнёс я и посмотрел в его глаза», D80b).
         # Гейт только для прямой речи: executor зовёт validate БЕЗ addressee,
         # Рассказчик (dm_agent) передаёт addressee — его третье лицо не трогаем.
         if addressee is None and self._contains_narration(text):
             return self._fallback("narration")
 
-        # FIX-K19-2 (РЕШЕТО): запретные основы слов из секретных бирок —
         # словесный наказ гейт дублирует решетом на выходе (директива
         # работала через раз: тики 8 и 11 боя 14:42 проскочили мимо).
         if forbidden_stems:
@@ -113,10 +110,8 @@ class ResponseValidator:
             if _leak:
                 return self._fallback(_leak)
 
-        # FIX-K19-3 (НАПРАВЛЕННОСТЬ): прямой ответ игроку — речь К кому-то,
         # а не размышления о нём в третьем лице («С чего бы ОН решил подойти
         # к моему столу?», бой 15:0x).
-        # FIX-K19-9: капкан ослаблен — бьём только когда нет «ты/вы» И есть
         # третьеличное указание (он/она/незнакомец/гость). Философская
         # «Кто знает... Многое в жизни непонятно...» без «ты» — легитимная
         # речь (бой 16:1x: 4 живых ответа ушли в «…» по старому правилу).
@@ -129,7 +124,6 @@ class ResponseValidator:
         if recent_text and self._is_player_echo(text, recent_text, player_prefix):
             return self._fallback("player_echo")
 
-        # FIX-K19-2 (КОЛЕЯ): «Ах да?» трижды подряд — не дословный repeat,
         # а застрявшее начало. Сравниваем нормализованное начало реплики
         # с началами строк недавнего контекста.
         if recent_text and self._is_groove(text, recent_text):
@@ -149,7 +143,6 @@ class ResponseValidator:
 
         # 4. EMB-1 E1.1 (SPEAK-GATE): тело не может говорить — ЛЮБАЯ реплика
         # невалидна (ТЗ EMB-1 §6 E1.1 п.3): честное молчание вместо
-        # «превратить диалог в действие» (прецедент FIX-K15: слова не
         # произносятся телом, которое молчит).
         if not can_speak and text:
             return self._fallback("cannot_speak")
@@ -326,7 +319,6 @@ class ResponseValidator:
             if not r_tok or not t_tok:
                 continue
             common = r_tok & t_tok
-            # FIX-K22-2b (DIAG126a/124d): короткие строки журнала (2-4 токена)
             # давали ratio >= 0.6 всего на 2 общих словах и хоронили живые
             # ответы на смежную тему. Пол: минимум 5 токенов с короткой
             # стороны; дословные повторы ловятся точным началом ниже.
@@ -424,7 +416,6 @@ class ResponseValidator:
         """
         return text
 
-    # TZ priority 3: World-State Integrity checks (S424)
     _PLAYER_RESULT_PATTERNS = (
         "ты попал",
         "ты промахнулся",
@@ -457,15 +448,11 @@ class ResponseValidator:
                 return True
         return False
 
-    # FIX-K18: журнальная нотация, которую модель копирует в речь.
-    # FIX-K19-4: терминатор [.:] — модель писала «Тень → Игрок.» с точкой
     # и просачивалась мимо двоеточия (бой тик 6-7, 15:1x).
     _NOTATION_PREFIX_RE = re.compile(r"^\s*[-—–]?\s*[^→:\n]{0,80}→[^:.\n]{0,60}[.:]\s*")
     _NOTATION_TAG_RE = re.compile(r"\s*\[[a-z_]+\]\s*")
     _NOTATION_STAR_RE = re.compile(r"\*[^*\n]{0,60}\*")
-    # FIX-K19-3: признаки обращения К собеседнику (не О нём).
     _DIRECT_ADDR_RE = re.compile(r"\b(?:ты|тебя|тебе|тобой|тво[йяё]|вы|вас|вам|вами|ваш[аи]?)\b", re.IGNORECASE)
-    # FIX-K19-9: третьеличное указание на собеседника — для
     # ослабленного капкана направленности (бить только когда
     # нет «ты/вы» И модель говорит О собеседнике со стороны).
     _THIRD_PERSON_RE = re.compile(r"\b(?:он|она|незнаком\w+|гость|гостья)\b", re.IGNORECASE)
@@ -475,12 +462,10 @@ class ResponseValidator:
         «- Торнин Серебряная Луна → незнакомец: Выпейте чая...» → «Выпейте чая...»."""
         for _ in range(3):
             _new = self._NOTATION_PREFIX_RE.sub("", text, count=1)
-            # FIX-K19-2: звёздочные ремарки (*смотрю на тебя*) и стопка
             # дефисов («- - - Итак...») — тетрадные огрызки, в речь не идут.
             _new = self._NOTATION_STAR_RE.sub(" ", _new)
             _new = self._NOTATION_TAG_RE.sub(" ", _new)
             _new = re.sub(r"^(?:[-—–]\s*)+", "", _new)
-            # FIX-K22-1 (DIAG124d/126c): ремарка "*шепотом*: Ах да..." после
             # срезанной звёздочки оставляла висячее ": " - заноза в начале
             # реплики (бой 18:2x, direct-канал).
             _new = re.sub(r"^[\s:;,]+", "", _new)
@@ -490,7 +475,6 @@ class ResponseValidator:
             text = _new
         return text
 
-    # FIX-K18: авторская ремарка в прямой речи — реплика должна быть
     # только словами NPC, без «- тихо произнёс я и посмотрел в его глаза».
     _NARRATION_PATTERNS = (
         "произнёс я",
@@ -515,7 +499,6 @@ class ResponseValidator:
         _low = text.lower()
         if any(p in _low for p in self._NARRATION_PATTERNS):
             return True
-        # FIX-K19-7 (УЧЕБНИК): «- переспрашивает незнакомец... Я молча
         # поднимаю бровь» (бой 15:2x) просочился, вмуровался в примеры
         # и кормил модель — она продолжала рассказывать. Ловим класс:
         # дефисная ремарка с глаголом речи, действие от первого лица,
@@ -562,7 +545,6 @@ class ResponseValidator:
         import re as _re_gr
 
         def _norm(s: str) -> str:
-            # FIX-K22-2a (DIAG126b/124d): 24 симв. браковали живые ответы,
             # начинающиеся с адреса собеседника ("Дэв12... Так это вы?")
             # при разном продолжении. 32 симв. всё ещё ловит колею
             # "Ах да?" x3, но не душит вежливое открытие реплики.
@@ -591,7 +573,6 @@ class ResponseValidator:
         from app.services.verbalization.lived_recall import _summary_lemmas
 
         _stems = _summary_lemmas(text.lower())
-        # FIX-K21-9 (DIAG128a): эхо-исключение. Если основа уже звучала в
         # недавнем контексте разговора (игрок сам назвал тему), это эхо,
         # а не утечка: НПС вправе отвечать на тему, поднятую гостем.
         # Убитые реплики в STM не попадают (fallback -> "..."), поэтому
@@ -617,7 +598,6 @@ class ResponseValidator:
         _add = (addressee or "").lower().strip()
         if not _add:
             return True
-        # FIX-K18.7: маска незнания — не имя. «Незнакомец» это ярлык того,
         # что ИГРОК не знает спикера; требовать его в реплике = отклонять
         # живые ответы (5 wrong_addressee за бой 14:42-14:46, D82b).
         if _add in ("незнакомец", "незнакомка", "незнакомцы", "stranger", "unknown"):

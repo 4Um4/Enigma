@@ -65,7 +65,6 @@ async def game_action_stream(request: dict, game_loop: Any = Depends(get_game_lo
     _pos_raw = request.get("player_position")  # [x, y] от фронтенда
     _player_pos = tuple(_pos_raw) if _pos_raw and len(_pos_raw) == 2 else None  # noqa: ENIGMA001
     # C2.2 (Этап B.2): адресат передаётся ТОЛЬКО если определён вызывающей
-    # стороной; отсутствие поля = валидное отсутствие адресата (урок r4:
     # повествование легитимно), а не пустая строка-адресат.
     _dialogue_partner = str(request.get("dialogue_partner") or "")
 

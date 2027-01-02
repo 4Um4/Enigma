@@ -376,7 +376,6 @@ def compile_graph(
     # ADR-O-324: возвращаем spatial_walls и spatial_obstacles 6-м и 7-м элементом
     spatial_walls, spatial_obstacles = _build_spatial_data(editor_data)
 
-    # FIX-D: BED-узлы выталкиваются из collision envelope своих спальных объектов
     _normalize_bed_node_clearance(graph, spatial_obstacles, location_id)
 
     # S129 FIX: P4-02 — Геометрическая валидация графа. Ловим рёбра, проходящие сквозь стены.
@@ -648,7 +647,6 @@ def bind_sleep_objects_to_nodes(editor_data: Dict[str, Any]) -> Dict[str, str]:
     return result
 
 
-# FIX-D: BED-узел обязан стоять вне collision envelope (AABB + body_radius)
 # своего спального объекта. Узел внутри envelope даёт сегмент пути с
 # clearance < 0 (deep penetration): TransitionTopologySolver не строит
 # кандидата, и план движения вечен PLAN_REJECTED
@@ -699,7 +697,6 @@ def _push_bed_node_out_of_envelope(
 
     # Семантика должна совпадать с solver'ом: point_in_expanded_rect —
     # осевое расширение AABB (включая границу), а не евклидова дистанция.
-    # Узел в угловой зоне envelope тоже даёт deep penetration (FIX-D.2).
     if not point_in_expanded_rect((node.x, node.y), ox, oy, ow, oh, radius):
         return
 

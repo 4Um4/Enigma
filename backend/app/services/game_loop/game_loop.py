@@ -586,7 +586,6 @@ class GameLoop:
         # thief_shadow] при игроке в tavern → dist=999 → журнал «Услышанное»
         # и пузыри НПС-НПС молча мертвы). Источник правды — campaign_state
         # metadata.current_location; тот же доступ, что idle-путь (:1384-1392,
-        # FIX-WALLS). SSOT читаем ДО лока реестра.
         _current_loc = _lg_la(self, "_current_location_id", None)
         if not _current_loc:
             try:
@@ -920,7 +919,6 @@ class GameLoop:
                 from app.services.npc.conclusion_store import ConclusionStore
 
                 # Дисциплина флага (INV-BC1-NOOP): restore только при ON
-                # (default ON с S467); при OFF старые conclusions лежат в
                 # scene_state нетронутыми
                 # (байт-идентичный проход, ключ не переписывается).
                 _conclusion_data = _scene.get("conclusions", []) if _scene and bc1_enabled() else []
@@ -1481,7 +1479,6 @@ class GameLoop:
         if not _active_loc:
             _active_loc = DEFAULT_LOCATION_ID
 
-        # FIX-WALLS: авторитет локации игрока для idle-пути. Без этого активная
         # локация угадывается через load_scene() («первую попавшуюся», sqlite:206)
         # → при живых мульти-локациях активная скачет между сценами → фронтенд
         # получает снапшот ЧУЖОЙ локации → NPC рисуются в чужой системе
@@ -1529,7 +1526,6 @@ class GameLoop:
         except Exception as e:
             logger.warning(f"[IDLE_TICK] Failed to get all locations: {e}")
 
-        # FIX-RC1 (P0): цель cross-location переноса обязана тикать, иначе
         # _pending_transfers не дренируется (S186) и NPC зависает в лимбо.
         # 1) Реестр мог не вернуть полный список — дополняем всеми
         #    СУЩЕСТВУЮЩИМИ сценами кампании.
@@ -1785,7 +1781,6 @@ class GameLoop:
                 self.scene_manager.commit_tick_result(campaign_id, result.final_scene_state)
 
             # S186 FIX: Обновляем HOT кэш LifeEngine после idle_tick.
-            # S467 FIX (регресс GC09 от SP-4C-B0): мировые дельты (BodyEngine
             # и др.) применяются ПОСЛЕ Фазы 10 — в мировом проходе, чей мерж
             # в кэш уже записал пост-pass дикты. Слепой мерж из result
             # (снят ДО мирового прохода) откатывал кэш к pre-pass состоянию —
@@ -1796,6 +1791,9 @@ class GameLoop:
                 if _engine:
                     _cached_npcs = _engine.get_npc_states(campaign_id) or []
                     _updated_npcs = {n.get("npc_id", n.get("id")): n for n in _cached_npcs}
+                    # кэше (пост-pass кэш актуальнее result, снятого до
+                    # мирового прохода; исходная цель «не стереть чужие
+                    # локации» сохранена).
                     for n in result.all_npcs_raw:
                         _nid = n.get("npc_id", n.get("id"))
                         if _nid and _nid not in _updated_npcs:
@@ -2003,7 +2001,6 @@ class GameLoop:
         # звёздная чистка обойдена). Игроку не нужно эхо собственных жестов:
         # режем «Имя: *жест*» в начале и звёздочные ремарки; после чистки
         # пусто — не пишем ничего.
-        # FIX-K19-6.1: машинный id-префикс («thief_shadow: », тик 12 боя) —
         # lowercase-латынь с подчёркиваниями, русская проза так не начинается.
         # Режем безусловно; окно звёзд — 200.
         _dm_clean_src = str(dm_text or "")
@@ -2402,7 +2399,6 @@ class GameLoop:
                     )
                     logger.warning("[DIAG-RUNTURN] player_replies=%d", len(_player_reply_entries))
                     self._get_task_scheduler().execute_pending(_auth_scene, req.campaign_id)
-                    # DEF-KNOW (RM-SYNC): лица и книга имён ездят ПАРОЙ.
                     # Drain пишет name_gate/player_recognition в авторитетную
                     # сцену (_tick_scenes), а снапшот ответа собирается из
                     # shared_context.scene_state — без синхронизации снапшот
@@ -2461,7 +2457,6 @@ class GameLoop:
                     _txt = str(_entry.get("text") or "").strip()
                     if _spk_id and _txt:
                         _npc_name = _reply_roster_names.get(_spk_id) or _direct_reply_target_name or _spk_id
-                        # DEF-KNOW (RM-LINK): note_name_linked (M17) УДАЛЁН.
                         # Прямое обращение подтверждает ЛИЦО (M17 drain ->
                         # player_recognition), но НЕ имя (вердикт Мастера).
                         # Имя в книгу игрока — только SELF_INTRO (subscriber),
@@ -3048,7 +3043,6 @@ class GameLoop:
 
         # S85: Получаем scene_state из SceneStateManager (SSOT), а не из JSON.
         # M16-RESUME FIX: location_id="" уводил в load_scene() — «первая
-        # попавшаяся» сцена SQLite (FIX-WALLS-комментарий scene_init) —
         # фронтенд получал случайную локацию, resume телепортировал игрока.
         # Резолвим авторитетную локацию: metadata.current_location (пишется
         # факт-писателем action-пути). Пустая metadata → легаси-поведение.

@@ -45,7 +45,6 @@ ATTENTION_EVIDENCE_TURN_W: float = 0.3  # субъект повернулся к
 ATTENTION_EVIDENCE_STILL_PENALTY: float = 0.15  # движение прекратилось
 ATTENTION_EVIDENCE_RADIAL_REF: float = 1.0  # нормировка скорости, м/тик
 ATTENTION_EVIDENCE_TURN_MIN_RAD: float = 0.2  # шумовой пол поворота, рад
-# Масштаб, на котором d* отличает «ко мне» от «мимо» (урок барсука:
 # d*=0.4 → «идёт ко мне», d*=3.8 → «проходит рядом» — Мастер §5).
 ATTENTION_APPROACH_SCALE_M: float = 2.5
 

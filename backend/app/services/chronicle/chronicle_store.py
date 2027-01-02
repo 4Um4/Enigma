@@ -434,7 +434,6 @@ class ChronicleStore:
     def _read(self, path: Path) -> Optional[ChronicleDocument]:
         if not path.is_file():
             return None  # «нет хроники» — легальный Vacuum (legacy-путь)
-        # utf-8-sig: терпит BOM (урок S317), не создаёт его.
         with open(path, "r", encoding="utf-8-sig") as f:
             return document_from_dict(json.load(f))
 

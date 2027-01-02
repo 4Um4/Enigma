@@ -63,7 +63,9 @@ _EXCLUDE_PARTS: frozenset[str] = frozenset(
     {
         ".venv",
         ".venv311",
-        "payload",
+        # archive/ и lab/ вынесены из корня 02.01.2027 — артефакты, не код
+        "archive",
+        "lab",
         "__pycache__",
         "site-packages",
         ".git",

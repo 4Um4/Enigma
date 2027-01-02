@@ -553,7 +553,6 @@ class SceneStateManager:
                 f"!= requested {location_id!r} — doveryaem klyuchu zaprosa (heal)"
             )
             scene["location_id"] = location_id
-        # FIX-RC2-v2: оболочки не попадают в RAM при загрузке
         self._strip_husk_npcs(scene)
         # P1-04 (W5 ADR-O-439): одноразовая миграция local_position в мировой
         # фрейм. Идемпотентна по coord_frame_version == "W". Не трогает position
@@ -1010,7 +1009,6 @@ class SceneStateManager:
 
             elif ct == ChangeType.NPC_POSITION:
                 pos = scene_state.setdefault("npc_positions", {})
-                # FIX-ATOMIC (приказ Мастера, forensic bsf_trace): SceneChange
                 # для NPC, ОТСУТСТВУЮЩЕГО в этой сцене, = источник torn-state
                 # (thief_shadow: копия с city_gate-координатами в tavern при
                 # живой копии в city_gate, тики 33+). Легальный вход в новую

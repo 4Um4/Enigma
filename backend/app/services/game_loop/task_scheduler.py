@@ -749,7 +749,6 @@ class TaskScheduler:
                         self._enqueued_keys.discard((task_dict.get("owner_id", ""), _dedup_intent))
                     continue
 
-            # ЧЕТЫРЕ МЕТРИКИ ОЧЕРЕДИ (вердикт Мастера, S462-бис): глубина,
             # ожидание задачи, старейшая задача, player-addressed latency.
             # Съём в момент старта обслуживания (dequeue + admit, main thread).
             # PACING-возвраты не сбрасывают возраст (requeue) — wait честен.
@@ -801,14 +800,12 @@ class TaskScheduler:
             if _submit_intent:
                 self._enqueued_keys.discard((task_dict.get("owner_id", ""), _submit_intent))
 
-            # S448-DETERMINISTIC-AMBIENT: ambient-задача исполняется ЛОКАЛЬНО
             # (NpcConversation — Sims-слой без LLM), поэтому публикуется
             # синхронно на main thread: артефакт гарантированно попадает
             # в outbox до дренажа этого же тика. Раньше ambient ехал через
             # пул, и момент публикации зависел от планировщика ОС
             # (cold/warm-гонка дренажа → replay-determinism MISMATCH,
             # расхождение A/B с тика 1). Canonical (LLM) — по-прежнему
-            # асинхронно (вердикт Мастера S448).
             if _task_type == "ambient":
                 try:
                     self._process_tasks_async(

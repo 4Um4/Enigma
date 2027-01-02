@@ -134,7 +134,6 @@ class NpcDialogueSubscriber:
         _campaign_id = self._get_campaign_id()
         _recog = scene_state.get("player_recognition", {})
         if not _campaign_id or not _recog:
-            # DEF-KNOW (RM): пустой recog = пустой снимок (закон «незнакомец»),
             # но атрибут обязан существовать, чтобы журнал не ушёл в паритет.
             self._name_gate_cache = {}
             return
@@ -153,7 +152,6 @@ class NpcDialogueSubscriber:
             _gate[_nid] = self._avatar_service.get_name_display(
                 _campaign_id, _nid, _tname, _rent.get("status") == "confirmed"
             )
-        # DEF-KNOW (RM): снимок name_gate для подписей журнала —
         # on_npc_spoke не имеет scene_state и читает последний drain-снимок.
         self._name_gate_cache = dict(_gate)
 
@@ -222,7 +220,6 @@ class NpcDialogueSubscriber:
         # Fail-open: без поля (легаси-издатели, dict-события тестов) —
         # прежнее поведение.
         _is_stub_text = str(payload.get("text_source", "") or "") == "deterministic"
-        # FIX-K20-1 (ОДНО РЕШЕТО): rce_extracted — речь, ПЕРЕСКАЗАННАЯ
         # Рассказчиком в прозе. Это не реплика NPC из executor'а: она не
         # проходила ResponseValidator (sieve, направленность, повторы)
         # и не попала в capture. Проза Рассказчика уже в журнале
@@ -355,9 +352,7 @@ class NpcDialogueSubscriber:
                     and not _is_stub_text
                     and not _is_rce_text
                 ):  # STUB-JOURNAL: болванка — не прямая речь (RM)
-                    # FIX-K20-1: rce_extracted — тоже не прямая речь:
                     # проза Рассказчика уже в журнале, дубль не пишем.
-                    # DEF-KNOW (RM-JOURNAL-DIRECT): прямая реплика игроку
                     # пишется в журнал БЕЗ SQ-телеметрии — та же семантика,
                     # что у FACE-оси M17 (:252-258): «разговор состоялся по
                     # определению канала», dist её отрицать не может.
@@ -385,7 +380,6 @@ class NpcDialogueSubscriber:
                     # имя остаётся speaker ( INV-NPC-NAME drift логируется ниже ).
                     _resolved = None
                     _npc_positions = _loud_getattr(_spatial_query, "_npc_positions", None) or {}
-                    # DEF-KNOW (RM-FIX-INTRO): _resolved обязан вычисляться
                     # ВСЕГДА, а не только в легаси-ветке (elif ниже выполняется
                     # лишь при ПУСТОМ name_gate-кеше). Прежде: при включённом
                     # кеше _resolved оставался None и SELF_INTRO ниже не
@@ -408,14 +402,12 @@ class NpcDialogueSubscriber:
                                 _resolved,
                             )
                     else:
-                        # DEF-NAME-FB: SQ-снимок — лагающий свидетель (снимок
                         # отстаёт на тик / не содержит спикера в момент
                         # журналирования). Прямая реплика игроку — факт
                         # разговора; имя спикера берём из реестра состояний
                         # НПС (тот же machine-name SSOT, что в npc_positions).
                         # Без этого _resolved = None и SELF_INTRO не срабатывал
                         # для прямых реплик никогда (прогон: книга имён пуста,
-                        # RM-FIX-INTRO 2 раза за прогон, оба - overheard).
                         _ns = None
                         try:
                             if callable(self._get_npc_state):
@@ -426,7 +418,6 @@ class NpcDialogueSubscriber:
                                 if isinstance(_ns_cand, dict) and speaker in _ns_cand:
                                     _ns = _ns_cand.get(speaker)
                                 elif isinstance(_ns_cand, (list, tuple)):
-                                    # HOTFIX (DEF-NAME-FB2): провайдер возвращает
                                     # СПИСОК состояний (прецеденты :103/:249 — вызов
                                     # без аргументов, результат "or []"). Ищем элемент
                                     # спикера по npc_id/id (dict и объект). Голый список
@@ -465,7 +456,6 @@ class NpcDialogueSubscriber:
                                 speaker,
                                 type(_ns).__name__ if _ns is not None else "none",
                             )
-                    # DEF-KNOW (RM-JOURNAL): подпись говорящего — через книгу
                     # имён игрока (name_gate, ADR-O-409): Незнакомец / Имя (?)
                     # / Имя. Прямое обращение подтверждает ЛИЦО, но не имя
                     # (вердикт Мастера). Пустой кеш (флаг off / до первого
@@ -517,7 +507,6 @@ class NpcDialogueSubscriber:
                             # пишет confirmed). Не второй SSOT.
                             _face = _channel == "direct"
                             # SELF_INTRO: спикер произнёс собственное имя.
-                            # DEF-KNOW (RM-INTRO-MATCH): полное имя в речи ->
                             # confirmed (note_name_intro). Частичное — один токен
                             # имени («Я Торнин» при полном «Торнин Серебряная
                             # Луна») -> tentative (note_name_heard): имя услышано
@@ -779,7 +768,6 @@ class NpcDialogueSubscriber:
             # (BUG-DLG-007 FIX: симметричный ключ означает, что listener и speaker делят одну сессию)
             if _update:
                 _session = self.memory.get_dialogue_session(_campaign_id, listener, partner_id=speaker)
-                # FIX-K16: санитария темы. Саммаризатор иногда возвращает
                 # СХЕМУ JSON вместо значения («string», «string|null») —
                 # раньше она записывалась в память как тема (46 «Тема: string»
                 # в промптах, D79b). Артефакт не записывается вовсе.

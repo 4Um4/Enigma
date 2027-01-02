@@ -51,7 +51,6 @@ GLC_MIN_DESIRE_AGE_TICKS = 10  # желание «устоялось»: возр
 GLC_MIN_SUPPORT_MEMORIES = 2  # устойчивость: >= 2 фактов жизни по желанию
 GLC_MIN_SUPPORT_CONFIDENCE = 0.5  # существующее поле confidence, без новых шкал
 
-# Основы слов факта (прецедент FIX-K13: падежи ломали поиск — основы [:5])
 _RE_WORD = re.compile(r"[а-яёa-z0-9]{4,}")
 _LEXICON_MAX_WORDS = 8
 _DESIRE_TAG_PREFIX = "desire:"

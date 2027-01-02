@@ -64,7 +64,6 @@ class SpatialCoherenceProbe(Probe):
                 # SC-4 carve-out (player): игрок — свободная ходьба; его
                 # current_node — якорь последнего взаимодействия, а не узел
                 # маршрута. Авторитет позиции игрока — Spatial Oracle +
-                # metadata.current_location (FIX-WALLS), не узловая сетка.
                 # Узловой радиус 10 м к игроку неприменим (13x пила при
                 # выходе за 10 м от corner_table, сессия 2026-12-09 22:54).
                 # Прецедент пропуска — SC-3-prefix skip выше.

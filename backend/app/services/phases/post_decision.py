@@ -286,7 +286,6 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                     "polarity": _prop.polarity,
                 }
 
-            # DEF-KNOW (FIX-K3): клейм должен иметь опору в прожитом опыте
             # спикера (закон Мастера «знание только из прожитой жизни»).
             # Proposition, выдуманная decision-фазой из ничего (кейс тика 5:
             # Lusya -> {player, attacked, maid_lusya} при нулевом опыте с
@@ -306,7 +305,6 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                         _g_ids = {i for i in (_g_subject, _g_object) if i and i != "unknown"}
                         _g_pred = str(_prop_data.get("predicate", "") or "")
                         try:
-                            # DEF-GROUND (FIX-K5): не любой claim в парной
                             # сессии, а клейм ТОГО ЖЕ предиката — болтовня о
                             # погоде не доказывает нападение.
                             _g_sess = _memory_mgr.get_dialogue_session_pair(ctx.campaign_id, intent.speaker, _g_object)
@@ -329,7 +327,6 @@ def run_phase_6_post_decision(ctx: Any, orchestrator: Any) -> None:
                                 _cg_err,
                             )
                         if not _g_experienced:
-                            # DEF-GROUND (FIX-K5): слышал имя - не видел
                             # действие. Для угрозных предикатов опора обязана
                             # содержать лексику действия в воспоминании.
                             _g_lex = {

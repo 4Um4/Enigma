@@ -131,7 +131,6 @@ def run_world_pass(
         if _aggregated:
             orchestrator._state_applicator.apply_batch(_aggregated, all_npcs_raw, campaign_id)
             result.applied_deltas = len(_aggregated)
-            # S467 FIX (регресс GC09 от SP-4C-B0): носитель мирового прохода —
             # входная копия execute() (комментарий оркестратора :931), in-place
             # дельты умирали вместе с копией; LifeEngine-кэш (через который
             # читают inspect/read и строятся следующие тики) не видел их —

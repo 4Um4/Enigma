@@ -48,7 +48,6 @@ def _strip_thinking(text: str) -> str:
     return text.strip()
 
 
-# S465 (вердикт Мастера 2027-01-01): сторож «во время запроса».
 # При обрыве соединения с llama-server (сервер умер под нагрузкой) клиент
 # просит брокера-владельца (§19) проверить и поднять сервер через
 # POST /revive — ДО следующей retry-попытки. Нет запросов — сторож молчит
@@ -265,7 +264,6 @@ class LlamaCppProvider(StreamingLlmProvider):
                     logger.warning(
                         f"[LLM_RETRY] attempt {attempt + 1}/{max_retries} failed: {type(e).__name__}: {e}. Retrying in {delay}s..."
                     )
-                    # S465: обрыв транспорта → сторож «во время запроса» —
                     # владелец проверяет/поднимает сервер до след. попытки
                     if _is_connection_failure(e):
                         _revive_via_host()
@@ -355,7 +353,6 @@ class LlamaCppProvider(StreamingLlmProvider):
                     logger.warning(
                         f"[LLM_RETRY_GRAMMAR] attempt {attempt + 1}/{max_retries} failed: {type(e).__name__}: {e}. Retrying in {delay}s..."
                     )
-                    # S465: обрыв транспорта → сторож «во время запроса»
                     if _is_connection_failure(e):
                         _revive_via_host()
                     time.sleep(delay)
@@ -576,7 +573,6 @@ class LlamaCppProvider(StreamingLlmProvider):
                     logger.warning(
                         f"[LLM_RETRY] attempt {attempt + 1}/{max_retries} failed: {type(e).__name__}: {e}. Retrying in {delay}s..."
                     )
-                    # S465: обрыв транспорта → сторож «во время запроса»
                     if _is_connection_failure(e):
                         _revive_via_host()
                     time.sleep(delay)

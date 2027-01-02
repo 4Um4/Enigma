@@ -171,7 +171,6 @@ class DialogueExecutor:
         # EMB-1 E1.1 (SPEAK-GATE): тело не способно говорить — слова не
         # генерируются вовсе (экономия LLM, ТЗ EMB-1 §6 E1.1 п.2). Вместо
         # реплики — телесное молчание: NPC_SPOKE с text="…" (контракт
-        # FIX-K15). Claim и disclosure-эмит не проходят: DISCOVERY IS
         # DELIVERY — доставка не состоялась. Дефолт True = fail-open.
         if not getattr(req, "can_speak", True):
             logger.info(f"[DIALOGUE_EXEC] speak-gate: {task.owner_id} cannot speak → silence '…' (no LLM)")
@@ -230,7 +229,6 @@ class DialogueExecutor:
             # наблюдение») уходили NPC_SPOKE → EventMemory → промпт-блок
             # «[Ты помнишь из прожитой жизни]» заполнялся журнальным мусором →
             # 8B-модель копировала нотацию журнала → repeat-шторм валидатора
-            # (8 фоллбэков за 16 с) → реплики терялись. Контракт C2.3/FIX-K15
             # (тот же, что speak-gate): no_valid_response — materializer не
             # публикует, память чиста; действие видно телом и маркерами.
             logger.info(
@@ -658,7 +656,6 @@ class DialogueExecutor:
             return ""
         return f"[ДИРЕКТИВА РАСКРЫТИЯ: {verdict.level.value.upper()}] {_t}."
 
-    # DEF-KNOW (FIX-K1): закон Мастера «как в жизни» — если кто-то кого-то
     # не знает, то он его не знает. Имя чужой сущности известно viewer'у
     # только из прожитого опыта:
     #   1) своя сущность — себя человек знает;
@@ -690,7 +687,6 @@ class DialogueExecutor:
             _needle = _real.lower()
             _mm = self._memory_manager
             if _mm is not None:
-                # DEF-KNOW (FIX-K1-seed): носитель №4 «родная деревня».
                 # Граф отношений (village_relations.json, сид из
                 # автобиографий) — SSOT «кто с кем прожил жизнь».
                 # Ребро viewer->entity в графе = знакомы с рождения.
@@ -782,14 +778,12 @@ class DialogueExecutor:
 
         # L-05 FIX: Резолвим target_id в имя для LLM, чтобы избежать утечки ID в реплики
         _target_ctx = self._get_context(task.campaign_id, req.target_id) if req.target_id else {}
-        # DEF-KNOW (FIX-K1): имя цели — только если спикер её знает (провенанс)
         _target_name = self._resolve_name_for(task.campaign_id, task.owner_id, req.target_id) if req.target_id else ""
 
         # L-04: Жёсткий system prompt с языковыми правилами
         # C1 (источник латиницы): тема — служебный стем npc_id («blacksmith»);
         # латиница в промпте провоцирует латиницу в ответе (LANG_LEAK-цикл —
         # «бороться с последствиями собственной сериализации»). Кириллическое
-        # отображение: имя цели (провенанс FIX-K1) или нейтральное.
         import re as _re_topic
 
         _topic_display: str = req.topic
@@ -800,11 +794,9 @@ class DialogueExecutor:
             "Говори ТОЛЬКО на русском языке. Не используй китайские иероглифы, английский текст или системные теги. "
             "Не описывай свои действия (например, 'идёт к двери'). Никогда не начинай реплику с имени персонажа. Не используй *звёздочки* и ремарки — только слова реплики. "
             "Не упоминай игрока, симуляцию, интерфейс или механики игры. "
-            # FIX-K18.5: модель списывала формат журнала в устную речь (D80b).
             "Не копируй формат журнала: никаких стрелок →, меток в квадратных "
             "скобках и строк вида «Имя → имя:». Ты говоришь вслух живому человеку, "
             "а не заполняешь протокол. "
-            # FIX-K19-3: модель размышляла о игроке в третьем лице (бой 15:0x).
             "Говори СРАЗУ К СОБЕСЕДНИКУ на «ты»: отвечай именно на его последний "
             "вопрос или слова, а не рассуждай о нём со стороны и не бормочи сам с собой. "
             "Оставайся в образе своего персонажа. "
@@ -889,7 +881,6 @@ class DialogueExecutor:
         if _stm_text:
             _history_text += f"\n[Контекст текущего разговора]\n{_stm_text}\n"
 
-        # FIX-K19 (SCENE-BLK): NPC не знал, ГДЕ он. В промпте не было ни
         # строчки о месте (D82a: «находишься» 0, «локаци» 0; единственная
         # «таверна» — слова самого игрока из STM). Модель 8B не выдумывает
         # декорации — она играет в пустой комнате. Вшиваем сцену: где
@@ -914,7 +905,6 @@ class DialogueExecutor:
                         return str(v)
                 return ""
 
-            # FIX-K19-6 (УЗЕЛ): в снапшоте есть поле position
             # («tavern:behind_bar», «corner_table») — дом за улицей.
             # Берём его ОТДЕЛЬНОЙ нитью, не трогая сверку комнат
             # (_sc_loc_keys): иначе «corner_table» против «tavern»
@@ -1012,7 +1002,6 @@ class DialogueExecutor:
             if ctx.get("author_notes"):
                 user_prompt += f"Важные ограничения: {ctx['author_notes']}. "
 
-        # FIX-K19: сцена — первой строкой, чтобы декорации стояли ДО памяти.
         user_prompt = _scene_block + user_prompt
 
         # COGNITIVE-CONTINUITY-01: claim verbalization — факт, которым ты делишься.
@@ -1031,13 +1020,11 @@ class DialogueExecutor:
                 _obj_id = _proposition.object_id
             # COGNITIVE-CONTINUITY-01: resolve IDs to game names via _get_context
             # (same mechanism as CognitionContextResolver — не второй resolver)
-            # DEF-KNOW (FIX-K1): имена в клейме — через провенанс viewer'а (спикера)
             _subj_name = self._resolve_name_for(task.campaign_id, task.owner_id, _subj_id) if _subj_id else _subj_id
             _obj_name = self._resolve_name_for(task.campaign_id, task.owner_id, _obj_id) if _obj_id else _obj_id
             _pred_text = _pred_map.get(_pv, str(_pv))
             _claim_block = f"[Факт, которым ты делишься]: {_subj_name} {_pred_text} {_obj_name}. Передай это собеседнику своими словами.\n"
 
-        # === SECRET-GATE (FIX-K10): печать тайны ===
         # Закон Мастера: гильдия воров — тайна; постороннему, которому
         # не доверяешь, проще солгать. Готовая лестница P6
         # (decide_disclosure) молчит, если спит мост discovery_bridge
@@ -1100,12 +1087,10 @@ class DialogueExecutor:
 
                     _sg_items = list(_sg_rk(_sg_state, _sg_subject))
                     if not _sg_items:
-                        # FIX-K10 fallback: резолвер не узнал тему (UNKNOWN/
                         # EVENT) — ищем токены темы в summaries собственных
                         # бирок НПС. Всё ещё observation, не выдумка.
                         import re as _re_sg
 
-                        # FIX-K14: topic — это ИНСТРУКЦИЯ («ответить игроку
                         # на его последнюю реплику...»), а не тема разговора.
                         # Реальные слова игрока («гильдия») живут в
                         # npc_npc_context — доказано логом miss 2026-12-06.
@@ -1119,7 +1104,6 @@ class DialogueExecutor:
                             if _p
                         ).lower()
                         _sg_tokens = {_w for _w in _re_sg.findall(r"[а-яёa-z0-9]{4,}", _sg_query)}
-                        # FIX-K13: падежи ломали substring-поиск («гильдия» не
                         # лежит внутри «гильдии»). Ищем и усечёнными основами.
                         _sg_stems = {_w[:5] for _w in _sg_tokens if len(_w) >= 5}
                         if _sg_tokens:
@@ -1147,7 +1131,6 @@ class DialogueExecutor:
                             task.owner_id,
                             getattr(_sg_subject, "subject_id", "?"),
                         )
-                        # FIX-K17 (DEF-STRANGER): посторонний может НЕ упоминать
                         # тайну словами — а НПС всё равно выдаёт её по своей
                         # инициативе (инцидент 2026-12-06: «Привет! Ты кто?» ->
                         # «Шёлк Горана... Кто сдал?»). Если собеседник ЧУЖОК
@@ -1224,7 +1207,6 @@ class DialogueExecutor:
                             except Exception:
                                 _sg_trust = 0.0
                         if _sg_trust < 50.0:
-                            # FIX-K22-7 (DIAG133): тетрадь диалога ПОЛНАЯ (слова игрока в ней есть),
                             # значит единственный душитель живой речи - эта директива. Прежний текст
                             # приказывал «болтай о выпивке и погоде» на ЛЮБОЙ вопрос, и мелкая модель
                             # послушно отвечала невпопад. Теперь правило прицельное: тайну - не
@@ -1255,7 +1237,6 @@ class DialogueExecutor:
                             )
                             _secret_directive = _sa.spec_to_directive(_sg_spec)
                             _sg_gender = str(getattr(_sg_state, "gender", "") or "")
-                            # FIX-K19-2: решето тайны — основы слов из
                             # секретных бирок становятся запретными.
 
                             # K19-8 (вопрос Мастера о 100 живущих NPC): леммы —
@@ -1268,14 +1249,12 @@ class DialogueExecutor:
                                 lemma,
                             )
 
-                            # Порог 6 (урок r7): леммы короче 6 символов
                             # (служебные «то/что/без», связочный «знать») —
                             # не маркеры секрета; в решете они душат речь.
                             _forbidden: set = set()
                             for _fs_m in _sg_items:
                                 _fs_sum = str(_loud_getattr(_fs_m, "summary", "") or "").lower()
                                 _forbidden |= {_l for _l in _summary_lemmas(_fs_sum) if len(_l) >= 6}
-                            # FIX-K19-8: в бою 16:0x «Упал в гильдии...»
                             # прошло — в сводках этой сессии слова
                             # «гильдия» не оказалось. Директива сама
                             # называет запретные темы — её слова тоже
@@ -1287,7 +1266,6 @@ class DialogueExecutor:
                             # реплика с собственным именем («Я кузнец Орм») падает в
                             # secret_leak, и NPC отказывается отвечать на «А вы кто?».
                             # Публичная запись = не-секрет по ФЛАГУ ИЛИ её текст не
-                            # совпадает с секретными summary (урок r10: это были два
                             # разных правила вычитания — union, не дубль; конъюнкция
                             # сужала вычитание и возвращала secret_leak на собственных
                             # темах NPC). Единственная пара «не вычитается»: флаг
@@ -1332,7 +1310,6 @@ class DialogueExecutor:
                 task.owner_id,
                 _sg_e,
             )
-        # DEF-MEM-LIVE (FIX-K7): lived-memory блок — воспоминания, которые
         # РЕАЛЬНО есть у НПС, отобранные по контексту разговора (topic +
         # адресат + нить диалога). Закон Мастера: знание только из прожитой
         # жизни. Нет релевантных воспоминаний — НПС честно не помнит
@@ -1398,7 +1375,6 @@ class DialogueExecutor:
                 if _stm_text:
                     _lived_query = _lived_query + " " + str(_stm_text)[:400].lower()
                 _lived_tokens = {_w for _w in _re_l.findall(r"[а-яёa-z0-9]{4,}", _lived_query) if _w not in _lived_stop}
-                # Ш3-Фаза2: основы слов — прецедент FIX-K13 (SECRET-GATE, этот же
                 # файл): падежи ломали поиск («гильдия» не лежит внутри «гильдии»).
                 _lived_stems = {_w[:5] for _w in _lived_tokens if len(_w) >= 5}
                 _l_trust = self._asker_trust(task.campaign_id, task.owner_id, str(req.target_id or ""))
@@ -1410,7 +1386,6 @@ class DialogueExecutor:
                 # Шаг 5 приёмка (live_s5_r1): req.topic — это шаблон-инструкция
                 # («ответить игроку…»), не слова игрока: классификатор на ней
                 # всегда OTHER, и мечты/стаж не поднимаются (Люся ответила «…»
-                # на вопрос о мечте). Слова игрока — npc_npc_context (FIX-K14);
                 # пусто — фолбэк на req.topic.
                 _pc_ctx = str(_loud_getattr(req, "npc_npc_context", "") or "")
                 _l_q_kind = _classify_q(_pc_ctx or str(req.topic or ""))
@@ -1471,7 +1446,6 @@ class DialogueExecutor:
 
         # COGNITIVE-CONTINUITY-01: cognition block — what NPC knows (beliefs + provenance)
         # Same CognitionContextResolver that feeds DMFrame — one mechanism, all consumers.
-        # FIX-K19-7 (ТРЕТИЙ ПЕРЕСКАЗ): cognition-блок печатает «Что NPC
         # слышал в разговоре» — те же утверждения, что уже в STM
         # («Активные утверждения») и в примерах. Три копии одного
         # разговора учат модель повторяться. При живом STM молчим.
@@ -1511,7 +1485,6 @@ class DialogueExecutor:
                     if _ledger:
                         _causal_text = self._format_causal_context(_ledger)
                         if _causal_text:
-                            # FIX-K19-7 (ШУМ): 7 одинаковых «доверие
                             # изменилось на +0.2 (social_decay)» — не
                             # память, а монотонный пульс. По одной строке.
                             _seen_cl = set()
@@ -1590,7 +1563,6 @@ class DialogueExecutor:
             if not isinstance(raw, str) or not raw.strip():
                 raise DialogueContractViolation("LLM returned empty text.")
 
-            # FIX-K19-8 (ХВОСТ): модель иногда дописывала после реплики
             # начало следующего блока промпта («\n[Ты помнишь...»,
             # бой 16:0x тик 9). Реплика — одна строка речи; всё от
             # «\n[» — эхо протокола, режем. Пусто после среза —
@@ -1598,7 +1570,6 @@ class DialogueExecutor:
             raw = raw.split("\n[")[0].strip()
 
             # L-02: Валидация ответа LLM (отсечение китайского, английского, 4-й стены)
-            # DEF-REPEAT (FIX-K11): выдаём валидатору журнал разговора —
             # без него проверка repeat не работает (recent_text=None).
             validation = self._validator.validate(
                 raw,
@@ -1609,7 +1580,6 @@ class DialogueExecutor:
                 can_speak=getattr(req, "can_speak", True),
                 can_move=getattr(req, "can_move", True),
             )
-            # DEF-RETRY (FIX-K8): один ретрай при языковом отказе. Lumimaid
             # иногда отвечает латиницей — раньше реплика сразу умирала в
             # заглушку «Ничего не произошло» (кейс Тени, тик 18: вопрос про
             # Горана -> non_russian -> fallback). Вторая попытка с жёсткой
@@ -1681,7 +1651,6 @@ class DialogueExecutor:
                             and _retry_raw
                             and _retry_raw.strip()
                         ):
-                            # FIX-K22-4 (DIAG128a): ворчание про игрока в третьем
                             # лице - живая реакция шпиона ("А что он делает
                             # здесь?"), не брак. Ретрай уже пытался исправить на
                             # "ты"; вторую попытку принимаем, остальные гейты
@@ -1827,12 +1796,10 @@ class DialogueExecutor:
                 )
             except Exception:
                 logger.debug("[OBS] response capture skipped")
-            # FIX-K15 (удар 2): заглушки валидатора («Мир замирает в ожидании»,
             # «Ничего не произошло») — служебный текст рассказчика, а не
             # реплика НПС. Прежде они утекали в канал прямой речи
             # (тик 12, сессия 2026-12-06). НПС молчит по-человечески:
             # пустая реплика вместо служебной фразы.
-            # FIX-K23 (DIAG137/138): слова -> дела. После ЖИВОЙ реплики НПС
             # классифицируем последнюю строку игрока из тетради и ставим
             # одноразовый импульс; DecisionHub следующего тика сам взвесит
             # (давление искривляет utility, не приказывает - ADR-O-391).
@@ -1889,7 +1856,6 @@ class DialogueExecutor:
                 # резервный конструктор из целых клауз по Voice-профилю NPC
                 # (тот же SpeechActSpec, что в директиве охраны; без LLM;
                 # ключ md5 — прежний, прецедент К0-б). Остальные нарушения —
-                # прежний контракт молчания (FIX-K15).
                 _final_violation = str(_loud_getattr(validation, "violation", None) or "")
                 if _final_violation.startswith("secret_leak"):
                     from app.services.verbalization.refusal_builder import (

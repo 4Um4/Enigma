@@ -97,7 +97,6 @@ FIELD_CAUSALITY: Dict[str, FieldCausality] = {
     "event_memory.is_secret": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
     "event_memory.known_by": FieldCausality("DEBT", organ="memory", terminal=None, authority="ADR-O-414"),
     # MEM-D40-класс: время тика события + provenance-цепь + мост клеймов
-    # (related_claim_ids — мост S444/3, live закрыт).
     "event_memory.tick": FieldCausality("DEBT", organ="memory", terminal="persistence", authority="ADR-O-414"),
     "event_memory.provenance": FieldCausality("DEBT", organ="memory", terminal="persistence", authority="ADR-O-414"),
     # 3.2/MEM-1: роль записывающего (actor/hearer/witness; ''=легаси). Пишется

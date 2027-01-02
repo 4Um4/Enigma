@@ -687,7 +687,6 @@ class SqliteMemoryStore:
             deleted_traces = cur.rowcount
             cur.execute("DELETE FROM event_memories WHERE campaign_id = ?", (campaign_id,))
             deleted_events = cur.rowcount
-            # RESET-COVERAGE (FIX-R1, вердикт Мастера: new_game обнуляет память
             # НПС полностью): L1-хроника + архив живут в этой же БД, но раньше
             # НЕ удалялись — накапливались между забегами (кейс: 38697+7994
             # строк вчерашних сессий просачивались в контекст чистого мира,

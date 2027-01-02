@@ -31,7 +31,6 @@ STATUS_PASSTHROUGH = "passthrough"  # текст не тронут
 STATUS_REPLACED = "replaced"  # чужой захват заменён репликой адресата
 STATUS_SILENCE = "silence"  # адресат молчит: структурное отсутствие ответа
 
-# Канон молчания (BN-SILENCE / FIX-K15): слова НПС не фабрикуются.
 SILENCE_TEXT = "…"
 # Канонические нотации молчания (мини-реестр служебных нотаций, не
 # словесная клетка): «…» — отсутствие реплики, не её содержание.
@@ -210,7 +209,6 @@ def enforce_speaker_binding(
             logger.warning("[SPEAKER_BIND] имя адресата '%s' не найдено — не трогаем", partner_id)
             return SpeakerBindingOutcome(dm_text, STATUS_PASSTHROUGH, "no_partner_name")
 
-        # Формы имён (урок r7: NameError глушил гейт захвата через сторожа).
         forms = {npc_id: _forms_of(nm) for npc_id, nm in names.items()}
 
         # Жанр 1: явная реплика «Имя: …» — говорящий опознан по префиксу.

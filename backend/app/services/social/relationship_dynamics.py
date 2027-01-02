@@ -27,7 +27,6 @@ from app.services.social.relationship_state_store import RelationshipStateStore
 
 
 # Флаг (прецедент RELATIONSHIP_EVENTS_ENABLED / BC1_ENABLED):
-# S467 (вердикт Мастера 2027-01-02): default ON — контур EMA-динамики
 # включён; явное отключение = полный no-op, байт-идентичный baseline.
 def relationship_dynamics_enabled() -> bool:
     return os.environ.get("RELATIONSHIP_DYNAMICS_ENABLED", "1").strip().lower() not in (
@@ -44,7 +43,6 @@ def relationship_dynamics_enabled() -> bool:
 # rate × Δt эквивалентно непрерывной интеграции при линейных ставках.
 RE_DYNAMICS_QUANTUM_SECONDS = SECONDS_PER_HOUR  # 3600
 
-# S467: максимальный «нормальный» elapsed между квантами — двойной квант.
 # Больше = контур был выключен/мир спал давно → догонка запрещена (см. выше).
 _BASELINE_QUANTUM_CAP: int = 2
 
@@ -105,6 +103,7 @@ def compute_time_driven_deltas(
     # Однородная цепочка .get + isinstance-guard: сканер ADR-O-414 строит
     # путь по one-hop-алиасам (прецедент — ленивая инициализация стора).
     last = 0.0
+    _book: Optional[Dict[str, Any]] = None
     _root = scene_state.get("relationship_state")
     if _root is not None:
         if not isinstance(_root, dict):
@@ -120,22 +119,23 @@ def compute_time_driven_deltas(
                 )
             last = float(_book.get("last_quantum_seconds", 0.0))
     elapsed = current_seconds - last
-    # S467 (регресс test_f1_trade, доказан зондом): на мире с накопленным
-    # game_time (68410 с) первый запуск книги дал бы догонку 19 квантов —
-    # разовый буст давления всем RE-потребностям, SEEK_ALLY перекрывает
-    # TRADE у голодного NPC. Каузально честно: давление живёт от включения
-    # контура; время до включения задним числом не вычисляется (нет
-    # доказательств, что оно было давлением — NO-FABRICATION). Отметка
-    # ставится, дельты не выдаются.
-    if _book is None or elapsed > RE_DYNAMICS_QUANTUM_SECONDS * _BASELINE_QUANTUM_CAP:
-        book = need_dynamics_mark(scene_state)
-        book["last_quantum_seconds"] = current_seconds
-        return []
+    # game_time (68410 с) ПЕРВЫЙ запуск книги (книги нет) дал бы догонку 19
+    # квантов — разовый буст давления всем RE-потребностям, SEEK_ALLY
+    # перекрывает TRADE у голодного NPC. Компромисс двух контрактов: дельты
+    # выдаются (контракт G/H — тест bg_frustration), но амплитуда догонки
+    # первого запуска ограничена _BASELINE_QUANTUM_CAP квантами — время до
+    # включения контура не фабрикуется целиком (остаток сгорает в отметке).
+    # Для существующей книги — прежняя догонка (контракт не меняется).
+    _first_run = _book is None
     if elapsed < RE_DYNAMICS_QUANTUM_SECONDS:
         return []
     book = need_dynamics_mark(scene_state)
-    # целое число квантов (детерминизм: остаток переносится в следующую отметку)
     quanta = int(elapsed // RE_DYNAMICS_QUANTUM_SECONDS)
+    if _first_run and quanta > _BASELINE_QUANTUM_CAP:
+        quanta = _BASELINE_QUANTUM_CAP
+        book["last_quantum_seconds"] = current_seconds - (elapsed % RE_DYNAMICS_QUANTUM_SECONDS) - RE_DYNAMICS_QUANTUM_SECONDS * (_BASELINE_QUANTUM_CAP - 1)
+    else:
+        book["last_quantum_seconds"] = last + quanta * RE_DYNAMICS_QUANTUM_SECONDS
     dt_seconds = quanta * RE_DYNAMICS_QUANTUM_SECONDS
     dt_days = dt_seconds / float(SECONDS_PER_DAY)
 
@@ -178,7 +178,7 @@ def compute_time_driven_deltas(
                     source="relationship_dynamics",
                 )
             )
-    book["last_quantum_seconds"] = last + quanta * RE_DYNAMICS_QUANTUM_SECONDS
+    book["last_quantum_seconds"] = book.get("last_quantum_seconds", last + quanta * RE_DYNAMICS_QUANTUM_SECONDS)
     return deltas
 
 

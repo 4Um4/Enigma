@@ -150,7 +150,6 @@ class TickOrchestrator:
         # ADR-O-418 (RE M2/D, dormant): Phase8Handler событийной семантики RE.
         # Флаг OFF (default) → подписки нет, drain пуст, тик байтово идентичен
         # (паттерн INV-BC1-NOOP). Инстанцирование в __init__ — подписка обязана
-        # существовать ДО первых событий тика (урок ensure_conclusion_layer).
         from app.services.events.relationship_event_semantics import (
             RelationshipEventSemantics,
         )
@@ -524,8 +523,6 @@ class TickOrchestrator:
         # Z-фикс v2: сидирование перенесено в create_tick_context (tick_utils,
         # критерий _is_player). Преждевременная очистка здесь гасила перенос:
         # self._ctx_pending_player_moves не потребляется никем, а logger.info
-        # невидим в sandbox-захвате (урок S216 — нарушен мной, пойман зондами).
-
         # Мостируем legacy dm_ctx в новый event-driven формат
         if dm_ctx is not None and not interventions:
             interventions = [
@@ -1035,7 +1032,6 @@ class TickOrchestrator:
                     logger.info(f"[S186_INJECT] npc={_npc_id} invalid position {_inj_pos!r} → restored to {_inj_nid}")
                 # M2-FIX (S186-INJECT-SNAP): инжект — всегда межсценовый
                 # перенос, local_position в entry — координаты старой сцены
-                # (FIX-B реконструирует только строку position). Снапим к
                 # узлу целевой сцены всегда, иначе SC-4 горит каждый тик
                 # (37x: gate_arch с координатами exit_west/exit_east).
                 _snap_pos = str(_entry.get("position") or "")
@@ -1059,7 +1055,6 @@ class TickOrchestrator:
                         logger.info(f"[S186_INJECT] npc={_npc_id} local_position snapped to {_snap_pos}")
                 _npc_positions[_npc_id] = _entry
                 self._npc_runtime_locations[_npc_id] = _current_loc
-                # FIX-EC-2 (защита): багаж из предыдущей сцены не пересекает
                 # границу локации — intent очищается и в entry очереди.
                 _entry.pop("intent", None)
                 _entry.pop("intent_target", None)
@@ -1373,9 +1368,7 @@ class TickOrchestrator:
                     # M2-FIX (FIX-6e-ATOMIC): полу-перенос убран. Мутация
                     # location_id на месте рвала владение (запись сцены A с
                     # location_id B) и ловилась ghost-сканом как призрак →
-                    # очередь без FIX-B → лимбо (H.2(а) аудита). Дедлайн
                     # теперь только обнуляет ожидание: перенос выполняет
-                    # штатная атомарная ветка BUG-13/FIX-B ниже, в этом же
                     # тике.
                     _d_info["ready_tick"] = ctx.tick_number
                 if ctx.tick_number >= _d_info.get("ready_tick", 0):
@@ -1462,7 +1455,6 @@ class TickOrchestrator:
                         # (SC-4 PROBE_FAIL). Позиция префиксована старой
                         # локацией — переносится как есть, target-локация
                         # восстанавливает при материализации.
-                        # FIX-B (S186-RESTORE): исполнение обещания
                         # «target-локация восстанавливает при материализации».
                         # Позиция с чужим префиксом невалидна в целевой сцене:
                         # SSM гасит её в '' -> призрак (pos='', routine
@@ -1482,7 +1474,6 @@ class TickOrchestrator:
                             and _fb_hint.split(":")[0] == _d_neighbor
                             and not str(_d_entry.get("position") or "").startswith(f"{_d_neighbor}:")
                         ):
-                            # FIX-B: реконструкция, не мутация (§4.1 INV-POSITION-MUTATION)
                             _d_entry = {**_d_entry, "position": _fb_hint}
                         _d_entry["location_id"] = _d_neighbor
                         self._pending_transfers.setdefault(_d_neighbor, {})[_d_id] = _d_entry
@@ -1496,7 +1487,6 @@ class TickOrchestrator:
                             if _n.get("npc_id") == _d_id or _n.get("id") == _d_id:
                                 _n["location_id"] = _d_neighbor
                                 _n["location"] = _d_neighbor
-                                # FIX-B: зеркало SC-3 ghost-скана - чужие
                                 # пространственные поля npc-dict гасятся
                                 # (pop, не присваивание: INV-POSITION-MUTATION).
                                 _n["current_node"] = ""
@@ -1558,7 +1548,6 @@ class TickOrchestrator:
                         # §4.1 FIX: Используем pop вместо прямого присваивания, чтобы не триггерить INV-POSITION-MUTATION
                         n["current_node"] = ""
                         n.pop("position", None)
-                        # FIX-EC-2: Перенос = прежние намерения недействительны.
                         # Stale intent (block_path из таверны) материализовал NPC
                         # ОБРАТНО в исходную локацию из тика цели (ping-pong);
                         # stale TRADE без target ронял тик валидатором
@@ -2133,7 +2122,6 @@ class TickOrchestrator:
             _nid = _npc.get("npc_id") or _npc.get("id") or ""
             _bed_ok = False
             _pos = str(_npc.get("position", "") or "")
-            # FIX-D3 (DEF-D): all_npcs_raw общий для всех локаций тика
             # (S113), а SC-3 (_rebuild_cluster_occupancy) сбрасывает
             # position при префиксе чужой локации -> в тике своей
             # локации позиция cross-loc NPC пуста. SSOT позиции в
@@ -2143,11 +2131,9 @@ class TickOrchestrator:
                 if isinstance(_entry, dict):
                     _pos = str(_entry.get("position") or "")
             if _pos:
-                # FIX-D4 (DEF-D): сервис строго по локации позиции
                 # (инъекция ADR-048 - сервис активной локации, см.
                 # _spatial_for_location).
                 _pos_loc = _pos.split(":")[0] if ":" in _pos else _active_loc
-                # FIX-D4.1: _bed_svc, ne _svc - nizhe po ciklu _svc uzhe
                 # zanyat SleepLifecycleService (_svc.process_sleep_lifecycle,
                 # tick_orchestrator:1975); kolliziya davala TICK_CRASH kazhdyj tick.
                 _bed_svc = self._spatial_for_location(ctx.campaign_id, _pos_loc) or _spatial
@@ -2644,7 +2630,6 @@ class TickOrchestrator:
 
         # 3. Execute: Сборка TickState и вызов Pure Reducer
         # ADR-123: Death Lock. Мёртвые полностью исключаются из reasoning pipeline.
-        # FIX-EC (ADR-O-347): локация для фильтра (в этом методе нет _current_loc)
         _current_loc = ctx.scene_state.get("location_id", "")
         # INV-PLAYER-AUTHORSHIP (мини-ADR F1, уровень 0): автономная decision
         # population = только NPC_DECISION-акторы. Аватар исключён из решений:
@@ -2739,7 +2724,6 @@ class TickOrchestrator:
         )
 
         # ADR-O-410 (G3 Этап 2): продюсер объектных целей воли — тот же
-        # вход (freeze-снапшот), тот же флаг W3_G3_ENABLED (S467: default
         # ON, отключение =0 = пустая карта без вычислений). Pure read
         # (INV-III); детерминизм nearest+lex — canonical resolver, LLM
         # объекты мира не выбирает.
@@ -3084,7 +3068,6 @@ class TickOrchestrator:
         # модуль инкапсулирует слой. NO-VACUUM: вход — ТОЛЬКО события
         # EXPERIENCE_DELTA_COMMITTED текущего тика (коллектор), не состояние.
         # OFF (BC1_ENABLED=0) = no-op без вычислений (INV-BC1-NOOP);
-        # default ON — вердикт Мастера S467.
         from app.services.memory.conclusion_runtime import (
             run_conclusion_formation_guarded,
         )

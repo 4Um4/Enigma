@@ -55,7 +55,6 @@ def process_traversals(ctx: Any, orchestrator: Any) -> None:
             _entry_node = target_node
             _target_location_id = ""
 
-            # FIX-I (DEF-I): boundary-fakt resolvitsya v grafe TOY lokacii,
             # gde lezhit target_node. orchestrator._spatial_service — servis
             # AKTIVNOY sceny: pri igroke v tavern proverka
             # is_boundary_node("city_gate:exit_west") brala boundary_map

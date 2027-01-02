@@ -572,7 +572,7 @@ flags:
     verdict: INFRA
     adr: "-"
     owner: master
-    note: "headless pygame test infra; setdefault в backend/tests/sandbox/SUPERBOX/scenarios/d61_llm_outage_doctrine_test.py:42 (G7 без экрана). Не игровой флаг — video driver selection для headless test runs."
+    note: "headless pygame test infra; setdefault в backend/tests/sandbox/SUPERBOX/scenarios/d61_llm_outage_doctrine_scenario.py:42 (G7 без экрана). Не игровой флаг — video driver selection для headless test runs."
 
   # ── COV-GC-04: погашение C1 NO-RECORD (цензус lint_flags 2026-12-03: debug_prints /
   #    insult_direct_reply born 906eb629; llm_flash_attn — долг эпохи ТЗ-v5 P2) ──

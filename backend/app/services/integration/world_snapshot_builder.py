@@ -318,7 +318,6 @@ class WorldSnapshotBuilder:
             _real_name, _display_name, _confidence = self._resolve_display_name(npc_id, data, scene_state)
 
             _node_tail = str(data.get("position", "")).split(":")[-1]
-            # FEAT-01 + урок Мастера 2026-12-30 (кадр f001098/сутки: «всю игру
             # только Люсю и видно»): мигрант, уснувший в другой локации, приехал
             # с залипшим body_hidden=True и навсегда пропадал из отрисовки
             # бодрствующим. Тело прячем только при ЧЕСТНОМ сне: физиологический
@@ -388,7 +387,6 @@ class WorldSnapshotBuilder:
         # в константы — отдельный шаг, не смешивать.
         _recog_status = _recog_data.get("status", "")
         logger.debug(f"[SNAPSHOT_RECOG] npc={npc_id} confidence={_confidence} status={_recog_status}")
-        # DEF-KNOW (RM-SNAPSHOT): над головой — ТОЛЬКО книга имён
         # (name_gate). Настоящее имя мира никогда не фолбэчится
         # игроку (закон «не знает — значит не знает»): лицо ≠ имя.
         # Нет npc в гейте = «Незнакомец», даже если лицо подтверждено.

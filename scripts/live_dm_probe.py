@@ -84,7 +84,7 @@ def call_model(user_prompt: str, system_prompt: str, port: int, no_thinking: boo
     return str(body["choices"][0]["message"]["content"])
 
 
-SRV_LOG = ROOT / "probe_artifacts" / "live_dm_replay" / "_llama_server.log"
+SRV_LOG = ROOT / "lab" / "probe_artifacts" / "live_dm_replay" / "_llama_server.log"
 
 
 def srv_log_tail(n: int = 15) -> str:

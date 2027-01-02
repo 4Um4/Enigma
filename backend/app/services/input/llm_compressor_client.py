@@ -131,7 +131,6 @@ class LlamaCppCompressorClient:
             logger.error(f"[LLM_COMPRESSOR] JSONDecodeError: {e}. Raw content: {content or 'N/A'}")
             return None
         except (urllib.error.URLError, KeyError, IndexError) as e:
-            # L4: причина отказа видима на error-уровне (урок R7 — debug
             # прятал смерть LLM-слоя 12 ходов); тело HTTPError — диагноз сервера.
             _body = ""
             if isinstance(e, urllib.error.HTTPError):

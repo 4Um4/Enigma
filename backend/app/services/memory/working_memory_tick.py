@@ -122,7 +122,6 @@ def write_npc_reactions_to_memory(
                         # таблицей _compute_rel_delta; NEUTRAL = микро-привыкание).
                         "tone": "NEUTRAL",
                         "tone_provenance": "rce_default_unmeasured",
-                        # FIX-K20-1 (ОДНО РЕШЕТО): реплика извлечена RCE
                         # из прозы Рассказчика — это ПЕРЕСКАЗ, не
                         # провалидированная речь NPC (мимо executor,
                         # sieve, капканов и capture). Проза уже в

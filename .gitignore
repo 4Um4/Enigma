@@ -53,11 +53,15 @@ backend/data/logs/enigma_20260913.jsonl
 data/logs/combat_log.jsonl
 backend/logs/llama_server.log
 backend/logs/llama_server_stderr.log
+# === Разделение корня 02.01.2027: артефакты и лаборатории целиком вне git ===
+archive/
+lab/
+# (старые точечные записи build/, payload/, reports/history/, artifacts/**,
+# _backup/ покрываются archive/ — папки перенесены туда 02.01.2027)
+
 # Build artifacts
-build/
 dist/
 *.exe
-payload/
 # Debug temp files
 debug_launch.py
 sleep_debug.txt
@@ -97,6 +101,8 @@ mypy_check_run.txt
 
 # P0-01: бэкапы вне git
 _backup/
+# Hypothesis-кэш тестов
+.hypothesis/
 
 # Playtest-дампы: runtime-артефакты (решение Мастера 2027-01-01: новые дампы в push не идут;
 # snapshots.jsonl 149 МБ > лимита GitHub 100 МБ). Уже отслеженные файлы остаются в истории.

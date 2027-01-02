@@ -268,7 +268,6 @@ class DmAgent:
                     _resolved = _npc_id_to_display(_target_id)
                     if _resolved != _target_id:
                         _target_name = _resolved
-                # DEF-KNOW (RM-DM-TARGET): модель видит ту же маску, что и
                 # игрок (name_gate: Незнакомец / Имя (?) / Имя). Иначе
                 # Рассказчик называет настоящее имя незнакомца (утечка
                 # «Торнин Серебряная Луна поднял бровь», тик 71).
@@ -279,7 +278,6 @@ class DmAgent:
                 # ТЗ-v4 P3: save resolved display name для ResponseValidator.addressee wiring.
                 # Только resolved name (не ID fallback) — иначе false positive:
                 # ID ("tavern_keeper_ustin") не в text → wrong_addressee на каждый валидный ответ.
-                # FIX-K15 (2026-12-06): маска «Незнакомец» — ярлык ДЛЯ ИГРОКА,
                 # не имя для нарратива. Модель в рассказе пишет реальное имя
                 # («Тень хмурится...») — проверка addressee по маске резала
                 # живой нарратив (wrong_addressee x5 за сессию). Адресат
@@ -313,7 +311,6 @@ class DmAgent:
                 else:
                     # Минимальная сцена для диалога — кто в комнате
                     _npc_pos = scene_state.get("npc_positions", {})
-                    # DEF-KNOW (RM-DM): Рассказчик называет присутствующих
                     # через книгу имён игрока (name_gate): Незнакомец /
                     # Имя (?) / Имя. Пустой гейт — прежнее поведение.
                     _rm_gate = scene_state.get("name_gate", {}) or {}
@@ -660,14 +657,12 @@ class DmAgent:
         # Финальная директива — для 7B последний блок имеет наибольший вес.
         # Пакет C: actions_str уже канонизирован (raw запрещён инвариантом C) —
         # здесь сырого текста быть не может, вторая точка закрыта той же строкой.
-        # FIX-DBL-PREFIX: actions_str уже несёт префикс «Действие игрока: ...»
         # (все 4 return-пути _presentation_safe_actions: :674/:675/:678/:713).
         # Вторая обёртка здесь порождала «Действие игрока: Действие игрока: ...»
         # в РЕАКЦИЯ-блоке, который рассказчик-LLM воспроизводил в narrative.
         _final_lines = [actions_str.strip()]
         if _target_id:
             _final_lines.append(f"Опиши реакцию {_target_name}. Не описывай перемещение — NPC уже рядом.")
-        # FIX-ECHO-GUARD: рассказчик цитировал служебные блоки промпта в narrative
         # («Действие игрока: ...», «Игрок обратился к ... — ТОЛЬКО ... отвечает»).
         # Последний блок = наибольший вес для 7B — запрет ставим сюда.
         _final_lines.append(

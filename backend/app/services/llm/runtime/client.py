@@ -197,7 +197,6 @@ def ensure_llm(label: str = "", pinned: bool = False) -> str:
     _discover_or_start_host()
 
     # 4. Get lease
-    # TECH_DEBT #2 FIX (S427): /ensure spawn'ит llama-server с --no-mmap (cold start
     # 120-180s). Прежний timeout=10 обрывал HTTP-запрос до готовности сервера →
     # "LLM недоступна: timed out" в game_launcher. Timeout = model_load_timeout_sec
     # (240s после B6) — game_launcher сам дожидается cold start, массовый

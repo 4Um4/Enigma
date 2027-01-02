@@ -364,7 +364,6 @@ class MovementEngine:
                         current_loc = _pos_loc
                 # ADR-FIX: Надёжно определяем целевую локацию из префикса target_node_id (напр. "city_gate:exit_west")
                 # S268: дефолт-инициализация — все ветки ниже перезаписывают; страховка
-                # от unbound (Pylance reportPossiblyUnboundVariable) и от L4-тишины (урок S267)
                 target_loc = intent.location_id or current_loc
                 if ":" in intent.target_node_id:
                     # S272 (N-1, PHASE-C-DEBT): экстракция target_loc — одна

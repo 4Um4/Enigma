@@ -168,7 +168,6 @@ def _build_llama_cmd() -> list[str]:
     if settings.llm_flash_attn:
         _cmd.extend(["--flash-attn", "on"])
         # Вариант 1 Мастера (2026-12-21): KV-квантование q8_0 сжимает KV-кэш вдвое
-        # (fp16 -> q8), компенсируя ctx 12288 (FIX-K21-1 учтён); работает только с --flash-attn.
         if settings.llm_flash_attn:
             _cmd.extend(["-ctk", "q8_0", "-ctv", "q8_0"])
     # GPU layers: CPU fallback (ТЗ-v5 P2) или динамический из gpu_profile.json
@@ -208,7 +207,6 @@ def _spawn_llama_server() -> dict:
     # немедленный краш; безопасная обработка занятого порта (вердикт Мастера).
     _owner = _port_owner_pid(settings.llama_cpp_port)
     if _owner != "unknown":
-        # FIX-K21-2 (DIAG108/109): зомби llama-server на порту навсегда
         # блокировал спавн — самолечения не было. Гасим ТОЛЬКО
         # проверенного владельца (политика имён _stop_llama_server,
         # прецедент инцидента 2026-08-30 уважен); чужак — честный отказ.
@@ -225,7 +223,6 @@ def _spawn_llama_server() -> dict:
     _cmd = _build_llama_cmd()
     _stderr_path = Path(__file__).resolve().parents[3] / "logs" / "llama_server_stderr.log"
     _stderr_path.parent.mkdir(parents=True, exist_ok=True)
-    # FIX-K21-4 (DIAG108c): лог жил без ротации (127 МБ, 1.45 млн строк),
     # при спавне архиваем предыдущее поколение.
     try:
         if _stderr_path.exists() and _stderr_path.stat().st_size > 64 * 1024 * 1024:
@@ -314,7 +311,6 @@ async def _await_llama_ready(proc: Any) -> dict:
         try:
             with _opener.open(f"{settings.llama_cpp_server_url}/health", timeout=2) as _r:
                 if _r.status == 200:
-                    # FIX-K21-3 (DIAG110/111): VMM-разлив даёт мгновенный
                     # health 200 при мёртвом decode — подтверждаем токеном.
                     if not _probe_generation():
                         logger.debug("[LLM_READY] health 200, но decode молчит (VRAM-разлив?) — ждём дальше")

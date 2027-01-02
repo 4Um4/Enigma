@@ -116,8 +116,6 @@ def _label_satisfies_need(need_name: str, activity_name: str, current_activity: 
 # Прирост за тик, если активность не удовлетворяет потребность
 _NEED_DECAY_PER_TICK: float = 0.08  # LEGACY-HUNGER (catch-up ниже по файлу) — не трогать (ADR-S96.3/S264)
 # S-КАУЗ FIX-2: рост потребностей привязан к игровому времени.
-# БЫЛО: 0.08/тик = сатурация за ~130 игровых секунд (замер seed=42: порог 0.5 на тике 7).
-# СТАЛО: полный цикл потребности = 16 игровых часов (57600 с), темп от GAME_TICK_INTERVAL_SECONDS.
 from app.core.constants import GAME_TICK_INTERVAL_SECONDS as _GAME_TICK_SECONDS
 
 _NEED_GROWTH_PER_TICK: float = (1.0 / 57600.0) * _GAME_TICK_SECONDS
@@ -579,7 +577,6 @@ class LifeEngine:
         # ADR-O-449 Этап C: авторитетный тик — из scene_state (писатель —
         # TickOrchestrator._advance_idle_time, ADR-O-344). Process-scoped
         # счётчик TemporalEngine больше НЕ сидит KernelRNG (TIME-02/03/05):
-        # устранён корень межпроцессного недетерминизма S435.
         if scene_state is None or "tick" not in scene_state:
             raise ValueError(
                 f"[TIME-08][ADR-O-449] LifeEngine.tick({campaign_id}): scene_state['tick'] отсутствует — "
@@ -727,7 +724,6 @@ class LifeEngine:
             # Phase D Э-3 (Mechanism A): consume причинного сигнала route-failure.
             # Носитель — запись npc_positions ЖИВОГО scene_state (writer —
             # UNKNOWN-ветка PERSONAL_ROUTE gate, единственный). Read+pop атомарно
-            # внутри тика: сигнал валиден один decision cycle (урок Э-1: вне
             # tick-lock pop бьёт по persistence-копии). Сигнал НЕ второй канал
             # решений: только transient pressure/source — intent уходит в общий
             # кандид-контур (winner-выбор / арбитраж как есть).
@@ -1162,7 +1158,6 @@ class LifeEngine:
                 _npc_id = _npc.get("id") or _npc.get("npc_id")
                 if _npc_id:
                     _apply_chronicle_seed_to_dict(_npc, _psyche)
-                    # S415.1: narrative_cache seeding (mirror load_npcs_merged L370-382)
                     _doc = _cseed.canonical_chronicle(_npc_id)
                     if _doc:
                         _memories = _cseed.build_seed_memories(_npc_id, _doc)
@@ -2239,7 +2234,6 @@ class LifeEngine:
                 return ([_heal], None) if _heal is not None else ([], None)
 
         # GAP9 FIX: Реалистичное Пробуждение. Если NPC напуган — он не может уснуть.
-        # FIX-C (анти-лайвлок): стресс-часть гейта снята (было: `or _stress > 50`).
         # Лайвлок доказан (probe3c_v2/probe4b): стресс >50 → сон заблокирован, а
         # единственный сток стресса — сам сон (STRESS_RECOVERY_SLEEPING=15.0/тик,
         # sleep_lifecycle_service._apply_sleep_recovery) → вечный SLEEP BYPASSED.
@@ -2271,7 +2265,6 @@ class LifeEngine:
             return [], None
         new_location, new_position, activity_display = resolved
 
-        # FIX-SCENE (atomicity, bsf-forensic): activity/visible пишутся ТОЛЬКО
         # когда NPC фактически в целевой локации. Расписание, указывающее в
         # чужую локацию, обслуживает relocation-канал (RELOCATE → ходьба →
         # дверь → dwell → S186). Прямая запись в чужую сцену рождала

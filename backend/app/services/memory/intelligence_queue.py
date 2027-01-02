@@ -313,7 +313,6 @@ class IntelligenceQueue:
                 task.listener,
             )
             return
-        # FIX-K16: та же санитария темы — схемные артефакты не пишутся.
         _k16_topic = str(_lg_la(update, "topic", None) or "").strip()
         if _k16_topic.lower() in ("", "string", "string|null", "null", "none", "str") or "string" in _k16_topic.lower():
             _k16_topic = ""

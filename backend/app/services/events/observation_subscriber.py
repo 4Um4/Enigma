@@ -139,7 +139,6 @@ class ObservationSubscriber:
         # EventMemory (perspective="witness" — apply вычислит: npc_id ≠ source
         # и ≠ target) в narrative_cache свидетеля. Жертва (witness == target_id)
         # исключена: её память ведёт реактивный контур боя, роль «victim» —
-        # отдельная семантика (вердикт Мастера, S457 спектр реакций).
         if self._memory is not None and self._get_npc_states is not None:
             self._record_witness_memories(
                 event_type=event_type,

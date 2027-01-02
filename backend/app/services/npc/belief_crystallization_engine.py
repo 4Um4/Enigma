@@ -26,7 +26,6 @@ BELIEF_DECAY_TAU: float = 100.0
 # Порог забывания: если вес упал ниже этого значения, убеждение стирается.
 BELIEF_FORGET_THRESHOLD: float = 0.05
 
-# FIX-RC3 (P0/P1) / ADR-O-461: системные источники телеметрии — НЕ сущности.
 # Убеждение (L2.5) — это отношение к источнику давления. Телеметрия движков
 # (стадии BreakProgressEngine, combat-события, TIFL-давление, фоновый тик,
 # затухание физиологии, слом воли) кристаллизовалась как "персистентный
@@ -85,7 +84,6 @@ class BeliefCrystallizationEngine:
                 )
 
         for evidence in evidence_list:
-            # FIX-RC3 (P0/P1) / ADR-O-461: телеметрия движков не является сущностью —
             # кристаллизация убеждений из неё запрещена (мембрана L1.5 → L2.5);
             # граница — единый реестр is_system_source (domain/identity_events.py).
             _src = evidence.source_id or ""

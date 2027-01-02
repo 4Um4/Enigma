@@ -306,7 +306,6 @@ class CampaignLifecycle:
             logger.warning(f"[NEW_GAME] RelationshipStore reset failed: {e}")
             raise CampaignResetError(campaign_id, "relationships", str(e)) from e
 
-        # === 3b. СБРОС УБЕЖДЕНИЙ L2.5 (FIX-RC3 / P3: old memories = 0) ===
         # enigma_memory.db не чистился NEW_GAME: убеждения прошлых сессий
         # переживали рестарт и душили драйвы нового мира.
         try:
@@ -319,7 +318,6 @@ class CampaignLifecycle:
             logger.warning(f"[NEW_GAME] BeliefStore reset failed: {e}")
             raise CampaignResetError(campaign_id, "crystallized_beliefs", str(e)) from e
 
-        # === 3c. СБРОС ЭПИСТЕМИКИ L1 (DEF-GHOST FIX-K4) ===
         # EpistemicStore (RAM, tick_orch) загружается при старте бэкенда ДО
         # new_game и переживал сброс: диск чистился, а RAM-стор каждым тиком
         # персистил призрак обратно в базу (кейс: клейм {player, attacked,
@@ -378,7 +376,6 @@ class CampaignLifecycle:
         _scene_for_commit = None
         try:
             _scene_for_commit = self.scene_manager.reinit_campaign(campaign_id)
-            # FIX-WALLS-2: seed авторитета локации игрока при new_game.
             # Без current_location в metadata idle-путь угадывает активную
             # локацию («первую попавшуюся», sqlite:206) → ротация сцен →
             # фронтенд получает снапшот чужой локации («NPC сквозь стену»).
@@ -493,7 +490,6 @@ class CampaignLifecycle:
             removed.append(f"sqlite:memories({_mem_reset['sqlite_rows']})")
             logger.info(f"[NEW_GAME] SQLite memories cleared: {_mem_reset['sqlite_rows']} rows")
 
-        # === 12b. ЗАЧИСТКА SESSION-MEMORY JSONL (DEF-NEWGAME FIX-K6) ===
         # Закон Мастера: новая игра = чистое прошлое. Jsonl-файлы памяти
         # (session_memory_{cid}.jsonl + legacy playthrough_{cid}.jsonl в
         # data/ хранилища) переживали new_game: апрельские записи
@@ -501,7 +497,6 @@ class CampaignLifecycle:
         # через LayeredMemory.build_context (read_session_memory).
         # Чистим у владельца (store.root) + инвалидируем read-cache.
         try:
-            # FIX-K6b: SqliteMemoryStore не имеет .root — data-каталог ищем
             # по живым якорям: store.root (если есть), <saves>/../backend/data
             # (backend/data лежит рядом с saves) и CWD-относительный data/
             # (прецедент JsonMemoryStore(root="data")). Дубликаты путей
@@ -545,7 +540,6 @@ class CampaignLifecycle:
                 raise CampaignResetError(campaign_id, "mvp_controller_init", str(e)) from e
 
         logger.info(f"[NEW_GAME] Campaign '{campaign_id}' fully reset. Removed: {removed}")
-        # FIX-K23-beta (DIAG141h): karmany impulssov proshloy bitvy ne dolzhny
         # podtekat v novuyu kampaniyu (new_game bez perapuska backend).
         try:
             from app.services.npc.dialogue_impulse import get_dialogue_impulse_registry
