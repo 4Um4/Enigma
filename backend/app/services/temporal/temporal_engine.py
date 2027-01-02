@@ -142,13 +142,18 @@ class TemporalEngine:
         except OSError as e:
             logger.warning(f"[TEMPORAL] reset_campaign: unlink failed for {campaign_id}: {e}")
         self._tick_cache[campaign_id] = 0
-        # TZ WORLD-CENTRIC Etap 2, 6.5: new_game sbrosit i mirovoe sostoyanie kampanii.
+        # TZ WORLD-CENTRIC Etap 2, 6.5: new_game sbrosit RUNTIME sostoyanie mira
+        # kampanii. Rana 39418c21 / povtor 2027-01-02: rmtree snosil vsyu papku
+        # vmeste s world_state.template.json — sidom sleduyushchey igry (births
+        # + startovye pozitsii, dannye kampanii, ne runtime). Tepер stiraem
+        # tolko runtime-fayly; shablon perezhivaet reset.
         try:
-            import shutil
-
             _ws_dir = Path(self._sessions_dir).parent / "worlds" / campaign_id
             if _ws_dir.exists():
-                shutil.rmtree(_ws_dir)
+                for _f in ("world_state.json", "world_state.json.tmp"):
+                    _fp = _ws_dir / _f
+                    if _fp.exists():
+                        _fp.unlink()
         except OSError as _e:
             logger.warning(f"[WORLD_STATE] reset: unlink failed for {campaign_id}: {_e}")
 
