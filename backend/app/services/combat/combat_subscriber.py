@@ -47,6 +47,9 @@ _COMBAT_EVENT_TYPES: list[EventType] = [
     EventType.PLAYER_ATTACKED,
     EventType.ACTOR_ATTACKS,  # ADR-O-112: Труба NPC агрессии
     EventType.COMBAT,  # FIX: Добавлена подписка на общий боевой ивент
+    # Шаг 1.4.5 (ТЗ Ветвь 1): приземление после прыжка — травма при ударе
+    # выше порога (сама скорость в payload; порог проверяется в _extract).
+    EventType.LANDING,
 ]
 
 # Дефолтные параметры воздействия (если payload неполный)
@@ -277,6 +280,16 @@ class CombatSubscriber:
         payload = event.payload if hasattr(event, "payload") else {}
         if not isinstance(payload, dict):
             payload = {}
+
+        # Шаг 1.4.5 (ТЗ Ветвь 1): мягкое приземление — не травма. Порог
+        # сравнивается с impact_speed из payload (единая физика вертикали).
+        if str(getattr(event, "type", "")).upper() in ("LANDING", "landing"):
+            from app.domain.constants import LANDING_DAMAGE_SPEED_THRESHOLD
+
+            _impact = float(payload.get("impact_speed", 0.0) or 0.0)
+            if _impact < LANDING_DAMAGE_SPEED_THRESHOLD:
+                logger.debug(f"[COMBAT_SUB] landing impact {_impact:.2f} < порога — без травмы")
+                return None
 
         logger.debug(
             f"[COMBAT_EXTRACT] type={getattr(event, 'type', '?')} payload_keys={list(payload.keys())[:10]} target_id={payload.get('target_id')} actor={getattr(event, 'source', '?')}"

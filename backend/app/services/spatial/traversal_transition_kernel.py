@@ -59,7 +59,17 @@ class TraversalTransitionKernel:
                 required_capability="max_jump_distance",
             )
 
-        # 3. В будущем: проверка vertical_delta (если прыжок вверх/вниз)
+        # 3. Проверка вертикального сдвига (Шаг 1.4.2, ТЗ Ветвь 1):
+        # подъём выше собственной прыжковой способности — отказ; спуск
+        # (delta < 0) физически свободен — падение, не прыжок.
+        if candidate.vertical_delta > body.max_jump_height:
+            return TraversalFeasibility(
+                possible=False,
+                mode=TraversalMode.JUMP,
+                reason="DELTA_TOO_HIGH",
+                available_clearance=body.max_jump_height - candidate.vertical_delta,
+                required_capability="max_jump_height",
+            )
 
         return TraversalFeasibility(
             possible=True,

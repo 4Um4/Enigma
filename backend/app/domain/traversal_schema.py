@@ -111,6 +111,62 @@ def locomotion_speed_mult(value: str) -> float:
     return float(mode["speed_mult"]) if mode else 1.0
 
 
+# Шаг 1.4.4 (ТЗ Ветвь 1): вертикальная кинематика прыжка.
+# Гравитация — калибровочная константа (м/тик²; CANDIDATE — калибровка Шага 1.8).
+# None = согласовать с дугой: g_eff = 8·arc/T² — тогда траектория тождественна
+# closed-form параболе рендера (z(t) = 4·arc·s·(1−s)) без численного дрейфа.
+TRAVERSAL_GRAVITY: float = 9.8
+
+
+def jump_initial_speed(arc_height: float, seg_duration_ticks: float, gravity: "float | None" = None) -> float:
+    """Начальная вертикальная скорость прыжка (м/тик).
+
+    Пик дуги = arc_height на середине сегмента: vz0 = 4·arc/T (совместимо с
+    closed-form рендера). При заданном gravity траектория асимметрична
+    (прыжок в неоднородном поле). Потребитель — LANDING (Шаг 1.4.5).
+    """
+    if seg_duration_ticks <= 0:
+        return 0.0
+    if gravity is None:
+        return 4.0 * float(arc_height) / float(seg_duration_ticks)
+    # фиксированное поле: vz0 из условия пика arc: vz0 = sqrt(2·g·arc)
+    return (2.0 * gravity * float(arc_height)) ** 0.5
+
+
+def jump_z_at(arc_height: float, seg_duration_ticks: float, t: float, gravity: "float | None" = None) -> float:
+    """Высота прыжка в момент t от начала сегмента (м, ≥ 0).
+
+    Аналитическое решение z'' = −g при z(0)=0, z'(0)=vz0:
+    z = vz0·t − g·t²/2. По умолчанию g согласована с дугой
+    (g_eff = 8·arc/T²) — траектория тождественна параболе рендера;
+    заданный gravity — физическое поле (падение тяжелее/легче).
+    """
+    if seg_duration_ticks <= 0:
+        return 0.0
+    s = float(t) / float(seg_duration_ticks)
+    if s <= 0.0:
+        return 0.0
+    if s >= 1.0:
+        return 0.0  # приземление: конец сегмента = земля
+    _g = (8.0 * float(arc_height) / float(seg_duration_ticks) ** 2) if gravity is None else float(gravity)
+    _vz0 = jump_initial_speed(arc_height, seg_duration_ticks, gravity)
+    _t = float(t)
+    return max(0.0, _vz0 * _t - _g * _t * _t / 2.0)
+
+
+def jump_impact_speed(arc_height: float, seg_duration_ticks: float, gravity: "float | None" = None) -> float:
+    """Скорость удара о землю в конце прыжка (м/тик, положительное число).
+
+    |vz(T)| = |vz0 − g·T|; при согласованной гравитации — симметрична vz0.
+    Порог травмы LANDING — Шаг 1.4.5.
+    """
+    if seg_duration_ticks <= 0:
+        return 0.0
+    _g = (8.0 * float(arc_height) / float(seg_duration_ticks) ** 2) if gravity is None else float(gravity)
+    _vz0 = jump_initial_speed(arc_height, seg_duration_ticks, gravity)
+    return abs(_vz0 - _g * float(seg_duration_ticks))
+
+
 def traversal_duration_ticks(
     distance: float, base_speed: float, locomotion: str = "WALK", stamina_mult: float = 1.0
 ) -> int:
@@ -177,6 +233,18 @@ def validate_traversal_dict(data: Dict[str, Any]) -> List[str]:
         errors.append(f"len(segment_modes) ({len(seg_modes)}) != expected ({expected_segments})")
     elif len(seg_arcs) != expected_segments:
         errors.append(f"len(segment_arc_heights) ({len(seg_arcs)}) != expected ({expected_segments})")
+
+    # Шаг 1.4.3 (ТЗ Ветвь 1): вертикальная кинематика — опциональные ключи.
+    # В TRAVERSAL_REQUIRED_KEYS НЕ входят: legacy-транзиты без них валидны.
+    # vertical_velocity — начальная вертикальная скорость (м/тик) сегмента JUMP;
+    # gravity — ускорение падения (м/тик²); landing_planned — приземление
+    # ожидается в конце транзита (событие LANDING, Шаг 1.4.5).
+    if "vertical_velocity" in data and not isinstance(data["vertical_velocity"], (int, float)):
+        errors.append("vertical_velocity must be number")
+    if "gravity" in data and not isinstance(data["gravity"], (int, float)):
+        errors.append("gravity must be number")
+    if "landing_planned" in data and not isinstance(data["landing_planned"], bool):
+        errors.append("landing_planned must be bool")
 
     return errors
 

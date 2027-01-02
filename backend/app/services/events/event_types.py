@@ -51,6 +51,9 @@ class EventType(str, Enum):
     NPC_STATE_CHANGED = "npc_state_changed"
     NPC_MOVED = "npc_moved"
     NPC_SPOKE = "npc_spoke"
+    # Шаг 1.4.5 (ТЗ Ветвь 1): приземление после прыжка/падения — физическое
+    # событие с impact-скоростью; потребитель — CombatSubscriber (травма).
+    LANDING = "landing"
 
     # ── Мир ───────────────────────────────────────────────────────────────
     TIME_PASSED = "time_passed"

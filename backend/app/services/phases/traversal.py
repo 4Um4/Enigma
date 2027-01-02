@@ -180,6 +180,49 @@ def process_traversals(ctx: Any, orchestrator: Any) -> None:
                     )
                 )
 
+            # Шаг 1.4.5 (ТЗ Ветвь 1): приземление после прыжка — физическое
+            # событие. Impact — единая физика вертикали (jump_impact_speed по
+            # максимальной дуге JUMP-сегментов); потребитель — CombatSubscriber
+            # (травма при превышении LANDING_DAMAGE_SPEED_THRESHOLD).
+            # FALLING вне транзита (сброс с высоты) — будущая работа карт:
+            # пол всех текущих локаций z=0 (аудит §5.2, 3D-геометрии пола нет).
+            _seg_modes = trav.get("segment_modes") or []
+            _jump_arcs = [
+                float(trav.get("segment_arc_heights", [])[i])
+                for i, _m in enumerate(_seg_modes)
+                if str(_m).upper() == "JUMP" and i < len(trav.get("segment_arc_heights", []))
+            ]
+            _arc = max(_jump_arcs) if _jump_arcs else 0.0
+            if _arc > 0.0:
+                from app.domain.constants import LANDING_FORCE_PER_SPEED
+                from app.domain.events import EventDTO
+                from app.domain.traversal_schema import jump_impact_speed
+                from app.services.events.event_bus import get_event_bus
+                from app.services.events.event_identity import next_event_identity
+                from app.services.events.event_types import EventType
+
+                _impact = jump_impact_speed(_arc, float(duration_ticks))
+                _evt_tick, _evt_ordinal = next_event_identity(ctx.scene_state, EventType.LANDING.value, npc_id)
+                get_event_bus().publish(
+                    EventDTO.create(
+                        event_type=EventType.LANDING.value,
+                        source=npc_id,
+                        payload={
+                            "actor_id": npc_id,
+                            "target_id": npc_id,
+                            "impact_speed": round(_impact, 4),
+                            "damage_type": "blunt",
+                            "target_zone": "legs",  # прыжок приземляет на ноги
+                            "force": round(_impact * LANDING_FORCE_PER_SPEED, 4),
+                        },
+                        timestamp=float(_evt_tick),
+                        ordinal=_evt_ordinal,
+                    )
+                )
+                logger.info(
+                    f"[LANDING] npc={npc_id} arc={_arc:.2f} impact={_impact:.2f} (порог травмы в потребителе)"
+                )
+
             # ADR-XXX: Traversal Lifecycle — SSM owns status transitions.
             # TickOrchestrator только эмитит факты (SceneChange), не мутирует active_traversals.
             # SSM.apply_change выполнит: position snap → status COMPLETED → zombie cleanup.
