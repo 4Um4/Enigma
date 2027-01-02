@@ -47,6 +47,7 @@ from iso_projection import (
 )
 from iso_projection import (
     iso_box_faces,
+    world_offset_to_screen,
     world_polygon,
 )
 from iso_projection import (
@@ -258,108 +259,96 @@ class SceneRenderer:
         walking: bool = False,
         walk_phase: float = 0.0,
     ) -> None:
-        """Манекен из частей: тень, ноги, торс, руки, голова (ADR-466).
+        """Манекен из частей с ЧЕСТНЫМ поворотом (ADR-466; фидбек Мастера
+        2027-01-02: «крутится всё тело, а не голова; клюв — долой»).
 
-        Рост height_m — честная шкала метров; пол задаёт силуэт: женский —
-        платье-трапеция, мужской — плечи шире. Цвет/обводка от вызывающего.
-        (sx, sy) — точка ПОЛА под фигурой (уже с учётом z платформы).
-        Нейтральная анатомия: объёмные признаки — силуэт, не деталь.
+        Оси тела берутся в мировых координатах и проецируются как пол:
+        вперёд = (cos h, sin h), плечи = перпендикуляр. При повороте плечи
+        сужаются до профиля — поворот читается на 360°. Свинг шага —
+        смещение стоп вдоль направления, тоже через проекцию (в экранную
+        глубину не прячется — анимация видна всегда).
+        (sx, sy) — точка пола под фигурой.
         """
         _S = SCALE
         _h = max(1.2, height_m if height_m > 0.1 else 1.7) * _S
-        _leg_h = int(_h * 0.34)  # фидбек Мастера: ноги короче (было 0.42)
+        _is_female = gender == "female"
+
+        # проекции направлений (мир → экран)
+        _fwd = world_offset_to_screen(math.cos(heading), math.sin(heading), _S)  # вперёд
+        _rsh = world_offset_to_screen(-math.sin(heading), math.cos(heading), _S)  # правое плечо
+
+        # вертикальные уровни (экранные)
+        _leg_h = int(_h * 0.34)
         _torso_h = int(_h * 0.46)
         _head_r = max(4, int(_h * 0.12))
-        _is_female = gender == "female"
-        _torso_w = int(_h * (0.16 if _is_female else 0.26))
+        _hip_y = sy - _leg_h
+        _sho_y = _hip_y - _torso_h
 
-        # тень-основание (пятно контакта с полом)
+        # ширины (метры → экранный полуразмах по оси плеч)
+        _sho_w = int((_h / _S) * (0.34 if _is_female else 0.44) * _S / 2)
+        _hip_w = int((_h / _S) * 0.30 * _S / 2)
+
+        # свинг шага: смещение стоп вдоль направления (мир), противофаза
+        _swing = math.sin(walk_phase) * (int(_h * 0.11) if walking else 0)
+
+        # тень-основание
         _shadow = pygame.Surface((shadow_radius * 2, max(6, shadow_radius)), pygame.SRCALPHA)
         pygame.draw.ellipse(_shadow, (0, 0, 0, 90), _shadow.get_rect())
         self.screen.blit(_shadow, (sx - shadow_radius, sy - shadow_radius // 2))
 
-        _dx = int(_h * 0.06 * (1 if -1.57 < heading < 1.57 else -1))  # лёгкий разворот
-        # Ходьба: конечности качаются противофазно (фаза шага от времени);
-        # покой — конечности опущены (фидбек Мастера: «ноги ходят, руки
-        # берут и работают» — анимация ноги/руки только в движении).
-        _swing = math.sin(walk_phase) * (int(_h * 0.10) if walking else 0)
-        _swing_arms = -_swing if walking else 0
-        # ноги (две капсулы-линии)
-        _foot_dy = max(2, int(_h * 0.02))
-        _step_dx = int(_swing * math.cos(heading))
-        _step_dy = int(_swing * math.sin(heading))
-        pygame.draw.line(
-            self.screen, color_body,
-            (sx - _torso_w // 4, sy - _leg_h - _foot_dy),
-            (sx - _torso_w // 4 + _dx + _step_dx, sy - _foot_dy + _step_dy),
-            max(3, _leg_h // 4),
-        )
-        pygame.draw.line(
-            self.screen, color_body,
-            (sx + _torso_w // 4, sy - _leg_h - _foot_dy),
-            (sx + _torso_w // 4 + _dx - _step_dx, sy - _foot_dy - _step_dy),
-            max(3, _leg_h // 4),
-        )
+        def _pt(base_x, base_y, world_dx, world_dy, lift=0):
+            _e = world_offset_to_screen(world_dx, world_dy, _S)
+            return (base_x + _e[0], base_y + _e[1] - lift)
 
-        # торс: женский — платье-трапеция от плеч к полу; мужской — капсула
+        _line_w = max(3, int(_h * 0.045))
+
+        def _limb(base_off, swing_sign, length, width):
+            """Конечность: от тазобедра/плеча вниз, стопа/кисть качается по fwd."""
+            _bx = sx + base_off[0]
+            _by = sy + base_off[1] - 2
+            _k = _swing * swing_sign
+            _fx, _fy = math.cos(heading) * (_k / _S), math.sin(heading) * (_k / _S)
+            _ex, _ey = _pt(_bx, _by, _fx, _fy, lift=length)
+            pygame.draw.line(self.screen, color_body, (_bx, _by), (_ex, _ey), width)
+
+        # порядок: смотрит «на север» (от зрителя) — конечности ЗА телом
+        _facing_away = math.sin(heading) < 0
+        _arm_w = max(3, int(_sho_w * 0.35))
+        _legs = [(-_hip_w // 2, 1), (_hip_w // 2, -1)]
+        _arms = [(-_sho_w, -1), (_sho_w, 1)]
+
+        def _draw_limbs():
+            for _off, _sg in _legs:
+                _limb((_off, 0), _sg, _leg_h - int(_h * 0.04), _line_w)
+            for _off, _sg in _arms:
+                _limb((_off, _sho_y - sy + 4), _sg * -1, int(_torso_h * 0.9), _arm_w)
+
+        if _facing_away:
+            _draw_limbs()
+        # торс: вертикальная капсула, ширина плеч — проекционная ось
+        _torso_rect = pygame.Rect(0, 0, 1, 1)
+        # ширина капсулы торса = экранный размах плеч (профиль сужает честно)
+        _sho_m = (_h / _S) * (0.34 if _is_female else 0.44)
+        _tw = max(6, int(abs(_rsh[0]) * _sho_m))
+        _torso_rect = pygame.Rect(sx - _tw // 2, _sho_y, _tw, _torso_h + _leg_h // 3)
+        pygame.draw.ellipse(self.screen, color_body, _torso_rect)
         if _is_female:
-            _hem_w = int(_torso_w * 2.1)
-            _shoulder_y = sy - _leg_h - _torso_h
+            # платье: трапеция от талии к подолу (силуэт пола читается в профиль)
+            _hem_w = int(_sho_w * 2.6)
+            _hem_y = sy - int(_leg_h * 0.25)
             pygame.draw.polygon(
                 self.screen,
                 color_body,
-                [
-                    (sx - _torso_w // 2, _shoulder_y),
-                    (sx + _torso_w // 2, _shoulder_y),
-                    (sx + _hem_w // 2, sy - max(2, _leg_h // 5)),
-                    (sx - _hem_w // 2, sy - max(2, _leg_h // 5)),
-                ],
+                [(sx - _sho_w, _hip_y - int(_torso_h * 0.3)), (sx + _sho_w, _hip_y - int(_torso_h * 0.3)), (sx + _hem_w // 2, _hem_y), (sx - _hem_w // 2, _hem_y)],
             )
-            # грудь — силуэтное расширение талии (нейтрально, без деталей)
-            _bust_y = _shoulder_y + int(_torso_h * 0.28)
-            pygame.draw.line(self.screen, color_trim, (sx - _hem_w // 3, _bust_y), (sx + _hem_w // 3, _bust_y), 1)
-        else:
-            _torso_rect = pygame.Rect(sx - _torso_w // 2, sy - _leg_h - _torso_h, _torso_w, _torso_h)
-            pygame.draw.ellipse(self.screen, color_body, _torso_rect)
-            pygame.draw.ellipse(self.screen, color_trim, _torso_rect, 1)
+        if not _facing_away:
+            _draw_limbs()
 
-        # руки: от плеч вниз, лёгкий наклон по heading
-        _shoulder_y = sy - _leg_h - _torso_h
-        _arm_len = int(_torso_h * 0.95)
-        _arm_dx = int(_h * 0.05 * math.cos(heading)) + _torso_w // 2 + 2
-        _arm_swing_dy = int(_swing_arms * abs(math.sin(heading)))
-        _arm_swing_dx = int(_swing_arms * math.cos(heading))
-        pygame.draw.line(
-            self.screen, color_body,
-            (sx - _arm_dx, _shoulder_y + 2),
-            (sx - _arm_dx - _dx + _arm_swing_dx, _shoulder_y + _arm_len + _arm_swing_dy),
-            max(3, _torso_w // 5),
-        )
-        pygame.draw.line(
-            self.screen, color_body,
-            (sx + _arm_dx, _shoulder_y + 2),
-            (sx + _arm_dx - _dx - _arm_swing_dx, _shoulder_y + _arm_len - _arm_swing_dy),
-            max(3, _torso_w // 5),
-        )
-
-        # голова (смещается в сторону взгляда)
-        _head_c = (sx + int(_h * 0.05 * math.cos(heading)), _shoulder_y - _head_r - 1)
+        # голова: центр + сдвиг вперёд по взгляду
+        _head_c = _pt(sx, _sho_y, math.cos(heading) * 0.06, math.sin(heading) * 0.06, lift=_head_r + 2)
         pygame.draw.circle(self.screen, color_body, _head_c, _head_r)
         if pose_tense > 0.5:
             pygame.draw.circle(self.screen, (200, 50, 50), _head_c, _head_r + 2, 1)
-        # Куда смотрит: явный клин-взгляд от лица по heading (фидбек
-        # Мастера: «не понятно куда мой персонаж смотрит»)
-        _gx = _head_c[0] + int((_head_r + 7) * math.cos(heading))
-        _gy = _head_c[1] + int((_head_r + 7) * math.sin(heading))
-        _g_left = (
-            _head_c[0] + int(_head_r * math.cos(heading - 0.5)),
-            _head_c[1] + int(_head_r * math.sin(heading - 0.5)),
-        )
-        _g_right = (
-            _head_c[0] + int(_head_r * math.cos(heading + 0.5)),
-            _head_c[1] + int(_head_r * math.sin(heading + 0.5)),
-        )
-        pygame.draw.polygon(self.screen, color_trim, [_g_left, (_gx, _gy), _g_right])
 
     def _draw_floor(self, w: float, h: float, cam_x: float, cam_y: float) -> None:
         """Single-chunk floor: ромб изометрии (ADR-466)."""
@@ -841,6 +830,18 @@ class SceneRenderer:
             walking=getattr(self, "player_walking", False),
             walk_phase=self._anim_t * 9.0,
         )
+        # Взгляд игрока — тот же конус, что у NPC (симметрия онтологии
+        # восприятия; фидбек Мастера 2027-01-02: «игроку такую же»).
+        _gaze_surf = pygame.Surface((160, 160), pygame.SRCALPHA)
+        _cone_r = 72
+        _cone_w = math.pi / 4
+        _pts = [(80, 80)]
+        for _k in range(11):
+            _a = facing - _cone_w / 2 + _cone_w * _k / 10
+            _pts.append((80 + math.cos(_a) * _cone_r, 80 + math.sin(_a) * _cone_r))
+        pygame.draw.polygon(_gaze_surf, (255, 255, 80, 55), _pts)
+        self.screen.blit(_gaze_surf, (sx - 80, sy - 80))
+
         return {"sx": sx, "sy": sy, "radius": 16}
 
     def _draw_hud(self, scene: PerceivedScene) -> None:

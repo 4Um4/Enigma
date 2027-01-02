@@ -77,6 +77,17 @@ def screen_to_world(
     return wx, wy
 
 
+def world_offset_to_screen(mx: float, my: float, scale: float, zoom: float = 1.0) -> Tuple[int, int]:
+    """Смещение в мировых метрах → экранные пиксели (дельта, без камеры).
+
+    Для рисования повёрнутых частей тела: вектор направления персонажа
+    и перпендикуляр к нему проецируются той же проекцией, что и пол,
+    — поворот тела читается на экране честно (плечи сужаются в профиль).
+    """
+    eff = scale * zoom
+    return (int((mx - my) * ISO_AXONOMETRIC_X * eff), int((mx + my) * ISO_AXONOMETRIC_Y * eff))
+
+
 def screen_dir_to_world(ex: float, ey: float) -> tuple[float, float]:
     """Направление НА ЭКРАНЕ (жажание клавиш) → направление В МИРЕ.
 
