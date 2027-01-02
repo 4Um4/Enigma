@@ -246,7 +246,6 @@ def _build_perceived_scene(scene_state: dict, config: PerceptionConfig) -> Perce
 # A2: npc_movement удалён — NPC двигает TransitTracker (backend, 1 шаг/тик)
 # Плавная интерполяция между DTO-снимками — отдельная задача
 from api_client import ActionQueue, create_game_gateway  # noqa: E402
-
 from constants import DIALOGUE_BULLET_TIME_DIVISOR  # noqa: E402
 from end_screen_renderer import EndScreenRenderer  # noqa: E402
 from i18n import activity_ru, manifest_color  # noqa: E402

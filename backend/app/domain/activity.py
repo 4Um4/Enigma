@@ -88,7 +88,7 @@ class ActivityStep:
 
     def __post_init__(self) -> None:
         if not isinstance(self.step_kind, StepKind):
-            object.__setattr__(self, "step_kind", StepKind(self.step_kind))  # type: ignore[unreachable]
+            object.__setattr__(self, "step_kind", StepKind(self.step_kind))
         if int(self.duration_ticks) < 1:
             object.__setattr__(self, "duration_ticks", 1)
 
@@ -128,7 +128,7 @@ class SuccessCriterion:
 
     def __post_init__(self) -> None:
         if not isinstance(self.kind, SuccessCriterionKind):
-            object.__setattr__(self, "kind", SuccessCriterionKind(self.kind))  # type: ignore[unreachable]
+            object.__setattr__(self, "kind", SuccessCriterionKind(self.kind))
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -173,9 +173,9 @@ class ActivityState:
 
     def __post_init__(self) -> None:
         if not isinstance(self.activity_type, ActivityType):
-            object.__setattr__(self, "activity_type", ActivityType(self.activity_type))  # type: ignore[unreachable]
+            object.__setattr__(self, "activity_type", ActivityType(self.activity_type))
         if not isinstance(self.interruption_policy, InterruptionPolicy):
-            object.__setattr__(  # type: ignore[unreachable]
+            object.__setattr__(
                 self, "interruption_policy", InterruptionPolicy(self.interruption_policy)
             )
         if not self.activity_id:

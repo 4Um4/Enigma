@@ -13,7 +13,7 @@
 
 import os
 import uuid
-from typing import Any, Dict, List, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 from app.core.constants import SECONDS_PER_DAY, SECONDS_PER_HOUR
 from app.domain.relationship_contracts import (
