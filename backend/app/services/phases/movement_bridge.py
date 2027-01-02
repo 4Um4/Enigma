@@ -229,29 +229,56 @@ def process_movement_intents(movement_intents: List[Any], ctx: Any, orchestrator
 
         _merged_intents = _resolved_intents
 
-        # Точная подводка «подойти к NPC» (диагностика 2027-01-02, проба Б PROBE-01):
-        # микро-интент approach_exact добирает последние метры до local_position
-        # цели. Пока жив макро-транзит актора (или macro в этой же партии — тогда
-        # микро погибнет в арбитраже S139), микро возвращается в shared pending
-        # и переживает тик; исполняется на первом тике после завершения транзита.
-        # TODO: TTL-гвард от зависшего транзита (петля конечна: транзит конечен).
-        from app.domain.movement import MacroMovementGoal
+        # Точная подводка «подойти к NPC» (2027-01-02): обязательство живёт в
+        # ПЕРСИСТЕНТНЫХ metadata кампании (сцена-overlay тика не переживает
+        # служебные ключи — доказано пробой). Пока транзит актора MOVING —
+        # ждём; после прибытия — LocalSteeringGoal к живой local_position
+        # цели; в радиусе 0.6 м или без прогресса 20 тиков — стирание.
+        _exact_map = None
+        _exact_target = None
+        try:
+            from app.services.campaign_state_service import get_campaign_state_service
 
-        _exact = next(
-            (i for i in _merged_intents if getattr(i, "reason", "") == "player_action:approach_exact"),
-            None,
-        )
-        if _exact is not None:
-            _trav = (ctx.scene_state or {}).get("active_traversals", {}).get(_exact.actor_id)
-            _has_macro = any(
-                getattr(i, "actor_id", "") == _exact.actor_id and isinstance(i, MacroMovementGoal)
-                for i in _merged_intents
-            )
-            if _has_macro or (isinstance(_trav, dict) and _trav.get("status") == "MOVING"):
-                _merged_intents.remove(_exact)
-                _shared_ctx = getattr(ctx, "shared_context", None)
-                if _shared_ctx is not None and hasattr(_shared_ctx, "pending_movement_intents"):
-                    _shared_ctx.pending_movement_intents.append(_exact)
+            _csvc = get_campaign_state_service()
+            _cstate = _csvc.get_campaign_state(ctx.campaign_id) if _csvc else None
+            if _cstate is not None:
+                _exact_map = _cstate.metadata
+                _exact_target = _cstate.metadata.get("exact_approach")
+        except Exception as _ea_err:
+            logger.debug(f"[EXACT_APPROACH] чтение не удалось: {_ea_err}")
+        if _exact_map is not None and isinstance(_exact_target, dict) and _exact_target.get("actor") == "player":
+            _trav_p = (ctx.scene_state or {}).get("active_traversals", {}).get("player")
+            _p_entry = (ctx.scene_state or {}).get("npc_positions", {}).get("player", {})
+            _t_entry = (ctx.scene_state or {}).get("npc_positions", {}).get(str(_exact_target.get("target", "")), {})
+            _p_xy = _p_entry.get("local_position") or {}
+            _t_xy = _t_entry.get("local_position") or {}
+            if (
+                not (isinstance(_trav_p, dict) and _trav_p.get("status") == "MOVING")
+                and isinstance(_p_xy.get("x"), (int, float))
+                and isinstance(_t_xy.get("x"), (int, float))
+            ):
+                from app.domain.movement import LocalSteeringGoal
+
+                _dx = float(_t_xy["x"]) - float(_p_xy["x"])
+                _dy = float(_t_xy["y"]) - float(_p_xy["y"])
+                _dist = (_dx**2 + _dy**2) ** 0.5
+                _tick_no = int(getattr(ctx, "tick_number", 0) or 0)
+                _best = float(_exact_target.get("best_dist", 1e9))
+                if _dist <= 0.6:
+                    _exact_map.pop("exact_approach", None)  # вплотную — Done
+                elif _dist < _best - 0.05:
+                    _exact_map["exact_approach"] = {**_exact_target, "best_dist": round(_dist, 3), "best_tick": _tick_no}
+                    _merged_intents.append(
+                        LocalSteeringGoal(
+                            actor_id="player",
+                            local_target_xy=(float(_t_xy["x"]), float(_t_xy["y"])),
+                            reason="player_action:approach_exact",
+                            priority=0.9,
+                        )
+                    )
+                elif _tick_no - int(_exact_target.get("best_tick", _tick_no)) > 20:
+                    _exact_map.pop("exact_approach", None)  # нет прогресса — отмена
+                    logger.warning("[EXACT_APPROACH] отменена: нет прогресса 20 тиков")
 
         orchestrator._apply_drf_scoring_overlay(_merged_intents, ctx)
         me = MovementEngine()

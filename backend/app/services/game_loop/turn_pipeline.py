@@ -622,7 +622,7 @@ class TurnPipeline:
                 _target_id = _resolved_target_id
                 _target_pos = scene_state.get("npc_positions", {}).get(_target_id, {}).get("position", "")
                 if _target_pos:
-                    from app.domain.movement import LocalSteeringGoal, MacroMovementGoal
+                    from app.domain.movement import MacroMovementGoal
 
                     _player_goal = MacroMovementGoal(
                         actor_id="player",
@@ -632,21 +632,28 @@ class TurnPipeline:
                         priority=1.0,
                     )
                     shared_context.pending_movement_intents.append(_player_goal)
-                    # Диагностика 2027-01-02 (проба Б PROBE-01): узел цели — не
-                    # точка, где стоит NPC (внутри узла до 3+ м). После выхода
-                    # на узел макро-цель сворачивается (GATE_B1 collapse), и
-                    # точную подводку добирает микро-интент к local_position
-                    # цели, иначе «подошёл, а удар из 2.8 м» при reach 2.0.
-                    _lp_t = scene_state.get("npc_positions", {}).get(_target_id, {}).get("local_position") or {}
-                    if _lp_t.get("x") is not None and _lp_t.get("y") is not None:
-                        shared_context.pending_movement_intents.append(
-                            LocalSteeringGoal(
-                                actor_id="player",
-                                local_target_xy=(float(_lp_t["x"]), float(_lp_t["y"])),
-                                reason="player_action:approach_exact",
-                                priority=0.9,
-                            )
-                        )
+                    # Точная подводка (2027-01-02): узел цели — не точка, где
+                    # стоит NPC (внутри узла до 3+ м; reach 2.0 → «подошёл, а
+                    # удар из 2.8 м»). Носитель обязательства — ПЕРСИСТЕНТНЫЕ
+                    # metadata кампании (прецедент player_world_x/y): сцена-
+                    # overlay тика не переживает служебные ключи между тиками
+                    # (доказано пробой: запись тика 1121 умерла к 1122).
+                    # Исполнитель/стиратель — movement_bridge; xy цели читается
+                    # живьём (догоняет ушедшего).
+                    if _resolved_target_id:
+                        try:
+                            from app.services.campaign_state_service import get_campaign_state_service
+
+                            _csvc = get_campaign_state_service()
+                            _cstate = _csvc.get_campaign_state(campaign_id) if _csvc else None
+                            if _cstate is not None:
+                                _cstate.metadata["exact_approach"] = {
+                                    "actor": "player",
+                                    "target": _resolved_target_id,
+                                    "tick": int(scene_state.get("tick", 0)),
+                                }
+                        except Exception as _ea_err:
+                            logger.warning(f"[EXACT_APPROACH] постановка не удалась: {_ea_err}")
                     logger.warning(f"[PLAYER_MOVE] Injected MacroMovementGoal for player -> {_target_pos}")
 
             # Step 3.2 Stage C2a: Gate MvpController by BodyArbiter + WV.
